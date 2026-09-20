@@ -1,46 +1,33 @@
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
-
-BROKEN_BLOCK = """# BUILD-BENCH-DEMO-BROKEN
-echo "intentional Build-Bench demo failure" >&2
-exit 1
-"""
-FIXED_BLOCK = """# BUILD-BENCH-DEMO-REPAIRED
-echo "Build-Bench Example Agent repaired the package"
-"""
+from .case_loader import Workspace
+from .common import AgentError, Budget, write_json
+from .dev_driver import UnavailableProvider
+from .repair_controller import RunLog, run
 
 
 def main() -> int:
-    workspace = Path(os.environ.get("BB_WORKSPACE", "/workspace"))
-    initial_log = workspace / "input" / "initial-build.log"
-    spec = workspace / "work" / "repo" / "input" / "buildbench-hello.spec"
-
-    if "intentional Build-Bench demo failure" not in initial_log.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        raise RuntimeError("expected Example Case failure was not found")
-    content = spec.read_text(encoding="utf-8")
-    if content.count(BROKEN_BLOCK) != 1:
-        raise RuntimeError("expected exactly one Example Case failure marker")
-    spec.write_text(content.replace(BROKEN_BLOCK, FIXED_BLOCK), encoding="utf-8")
-
-    result = {
-        "schema_version": "0.1",
-        "status": "completed",
-        "message": "Removed the intentional hello build failure.",
-        "modified_paths": ["input/buildbench-hello.spec"],
-    }
-    output = workspace / "output" / "agent-result.json"
-    output.write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    print(result["message"])
-    return 0
+    """Protocol entrypoint; never silently turn on the development network adapter."""
+    try:
+        workspace = Workspace.load(Path(os.environ.get("BB_WORKSPACE", "/workspace")), development=False)
+        output = workspace.output_run()
+        logger = RunLog(output)
+        provider = UnavailableProvider("Competition model provider is not configured; use dev_driver for online development")
+        report = run(workspace, "diagnose", provider, Budget(), logger)
+        write_json(workspace.root / "output" / "agent-result.json", {
+            "schema_version": "0.1", "status": "completed", "message": report["stop_reason"],
+            "modified_paths": report["modified_paths"]})
+        print(report["stop_reason"])
+        return 0
+    except AgentError as exc:
+        print(str(exc))
+        return 1
+    except Exception:
+        print("Agent input or execution error; no repair claimed")
+        return 1
 
 
 if __name__ == "__main__":

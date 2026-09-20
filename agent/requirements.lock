@@ -1,2 +1,1 @@
-# Add exact dependencies as package==version, one per line.
-# The official template uses only the Python standard library.
+# Python 3.11 standard library only. No third-party dependencies.
