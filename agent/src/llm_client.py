@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import http.client
 import os
 import socket
 import time
@@ -134,9 +135,9 @@ class OnlineProvider:
                     pass
                 exc.close()
                 self.event(event="model_http_error", status_code=code, attempt=attempt + 1)
-                if code not in {429, 500, 502, 503, 504} or attempt == 2:
+                if code not in {429, 500, 502, 503, 504, 524} or attempt == 2:
                     raise AgentError(f"Model HTTP {code}; check credentials/model/API configuration") from None
-            except (TimeoutError, socket.timeout, urllib.error.URLError):
+            except (TimeoutError, socket.timeout, urllib.error.URLError, http.client.RemoteDisconnected):
                 self.event(event="model_network_error", attempt=attempt + 1)
                 if attempt >= 1:
                     raise AgentError("Model connection failed or timed out") from None
@@ -161,8 +162,13 @@ class OnlineProvider:
         content = message["content"]
         if not isinstance(content, str):
             raise ModelOutputError("Model content must be JSON text")
+        candidate = content.strip()
+        lines = candidate.splitlines()
+        if (len(lines) >= 3 and lines[0].strip().lower() in {"```", "```json"}
+                and lines[-1].strip() == "```"):
+            candidate = "\n".join(lines[1:-1])
         try:
-            data = strict_json(content)
+            data = strict_json(candidate)
         except AgentError as exc:
             raise ModelOutputError("Model content is not valid JSON") from exc
         if not isinstance(data, dict):

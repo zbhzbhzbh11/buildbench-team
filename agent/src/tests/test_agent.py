@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -424,6 +425,33 @@ class WireTests(unittest.TestCase):
             response = self.provider.complete(ModelRequest("Return JSON", {}))
         self.assertTrue(response.data["ok"])
         self.assertEqual(self.budget.calls, 2)
+
+    def test_gateway_timeout_retry(self):
+        self.queue.extend([(524, {}, {}), (200, self.envelope(), {})])
+        with patch("src.llm_client.time.sleep"):
+            response = self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertTrue(response.data["ok"])
+        self.assertEqual(self.budget.calls, 2)
+
+    def test_remote_disconnect_has_bounded_retry(self):
+        with patch.object(self.provider.opener, "open",
+                          side_effect=http.client.RemoteDisconnected("synthetic")), \
+                patch("src.llm_client.time.sleep"), self.assertRaises(AgentError):
+            self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertEqual(self.budget.calls, 2)
+
+    def test_single_json_code_fence_is_accepted(self):
+        value = self.envelope()
+        value["choices"][0]["message"]["content"] = '```json\n{"ok": true}\n```'
+        self.queue.append((200, value, {}))
+        self.assertEqual(self.provider.complete(ModelRequest("Return JSON", {})).data, {"ok": True})
+
+    def test_prose_wrapped_json_is_rejected(self):
+        value = self.envelope()
+        value["choices"][0]["message"]["content"] = 'Result: {"ok": true}'
+        self.queue.append((200, value, {}))
+        with self.assertRaises(AgentError):
+            self.provider.complete(ModelRequest("Return JSON", {}))
 
     def test_redirect_is_never_followed(self):
         self.queue.append((302, {}, {"Location": "/other"}))
