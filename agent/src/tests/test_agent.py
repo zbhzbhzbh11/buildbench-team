@@ -17,7 +17,7 @@ from src.common import AgentError, Budget, BudgetError, atomic_write, digest, js
 from src.dev_driver import development_budget_from_env, main as dev_main
 from src.edit_tools import Transaction
 from src.evidence import EvidenceStore, Inspector
-from src.llm_client import ModelConfig, ModelRequest, ModelResponse, OnlineProvider
+from src.llm_client import ModelConfig, ModelOutputError, ModelRequest, ModelResponse, OnlineProvider
 from src.log_analyzer import analyze, lines
 from src.main import main as protocol_main
 from src.policy_guard import checked_file, editable, inventory, relative_path
@@ -150,6 +150,12 @@ class TempCase(unittest.TestCase):
         self.log.write_text("checking for feature\nprobe.c:1: error: intentional check\nconfigure: error: required library missing\n")
         self.assertEqual(analyze(self.log)["candidates"][0]["line"], 3)
 
+    def test_compiler_traceback_flag_is_not_a_failure(self):
+        self.log.write_text("gcc -DCYTHON_CLINE_IN_TRACEBACK=0 -c signals.c\nhelp2man: can't get `--help' info from ./tool\nmake: *** Error 255\n")
+        result = analyze(self.log)
+        self.assertEqual(result["candidates"][0]["line"], 2)
+        self.assertNotIn(1, [candidate["line"] for candidate in result["candidates"]])
+
     def test_huge_line_and_invalid_utf8_are_bounded(self):
         self.log.write_bytes(b"x" * 3000000 + b"\n" + b"bad\xff\n" + b"assertion failed\n")
         parsed = list(lines(self.log))
@@ -274,6 +280,43 @@ class TempCase(unittest.TestCase):
         proposals = iter([self.edit(new="return ("), self.edit()])
         report = self.controller("repair", lambda data: answer("edit_plan", [next(proposals)]))
         self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], 2)
+
+    def test_controller_recovers_from_nonconsecutive_format_errors(self):
+        invalid = answer()
+        invalid["confidence"] = 0.5
+        responses = iter([
+            invalid,
+            answer("inspect", requests=[{"tool": "list_files", "args": {"pattern": "*.py"}}]),
+            invalid,
+            answer(),
+        ])
+        report = self.controller("diagnose", lambda data: next(responses))
+        self.assertEqual(report["outcome"], "diagnosed")
+        self.assertEqual(report["model_attempts"], 4)
+
+    def test_controller_blocks_three_consecutive_format_errors(self):
+        def invalid(_):
+            response = answer()
+            response["confidence"] = 0.5
+            return response
+        report = self.controller("diagnose", invalid)
+        self.assertEqual(report["outcome"], "blocked")
+        self.assertIn("'confidence'", report["stop_reason"])
+        self.assertEqual(report["model_attempts"], 3)
+
+    def test_controller_retries_invalid_model_json(self):
+        budget = Budget()
+        class Flaky:
+            calls = 0
+            def complete(self, request):
+                budget.reserve(1, 1)
+                self.calls += 1
+                if self.calls == 1:
+                    raise ModelOutputError("Model content is not valid JSON")
+                return ModelResponse(answer(), "synthetic", "local", 1, 1)
+        report = run(self.ws, "diagnose", Flaky(), budget, RunLog(self.ws.output_run()))
+        self.assertEqual(report["outcome"], "diagnosed")
         self.assertEqual(report["model_attempts"], 2)
 
     def test_credentials_redacted_before_logging(self):
