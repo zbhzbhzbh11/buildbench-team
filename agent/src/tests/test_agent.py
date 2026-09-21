@@ -324,6 +324,63 @@ class TempCase(unittest.TestCase):
         self.assertEqual(report["outcome"], "diagnosed")
         self.assertEqual(report["model_attempts"], 2)
 
+    def test_controller_skips_duplicate_tools_without_charging(self):
+        repeated = {"tool": "list_files", "args": {"pattern": "*.py"}}
+        responses = iter([
+            answer("inspect", requests=[repeated]),
+            answer("inspect", requests=[repeated]),
+            answer(),
+        ])
+        report = self.controller("diagnose", lambda data: next(responses))
+        self.assertEqual(report["outcome"], "diagnosed")
+        self.assertEqual(report["tool_calls"], 1)
+        self.assertEqual(report["controller"]["duplicate_requests_skipped"], 1)
+        self.assertEqual(report["controller"]["stagnant_rounds"], 1)
+
+    def test_controller_forces_terminal_response_after_two_stagnant_rounds(self):
+        repeated = {"tool": "search_text", "args": {"query": "missing", "pattern": "*.py"}}
+        calls = 0
+
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if "Evidence gathering is closed" in data["instruction"]:
+                return answer()
+            return answer("inspect", requests=[repeated])
+
+        report = self.controller("diagnose", respond)
+        self.assertEqual(report["outcome"], "diagnosed")
+        self.assertEqual(calls, 4)
+        self.assertEqual(report["tool_calls"], 1)
+        self.assertTrue(report["controller"]["forced_terminal"])
+        self.assertEqual(report["controller"]["forced_terminal_reason"], "no_new_evidence")
+
+    def test_controller_blocks_model_that_ignores_forced_terminal(self):
+        repeated = {"tool": "search_text", "args": {"query": "missing", "pattern": "*.py"}}
+        report = self.controller("diagnose", lambda data: answer("inspect", requests=[repeated]))
+        self.assertEqual(report["outcome"], "blocked")
+        self.assertEqual(report["stop_reason"], "evidence_loop_exhausted")
+        self.assertEqual(report["tool_calls"], 1)
+
+    def test_controller_reserves_model_calls_for_terminal_response(self):
+        budget = Budget(max_calls=3)
+        calls = 0
+
+        class Fake:
+            def complete(self, request):
+                nonlocal calls
+                budget.reserve(1, 1)
+                calls += 1
+                if "Evidence gathering is closed" in request.data["instruction"]:
+                    return ModelResponse(answer(), "synthetic", "local", 1, 1)
+                inspect = answer("inspect", requests=[{"tool": "list_files", "args": {"pattern": "*.py"}}])
+                return ModelResponse(inspect, "synthetic", "local", 1, 1)
+
+        report = run(self.ws, "diagnose", Fake(), budget, RunLog(self.ws.output_run()))
+        self.assertEqual(report["outcome"], "diagnosed")
+        self.assertEqual(calls, 2)
+        self.assertEqual(report["controller"]["forced_terminal_reason"], "model_call_reserve")
+
     def test_credentials_redacted_before_logging(self):
         output = self.ws.output_run()
         logger = RunLog(output, "synthetic-secret-value")

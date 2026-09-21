@@ -15,6 +15,28 @@ from .policy_guard import inventory
 from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
 
 
+MAX_INSPECT_ROUNDS = 8
+MAX_STAGNANT_ROUNDS = 2
+TERMINAL_CALL_RESERVE = 2
+
+
+def request_key(request: dict) -> str:
+    """Return a stable key even when JSON object keys arrive in a different order."""
+    normalized = json.dumps(request, ensure_ascii=False, sort_keys=True,
+                            separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return digest(normalized)
+
+
+def terminal_reason(budget: Budget, inspect_rounds: int, stagnant_rounds: int) -> str | None:
+    if stagnant_rounds >= MAX_STAGNANT_ROUNDS:
+        return "no_new_evidence"
+    if inspect_rounds >= MAX_INSPECT_ROUNDS:
+        return "inspect_round_limit"
+    if budget.max_calls - budget.calls <= TERMINAL_CALL_RESERVE:
+        return "model_call_reserve"
+    return None
+
+
 class RunLog:
     def __init__(self, output: Path, secret: str = ""):
         self.output, self.secret = output, secret
@@ -60,7 +82,8 @@ def collect(workspace):
     return summary, evidence, inspector
 
 
-def result(workspace, output, log, budget, evidence, outcome, reason, history, checks=None, report_mode=None):
+def result(workspace, output, log, budget, evidence, outcome, reason, history, checks=None,
+           report_mode=None, controller=None):
     actual = inventory(workspace.repo, workspace.prefix)
     modified = sorted(p for p in set(actual) | set(workspace.baseline) if actual.get(p) != workspace.baseline.get(p))
     report = {"schema_version": "dev-diagnosis.1", "agent_version": __version__,
@@ -70,7 +93,8 @@ def result(workspace, output, log, budget, evidence, outcome, reason, history, c
               "case_metadata": workspace.metadata, "evidence": evidence.items, "history": history,
               "modified_paths": modified, "verification": checks or [],
               "target_validation": "not_run", "model_attempts": budget.calls,
-              "tool_calls": budget.tools, "reserved_token_upper_bound": budget.charged_tokens}
+              "tool_calls": budget.tools, "reserved_token_upper_bound": budget.charged_tokens,
+              "controller": controller or {}}
     log.save("diagnosis.json", report)
     log.save("agent-result.json", {"schema_version": "0.1", "status": "completed",
                                     "message": reason + "; target validation not run", "modified_paths": modified})
@@ -81,17 +105,34 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog, report_mod
     summary, evidence, inspector = collect(workspace)
     log.save("evidence.json", {"summary": summary, "evidence": evidence.items})
     history, seen, feedback = [], set(), []
+    executed_requests = {request_key({"tool": "list_files", "args": {"pattern": "*"}})}
+    control = {"inspect_rounds": 0, "stagnant_rounds": 0, "duplicate_requests_skipped": 0,
+               "forced_terminal": False, "forced_terminal_reason": None}
     if phase == "evidence":
         return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history,
-                      report_mode=report_mode)
-    edits_rejected, consecutive_format_errors = 0, 0
+                      report_mode=report_mode, controller=control)
+    edits_rejected, consecutive_format_errors, forced_inspect_rejections = 0, 0, 0
     try:
         while True:
             budget.check()
             context = evidence.context()
+            stop_inspecting = terminal_reason(budget, control["inspect_rounds"], control["stagnant_rounds"])
+            if stop_inspecting:
+                if not control["forced_terminal"]:
+                    log.event(event="forced_terminal", reason=stop_inspecting,
+                              inspect_rounds=control["inspect_rounds"], stagnant_rounds=control["stagnant_rounds"])
+                control["forced_terminal"] = True
+                control["forced_terminal_reason"] = stop_inspecting
+            if control["forced_terminal"]:
+                terminal_action = "diagnosis" if phase == "diagnose" else "edit_plan or diagnosis"
+                instruction = ("Evidence gathering is closed. Do not use inspect or request tools. "
+                               f"Return {terminal_action} now using the available evidence.")
+            else:
+                instruction = ("diagnose forbids edits" if phase == "diagnose" else
+                               "Gather only new evidence, then propose a minimal edit_plan")
             request = {"phase": phase, "case": workspace.metadata, "allowed_prefix": workspace.prefix,
                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
-                       "instruction": "diagnose forbids edits" if phase == "diagnose" else "Gather evidence then propose a minimal edit_plan"}
+                       "instruction": instruction}
             try:
                 response = provider.complete(ModelRequest(SYSTEM, request))
             except ModelOutputError as exc:
@@ -128,21 +169,47 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog, report_mod
                             "response": data})
             log.save("history.json", history)
             fingerprint = digest(json_bytes(data))
-            if fingerprint in seen:
+            if fingerprint in seen and action != "inspect":
                 raise AgentError("Repeated response without new evidence")
             seen.add(fingerprint)
             if action == "inspect":
+                if control["forced_terminal"]:
+                    forced_inspect_rejections += 1
+                    feedback.append({"error": "Evidence gathering is closed; return a terminal response now"})
+                    log.event(event="forced_inspect_rejected", attempt=forced_inspect_rejections)
+                    if forced_inspect_rejections >= 2:
+                        raise AgentError("evidence_loop_exhausted")
+                    continue
+                control["inspect_rounds"] += 1
+                new_evidence, duplicates = 0, 0
                 for req in data["requests"]:
+                    key = request_key(req)
+                    if key in executed_requests:
+                        duplicates += 1
+                        control["duplicate_requests_skipped"] += 1
+                        log.event(event="duplicate_tool_skipped", tool=req["tool"])
+                        continue
+                    executed_requests.add(key)
                     budget.tool()
                     try:
                         item = inspector.call(req["tool"], req["args"])
+                        new_evidence += 1
                         log.event(event="read_tool", tool=req["tool"], evidence_id=item["id"])
                     except (AgentError, OSError) as exc:
                         feedback.append({"tool": req["tool"], "error": str(exc) if isinstance(exc, AgentError) else "File unavailable"})
+                if new_evidence:
+                    control["stagnant_rounds"] = 0
+                else:
+                    control["stagnant_rounds"] += 1
+                feedback.append({"inspection_round": control["inspect_rounds"], "new_evidence": new_evidence,
+                                 "duplicates_skipped": duplicates,
+                                 "message": "Repeated requests were not executed or charged"})
+                log.event(event="inspection_round", round=control["inspect_rounds"], new_evidence=new_evidence,
+                          duplicates_skipped=duplicates, stagnant_rounds=control["stagnant_rounds"])
                 continue
             if action == "diagnosis":
                 return result(workspace, log.output, log, budget, evidence, "diagnosed", "Model diagnosis completed", history,
-                              report_mode=report_mode)
+                              report_mode=report_mode, controller=control)
             try:
                 transaction = Transaction(workspace, evidence, data["edits"], log.output)
                 checks = transaction.check()
@@ -159,7 +226,7 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog, report_mod
             log.save("edit-plan.json", data)
             if phase == "edit":
                 return result(workspace, log.output, log, budget, evidence, "preview_ready", "Edit preview only", history,
-                              checks, report_mode)
+                              checks, report_mode=report_mode, controller=control)
             transaction.apply()
             try:
                 checks = transaction.check()
@@ -174,10 +241,11 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog, report_mod
                     if e.get("path") in changed:
                         e["stale"] = True
                 return result(workspace, log.output, log, budget, evidence, "candidate_unverified",
-                              "Candidate applied; only L0 static checks passed", history, checks, report_mode)
+                              "Candidate applied; only L0 static checks passed", history, checks,
+                              report_mode=report_mode, controller=control)
             except BaseException:
                 transaction.rollback()
                 raise
     except AgentError as exc:
         return result(workspace, log.output, log, budget, evidence, "blocked", str(exc), history,
-                      report_mode=report_mode)
+                      report_mode=report_mode, controller=control)
