@@ -18,6 +18,27 @@ class UnavailableProvider:
         raise AgentError(self.reason)
 
 
+def development_budget_from_env() -> Budget:
+    """Load bounded, development-only budget overrides from the environment."""
+    fields = {
+        "seconds": ("BB_DEV_RUN_TIMEOUT_S", 600.0, 60.0, 3600.0, float),
+        "max_calls": ("BB_DEV_MODEL_MAX_CALLS", 10, 1, 50, int),
+        "max_tools": ("BB_DEV_TOOL_MAX_CALLS", 40, 1, 200, int),
+        "token_limit": ("BB_DEV_MODEL_TOKEN_BUDGET", 80000, 10000, 1000000, int),
+    }
+    values = {}
+    for field, (name, default, minimum, maximum, parser) in fields.items():
+        raw = os.environ.get(name)
+        try:
+            value = default if raw is None else parser(raw)
+        except ValueError as exc:
+            raise AgentError(f"{name} must be a number") from exc
+        if not minimum <= value <= maximum:
+            raise AgentError(f"{name} must be between {minimum:g} and {maximum:g}")
+        values[field] = value
+    return Budget(**values)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Development-only public-case repair agent")
     parser.add_argument("--phase", choices=["prepare", "evidence", "ping", "diagnose", "edit", "repair"], required=True)
@@ -42,7 +63,7 @@ def main(argv=None) -> int:
         workspace = Workspace.load(args.workspace)
         output = workspace.output_run()
         logger = RunLog(output, os.environ.get("BB_DEV_MODEL_API_KEY", ""))
-        budget = Budget()
+        budget = development_budget_from_env()
         provider = None
         if args.phase != "evidence":
             try:

@@ -54,8 +54,12 @@ printf '\n'
 | `BB_DEV_MODEL_MAX_OUTPUT` | 4000 | 输出预算，范围 128–16000 Token |
 | `BB_DEV_MODEL_TOKEN_FIELD` | `max_completion_tokens` | 仅在服务要求时改为 `max_tokens` |
 | `BB_DEV_MODEL_JSON_MODE` | 1 | 服务不支持 `response_format` 时设为 0；仍执行本地结构校验 |
+| `BB_DEV_MODEL_TOKEN_BUDGET` | 80000 | 单次开发流程的保守总 Token 预算，范围 10000–1000000 |
+| `BB_DEV_MODEL_MAX_CALLS` | 10 | 单次开发流程的模型调用上限，范围 1–50 |
+| `BB_DEV_TOOL_MAX_CALLS` | 40 | 单次开发流程的只读工具调用上限，范围 1–200 |
+| `BB_DEV_RUN_TIMEOUT_S` | 600 | 单次开发流程总时限，范围 60–3600 秒 |
 
-不自动切换付费模型。拒绝重定向；HTTP 仅允许用于回环地址开发测试。接口未返回用量时保持空值，预算使用保守的 UTF-8 字节数、输出限额和额外开销进行预留，可能与实际账单不同。凭证及传输错误响应正文不记录到日志。
+预算覆盖只由本地开发入口 `src.dev_driver` 读取；正式协议入口 `src.main` 始终使用固定默认预算。不自动切换付费模型。拒绝重定向；HTTP 仅允许用于回环地址开发测试。接口未返回用量时保持空值，预算使用保守的 UTF-8 字节数、输出限额和额外开销进行预留，可能与实际账单不同。凭证及传输错误响应正文不记录到日志。
 
 ## 开发流程
 

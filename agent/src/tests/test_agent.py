@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from src.case_loader import Workspace, prepare
 from src.common import AgentError, Budget, BudgetError, atomic_write, digest, json_bytes, strict_json
-from src.dev_driver import main as dev_main
+from src.dev_driver import development_budget_from_env, main as dev_main
 from src.edit_tools import Transaction
 from src.evidence import EvidenceStore, Inspector
 from src.llm_client import ModelConfig, ModelRequest, ModelResponse, OnlineProvider
@@ -181,6 +181,30 @@ class TempCase(unittest.TestCase):
         report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["modified_paths"], [])
+
+    def test_development_budget_defaults_and_overrides(self):
+        with patch.dict(os.environ, {}, clear=True):
+            budget = development_budget_from_env()
+        self.assertEqual((budget.seconds, budget.max_calls, budget.max_tools, budget.token_limit),
+                         (600, 10, 40, 80000))
+        overrides = {
+            "BB_DEV_RUN_TIMEOUT_S": "1200",
+            "BB_DEV_MODEL_MAX_CALLS": "20",
+            "BB_DEV_TOOL_MAX_CALLS": "80",
+            "BB_DEV_MODEL_TOKEN_BUDGET": "160000",
+        }
+        with patch.dict(os.environ, overrides, clear=True):
+            budget = development_budget_from_env()
+        self.assertEqual((budget.seconds, budget.max_calls, budget.max_tools, budget.token_limit),
+                         (1200, 20, 80, 160000))
+
+    def test_development_budget_rejects_invalid_values(self):
+        for name, value in [("BB_DEV_RUN_TIMEOUT_S", "fast"),
+                            ("BB_DEV_MODEL_MAX_CALLS", "0"),
+                            ("BB_DEV_TOOL_MAX_CALLS", "201"),
+                            ("BB_DEV_MODEL_TOKEN_BUDGET", "9999")]:
+            with self.subTest(name=name), patch.dict(os.environ, {name: value}, clear=True), self.assertRaises(AgentError):
+                development_budget_from_env()
 
     def test_protocol_uses_repair_phase_with_explicit_provider(self):
         (self.ws.repo / "input").mkdir()
