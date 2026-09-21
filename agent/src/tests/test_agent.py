@@ -182,6 +182,20 @@ class TempCase(unittest.TestCase):
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["modified_paths"], [])
 
+    def test_protocol_uses_repair_phase_with_explicit_provider(self):
+        (self.ws.repo / "input").mkdir()
+        (self.ws.repo / "input" / "example.c").write_text("int x = 1;\n")
+        synthetic = {"stop_reason": "Synthetic repair completed", "modified_paths": ["input/example.c"]}
+        with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root)}, clear=True), \
+                patch("src.main.ModelConfig.from_env", return_value=object()), \
+                patch("src.main.OnlineProvider", return_value=object()), \
+                patch("src.main.run", return_value=synthetic) as invoke, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(protocol_main(), 0)
+        self.assertEqual(invoke.call_args.args[1], "repair")
+        report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
+        self.assertEqual(report["modified_paths"], ["input/example.c"])
+
     def test_protocol_excludes_large_dependency_tree(self):
         (self.ws.repo / "input").mkdir()
         (self.ws.repo / "input" / "example.c").write_text("int x;\n")

@@ -1,6 +1,6 @@
-# my-agent 0.2.0 — 在线开发初版
+# my-agent 0.3.0 — 通用修复开发基线
 
-这是开发原型，尚不是合格的比赛提交包。使用 Python 3.11 标准库，无需安装第三方依赖；实现和自测均位于 `src/`。
+这是开发原型，尚不是合格的正式比赛提交包。使用 Python 3.11 标准库，无需安装第三方依赖；实现和自测均位于 `src/`。仓库中的 `examples/hello-agent/` 保存已通过官方 Hosted Smoke Test 的 rc.3 快速开始示例，仅作为协议回归基准，不参与本 Agent 的通用修复决策。
 
 ## 架构与实现范围
 
@@ -89,6 +89,6 @@ python3 -m unittest discover -s src/tests -v
 
 ## 比赛协议入口
 
-`python -m src.main` 读取 `BB_WORKSPACE`，遵循 v0.1 输出结构。当前未接入正式比赛模型通道，因此记录阻塞和无修改结果后正常退出，不会修复 hello，也未通过 `bb ready`。此入口不使用开发联网开关。正式参赛前必须接入官方允许的模型提供方，再重新运行协议检查和干净目标构建验证。
+`python -m src.main` 读取 `BB_WORKSPACE`，遵循 v0.1 输出结构，并在显式提供完整 `BB_DEV_*` 配置时执行通用 `repair` 流程。未配置 Provider 时会记录阻塞和无修改结果后正常退出；不会回退到 Hello 固定答案。`BB_DEV_*` 只用于本地开发，当前 Hosted Runner 不会注入这些变量且禁用网络。正式参赛前仍须按组委会公布的接口接入允许的模型提供方，再重新运行协议检查和干净目标构建验证。
 
 实现时参考的接口文档：[Chat Completions](https://developers.openai.com/api/reference/resources/chat)、[结构化输出与 JSON 模式](https://developers.openai.com/api/docs/guides/structured-outputs)。JSON 模式本身不保证结构有效，Agent 会在本地继续校验。
