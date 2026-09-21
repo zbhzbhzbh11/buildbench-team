@@ -60,11 +60,11 @@ def collect(workspace):
     return summary, evidence, inspector
 
 
-def result(workspace, output, log, budget, evidence, outcome, reason, history, checks=None):
+def result(workspace, output, log, budget, evidence, outcome, reason, history, checks=None, report_mode=None):
     actual = inventory(workspace.repo, workspace.prefix)
     modified = sorted(p for p in set(actual) | set(workspace.baseline) if actual.get(p) != workspace.baseline.get(p))
     report = {"schema_version": "dev-diagnosis.1", "agent_version": __version__,
-              "mode": "development" if workspace.development else "protocol",
+              "mode": report_mode or ("development" if workspace.development else "protocol"),
               "outcome": outcome, "stop_reason": reason, "prompt_version": PROMPT_VERSION,
               "prompt_sha256": digest(SYSTEM.encode()), "execution_arch": platform.machine(),
               "case_metadata": workspace.metadata, "evidence": evidence.items, "history": history,
@@ -77,12 +77,13 @@ def result(workspace, output, log, budget, evidence, outcome, reason, history, c
     return report
 
 
-def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
+def run(workspace, phase: str, provider, budget: Budget, log: RunLog, report_mode=None):
     summary, evidence, inspector = collect(workspace)
     log.save("evidence.json", {"summary": summary, "evidence": evidence.items})
     history, seen, feedback = [], set(), []
     if phase == "evidence":
-        return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history)
+        return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history,
+                      report_mode=report_mode)
     edits_rejected, consecutive_format_errors = 0, 0
     try:
         while True:
@@ -140,7 +141,8 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                         feedback.append({"tool": req["tool"], "error": str(exc) if isinstance(exc, AgentError) else "File unavailable"})
                 continue
             if action == "diagnosis":
-                return result(workspace, log.output, log, budget, evidence, "diagnosed", "Model diagnosis completed", history)
+                return result(workspace, log.output, log, budget, evidence, "diagnosed", "Model diagnosis completed", history,
+                              report_mode=report_mode)
             try:
                 transaction = Transaction(workspace, evidence, data["edits"], log.output)
                 checks = transaction.check()
@@ -156,7 +158,8 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
             atomic_write(log.output / "candidate.diff", transaction.diff.encode("utf-8"))
             log.save("edit-plan.json", data)
             if phase == "edit":
-                return result(workspace, log.output, log, budget, evidence, "preview_ready", "Edit preview only", history, checks)
+                return result(workspace, log.output, log, budget, evidence, "preview_ready", "Edit preview only", history,
+                              checks, report_mode)
             transaction.apply()
             try:
                 checks = transaction.check()
@@ -171,9 +174,10 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                     if e.get("path") in changed:
                         e["stale"] = True
                 return result(workspace, log.output, log, budget, evidence, "candidate_unverified",
-                              "Candidate applied; only L0 static checks passed", history, checks)
+                              "Candidate applied; only L0 static checks passed", history, checks, report_mode)
             except BaseException:
                 transaction.rollback()
                 raise
     except AgentError as exc:
-        return result(workspace, log.output, log, budget, evidence, "blocked", str(exc), history)
+        return result(workspace, log.output, log, budget, evidence, "blocked", str(exc), history,
+                      report_mode=report_mode)

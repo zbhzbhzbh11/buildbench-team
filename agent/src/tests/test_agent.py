@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from src.case_loader import Workspace, prepare
 from src.common import AgentError, Budget, BudgetError, atomic_write, digest, json_bytes, strict_json
+from src.container_dev import main as container_dev_main
 from src.dev_driver import development_budget_from_env, main as dev_main
 from src.edit_tools import Transaction
 from src.evidence import EvidenceStore, Inspector
@@ -187,6 +188,10 @@ class TempCase(unittest.TestCase):
         report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["modified_paths"], [])
+
+    def test_networked_container_entrypoint_requires_explicit_opt_in(self):
+        with patch.dict(os.environ, {}, clear=True), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(container_dev_main(["--workspace", str(self.ws.root)]), 2)
 
     def test_development_budget_defaults_and_overrides(self):
         with patch.dict(os.environ, {}, clear=True):

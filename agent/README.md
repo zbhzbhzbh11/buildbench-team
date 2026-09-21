@@ -77,6 +77,20 @@ python3 -m src.dev_driver --phase repair --workspace /absolute/path/to/new-dev-w
 
 `repair` 会重新请求模型，无法保证与此前预览产生相同补丁。
 
+## 联网 Docker 开发测试
+
+仓库根目录的 `tools/run-networked-development-case.sh` 可以在隔离 Docker 容器中运行本地正式 Agent，并通过只读 secret 挂载加载 API Key。它明确属于开发测试，不是官方 `./bb ready`：容器启用网络，运行结果标记为 `development_networked_container`，且不会生成可上传 ZIP。
+
+```bash
+chmod 600 "$HOME/.config/buildbench/deepseek.key"
+./tools/run-networked-development-case.sh \
+  --case /absolute/path/to/public-case \
+  --workspace /tmp/new-buildbench-networked-workspace \
+  --phase ping
+```
+
+先用 `ping` 验证容器网络和凭据，再为每个 `diagnose`、`edit` 或 `repair` 阶段指定另一个全新工作区。工作区必须是尚不存在的新路径。当前脚本支持含一个 `.dsc` 的 Debian 公开 Case。Key 不写入命令参数、Agent、工作区或 Git；脚本将它只读挂载到短生命周期容器，并在容器进程启动时读取。不要把该结果描述为官方 `ready` 或完整目标构建通过。
+
 输出包括 `evidence.json`、`history.json`、`diagnosis.json`、`events.jsonl` 和 `agent-result.json`；编辑阶段另有 `edit-plan.json` 和 `candidate.diff`，应用时在 `backups/` 保存原始字节。它们均为 Agent 包外的运行产物。变更路径由实际文件摘要与模式计算。
 
 退出码 0 表示开发阶段完成，2 表示配置、预算、策略或提供方阻塞，1 表示意外内部错误。`candidate_unverified` 表示未执行功能测试或目标构建。
