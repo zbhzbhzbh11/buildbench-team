@@ -9,7 +9,7 @@ from . import __version__
 from .common import AgentError, Budget, BudgetError, atomic_write, digest, json_bytes, write_json
 from .edit_tools import Transaction
 from .evidence import EvidenceStore, Inspector
-from .llm_client import ModelRequest
+from .llm_client import ModelOutputError, ModelRequest
 from .log_analyzer import analyze, window
 from .policy_guard import inventory
 from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
@@ -83,7 +83,7 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
     history, seen, feedback = [], set(), []
     if phase == "evidence":
         return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history)
-    edits_rejected, format_errors = 0, 0
+    edits_rejected, consecutive_format_errors = 0, 0
     try:
         while True:
             budget.check()
@@ -91,7 +91,14 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
             request = {"phase": phase, "case": workspace.metadata, "allowed_prefix": workspace.prefix,
                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
                        "instruction": "diagnose forbids edits" if phase == "diagnose" else "Gather evidence then propose a minimal edit_plan"}
-            response = provider.complete(ModelRequest(SYSTEM, request))
+            try:
+                response = provider.complete(ModelRequest(SYSTEM, request))
+            except ModelOutputError as exc:
+                consecutive_format_errors += 1
+                feedback.append({"error": str(exc)})
+                if consecutive_format_errors >= 3:
+                    raise
+                continue
             data = response.data
             try:
                 validate(data)
@@ -109,11 +116,12 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                 if action == "edit_plan" and (phase == "diagnose" or not data["edits"]):
                     raise AgentError("Edits are not allowed or edit_plan is empty")
             except AgentError as exc:
-                format_errors += 1
+                consecutive_format_errors += 1
                 feedback.append({"error": str(exc)})
-                if format_errors > 1:
+                if consecutive_format_errors >= 3:
                     raise
                 continue
+            consecutive_format_errors = 0
             history.append({"model": response.model, "request_id": response.request_id,
                             "input_tokens": response.input_tokens, "output_tokens": response.output_tokens,
                             "response": data})

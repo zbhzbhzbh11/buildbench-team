@@ -13,6 +13,10 @@ from typing import Protocol
 from .common import AgentError, Budget, digest, json_bytes, strict_json
 
 
+class ModelOutputError(AgentError):
+    """The transport succeeded, but the model completion is unusable."""
+
+
 @dataclass(frozen=True)
 class ModelRequest:
     system_prompt: str
@@ -153,13 +157,16 @@ class OnlineProvider:
         if message.get("refusal"):
             raise AgentError("Model refused the request")
         if choice.get("finish_reason") != "stop":
-            raise AgentError("Model output is incomplete or not a JSON completion")
+            raise ModelOutputError("Model output is incomplete or not a JSON completion")
         content = message["content"]
         if not isinstance(content, str):
-            raise AgentError("Model content must be JSON text")
-        data = strict_json(content)
+            raise ModelOutputError("Model content must be JSON text")
+        try:
+            data = strict_json(content)
+        except AgentError as exc:
+            raise ModelOutputError("Model content is not valid JSON") from exc
         if not isinstance(data, dict):
-            raise AgentError("Model content must be a JSON object")
+            raise ModelOutputError("Model content must be a JSON object")
         usage = envelope.get("usage") or {}
         def count(name):
             value = usage.get(name)
