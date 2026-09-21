@@ -1,7 +1,7 @@
 schema_version: "0.1"
 agent:
-  name: "my-agent-smoke-demo"
-  version: "0.1.0"
+  name: "my-agent-offline-smoke"
+  version: "0.2.2-offline.1"
 runtime:
   type: "managed"
   profile: "python-3.11"
@@ -11,3 +11,4 @@ entrypoint:
   - "src.main"
 protocol:
   version: "0.1"
+

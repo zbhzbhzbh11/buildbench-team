@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+import json
+import os
+import socket
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from .common import AgentError, Budget, digest, json_bytes, strict_json
+
+
+@dataclass(frozen=True)
+class ModelRequest:
+    system_prompt: str
+    data: dict
+
+
+@dataclass(frozen=True)
+class ModelResponse:
+    data: dict
+    model: str
+    request_id: str | None
+    input_tokens: int | None
+    output_tokens: int | None
+
+
+class ModelProvider(Protocol):
+    def complete(self, request: ModelRequest) -> ModelResponse: ...
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    base_url: str
+    model: str
+    api_key: str = field(repr=False)
+    timeout: int = 60
+    max_output: int = 4000
+    token_field: str = "max_completion_tokens"
+    json_mode: bool = True
+
+    @classmethod
+    def from_env(cls):
+        raise AgentError("Model calls disabled in offline smoke copy")
+
+    @classmethod
+    def from_runtime_env(cls):
+        """Project-defined runtime configuration, NOT an organizer API contract."""
+        raise AgentError("Model calls disabled in offline smoke copy")
+
+    @classmethod
+    def _from_env(cls, prefix):
+        if os.environ.get(prefix + "ALLOW_NETWORK") != "1":
+            raise AgentError(f"Set {prefix}ALLOW_NETWORK=1 only in an authorized model runtime")
+        if os.environ.get(prefix + "MODEL_PROVIDER", "openai-compatible") != "openai-compatible":
+            raise AgentError("Only openai-compatible provider is implemented")
+        values = [os.environ.get(k, "").strip() for k in
+                  (prefix + "MODEL_BASE_URL", prefix + "MODEL_NAME", prefix + "MODEL_API_KEY")]
+        if not all(values):
+            raise AgentError(f"Set {prefix}MODEL_BASE_URL, {prefix}MODEL_NAME and {prefix}MODEL_API_KEY")
+        try:
+            config = cls(*values, timeout=int(os.environ.get(prefix + "MODEL_TIMEOUT_S", "60")),
+                         max_output=int(os.environ.get(prefix + "MODEL_MAX_OUTPUT", "4000")),
+                         token_field=os.environ.get(prefix + "MODEL_TOKEN_FIELD", "max_completion_tokens"),
+                         json_mode=os.environ.get(prefix + "MODEL_JSON_MODE", "1") == "1")
+        except ValueError as exc:
+            raise AgentError("Invalid numeric model configuration") from exc
+        config.validate()
+        return config
+
+    def validate(self):
+        try:
+            url = urllib.parse.urlsplit(self.base_url)
+            _ = url.port
+        except ValueError as exc:
+            raise AgentError("Invalid model URL") from exc
+        local = url.hostname in {"127.0.0.1", "localhost", "::1"}
+        if (not url.hostname or url.username or url.password or url.query or url.fragment
+                or not (url.scheme == "https" or (url.scheme == "http" and local))):
+            raise AgentError("Use HTTPS base URL without embedded credentials/query; HTTP is loopback-only")
+        if not self.model or not self.api_key or any(c in self.api_key for c in "\r\n"):
+            raise AgentError("Invalid model name or credential")
+        if not 1 <= self.timeout <= 180 or not 128 <= self.max_output <= 16000:
+            raise AgentError("Model timeout/output limit out of range")
+        if self.token_field not in {"max_completion_tokens", "max_tokens"}:
+            raise AgentError("Unsupported output-token parameter")
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class OnlineProvider:
+    def __init__(self, config: ModelConfig, budget: Budget, event=lambda **kw: None):
+        config.validate()
+        self.config, self.budget, self.event = config, budget, event
+        self.opener = urllib.request.build_opener(NoRedirect())
+
+    def complete(self, request: ModelRequest) -> ModelResponse:
+        cfg = self.config
+        user_text = json.dumps(request.data, ensure_ascii=False, allow_nan=False)
+        if len(user_text.encode("utf-8")) > 40000:
+            raise AgentError("Context exceeds 40 KiB; narrow the evidence")
+        body = {"model": cfg.model, "messages": [
+            {"role": "system", "content": request.system_prompt},
+            {"role": "user", "content": user_text}],
+            "stream": False, cfg.token_field: cfg.max_output}
+        if cfg.json_mode:
+            body["response_format"] = {"type": "json_object"}
+        payload = json_bytes(body)
+        url = cfg.base_url.rstrip("/") + "/chat/completions"
+        for attempt in range(3):
+            self.budget.reserve(len(payload), cfg.max_output)
+            started = time.monotonic()
+            req = urllib.request.Request(url, data=payload, method="POST", headers={
+                "Content-Type": "application/json", "Authorization": "Bearer " + cfg.api_key})
+            retry_after = 0
+            try:
+                with self.opener.open(req, timeout=min(cfg.timeout, self.budget.remaining())) as response:
+                    raw = response.read(1024 * 1024 + 1)
+                    if len(raw) > 1024 * 1024:
+                        raise AgentError("Model response exceeds 1 MiB")
+                    envelope = strict_json(raw.decode("utf-8"))
+                result = self._parse(envelope)
+                self.event(event="model_response", request_sha256=digest(payload),
+                           model=result.model, request_id=result.request_id,
+                           input_tokens=result.input_tokens, output_tokens=result.output_tokens,
+                           elapsed_seconds=round(time.monotonic() - started, 3))
+                return result
+            except urllib.error.HTTPError as exc:
+                code = exc.code
+                try:
+                    retry_after = min(15, max(0, float(exc.headers.get("Retry-After", "0"))))
+                except (ValueError, TypeError):
+                    pass
+                exc.close()
+                self.event(event="model_http_error", status_code=code, attempt=attempt + 1)
+                if code not in {429, 500, 502, 503, 504} or attempt == 2:
+                    raise AgentError(f"Model HTTP {code}; check credentials/model/API configuration") from None
+            except (TimeoutError, socket.timeout, urllib.error.URLError):
+                self.event(event="model_network_error", attempt=attempt + 1)
+                if attempt >= 1:
+                    raise AgentError("Model connection failed or timed out") from None
+            except (UnicodeDecodeError, KeyError, TypeError, IndexError, ValueError, AttributeError):
+                raise AgentError("Malformed model response envelope") from None
+            delay = max(retry_after, 1 + attempt)
+            if self.budget.remaining() <= delay:
+                raise AgentError("Insufficient time for model retry")
+            time.sleep(delay)
+        raise AgentError("Model retry limit reached")
+
+    @staticmethod
+    def _parse(envelope) -> ModelResponse:
+        if not isinstance(envelope, dict):
+            raise AgentError("Model envelope must be an object")
+        choice = envelope["choices"][0]
+        message = choice["message"]
+        if message.get("refusal"):
+            raise AgentError("Model refused the request")
+        if choice.get("finish_reason") != "stop":
+            raise AgentError("Model output is incomplete or not a JSON completion")
+        content = message["content"]
+        if not isinstance(content, str):
+            raise AgentError("Model content must be JSON text")
+        data = strict_json(content)
+        if not isinstance(data, dict):
+            raise AgentError("Model content must be a JSON object")
+        usage = envelope.get("usage") or {}
+        def count(name):
+            value = usage.get(name)
+            return value if type(value) is int and value >= 0 else None
+        model = envelope.get("model")
+        request_id = envelope.get("id")
+        return ModelResponse(data, model if isinstance(model, str) else "unknown",
+                             request_id if isinstance(request_id, str) else None,
+                             count("prompt_tokens"), count("completion_tokens"))
+
