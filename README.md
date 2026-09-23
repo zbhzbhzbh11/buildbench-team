@@ -2,7 +2,7 @@
 
 Build-Bench 挑战赛（ICSE 2027）团队开发仓库。
 
-当前版本为 **my-agent 0.3.0 通用修复开发基线**，源码、配置和自测位于 [`agent/`](agent/)，运行方法见 [Agent 使用说明](agent/README.md)。使用 Python 3.11 标准库，无第三方依赖。
+此分支保存 **my-agent 0.4.2 通用修复开发基线**，源码、配置和自测位于 [`agent/`](agent/)，运行方法见 [Agent 使用说明](agent/README.md)。使用 Python 3.11 标准库，无第三方依赖。
 
 已完成证据提取、模型接口、受控修改与回滚流程。正式入口可在显式配置开发 Provider 后执行通用修复，但比赛 Provider 尚待接入。
 

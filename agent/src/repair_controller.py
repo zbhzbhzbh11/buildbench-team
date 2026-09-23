@@ -14,6 +14,27 @@ from .log_analyzer import analyze, window
 from .policy_guard import inventory
 from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
 
+MAX_INSPECT_ROUNDS = 7
+
+
+def normalize_read_windows(data: dict, log: RunLog) -> None:
+    """Clamp numeric read windows to the existing tool limits, without adding capabilities."""
+    if data.get("action") != "inspect" or not isinstance(data.get("requests"), list):
+        return
+    for request in data["requests"]:
+        if not isinstance(request, dict) or request.get("tool") not in {"read_file", "read_log_window"}:
+            continue
+        args = request.get("args")
+        if not isinstance(args, dict):
+            continue
+        limit = 160 if request["tool"] == "read_file" else 100
+        for field, lower, upper in (("start", 1, 10000000), ("count", 1, limit)):
+            value = args.get(field)
+            if type(value) is int and not lower <= value <= upper:
+                args[field] = max(lower, min(value, upper))
+                log.event(event="read_window_clamped", tool=request["tool"],
+                          field=field, requested=value, applied=args[field])
+
 
 class RunLog:
     def __init__(self, output: Path, secret: str = ""):
@@ -57,6 +78,19 @@ def collect(workspace):
                     inspector.call("read_file", {"path": candidates[0], "start": max(1, line - 30), "count": 61})
                 except (AgentError, OSError):
                     pass
+    # Include bounded packaging context even when the failure has no source:line hint.
+    # This is generic build-system discovery, never a Case-specific repair table.
+    build_names = {"Makefile", "makefile", "CMakeLists.txt", "meson.build", "configure.ac"}
+    packaging = [p for p in inspector.paths if
+                 Path(p).suffix == ".spec" or p.endswith(("debian/rules", "debian/control"))
+                 or Path(p).name in build_names]
+    for path in packaging[:4]:
+        if path in evidence.files:
+            continue
+        try:
+            inspector.call("read_file", {"path": path, "start": 1, "count": 120})
+        except (AgentError, OSError):
+            pass
     return summary, evidence, inspector
 
 
@@ -83,17 +117,32 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
     history, seen, feedback = [], set(), []
     if phase == "evidence":
         return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history)
-    edits_rejected, format_errors = 0, 0
+    edits_rejected, format_errors, inspect_rounds, convergence_errors = 0, 0, 0, 0
     try:
         while True:
             budget.check()
             context = evidence.context()
-            request = {"phase": phase, "case": workspace.metadata, "allowed_prefix": workspace.prefix,
+            must_finish = inspect_rounds >= MAX_INSPECT_ROUNDS
+            if phase == "diagnose":
+                instruction = ("Evidence gathering is complete. Do not request more tools; "
+                               "return action diagnosis now." if must_finish else
+                               "Gather evidence, then return a supported diagnosis without edits")
+            else:
+                instruction = ("Evidence gathering is complete. Do not request more tools; "
+                               "return action edit_plan now if the evidence supports a minimal repair, "
+                               "otherwise return action diagnosis." if must_finish else
+                               "Gather evidence then propose a minimal edit_plan")
+            repair_state = workspace.metadata.get("local_repair_state", {})
+            case_metadata = {key: value for key, value in workspace.metadata.items()
+                             if key != "local_repair_state"}
+            request = {"phase": phase, "case": case_metadata, "repair_state": repair_state,
+                       "allowed_prefix": workspace.prefix,
                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
-                       "instruction": "diagnose forbids edits" if phase == "diagnose" else "Gather evidence then propose a minimal edit_plan"}
+                       "instruction": instruction}
             response = provider.complete(ModelRequest(SYSTEM, request))
             data = response.data
             try:
+                normalize_read_windows(data, log)
                 validate(data)
                 supplied = {e["id"] for e in context}
                 refs = data["evidence_ids"] + [ref for h in data["hypotheses"] for ref in h["evidence_ids"]]
@@ -123,6 +172,12 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                 raise AgentError("Repeated response without new evidence")
             seen.add(fingerprint)
             if action == "inspect":
+                if must_finish:
+                    convergence_errors += 1
+                    feedback.append({"error": "Inspection limit reached; return a terminal action now"})
+                    if convergence_errors >= 2:
+                        raise AgentError("Model did not converge after bounded evidence gathering")
+                    continue
                 for req in data["requests"]:
                     budget.tool()
                     try:
@@ -130,6 +185,7 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                         log.event(event="read_tool", tool=req["tool"], evidence_id=item["id"])
                     except (AgentError, OSError) as exc:
                         feedback.append({"tool": req["tool"], "error": str(exc) if isinstance(exc, AgentError) else "File unavailable"})
+                inspect_rounds += 1
                 continue
             if action == "diagnosis":
                 return result(workspace, log.output, log, budget, evidence, "diagnosed", "Model diagnosis completed", history)

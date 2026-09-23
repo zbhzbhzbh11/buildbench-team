@@ -44,19 +44,28 @@ class ModelConfig:
 
     @classmethod
     def from_env(cls):
-        if os.environ.get("BB_DEV_ALLOW_NETWORK") != "1":
-            raise AgentError("Set BB_DEV_ALLOW_NETWORK=1 to enable development API calls")
-        if os.environ.get("BB_DEV_MODEL_PROVIDER", "openai-compatible") != "openai-compatible":
+        return cls._from_env("BB_DEV_")
+
+    @classmethod
+    def from_runtime_env(cls):
+        """Load project-defined runtime transport without reusing development credentials."""
+        return cls._from_env("BB_RUNTIME_")
+
+    @classmethod
+    def _from_env(cls, prefix):
+        if os.environ.get(prefix + "ALLOW_NETWORK") != "1":
+            raise AgentError(f"Set {prefix}ALLOW_NETWORK=1 only in an authorized model runtime")
+        if os.environ.get(prefix + "MODEL_PROVIDER", "openai-compatible") != "openai-compatible":
             raise AgentError("Only openai-compatible provider is implemented")
         values = [os.environ.get(k, "").strip() for k in
-                  ("BB_DEV_MODEL_BASE_URL", "BB_DEV_MODEL_NAME", "BB_DEV_MODEL_API_KEY")]
+                  (prefix + "MODEL_BASE_URL", prefix + "MODEL_NAME", prefix + "MODEL_API_KEY")]
         if not all(values):
-            raise AgentError("Set BB_DEV_MODEL_BASE_URL, BB_DEV_MODEL_NAME and BB_DEV_MODEL_API_KEY")
+            raise AgentError(f"Set {prefix}MODEL_BASE_URL, {prefix}MODEL_NAME and {prefix}MODEL_API_KEY")
         try:
-            config = cls(*values, timeout=int(os.environ.get("BB_DEV_MODEL_TIMEOUT_S", "60")),
-                         max_output=int(os.environ.get("BB_DEV_MODEL_MAX_OUTPUT", "4000")),
-                         token_field=os.environ.get("BB_DEV_MODEL_TOKEN_FIELD", "max_completion_tokens"),
-                         json_mode=os.environ.get("BB_DEV_MODEL_JSON_MODE", "1") == "1")
+            config = cls(*values, timeout=int(os.environ.get(prefix + "MODEL_TIMEOUT_S", "60")),
+                         max_output=int(os.environ.get(prefix + "MODEL_MAX_OUTPUT", "4000")),
+                         token_field=os.environ.get(prefix + "MODEL_TOKEN_FIELD", "max_completion_tokens"),
+                         json_mode=os.environ.get(prefix + "MODEL_JSON_MODE", "1") == "1")
         except ValueError as exc:
             raise AgentError("Invalid numeric model configuration") from exc
         config.validate()
@@ -117,11 +126,6 @@ class OnlineProvider:
                         raise AgentError("Model response exceeds 1 MiB")
                     envelope = strict_json(raw.decode("utf-8"))
                 result = self._parse(envelope)
-                self.event(event="model_response", request_sha256=digest(payload),
-                           model=result.model, request_id=result.request_id,
-                           input_tokens=result.input_tokens, output_tokens=result.output_tokens,
-                           elapsed_seconds=round(time.monotonic() - started, 3))
-                return result
             except urllib.error.HTTPError as exc:
                 code = exc.code
                 try:
@@ -132,12 +136,23 @@ class OnlineProvider:
                 self.event(event="model_http_error", status_code=code, attempt=attempt + 1)
                 if code not in {429, 500, 502, 503, 504} or attempt == 2:
                     raise AgentError(f"Model HTTP {code}; check credentials/model/API configuration") from None
-            except (TimeoutError, socket.timeout, urllib.error.URLError):
-                self.event(event="model_network_error", attempt=attempt + 1)
+            except (TimeoutError, socket.timeout, urllib.error.URLError, OSError) as exc:
+                self.event(event="model_network_error", attempt=attempt + 1,
+                           error_type=type(exc).__name__)
                 if attempt >= 1:
                     raise AgentError("Model connection failed or timed out") from None
+            except AgentError as exc:
+                if str(exc) != "Invalid JSON document" or attempt == 2:
+                    raise
+                self.event(event="model_invalid_json", attempt=attempt + 1)
             except (UnicodeDecodeError, KeyError, TypeError, IndexError, ValueError, AttributeError):
                 raise AgentError("Malformed model response envelope") from None
+            else:
+                self.event(event="model_response", request_sha256=digest(payload),
+                           model=result.model, request_id=result.request_id,
+                           input_tokens=result.input_tokens, output_tokens=result.output_tokens,
+                           elapsed_seconds=round(time.monotonic() - started, 3))
+                return result
             delay = max(retry_after, 1 + attempt)
             if self.budget.remaining() <= delay:
                 raise AgentError("Insufficient time for model retry")

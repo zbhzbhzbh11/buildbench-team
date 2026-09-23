@@ -42,7 +42,7 @@ def main(argv=None) -> int:
         workspace = Workspace.load(args.workspace)
         output = workspace.output_run()
         logger = RunLog(output, os.environ.get("BB_DEV_MODEL_API_KEY", ""))
-        budget = Budget()
+        budget = Budget.from_env("BB_DEV_")
         provider = None
         if args.phase != "evidence":
             try:

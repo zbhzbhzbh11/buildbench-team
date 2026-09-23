@@ -73,6 +73,26 @@ class Budget:
     charged_tokens: int = 0
     started: float = field(default_factory=time.monotonic)
 
+    @classmethod
+    def from_env(cls, prefix: str) -> "Budget":
+        specs = {
+            "seconds": ("RUN_TIMEOUT_S", 600, 30, 3600),
+            "max_calls": ("MODEL_MAX_CALLS", 10, 1, 50),
+            "max_tools": ("TOOL_MAX_CALLS", 40, 1, 500),
+            "token_limit": ("MODEL_TOKEN_BUDGET", 80000, 1000, 2000000),
+        }
+        values = {}
+        for field_name, (suffix, default, minimum, maximum) in specs.items():
+            raw = os.environ.get(prefix + suffix, str(default))
+            try:
+                value = int(raw)
+            except ValueError as exc:
+                raise AgentError(f"Invalid {prefix} budget configuration") from exc
+            if not minimum <= value <= maximum:
+                raise AgentError(f"Invalid {prefix} budget configuration")
+            values[field_name] = value
+        return cls(**values)
+
     def remaining(self) -> float:
         return self.seconds - (time.monotonic() - self.started) - 10
 

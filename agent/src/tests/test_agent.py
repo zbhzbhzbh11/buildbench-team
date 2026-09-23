@@ -22,7 +22,7 @@ from src.log_analyzer import analyze, lines
 from src.main import main as protocol_main
 from src.policy_guard import checked_file, editable, inventory, relative_path
 from src.prompts import validate
-from src.repair_controller import RunLog, run
+from src.repair_controller import MAX_INSPECT_ROUNDS, RunLog, collect, run
 
 
 def answer(action="diagnosis", edits=None, refs=None, requests=None):
@@ -146,6 +146,47 @@ class TempCase(unittest.TestCase):
         self.assertEqual(result["candidates"][0]["line"], 2)
         self.assertEqual(result["candidates"][0]["stage"], "test")
 
+    def test_compiler_traceback_flag_is_not_a_failure(self):
+        self.log.write_text(
+            "gcc -DCYTHON_CLINE_IN_TRACEBACK=0 -Werror=format-security -c signals.c\n"
+            "help2man: can't get `--help' info from cysignals-CSI\n"
+            "make: *** [debian/rules:43: override_dh_prep-indep] Error 255\n"
+        )
+        candidates = analyze(self.log)["candidates"]
+        self.assertEqual(candidates[0]["line"], 2)
+        self.assertFalse(any(item["line"] == 1 for item in candidates))
+
+    def test_rpm_failure_outranks_earlier_setup_errors(self):
+        self.log.write_text("ERROR: not all operations were successful.\n"
+                            "Executing(%build): /usr/bin/bash -e /var/tmp/rpm-tmp.any\n"
+                            "+ command-that-fails\n"
+                            "error: Bad exit status from /var/tmp/rpm-tmp.any (%build)\n")
+        candidate = analyze(self.log)["candidates"][0]
+        self.assertEqual(candidate["line"], 4)
+        self.assertEqual(candidate["stage"], "build")
+
+    def test_rpm_check_stage_is_test(self):
+        self.log.write_text("Executing(%check): /usr/bin/bash\nassertion failed\n")
+        self.assertEqual(analyze(self.log)["candidates"][0]["stage"], "test")
+
+    def test_packaging_source_is_collected_without_line_hint(self):
+        spec = self.ws.repo / "random-package.spec"
+        spec.write_text("Name: random-package\n%build\nmake\n")
+        self.ws.baseline = inventory(self.ws.repo)
+        self.ws.log.write_text("error: Bad exit status from /var/tmp/rpm-tmp.any (%build)\n")
+        before = inventory(self.ws.repo)
+        summary, evidence, _ = collect(self.ws)
+        self.assertEqual(summary["candidates"][0]["stage"], "build")
+        self.assertIn("random-package.spec", evidence.files)
+        self.assertEqual(inventory(self.ws.repo), before)
+
+    def test_packaging_context_is_bounded(self):
+        for number in range(8):
+            (self.ws.repo / f"package-{number}.spec").write_text("Name: synthetic\n%build\nmake\n")
+        self.ws.baseline = inventory(self.ws.repo)
+        _, evidence, _ = collect(self.ws)
+        self.assertEqual(sum(p.endswith(".spec") for p in evidence.files), 4)
+
     def test_configure_probe_does_not_outrank_fatal_configuration(self):
         self.log.write_text("checking for feature\nprobe.c:1: error: intentional check\nconfigure: error: required library missing\n")
         self.assertEqual(analyze(self.log)["candidates"][0]["line"], 3)
@@ -176,8 +217,10 @@ class TempCase(unittest.TestCase):
     def test_protocol_entrypoint_never_enables_development_network(self):
         (self.ws.repo / "input").mkdir()
         (self.ws.repo / "input" / "example.c").write_text("int x = 1;\n")
-        with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root), "BB_DEV_ALLOW_NETWORK": "1"}), contextlib.redirect_stdout(io.StringIO()):
+        with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root), "BB_DEV_ALLOW_NETWORK": "1"}, clear=True), \
+                patch("src.main.OnlineProvider") as transport, contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(protocol_main(), 0)
+        transport.assert_not_called()
         report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["modified_paths"], [])
@@ -185,9 +228,11 @@ class TempCase(unittest.TestCase):
     def test_protocol_uses_repair_phase_with_explicit_provider(self):
         (self.ws.repo / "input").mkdir()
         (self.ws.repo / "input" / "example.c").write_text("int x = 1;\n")
-        synthetic = {"stop_reason": "Synthetic repair completed", "modified_paths": ["input/example.c"]}
+        synthetic = {"outcome": "candidate_unverified",
+                     "stop_reason": "Synthetic repair completed",
+                     "modified_paths": ["input/example.c"]}
         with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root)}, clear=True), \
-                patch("src.main.ModelConfig.from_env", return_value=object()), \
+                patch("src.main.ModelConfig.from_runtime_env", return_value=object()), \
                 patch("src.main.OnlineProvider", return_value=object()), \
                 patch("src.main.run", return_value=synthetic) as invoke, \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -222,6 +267,16 @@ class TempCase(unittest.TestCase):
         self.assertEqual(report["outcome"], "diagnosed")
         self.assertEqual(report["modified_paths"], [])
 
+    def test_controller_receives_prior_repair_feedback(self):
+        state = {"iteration": 1, "negative_evidence": [
+            {"edit_summary": "calc.py", "classification": "no_progress"}]}
+        self.ws.metadata["local_repair_state"] = state
+        def respond(data):
+            self.assertEqual(data["repair_state"], state)
+            self.assertNotIn("local_repair_state", data["case"])
+            return answer()
+        self.assertEqual(self.controller("diagnose", respond)["outcome"], "diagnosed")
+
     def test_controller_blocks_hallucinated_evidence(self):
         report = self.controller("diagnose", lambda data: answer(refs=["E999"]))
         self.assertEqual(report["outcome"], "blocked")
@@ -251,6 +306,22 @@ class TempCase(unittest.TestCase):
         report = self.controller("repair", lambda data: answer("edit_plan", [next(proposals)]))
         self.assertEqual(report["outcome"], "candidate_unverified")
         self.assertEqual(report["model_attempts"], 2)
+
+    def test_controller_forces_terminal_action_after_bounded_inspection(self):
+        calls = 0
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if calls <= MAX_INSPECT_ROUNDS:
+                value = answer("inspect", requests=[{"tool": "list_files", "args": {"pattern": "*.py"}}])
+                value["summary"] = f"Inspection round {calls}"
+                return value
+            self.assertIn("Do not request more tools", data["instruction"])
+            source = next(item for item in data["evidence"] if item.get("path") == "calc.py")
+            return answer("edit_plan", [self.edit()], [source["id"]])
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], MAX_INSPECT_ROUNDS + 1)
 
     def test_credentials_redacted_before_logging(self):
         output = self.ws.output_run()
@@ -291,10 +362,34 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(BudgetError):
             Budget(token_limit=10).reserve(10, 10)
 
+    def test_budget_reads_namespaced_environment(self):
+        env = {"BB_DEV_RUN_TIMEOUT_S": "1200",
+               "BB_DEV_MODEL_MAX_CALLS": "20",
+               "BB_DEV_TOOL_MAX_CALLS": "120",
+               "BB_DEV_MODEL_TOKEN_BUDGET": "1000000"}
+        with patch.dict(os.environ, env, clear=True):
+            budget = Budget.from_env("BB_DEV_")
+        self.assertEqual(budget.seconds, 1200)
+        self.assertEqual(budget.max_calls, 20)
+        self.assertEqual(budget.max_tools, 120)
+        self.assertEqual(budget.token_limit, 1000000)
+
+        with patch.dict(os.environ, {"BB_DEV_MODEL_MAX_CALLS": "0"}, clear=True):
+            with self.assertRaises(AgentError):
+                Budget.from_env("BB_DEV_")
+
     def test_configuration_rejects_unsafe_url(self):
         for url in ["http://remote.example/v1", "https://name:password@example.org", "https://example.org?key=value"]:
             with self.subTest(url=url), self.assertRaises(AgentError):
                 ModelConfig(url, "synthetic", "test-key").validate()
+
+    def test_runtime_configuration_does_not_reuse_development_credentials(self):
+        env = {"BB_RUNTIME_ALLOW_NETWORK": "1",
+               "BB_DEV_MODEL_BASE_URL": "https://example.org/v1",
+               "BB_DEV_MODEL_NAME": "synthetic",
+               "BB_DEV_MODEL_API_KEY": "development-only"}
+        with patch.dict(os.environ, env, clear=True), self.assertRaises(AgentError):
+            ModelConfig.from_runtime_env()
 
 
 class WireTests(unittest.TestCase):
@@ -339,6 +434,64 @@ class WireTests(unittest.TestCase):
         self.assertFalse(body["stream"])
         self.assertNotIn("test-key", json.dumps(self.events))
 
+    def protocol_case(self, new_text=None, http_error=False):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "input").mkdir()
+            repo = root / "work" / "repo"
+            (repo / "input").mkdir(parents=True)
+            code = b"def add(a, b):\n    return a - b\n"
+            (repo / "input" / "calc.py").write_bytes(code)
+            (repo / "metadata.txt").write_text("protected platform metadata")
+            (root / "input" / "initial-build.log").write_text("calc.py:2: assertion failed!\n")
+            before_input = inventory(root / "input")
+            if http_error:
+                self.queue.append((401, {"error": "test-key"}, {}))
+            else:
+                edit = {"path": "input/calc.py", "before_sha256": digest(code),
+                        "old_text": "return a - b", "new_text": new_text}
+                self.queue.extend([(200, self.envelope(answer("edit_plan", [edit])), {})] * 3)
+            env = {"BB_WORKSPACE": str(root), "BB_RUNTIME_ALLOW_NETWORK": "1",
+                   "BB_RUNTIME_MODEL_BASE_URL": self.provider.config.base_url,
+                   "BB_RUNTIME_MODEL_NAME": "synthetic", "BB_RUNTIME_MODEL_API_KEY": "test-key"}
+            stdout = io.StringIO()
+            with patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(stdout):
+                self.assertEqual(protocol_main(), 0)
+            result = json.loads((root / "output" / "agent-result.json").read_text())
+            report = json.loads(next((root / "output").glob("run-*/diagnosis.json")).read_text())
+            self.assertEqual(inventory(root / "input"), before_input)
+            self.assertEqual((repo / "metadata.txt").read_text(), "protected platform metadata")
+            self.assertEqual(report["mode"], "protocol")
+            self.assertEqual(report["target_validation"], "not_run")
+            for artifact in (root / "output").rglob("*"):
+                if artifact.is_file():
+                    self.assertNotIn("test-key", artifact.read_text())
+            self.assertNotIn("test-key", stdout.getvalue())
+            return result, report, (repo / "input" / "calc.py").read_bytes(), code
+
+    def test_protocol_http_model_applies_repair_to_official_worktree(self):
+        result, report, actual, original = self.protocol_case("return a + b")
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(result["modified_paths"], ["input/calc.py"])
+        self.assertNotEqual(actual, original)
+        self.assertIn(b"return a + b", actual)
+        request = json.loads(self.seen[0][1]["messages"][1]["content"])
+        self.assertEqual(request["phase"], "repair")
+        self.assertEqual(request["allowed_prefix"], "input")
+
+    def test_protocol_rejects_invalid_candidate_without_mutation(self):
+        result, report, actual, original = self.protocol_case("return (")
+        self.assertEqual(report["outcome"], "blocked")
+        self.assertEqual(result["modified_paths"], [])
+        self.assertEqual(actual, original)
+
+    def test_protocol_auth_failure_is_reported_without_secret_or_edits(self):
+        result, report, actual, original = self.protocol_case(http_error=True)
+        self.assertEqual(report["outcome"], "blocked")
+        self.assertIn("401", result["message"])
+        self.assertEqual(actual, original)
+        self.assertEqual(len(self.seen), 1)
+
     def test_auth_failure_not_retried_or_echoed(self):
         self.queue.append((401, {"error": "server reflects test-key"}, {}))
         with self.assertRaises(AgentError) as caught:
@@ -352,6 +505,28 @@ class WireTests(unittest.TestCase):
             response = self.provider.complete(ModelRequest("Return JSON", {}))
         self.assertTrue(response.data["ok"])
         self.assertEqual(self.budget.calls, 2)
+
+    def test_connection_reset_is_network_error_not_filesystem_error(self):
+        with patch.object(self.provider.opener, "open",
+                          side_effect=ConnectionResetError(104, "connection reset")), \
+             patch("src.llm_client.time.sleep"):
+            with self.assertRaisesRegex(AgentError, "Model connection failed"):
+                self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertEqual(self.budget.calls, 2)
+        self.assertEqual([event["event"] for event in self.events],
+                         ["model_network_error", "model_network_error"])
+        self.assertEqual(self.events[0]["error_type"], "ConnectionResetError")
+
+    def test_invalid_json_content_retried_without_persistence(self):
+        malformed = self.envelope()
+        malformed["choices"][0]["message"]["content"] = "{"
+        self.queue.extend([(200, malformed, {}), (200, self.envelope(), {})])
+        with patch("src.llm_client.time.sleep"):
+            response = self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertTrue(response.data["ok"])
+        self.assertEqual(self.budget.calls, 2)
+        self.assertEqual([event["event"] for event in self.events],
+                         ["model_invalid_json", "model_response"])
 
     def test_redirect_is_never_followed(self):
         self.queue.append((302, {}, {"Location": "/other"}))

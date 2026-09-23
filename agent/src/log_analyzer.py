@@ -27,8 +27,14 @@ def lines(path: Path, limit: int = 4096):
 
 def rank(text: str, stage: str) -> int:
     value = text.lower()
-    if re.search(r"assertion.*fail|assert.*failed|traceback|segmentation fault", value):
+    if re.search(r"bad exit status.*\(%(?:prep|build|install|check|files)\)", value):
+        return 90
+    if re.search(r"assertion.*fail|assert.*failed|traceback \(most recent call last\):|segmentation fault", value):
         return 100
+    if re.search(r"help2man: can't get|undefined reference|fatal error:", value):
+        return 95
+    if re.search(r"^failed \(failures=|^failed: ", value):
+        return 85
     if re.search(r"undefined reference|fatal error:|error:|cannot find -l|no rule to make", value):
         if re.search(r"dpkg-buildpackage:|dh_auto_|returned exit|subprocess", value):
             return 15
@@ -54,7 +60,11 @@ def analyze(path: Path) -> dict:
         if len(head) < 8:
             head.append([number, text[:400]])
         tail.append([number, text[:400]])
-        if re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
+        rpm = re.search(r"(?:Executing\(|bad exit status.*\()%(prep|build|install|check|files)\)", text, re.I)
+        if rpm:
+            stage = {"prep": "prepare", "build": "build", "install": "install",
+                     "check": "test", "files": "package"}[rpm.group(1).lower()]
+        elif re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
             stage = "test"
         elif re.search(r"dh_auto_configure|checking |\./configure", text):
             stage = "configure"
