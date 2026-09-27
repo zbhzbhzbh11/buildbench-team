@@ -1,0 +1,961 @@
+dpkg-buildpackage: info: source package cysignals
+dpkg-buildpackage: info: source version 1.10.2+ds-3build1
+dpkg-buildpackage: info: source distribution focal
+dpkg-buildpackage: info: source changed by Matthias Klose <doko@ubuntu.com>
+ dpkg-source --before-build .
+dpkg-buildpackage: info: host architecture amd64
+ fakeroot debian/rules clean
+dh clean --with python3 --with sphinxdoc --buildsystem=pybuild
+   debian/rules override_dh_auto_clean
+make[1]: Entering directory '/build/source'
+/usr/bin/make distclean
+make[2]: Entering directory '/build/source'
+rm -rf docs/build
+rm -rf build example/build example/*.cpp
+rm -rf tmp
+rm -rf .eggs example/.eggs
+rm -rf autom4te.cache
+rm -f config.log config.status
+rm -f src/config.h src/cysignals/signals.pxd src/cysignals/cysignals_config.h
+make[2]: Leaving directory '/build/source'
+make[1]: Leaving directory '/build/source'
+   dh_autoreconf_clean -O--buildsystem=pybuild
+   dh_clean -O--buildsystem=pybuild
+ debian/rules build
+dh build --with python3 --with sphinxdoc --buildsystem=pybuild
+   dh_update_autotools_config -O--buildsystem=pybuild
+   dh_autoreconf -O--buildsystem=pybuild
+   debian/rules override_dh_auto_configure-arch
+make[1]: Entering directory '/build/source'
+PYSETUP_CONFIGURE_FLAGS='--without-pari' dh_auto_configure
+I: pybuild base:217: python3.8 setup.py config 
+running config
+PYSETUP_CONFIGURE_FLAGS='--with-pari' dh_auto_configure
+I: pybuild base:217: python3.8 setup.py config 
+running config
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_configure-indep
+make[1]: Entering directory '/build/source'
+PYSETUP_CONFIGURE_FLAGS='--without-pari' dh_auto_configure
+I: pybuild base:217: python3.8 setup.py config 
+running config
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_build-arch
+make[1]: Entering directory '/build/source'
+PYSETUP_CONFIGURE_FLAGS='--without-pari' dh_auto_build -- --before-build "mkdir -v -p {build_dir}/../build-bare" --after-build  " mv -v {build_dir}/* {build_dir}/../build-bare && echo PYBUILD_interpreter={interpreter} > /build/source/build/dh-test-auto_build-bare.sh && echo PYBUILD_build_dir={build_dir}/../build-bare >> /build/source/build/dh-test-auto_build-bare.sh " 
+I: pybuild pybuild:273: mkdir -v -p /build/source/.pybuild/cpython3_3.8/build/../build-bare
+mkdir: created directory '/build/source/.pybuild/cpython3_3.8/build/../build-bare'
+I: pybuild base:217: /usr/bin/python3 setup.py build 
+running build
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to accept ISO C89... none needed
+checking whether we are using the GNU C++ compiler... yes
+checking whether gcc accepts -g... yes
+checking how to run the C preprocessor... gcc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for ANSI C header files... yes
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking execinfo.h usability... yes
+checking execinfo.h presence... yes
+checking for execinfo.h... yes
+checking sys/mman.h usability... yes
+checking sys/mman.h presence... yes
+checking for sys/mman.h... yes
+checking sys/prctl.h usability... yes
+checking sys/prctl.h presence... yes
+checking for sys/prctl.h... yes
+checking sys/time.h usability... yes
+checking sys/time.h presence... yes
+checking for sys/time.h... yes
+checking sys/wait.h usability... yes
+checking sys/wait.h presence... yes
+checking for sys/wait.h... yes
+checking windows.h usability... no
+checking windows.h presence... no
+checking for windows.h... no
+checking for fork... yes
+checking for kill... yes
+checking for sigprocmask... yes
+checking for sigaltstack... yes
+checking for backtrace... yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking whether PARI is enabled... no
+checking for emms instruction... yes
+checking whether setjmp() saves the signal mask... no
+checking for GNU libc... yes
+checking for _Atomic in C code... yes
+checking for _Atomic in C++ code... no
+checking for std::atomic... yes
+configure: creating ./config.status
+config.status: creating src/cysignals/signals.pxd
+config.status: creating src/config.h
+config.status: creating src/cysignals/cysignals_config.h
+config.status: executing adhoc commands
+Compiling src/cysignals/signals.pyx because it changed.
+Compiling src/cysignals/pysignals.pyx because it changed.
+Compiling src/cysignals/alarm.pyx because it changed.
+Compiling src/cysignals/pselect.pyx because it changed.
+Compiling src/cysignals/tests.pyx because it changed.
+[1/5] Cythonizing src/cysignals/alarm.pyx
+[2/5] Cythonizing src/cysignals/pselect.pyx
+[3/5] Cythonizing src/cysignals/pysignals.pyx
+[4/5] Cythonizing src/cysignals/signals.pyx
+[5/5] Cythonizing src/cysignals/tests.pyx
+running build_py
+creating /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/__init__.py -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/signals.pxi -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/memory.pxi -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/signals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/memory.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/pysignals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/struct_signals.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/macros.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/cysignals_config.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/pxi_warning.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+/usr/lib/python3/dist-packages/Cython/Build/Dependencies.py:752: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  elif isinstance(patterns, basestring) or not isinstance(patterns, collections.Iterable):
+running build_ext
+warning: build_py: byte-compiling is disabled, skipping.
+
+building 'cysignals.signals' extension
+creating build/temp.linux-x86_64-3.8
+creating build/temp.linux-x86_64-3.8/build
+creating build/temp.linux-x86_64-3.8/build/bare
+creating build/temp.linux-x86_64-3.8/build/bare/src
+creating build/temp.linux-x86_64-3.8/build/bare/src/cysignals
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -I/usr/include/python3.8 -c build/bare/src/cysignals/signals.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/signals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/signals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.pysignals' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/bare/src/cysignals/pysignals.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/pysignals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/pysignals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.alarm' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/bare/src/cysignals/alarm.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/alarm.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/alarm.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/alarm.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.pselect' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/bare/src/cysignals/pselect.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/pselect.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/pselect.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/pselect.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.tests' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -I/usr/include/python3.8 -c build/bare/src/cysignals/tests.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/tests.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/tests.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -pthread
+running build_scripts
+creating build/scripts-3.8
+copying and adjusting src/scripts/cysignals-CSI -> build/scripts-3.8
+changing mode of build/scripts-3.8/cysignals-CSI from 644 to 755
+I: pybuild pybuild:299:  mv -v /build/source/.pybuild/cpython3_3.8/build/* /build/source/.pybuild/cpython3_3.8/build/../build-bare && echo PYBUILD_interpreter=python3.8 > /build/source/build/dh-test-auto_build-bare.sh && echo PYBUILD_build_dir=/build/source/.pybuild/cpython3_3.8/build/../build-bare >> /build/source/build/dh-test-auto_build-bare.sh 
+renamed '/build/source/.pybuild/cpython3_3.8/build/cysignals' -> '/build/source/.pybuild/cpython3_3.8/build/../build-bare/cysignals'
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+removed '/build/source/src/cysignals/cysignals_config.h'
+removed '/build/source/src/cysignals/signals.pxd'
+touch /build/source/build/dh-stamp-auto_build-bare 
+PYSETUP_CONFIGURE_FLAGS='--with-pari' dh_auto_build -- --before-build "mkdir -v -p {build_dir}/../build-pari" --after-build  " mv -v {build_dir}/* {build_dir}/../build-pari && echo PYBUILD_interpreter={interpreter} > /build/source/build/dh-test-auto_build-pari.sh && echo PYBUILD_build_dir={build_dir}/../build-pari >> /build/source/build/dh-test-auto_build-pari.sh " 
+I: pybuild pybuild:273: mkdir -v -p /build/source/.pybuild/cpython3_3.8/build/../build-pari
+mkdir: created directory '/build/source/.pybuild/cpython3_3.8/build/../build-pari'
+I: pybuild base:217: /usr/bin/python3 setup.py build 
+running build
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to accept ISO C89... none needed
+checking whether we are using the GNU C++ compiler... yes
+checking whether gcc accepts -g... yes
+checking how to run the C preprocessor... gcc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for ANSI C header files... yes
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking execinfo.h usability... yes
+checking execinfo.h presence... yes
+checking for execinfo.h... yes
+checking sys/mman.h usability... yes
+checking sys/mman.h presence... yes
+checking for sys/mman.h... yes
+checking sys/prctl.h usability... yes
+checking sys/prctl.h presence... yes
+checking for sys/prctl.h... yes
+checking sys/time.h usability... yes
+checking sys/time.h presence... yes
+checking for sys/time.h... yes
+checking sys/wait.h usability... yes
+checking sys/wait.h presence... yes
+checking for sys/wait.h... yes
+checking windows.h usability... no
+checking windows.h presence... no
+checking for windows.h... no
+checking for fork... yes
+checking for kill... yes
+checking for sigprocmask... yes
+checking for sigaltstack... yes
+checking for backtrace... yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking whether PARI is enabled... yes
+checking for PARI - version >= 2.9.0 ... yes
+checking for emms instruction... yes
+checking whether setjmp() saves the signal mask... no
+checking for GNU libc... yes
+checking for _Atomic in C code... yes
+checking for _Atomic in C++ code... no
+checking for std::atomic... yes
+configure: creating ./config.status
+config.status: creating src/cysignals/signals.pxd
+config.status: creating src/config.h
+config.status: creating src/cysignals/cysignals_config.h
+config.status: executing adhoc commands
+Compiling src/cysignals/signals.pyx because it changed.
+Compiling src/cysignals/pysignals.pyx because it changed.
+Compiling src/cysignals/alarm.pyx because it changed.
+Compiling src/cysignals/pselect.pyx because it changed.
+Compiling src/cysignals/tests.pyx because it changed.
+[1/5] Cythonizing src/cysignals/alarm.pyx
+[2/5] Cythonizing src/cysignals/pselect.pyx
+[3/5] Cythonizing src/cysignals/pysignals.pyx
+[4/5] Cythonizing src/cysignals/signals.pyx
+[5/5] Cythonizing src/cysignals/tests.pyx
+running build_py
+creating /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/__init__.py -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/signals.pxi -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/memory.pxi -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/signals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/memory.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/pysignals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/struct_signals.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/macros.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/cysignals_config.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+copying src/cysignals/pxi_warning.h -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+/usr/lib/python3/dist-packages/Cython/Build/Dependencies.py:752: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  elif isinstance(patterns, basestring) or not isinstance(patterns, collections.Iterable):
+warning: build_py: byte-compiling is disabled, skipping.
+
+running build_ext
+building 'cysignals.signals' extension
+creating build/temp.linux-x86_64-3.8/build/pari
+creating build/temp.linux-x86_64-3.8/build/pari/src
+creating build/temp.linux-x86_64-3.8/build/pari/src/cysignals
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -I/usr/include/python3.8 -c build/pari/src/cysignals/signals.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/signals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/signals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -lpari -pthread
+building 'cysignals.pysignals' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/pari/src/cysignals/pysignals.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/pysignals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/pysignals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.alarm' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/pari/src/cysignals/alarm.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/alarm.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/alarm.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/alarm.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.pselect' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/pari/src/cysignals/pselect.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/pselect.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/pselect.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/pselect.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.tests' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -I/usr/include/python3.8 -c build/pari/src/cysignals/tests.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/tests.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/tests.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -lpari -pthread
+running build_scripts
+I: pybuild pybuild:299:  mv -v /build/source/.pybuild/cpython3_3.8/build/* /build/source/.pybuild/cpython3_3.8/build/../build-pari && echo PYBUILD_interpreter=python3.8 > /build/source/build/dh-test-auto_build-pari.sh && echo PYBUILD_build_dir=/build/source/.pybuild/cpython3_3.8/build/../build-pari >> /build/source/build/dh-test-auto_build-pari.sh 
+renamed '/build/source/.pybuild/cpython3_3.8/build/cysignals' -> '/build/source/.pybuild/cpython3_3.8/build/../build-pari/cysignals'
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+removed '/build/source/src/cysignals/cysignals_config.h'
+removed '/build/source/src/cysignals/signals.pxd'
+touch /build/source/build/dh-stamp-auto_build-pari 
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_build-indep
+make[1]: Entering directory '/build/source'
+make[1]: 'override_dh_auto_build-indep' is up to date.
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_test-arch
+make[1]: Entering directory '/build/source'
+FROZEN: PYSETUP_CONFIGURE_FLAGS='--without-pari' dh_auto_test -- --before-test "rmdir {build_dir} && ln -vrsf {build_dir}/../build-bare {build_dir}" --after-test  "rm -v {build_dir}" 
+FROZEN: PYSETUP_CONFIGURE_FLAGS='--with-pari' dh_auto_test -- --before-test "rmdir {build_dir} && ln -vrsf {build_dir}/../build-pari {build_dir}" --after-test  "rm -v {build_dir}" 
+/build/source/debian/adhoc/tests/check-doctest bare 
+Doctesting 4 files.
+src/cysignals/alarm.pyx
+src/cysignals/pselect.pyx
+src/cysignals/pysignals.pyx
+src/cysignals/signals.pyx
+/build/source/debian/adhoc/tests/check-example bare 
+running build
+Compiling cysignals_example.pyx because it changed.
+[1/1] Cythonizing cysignals_example.pyx
+running build_ext
+building 'cysignals_example' extension
+creating build
+creating build/temp.linux-x86_64-3.8
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -I/build/source/.pybuild/cpython3_3.8/build-bare/cysignals -I/build/source/build/bare/src/cysignals -fPIC -I/build/source/.pybuild/cpython3_3.8/build-bare/cysignals -I/usr/include/python3.8 -c cysignals_example.cpp -o build/temp.linux-x86_64-3.8/cysignals_example.o
+cysignals_example.cpp:1329:14: warning: ‘long int* __pyx_f_17cysignals_example_safe_range_long(long int)’ defined but not used [-Wunused-function]
+ 1329 | static long *__pyx_f_17cysignals_example_safe_range_long(long __pyx_v_count) {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+creating build/lib.linux-x86_64-3.8
+x86_64-linux-gnu-g++ -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -I/build/source/.pybuild/cpython3_3.8/build-bare/cysignals -I/build/source/build/bare/src/cysignals build/temp.linux-x86_64-3.8/cysignals_example.o -o build/lib.linux-x86_64-3.8/cysignals_example.cpython-38-x86_64-linux-gnu.so
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+touch /build/source/build/dh-stamp-auto_test-bare 
+/build/source/debian/adhoc/tests/check-doctest pari 
+Doctesting 4 files.
+src/cysignals/alarm.pyx
+src/cysignals/pselect.pyx
+src/cysignals/pysignals.pyx
+src/cysignals/signals.pyx
+/build/source/debian/adhoc/tests/check-example pari 
+running build
+Compiling cysignals_example.pyx because it changed.
+[1/1] Cythonizing cysignals_example.pyx
+running build_ext
+building 'cysignals_example' extension
+creating build
+creating build/temp.linux-x86_64-3.8
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -I/build/source/.pybuild/cpython3_3.8/build-pari/cysignals -I/build/source/build/pari/src/cysignals -fPIC -I/build/source/.pybuild/cpython3_3.8/build-pari/cysignals -I/usr/include/python3.8 -c cysignals_example.cpp -o build/temp.linux-x86_64-3.8/cysignals_example.o
+cysignals_example.cpp:1331:14: warning: ‘long int* __pyx_f_17cysignals_example_safe_range_long(long int)’ defined but not used [-Wunused-function]
+ 1331 | static long *__pyx_f_17cysignals_example_safe_range_long(long __pyx_v_count) {
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+creating build/lib.linux-x86_64-3.8
+x86_64-linux-gnu-g++ -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -I/build/source/.pybuild/cpython3_3.8/build-pari/cysignals -I/build/source/build/pari/src/cysignals build/temp.linux-x86_64-3.8/cysignals_example.o -o build/lib.linux-x86_64-3.8/cysignals_example.cpython-38-x86_64-linux-gnu.so -lpari
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+touch /build/source/build/dh-stamp-auto_test-pari 
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_test-indep
+make[1]: Entering directory '/build/source'
+make[1]: 'override_dh_auto_test-indep' is up to date.
+make[1]: Leaving directory '/build/source'
+   create-stamp debian/debhelper-build-stamp
+ fakeroot debian/rules binary
+dh binary --with python3 --with sphinxdoc --buildsystem=pybuild
+   dh_testroot -O--buildsystem=pybuild
+   debian/rules override_dh_prep-indep
+make[1]: Entering directory '/build/source'
+help2man --manual="CySIgnals Cython package" --source="CySIgnals (Debian 1.10.2+ds-3build1)" --version-string="cysignals-CSI - 1.10.2+ds-3build1" --locale=C.UTF-8 --no-info -s 1 \
+		-n "debugger information extractor for Python processes" \
+		-o cysignals-CSI.1 \
+	/build/source/debian/adhoc/wrappers/cysignals-CSI
+make[1]: Leaving directory '/build/source'
+   dh_prep -O--buildsystem=pybuild -Ncysignals-tools -Npython-cysignals-doc
+   debian/rules override_dh_auto_install-arch
+make[1]: Entering directory '/build/source'
+PYSETUP_CONFIGURE_FLAGS='--without-pari' PYBUILD_DESTDIR=/build/source/debian/tmp/bare dh_auto_install -- --before-install "rmdir {build_dir} && ln -vrsf {build_dir}/../build-bare {build_dir}" --after-install  "rm -v {build_dir}" 
+I: pybuild pybuild:273: rmdir /build/source/.pybuild/cpython3_3.8/build && ln -vrsf /build/source/.pybuild/cpython3_3.8/build/../build-bare /build/source/.pybuild/cpython3_3.8/build
+'/build/source/.pybuild/cpython3_3.8/build' -> 'build-bare'
+I: pybuild base:217: /usr/bin/python3 setup.py install --root /build/source/debian/tmp/bare 
+running install
+running build
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to accept ISO C89... none needed
+checking whether we are using the GNU C++ compiler... yes
+checking whether gcc accepts -g... yes
+checking how to run the C preprocessor... gcc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for ANSI C header files... yes
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking execinfo.h usability... yes
+checking execinfo.h presence... yes
+checking for execinfo.h... yes
+checking sys/mman.h usability... yes
+checking sys/mman.h presence... yes
+checking for sys/mman.h... yes
+checking sys/prctl.h usability... yes
+checking sys/prctl.h presence... yes
+checking for sys/prctl.h... yes
+checking sys/time.h usability... yes
+checking sys/time.h presence... yes
+checking for sys/time.h... yes
+checking sys/wait.h usability... yes
+checking sys/wait.h presence... yes
+checking for sys/wait.h... yes
+checking windows.h usability... no
+checking windows.h presence... no
+checking for windows.h... no
+checking for fork... yes
+checking for kill... yes
+checking for sigprocmask... yes
+checking for sigaltstack... yes
+checking for backtrace... yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking whether PARI is enabled... no
+checking for emms instruction... yes
+checking whether setjmp() saves the signal mask... no
+checking for GNU libc... yes
+checking for _Atomic in C code... yes
+checking for _Atomic in C++ code... no
+checking for std::atomic... yes
+configure: creating ./config.status
+config.status: creating src/cysignals/signals.pxd
+config.status: creating src/config.h
+config.status: src/config.h is unchanged
+config.status: creating src/cysignals/cysignals_config.h
+config.status: src/cysignals/cysignals_config.h is unchanged
+config.status: executing adhoc commands
+Compiling src/cysignals/signals.pyx because it depends on src/cysignals/signals.pxd.
+Compiling src/cysignals/tests.pyx because it depends on src/cysignals/signals.pxd.
+[1/2] Cythonizing src/cysignals/signals.pyx
+[2/2] Cythonizing src/cysignals/tests.pyx
+running build_py
+copying src/cysignals/signals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+/usr/lib/python3/dist-packages/Cython/Build/Dependencies.py:752: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+  elif isinstance(patterns, basestring) or not isinstance(patterns, collections.Iterable):
+warning: build_py: byte-compiling is disabled, skipping.
+
+running build_ext
+building 'cysignals.signals' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -I/usr/include/python3.8 -c build/bare/src/cysignals/signals.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/signals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/signals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -pthread
+building 'cysignals.tests' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -I/usr/include/python3.8 -c build/bare/src/cysignals/tests.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/tests.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/bare/src/cysignals/tests.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -pthread
+running build_scripts
+running install_lib
+creating /build/source/debian/tmp/bare
+creating /build/source/debian/tmp/bare/usr
+creating /build/source/debian/tmp/bare/usr/lib
+creating /build/source/debian/tmp/bare/usr/lib/python3.8
+creating /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages
+creating /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.pxd -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/memory.pxd -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/alarm.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.pxi -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/struct_signals.h -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.pxd -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/__init__.py -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/memory.pxi -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pselect.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/macros.h -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/cysignals_config.h -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pxi_warning.h -> /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals
+warning: install_lib: byte-compiling is disabled, skipping.
+
+running install_data
+creating /build/source/debian/tmp/bare/usr/share
+creating /build/source/debian/tmp/bare/usr/share/cysignals
+copying src/scripts/cysignals-CSI-helper.py -> /build/source/debian/tmp/bare/usr/share/cysignals
+running install_egg_info
+running egg_info
+creating cysignals.egg-info
+writing cysignals.egg-info/PKG-INFO
+writing dependency_links to cysignals.egg-info/dependency_links.txt
+writing requirements to cysignals.egg-info/requires.txt
+writing top-level names to cysignals.egg-info/top_level.txt
+writing manifest file 'cysignals.egg-info/SOURCES.txt'
+reading manifest file 'cysignals.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+no previously-included directories found matching 'dist'
+no previously-included directories found matching 'tmp'
+no previously-included directories found matching 'example/.*'
+warning: no previously-included files found matching 'src/config.h'
+writing manifest file 'cysignals.egg-info/SOURCES.txt'
+Copying cysignals.egg-info to /build/source/debian/tmp/bare/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info
+Skipping SOURCES.txt
+running install_scripts
+creating /build/source/debian/tmp/bare/usr/bin
+copying build/scripts-3.8/cysignals-CSI -> /build/source/debian/tmp/bare/usr/bin
+changing mode of /build/source/debian/tmp/bare/usr/bin/cysignals-CSI to 755
+/usr/lib/python3.8/distutils/dist.py:858: DeprecationWarning: bdist_wininst command is deprecated since Python 3.8, use bdist_wheel (wheel packages) instead
+  cmd_obj = self.command_obj[command] = klass(self)
+I: pybuild pybuild:299: rm -v /build/source/.pybuild/cpython3_3.8/build
+removed '/build/source/.pybuild/cpython3_3.8/build'
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+removed '/build/source/src/cysignals/cysignals_config.h'
+removed '/build/source/src/cysignals/signals.pxd'
+touch /build/source/build/dh-stamp-auto_install-bare 
+PYSETUP_CONFIGURE_FLAGS='--with-pari' PYBUILD_DESTDIR=/build/source/debian/tmp/pari dh_auto_install -- --before-install "rmdir {build_dir} && ln -vrsf {build_dir}/../build-pari {build_dir}" --after-install  "rm -v {build_dir}" 
+I: pybuild pybuild:273: rmdir /build/source/.pybuild/cpython3_3.8/build && ln -vrsf /build/source/.pybuild/cpython3_3.8/build/../build-pari /build/source/.pybuild/cpython3_3.8/build
+'/build/source/.pybuild/cpython3_3.8/build' -> 'build-pari'
+I: pybuild base:217: /usr/bin/python3 setup.py install --root /build/source/debian/tmp/pari 
+running install
+running build
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+make[2]: Entering directory '/build/source'
+make[2]: 'configure' is up to date.
+make[2]: Leaving directory '/build/source'
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether we are using the GNU C compiler... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to accept ISO C89... none needed
+checking whether we are using the GNU C++ compiler... yes
+checking whether gcc accepts -g... yes
+checking how to run the C preprocessor... gcc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for ANSI C header files... yes
+checking for sys/types.h... yes
+checking for sys/stat.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for memory.h... yes
+checking for strings.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for unistd.h... yes
+checking execinfo.h usability... yes
+checking execinfo.h presence... yes
+checking for execinfo.h... yes
+checking sys/mman.h usability... yes
+checking sys/mman.h presence... yes
+checking for sys/mman.h... yes
+checking sys/prctl.h usability... yes
+checking sys/prctl.h presence... yes
+checking for sys/prctl.h... yes
+checking sys/time.h usability... yes
+checking sys/time.h presence... yes
+checking for sys/time.h... yes
+checking sys/wait.h usability... yes
+checking sys/wait.h presence... yes
+checking for sys/wait.h... yes
+checking windows.h usability... no
+checking windows.h presence... no
+checking for windows.h... no
+checking for fork... yes
+checking for kill... yes
+checking for sigprocmask... yes
+checking for sigaltstack... yes
+checking for backtrace... yes
+checking for a sed that does not truncate output... /usr/bin/sed
+checking whether PARI is enabled... yes
+checking for PARI - version >= 2.9.0 ... yes
+checking for emms instruction... yes
+checking whether setjmp() saves the signal mask... no
+checking for GNU libc... yes
+checking for _Atomic in C code... yes
+checking for _Atomic in C++ code... no
+checking for std::atomic... yes
+configure: creating ./config.status
+config.status: creating src/cysignals/signals.pxd
+config.status: creating src/config.h
+config.status: src/config.h is unchanged
+config.status: creating src/cysignals/cysignals_config.h
+config.status: src/cysignals/cysignals_config.h is unchanged
+config.status: executing adhoc commands
+Compiling src/cysignals/signals.pyx because it depends on src/cysignals/signals.pxd.
+Compiling src/cysignals/tests.pyx because it depends on src/cysignals/signals.pxd.
+[1/2] Cythonizing src/cysignals/signals.pyx
+[2/2] Cythonizing src/cysignals/tests.pyx
+running build_py
+copying src/cysignals/signals.pxd -> /build/source/.pybuild/cpython3_3.8/build/cysignals
+/usr/lib/python3/dist-packages/Cython/Build/Dependencies.py:752: DeprecationWarning: Using or importing the ABCs from 'collections' instead of from 'collections.abc' is deprecated since Python 3.3, and in 3.10 it will stop working
+running build_ext
+  elif isinstance(patterns, basestring) or not isinstance(patterns, collections.Iterable):
+warning: build_py: byte-compiling is disabled, skipping.
+
+building 'cysignals.signals' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -I/usr/include/python3.8 -c build/pari/src/cysignals/signals.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/signals.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/signals.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -lpari -pthread
+building 'cysignals.tests' extension
+x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/pari/src -Ibuild/pari/src/cysignals -Isrc -I/usr/include/python3.8 -c build/pari/src/cysignals/tests.c -o build/temp.linux-x86_64-3.8/build/pari/src/cysignals/tests.o -pthread
+x86_64-linux-gnu-gcc -pthread -shared -Wl,-O1 -Wl,-Bsymbolic-functions -Wl,-Bsymbolic-functions -Wl,-z,relro -g -fwrapv -O2 -Wl,-Bsymbolic-functions -Wl,-z,relro -Wl,-z,now -g -O2 -fdebug-prefix-map=/build/source=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 build/temp.linux-x86_64-3.8/build/pari/src/cysignals/tests.o -o /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -lpari -pthread
+running build_scripts
+running install_lib
+creating /build/source/debian/tmp/pari
+creating /build/source/debian/tmp/pari/usr
+creating /build/source/debian/tmp/pari/usr/lib
+creating /build/source/debian/tmp/pari/usr/lib/python3.8
+creating /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages
+creating /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.pxd -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/memory.pxd -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/alarm.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.pxi -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/struct_signals.h -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.pxd -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/__init__.py -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/tests.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/memory.pxi -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pselect.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/signals.cpython-38-x86_64-linux-gnu.so -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/macros.h -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/cysignals_config.h -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+copying /build/source/.pybuild/cpython3_3.8/build/cysignals/pxi_warning.h -> /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals
+warning: install_lib: byte-compiling is disabled, skipping.
+running install_data
+
+creating /build/source/debian/tmp/pari/usr/share
+creating /build/source/debian/tmp/pari/usr/share/cysignals
+copying src/scripts/cysignals-CSI-helper.py -> /build/source/debian/tmp/pari/usr/share/cysignals
+running install_egg_info
+running egg_info
+writing cysignals.egg-info/PKG-INFO
+writing dependency_links to cysignals.egg-info/dependency_links.txt
+writing requirements to cysignals.egg-info/requires.txt
+writing top-level names to cysignals.egg-info/top_level.txt
+reading manifest file 'cysignals.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+no previously-included directories found matching 'dist'
+no previously-included directories found matching 'tmp'
+no previously-included directories found matching 'example/.*'
+warning: no previously-included files found matching 'src/config.h'
+writing manifest file 'cysignals.egg-info/SOURCES.txt'
+Copying cysignals.egg-info to /build/source/debian/tmp/pari/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info
+Skipping SOURCES.txt
+running install_scripts
+creating /build/source/debian/tmp/pari/usr/bin
+copying build/scripts-3.8/cysignals-CSI -> /build/source/debian/tmp/pari/usr/bin
+changing mode of /build/source/debian/tmp/pari/usr/bin/cysignals-CSI to 755
+/usr/lib/python3.8/distutils/dist.py:858: DeprecationWarning: bdist_wininst command is deprecated since Python 3.8, use bdist_wheel (wheel packages) instead
+  cmd_obj = self.command_obj[command] = klass(self)
+I: pybuild pybuild:299: rm -v /build/source/.pybuild/cpython3_3.8/build
+removed '/build/source/.pybuild/cpython3_3.8/build'
+rm -vf /build/source/src/cysignals/cysignals_config.h /build/source/src/cysignals/signals.pxd 
+removed '/build/source/src/cysignals/cysignals_config.h'
+removed '/build/source/src/cysignals/signals.pxd'
+touch /build/source/build/dh-stamp-auto_install-pari 
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_auto_install-indep
+make[1]: Entering directory '/build/source'
+make[1]: 'override_dh_auto_install-indep' is up to date.
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_install-arch
+make[1]: Entering directory '/build/source'
+true
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_install-indep
+make[1]: Entering directory '/build/source'
+dh_install --package cysignals-tools --sourcedir=/build/source/debian/tmp/bare
+dh_install --indep --remaining-packages
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_installdocs
+make[1]: Entering directory '/build/source'
+dh_installdocs --all /build/source/debian/README.Debian
+dh_installdocs: warning: Cannot auto-detect main package for python-cysignals-doc.  If the default is wrong, please use --doc-main-package
+make[1]: Leaving directory '/build/source'
+   debian/rules override_dh_sphinxdoc-indep
+make[1]: Entering directory '/build/source'
+/usr/bin/make -C docs latexpdf PAPER=a4 LATEXOPTS='-interaction batchmode'
+make[2]: Entering directory '/build/source/docs'
+sphinx-build -b latex -d build/doctrees -D latex_paper_size=a4  source build/latex
+Running Sphinx v1.8.5
+making output directory...
+WARNING: unknown config value 'latex_paper_size' in override, ignoring
+loading intersphinx inventory from https://docs.python.org/2.7/objects.inv...
+WARNING: failed to reach any of the inventories with the following issues:
+intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x7aaaedbd1790>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))
+building [mo]: targets for 0 po files that are out of date
+building [latex]: all documents
+updating environment: 8 added, 0 changed, 0 removed
+reading sources... [ 12%] crash
+reading sources... [ 25%] index
+reading sources... [ 37%] interrupt
+reading sources... [ 50%] pselect
+reading sources... [ 62%] pysignals
+reading sources... [ 75%] sigadvanced
+reading sources... [ 87%] sigerror
+reading sources... [100%] signals
+
+WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:
+No module named 'cysignals'
+WARNING: autodoc: failed to import module 'pysignals' from module 'cysignals'; the following exception was raised:
+No module named 'cysignals'
+looking for now-outdated files... none found
+pickling environment... done
+checking consistency... done
+processing cysignals.tex...index interrupt signals sigadvanced crash sigerror pysignals pselect 
+resolving references...
+/build/source/docs/source/sigerror.rst:10: WARNING: undefined label: python:exceptionhandling (if the link has no caption the label must precede a section header)
+writing... done
+copying TeX support files...
+done
+build succeeded, 5 warnings.
+
+The LaTeX files are in build/latex.
+Run 'make' in that directory to run these through (pdf)latex
+(use `make latexpdf' here to do that automatically).
+Running LaTeX files through pdflatex...
+/usr/bin/make -C build/latex all-pdf
+make[3]: Entering directory '/build/source/docs/build/latex'
+latexmk -pdf -dvi- -ps-  'cysignals.tex'
+Latexmk: This is Latexmk, John Collins, 26 Dec. 2019, version: 4.67.
+Rule 'pdflatex': The following rules & subrules became out-of-date:
+      'pdflatex'
+------------
+Run number 1 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex -interaction batchmode  -recorder  "cysignals.tex"'
+------------
+Latexmk: applying rule 'pdflatex'...
+This is pdfTeX, Version 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+Latexmk: Index file 'cysignals.idx' was written
+Latexmk: Missing input file: 'cysignals.ind' from line
+  'No file cysignals.ind.'
+Latexmk: References changed.
+Latexmk: References changed.
+Latexmk: Log file says output to 'cysignals.pdf'
+Rule 'makeindex cysignals.idx': File changes, etc:
+   Changed files, or newly in use since previous run(s):
+      'cysignals.idx'
+------------
+Run number 1 of rule 'makeindex cysignals.idx'
+------------
+------------
+Running 'makeindex -s python.ist  -o "cysignals.ind" "cysignals.idx"'
+------------
+=== TeX engine is 'pdfTeX'
+Latexmk: applying rule 'makeindex cysignals.idx'...
+This is makeindex, version 2.15 [TeX Live 2019] (kpathsea + Thai support).
+Scanning style file ./python.ist.......done (7 attributes redefined, 0 ignored).
+Scanning input file cysignals.idx....done (4 entries accepted, 0 rejected).
+Sorting entries....done (9 comparisons).
+Generating output file cysignals.ind....done (14 lines written, 0 warnings).
+Output written in cysignals.ind.
+Transcript written in cysignals.ilg.
+Rule 'pdflatex': File changes, etc:
+   Changed files, or newly in use since previous run(s):
+      'cysignals.aux'
+      'cysignals.ind'
+      'cysignals.out'
+------------
+Run number 2 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex -interaction batchmode  -recorder  "cysignals.tex"'
+------------
+Latexmk: applying rule 'pdflatex'...
+This is pdfTeX, Version 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+Latexmk: Index file 'cysignals.idx' was written
+Latexmk: References changed.
+Latexmk: Log file says output to 'cysignals.pdf'
+Rule 'pdflatex': File changes, etc:
+   Changed files, or newly in use since previous run(s):
+      'cysignals.aux'
+      'cysignals.out'
+      'cysignals.toc'
+------------
+Run number 3 of rule 'pdflatex'
+------------
+------------
+Running 'pdflatex -interaction batchmode  -recorder  "cysignals.tex"'
+------------
+=== TeX engine is 'pdfTeX'
+Latexmk: applying rule 'pdflatex'...
+This is pdfTeX, Version 3.14159265-2.6-1.40.20 (TeX Live 2019/Debian) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+Latexmk: Index file 'cysignals.idx' was written
+Latexmk: Log file says output to 'cysignals.pdf'
+=== TeX engine is 'pdfTeX'
+Latexmk: All targets () are up-to-date
+make[3]: Leaving directory '/build/source/docs/build/latex'
+pdflatex finished; the PDF files are in build/latex.
+make[2]: Leaving directory '/build/source/docs'
+cp -p /build/source/docs/build/latex/cysignals.pdf /build/source/debian/python-cysignals-doc/usr/share/doc/python-cysignals-doc
+PYTHONPATH=/build/source python3 -m sphinx -b html /build/source/docs/source /build/source/debian/python-cysignals-doc/usr/share/doc/python-cysignals-doc/html
+Running Sphinx v1.8.5
+making output directory...
+loading intersphinx inventory from https://docs.python.org/2.7/objects.inv...
+WARNING: failed to reach any of the inventories with the following issues:
+intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x70a40f625610>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))
+building [mo]: targets for 0 po files that are out of date
+building [html]: targets for 8 source files that are out of date
+updating environment: 8 added, 0 changed, 0 removed
+reading sources... [ 12%] crash
+reading sources... [ 25%] index
+reading sources... [ 37%] interrupt
+reading sources... [ 50%] pselect
+reading sources... [ 62%] pysignals
+reading sources... [ 75%] sigadvanced
+reading sources... [ 87%] sigerror
+reading sources... [100%] signals
+
+WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:
+No module named 'cysignals'
+WARNING: autodoc: failed to import module 'pysignals' from module 'cysignals'; the following exception was raised:
+No module named 'cysignals'
+looking for now-outdated files... none found
+pickling environment... done
+checking consistency... done
+preparing documents... done
+writing output... [ 12%] crash
+writing output... [ 25%] index
+writing output... [ 37%] interrupt
+writing output... [ 50%] pselect
+writing output... [ 62%] pysignals
+writing output... [ 75%] sigadvanced
+writing output... [ 87%] sigerror
+writing output... [100%] signals
+/build/source/docs/source/index.rst:55: WARNING: toctree contains reference to document 'pysignals' that doesn't have a title: no link will be generated
+/build/source/docs/source/index.rst:55: WARNING: toctree contains reference to document 'pselect' that doesn't have a title: no link will be generated
+/build/source/docs/source/sigerror.rst:10: WARNING: undefined label: python:exceptionhandling (if the link has no caption the label must precede a section header)
+
+generating indices... genindex
+writing additional pages... search
+WARNING: html_static_path entry '/build/source/docs/source/_static' does not exist
+copying static files... done
+copying extra files... done
+dumping search index in English (code: en) ... done
+dumping object inventory... done
+build succeeded, 7 warnings.
+
+The HTML pages are in debian/python-cysignals-doc/usr/share/doc/python-cysignals-doc/html.
+dh_sphinxdoc -O--buildsystem=pybuild
+make[1]: Leaving directory '/build/source'
+   dh_sphinxdoc -O--buildsystem=pybuild -Ncysignals-tools -Npython-cysignals-doc
+dh_sphinxdoc: warning: Sphinx documentation not found
+   dh_installchangelogs -O--buildsystem=pybuild
+   dh_installexamples -O--buildsystem=pybuild
+dh_installexamples: warning: Cannot auto-detect main package for python-cysignals-doc.  If the default is wrong, please use --doc-main-package
+   dh_installman -O--buildsystem=pybuild
+   dh_python3 -O--buildsystem=pybuild
+   dh_installinit -O--buildsystem=pybuild
+   dh_installsystemduser -O--buildsystem=pybuild
+   dh_lintian -O--buildsystem=pybuild
+   dh_perl -O--buildsystem=pybuild
+   dh_link -O--buildsystem=pybuild
+   dh_strip_nondeterminism -O--buildsystem=pybuild
+   debian/rules override_dh_compress-indep
+make[1]: Entering directory '/build/source'
+dh_compress -X.pdf -Xexamples
+make[1]: Leaving directory '/build/source'
+   dh_compress -O--buildsystem=pybuild -Ncysignals-tools -Npython-cysignals-doc
+   dh_fixperms -O--buildsystem=pybuild
+   dh_missing -O--buildsystem=pybuild
+dh_missing: warning: pari/usr/share/cysignals/cysignals-CSI-helper.py exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/PKG-INFO exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/requires.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/top_level.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/dependency_links.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/signals.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/memory.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/alarm.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/signals.pxi exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/struct_signals.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/pysignals.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/__init__.py exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/tests.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/memory.pxi exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/pselect.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/signals.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/macros.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/cysignals_config.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/lib/python3.8/dist-packages/cysignals/pxi_warning.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: pari/usr/bin/cysignals-CSI exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/share/cysignals/cysignals-CSI-helper.py exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/PKG-INFO exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/requires.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/top_level.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals-1.10.2.egg-info/dependency_links.txt exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/signals.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/memory.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/alarm.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/signals.pxi exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/struct_signals.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/pysignals.pxd exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/__init__.py exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/pysignals.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/tests.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/memory.pxi exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/pselect.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/signals.cpython-38-x86_64-linux-gnu.so exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/macros.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/cysignals_config.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/lib/python3.8/dist-packages/cysignals/pxi_warning.h exists in debian/tmp but is not installed to anywhere
+dh_missing: warning: bare/usr/bin/cysignals-CSI exists in debian/tmp but is not installed to anywhere
+	The following debhelper tools have reported what they installed (with files per package)
+	 * dh_install: cysignals-tools (2), python-cysignals-doc (0), python3-cysignals-bare (0), python3-cysignals-pari (0)
+	 * dh_installdocs: cysignals-tools (1), python-cysignals-doc (3), python3-cysignals-bare (1), python3-cysignals-pari (1)
+	 * dh_installexamples: cysignals-tools (0), python-cysignals-doc (2), python3-cysignals-bare (0), python3-cysignals-pari (0)
+	 * dh_installman: cysignals-tools (1), python-cysignals-doc (0), python3-cysignals-bare (0), python3-cysignals-pari (0)
+	If the missing files are installed by another tool, please file a bug against it.
+	When filing the report, if the tool is not part of debhelper itself, please reference the
+	"Logging helpers and dh_missing" section from the "PROGRAMMING" guide for debhelper (10.6.3+).
+	  (in the debhelper package: /usr/share/doc/debhelper/PROGRAMMING.gz)
+	Be sure to test with dpkg-buildpackage -A/-B as the results may vary when only a subset is built
+	For a short-term work-around: Add the files to debian/not-installed
+   dh_dwz -O--buildsystem=pybuild
+   dh_strip -O--buildsystem=pybuild
+   dh_makeshlibs -O--buildsystem=pybuild
+   dh_shlibdeps -O--buildsystem=pybuild
+   dh_installdeb -O--buildsystem=pybuild
+   dh_gencontrol -O--buildsystem=pybuild
+dpkg-gencontrol: warning: package python3-cysignals-pari: substitution variable ${python3:Provides} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-pari: substitution variable ${python3:Versions} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-bare: substitution variable ${python3:Provides} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-bare: substitution variable ${python3:Versions} unused, but is defined
+dpkg-gencontrol: warning: package python-cysignals-doc: substitution variable ${sphinxdoc:Built-Using} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-pari: substitution variable ${python3:Provides} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-pari: substitution variable ${python3:Versions} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-bare: substitution variable ${python3:Provides} unused, but is defined
+dpkg-gencontrol: warning: package python3-cysignals-bare: substitution variable ${python3:Versions} unused, but is defined
+   dh_md5sums -O--buildsystem=pybuild
+   dh_builddeb -O--buildsystem=pybuild
+dpkg-deb: building package 'python-cysignals-doc' in '../python-cysignals-doc_1.10.2+ds-3build1_all.deb'.
+dpkg-deb: building package 'cysignals-tools' in '../cysignals-tools_1.10.2+ds-3build1_all.deb'.
+dpkg-deb: building package 'python3-cysignals-bare' in '../python3-cysignals-bare_1.10.2+ds-3build1_amd64.deb'.
+dpkg-deb: building package 'python3-cysignals-pari' in '../python3-cysignals-pari_1.10.2+ds-3build1_amd64.deb'.
+dpkg-deb: building package 'python3-cysignals-pari-dbgsym' in 'debian/.debhelper/scratch-space/build-python3-cysignals-pari/python3-cysignals-pari-dbgsym_1.10.2+ds-3build1_amd64.deb'.
+dpkg-deb: building package 'python3-cysignals-bare-dbgsym' in 'debian/.debhelper/scratch-space/build-python3-cysignals-bare/python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.deb'.
+	Renaming python3-cysignals-pari-dbgsym_1.10.2+ds-3build1_amd64.deb to python3-cysignals-pari-dbgsym_1.10.2+ds-3build1_amd64.ddeb
+	Renaming python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.deb to python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.ddeb
+ dpkg-genbuildinfo --build=binary
+ dpkg-genchanges --build=binary >../cysignals_1.10.2+ds-3build1_amd64.changes
+dpkg-genchanges: info: binary-only upload (no source code included)
+ dpkg-source --after-build .
+dpkg-buildpackage: info: binary-only upload (no source included)

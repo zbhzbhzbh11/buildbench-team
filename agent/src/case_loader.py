@@ -22,6 +22,7 @@ class Workspace:
     baseline: dict
     prefix: str
     development: bool
+    repair_state: dict | None = None
 
     @classmethod
     def load(cls, root: Path, development: bool = True) -> "Workspace":

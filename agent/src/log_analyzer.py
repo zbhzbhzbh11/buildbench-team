@@ -64,6 +64,11 @@ def analyze(path: Path) -> dict:
         if rpm:
             stage = {"prep": "prepare", "build": "build", "install": "install",
                      "check": "test", "files": "package"}[rpm.group(1).lower()]
+        elif re.search(r"undefined reference|cannot find -l|collect2: error:|ld: .*error", text, re.I):
+            stage = "link"
+        elif re.search(r"\boverride_dh_(?:prep|install|sphinxdoc|compress|builddeb|gencontrol)|"
+                       r"(?:^|\s)dh_(?:prep|install\S*|sphinxdoc|compress|builddeb|gencontrol)|^dh binary\b", text):
+            stage = "package"
         elif re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
             stage = "test"
         elif re.search(r"dh_auto_configure|checking |\./configure", text):

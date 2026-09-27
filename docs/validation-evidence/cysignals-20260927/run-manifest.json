@@ -1,0 +1,36 @@
+{
+  "agent_version": "0.4.3",
+  "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+  "origin_tree_sha256": "e461b3803720ade5a7c27dde529d00e25c1a289f144ea0c20662f14700675b12",
+  "implementation_sha256": "f234229403a4041924d940efaca137765f5aaf190ed25c7d1a7b8d3639ba2f36",
+  "environment": {
+    "backend_id": "existing-local-debian",
+    "image": "sha256:b20cacee80089bc861c3d36b02de52698e8dce47cc2b942dac50b3abe7d21cd3",
+    "target_arch": "amd64",
+    "distribution": "ubuntu:focal",
+    "platform": "linux/amd64",
+    "command": [
+      "dpkg-buildpackage",
+      "-us",
+      "-uc",
+      "-b"
+    ],
+    "expected_packages": [
+      "python3-cysignals-pari",
+      "python3-cysignals-bare",
+      "cysignals-tools",
+      "python-cysignals-doc"
+    ],
+    "build_env": {
+      "HOME": "/tmp",
+      "OMP_NUM_THREADS": "4",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "DEB_BUILD_OPTIONS": "",
+      "DEB_BUILD_PROFILES": ""
+    },
+    "log_collection": "merged-streams.1",
+    "image_id": "sha256:b20cacee80089bc861c3d36b02de52698e8dce47cc2b942dac50b3abe7d21cd3",
+    "checked_distribution": "ubuntu:focal"
+  },
+  "official_score": false
+}

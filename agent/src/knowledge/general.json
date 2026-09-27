@@ -1,0 +1,18 @@
+[
+  {
+    "id": "gcc-library-order",
+    "source": "https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html",
+    "summary": "GCC passes -l to the linker; library and object ordering can affect symbol resolution. Inspect the actual link command and relevant build files before proposing a dependency or ordering change. This is a diagnostic hint, not proof of this package's root cause.",
+    "keywords": ["undefined reference", "cannot find -l"],
+    "architectures": [],
+    "updated": "2026-09-27"
+  },
+  {
+    "id": "debian-build-dependencies",
+    "source": "https://www.debian.org/doc/debian-policy/ch-relationships.html",
+    "summary": "Debian build dependency relationships are declared in Build-Depends and related fields, with architecture restrictions where applicable. Inspect current control fields and the target environment; do not treat a missing builder dependency as a demonstrated source-code defect.",
+    "keywords": ["unmet build dependencies", "build-depends", "dpkg-checkbuilddeps"],
+    "architectures": [],
+    "updated": "2026-09-27"
+  }
+]

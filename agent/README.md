@@ -1,121 +1,72 @@
-# my-agent 0.4.2 — 通用修复开发基线
+# my-agent 0.4.3 — 证据保留的单轮修复 Agent
 
-这是开发原型，尚不是合格的正式比赛提交包。使用 Python 3.11 标准库，无需安装第三方依赖；实现和自测均位于 `src/`。仓库中的 `examples/hello-agent/` 保存已通过官方 Hosted Smoke Test 的 rc.3 快速开始示例，仅作为协议回归基准，不参与本 Agent 的通用修复决策。
+Python 3.11 标准库，无第三方依赖。正式入口保持单轮候选修复；开发宿主工具负责最多三轮真实构建和反馈。二者的成功含义不能混淆。
 
-## 架构与实现范围
+## 单轮运行
 
-- `case_loader.py`：复制已解压公开源码和失败证据，记录文件摘要与模式，拒绝已有目录或重叠路径。
-- `log_analyzer.py`、`evidence.py`：限制日志扫描量，排序根因候选，提取带行号的日志与源码证据，按需搜索和读取文件。
-- `llm_client.py`、`prompts.py`：调用可配置的 HTTPS Chat Completions 兼容接口，解析 JSON，校验本地结构，并限制重试、时间、调用次数及 Token 预算。
-- `repair_controller.py`、`policy_guard.py`、`edit_tools.py`：统一诊断、预览与事务应用；检查已读取源码、文件摘要、唯一替换、路径和测试保护，最多修改 3 个文件、150 行；事务失败时回滚。
-- `dev_driver.py`：开发命令入口；`main.py`：比赛协议入口。
-
-仅进行 L0 策略检查及 Python AST 语法检查，不执行软件包代码。模型提供方、地址和名称均在运行时指定，未设置默认已验证模型。Prompt 版本为 `repair-dev.0.4.2`；每次运行记录 Prompt 摘要、模型标识、请求 ID 和接口报告的 Token 用量。生成结果可能不确定，不使用推理缓存或预置 Case 修复答案。只读取证最多进行 7 轮，之后必须给出补丁计划或无修改诊断，避免无限检查循环。开发模式可接收本地验证器传入的跨轮修复状态，参考上轮构建失败和已试过的候选。
-
-## 运行环境
-
-在 Linux/WSL 中进入本仓库的 `agent/` 目录，推荐使用 Python 3.11。此前离线准备和证据分析也在 WSL Python 3.10.12 上验证，完整自测在 Python 3.11.9 镜像中验证。
-
-准备和后续运行必须使用相同的绝对路径与文件系统视图。工作区标记绑定准备时的路径，不能在容器内以 `/workspace` 准备后换用另一宿主路径继续运行。
-
-## 准备独立工作区
-
-源码必须提前解压；当前版本不支持源码归档的解压与重新打包。请将示例路径替换为实际绝对路径。
+在本 agent 目录执行；源码须为已解压的普通文件树。
 
 ```bash
 python3 -m src.dev_driver --phase prepare \
-  --source /absolute/path/to/public-case/baseline \
-  --log /absolute/path/to/public-case/inputs/target-failure.log \
-  --case-json /absolute/path/to/public-case/inputs/case.json \
-  --workspace /absolute/path/to/new-dev-workspace
-
-python3 -m src.dev_driver --phase evidence --workspace /absolute/path/to/new-dev-workspace
+  --source /absolute/source --log /absolute/failure.log \
+  --case-json /absolute/case.json --workspace /absolute/new-workspace
+python3 -m src.dev_driver --phase evidence --workspace /absolute/new-workspace
+python3 -m src.dev_driver --phase repair --workspace /absolute/new-workspace
 ```
 
-`evidence` 完全离线。每次调用创建独立的 `output/run-...` 目录。修改应用后如需再次尝试，应准备新工作区；加载时会拒绝偏离基线的源码。
+沿用 prepare、evidence、ping、diagnose、edit、repair；edit 始终仅预览。最多七轮取证、每次响应三个读工具、每个候选最多三个文件/150 行增删。被拒绝方案最多三次；接受候选后单轮结束，结果仍为 candidate_unverified。
 
-## 配置在线模型
+模型必须通过环境显式配置：BB_DEV_ALLOW_NETWORK=1、BB_DEV_MODEL_BASE_URL、BB_DEV_MODEL_NAME、BB_DEV_MODEL_API_KEY。BB_DEV_MODEL_PROVIDER 只支持 openai-compatible。默认单轮 600 秒、10 次模型请求尝试、40 次模型请求工具、80,000 字节保守 Token 预留；这些均可配置。密钥不进入源码或运行产物，不默认选择模型。
+
+## 0.4.3 的证据上下文
+
+显式 --repair-state /absolute/input-state.json 可给开发单轮传入 repair-state.1；包含四类信息：
+
+- build_feedback：对应本轮起始源码的最新已确认构建反馈。
+- repair_history：此前具体修改、源码及环境指纹、验证结果。
+- cached_findings：依赖文件仍匹配的确定性分析结果。
+- knowledge_context：有来源且适用的领域知识。
+
+状态绑定本轮基线及日志 SHA-256；不匹配即阻止。循环证据编号为 R1E1、R2E1 等，旧轮次引用不能作为当前源码事实。历史只作背景，修改必须引用本轮已读取内容。大历史文本发送明确片段，全量编辑记录保留宿主磁盘。
+
+旧 local_repair_state 仅作为开发模式下未验证的历史线索保留兼容，不能据此确认成功；正式入口不复用这些线索。
+
+knowledge 目录位于 src/knowledge 内，以符合正式 ZIP 顶层限制。默认包含 GCC 链接顺序和 Debian 构建依赖两条通用知识，无 Case 答案；未知故障知识可为空。
+
+## 真正的多轮开发闭环
+
+位于包外 tools/iteration_controller.py 和 tools/build_backend.py。从项目根目录运行：
 
 ```bash
-export BB_DEV_ALLOW_NETWORK=1
-export BB_DEV_MODEL_PROVIDER=openai-compatible
-export BB_DEV_MODEL_BASE_URL='https://你的模型服务地址/v1'
-export BB_DEV_MODEL_NAME='你的模型标识'
-read -r -s -p 'Model API key: ' BB_DEV_MODEL_API_KEY
-export BB_DEV_MODEL_API_KEY
-printf '\n'
+bash tools/run-iterative-development-case.sh \
+  --source /absolute/pristine-source --log /absolute/failure.log \
+  --case-json /absolute/case.json \
+  --build-profile /absolute/reviewed-profile.json \
+  --run-dir /absolute/new-run
 ```
 
-基础地址通常以 `/v1` 结尾，不要重复添加 `/chat/completions`。使用你获准访问的服务；公开 Case 的证据和相关源码片段会发送到该接口。密钥只通过进程环境提供，不写入命令参数、源码、README、项目 `.env` 或提交包。
+默认三轮修复，先复现原始失败；每轮一份新工作区和候选快照，再由独立后端真实构建。失败时传入新日志和具体改动，不重置全局预算。成功需真实构建、目标环境、任务/源码指纹和制品检查全部通过。
 
-| 环境变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `BB_DEV_MODEL_TIMEOUT_S` | 60 | 每次请求超时，范围 1–180 秒 |
-| `BB_DEV_MODEL_MAX_OUTPUT` | 4000 | 输出预算，范围 128–16000 Token |
-| `BB_DEV_MODEL_TOKEN_FIELD` | `max_completion_tokens` | 仅在服务要求时改为 `max_tokens` |
-| `BB_DEV_MODEL_JSON_MODE` | 1 | 服务不支持 `response_format` 时设为 0；仍执行本地结构校验 |
-| `BB_DEV_MODEL_TOKEN_BUDGET` | 80000 | 单次运行的保守 Token 预留预算，范围 1000–2000000 |
-| `BB_DEV_MODEL_MAX_CALLS` | 10 | 单次运行模型调用上限，范围 1–50 |
-| `BB_DEV_TOOL_MAX_CALLS` | 40 | 单次运行只读工具调用上限，范围 1–500 |
-| `BB_DEV_RUN_TIMEOUT_S` | 600 | 单次运行总时限，范围 30–3600 秒 |
+当前后端只支持审核过的固定 SHA-256 Debian 构建镜像、已解压 Debian 源码，固定命令 dpkg-buildpackage -us -uc -b。Docker 及镜像/依赖必须准备好；不自动拉镜像或安装依赖，不直接调用官方 Validator。
 
-不自动切换付费模型。拒绝重定向；HTTP 仅允许用于回环地址开发测试。接口未返回用量时保持空值，预算使用保守的 UTF-8 字节数、输出限额和额外开销进行预留，可能与实际账单不同。凭证及传输错误响应正文不记录到日志。模型偶发返回无效 JSON 时最多有限重试两次，每次仍计入调用与预算上限，原始无效正文不会持久化。
+超时/环境故障不作补丁无效证据；缺少完整新日志时停止而不沿用旧错误。恢复支持已提交/待定构建任务，不自动重跑中断的模型修复。完整使用方法、全局预算、构建限制和当前验收状态见包外 README 与 docs。
 
-## 开发流程
+## 正式协议
+
+python -m src.main 读取 BB_WORKSPACE，使用 BB_RUNTIME_*，不复用 BB_DEV_* 配置。入口不导入包外构建工具、不启动 Docker、不执行软件包代码；没有运行时模型配置时记录阻塞并以协议形式正常完成，不回退到固定修复答案。
+
+协议 completed 只表示执行结束，不是 verified_success。正式平台是否提供允许的模型/验证接口需另行确认；当前开发闭环不能证明提交 ZIP 在官方环境可以多轮验证。
+
+## 安全与限制
+
+只修改允许工作树的既有 UTF-8 文件；检查已读取源码、哈希、唯一替换、测试/元数据保护和疑似绕过。应用有备份、原子写入和回滚。Python 仅做 AST 语法检查，不执行源码。
+
+未支持任意文件增删、归档/补丁容器编辑、全仓语义分析及任意命令工具。策略检查为启发式，不能证明语义正确。日志、源码和工具结果均为不可信数据。
+
+## 自测
 
 ```bash
-python3 -m src.dev_driver --phase ping --workspace /absolute/path/to/new-dev-workspace
-python3 -m src.dev_driver --phase diagnose --workspace /absolute/path/to/new-dev-workspace
-python3 -m src.dev_driver --phase edit --dry-run --workspace /absolute/path/to/new-dev-workspace
-python3 -m src.dev_driver --phase repair --workspace /absolute/path/to/new-dev-workspace
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s src/tests -v
 ```
 
-1. `ping`：不发送 Case 内容，仅验证连通性及最小 JSON 响应。
-2. `diagnose`：允许只读分析源码和日志，生成有证据支撑的诊断。
-3. `edit`：预览经过校验的候选修改，不修改源码。
-4. `repair`：在副本中应用一次通过检查的事务；被拒绝的方案最多修正三次，接受候选后停止。
-
-`repair` 会重新请求模型，无法保证与此前预览产生相同补丁。
-
-### Docker 联网开发封装
-
-仓库根目录的 `tools/run-networked-development-case.sh` 可在与正式 managed
-runtime 一致的 `python:3.11.9-slim-bookworm`、`linux/amd64` 容器中准备一个全新
-工作区并执行指定阶段。Agent 和公开 Case 只读挂载，开发工作区单独可写；脚本仅将白名单
-内的 `BB_DEV_*` 模型配置转发给临时容器，不挂载 Docker Socket。
-
-先加载本地 Provider 配置，再从仓库根目录运行：
-
-```bash
-source "$HOME/.config/buildbench/novacode-env.sh"
-
-bash tools/run-networked-development-case.sh \
-  --case /absolute/path/to/public-case \
-  --workspace /tmp/new-buildbench-workspace \
-  --phase ping
-```
-
-每次调用必须使用不存在的新工作区路径。脚本兼容公开数据集的
-`source/input`、`logs/target-failure.log`、`case.json` 布局，以及旧版的
-`baseline`、`inputs/target-failure.log`、`inputs/case.json` 布局。失败工作区会保留
-以供检查，但不得作为下一次尝试的输入。
-
-输出包括 `evidence.json`、`history.json`、`diagnosis.json`、`events.jsonl` 和 `agent-result.json`；编辑阶段另有 `edit-plan.json` 和 `candidate.diff`，应用时在 `backups/` 保存原始字节。它们均为 Agent 包外的运行产物。变更路径由实际文件摘要与模式计算。
-
-退出码 0 表示开发阶段完成，2 表示配置、预算、策略或提供方阻塞，1 表示意外内部错误。`candidate_unverified` 表示未执行功能测试或目标构建。
-
-## 验证与已知限制
-
-```bash
-python3 -m unittest discover -s src/tests -v
-```
-
-Agent 自测及官方 rc.3 结构检查用于检验程序行为；实际测试数量以本次运行结果为准。测试使用合成临时 Case 和本地 HTTP 模拟服务，不证明在线模型可用性或真实修复效果。公开 lua-struct Case 已完成离线分析，不属于保留集评估，源码不含参考修复。
-
-Agent 内部尚未实现 L1 可执行测试、隔离构建工作器、目标架构完整重建、归档与补丁文件编辑、任意文件增删、非 UTF-8 文件处理及全仓语义分析。仓库根目录的开发工具可在 Agent 外部进行最多三轮隔离重建和状态反馈。Agent 不执行软件包命令，不访问 Docker Socket，不调用官方 Validator。静态绕过检查是启发式策略，不能证明语义正确；路径检查假定没有恶意并发写入，不能替代操作系统或容器隔离。
-
-## 比赛协议入口
-
-`python -m src.main` 读取 `BB_WORKSPACE`，遵循 v0.1 输出结构，并仅在显式提供完整 `BB_RUNTIME_*` 配置时执行通用 `repair` 流程。`BB_DEV_*` 只供 `src.dev_driver` 的联网开发流程使用，不会被比赛协议入口复用。未配置运行时 Provider 时会记录阻塞和无修改结果后正常退出；不会回退到 Hello 固定答案。当前 Hosted Runner 不会注入这些变量且禁用网络。正式参赛前仍须按组委会公布的接口接入允许的模型提供方，再重新运行协议检查和干净目标构建验证。
-
-实现时参考的接口文档：[Chat Completions](https://developers.openai.com/api/reference/resources/chat)、[结构化输出与 JSON 模式](https://developers.openai.com/api/docs/guides/structured-outputs)。JSON 模式本身不保证结构有效，Agent 会在本地继续校验。
+合成 Case 和本地 HTTP 模拟服务仅检验程序逻辑；真实模型可用性、目标架构修复率和官方成功率需单独验收。当前构建阻塞及测试解释见包外验收记录。

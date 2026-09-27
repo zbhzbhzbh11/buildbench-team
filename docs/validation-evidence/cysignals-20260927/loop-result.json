@@ -1,0 +1,192 @@
+{
+  "schema_version": "loop-result.1",
+  "agent_version": "0.4.3",
+  "outcome": "verified_success",
+  "reason": "Clean local build and artifact checks passed",
+  "official_score": false,
+  "round_count": 1,
+  "wall_elapsed_seconds": 467.193,
+  "usage": {
+    "calls": 10,
+    "tools": 21,
+    "tokens": 503884
+  },
+  "source_sha256": "6e32c6a4cb349f1f25503464322bc391842f695a0427c3fa0f081ba52fda4b81",
+  "build_feedback": {
+    "task_id": "bb043-0959a0e92a41-001",
+    "candidate_sha256": "6e32c6a4cb349f1f25503464322bc391842f695a0427c3fa0f081ba52fda4b81",
+    "environment_sha256": "cdcdef601d882f7279b3b8c96ffa0553687f0655a27c3295f4896dd3b8c51841",
+    "target_arch": "amd64",
+    "backend_id": "existing-local-debian",
+    "status": "succeeded",
+    "exit_code": 0,
+    "terminal": true,
+    "log_complete": true,
+    "artifacts": [
+      {
+        "path": "cysignals-tools_1.10.2+ds-3build1_all.deb",
+        "sha256": "412ec75233c663be9e0ce9b325958608148d40762e87f1ff4f7788ce75aff3cc",
+        "architecture": "all"
+      },
+      {
+        "path": "python-cysignals-doc_1.10.2+ds-3build1_all.deb",
+        "sha256": "ab4c02e64a2e42124b89112ca3653c3e92ff5f280545406430cec1b174a9d971",
+        "architecture": "all"
+      },
+      {
+        "path": "python3-cysignals-bare_1.10.2+ds-3build1_amd64.deb",
+        "sha256": "ef437227d491a35b29bbf1fd8f57644a7fd3530977325081d5263061d969935c",
+        "architecture": "amd64"
+      },
+      {
+        "path": "python3-cysignals-pari_1.10.2+ds-3build1_amd64.deb",
+        "sha256": "455c1c9d63e8ef86bc37b717114bb8bb498bd70b7169219f9f08492047487508",
+        "architecture": "amd64"
+      }
+    ],
+    "artifacts_checked": true,
+    "validation_kind": "real",
+    "round_index": 1,
+    "log_path": "/home/wzy/buildbench/local-validation-runs/043-cysignals-20260927-r3/builds/001/build.log",
+    "log_sha256": "ef8960886df50042bfc21454f3b09f723ee7c6da61c2d9ded009a1f5fd3e2aee",
+    "stage": "package",
+    "primary_error": "WARNING: failed to reach any of the inventories with the following issues:",
+    "summary": {
+      "total_lines": 961,
+      "candidates": [
+        {
+          "line": 694,
+          "text": "WARNING: failed to reach any of the inventories with the following issues:",
+          "stage": "package",
+          "score": 35
+        },
+        {
+          "line": 695,
+          "text": "intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x7aaaedbd1790>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))",
+          "stage": "package",
+          "score": 35
+        },
+        {
+          "line": 708,
+          "text": "WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:",
+          "stage": "package",
+          "score": 35
+        }
+      ],
+      "head": [
+        [
+          1,
+          "dpkg-buildpackage: info: source package cysignals"
+        ],
+        [
+          2,
+          "dpkg-buildpackage: info: source version 1.10.2+ds-3build1"
+        ],
+        [
+          3,
+          "dpkg-buildpackage: info: source distribution focal"
+        ],
+        [
+          4,
+          "dpkg-buildpackage: info: source changed by Matthias Klose <doko@ubuntu.com>"
+        ],
+        [
+          5,
+          " dpkg-source --before-build ."
+        ],
+        [
+          6,
+          "dpkg-buildpackage: info: host architecture amd64"
+        ],
+        [
+          7,
+          " fakeroot debian/rules clean"
+        ],
+        [
+          8,
+          "dh clean --with python3 --with sphinxdoc --buildsystem=pybuild"
+        ]
+      ],
+      "tail": [
+        [
+          954,
+          "dpkg-deb: building package 'python3-cysignals-bare-dbgsym' in 'debian/.debhelper/scratch-space/build-python3-cysignals-bare/python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.deb'."
+        ],
+        [
+          955,
+          "\tRenaming python3-cysignals-pari-dbgsym_1.10.2+ds-3build1_amd64.deb to python3-cysignals-pari-dbgsym_1.10.2+ds-3build1_amd64.ddeb"
+        ],
+        [
+          956,
+          "\tRenaming python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.deb to python3-cysignals-bare-dbgsym_1.10.2+ds-3build1_amd64.ddeb"
+        ],
+        [
+          957,
+          " dpkg-genbuildinfo --build=binary"
+        ],
+        [
+          958,
+          " dpkg-genchanges --build=binary >../cysignals_1.10.2+ds-3build1_amd64.changes"
+        ],
+        [
+          959,
+          "dpkg-genchanges: info: binary-only upload (no source code included)"
+        ],
+        [
+          960,
+          " dpkg-source --after-build ."
+        ],
+        [
+          961,
+          "dpkg-buildpackage: info: binary-only upload (no source included)"
+        ]
+      ]
+    },
+    "windows": [
+      {
+        "kind": "log",
+        "path": "input/initial-build.log",
+        "line_start": 679,
+        "text": "679: make[1]: Leaving directory '/build/source'\n680:    debian/rules override_dh_installdocs\n681: make[1]: Entering directory '/build/source'\n682: dh_installdocs --all /build/source/debian/README.Debian\n683: dh_installdocs: warning: Cannot auto-detect main package for python-cysignals-doc.  If the default is wrong, please use --doc-main-package\n684: make[1]: Leaving directory '/build/source'\n685:    debian/rules override_dh_sphinxdoc-indep\n686: make[1]: Entering directory '/build/source'\n687: /usr/bin/make -C docs latexpdf PAPER=a4 LATEXOPTS='-interaction batchmode'\n688: make[2]: Entering directory '/build/source/docs'\n689: sphinx-build -b latex -d build/doctrees -D latex_paper_size=a4  source build/latex\n690: Running Sphinx v1.8.5\n691: making output directory...\n692: WARNING: unknown config value 'latex_paper_size' in override, ignoring\n693: loading intersphinx inventory from https://docs.python.org/2.7/objects.inv...\n694: WARNING: failed to reach any of the inventories with the following issues:\n695: intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x7aaaedbd1790>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))\n696: building [mo]: targets for 0 po files that are out of date\n697: building [latex]: all documents\n698: updating environment: 8 added, 0 changed, 0 removed\n699: reading sources... [ 12%] crash\n700: reading sources... [ 25%] index\n701: reading sources... [ 37%] interrupt\n702: reading sources... [ 50%] pselect\n703: reading sources... [ 62%] pysignals\n704: reading sources... [ 75%] sigadvanced\n705: reading sources... [ 87%] sigerror\n706: reading sources... [100%] signals\n707: \n708: WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:\n709: No module named 'cysignals'\n"
+      },
+      {
+        "kind": "log",
+        "path": "input/initial-build.log",
+        "line_start": 680,
+        "text": "680:    debian/rules override_dh_installdocs\n681: make[1]: Entering directory '/build/source'\n682: dh_installdocs --all /build/source/debian/README.Debian\n683: dh_installdocs: warning: Cannot auto-detect main package for python-cysignals-doc.  If the default is wrong, please use --doc-main-package\n684: make[1]: Leaving directory '/build/source'\n685:    debian/rules override_dh_sphinxdoc-indep\n686: make[1]: Entering directory '/build/source'\n687: /usr/bin/make -C docs latexpdf PAPER=a4 LATEXOPTS='-interaction batchmode'\n688: make[2]: Entering directory '/build/source/docs'\n689: sphinx-build -b latex -d build/doctrees -D latex_paper_size=a4  source build/latex\n690: Running Sphinx v1.8.5\n691: making output directory...\n692: WARNING: unknown config value 'latex_paper_size' in override, ignoring\n693: loading intersphinx inventory from https://docs.python.org/2.7/objects.inv...\n694: WARNING: failed to reach any of the inventories with the following issues:\n695: intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x7aaaedbd1790>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))\n696: building [mo]: targets for 0 po files that are out of date\n697: building [latex]: all documents\n698: updating environment: 8 added, 0 changed, 0 removed\n699: reading sources... [ 12%] crash\n700: reading sources... [ 25%] index\n701: reading sources... [ 37%] interrupt\n702: reading sources... [ 50%] pselect\n703: reading sources... [ 62%] pysignals\n704: reading sources... [ 75%] sigadvanced\n705: reading sources... [ 87%] sigerror\n706: reading sources... [100%] signals\n707: \n708: WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:\n709: No module named 'cysignals'\n710: WARNING: autodoc: failed to import module 'pysignals' from module 'cysignals'; the following exception was raised:\n"
+      },
+      {
+        "kind": "log",
+        "path": "input/initial-build.log",
+        "line_start": 693,
+        "text": "693: loading intersphinx inventory from https://docs.python.org/2.7/objects.inv...\n694: WARNING: failed to reach any of the inventories with the following issues:\n695: intersphinx inventory 'https://docs.python.org/2.7/objects.inv' not fetchable due to <class 'requests.exceptions.ConnectionError'>: HTTPSConnectionPool(host='docs.python.org', port=443): Max retries exceeded with url: /2.7/objects.inv (Caused by NewConnectionError('<urllib3.connection.VerifiedHTTPSConnection object at 0x7aaaedbd1790>: Failed to establish a new connection: [Errno -3] Temporary failure in name resolution'))\n696: building [mo]: targets for 0 po files that are out of date\n697: building [latex]: all documents\n698: updating environment: 8 added, 0 changed, 0 removed\n699: reading sources... [ 12%] crash\n700: reading sources... [ 25%] index\n701: reading sources... [ 37%] interrupt\n702: reading sources... [ 50%] pselect\n703: reading sources... [ 62%] pysignals\n704: reading sources... [ 75%] sigadvanced\n705: reading sources... [ 87%] sigerror\n706: reading sources... [100%] signals\n707: \n708: WARNING: autodoc: failed to import module 'pselect' from module 'cysignals'; the following exception was raised:\n709: No module named 'cysignals'\n710: WARNING: autodoc: failed to import module 'pysignals' from module 'cysignals'; the following exception was raised:\n711: No module named 'cysignals'\n712: looking for now-outdated files... none found\n713: pickling environment... done\n714: checking consistency... done\n715: processing cysignals.tex...index interrupt signals sigadvanced crash sigerror pysignals pselect \n716: resolving references...\n717: /build/source/docs/source/sigerror.rst:10: WARNING: undefined label: python:exceptionhandling (if the link has no caption the label must precede a section header)\n718: writing... done\n719: copying TeX support files...\n720: done\n721: build succeeded, 5 warnings.\n722: \n723: The LaTeX files are in build/latex.\n"
+      }
+    ]
+  },
+  "repair_history": [
+    {
+      "round_index": 1,
+      "candidate_sha256": "6e32c6a4cb349f1f25503464322bc391842f695a0427c3fa0f081ba52fda4b81",
+      "environment_sha256": "cdcdef601d882f7279b3b8c96ffa0553687f0655a27c3295f4896dd3b8c51841",
+      "changes": [
+        {
+          "path": "debian/adhoc/wrappers/cysignals-CSI",
+          "before_sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c",
+          "after_sha256": "b7bcd9d9e2dfc333adcaf8baef07eb0c6301d7eafc2f240402526709e9ae0bf5",
+          "old_text": "WRAPPEE=src/scripts/cysignals-CSI\n[ -x $WRAPPEE ] || exit 1\n$WRAPPEE $@ | sed -e 's|usage\\:|Usage\\:|;s|optional arguments\\:|Options\\:|'",
+          "new_text": "WRAPPEE=src/scripts/cysignals-CSI\n[ -f \"$WRAPPEE\" ] || exit 1\npython3 \"$WRAPPEE\" \"$@\" | sed -e 's|usage\\:|Usage\\:|;s|optional arguments\\:|Options\\:|'"
+        }
+      ],
+      "validation": {
+        "status": "succeeded",
+        "validation_kind": "real",
+        "task_id": "bb043-0959a0e92a41-001",
+        "stage": "package",
+        "primary_error": "WARNING: failed to reach any of the inventories with the following issues:"
+      },
+      "observation": "Observed build outcome; individual edit causality is not established",
+      "retained": true,
+      "diff_sha256": "33e08b5baafa4540cbe4c4c230f165541f57d51896a6fa9c5c41dfe6317fc60d"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+--- a/debian/adhoc/wrappers/cysignals-CSI
++++ b/debian/adhoc/wrappers/cysignals-CSI
+@@ -2,7 +2,7 @@
+ ## ad hoc wrapper to feed help2man(1)
+ set -e
+ WRAPPEE=src/scripts/cysignals-CSI
+-[ -x $WRAPPEE ] || exit 1
+-$WRAPPEE $@ | sed -e 's|usage\:|Usage\:|;s|optional arguments\:|Options\:|'
++[ -f "$WRAPPEE" ] || exit 1
++python3 "$WRAPPEE" "$@" | sed -e 's|usage\:|Usage\:|;s|optional arguments\:|Options\:|'
+ exit 0
+ ## eow

@@ -13,6 +13,8 @@ from .llm_client import ModelRequest
 from .log_analyzer import analyze, window
 from .policy_guard import inventory
 from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
+from .context_builder import compose
+from .repair_state import known_failed, tree_digest
 
 MAX_INSPECT_ROUNDS = 7
 
@@ -59,7 +61,7 @@ class RunLog:
 
 
 def collect(workspace):
-    evidence = EvidenceStore()
+    evidence = EvidenceStore(workspace.repair_state["round_index"] if workspace.repair_state else None)
     summary = analyze(workspace.log)
     evidence.add({"kind": "log_summary", **summary})
     for candidate in summary["candidates"]:
@@ -121,7 +123,7 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
     try:
         while True:
             budget.check()
-            context = evidence.context()
+            slots, context = compose(workspace, evidence)
             must_finish = inspect_rounds >= MAX_INSPECT_ROUNDS
             if phase == "diagnose":
                 instruction = ("Evidence gathering is complete. Do not request more tools; "
@@ -132,10 +134,10 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                                "return action edit_plan now if the evidence supports a minimal repair, "
                                "otherwise return action diagnosis." if must_finish else
                                "Gather evidence then propose a minimal edit_plan")
-            repair_state = workspace.metadata.get("local_repair_state", {})
+            repair_state = workspace.metadata.get("local_repair_state", {}) if workspace.development else {}
             case_metadata = {key: value for key, value in workspace.metadata.items()
                              if key != "local_repair_state"}
-            request = {"phase": phase, "case": case_metadata, "repair_state": repair_state,
+            request = {"phase": phase, "case": case_metadata, "repair_state": repair_state, **slots,
                        "allowed_prefix": workspace.prefix,
                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
                        "instruction": instruction}
@@ -192,6 +194,12 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
             try:
                 transaction = Transaction(workspace, evidence, data["edits"], log.output)
                 checks = transaction.check()
+                if workspace.repair_state:
+                    prospective = {p: dict(v) for p, v in workspace.baseline.items()}
+                    for path, content in transaction.after.items():
+                        prospective[path]["sha256"] = digest(content)
+                    if known_failed(workspace.repair_state, tree_digest(prospective)):
+                        raise AgentError("Identical candidate already failed in this environment; propose a different repair")
             except AgentError as exc:
                 edits_rejected += 1
                 feedback.append({"edit_rejected": str(exc)})

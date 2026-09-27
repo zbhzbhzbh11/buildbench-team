@@ -1,0 +1,9 @@
+{
+  "schema_version": "docker-debian.1",
+  "backend_id": "local-debian-pinned",
+  "image": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "target_arch": "amd64",
+  "distribution": "ubuntu:focal",
+  "platform": "linux/amd64",
+  "expected_packages": ["replace-with-real-binary-package"]
+}

@@ -1,0 +1,32 @@
+{
+  "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+  "case_directory": "/mnt/d/Build-Bench 挑战赛（ICSE 2027）/数据集/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+  "historical_report": "/home/wzy/buildbench/local-validation-runs/20260923T064024Z-launchpad-focal-arm64-amd64-cysignals-efa90da21cf9-108462/report/validation-result.json",
+  "historical_report_sha256": "bfebd06a4cfba8975d1db33d98cbb0c6dfca01ab2d233757542df5dd46a127a9",
+  "builder_image": "sha256:b20cacee80089bc861c3d36b02de52698e8dce47cc2b942dac50b3abe7d21cd3",
+  "extractor_image": "sha256:eda3eb239d3be9c44e68dddffde482235abf0332124b0d6ea20516eddc98754a",
+  "source_inputs": [
+    {
+      "path": "cysignals_1.10.2+ds-3_1.10.2+ds-3build1.diff.gz",
+      "sha256": "d0aa8b37c529e64f37362b89dabaf1be49f86f392b22b491993935cbe457dcd5",
+      "bytes": 319
+    },
+    {
+      "path": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+      "sha256": "c9ed92058ef02e18d30f23a14d878280aeed1e77b83e2e1732bde90c178a40f0",
+      "bytes": 12744
+    },
+    {
+      "path": "cysignals_1.10.2+ds-3build1.dsc",
+      "sha256": "d0f3f55d23bdcdccba5a444ed1c7f0cb0904fc740a45214622fdbeff7a254b83",
+      "bytes": 2703
+    },
+    {
+      "path": "cysignals_1.10.2+ds.orig.tar.xz",
+      "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8",
+      "bytes": 49384
+    }
+  ],
+  "source_origin": "fresh dpkg-source extraction of checksum-verified released archives",
+  "official_score": false
+}

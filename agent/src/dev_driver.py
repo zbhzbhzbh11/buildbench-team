@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from .case_loader import Workspace, prepare
-from .common import AgentError, Budget, write_json
+from .common import AgentError, Budget, strict_json, write_json
 from .llm_client import ModelConfig, ModelRequest, OnlineProvider
 from .repair_controller import RunLog, run
 
@@ -26,12 +26,15 @@ def main(argv=None) -> int:
     parser.add_argument("--log", type=Path)
     parser.add_argument("--case-json", type=Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--repair-state", type=Path, help="explicit development-only bound state")
     args = parser.parse_args(argv)
     output = None
     try:
         if args.dry_run and args.phase != "edit":
             raise AgentError("--dry-run is only valid with --phase edit; edit is always preview-only")
         if args.phase == "prepare":
+            if args.repair_state:
+                raise AgentError("--repair-state is used after prepare, not during prepare")
             if not args.source or not args.log:
                 raise AgentError("prepare requires --source and --log")
             workspace = prepare(args.source, args.log, args.workspace, args.case_json)
@@ -40,6 +43,11 @@ def main(argv=None) -> int:
         if args.source or args.log or args.case_json:
             raise AgentError("Source/log/metadata options are only used during prepare")
         workspace = Workspace.load(args.workspace)
+        if args.repair_state:
+            from .repair_state import validate
+            if args.repair_state.stat().st_size > 1024 * 1024:
+                raise AgentError("Repair state too large")
+            workspace.repair_state = validate(strict_json(args.repair_state.read_text(encoding="utf-8")))
         output = workspace.output_run()
         logger = RunLog(output, os.environ.get("BB_DEV_MODEL_API_KEY", ""))
         budget = Budget.from_env("BB_DEV_")

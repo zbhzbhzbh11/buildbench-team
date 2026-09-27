@@ -1,0 +1,11 @@
+{
+  "kind": "artifact-checker-tmpfs-only",
+  "frozen_implementation": "/home/wzy/buildbench/my-agent-0.4.3-live-20260927-r3",
+  "original_implementation_sha256": "f234229403a4041924d940efaca137765f5aaf190ed25c7d1a7b8d3639ba2f36",
+  "new_checker_sha256": "9e0ab9794ce882b48d0f18ae11b20569a4ada2a0a0470d3fd7cd49094b3332c4",
+  "task_id": "bb043-0959a0e92a41-001",
+  "candidate_sha256": "6e32c6a4cb349f1f25503464322bc391842f695a0427c3fa0f081ba52fda4b81",
+  "new_model_calls": 0,
+  "new_build_submissions": 0,
+  "official_score": false
+}

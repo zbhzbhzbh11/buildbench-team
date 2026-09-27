@@ -1,0 +1,14 @@
+{
+  "schema_version": "docker-debian.1",
+  "backend_id": "existing-local-debian",
+  "image": "sha256:b20cacee80089bc861c3d36b02de52698e8dce47cc2b942dac50b3abe7d21cd3",
+  "target_arch": "amd64",
+  "platform": "linux/amd64",
+  "distribution": "ubuntu:focal",
+  "expected_packages": [
+    "python3-cysignals-pari",
+    "python3-cysignals-bare",
+    "cysignals-tools",
+    "python-cysignals-doc"
+  ]
+}

@@ -9,12 +9,13 @@ from .policy_guard import read_text
 
 
 class EvidenceStore:
-    def __init__(self):
+    def __init__(self, round_index: int | None = None):
         self.items: list[dict] = []
         self.files: dict[str, dict] = {}
+        self.scope = f"R{round_index}" if round_index is not None else ""
 
     def add(self, data: dict) -> dict:
-        item = {**data, "id": f"E{len(self.items) + 1}"}
+        item = {**data, "id": f"{self.scope}E{len(self.items) + 1}"}
         item["content_sha256"] = digest(json_bytes(data))
         self.items.append(item)
         if item.get("kind") == "source":
@@ -25,7 +26,7 @@ class EvidenceStore:
         ids = {x["id"] for x in self.items if not x.get("stale")}
         return bool(refs) and all(x in ids for x in refs)
 
-    def context(self) -> list[dict]:
+    def context(self, max_bytes: int = 28000) -> list[dict]:
         # Pin the initial failure summary so recent tool results cannot erase it.
         initial = self.items[:1]
         result, size = [], sum(len(json_bytes(item)) for item in initial)
@@ -33,7 +34,7 @@ class EvidenceStore:
             if item.get("stale"):
                 continue
             item_size = len(json_bytes(item))
-            if size + item_size <= 28000:
+            if size + item_size <= max_bytes:
                 result.append(item)
                 size += item_size
         return initial + list(reversed(result))
