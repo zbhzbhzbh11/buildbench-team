@@ -9,16 +9,17 @@ from . import __version__
 from .common import AgentError, Budget, BudgetError, atomic_write, digest, json_bytes, write_json
 from .edit_tools import Transaction
 from .evidence import EvidenceStore, Inspector
-from .llm_client import ModelRequest
+from .llm_client import ModelFormatError, ModelRequest
 from .log_analyzer import analyze, window
 from .policy_guard import inventory, read_text, describe_edit_contract, classify_path
-from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
+from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, ProtocolError, response_templates, validate, validate_action
 from .context_builder import compose
 from .repair_state import known_failed, tree_digest
 from .analysis_memory import capture as capture_analysis
 from .diagnostic_contract import tasks as continuation_tasks, validate_target, progress_identities
 
 MAX_INSPECT_ROUNDS = 7
+MAX_FORMAT_CORRECTIONS = 2
 
 
 def fit_request(request, evidence):
@@ -33,25 +34,6 @@ def fit_request(request, evidence):
         request['evidence'] = evidence.context(max_bytes=remaining)
         request['context_selection'] = evidence.selection
     raise AgentError('Unable to fit bounded transport context')
-
-
-def normalize_read_windows(data: dict, log: RunLog) -> None:
-    """Clamp numeric read windows to the existing tool limits, without adding capabilities."""
-    if data.get("action") != "inspect" or not isinstance(data.get("requests"), list):
-        return
-    for request in data["requests"]:
-        if not isinstance(request, dict) or request.get("tool") not in {"read_file", "read_log_window"}:
-            continue
-        args = request.get("args")
-        if not isinstance(args, dict):
-            continue
-        limit = 160 if request["tool"] == "read_file" else 100
-        for field, lower, upper in (("start", 1, 10000000), ("count", 1, limit)):
-            value = args.get(field)
-            if type(value) is int and not lower <= value <= upper:
-                args[field] = max(lower, min(value, upper))
-                log.event(event="read_window_clamped", tool=request["tool"],
-                          field=field, requested=value, applied=args[field])
 
 
 class RunLog:
@@ -175,6 +157,8 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
     if phase == "evidence":
         return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history)
     edits_rejected, format_errors, inspect_rounds, convergence_errors = 0, 0, 0, 0
+    format_feedback = None
+    single_action_retry = False
     request_index = 0
     try:
         for task in (workspace.repair_state or {}).get('next_steps', []):
@@ -212,10 +196,14 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
             case_metadata = {key: value for key, value in workspace.metadata.items()
                              if key != "local_repair_state"}
             request = {"phase": phase, "case": case_metadata, "repair_state": repair_state, **slots,
-                       "allowed_prefix": workspace.prefix,
-                       "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
-                       "instruction": instruction, 'context_selection': evidence.selection,
-                       'edit_contract': describe_edit_contract()}
+                        "allowed_prefix": workspace.prefix,
+                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
+                        "instruction": instruction, 'context_selection': evidence.selection,
+                        'edit_contract': describe_edit_contract(),
+                        'response_template': response_templates(
+                            phase, must_finish, [e['id'] for e in context],
+                            single_action=single_action_retry),
+                        'format_feedback': format_feedback}
             request['knowledge_retrieval'] = {'selected_ids': [k['id'] for k in slots['knowledge_context']],
                 'matched_before_context_trim': len((workspace.repair_state or {}).get('knowledge_context', [])),
                 'empty_is_valid': True}
@@ -227,33 +215,41 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                 'kind': 'prepared_request; transport outcome is recorded separately'}
             log.save(f'request-{request_index:03d}.json', {'system_prompt_sha256': digest(SYSTEM.encode()),
                 **evidence.last_request_summary, 'data': request})
-            response = provider.complete(ModelRequest(SYSTEM, request))
+            try:
+                response = provider.complete(ModelRequest(SYSTEM, request))
+            except ModelFormatError as exc:
+                format_errors += 1
+                format_feedback = exc.feedback()
+                if exc.category == 'multiple_json_objects':
+                    single_action_retry = True
+                feedback.append({"format_error": format_feedback})
+                log.event(event='model_format_correction', category=format_feedback['category'],
+                          path=format_feedback['path'], correction_attempt=format_errors)
+                if format_errors > MAX_FORMAT_CORRECTIONS:
+                    raise
+                continue
             data = response.data
             try:
-                normalize_read_windows(data, log)
                 validate(data)
+                validate_action(data, phase)
                 supplied = {e["id"] for e in context}
                 refs = data["evidence_ids"] + [ref for h in data["hypotheses"] for ref in h["evidence_ids"]]
                 if not all(ref in supplied for ref in refs) or not evidence.current(refs):
                     raise AgentError("Response references unknown/stale/unsent evidence")
                 action = data["action"]
-                if action == "inspect" and (not data["requests"] or data["edits"]):
-                    raise AgentError("inspect needs requests and no edits")
-                if action != "inspect" and data["requests"]:
-                    raise AgentError("Terminal response cannot include tool requests")
-                if action == "diagnosis" and data["edits"]:
-                    raise AgentError("diagnosis cannot contain edits")
-                if action == "edit_plan" and (phase == "diagnose" or not data["edits"]):
-                    raise AgentError("Edits are not allowed or edit_plan is empty")
                 if action == 'diagnosis':
                     continuation_tasks(data, workspace.baseline, evidence.items, workspace.prefix)
             except AgentError as exc:
                 format_errors += 1
-                feedback.append({"error": str(exc)})
+                format_feedback = exc.feedback() if isinstance(exc, ProtocolError) else {
+                    "category": "evidence_contract", "path": "response",
+                    "expected": str(exc)}
+                feedback.append({"format_error": format_feedback})
                 log.event(event='model_schema_error', error=str(exc), correction_attempt=format_errors)
-                if format_errors > 1:
+                if format_errors > MAX_FORMAT_CORRECTIONS:
                     raise
                 continue
+            format_errors, format_feedback, single_action_retry = 0, None, False
             history.append({"model": response.model, "request_id": response.request_id,
                             'request_index': request_index, 'request_data_sha256': request_sha,
                             "input_tokens": response.input_tokens, "output_tokens": response.output_tokens,

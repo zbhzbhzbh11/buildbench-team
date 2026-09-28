@@ -2,28 +2,12 @@
 from __future__ import annotations
 from .common import AgentError, digest, json_bytes
 from .policy_guard import classify_path
+from .prompts import validate_tool_args
 
 RECOVERABLE = {'missing_evidence', 'context_gap', 'contract_misunderstanding'}
 
 def validate_target(tool, args, files):
-    if type(args) is not dict:
-        raise AgentError('Invalid gap tool arguments')
-    if tool == 'read_file':
-        if set(args) != {'path', 'start', 'count'} or args.get('path') not in files:
-            raise AgentError('Gap file is outside indexed source')
-        if type(args['start']) is not int or args['start'] < 1 or type(args['count']) is not int or not 1 <= args['count'] <= 160:
-            raise AgentError('Invalid gap source window')
-    elif tool == 'read_log_window':
-        if set(args) != {'start', 'count'} or type(args['start']) is not int or args['start'] < 1 or type(args['count']) is not int or not 1 <= args['count'] <= 100:
-            raise AgentError('Invalid gap log window')
-    elif tool == 'search_text':
-        if set(args) != {'query', 'pattern'} or any(type(args[k]) is not str for k in args) or not 1 <= len(args['query']) <= 100 or len(args['pattern']) > 200:
-            raise AgentError('Invalid gap search')
-    elif tool == 'list_files':
-        if set(args) != {'pattern'} or type(args['pattern']) is not str or len(args['pattern']) > 200:
-            raise AgentError('Invalid gap listing')
-    else:
-        raise AgentError('Unsupported gap tool')
+    validate_tool_args(tool, args, 'response.gaps[].args', files)
 
 def tasks(data, files, evidence, prefix=''):
     if data.get('stop_class', 'unknown') not in RECOVERABLE:

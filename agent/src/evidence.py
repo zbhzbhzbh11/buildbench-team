@@ -105,6 +105,8 @@ class Inspector:
         self.paths = sorted(workspace.baseline)
 
     def call(self, tool: str, args: dict) -> dict:
+        from .prompts import validate_tool_args
+        validate_tool_args(tool, args, "tool.args", self.ws.baseline)
         if tool == "list_files":
             if set(args) != {"pattern"} or not isinstance(args["pattern"], str):
                 raise AgentError("list_files requires pattern")

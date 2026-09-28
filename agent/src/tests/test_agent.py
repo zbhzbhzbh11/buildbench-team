@@ -17,11 +17,11 @@ from src.common import AgentError, Budget, BudgetError, atomic_write, digest, js
 from src.dev_driver import main as dev_main
 from src.edit_tools import Transaction
 from src.evidence import EvidenceStore, Inspector
-from src.llm_client import ModelConfig, ModelRequest, ModelResponse, OnlineProvider
+from src.llm_client import ModelConfig, ModelFormatError, ModelRequest, ModelResponse, OnlineProvider, json_failure_kind
 from src.log_analyzer import analyze, lines
 from src.main import main as protocol_main
 from src.policy_guard import checked_file, editable, inventory, relative_path
-from src.prompts import validate
+from src.prompts import ProtocolError, response_templates, validate, validate_action
 from src.repair_controller import MAX_INSPECT_ROUNDS, RunLog, collect, run
 
 
@@ -307,6 +307,102 @@ class TempCase(unittest.TestCase):
         self.assertEqual(report["outcome"], "candidate_unverified")
         self.assertEqual(report["model_attempts"], 2)
 
+    def test_action_templates_and_tool_parameter_contract(self):
+        templates = response_templates("repair", False, ["E1"])["examples"]
+        self.assertEqual(set(templates), {"inspect", "diagnosis", "edit_plan"})
+        validate(templates["inspect"])
+        validate_action(templates["inspect"], "repair")
+        validate(templates["diagnosis"])
+        validate_action(templates["diagnosis"], "repair")
+        templates["edit_plan"]["edits"] = [self.edit()]
+        validate(templates["edit_plan"])
+        validate_action(templates["edit_plan"], "repair")
+        self.assertNotIn("edit_plan", response_templates("diagnose", False, ["E1"])["examples"])
+        self.assertNotIn("inspect", response_templates("repair", True, ["E1"])["examples"])
+        bad = answer("diagnosis")
+        bad["stop_class"] = "missing_evidence"
+        bad["gaps"] = [{"kind": "missing_evidence", "reason": "Need log",
+            "tool": "read_log_window", "args": {"start": 1, "count": 101}, "evidence_ids": ["E1"]}]
+        validate(bad)
+        with self.assertRaises(ProtocolError) as error:
+            validate_action(bad, "repair")
+        self.assertEqual(error.exception.location, "response.gaps[0].args.count")
+        self.assertEqual(error.exception.expected, "integer 1..100")
+
+    def test_controller_corrects_schema_error_before_edit(self):
+        calls = 0
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                bad = answer("diagnosis")
+                bad["stop_class"] = "missing_evidence"
+                bad["gaps"] = [{"kind": "missing_evidence", "reason": "Need log",
+                    "tool": "read_log_window", "args": {"start": 1, "count": 101}, "evidence_ids": ["E1"]}]
+                return bad
+            self.assertEqual(data["format_feedback"]["path"], "response.gaps[0].args.count")
+            return answer("edit_plan", [self.edit()])
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], 2)
+
+    def test_controller_corrects_invalid_json_without_writing_bad_candidate(self):
+        calls = 0
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise ModelFormatError("syntax")
+            self.assertEqual(data["format_feedback"]["category"], "json_syntax")
+            return answer("edit_plan", [self.edit()])
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], 2)
+
+    def test_controller_corrects_multiple_objects_with_one_action_template(self):
+        calls = 0
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                self.assertEqual(set(data["response_template"]["examples"]),
+                                 {"inspect", "diagnosis", "edit_plan"})
+                raise ModelFormatError("multiple_json_objects")
+            correction = data["format_feedback"]
+            self.assertEqual(correction["category"], "json_multiple_objects")
+            self.assertIn("exactly one", correction["expected"])
+            self.assertEqual(data["response_template"]["examples"], {})
+            self.assertEqual(set(data["response_template"]["allowed_actions"]),
+                             {"inspect", "diagnosis", "edit_plan"})
+            return answer("edit_plan", [self.edit()])
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], 2)
+
+    def test_single_action_template_survives_second_format_error(self):
+        calls = 0
+        def respond(data):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise ModelFormatError("multiple_json_objects")
+            self.assertEqual(data["response_template"]["examples"], {})
+            if calls == 2:
+                raise ModelFormatError("syntax")
+            self.assertEqual(data["format_feedback"]["category"], "json_syntax")
+            return answer("edit_plan", [self.edit()])
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "candidate_unverified")
+        self.assertEqual(report["model_attempts"], 3)
+
+    def test_controller_stops_after_two_format_corrections(self):
+        def respond(data):
+            raise ModelFormatError("syntax")
+        report = self.controller("repair", respond)
+        self.assertEqual(report["outcome"], "blocked")
+        self.assertEqual(report["model_attempts"], 3)
+        self.assertEqual(inventory(self.ws.repo), self.ws.baseline)
+
     def test_controller_forces_terminal_action_after_bounded_inspection(self):
         calls = 0
         def respond(data):
@@ -434,6 +530,16 @@ class WireTests(unittest.TestCase):
         self.assertFalse(body["stream"])
         self.assertNotIn("test-key", json.dumps(self.events))
 
+    def test_strict_schema_wire_is_explicit_opt_in(self):
+        self.provider.config = ModelConfig(self.provider.config.base_url, "synthetic", "test-key",
+                                           structured_output=True)
+        self.queue.append((200, self.envelope(), {}))
+        self.provider.complete(ModelRequest("Return JSON", {}))
+        _, body = self.seen[0]
+        self.assertEqual(body["response_format"]["type"], "json_schema")
+        self.assertTrue(body["response_format"]["json_schema"]["strict"])
+        self.assertEqual(body["response_format"]["json_schema"]["schema"]["type"], "object")
+
     def protocol_case(self, new_text=None, http_error=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -517,16 +623,43 @@ class WireTests(unittest.TestCase):
                          ["model_network_error", "model_network_error"])
         self.assertEqual(self.events[0]["error_type"], "ConnectionResetError")
 
-    def test_invalid_json_content_retried_without_persistence(self):
+    def test_invalid_json_content_reports_recoverable_error_without_persistence(self):
         malformed = self.envelope()
         malformed["choices"][0]["message"]["content"] = "{"
-        self.queue.extend([(200, malformed, {}), (200, self.envelope(), {})])
-        with patch("src.llm_client.time.sleep"):
-            response = self.provider.complete(ModelRequest("Return JSON", {}))
-        self.assertTrue(response.data["ok"])
-        self.assertEqual(self.budget.calls, 2)
+        self.queue.append((200, malformed, {}))
+        with self.assertRaises(ModelFormatError) as error:
+            self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertEqual(error.exception.category, "syntax")
+        self.assertEqual(self.budget.calls, 1)
         self.assertEqual([event["event"] for event in self.events],
-                         ["model_invalid_json", "model_response"])
+                         ["model_invalid_json"])
+
+    def test_json_failure_kind_distinguishes_complete_adjacent_objects(self):
+        self.assertEqual(json_failure_kind(' {"action":"inspect"} {"action":"edit_plan"} '),
+                         "multiple_json_objects")
+        self.assertEqual(json_failure_kind('{}{}{}'), "multiple_json_objects")
+        self.assertEqual(json_failure_kind('{}[]'), "syntax")
+        self.assertEqual(json_failure_kind('{} trailing words'), "syntax")
+        self.assertEqual(json_failure_kind('{'), "syntax")
+        self.assertEqual(json_failure_kind('{"a":1,"a":2}'), "duplicate_key")
+
+    def test_adjacent_json_objects_are_recoverable_without_auto_selection(self):
+        malformed = self.envelope()
+        malformed["choices"][0]["message"]["content"] = '{"action":"inspect"}{"action":"edit_plan"}'
+        self.queue.append((200, malformed, {}))
+        with self.assertRaises(ModelFormatError) as error:
+            self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertEqual(error.exception.category, "multiple_json_objects")
+        self.assertEqual(error.exception.feedback()["category"], "json_multiple_objects")
+        self.assertEqual(self.events[-1]["category"], "multiple_json_objects")
+
+    def test_json_array_content_is_recoverable_format_error(self):
+        malformed = self.envelope()
+        malformed["choices"][0]["message"]["content"] = "[]"
+        self.queue.append((200, malformed, {}))
+        with self.assertRaises(ModelFormatError) as error:
+            self.provider.complete(ModelRequest("Return JSON", {}))
+        self.assertEqual(error.exception.feedback()["category"], "json_type")
 
     def test_redirect_is_never_followed(self):
         self.queue.append((302, {}, {"Location": "/other"}))

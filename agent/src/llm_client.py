@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from .common import AgentError, Budget, digest, json_bytes, strict_json
+from .prompts import STRICT_SCHEMA
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,26 @@ class ModelProvider(Protocol):
     def complete(self, request: ModelRequest) -> ModelResponse: ...
 
 
+class ModelFormatError(AgentError):
+    """Recoverable invalid model content, without persisting its raw text."""
+
+    def __init__(self, category: str):
+        self.category = category
+        super().__init__(f"Model content is not valid JSON: {category}")
+
+    def feedback(self):
+        if self.category == "multiple_json_objects":
+            return {"category": "json_multiple_objects", "path": "response",
+                    "expected": ("Return exactly one complete JSON object. Choose one action "
+                                 "(inspect, diagnosis, or edit_plan) and discard all other candidate "
+                                 "objects; do not concatenate responses."),
+                    "detail": self.category}
+        return {"category": "json_type" if self.category == "top_level_type" else "json_syntax",
+                "path": "response",
+                "expected": "one complete JSON object with no Markdown, duplicate keys or non-finite numbers",
+                "detail": self.category}
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     base_url: str
@@ -41,6 +62,7 @@ class ModelConfig:
     max_output: int = 4000
     token_field: str = "max_completion_tokens"
     json_mode: bool = True
+    structured_output: bool = False
 
     @classmethod
     def from_env(cls):
@@ -65,7 +87,8 @@ class ModelConfig:
             config = cls(*values, timeout=int(os.environ.get(prefix + "MODEL_TIMEOUT_S", "60")),
                          max_output=int(os.environ.get(prefix + "MODEL_MAX_OUTPUT", "4000")),
                          token_field=os.environ.get(prefix + "MODEL_TOKEN_FIELD", "max_completion_tokens"),
-                         json_mode=os.environ.get(prefix + "MODEL_JSON_MODE", "1") == "1")
+                         json_mode=os.environ.get(prefix + "MODEL_JSON_MODE", "1") == "1",
+                         structured_output=os.environ.get(prefix + "MODEL_STRICT_SCHEMA", "0") == "1")
         except ValueError as exc:
             raise AgentError("Invalid numeric model configuration") from exc
         config.validate()
@@ -87,6 +110,8 @@ class ModelConfig:
             raise AgentError("Model timeout/output limit out of range")
         if self.token_field not in {"max_completion_tokens", "max_tokens"}:
             raise AgentError("Unsupported output-token parameter")
+        if self.structured_output and not self.json_mode:
+            raise AgentError("Strict schema requires JSON mode")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -105,10 +130,23 @@ def json_failure_kind(text):
         return result
     def constant(value):
         raise ValueError('non_finite_number')
+    decoder = json.JSONDecoder(object_pairs_hook=pairs, parse_constant=constant)
     try:
         json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
     except json.JSONDecodeError:
-        return 'syntax'
+        # Classify only complete adjacent objects; never pick a candidate for the model.
+        try:
+            remainder = text.lstrip()
+            objects = 0
+            while remainder:
+                value, end = decoder.raw_decode(remainder)
+                if type(value) is not dict:
+                    return 'syntax'
+                objects += 1
+                remainder = remainder[end:].lstrip()
+            return 'multiple_json_objects' if objects > 1 else 'syntax'
+        except (json.JSONDecodeError, ValueError, RecursionError):
+            return 'syntax'
     except RecursionError:
         return 'depth_limit'
     except ValueError as exc:
@@ -131,7 +169,10 @@ class OnlineProvider:
             {"role": "system", "content": request.system_prompt},
             {"role": "user", "content": user_text}],
             "stream": False, cfg.token_field: cfg.max_output}
-        if cfg.json_mode:
+        if cfg.structured_output:
+            body["response_format"] = {"type": "json_schema",
+                "json_schema": {"name": "repair_response", "strict": True, "schema": STRICT_SCHEMA}}
+        elif cfg.json_mode:
             body["response_format"] = {"type": "json_object"}
         payload = json_bytes(body)
         url = cfg.base_url.rstrip("/") + "/chat/completions"
@@ -181,10 +222,12 @@ class OnlineProvider:
                 fields = {'stage': stage, 'category': category, 'response_bytes': raw_size,
                           'finish_reason': finish_reason if finish_reason in {'stop', 'length', 'content_filter', 'tool_calls'} else 'unknown',
                           'request_sha256': digest(payload)}
-                if str(exc) != "Invalid JSON document" or attempt == 2:
-                    self.event(event='model_protocol_error', attempt=attempt + 1, **fields)
-                    raise
-                self.event(event="model_invalid_json", attempt=attempt + 1, **fields)
+                if stage == 'content' and str(exc) in {'Invalid JSON document', 'Duplicate JSON key', 'Non-finite JSON number',
+                                                       'Model content must be a JSON object'}:
+                    self.event(event="model_invalid_json", attempt=attempt + 1, **fields)
+                    raise ModelFormatError('top_level_type' if str(exc) == 'Model content must be a JSON object' else category) from None
+                self.event(event='model_protocol_error', attempt=attempt + 1, **fields)
+                raise
             except (UnicodeDecodeError, KeyError, TypeError, IndexError, ValueError, AttributeError):
                 self.event(event='model_protocol_error', attempt=attempt + 1, stage=stage,
                            category='envelope_structure', response_bytes=raw_size, request_sha256=digest(payload))

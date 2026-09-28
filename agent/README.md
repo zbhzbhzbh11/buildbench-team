@@ -1,5 +1,7 @@
 # my-agent 0.4.3 — 证据保留的单轮修复 Agent
 
+本开发副本已加入 JSON 回复规范模块，但尚未作为新正式版本发布；正式提交包与旧版实验不随此处改动。
+
 Python 3.11 标准库，无第三方依赖。正式入口保持单轮候选修复；开发宿主工具负责最多三轮真实构建和反馈。二者的成功含义不能混淆。
 
 ## 单轮运行
@@ -17,6 +19,16 @@ python3 -m src.dev_driver --phase repair --workspace /absolute/new-workspace
 沿用 prepare、evidence、ping、diagnose、edit、repair；edit 始终仅预览。最多七轮取证、每次响应三个读工具、每个候选最多三个文件/150 行增删。被拒绝方案最多三次；接受候选后单轮结束，结果仍为 candidate_unverified。
 
 模型必须通过环境显式配置：BB_DEV_ALLOW_NETWORK=1、BB_DEV_MODEL_BASE_URL、BB_DEV_MODEL_NAME、BB_DEV_MODEL_API_KEY。BB_DEV_MODEL_PROVIDER 只支持 openai-compatible。默认单轮 600 秒、10 次模型请求尝试、40 次模型请求工具、80,000 字节保守 Token 预留；这些均可配置。密钥不进入源码或运行产物，不默认选择模型。
+
+## JSON 回复规范
+
+模型始终返回一个 JSON 对象，action 只能是 inspect（继续只读取证）、diagnosis（诊断但不修改）或 edit_plan（候选补丁）。七个顶层字段 action、summary、evidence_ids、hypotheses、requests、edits、checks 必须存在；不用的数组填空数组。当前阶段只给出允许动作的示例，补证任务与实际取证工具共用参数规则。read_file 的 count 为 1–160，read_log_window 为 1–100；路径和整文件 SHA-256 必须来自本轮当前源码证据，模板占位符不能直接提交。
+
+JSON 语法、字段、工具参数和证据引用错误会反馈具体错误类别与字段位置；每个决策点最多纠正两次，仍消耗原有时间、调用和 Token 预算。网络故障、模型拒答及输出截断不当作可纠正的字段错误。纠错不会跳过文件保护、补丁校验或真实构建。
+
+若模型把两份或更多完整 JSON 对象连在一次回复中，解析器会单独标记为 `json_multiple_objects`，不会自动挑第一份。下一次纠错请求会明确要求只选一个 action、只返回一个对象，并暂时去掉多个完整动作示例；其他语法错误仍按原规则处理。此改动只改善格式纠错，尚无真实 Case 结果可证明修复率提升。
+
+默认继续使用 json_object 模式。BB_DEV_MODEL_STRICT_SCHEMA=1（正式入口对应 BB_RUNTIME_MODEL_STRICT_SCHEMA=1）是实验性严格 JSON Schema 开关，不建议仅凭探针通过就在正式运行中启用。包外探针从项目根目录运行：PYTHONPATH=agent python3 tools/probe_structured_output.py；它只证明一次完整协议请求被接受，不保证复杂修复请求总能输出合法 JSON。2026-09-28 的十例回归中，该开关开启后仍有四例因连续非法 JSON 停止，详见工作区的 JSON 规范模块验收报告。探针不输出凭据或模型正文。
 
 ## 0.4.3 的证据上下文
 
