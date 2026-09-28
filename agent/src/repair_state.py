@@ -15,7 +15,7 @@ def tree_digest(files: dict) -> str:
     return digest(json_bytes({path: files[path] for path in sorted(files)}))
 
 
-def validate(state: dict) -> dict:
+def _validate_v1(state: dict) -> dict:
     if type(state) is not dict or set(state) != KEYS or state.get("schema_version") != "repair-state.1":
         raise AgentError("Invalid repair-state schema")
     if len(json_bytes(state)) > 1024 * 1024:
@@ -90,6 +90,53 @@ def validate(state: dict) -> dict:
             relative_path(path)
             if type(sha) is not str or not re.fullmatch(r"[0-9a-f]{64}", sha):
                 raise AgentError("Invalid finding dependency")
+    return state
+
+
+def validate(state: dict) -> dict:
+    if type(state) is not dict:
+        raise AgentError('Invalid repair-state schema')
+    if state.get('schema_version') == 'repair-state.1':
+        return _validate_v1(state)
+    extra = {'decision_cycle', 'candidate_round', 'latest_build_id', 'analysis_memory', 'next_steps', 'prior_evidence'}
+    if state.get('schema_version') != 'repair-state.2' or set(state) != KEYS | extra:
+        raise AgentError('Invalid repair-state schema')
+    if (type(state['build_feedback']) is not dict or type(state['decision_cycle']) is not int or state['round_index'] != state['decision_cycle'] or
+            type(state['candidate_round']) is not int or not 0 <= state['candidate_round'] <= 20 or
+            state['build_feedback'].get('round_index') != state['candidate_round'] or
+            state['latest_build_id'] != state['build_feedback'].get('task_id')):
+        raise AgentError('Decision/build identity mismatch')
+    if len(json_bytes(state)) > 1024 * 1024:
+        raise AgentError('Repair state exceeds 1 MiB')
+    # Reuse the strict old binding validator, but bind its ordinal to actual builds.
+    legacy = {k: state[k] for k in KEYS}
+    legacy['schema_version'] = 'repair-state.1'
+    legacy['round_index'] = state['candidate_round'] + 1
+    _validate_v1(legacy)
+    if not 1 <= state['decision_cycle'] <= 20:
+        raise AgentError('Invalid decision cycle')
+    from .analysis_memory import validate_memory
+    from .diagnostic_contract import validate_target
+    for name, maximum in [('analysis_memory', 20), ('next_steps', 3), ('prior_evidence', 200)]:
+        if type(state[name]) is not list or len(state[name]) > maximum:
+            raise AgentError('Invalid extended context list')
+    for record in state['analysis_memory']:
+        validate_memory(record)
+        if record['decision_cycle'] >= state['decision_cycle']:
+            raise AgentError('Analysis memory is not historical')
+    for task in state['next_steps']:
+        if type(task) is not dict or set(task) != {'tool', 'args', 'reason', 'kind', 'correction', 'fingerprint'}:
+            raise AgentError('Invalid continuation task')
+        if type(task['reason']) is not str or len(task['reason']) > 300 or task['kind'] not in {'missing_evidence', 'context_gap', 'contract_misunderstanding'}:
+            raise AgentError('Invalid continuation reason')
+        # File membership is verified against the actual workspace before execution.
+        indexed = {task['args'].get('path'): {}} if type(task['args']) is dict else {}
+        validate_target(task['tool'], task['args'], indexed)
+        expected = digest(json_bytes({'tool': task['tool'], 'args': task['args'], 'kind': task['kind']}))
+        if task['fingerprint'] != expected:
+            raise AgentError('Continuation identity mismatch')
+    if any(type(item) is not dict or len(json_bytes(item)) > 64000 for item in state['prior_evidence']):
+        raise AgentError('Invalid prior evidence')
     return state
 
 

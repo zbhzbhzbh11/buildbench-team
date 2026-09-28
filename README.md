@@ -1,70 +1,56 @@
-# my-agent 0.4.3 — 证据保留的开发修复闭环
+# my-agent next-development — 五项缺陷修复
 
-0.4.2 原目录保持不变。当前版本在单轮 agent 外增加宿主开发控制器，默认最多 3 轮：修复 → 干净构建 → 记录反馈 → 下一轮。只在真实匹配的构建及制品检查通过后报告 `verified_success`。
+这是基于 0.4.3 的独立开发副本，不是已发布的 0.4.4。旧版本、旧 ZIP 和十例实验保持冻结。内部继承的版本常量及 agent.yaml 暂未作为新正式发布版本变更；外层报告用 next-development、实现哈希及新状态版本区分。
 
-## 组成
+## 本次改动
 
-- `agent/`：正式可打包的 Python Agent，保留协议及单轮行为。
-- `tools/iteration_controller.py`：开发外层循环、持久化预算、源码快照、恢复与结果报告。
-- `tools/build_backend.py`：宿主侧 Docker Debian 构建适配器，不进入 Agent ZIP。
-- `tools/tests/`：模拟后端测试；模拟成功为 `synthetic_success`，不计作真实修复。
-- `docs/implementation-status.md`：实现范围、验收结果和剩余前置条件。
+- 优先识别因果错误，忽略已明确忽略的 distclean 失败、0 failed 成功文本；基线匹配保留具体文件/测试对象，不靠共同包装错误放行。
+- 包内 debian/rules、control、symbols 与平台 case.json/manifest.json 明确分类；工具提供当前整文件 file_sha256，不要求为局部替换读取整个文件。
+- 关键日志优先保留、重复读取去重；上下文裁剪、分页和超限都显式记录。完整请求也受传输大小约束。
+- 每个决策周期保存可核查的分析摘要、假设、预期变化、依赖、未知项与宿主构建结果；不是保存私有逐字推理。变化后的证据须重新校验。
+- 没有补丁但有合法可恢复缺口时，允许下一周期先补证。相同任务最多补一次，无进展会停止；无补丁不重建相同源码。
+- JSON/工具错误可分类，失败调用照样计入预算；已绑定的构建终态清 active，未知构建保留待查询指针。
 
-## 开发闭环运行
+## 循环与状态
 
-在 Linux/WSL 中执行，工作目录使用 WSL 原生文件系统；Python 3.11 为声明的运行版本。需要独立 Docker 引擎、目标架构的预置依赖镜像，以及授权的 `BB_DEV_*` 模型配置。镜像必须使用真实 SHA-256 固定，示例中的全零哈希不可运行。
+决策周期 ≠ 候选构建次数。例如第一周期 diagnosis、第二周期 edit_plan，只构建一个修复候选。
 
-当前后端只接收已解压且含 `debian/control`、`debian/rules`、`debian/changelog` 的普通文件源码树。不直接接收 `.dsc`/tarball，不自动构建依赖镜像；依赖、发行版与目标 ISA 必须事先审核。不会自动拉镜像，也不会调用官方 Validator。
+新状态是 loop-state.2 / repair-state.2 / loop-result.2，分别记录 decision_cycle、candidate_round、latest_build_id。旧 repair-state.1 输入仍兼容；旧运行请用原冻结实现恢复，不能用新代码原地迁移。
+
+默认最多 3 个决策周期，因此最多 3 个候选，另有一次基线构建。全局仍是 200 万保守单位、30 次模型尝试、120 次请求工具、4800 秒；每次构建最多 600 秒。正式配置按旧批次保留单周期 20 次调用、100 万单位、1200 秒；环境变量未加载时 Budget 的通用默认值不同，运行前应核对。
+
+模型生成候选 → 静态/安全检查 → 宿主固定快照 → 实际干净构建 → 写入反馈和分析记忆 → 成功退出或进入下一周期。模型声称成功不算成功。
+
+## 运行方式
+
+在新 WSL 原生目录中复用已审核的旧镜像和 /home/wzy/.config/buildbench/novacode-env.sh 配置，不从头搭建。密钥只进入进程环境，不进入提交包或报告。
 
 ```bash
+source /home/wzy/.config/buildbench/novacode-env.sh
 bash tools/run-iterative-development-case.sh \
   --source /absolute/pristine-source \
   --log /absolute/target-failure.log \
   --case-json /absolute/case.json \
   --build-profile /absolute/reviewed-build-profile.json \
-  --run-dir /absolute/new-development-run
+  --run-dir /absolute/new-run
 ```
 
-模型配置沿用 `BB_DEV_ALLOW_NETWORK=1`、`BB_DEV_MODEL_BASE_URL`、`BB_DEV_MODEL_NAME`、`BB_DEV_MODEL_API_KEY`；密钥仅由环境传入，不能进入源码、状态或提交包。不替用户选择付费模型；已有配置仅在用户授权后加载。
-
-### 复用本机已经搭建的环境
-
-本机旧配置位于 WSL 的 `/home/wzy/.config/buildbench/novacode-env.sh`，旧镜像和公开 Case 重建记录都可复用；不需要从头安装。经用户授权后，在原生 WSL 工作目录中加载该脚本，密钥仍只进入进程环境。
-
-新增 `tools/prepare_existing_case.py` 校验公开原始源码归档，再用本地缓存解包镜像重新解包，并从旧报告锁定构建镜像 SHA-256；不读取历史修复源码、不拉镜像、不安装依赖。
-
-旧单轮配置的保守预算可能高于新版默认全局预算。本次验收显式使用 `BB_DEV_LOOP_MODEL_TOKEN_BUDGET=1000000`，该额度由所有外层轮次共享，仍受 30 次请求、3 轮和时间上限约束，不是实际计费 Token。
-
-本机复用命令及真实验收过程见 [旧环境复用验收记录](docs/existing-environment-validation.md)。
+恢复只使用相同实现、环境、配置和原截止时间：
 
 ```bash
 bash tools/run-iterative-development-case.sh \
   --build-profile /absolute/reviewed-build-profile.json \
-  --run-dir /absolute/existing-development-run --resume
+  --run-dir /absolute/existing-run --resume
 ```
 
-恢复支持已持久化构建意图的中断/待定运行，以及已提交反馈的轮次边界；不自动重跑中断的模型修复，不重复提交不确定任务。源码、实现、配置、环境及原始截止时间必须匹配。完成的终态运行不能直接恢复。
+旧十例固定回归用独立工具 文档/五项修复验收/run_fixed_batch.py。默认仅预检，需显式 --execute-paid 才调用模型；断点批次可用 --resume-batch，不重跑已完成 Case。不要将仅预检目录当作付费批次目录。
 
-## 四类信息
+## 验收与边界
 
-- 最新构建反馈：状态、错误、日志、源码/环境/任务绑定。
-- 历史修改：具体旧文本 → 新文本、文件及哈希、验证结果；大文本以明确标记的片段进入模型，完整记录保留磁盘。
-- 已有分析：仅复用依赖哈希仍匹配的结果；修改后的源码证据重新收集。
-- 领域知识：两条来自 GCC、Debian 官方文档的通用提示，按错误检索；不匹配时为空。
+原有 115 项测试文件未修改，新增 25 项独立验收在 文档/五项修复验收/。复用了本机缓存的 Python 3.11.9 镜像，断网验收；正式版本仍需后续发布检查。
 
-候选去重针对“相同完整源码 + 相同环境 + 已确认失败”，不把每个局部修改都判作无效。超时和基础设施故障不生成硬负面证据。缺少完整新日志时安全停止，避免使用旧报错继续猜修。
+详细实现和结果见 docs/five-fixes-status.md 及工作区 文档/五项修复验收/执行记录.md。
 
-## 测试
+正式 python -m src.main 仍是单轮候选生成入口，不导入宿主 Docker 工具、不声称真实构建成功。启发式保护不能证明功能和 ABI 正确；符号链接、任意 shell、增删源码文件、修改测试及补丁容器仍不支持。构建容器按任务留存供恢复审计，不自动删除。
 
-```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=agent:. python3 -m unittest discover -s agent/src/tests -v
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=agent:. python3 -m unittest discover -s tools/tests -v
-```
-
-## 重要边界
-
-正式 `python -m src.main` 不导入宿主工具、不执行构建，只生成未验证候选；开发闭环不代表官方运行环境提供相同验证能力。首版不编辑归档、测试、元数据或补丁容器，不增删任意源码文件。
-
-后端固定运行 `dpkg-buildpackage -us -uc -b`，网络关闭、权限受限、构建副本隔离，并检查必需包名和制品架构。预置镜像及包脚本仍需人工审核；启发式静态检测不能证明语义正确，也不能保证所有测试都运行。
-
-构建容器以任务 ID 留存供恢复/审计，不自动删除。使用后按运行记录清理具体容器及任务目录，不能大范围删除环境或旧运行。
+本次离线验收通过不代表修复率已经提高。旧十例真实回归尚需独立批准；没有生成新正式 ZIP，也未运行 bb ready。

@@ -11,12 +11,28 @@ from .edit_tools import Transaction
 from .evidence import EvidenceStore, Inspector
 from .llm_client import ModelRequest
 from .log_analyzer import analyze, window
-from .policy_guard import inventory
+from .policy_guard import inventory, read_text, describe_edit_contract, classify_path
 from .prompts import PROMPT_VERSION, SCHEMA, SYSTEM, validate
 from .context_builder import compose
 from .repair_state import known_failed, tree_digest
+from .analysis_memory import capture as capture_analysis
+from .diagnostic_contract import tasks as continuation_tasks, validate_target, progress_identities
 
 MAX_INSPECT_ROUNDS = 7
+
+
+def fit_request(request, evidence):
+    """Fit the actual transport envelope, not only the evidence sub-budget."""
+    for _ in range(5):
+        size = len(json.dumps(request, ensure_ascii=False, allow_nan=False).encode('utf-8'))
+        if size <= 39000:
+            return request['evidence']
+        remaining = evidence.selection.get('budget_bytes', 28000) - (size - 39000) - 512
+        if remaining <= 0:
+            raise AgentError('Essential metadata/history/schema exceed transport context budget')
+        request['evidence'] = evidence.context(max_bytes=remaining)
+        request['context_selection'] = evidence.selection
+    raise AgentError('Unable to fit bounded transport context')
 
 
 def normalize_read_windows(data: dict, log: RunLog) -> None:
@@ -63,9 +79,10 @@ class RunLog:
 def collect(workspace):
     evidence = EvidenceStore(workspace.repair_state["round_index"] if workspace.repair_state else None)
     summary = analyze(workspace.log)
-    evidence.add({"kind": "log_summary", **summary})
+    evidence.add({"kind": "log_summary", **{k: v for k, v in summary.items() if k != 'events'}})
+    log_sha = digest(workspace.log.read_bytes())
     for candidate in summary["candidates"]:
-        evidence.add(window(workspace.log, max(1, candidate["line"] - 15), 31))
+        evidence.add({**window(workspace.log, max(1, candidate["line"] - 15), 31), 'log_sha256': log_sha})
     inspector = Inspector(workspace, evidence)
     inspector.call("list_files", {"pattern": "*"})
     # Automatic location hints are generic filename:line references, not package answers.
@@ -96,6 +113,34 @@ def collect(workspace):
     return summary, evidence, inspector
 
 
+def import_prior(workspace, evidence):
+    state = workspace.repair_state or {}
+    log_sha = digest(workspace.log.read_bytes())
+    for old in state.get('prior_evidence', []):
+        if old.get('stale') or old.get('kind') not in {'source', 'log'}:
+            continue
+        data = {k: v for k, v in old.items() if k not in {'id', 'content_sha256', 'stale'}}
+        if data['kind'] == 'source':
+            path = data.get('path')
+            if path not in workspace.baseline or workspace.baseline[path]['sha256'] != data.get('file_sha256'):
+                continue
+            raw, text = read_text(workspace.repo, path)
+            start, end = data.get('line_start'), data.get('line_end')
+            if type(start) is not int or type(end) is not int or start < 1 or end < start or end - start >= 160:
+                continue
+            if ''.join(text.splitlines(keepends=True)[start-1:end]) != data.get('text'):
+                continue
+        else:
+            if data.get('log_sha256') != log_sha:
+                continue
+            start, end = data.get('line_start'), data.get('line_end')
+            if type(start) is not int or type(end) is not int or end < start or end - start >= 100:
+                continue
+            if window(workspace.log, start, end-start+1)['text'] != data.get('text'):
+                continue
+        evidence.add(data)
+
+
 def result(workspace, output, log, budget, evidence, outcome, reason, history, checks=None):
     actual = inventory(workspace.repo, workspace.prefix)
     modified = sorted(p for p in set(actual) | set(workspace.baseline) if actual.get(p) != workspace.baseline.get(p))
@@ -107,6 +152,15 @@ def result(workspace, output, log, budget, evidence, outcome, reason, history, c
               "modified_paths": modified, "verification": checks or [],
               "target_validation": "not_run", "model_attempts": budget.calls,
               "tool_calls": budget.tools, "reserved_token_upper_bound": budget.charged_tokens}
+    state = workspace.repair_state or {}
+    last = history[-1]['response'] if history else {'summary': reason, 'hypotheses': [], 'evidence_ids': []}
+    report['analysis_snapshot'] = capture_analysis(last, evidence.items, tree_digest(workspace.baseline),
+        digest(workspace.log.read_bytes()), state.get('environment_sha256', '0'*64), state.get('round_index', 1))
+    report['continuation_tasks'] = continuation_tasks(last, workspace.baseline, evidence.items, workspace.prefix) if outcome == 'diagnosed' else []
+    report['stop_class'] = last.get('stop_class', 'unknown')
+    report['evidence_progress'] = sorted({key for e in evidence.items if not e.get('stale') for key in progress_identities(e)})
+    report['context_selection'] = evidence.selection
+    report['prepared_request_summary'] = getattr(evidence, 'last_request_summary', None)
     log.save("diagnosis.json", report)
     log.save("agent-result.json", {"schema_version": "0.1", "status": "completed",
                                     "message": reason + "; target validation not run", "modified_paths": modified})
@@ -115,12 +169,32 @@ def result(workspace, output, log, budget, evidence, outcome, reason, history, c
 
 def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
     summary, evidence, inspector = collect(workspace)
+    import_prior(workspace, evidence)
     log.save("evidence.json", {"summary": summary, "evidence": evidence.items})
     history, seen, feedback = [], set(), []
     if phase == "evidence":
         return result(workspace, log.output, log, budget, evidence, "evidence_only", "No model requested", history)
     edits_rejected, format_errors, inspect_rounds, convergence_errors = 0, 0, 0, 0
+    request_index = 0
     try:
+        for task in (workspace.repair_state or {}).get('next_steps', []):
+            validate_target(task['tool'], task['args'], workspace.baseline)
+            budget.tool()
+            try:
+                item = inspector.call(task['tool'], task['args'])
+            except (AgentError, OSError) as exc:
+                safe_error = str(exc) if isinstance(exc, AgentError) else 'File unavailable'
+                log.event(event='read_tool_error', tool=task['tool'], args=task['args'],
+                          error=safe_error, origin='continuation_task')
+                feedback.append({'tool': task['tool'], 'error': safe_error})
+                continue
+            evidence.pin([item['id']])
+            log.event(event='read_tool', tool=task['tool'], evidence_id=item['id'], origin='continuation_task')
+            if task.get('correction'):
+                path = task['args']['path']
+                feedback.append({'host_contract_correction': {'path': path,
+                    'file_sha256': workspace.baseline[path]['sha256'], 'hash_scope': 'entire_current_file',
+                    'edit_contract': classify_path(path, workspace.prefix), 'fact_only': True}})
         while True:
             budget.check()
             slots, context = compose(workspace, evidence)
@@ -140,7 +214,19 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
             request = {"phase": phase, "case": case_metadata, "repair_state": repair_state, **slots,
                        "allowed_prefix": workspace.prefix,
                        "evidence": context, "schema": SCHEMA, "feedback": feedback[-3:],
-                       "instruction": instruction}
+                       "instruction": instruction, 'context_selection': evidence.selection,
+                       'edit_contract': describe_edit_contract()}
+            request['knowledge_retrieval'] = {'selected_ids': [k['id'] for k in slots['knowledge_context']],
+                'matched_before_context_trim': len((workspace.repair_state or {}).get('knowledge_context', [])),
+                'empty_is_valid': True}
+            context = fit_request(request, evidence)
+            request_index += 1
+            request_sha = digest(json.dumps(request, ensure_ascii=False, allow_nan=False).encode('utf-8'))
+            evidence.last_request_summary = {'request_index': request_index, 'request_data_sha256': request_sha,
+                'knowledge_retrieval': request['knowledge_retrieval'], 'evidence_ids': [e['id'] for e in context],
+                'kind': 'prepared_request; transport outcome is recorded separately'}
+            log.save(f'request-{request_index:03d}.json', {'system_prompt_sha256': digest(SYSTEM.encode()),
+                **evidence.last_request_summary, 'data': request})
             response = provider.complete(ModelRequest(SYSTEM, request))
             data = response.data
             try:
@@ -159,13 +245,17 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                     raise AgentError("diagnosis cannot contain edits")
                 if action == "edit_plan" and (phase == "diagnose" or not data["edits"]):
                     raise AgentError("Edits are not allowed or edit_plan is empty")
+                if action == 'diagnosis':
+                    continuation_tasks(data, workspace.baseline, evidence.items, workspace.prefix)
             except AgentError as exc:
                 format_errors += 1
                 feedback.append({"error": str(exc)})
+                log.event(event='model_schema_error', error=str(exc), correction_attempt=format_errors)
                 if format_errors > 1:
                     raise
                 continue
             history.append({"model": response.model, "request_id": response.request_id,
+                            'request_index': request_index, 'request_data_sha256': request_sha,
                             "input_tokens": response.input_tokens, "output_tokens": response.output_tokens,
                             "response": data})
             log.save("history.json", history)
@@ -186,9 +276,13 @@ def run(workspace, phase: str, provider, budget: Budget, log: RunLog):
                         item = inspector.call(req["tool"], req["args"])
                         log.event(event="read_tool", tool=req["tool"], evidence_id=item["id"])
                     except (AgentError, OSError) as exc:
-                        feedback.append({"tool": req["tool"], "error": str(exc) if isinstance(exc, AgentError) else "File unavailable"})
+                        safe_error = str(exc) if isinstance(exc, AgentError) else "File unavailable"
+                        feedback.append({"tool": req["tool"], "error": safe_error})
+                        log.event(event='read_tool_error', tool=req['tool'], args=req['args'], error=safe_error)
                 inspect_rounds += 1
                 continue
+            if action == 'edit_plan':
+                evidence.pin(refs)
             if action == "diagnosis":
                 return result(workspace, log.output, log, budget, evidence, "diagnosed", "Model diagnosis completed", history)
             try:

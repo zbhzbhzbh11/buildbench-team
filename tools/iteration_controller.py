@@ -23,9 +23,12 @@ from src.common import AgentError, Budget, BudgetError, atomic_write, digest, js
 from src.knowledge_context import select
 from src.llm_client import ModelConfig, OnlineProvider
 from src.log_analyzer import analyze
+from src.failure_signature import normalize as signature, compare as compare_failure
 from src.policy_guard import inventory, no_links, read_text
 from src.repair_controller import RunLog, run
 from src.repair_state import known_failed, refresh_findings, tree_digest, validate
+from src.analysis_memory import validate_memory
+from src.evidence import CAUSAL
 from tools.build_backend import DockerDebianBackend, copy_tree
 
 
@@ -35,14 +38,14 @@ class LoopConfig:
     total_seconds: int = 4800
     build_seconds: int = 600
     max_calls: int = 30
-    token_limit: int = 240000
+    token_limit: int = 2000000
     max_tools: int = 120
     max_files: int = 9
     max_lines: int = 450
 
     def validate(self):
         limits = {"max_rounds": (1, 20), "total_seconds": (30, 86400), "build_seconds": (1, 7200),
-                  "max_calls": (1, 1000), "token_limit": (1000, 10000000), "max_tools": (1, 10000),
+                  "max_calls": (1, 1000), "token_limit": (1000, 2000000), "max_tools": (1, 10000),
                   "max_files": (1, 60), "max_lines": (1, 3000)}
         for key, (low, high) in limits.items():
             if type(getattr(self, key)) is not int or not low <= getattr(self, key) <= high:
@@ -70,12 +73,15 @@ class LedgerBudget(Budget):
         self.engine = engine
         self.index = str(index)
         counters = engine.state["round_usage"].setdefault(self.index, {"calls": 0, "tools": 0, "tokens": 0})
+        engine.state['cycle_deadlines'].setdefault(self.index, min(engine.state['deadline'], time.time() + base.seconds))
         super().__init__(seconds=min(base.seconds, engine.remaining()), max_calls=base.max_calls,
                          max_tools=base.max_tools, token_limit=base.token_limit,
                          calls=counters["calls"], tools=counters["tools"], charged_tokens=counters["tokens"])
 
     def check(self):
         self.engine.check_budget()
+        if time.time() + 10 >= self.engine.state['cycle_deadlines'][self.index]:
+            raise BudgetError('cycle_time_budget_exhausted')
         super().check()
 
     def reserve(self, input_bytes, output_tokens):
@@ -98,22 +104,12 @@ class LedgerBudget(Budget):
     def _save(self):
         self.engine.state["round_usage"][self.index] = {
             "calls": self.calls, "tools": self.tools, "tokens": self.charged_tokens}
+        self.engine.state['cycle_usage'][self.index] = dict(self.engine.state['round_usage'][self.index])
         self.engine.save()
 
 
-def signature(text):
-    # Released logs redact build roots; preserve the relative file and error.
-    text = re.sub(r"/(?:<<BUILDDIR>>/[^/\s'\"`]+|<<PKGBUILDDIR>>|build/source|work/source)(?=/|[\s'\"`]|$)",
-                  "<source>", text)
-    return re.sub(r"\s+", " ", re.sub(r"\b\d+\b", "#", text.lower())).strip()
-
-
 def matching_failure(original, current):
-    def causal(summary):
-        candidates = summary["candidates"]
-        detailed = [c for c in candidates if c["score"] >= 50]
-        return {signature(c["text"]) for c in (detailed or candidates[:1])}
-    return bool(causal(original).intersection(causal(current)))
+    return compare_failure(original, current)['status'] == 'match'
 
 
 def implementation_digest():
@@ -196,7 +192,7 @@ class IterationController:
         case_id = metadata.get("case_id", "development-case")
         if type(case_id) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", case_id):
             raise AgentError("Invalid Case identity")
-        self.state = {"schema_version": "loop-state.1", "run_id": uuid.uuid4().hex[:12],
+        self.state = {"schema_version": "loop-state.2", "run_id": uuid.uuid4().hex[:12],
                       "case_id": case_id, "metadata": {k: v for k, v in metadata.items() if k != "local_repair_state"},
                       "config": asdict(self.config), "implementation_sha256": implementation_digest(),
                       "environment": environment, "environment_sha256": digest(json_bytes(environment)),
@@ -204,8 +200,12 @@ class IterationController:
                       "selected": "origin/source", "feedback": None, "history": [], "findings": [],
                       "round_index": 0, "active": None, "deadline": time.time() + self.config.total_seconds,
                       "usage": {"calls": 0, "tools": 0, "tokens": 0}, "round_usage": {}, "outcome": "running"}
+        self.state.update(decision_cycle=0, candidate_round=0, latest_build_id=None, cycle_history=[],
+                          analysis_memory=[], next_steps=[], prior_evidence=[], gap_attempts={},
+                          progress_seen=[], no_progress_count=0, checkpoint='initialized',
+                          cycle_deadlines={}, cycle_usage={})
         self.save()
-        write_json(self.directory / "run-manifest.json", {"agent_version": "0.4.3", "case_id": case_id,
+        write_json(self.directory / "run-manifest.json", {"agent_version": "next-development", "case_id": case_id,
                    "origin_tree_sha256": origin_sha, "implementation_sha256": self.state["implementation_sha256"],
                    "environment": environment, "official_score": False})
 
@@ -217,7 +217,10 @@ class IterationController:
         required = {"schema_version", "run_id", "case_id", "metadata", "config", "implementation_sha256", "environment",
                     "environment_sha256", "origin_tree_sha256", "current_tree_sha256", "selected", "feedback", "history",
                     "findings", "round_index", "active", "deadline", "usage", "round_usage", "outcome"}
-        if (type(loaded) is not dict or set(loaded) != required or loaded.get("schema_version") != "loop-state.1" or
+        required |= {'decision_cycle', 'candidate_round', 'latest_build_id', 'cycle_history', 'analysis_memory',
+                     'next_steps', 'prior_evidence', 'gap_attempts', 'progress_seen', 'no_progress_count',
+                     'checkpoint', 'cycle_deadlines', 'cycle_usage'}
+        if (type(loaded) is not dict or set(loaded) != required or loaded.get("schema_version") != "loop-state.2" or
                 loaded.get("config") != asdict(self.config) or loaded.get("implementation_sha256") != implementation_digest()):
             raise AgentError("Resume state/config/implementation mismatch")
         if (type(loaded["deadline"]) not in {int, float} or not math.isfinite(loaded["deadline"]) or
@@ -226,6 +229,30 @@ class IterationController:
                 any(type(v) is not int or v < 0 for v in loaded["usage"].values()) or
                 type(loaded["history"]) is not list or len(loaded["history"]) > self.config.max_rounds):
             raise AgentError("Invalid resume accounting/state")
+        if (loaded['decision_cycle'] != loaded['round_index'] or
+                type(loaded['candidate_round']) is not int or not 0 <= loaded['candidate_round'] <= loaded['decision_cycle'] or
+                loaded['cycle_usage'] != loaded['round_usage'] or
+                type(loaded['cycle_history']) is not list or len(loaded['cycle_history']) > loaded['decision_cycle'] or
+                type(loaded['cycle_deadlines']) is not dict or
+                any(type(x) not in {int, float} or not math.isfinite(x) or
+                    (loaded['deadline'] > time.time() and x > loaded['deadline']) for x in loaded['cycle_deadlines'].values())):
+            raise AgentError('Invalid decision/build accounting')
+        if (type(loaded['round_usage']) is not dict or
+                any(type(v) is not dict or set(v) != {'calls', 'tools', 'tokens'} or
+                    any(type(n) is not int or n < 0 for n in v.values()) for v in loaded['round_usage'].values()) or
+                type(loaded['analysis_memory']) is not list or len(loaded['analysis_memory']) > 20 or
+                type(loaded['progress_seen']) is not list or len(loaded['progress_seen']) > 16000 or
+                any(type(x) is not str or not re.fullmatch('[0-9a-f]{64}', x) for x in loaded['progress_seen']) or
+                type(loaded['no_progress_count']) is not int or not 0 <= loaded['no_progress_count'] <= 20 or
+                type(loaded['gap_attempts']) is not dict or len(loaded['gap_attempts']) > 60 or
+                any(not re.fullmatch('[0-9a-f]{64}', k) or type(v) is not int or not 1 <= v <= 20
+                    for k, v in loaded['gap_attempts'].items())):
+            raise AgentError('Invalid resume progress ledger')
+        sums = {k: sum(v[k] for v in loaded['round_usage'].values()) for k in ['calls', 'tools', 'tokens']}
+        if sums != loaded['usage']:
+            raise AgentError('Global usage does not equal cycle ledger')
+        for record in loaded['analysis_memory']:
+            validate_memory(record)
         self.state = loaded
         if digest(json_bytes(self.backend.preflight())) != self.state["environment_sha256"]:
             raise AgentError("Resume build environment changed")
@@ -235,20 +262,24 @@ class IterationController:
         if self.state["outcome"] not in {"validation_pending", "running"}:
             raise AgentError("Run is terminal; no automatic restart")
         if not self.state["active"] and (self.state["feedback"] is None or
-                self.state["round_index"] != len(self.state["history"])):
+                self.state['checkpoint'] not in {'build_accepted', 'analysis_committed'} or
+                self.state['candidate_round'] != len(self.state['history'])):
             raise AgentError("Interrupted repair has no safely resumable iteration boundary")
         self.check_budget()
 
     def context(self, index):
         files = inventory(self.selected())
-        return validate({"schema_version": "repair-state.1", "run_id": self.state["run_id"],
+        return validate({"schema_version": "repair-state.2", "run_id": self.state["run_id"],
             "case_id": self.state["case_id"], "round_index": index,
             "origin_tree_sha256": self.state["origin_tree_sha256"],
             "current_tree_sha256": self.state["current_tree_sha256"],
             "environment_sha256": self.state["environment_sha256"], "build_feedback": self.state["feedback"],
             "repair_history": self.state["history"],
             "cached_findings": refresh_findings(self.state["findings"], files, self.state["current_tree_sha256"]),
-            "knowledge_context": select(self.state["feedback"], self.state["metadata"])})
+            "knowledge_context": select(self.state["feedback"], self.state["metadata"]),
+            'decision_cycle': index, 'candidate_round': self.state['candidate_round'],
+            'latest_build_id': self.state['latest_build_id'], 'analysis_memory': self.state['analysis_memory'],
+            'next_steps': self.state['next_steps'], 'prior_evidence': self.state['prior_evidence']})
 
     def start_build(self, candidate, index, changes, diff_sha):
         self.check_budget()
@@ -261,6 +292,8 @@ class IterationController:
         self.state["active"] = {"request": request, "directory": str(build_dir.relative_to(self.directory)),
                                 "snapshot": str(candidate.relative_to(self.directory)),
                                 "changes": changes, "diff_sha256": diff_sha}
+        self.state['candidate_round'] = index
+        self.state['checkpoint'] = 'build_submitted'
         self.save()  # Intent survives interruption before/after submission.
         write_json(build_dir / "build-request.json", request)
         result = self.backend.submit(request, candidate, build_dir, min(self.config.build_seconds, self.remaining()))
@@ -280,6 +313,9 @@ class IterationController:
         self.state["feedback"] = feedback
         if not feedback["terminal"] or feedback["status"] == "pending":
             return self.finish("validation_pending", "Build task terminal state is unknown")
+        self.state['latest_build_id'] = feedback['task_id']
+        self.state['active'] = None  # This bound result is terminal, even for early baseline exits.
+        self.state['checkpoint'] = 'build_accepted'
         index = request["round_index"]
         if index == 0:
             if feedback["status"] == "succeeded":
@@ -287,7 +323,9 @@ class IterationController:
             if feedback["status"] != "failed" or not feedback["log_complete"]:
                 return self.finish("baseline_mismatch", "Baseline build is not a comparable package failure")
             original = analyze(self.child("origin/initial-build.log"))
-            if not matching_failure(original, feedback["summary"]):
+            comparison = compare_failure(original, feedback['summary'])
+            write_json(directory / 'baseline-match.json', comparison)
+            if comparison['status'] != 'match':
                 return self.finish("baseline_mismatch", "Baseline failure signature does not match original evidence")
         else:
             record = {"round_index": index, "candidate_sha256": request["candidate_sha256"],
@@ -298,6 +336,10 @@ class IterationController:
             self.state["history"].append(record)
             self.state["selected"] = active["snapshot"]
             self.state["current_tree_sha256"] = request["candidate_sha256"]
+            if self.state['analysis_memory']:
+                self.state['analysis_memory'][-1]['validation'] = {k: feedback[k] for k in
+                    ['status', 'task_id', 'primary_error', 'log_sha256', 'validation_kind']}
+            self.state['prior_evidence'] = []  # Fresh code/log observations follow the new build.
         self.state["active"] = None
         self.state["outcome"] = "running"
         self.save()
@@ -341,11 +383,14 @@ class IterationController:
             elif tree_digest(inventory(final / "source")) != self.state["current_tree_sha256"]:
                 raise AgentError("Final export differs from selected source; preserve and inspect")
             atomic_write(final / "cumulative.diff", self.check_changes(selected).encode())
-        report = {"schema_version": "loop-result.1", "agent_version": "0.4.3", "outcome": outcome,
+        report = {"schema_version": "loop-result.2", "agent_version": "next-development", "outcome": outcome,
                   "reason": reason, "official_score": False, "round_count": self.state["round_index"],
                   "wall_elapsed_seconds": round(max(0, self.config.total_seconds - (self.state["deadline"] - time.time())), 3),
                   "usage": self.state["usage"], "source_sha256": self.state["current_tree_sha256"],
                   "build_feedback": self.state["feedback"], "repair_history": self.state["history"]}
+        report.update(decision_cycles=self.state['decision_cycle'], candidate_rounds=self.state['candidate_round'],
+                      cycle_history=self.state['cycle_history'], analysis_memory=self.state['analysis_memory'],
+                      cycle_usage=self.state['cycle_usage'], checkpoint=self.state['checkpoint'])
         write_json(final / "loop-result.json", report)
         return report
 
@@ -363,7 +408,7 @@ class IterationController:
                 report = self.start_build(self.selected(), 0, [], digest(b""))
             if report:
                 return report
-            while self.state["round_index"] < self.config.max_rounds:
+            while self.state["decision_cycle"] < self.config.max_rounds:
                 self.check_budget()
                 index = self.state["round_index"] + 1
                 context = self.context(index)
@@ -374,17 +419,70 @@ class IterationController:
                                     round_dir / "workspace")
                 workspace.metadata = self.state["metadata"]
                 workspace.repair_state = context
-                self.state["round_index"] = index
+                self.state["round_index"] = self.state['decision_cycle'] = index
+                self.state['checkpoint'] = 'model_running'
                 self.save()
                 logger = RunLog(workspace.output_run(), self.secret)
                 budget = LedgerBudget(self, index)
                 provider = self.provider_factory(budget, logger)
                 attempt = run(workspace, "repair", provider, budget, logger)
+                memory = attempt['analysis_snapshot']
+                validate_memory(memory)
+                self.state['analysis_memory'].append(memory)
+                progress = set(attempt['evidence_progress'])
+                fresh = progress - set(self.state['progress_seen'])
+                accumulated = set(self.state['progress_seen']) | progress
+                if len(accumulated) > 16000:
+                    raise BudgetError('progress_memory_limit_exhausted')
+                self.state['progress_seen'] = sorted(accumulated)
+                self.state['no_progress_count'] = 0 if fresh else self.state['no_progress_count'] + 1
+                self.state['cycle_history'].append({'decision_cycle': index, 'outcome': attempt['outcome'],
+                    'stop_class': attempt['stop_class'], 'new_observations': len(fresh),
+                    'candidate_round_before': self.state['candidate_round']})
+                self.state['findings'] = []
+                finding_bytes = 0
+                for e in reversed(attempt['evidence']):
+                    if e.get('kind') != 'source' or e.get('stale'):
+                        continue
+                    finding = {'id': e['id'], 'dependencies': {e['path']: e['file_sha256']},
+                        'tree_sha256': context['current_tree_sha256'], 'kind': 'source', 'text': e['text']}
+                    size = len(json_bytes(finding))
+                    if finding_bytes + size <= 100000:
+                        self.state['findings'].append(finding)
+                        finding_bytes += size
+                self.state['next_steps'] = []
+                self.state['prior_evidence'] = []
                 if attempt["outcome"] != "candidate_unverified":
+                    if attempt['outcome'] == 'diagnosed':
+                        tasks = [t for t in attempt['continuation_tasks']
+                                 if not self.state['gap_attempts'].get(t['fingerprint'])]
+                        if tasks and self.state['no_progress_count'] < 2:
+                            self.state['next_steps'] = tasks
+                            for task in tasks:
+                                self.state['gap_attempts'][task['fingerprint']] = index
+                            # Bind cached excerpts to exact code/log, and bound their total size.
+                            items = [e for e in attempt['evidence'] if not e.get('stale') and
+                                     e.get('kind') in {'source', 'log'}]
+                            items.sort(key=lambda e: (e.get('kind') == 'log' and bool(CAUSAL.search(e.get('text', '')))), reverse=True)
+                            size = 0
+                            for item in items:
+                                if size + len(json_bytes(item)) <= 120000 and len(self.state['prior_evidence']) < 200:
+                                    self.state['prior_evidence'].append(item)
+                                    size += len(json_bytes(item))
+                            self.state['checkpoint'] = 'analysis_committed'
+                            self.save()
+                            if index < self.config.max_rounds:
+                                continue
+                            return self.finish('limit_reached', 'Decision cycle limit reached with unresolved evidence gaps')
+                        if attempt['continuation_tasks']:
+                            self.state['checkpoint'] = 'analysis_committed'
+                            return self.finish('no_progress', 'Evidence gaps repeated or no new observations across two cycles')
+                    self.state['checkpoint'] = 'analysis_committed'
                     return self.finish("budget_exhausted" if "budget_exhausted" in attempt["stop_reason"] else
                                        "no_candidate" if attempt["outcome"] == "diagnosed" else "policy_blocked", attempt["stop_reason"])
                 self.check_changes(workspace.repo)
-                candidate = self.directory / "snapshots" / f"candidate-{index:03d}"
+                candidate_index = self.state['candidate_round'] + 1
+                candidate = self.directory / "snapshots" / f"candidate-{candidate_index:03d}"
                 sha = copy_tree(workspace.repo, candidate)
                 if sha == context["current_tree_sha256"] or known_failed(context, sha):
                     raise AgentError("Repeated/unchanged candidate")
@@ -396,10 +494,7 @@ class IterationController:
                 delta = (logger.output / "candidate.diff").read_bytes()
                 atomic_write(round_dir / "candidate.diff", delta)
                 write_json(round_dir / "changes.json", changes)
-                self.state["findings"] = [{"id": e["id"], "dependencies": {e["path"]: e["file_sha256"]},
-                    "tree_sha256": context["current_tree_sha256"], "kind": "source", "text": e["text"]}
-                    for e in attempt["evidence"] if e.get("kind") == "source" and not e.get("stale")]
-                report = self.start_build(candidate, index, changes, digest(delta))
+                report = self.start_build(candidate, candidate_index, changes, digest(delta))
                 if report:
                     return report
             return self.finish("limit_reached", "Repair round limit reached without verified success")

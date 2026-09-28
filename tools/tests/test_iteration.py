@@ -25,6 +25,27 @@ INITIAL = "calc.py:2: error: missing first\n"
 LATEST = "calc.py:2: error: missing second\n"
 
 
+class LoopConfigTests(unittest.TestCase):
+    def test_default_budget_is_two_million_with_other_limits_unchanged(self):
+        with patch.dict("os.environ", {}, clear=True):
+            config = LoopConfig.from_env()
+        self.assertEqual(config.token_limit, 2000000)
+        self.assertEqual(config.max_calls, 30)
+        self.assertEqual(config.max_rounds, 3)
+        self.assertEqual(config.total_seconds, 4800)
+
+    def test_explicit_lower_budget_is_preserved(self):
+        with patch.dict("os.environ", {"BB_DEV_LOOP_MODEL_TOKEN_BUDGET": "1000000"}, clear=True):
+            self.assertEqual(LoopConfig.from_env().token_limit, 1000000)
+
+    def test_budget_above_two_million_is_rejected(self):
+        with self.assertRaises(AgentError):
+            LoopConfig(token_limit=2000001).validate()
+        with patch.dict("os.environ", {"BB_DEV_LOOP_MODEL_TOKEN_BUDGET": "2000001"}, clear=True):
+            with self.assertRaises(AgentError):
+                LoopConfig.from_env()
+
+
 class FakeBackend:
     """Always marked synthetic; never establishes real build success."""
     backend_id = "unit-test"
@@ -133,6 +154,16 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(report["usage"]["calls"], 1)
         self.assertEqual(len(self.captures), 1)
         self.assertIn("budget", report["reason"])
+
+    def test_two_million_is_shared_across_rounds_not_reset(self):
+        engine = self.engine()
+        engine.initialize(self.source, self.log, {"case_id": "synthetic-case"})
+        with patch.dict("os.environ", {"BB_DEV_MODEL_TOKEN_BUDGET": "2000000"}, clear=True):
+            LedgerBudget(engine, 1).reserve(1900000, 0)
+            with self.assertRaisesRegex(BudgetError, "global_model_budget_exhausted"):
+                LedgerBudget(engine, 2).reserve(100000, 0)
+        self.assertEqual(engine.state["usage"]["tokens"], 1900512)
+        self.assertEqual(engine.state["usage"]["calls"], 1)
 
     def test_timeout_not_negative_edit_evidence(self):
         self.backend.outcomes = ["failed", "timeout"]

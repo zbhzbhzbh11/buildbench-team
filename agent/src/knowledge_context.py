@@ -15,7 +15,8 @@ def select(feedback: dict, metadata: dict, path: Path | None = None) -> list[dic
     entries = strict_json(path.read_text(encoding="utf-8"))
     if type(entries) is not list:
         raise AgentError("Invalid knowledge catalog")
-    query = str(feedback.get("primary_error", "")).lower()
+    query = '\n'.join([str(feedback.get('primary_error', '')), str(feedback.get('stage', ''))] +
+                      [str(w.get('text', ''))[:6000] for w in feedback.get('windows', [])[:3]]).lower()
     found = []
     for item in entries:
         if type(item) is not dict or set(item) != {"id", "source", "summary", "keywords", "architectures", "updated"}:

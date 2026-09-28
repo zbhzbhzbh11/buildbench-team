@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .common import AgentError, digest, json_bytes
 from .repair_state import SLOTS, refresh_findings, tree_digest, validate
+from .analysis_memory import refresh as refresh_analysis
 
 
 def compose(workspace, evidence) -> tuple[dict, list[dict]]:
@@ -26,6 +27,17 @@ def compose(workspace, evidence) -> tuple[dict, list[dict]]:
         "excerpt_only": len(change["old_text"]) > 500 or len(change["new_text"]) > 500
     } for change in record["changes"]]} for record in state["repair_history"]]
     slots["cached_findings"] = refresh_findings(state["cached_findings"], workspace.baseline, state["current_tree_sha256"])
+    if state.get('schema_version') == 'repair-state.2':
+        memories = refresh_analysis(state['analysis_memory'], workspace.baseline, state['current_tree_sha256'],
+                                    state['build_feedback']['log_sha256'], state['environment_sha256'])
+        # The latest checkable analysis is retained; older full records remain on disk.
+        slots['analysis_memory'] = memories[-2:]
+        slots['continuation_tasks'] = state['next_steps']
+        slots['decision_cycle'] = state['decision_cycle']
+        slots['candidate_round'] = state['candidate_round']
+        slots['latest_build_id'] = state['latest_build_id']
+        while len(json_bytes(slots)) > 12000 and len(slots['analysis_memory']) > 1:
+            slots['analysis_memory'] = slots['analysis_memory'][1:]
     for optional in ("knowledge_context", "cached_findings"):
         while len(json_bytes(slots)) > 12000 and slots[optional]:
             slots[optional] = slots[optional][:-1]

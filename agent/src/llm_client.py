@@ -94,6 +94,28 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def json_failure_kind(text):
+    """Classify without exporting the response text or repairing invalid JSON."""
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('duplicate_key')
+            result[key] = value
+        return result
+    def constant(value):
+        raise ValueError('non_finite_number')
+    try:
+        json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+    except json.JSONDecodeError:
+        return 'syntax'
+    except RecursionError:
+        return 'depth_limit'
+    except ValueError as exc:
+        return str(exc) if str(exc) in {'duplicate_key', 'non_finite_number'} else 'syntax'
+    return 'structure'
+
+
 class OnlineProvider:
     def __init__(self, config: ModelConfig, budget: Budget, event=lambda **kw: None):
         config.validate()
@@ -119,12 +141,23 @@ class OnlineProvider:
             req = urllib.request.Request(url, data=payload, method="POST", headers={
                 "Content-Type": "application/json", "Authorization": "Bearer " + cfg.api_key})
             retry_after = 0
+            stage, json_text, finish_reason, raw_size = 'envelope', '', None, 0
             try:
                 with self.opener.open(req, timeout=min(cfg.timeout, self.budget.remaining())) as response:
                     raw = response.read(1024 * 1024 + 1)
+                    raw_size = len(raw)
                     if len(raw) > 1024 * 1024:
                         raise AgentError("Model response exceeds 1 MiB")
-                    envelope = strict_json(raw.decode("utf-8"))
+                    json_text = raw.decode("utf-8")
+                    envelope = strict_json(json_text)
+                stage = 'content'
+                if type(envelope) is dict and type(envelope.get('choices')) is list and envelope['choices']:
+                    choice = envelope['choices'][0]
+                    if type(choice) is dict:
+                        finish_reason = choice.get('finish_reason')
+                        message = choice.get('message')
+                        if type(message) is dict and type(message.get('content')) is str:
+                            json_text = message['content']
                 result = self._parse(envelope)
             except urllib.error.HTTPError as exc:
                 code = exc.code
@@ -142,10 +175,19 @@ class OnlineProvider:
                 if attempt >= 1:
                     raise AgentError("Model connection failed or timed out") from None
             except AgentError as exc:
+                category = json_failure_kind(json_text) if str(exc) in {'Invalid JSON document', 'Duplicate JSON key', 'Non-finite JSON number'} else (
+                    'refusal' if str(exc) == 'Model refused the request' else
+                    'incomplete_output' if str(exc) == 'Model output is incomplete or not a JSON completion' else 'structure')
+                fields = {'stage': stage, 'category': category, 'response_bytes': raw_size,
+                          'finish_reason': finish_reason if finish_reason in {'stop', 'length', 'content_filter', 'tool_calls'} else 'unknown',
+                          'request_sha256': digest(payload)}
                 if str(exc) != "Invalid JSON document" or attempt == 2:
+                    self.event(event='model_protocol_error', attempt=attempt + 1, **fields)
                     raise
-                self.event(event="model_invalid_json", attempt=attempt + 1)
+                self.event(event="model_invalid_json", attempt=attempt + 1, **fields)
             except (UnicodeDecodeError, KeyError, TypeError, IndexError, ValueError, AttributeError):
+                self.event(event='model_protocol_error', attempt=attempt + 1, stage=stage,
+                           category='envelope_structure', response_bytes=raw_size, request_sha256=digest(payload))
                 raise AgentError("Malformed model response envelope") from None
             else:
                 self.event(event="model_response", request_sha256=digest(payload),

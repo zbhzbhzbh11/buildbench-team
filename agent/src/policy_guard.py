@@ -83,17 +83,38 @@ def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
     return result
 
 
-def editable(relative: str, prefix: str) -> None:
+def classify_path(relative: str, prefix: str = '') -> dict:
     p = relative_path(relative)
     if prefix and not relative.startswith(prefix + "/"):
-        raise AgentError("Edit is outside the adapter's allowed prefix")
+        return {'editable': False, 'category': 'outside_prefix', 'reason': "Edit is outside the adapter's allowed prefix"}
     lower = [x.lower() for x in p.parts]
     if any(x.startswith("test") or x in {"tests", "testing", "spec", "specs"} or x.endswith("_test.py") for x in lower):
-        raise AgentError("Test files are read-only in this MVP")
+        return {'editable': False, 'category': 'test', 'reason': "Test files are read-only in this MVP"}
     if p.name in {"manifest.json", "task.json", "case.json", "agent-result.json", "build-result.json"}:
-        raise AgentError("Metadata is read-only")
+        return {'editable': False, 'category': 'platform_metadata', 'reason': "Metadata is read-only"}
     if p.suffix.lower() in {".log", ".zip", ".gz", ".xz", ".bz2", ".tar", ".patch", ".diff"}:
-        raise AgentError("Logs, archives and patch containers are read-only in this MVP")
+        return {'editable': False, 'category': 'container', 'reason': "Logs, archives and patch containers are read-only in this MVP"}
+    if p.suffix.lower() in {'.o', '.so', '.deb', '.ddeb', '.pyc'}:
+        return {'editable': False, 'category': 'artifact', 'reason': 'Generated artifacts are read-only'}
+    category = 'package_build_file' if 'debian' in p.parts or p.suffix == '.spec' or p.name in {'Makefile', 'CMakeLists.txt'} else 'source'
+    return {'editable': True, 'category': category, 'reason': 'File type permitted; content safety and current evidence still required'}
+
+
+def editable(relative: str, prefix: str) -> None:
+    result = classify_path(relative, prefix)
+    if not result['editable']:
+        raise AgentError(result['reason'])
+
+
+def describe_edit_contract() -> str:
+    examples = ['case.json', 'manifest.json', 'tests/test_example.py', 'debian/rules',
+                'debian/control', 'debian/example.symbols.amd64', 'example.c', 'fix.patch']
+    return ('Host file-type contract (all paths still must be inside allowed_prefix):\n' +
+            '\n'.join(f"{p}: {'type-permitted' if classify_path(p)['editable'] else 'read-only'} ({classify_path(p)['category']})" for p in examples) +
+            '\nType-permitted does NOT authorize arbitrary edits. Preserve functionality, ABI and checks. '
+            'Never blindly delete missing ABI symbols or reduce symbol-check strictness. '
+            'file_sha256 is SHA-256 of the ENTIRE CURRENT file; content_sha256 hashes the evidence record only. '
+            'Use file_sha256 with an observed unique old_text for a local replacement; no whole-file read or replacement is required.')
 
 
 def reject_bypass(old: str, new: str) -> None:

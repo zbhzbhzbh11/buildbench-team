@@ -58,12 +58,14 @@
 
 WSL 和缓存镜像、冻结代码副本已经存在时，可用以下命令另开一次运行。运行目录必须是新的，不要覆盖已有验收记录。
 
+此命令已按用户要求更新为 200 万全局上限；原 cysignals 验收的实际预算仍是 100 万。历史冻结代码副本不覆盖，新预算代码使用新的原生 WSL 副本。
+
 ```bash
-cd /home/wzy/buildbench/my-agent-0.4.3-verifier-20260927
+cd /home/wzy/buildbench/my-agent-0.4.3-budget2m-20260927
 set +u
 source /home/wzy/.config/buildbench/novacode-env.sh
 set -u
-export BB_DEV_LOOP_MODEL_TOKEN_BUDGET=1000000
+export BB_DEV_LOOP_MODEL_TOKEN_BUDGET=2000000
 bash tools/run-iterative-development-case.sh \
   --source /home/wzy/buildbench/local-validation-runs/043-cysignals-20260927-inputs/source \
   --log /home/wzy/buildbench/local-validation-runs/043-cysignals-20260927-inputs/target-failure.log \
@@ -73,6 +75,8 @@ bash tools/run-iterative-development-case.sh \
 ```
 
 Python 3.11.9 的已有官方 Agent 镜像内已通过 54 项宿主/数据测试与 57 项原有 Agent 测试，共 111 项。该回归不是官方 Example Case 验收，也不是修复率实验。
+
+后续 200 万预算修改增加了 4 项测试，当前总计 115 项通过；这只是配置回归，不改变上述历史真实验收结果，也没有再次调用模型。
 
 ## 结论边界
 
