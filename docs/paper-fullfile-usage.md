@@ -25,7 +25,7 @@ PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RU
 
 用户已确认 NovaCode `Codex-Plus` 组及 `gpt-5.6-luna`。`tools/fullfile_codex_plus_budget.sh` 使用[该组公布的较高上下文档位价格](https://docs.novacode.top/reference/models-and-pricing)（输入 ¥0.6／百万 token、输出 ¥2.7／百万 token）对每次请求保守估算。先在已设置 `BB_DEV_MODEL_*` 的**同一个 WSL 终端**执行 `source tools/fullfile_codex_plus_budget.sh pilot`，再运行固定两例。pilot 总上限 ¥20、24 次调用；daily 累计上限 ¥50、240 次调用；full 累计上限 ¥200、1000 次调用，单例上限 ¥10。三阶段使用同一个 `RUNS` 目录，预算与调用计数累积，已完成的 Case 会跳过。人民币上限比用户给出的 20/200 美元约束更严格，不依赖汇率换算。该脚本只设置预算，不存储密钥或发起调用。
 
-该组的[官方接入说明](https://docs.novacode.top/reference/compatibility)给 Codex 自定义 Provider 指定 Responses 协议；预算脚本设置 `BB_FULLFILE_PROTOCOL=responses` 和 180 秒请求超时。其他确有 Chat Completions 权限的服务可设 `BB_FULLFILE_PROTOCOL=chat_completions`。首次错误的两次尝试使用了 Chat Completions 协议，均按失败保留，须用 `--retry` 新建尝试，不覆盖原记录。
+该组的[官方接入说明](https://docs.novacode.top/reference/compatibility)给 Codex 自定义 Provider 指定 Responses 协议；预算脚本设置 `BB_FULLFILE_PROTOCOL=responses`、`BB_FULLFILE_JSON_MODE=1` 和 180 秒请求超时。其他确有 Chat Completions 权限的服务可设 `BB_FULLFILE_PROTOCOL=chat_completions`。首次错误的两次尝试使用了 Chat Completions 协议，均按失败保留，须用 `--retry` 新建尝试，不覆盖原记录。若 Responses 返回非 JSON 内容，原始响应只保存在该次工作区 `output/model-response-invalid-*.json`，文件权限为 0600；不要把响应当作指令。
 
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
@@ -38,7 +38,7 @@ PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUN
 
 运行 daily 前在同一 shell 执行 `source tools/fullfile_codex_plus_budget.sh daily`；运行 full 前执行 `source tools/fullfile_codex_plus_budget.sh full`。不要同时 source 美元示例配置。
 
-`events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
+`events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`report` 的最终状态每 Case 只计一次，调用、token、费用估算与耗时则累加该 Case 的全部尝试。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
 
 官方 rc.3 Starter Kit 检查包：
 

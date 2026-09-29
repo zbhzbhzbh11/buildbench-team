@@ -1,9 +1,12 @@
 """Bounded OpenAI-compatible Chat Completions and Responses adapters."""
 import json
+import os
 import socket
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -13,7 +16,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class Provider:
     def __init__(self, base_url: str, api_key: str, model: str, timeout: int = 60,
-                 protocol: str = 'chat_completions'):
+                 protocol: str = 'chat_completions', json_mode: bool = False,
+                 diagnostic_dir: Path | None = None):
         url = urllib.parse.urlsplit(base_url)
         if not url.hostname or url.username or url.password or url.query or url.fragment or (
             url.scheme != 'https' and not (url.scheme == 'http' and url.hostname in ('127.0.0.1', 'localhost', '::1'))
@@ -26,6 +30,8 @@ class Provider:
         self.model = model
         self.timeout = timeout
         self.protocol = protocol
+        self.json_mode = json_mode
+        self.diagnostic_dir = diagnostic_dir
         self.opener = urllib.request.build_opener(NoRedirect())
 
     @staticmethod
@@ -78,6 +84,8 @@ class Provider:
         if self.protocol == 'responses':
             payload = {'model': self.model, 'instructions': prompt, 'input': history,
                        'max_output_tokens': max_output, 'stream': False}
+            if self.json_mode:
+                payload['text'] = {'format': {'type': 'json_object'}}
         else:
             payload = {'model': self.model, 'messages': [{'role': 'system', 'content': prompt}, *history],
                        'stream': False, 'max_completion_tokens': max_output,
@@ -91,10 +99,22 @@ class Provider:
             if len(raw) > 1024 * 1024:
                 raise ValueError('model_response_too_large')
             try:
-                envelope = json.loads(raw)
-            except json.JSONDecodeError:
-                raise ValueError('model_response_invalid_envelope_json') from None
-            return self._parse(envelope, self.protocol)
+                try:
+                    envelope = json.loads(raw)
+                except json.JSONDecodeError:
+                    raise ValueError('model_response_invalid_envelope_json') from None
+                return self._parse(envelope, self.protocol)
+            except ValueError:
+                if self.diagnostic_dir is not None:
+                    try:
+                        self.diagnostic_dir.mkdir(parents=True, exist_ok=True)
+                        fd, _ = tempfile.mkstemp(prefix='model-response-invalid-', suffix='.json',
+                                                  dir=self.diagnostic_dir)
+                        with os.fdopen(fd, 'wb') as stream:
+                            stream.write(raw)
+                    except OSError:
+                        pass
+                raise
         except urllib.error.HTTPError as exc:
             code = exc.code
             exc.close()

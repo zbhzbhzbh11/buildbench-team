@@ -1,4 +1,5 @@
 import json
+import io
 import tempfile
 import unittest
 import sys
@@ -130,6 +131,24 @@ class BaselineTests(unittest.TestCase):
             'usage': {'prompt_tokens': 3, 'completion_tokens': 2}}, 'chat_completions')
         self.assertEqual(decision['action'], 'finish')
         self.assertEqual(usage['completion_tokens'], 2)
+
+    def test_responses_json_mode_and_invalid_response_evidence(self):
+        provider = Provider('https://example.invalid/v1', 'unused', 'model', protocol='responses',
+                            json_mode=True, diagnostic_dir=self.root / 'output')
+        raw = json.dumps({'status': 'completed', 'output': [{'type': 'message', 'role': 'assistant',
+            'content': [{'type': 'output_text', 'text': 'not JSON'}]}],
+            'usage': {'input_tokens': 10, 'output_tokens': 5}}).encode()
+        provider.opener = Mock()
+        provider.opener.open.return_value = io.BytesIO(raw)
+        with self.assertRaisesRegex(ValueError, 'model_response_invalid_json'):
+            provider.complete('Return JSON', [{'role': 'user', 'content': 'case'}], 100)
+        request = provider.opener.open.call_args.args[0]
+        payload = json.loads(request.data)
+        self.assertEqual(payload['text']['format'], {'type': 'json_object'})
+        self.assertEqual(payload['max_output_tokens'], 100)
+        self.assertEqual(len(list((self.root / 'output').glob('model-response-invalid-*.json'))), 1)
+        evidence = next((self.root / 'output').glob('model-response-invalid-*.json'))
+        self.assertEqual(evidence.read_bytes(), raw)
 
 
 if __name__ == '__main__':

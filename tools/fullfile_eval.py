@@ -93,7 +93,7 @@ def summarize(cases: list[dict], runs: Path) -> dict:
     for direction in DIRECTIONS:
         subset = [case for case in cases if case['platform']['direction'] == direction]
         counts = Counter()
-        tokens = elapsed = 0
+        tokens = elapsed = model_calls = attempt_count = 0
         costs: dict[str, dict[str, float]] = {}
         for case in subset:
             report = runs / case['case_id'] / 'result.json'
@@ -103,15 +103,21 @@ def summarize(cases: list[dict], runs: Path) -> dict:
             item = json.loads(report.read_text(encoding='utf-8'))
             status = item.get('final_status') or item.get('baseline_status', 'environment_error')
             counts[status] += 1
-            tokens += item.get('usage', {}).get('total_tokens', 0)
-            meter = item.get('usage', {})
-            unit = meter.get('currency', 'USD')
-            totals = costs.setdefault(unit, {'cost': 0.0, 'unmetered_reserved_cost': 0.0})
-            totals['cost'] += meter.get('cost', meter.get('cost_usd', 0))
-            totals['unmetered_reserved_cost'] += meter.get('unmetered_reserved_cost', meter.get('unmetered_reserved_usd', 0))
-            elapsed += item.get('elapsed_seconds', 0)
+            attempts = sorted((runs / case['case_id']).glob('attempt-*.json'))
+            records = [json.loads(path.read_text(encoding='utf-8')) for path in attempts] if attempts else [item]
+            attempt_count += len(records)
+            for record in records:
+                meter = record.get('usage', {})
+                tokens += meter.get('total_tokens', 0)
+                model_calls += meter.get('model_calls', 0)
+                unit = meter.get('currency', 'USD')
+                totals = costs.setdefault(unit, {'cost': 0.0, 'unmetered_reserved_cost': 0.0})
+                totals['cost'] += meter.get('cost', meter.get('cost_usd', 0))
+                totals['unmetered_reserved_cost'] += meter.get('unmetered_reserved_cost', meter.get('unmetered_reserved_usd', 0))
+                elapsed += record.get('elapsed_seconds', 0)
         result[direction] = {**counts, 'denominator': len(subset), 'success': counts['success'],
-                             'run_count': len(subset) - counts['not_run'], 'total_tokens': tokens,
+                             'run_count': len(subset) - counts['not_run'], 'attempt_count': attempt_count,
+                             'model_calls': model_calls, 'total_tokens': tokens,
                              'costs_by_currency': {unit: {name: round(value, 6) for name, value in totals.items()}
                                                    for unit, totals in costs.items()},
                              'total_seconds': round(elapsed, 3),

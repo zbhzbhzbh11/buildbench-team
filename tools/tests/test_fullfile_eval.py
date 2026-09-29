@@ -56,6 +56,28 @@ class EvalTests(unittest.TestCase):
             self.assertEqual(summary['aarch64-to-x86_64']['not_run'], 1)
             self.assertIsNone(summary['x86_64-to-aarch64']['success_wilson_95'])
 
+    def test_summary_includes_retry_resources_once(self):
+        rows = [{'case_id': 'a', 'platform': {'direction': 'x86_64-to-aarch64'}}]
+        with tempfile.TemporaryDirectory() as temp:
+            case = Path(temp) / 'a'
+            case.mkdir()
+            first = {'baseline_status': 'model_error', 'usage': {'currency': 'CNY',
+                'model_calls': 1, 'total_tokens': 0, 'cost': 0, 'unmetered_reserved_cost': 0.1},
+                'elapsed_seconds': 10}
+            second = {'baseline_status': 'no_repair', 'usage': {'currency': 'CNY',
+                'model_calls': 2, 'total_tokens': 20, 'cost': 0.2, 'unmetered_reserved_cost': 0},
+                'elapsed_seconds': 20}
+            (case / 'attempt-001.json').write_text(json.dumps(first))
+            (case / 'attempt-002.json').write_text(json.dumps(second))
+            (case / 'result.json').write_text(json.dumps(second))
+            summary = summarize(rows, Path(temp))['x86_64-to-aarch64']
+            self.assertEqual(summary['run_count'], 1)
+            self.assertEqual(summary['attempt_count'], 2)
+            self.assertEqual(summary['model_calls'], 3)
+            self.assertEqual(summary['total_tokens'], 20)
+            self.assertEqual(summary['total_seconds'], 30)
+            self.assertEqual(summary['costs_by_currency']['CNY']['unmetered_reserved_cost'], 0.1)
+
     def test_bundle_has_official_layout(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -182,7 +182,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
            'provider_base_url': provider_base_url, 'pricing_basis': pricing_basis,
            'dataset_version': case.get('release', {}).get('version', 'unknown'),
            'model_parameters': {'protocol': protocol if isinstance(protocol, str) else 'test_double',
-                                'max_output_tokens': 16000},
+                                'max_output_tokens': 16000,
+                                'json_mode': getattr(provider, 'json_mode', None) if isinstance(protocol, str) else None},
            'limits': {'rounds': max_rounds, 'tokens': max_tokens, 'seconds': max_seconds,
                       'max_cost': max_cost, 'currency': currency,
                       'input_price_per_m': input_price_per_m, 'output_price_per_m': output_price_per_m}})

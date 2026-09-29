@@ -2,6 +2,7 @@
 export BB_FULLFILE_BASE_URL='https://provider.example/v1'
 export BB_FULLFILE_MODEL='replace-with-approved-model'
 export BB_FULLFILE_PROTOCOL='chat_completions' # Codex-Plus 的 Responses 路线改为 responses
+export BB_FULLFILE_JSON_MODE='0'            # Responses JSON 对象格式可设 1
 export BB_FULLFILE_MODEL_TIMEOUT_S='60'        # 1..180 秒
 # export BB_FULLFILE_API_KEY=...  # 必须在运行环境中另外注入，不能提交到仓库。
 export BB_FULLFILE_MAX_USD='2.00'          # 单 Case 硬上限，按下方单价预留
