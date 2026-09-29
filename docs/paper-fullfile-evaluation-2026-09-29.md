@@ -35,12 +35,12 @@ flowchart LR
 | 官方 rc.3 `./bb check` | Responses 修改后通过，8 文件、26044 字节 | 论文基线包结构和入口 |
 | 官方 rc.3 `./bb package` | Responses 修改后生成 9894 字节 ZIP，SHA-256 `8b602a554c5cf1dccc48e60ef3f821aa8b7e4c951b5fa7efd99fb56f86a8471c`；另存为 `submissions/paper-fullfile-baseline-0.1.0-responses-unready.zip` | 仅打包，尚未 ready；旧包保留 |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
-| 官方 rc.3 `./bb ready` | 失败；Hello 同上 | **不能称为已就绪** |
+| 官方 rc.3 `./bb ready` | Responses 修改后重新执行，Hello 0/1，Agent 退出 1；`missing_provider_configuration` | **不能称为已就绪** |
 | 本地模型试跑 | 2 例各 1 次，均为 aarch64→x86_64；cysignals `malformed_model_response`，19.08 秒；esbuild `TimeoutError`，60.488 秒；各 1 次调用，无补丁 | 两次均用旧 Chat Completions 适配，未覆盖正向 |
 | Development Validation | 未上传 | 无真实模型补丁及平台授权 |
 | 目标架构本地构建 | 未运行 | 无真实模型补丁 |
 
-`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；最终代码重新执行 `bb ready` 的 Summary 在同目录的 `20260929T084800Z-154995/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这两条记录在仓库外，不作为 Agent 包的一部分。
+`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；Responses 修改后再次执行 `bb ready` 的 Summary 在同目录的 `20260929T085637Z-156277/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这些记录在仓库外，不作为 Agent 包的一部分。
 
 | 方向 | 成功 / 固定分母 | 模型错误 | 环境错误 | 无修复 | 无效补丁 | 构建失败 | 尚未运行 | token / 费用 / 模型耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
