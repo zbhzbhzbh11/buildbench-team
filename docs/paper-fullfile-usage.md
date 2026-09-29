@@ -1,0 +1,52 @@
+# Full-File 论文基线复跑
+
+代码在 `baselines/paper-fullfile/`，公开数据集固定清单在 `regression/`。命令从仓库根目录在 WSL/Linux 执行。工作区必须位于 Linux 原生文件系统（示例 `/home/$USER/...`），不能位于 `/mnt/d`；真实 Debian 源包可能含符号链接。下面的公开 ZIP 路径按当前工作区布局写出。
+
+```bash
+export ZIP=../数据集/buildbench-development-cases-v0.1.zip
+export RUNS="$HOME/buildbench-fullfile-runs"
+PYTHONPATH=. python3 tools/fullfile_eval.py audit --archive "$ZIP" --runs "$RUNS" --scope full
+PYTHONPATH=. python3 -m unittest tools.tests.test_fixed_regression tools.tests.test_fullfile_eval tools.tests.test_paper_fullfile -v
+```
+
+先固定两例输入：aarch64→x86_64 的 cysignals 与 x86_64→aarch64 的 esbuild。`prepare` 用 ZIP 中 .dsc 引用文件和 SHA-256 清单，执行 `dpkg-source -x`，保存源包文件到 `input/source/`、只读输入到 `input/`、展开的完整树到 `work/repo/`、解包日志到 `output/`。
+
+```bash
+PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RUNS" --ids \
+  launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
+  launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290
+```
+
+真实模型运行前，把 `docs/paper-fullfile-config.example.sh` 中示例值换成获准的 Provider、真实单价和明确预算，另行注入 `BB_FULLFILE_API_KEY`。先用相同两例试跑，再运行不可变 24 例；只有核实费用和结果后才运行 200 例。`run` 缺配置时预检失败，不会创建假结果。每例独立目录有 `attempt-NNN/` 工作树和 `attempt-NNN.json`，`result.json` 是当前终态；默认断点续跑，`--retry` 显式新增一次尝试并保留旧记录。
+
+```bash
+PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
+  launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
+  launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290
+PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --scope daily
+PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --scope full
+PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUNS" --scope full
+```
+
+`events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
+
+官方 rc.3 Starter Kit 检查包：
+
+```bash
+cd ../工具/官方基线-rc3-source/starter-kit
+./bb check --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
+./bb test --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
+./bb ready --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
+./bb package --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
+```
+
+Development Validation 的 Bundle 仅从已有补丁结果生成。无符号链接时打包展开源码树；有符号链接时重建完整 .dsc 源包及其引用归档。manifest 按官网当前 `schema_version: 0.1` 和 `development-recommended-v1` 生成。先用 `bundle-check` 核对清单与 SHA-256，再在官网选择完全相同的 Case 上传。`bundle-check` 是提交前结构检查，官方构建反馈仍需平台执行。
+
+```bash
+PYTHONPATH=. python3 tools/fullfile_eval.py bundle --archive "$ZIP" --runs "$RUNS" \
+  --ids CASE_ID_1 CASE_ID_2 --bundle "$RUNS/development-validation.zip"
+PYTHONPATH=. python3 tools/fullfile_eval.py bundle-check --archive "$ZIP" --runs "$RUNS" \
+  --bundle "$RUNS/development-validation.zip"
+```
+
+当前没有任何真实模型补丁，因此没有可上传的修复 Worktree Bundle。正式比赛 Agent 是仓库 `agent/`，演示 Agent 是 `examples/`；这两个目录均不是论文基线。

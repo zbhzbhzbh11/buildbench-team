@@ -1,0 +1,335 @@
+"""Public-case preparation, bounded runs, status accounting, and validation bundle."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+from tools.fixed_regression import load
+
+REPO = Path(__file__).resolve().parents[1]
+SUITE = REPO / 'regression/suite.json'
+CASE_LIST = REPO / 'regression/full_cases.json'
+BASELINE = REPO / 'baselines/paper-fullfile'
+DIRECTIONS = ('x86_64-to-aarch64', 'aarch64-to-x86_64')
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def write_json(path: Path, value: dict):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+
+
+def prepare_case(archive_path: Path, case: dict, root: Path) -> None:
+    if os.name != 'posix' or str(root.resolve()).startswith('/mnt/'):
+        raise ValueError('prepare_requires_native_linux_filesystem')
+    if root.exists():
+        raise ValueError('workspace_already_exists')
+    case_id = case['case_id']
+    direction = case['platform']['direction']
+    dataset = case['release']['dataset']
+    base = f'{dataset}/cases/{direction}/{case_id}/'
+    paths = case['paths']
+    root.mkdir(parents=True)
+    source = root / 'input/source'
+    source.mkdir(parents=True)
+    (root / 'output').mkdir()
+    (root / 'work').mkdir()
+    with zipfile.ZipFile(archive_path) as z:
+        checksums = json.loads(z.read(base + paths['source_input_checksums']))
+        if checksums['aggregate_sha256'] != case['integrity']['source_input_aggregate_sha256']:
+            raise ValueError('source_aggregate_mismatch')
+        for entry in checksums['files']:
+            name = entry['path']
+            if not name or '/' in name or '\\' in name or name in ('.', '..'):
+                raise ValueError('unsafe_source_name')
+            data = z.read(base + paths['source_input'] + '/' + name)
+            if len(data) != entry['bytes'] or digest(data) != entry['sha256']:
+                raise ValueError('source_checksum_mismatch')
+            (source / name).write_bytes(data)
+        log = z.read(base + paths['target_failure_log'])
+    write_json(root / 'input/case.json', case)
+    (root / 'input/initial-build.log').write_bytes(log)
+    dscs = list(source.glob('*.dsc'))
+    if len(dscs) != 1:
+        raise ValueError('expected_one_dsc')
+    proc = subprocess.run(['dpkg-source', '-x', '--', str(dscs[0]), str(root / 'work/repo')],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+    (root / 'output/extraction.log').write_bytes(proc.stdout)
+    if proc.returncode or not (root / 'work/repo/debian').is_dir():
+        raise RuntimeError('dpkg_source_extract_failed')
+    for file in (root / 'input').rglob('*'):
+        if file.is_file():
+            file.chmod(stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+
+
+def wilson(success: int, total: int) -> list[float]:
+    if total == 0:
+        return [0.0, 0.0]
+    z = 1.959963984540054
+    p = success / total
+    den = 1 + z * z / total
+    center = (p + z * z / (2 * total)) / den
+    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / den
+    return [round(max(0, center - half), 6), round(min(1, center + half), 6)]
+
+
+def summarize(cases: list[dict], runs: Path) -> dict:
+    result = {}
+    for direction in DIRECTIONS:
+        subset = [case for case in cases if case['platform']['direction'] == direction]
+        counts = Counter()
+        tokens = cost = reserved = elapsed = 0
+        for case in subset:
+            report = runs / case['case_id'] / 'result.json'
+            if not report.is_file():
+                counts['not_run'] += 1
+                continue
+            item = json.loads(report.read_text(encoding='utf-8'))
+            status = item.get('final_status') or item.get('baseline_status', 'environment_error')
+            counts[status] += 1
+            tokens += item.get('usage', {}).get('total_tokens', 0)
+            cost += item.get('usage', {}).get('cost_usd', 0)
+            reserved += item.get('usage', {}).get('unmetered_reserved_usd', 0)
+            elapsed += item.get('elapsed_seconds', 0)
+        result[direction] = {**counts, 'denominator': len(subset), 'success': counts['success'],
+                             'run_count': len(subset) - counts['not_run'], 'total_tokens': tokens,
+                             'total_cost_usd': round(cost, 6), 'unmetered_reserved_usd': round(reserved, 6),
+                             'total_seconds': round(elapsed, 3),
+                             'success_wilson_95': wilson(counts['success'], len(subset))
+                             if counts['not_run'] == 0 and counts['unverified_patch'] == 0 else None}
+    return result
+
+
+def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> None:
+    if not cases or not suite_id or target.exists():
+        raise ValueError('invalid_bundle_request_or_target_exists')
+    manifest = {'schema_version': '0.1', 'suite_id': suite_id, 'cases': []}
+    prepared = []
+    seen = set()
+    for case in cases:
+        case_id = case['case_id']
+        if case_id in seen or not re.fullmatch(r'[a-z0-9][a-z0-9-]*', case_id):
+            raise ValueError('invalid_bundle_case_id')
+        seen.add(case_id)
+        item = json.loads((runs / case_id / 'result.json').read_text(encoding='utf-8'))
+        if item.get('baseline_status') != 'unverified_patch':
+            raise ValueError('case_has_no_patch:' + case_id)
+        workspace = Path(item['workspace']).resolve()
+        if not workspace.is_relative_to((runs / case_id).resolve()):
+            raise ValueError('workspace_outside_run_root')
+        repo = workspace / 'work/repo'
+        if not all((repo / 'debian' / name).is_file() for name in ('control', 'changelog', 'rules')):
+            raise ValueError('incomplete_debian_tree:' + case_id)
+        prepared.append((case_id, workspace, repo))
+        manifest['cases'].append({'case_id': case_id, 'worktree': f'cases/{case_id}/worktree'})
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix='.fullfile-bundle-', suffix='.zip', dir=target.parent)
+    os.close(fd)
+    try:
+        with zipfile.ZipFile(temp_name, 'w', compression=zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
+            archive.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+            for case_id, workspace, repo in prepared:
+                prefix = f'cases/{case_id}/worktree/input/'
+                paths = sorted(repo.rglob('*'))
+                if any(path.is_symlink() for path in paths):
+                    if os.name != 'posix':
+                        raise ValueError('source_package_requires_linux')
+                    with tempfile.TemporaryDirectory() as temp:
+                        temp_dir = Path(temp)
+                        shutil.copytree(repo, temp_dir / 'repo', symlinks=True)
+                        for orig in (workspace / 'input/source').glob('*orig*.tar.*'):
+                            shutil.copy2(orig, temp_dir / orig.name)
+                        proc = subprocess.run(['dpkg-source', '-b', 'repo'], cwd=temp_dir,
+                                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+                        (workspace / 'output/repackage.log').write_bytes(proc.stdout)
+                        if proc.returncode:
+                            raise ValueError('source_package_rebuild_failed:' + case_id)
+                        dscs = list(temp_dir.glob('*.dsc'))
+                        if len(dscs) != 1:
+                            raise ValueError('rebuild_missing_dsc')
+                        text = dscs[0].read_text(encoding='utf-8')
+                        referenced = [line.strip().split()[-1] for line in text.splitlines()
+                                      if line.startswith(' ') and len(line.strip().split()) in (3, 4)]
+                        for name in sorted(set([dscs[0].name, *referenced])):
+                            file = temp_dir / name
+                            if not file.is_file() or file.is_symlink():
+                                raise ValueError('missing_rebuilt_source_part:' + name)
+                            archive.write(file, prefix + name)
+                else:
+                    for path in paths:
+                        if path.is_file():
+                            rel = path.relative_to(repo).as_posix()
+                            if rel.startswith(('.git/', 'config/', 'dependencies/')) or rel in ('manifest.json', 'repair.diff'):
+                                continue
+                            archive.write(path, prefix + rel)
+        os.replace(temp_name, target)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def check_bundle(target: Path) -> dict:
+    with zipfile.ZipFile(target) as archive:
+        names = archive.namelist()
+        if (len(names) != len(set(names)) or 'manifest.json' not in names or
+            any(name.startswith('/') or '\\' in name or any(part in ('', '.', '..') for part in name.split('/'))
+                for name in names)):
+            raise ValueError('invalid_bundle_inventory')
+        if any((entry.external_attr >> 16) & 0o170000 == 0o120000 for entry in archive.infolist()):
+            raise ValueError('bundle_symlinks_unsupported')
+        manifest = json.loads(archive.read('manifest.json'))
+        if (set(manifest) != {'schema_version', 'suite_id', 'cases'} or manifest['schema_version'] != '0.1'
+            or not isinstance(manifest['cases'], list) or not manifest['cases']):
+            raise ValueError('invalid_bundle_manifest')
+        seen = set()
+        for case in manifest['cases']:
+            prefix = case['worktree'] + '/input/'
+            if (set(case) != {'case_id', 'worktree'} or case['case_id'] in seen or
+                not re.fullmatch(r'[a-z0-9][a-z0-9-]*', case['case_id']) or
+                case['worktree'] != f"cases/{case['case_id']}/worktree" or not any(name.startswith(prefix) for name in names)):
+                raise ValueError('missing_case_input')
+            seen.add(case['case_id'])
+            own = [name[len(prefix):] for name in names if name.startswith(prefix)]
+            unpacked = all('debian/' + file in own for file in ('control', 'changelog', 'rules'))
+            source_package = len([name for name in own if name.endswith('.dsc')]) == 1 and any('.tar.' in name for name in own)
+            if unpacked == source_package or any(name in ('manifest.json', 'repair.diff') or name.startswith(('.git/', 'config/', 'dependencies/')) for name in own):
+                raise ValueError('invalid_case_worktree_format')
+        with target.open('rb') as stream:
+            bundle_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
+        return {'cases': len(manifest['cases']), 'sha256': bundle_hash, 'suite_id': manifest['suite_id']}
+
+
+def _selected(suite, by_id, scope: str, ids: list[str]):
+    names = ids or (suite['daily_case_ids'] if scope == 'daily' else list(by_id))
+    if len(names) != len(set(names)) or any(name not in by_id for name in names):
+        raise ValueError('invalid_case_selection')
+    return [by_id[name] for name in names]
+
+
+def _preflight():
+    required = ('BB_FULLFILE_BASE_URL', 'BB_FULLFILE_MODEL', 'BB_FULLFILE_API_KEY',
+                'BB_FULLFILE_MAX_USD', 'BB_FULLFILE_INPUT_USD_PER_M', 'BB_FULLFILE_OUTPUT_USD_PER_M',
+        'BB_FULLFILE_BATCH_MAX_USD', 'BB_FULLFILE_BATCH_MAX_CALLS')
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        raise ValueError('missing_run_configuration:' + ','.join(missing))
+    if float(os.environ['BB_FULLFILE_BATCH_MAX_USD']) <= 0 or int(os.environ['BB_FULLFILE_BATCH_MAX_CALLS']) <= 0:
+        raise ValueError('invalid_batch_cap')
+
+
+def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None:
+    _preflight()
+    commit = subprocess.check_output(['git', '-C', str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+    suite = json.loads(SUITE.read_text(encoding='utf-8'))
+    total_cap = float(os.environ['BB_FULLFILE_BATCH_MAX_USD'])
+    call_cap = int(os.environ['BB_FULLFILE_BATCH_MAX_CALLS'])
+    spent = 0.0
+    calls = 0
+    for report in runs.glob('*/attempt-*.json'):
+        prior_result = json.loads(report.read_text(encoding='utf-8'))
+        spent += prior_result.get('usage', {}).get('cost_usd', 0)
+        spent += prior_result.get('usage', {}).get('unmetered_reserved_usd', 0)
+        calls += prior_result.get('usage', {}).get('model_calls', 0)
+    for case in cases:
+        case_dir = runs / case['case_id']
+        result_path = case_dir / 'result.json'
+        if result_path.exists() and not retry:
+            print('resume_skip', case['case_id'])
+            continue
+        remaining = total_cap - spent
+        if remaining <= 0 or calls >= call_cap:
+            print('batch_cost_or_call_cap_reached')
+            break
+        prior = sorted(path for path in case_dir.glob('attempt-*') if path.is_dir())
+        attempt = len(prior) + 1
+        workspace = case_dir / f'attempt-{attempt:03}'
+        try:
+            prepare_case(archive, case, workspace)
+            env = os.environ.copy()
+            env['BB_WORKSPACE'] = str(workspace)
+            env['BB_FULLFILE_CODE_COMMIT'] = commit
+            env['BB_FULLFILE_DATASET_SHA256'] = suite['archive_sha256']
+            env['BB_FULLFILE_MAX_USD'] = str(min(float(env['BB_FULLFILE_MAX_USD']), remaining))
+            env['BB_FULLFILE_MAX_ROUNDS'] = str(min(int(env.get('BB_FULLFILE_MAX_ROUNDS', '12')), call_cap - calls))
+            proc = subprocess.run([sys.executable, '-m', 'src.main'], cwd=BASELINE, env=env,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900, text=True)
+            (workspace / 'output/entrypoint.log').write_text(proc.stdout, encoding='utf-8')
+            item = json.loads((workspace / 'output/agent-result.json').read_text(encoding='utf-8'))
+            item['entrypoint_exit_code'] = proc.returncode
+            item['attempt'] = attempt
+            item['workspace'] = str(workspace)
+            if proc.returncode and item.get('baseline_status') not in ('model_error', 'environment_error'):
+                item['baseline_status'] = 'environment_error'
+        except Exception as exc:
+            item = {'case_id': case['case_id'], 'baseline_status': 'environment_error',
+                    'error': type(exc).__name__ + ':' + str(exc)[:200], 'attempt': attempt,
+                    'workspace': str(workspace), 'usage': {'total_tokens': 0, 'cost_usd': 0}, 'elapsed_seconds': 0}
+        write_json(case_dir / f'attempt-{attempt:03}.json', item)
+        write_json(result_path, item)
+        spent += item.get('usage', {}).get('cost_usd', 0)
+        spent += item.get('usage', {}).get('unmetered_reserved_usd', 0)
+        calls += item.get('usage', {}).get('model_calls', 0)
+        print(case['case_id'], item['baseline_status'], 'attempt', attempt)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command', choices=('audit', 'prepare', 'run', 'report', 'bundle', 'bundle-check'))
+    parser.add_argument('--archive', type=Path, required=True)
+    parser.add_argument('--runs', type=Path, required=True)
+    parser.add_argument('--scope', choices=('daily', 'full'), default='daily')
+    parser.add_argument('--ids', nargs='*', default=[])
+    parser.add_argument('--retry', action='store_true')
+    parser.add_argument('--bundle', type=Path)
+    parser.add_argument('--suite-id', default='development-recommended-v1')
+    args = parser.parse_args(argv)
+    suite, cases, by_id = load(args.archive, SUITE, args.command == 'audit')
+    frozen = json.loads(CASE_LIST.read_text(encoding='utf-8'))
+    if (frozen.get('archive_sha256') != suite['archive_sha256'] or
+        frozen.get('manifest_sha256') != suite['manifest_sha256'] or
+        [(row['case_id'], row['direction'], row['source_input_aggregate_sha256']) for row in frozen.get('cases', [])] !=
+        [(case['case_id'], case['platform']['direction'], case['integrity']['source_input_aggregate_sha256']) for case in cases]):
+        raise ValueError('frozen_full_case_list_mismatch')
+    selected = _selected(suite, by_id, args.scope, args.ids)
+    if args.command == 'audit':
+        print(json.dumps({'archive_sha256': suite['archive_sha256'], 'manifest_sha256': suite['manifest_sha256'],
+                          'full_case_count': len(cases), 'direction_counts': suite['direction_counts'],
+                          'fixed_daily_ids': suite['daily_case_ids']}, ensure_ascii=False, indent=2))
+    elif args.command == 'prepare':
+        for case in selected:
+            root = args.runs / case['case_id'] / 'prepared'
+            prepare_case(args.archive, case, root)
+            print('prepared', case['case_id'], root)
+    elif args.command == 'run':
+        run_cases(args.archive, selected, args.runs, args.retry)
+    elif args.command == 'bundle':
+        if not args.bundle:
+            raise ValueError('bundle_output_required')
+        make_bundle(selected, args.runs, args.bundle, args.suite_id)
+        print(json.dumps(check_bundle(args.bundle), indent=2))
+    elif args.command == 'bundle-check':
+        if not args.bundle:
+            raise ValueError('bundle_path_required')
+        print(json.dumps(check_bundle(args.bundle), indent=2))
+    else:
+        print(json.dumps(summarize(cases, args.runs), ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
