@@ -11,5 +11,5 @@ export BB_FULLFILE_BATCH_MAX_CALLS='120'   # 本次批量总模型调用次数
 export BB_FULLFILE_INPUT_USD_PER_M='1.00'  # 模型实际输入单价，美元/百万 token
 export BB_FULLFILE_OUTPUT_USD_PER_M='4.00' # 模型实际输出单价，美元/百万 token
 export BB_FULLFILE_MAX_ROUNDS='12'
-export BB_FULLFILE_MAX_TOKENS='80000'
+export BB_FULLFILE_MAX_TOKENS='160000'
 export BB_FULLFILE_MAX_SECONDS='600'

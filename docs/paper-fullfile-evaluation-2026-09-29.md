@@ -31,26 +31,26 @@ flowchart LR
 
 | 检查 | 实际结果 | 范围 |
 | --- | --- | --- |
-| Python 离线测试 | 新增 JSON 模式、失败响应证据与重试资源统计后 20/20 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、Provider 两种协议、人民币预算、结果 JSON、状态统计、Bundle 结构 |
-| 官方 rc.3 `./bb check` | JSON 模式修改后通过，8 文件、27209 字节 | 论文基线包结构和入口 |
-| 官方 rc.3 `./bb package` | JSON 模式修改后生成 10189 字节 ZIP，SHA-256 `75b8cda6995ad3860b05160e27af363e7c1be3bdda4a49dc0399d67fdf05325a`；另存为 `submissions/paper-fullfile-baseline-0.1.0-json-unready.zip` | 仅打包，尚未 ready；旧包保留 |
+| Python 离线测试 | token 预留修正与文件列表限制后 21/21 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、Provider 两种协议、人民币预算、结果 JSON、状态统计、Bundle 结构 |
+| 官方 rc.3 `./bb check` | 最新代码通过，8 文件、27513 字节 | 论文基线包结构和入口 |
+| 官方 rc.3 `./bb package` | 最新代码生成 10260 字节 ZIP，SHA-256 `8d55d10a4e37090b129d9f63d7e694ea15281f3de09a0dce8ee729f11f3e45dc`；另存为 `submissions/paper-fullfile-baseline-0.1.0-token-unready.zip` | 仅打包，尚未 ready；旧包保留 |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
-| 官方 rc.3 `./bb ready` | JSON 模式修改后重新执行，Hello 0/1，Agent 退出 1；`missing_provider_configuration` | **不能称为已就绪** |
-| 本地模型试跑 | 3 例共 4 次模型调用：旧 Chat 适配下 cysignals 响应格式错误、esbuild 超时；Responses 下 cysignals HTTP 524（122.196 秒）、正向 reportlab 非法 JSON（3.28 秒）；均无补丁 | 原始尝试和重试独立保留；新代码增加 JSON 模式和失败响应原文记录，尚未真实重试 |
+| 官方 rc.3 `./bb ready` | 最新代码重新执行，Hello 0/1，Agent 退出 1；`missing_provider_configuration` | **不能称为已就绪** |
+| 本地模型试跑 | 3 例共 5 次调用：cysignals 先响应格式错误、后 HTTP 524；esbuild 超时；正向 reportlab 先非 JSON、后成功执行 `list_files`，随后错误的 token 预留阻断下一轮。均无补丁 | 原始尝试和重试独立保留；预留算法已修正，尚未真实重试 |
 | Development Validation | 未上传 | 无真实模型补丁及平台授权 |
 | 目标架构本地构建 | 未运行 | 无真实模型补丁 |
 
-`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；JSON 模式修改后再次执行 `bb ready` 的 Summary 在同目录的 `20260929T112408Z-158542/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这些记录在仓库外，不作为 Agent 包的一部分。
+`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；最新代码再次执行 `bb ready` 的 Summary 在同目录的 `20260929T132454Z-160302/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这些记录在仓库外，不作为 Agent 包的一部分。
 
 | 方向 | 成功 / 固定分母 | 模型错误 | 环境错误 | 无修复 | 无效补丁 | 构建失败 | 尚未运行 | token / 费用 / 模型耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| x86_64→aarch64 | 未验证 / 100 | 1 | 0 | 0 | 0 | 0 | 99 | 用量未返回，1 次调用 / 预留估算 ¥0.064173 / 3.28 秒 |
+| x86_64→aarch64 | 未验证 / 100 | 1 | 0 | 0 | 0 | 0 | 99 | 12527 token，2 次调用 / 计量估算 ¥0.007590 + 预留 ¥0.064173 / 8.338 秒 |
 | aarch64→x86_64 | 未验证 / 100 | 2 | 0 | 0 | 0 | 0 | 98 | 用量未返回，3 次调用 / 预留估算 ¥0.192638 / 201.764 秒 |
 
-两方向的 95% 成功率置信区间均**不可计算**：没有一次目标构建验证。尚未运行不当作失败，更不能把 `completed`、补丁生成、`bb check` 或打包算作成功。四次失败调用均未返回 token 用量，累计预留估算 ¥0.256811 并非服务商账单。`report` 的状态按最终 Case 去重，调用、token、费用估算与耗时包含全部尝试。每例独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误均保留；最终成功需要目标架构构建及产物检查证据。
+两方向的 95% 成功率置信区间均**不可计算**：没有一次目标构建验证。尚未运行不当作失败，更不能把 `completed`、补丁生成、`bb check` 或打包算作成功。五次调用中一次返回 token 用量；累计计量估算 ¥0.007590，另外四次预留估算 ¥0.256811，均非服务商账单。`report` 的状态按最终 Case 去重，调用、token、费用估算与耗时包含全部尝试。每例独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误均保留；最终成功需要目标架构构建及产物检查证据。
 
 论文的 103/163（63.19%）与 31/105（29.52%）仅作背景参照。论文集规模、OBS 环境、反馈循环和比赛公开 200 例不同，无法公平比较。
 
 ## 阻塞与下一步
 
-用户已展示其交互式 WSL 终端中配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1` 和 `BB_DEV_MODEL_NAME=gpt-5.6-luna`，并确认 Key 属于 Codex-Plus 组；基线兼容 `BB_DEV_MODEL_*`。本任务新启动的 WSL 进程看不到该终端的临时变量。最初两次请求用旧 Chat Completions 适配；按 NovaCode [协议说明](https://docs.novacode.top/reference/compatibility)改用 Responses 后，cysignals 遇 HTTP 524，reportlab 返回非 JSON 文本。现又为 Responses 增加 JSON 对象输出约束及解析失败时的原始响应证据，真实重试尚未执行。NovaCode [模型目录](https://docs.novacode.top/reference/models-and-pricing)列出该组较高上下文档位输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本据此保守估算。用户授权试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币上限 ¥20、¥50、¥200，分别对应试跑、24 例、200 例，累计调用上限 24、240、1000，单例 ¥10。服务商账单仍是实际收费证据。下一步在密钥所在 shell 对固定两例显式重试，核对响应、差异与打包；排除接口故障后才扩大至 24/200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。
+用户已展示其交互式 WSL 终端中配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1` 和 `BB_DEV_MODEL_NAME=gpt-5.6-luna`，并确认 Key 属于 Codex-Plus 组；基线兼容 `BB_DEV_MODEL_*`。本任务新启动的 WSL 进程看不到该终端的临时变量。最初两次请求用旧 Chat Completions 适配；按 NovaCode [协议说明](https://docs.novacode.top/reference/compatibility)改用 Responses 后，cysignals 遇 HTTP 524，reportlab 先返回非 JSON 文本。JSON 模式下 reportlab 已返回有效 `list_files` 决策和 token 用量，但控制器把字节数当作 token 预留，误判下一轮预算耗尽；现已改为以上轮实际 token 用量加新增字节上界，并限制列表 200 项，离线测试通过，真实重试尚未执行。NovaCode [模型目录](https://docs.novacode.top/reference/models-and-pricing)列出该组较高上下文档位输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本据此保守估算。用户授权试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币上限 ¥20、¥50、¥200，分别对应试跑、24 例、200 例，累计调用上限 24、240、1000，单例 ¥10。服务商账单仍是实际收费证据。下一步在密钥所在 shell 重试 reportlab，核对工具循环、差异与打包；随后重试 cysignals，再扩大至 24/200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。

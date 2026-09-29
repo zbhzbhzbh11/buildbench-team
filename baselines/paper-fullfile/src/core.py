@@ -14,7 +14,7 @@ from pathlib import Path
 PROMPT_VERSION = "paper-fullfile-competition.1"
 MAX_FILE = 1024 * 1024
 MAX_RESULT = 24000
-FORBIDDEN = {'.git', '.env', '.ssh', '.venv', '__pycache__', 'node_modules'}
+FORBIDDEN = {'.git', '.env', '.ssh', '.venv', '.pc', '__pycache__', 'node_modules'}
 SECRET_NAMES = {'id_rsa', 'id_ed25519', '.netrc', 'credentials', 'secrets.json'}
 SECRET_SUFFIXES = ('.pem', '.key', '.p12', '.pfx')
 
@@ -78,7 +78,7 @@ class Files:
             for name in sorted(names):
                 p = Path(parent) / name
                 rel = p.relative_to(self.root).as_posix()
-                if len(found) >= 2000:
+                if len(found) >= 200:
                     return {'paths': found, 'truncated': True}
                 if not protected(name):
                     found.append({'path': rel, 'kind': 'symlink' if p.is_symlink() else 'file'})
@@ -170,6 +170,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
     changed = {}
     read_paths = set()
     calls = set()
+    last_input_bytes = None
+    last_prompt_tokens = None
     status, error, message = 'completed', None, ''
 
     def event(value):
@@ -193,7 +195,9 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
                 raise RuntimeError('time_budget_exhausted')
             if usage['total_tokens'] >= max_tokens or (max_cost and usage['cost'] + usage['unmetered_reserved_cost'] >= max_cost):
                 raise RuntimeError('model_budget_exhausted')
-            estimated_input = len(prompt.encode()) + len(json.dumps(history, ensure_ascii=False).encode())
+            input_bytes = len(prompt.encode()) + len(json.dumps(history, ensure_ascii=False).encode())
+            estimated_input = (input_bytes if last_prompt_tokens is None else
+                               last_prompt_tokens + max(0, input_bytes - last_input_bytes) + 256)
             if usage['total_tokens'] + estimated_input + 16000 > max_tokens:
                 raise RuntimeError('token_reservation_exhausted')
             estimated_cost = (estimated_input * input_price_per_m + 16000 * output_price_per_m) / 1_000_000
@@ -213,6 +217,7 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
             usage['input_tokens'] += ins
             usage['output_tokens'] += outs
             usage['total_tokens'] += ins + outs
+            last_input_bytes, last_prompt_tokens = input_bytes, ins
             usage['cost'] = round((usage['input_tokens'] * input_price_per_m + usage['output_tokens'] * output_price_per_m) / 1_000_000, 8)
             event({'event': 'model_decision', 'round': round_number, 'decision': decision, 'usage': meter})
             if usage['total_tokens'] > max_tokens or (max_cost and usage['cost'] + usage['unmetered_reserved_cost'] > max_cost):

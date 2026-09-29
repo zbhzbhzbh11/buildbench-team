@@ -150,6 +150,23 @@ class BaselineTests(unittest.TestCase):
         evidence = next((self.root / 'output').glob('model-response-invalid-*.json'))
         self.assertEqual(evidence.read_bytes(), raw)
 
+    def test_large_file_list_keeps_token_reservation_usable(self):
+        (self.root / 'input/initial-build.log').write_text('failure ' * 4000)
+        for number in range(250):
+            (self.root / 'work/repo' / (f'long-file-{number:03d}-' + 'x' * 40)).write_text('x')
+        replies = iter([{'action': 'list_files'}, {'action': 'finish', 'message': 'done'}])
+        provider = Mock()
+        provider.complete.side_effect = lambda *_: (next(replies),
+            {'prompt_tokens': 12500, 'completion_tokens': 35})
+        result = run(self.root, provider, 'model', 'template {source_arch} to {target_arch}',
+                     max_tokens=70000)
+        self.assertEqual(result['baseline_status'], 'no_repair')
+        events = [json.loads(line) for line in (self.root / 'output/events.jsonl').read_text().splitlines()]
+        listed = next(event['feedback']['result'] for event in events
+                      if event['event'] == 'tool_result')
+        self.assertEqual(len(listed['paths']), 200)
+        self.assertTrue(listed['truncated'])
+
 
 if __name__ == '__main__':
     unittest.main()
