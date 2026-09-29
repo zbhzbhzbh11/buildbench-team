@@ -93,7 +93,8 @@ def summarize(cases: list[dict], runs: Path) -> dict:
     for direction in DIRECTIONS:
         subset = [case for case in cases if case['platform']['direction'] == direction]
         counts = Counter()
-        tokens = cost = reserved = elapsed = 0
+        tokens = elapsed = 0
+        costs: dict[str, dict[str, float]] = {}
         for case in subset:
             report = runs / case['case_id'] / 'result.json'
             if not report.is_file():
@@ -103,12 +104,16 @@ def summarize(cases: list[dict], runs: Path) -> dict:
             status = item.get('final_status') or item.get('baseline_status', 'environment_error')
             counts[status] += 1
             tokens += item.get('usage', {}).get('total_tokens', 0)
-            cost += item.get('usage', {}).get('cost_usd', 0)
-            reserved += item.get('usage', {}).get('unmetered_reserved_usd', 0)
+            meter = item.get('usage', {})
+            unit = meter.get('currency', 'USD')
+            totals = costs.setdefault(unit, {'cost': 0.0, 'unmetered_reserved_cost': 0.0})
+            totals['cost'] += meter.get('cost', meter.get('cost_usd', 0))
+            totals['unmetered_reserved_cost'] += meter.get('unmetered_reserved_cost', meter.get('unmetered_reserved_usd', 0))
             elapsed += item.get('elapsed_seconds', 0)
         result[direction] = {**counts, 'denominator': len(subset), 'success': counts['success'],
                              'run_count': len(subset) - counts['not_run'], 'total_tokens': tokens,
-                             'total_cost_usd': round(cost, 6), 'unmetered_reserved_usd': round(reserved, 6),
+                             'costs_by_currency': {unit: {name: round(value, 6) for name, value in totals.items()}
+                                                   for unit, totals in costs.items()},
                              'total_seconds': round(elapsed, 3),
                              'success_wilson_95': wilson(counts['success'], len(subset))
                              if counts['not_run'] == 0 and counts['unverified_patch'] == 0 else None}
@@ -222,29 +227,51 @@ def _selected(suite, by_id, scope: str, ids: list[str]):
 
 
 def _preflight():
-    required = ('BB_FULLFILE_BASE_URL', 'BB_FULLFILE_MODEL', 'BB_FULLFILE_API_KEY',
-                'BB_FULLFILE_MAX_USD', 'BB_FULLFILE_INPUT_USD_PER_M', 'BB_FULLFILE_OUTPUT_USD_PER_M',
-        'BB_FULLFILE_BATCH_MAX_USD', 'BB_FULLFILE_BATCH_MAX_CALLS')
+    aliases = (('BB_FULLFILE_BASE_URL', 'BB_DEV_MODEL_BASE_URL'),
+               ('BB_FULLFILE_MODEL', 'BB_DEV_MODEL_NAME'),
+               ('BB_FULLFILE_API_KEY', 'BB_DEV_MODEL_API_KEY'))
+    missing_model = [primary + '_or_' + fallback for primary, fallback in aliases
+                     if not (os.environ.get(primary) or os.environ.get(fallback))]
+    currency = _currency(os.environ)
+    required = (f'BB_FULLFILE_MAX_{currency}', f'BB_FULLFILE_INPUT_{currency}_PER_M',
+                f'BB_FULLFILE_OUTPUT_{currency}_PER_M', f'BB_FULLFILE_BATCH_MAX_{currency}',
+                'BB_FULLFILE_BATCH_MAX_CALLS')
     missing = [name for name in required if not os.environ.get(name)]
-    if missing:
-        raise ValueError('missing_run_configuration:' + ','.join(missing))
-    if float(os.environ['BB_FULLFILE_BATCH_MAX_USD']) <= 0 or int(os.environ['BB_FULLFILE_BATCH_MAX_CALLS']) <= 0:
+    if missing or missing_model:
+        raise ValueError('missing_run_configuration:' + ','.join([*missing_model, *missing]))
+    prices = [float(os.environ[name]) for name in required[:-1]]
+    if (not all(math.isfinite(price) and price > 0 for price in prices) or
+        int(os.environ['BB_FULLFILE_BATCH_MAX_CALLS']) <= 0):
         raise ValueError('invalid_batch_cap')
+
+
+def _currency(env):
+    groups = {unit: (f'BB_FULLFILE_MAX_{unit}', f'BB_FULLFILE_INPUT_{unit}_PER_M',
+                     f'BB_FULLFILE_OUTPUT_{unit}_PER_M', f'BB_FULLFILE_BATCH_MAX_{unit}')
+              for unit in ('USD', 'CNY')}
+    present = [unit for unit, names in groups.items() if any(env.get(name) for name in names)]
+    if len(present) != 1:
+        raise ValueError('choose_one_batch_cost_currency')
+    return present[0]
 
 
 def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None:
     _preflight()
+    currency = _currency(os.environ)
     commit = subprocess.check_output(['git', '-C', str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
     suite = json.loads(SUITE.read_text(encoding='utf-8'))
-    total_cap = float(os.environ['BB_FULLFILE_BATCH_MAX_USD'])
+    total_cap = float(os.environ[f'BB_FULLFILE_BATCH_MAX_{currency}'])
     call_cap = int(os.environ['BB_FULLFILE_BATCH_MAX_CALLS'])
     spent = 0.0
     calls = 0
     for report in runs.glob('*/attempt-*.json'):
         prior_result = json.loads(report.read_text(encoding='utf-8'))
-        spent += prior_result.get('usage', {}).get('cost_usd', 0)
-        spent += prior_result.get('usage', {}).get('unmetered_reserved_usd', 0)
-        calls += prior_result.get('usage', {}).get('model_calls', 0)
+        meter = prior_result.get('usage', {})
+        if meter.get('currency', currency) != currency:
+            raise ValueError('mixed_currency_run_root')
+        spent += meter.get('cost', meter.get('cost_usd', 0))
+        spent += meter.get('unmetered_reserved_cost', meter.get('unmetered_reserved_usd', 0))
+        calls += meter.get('model_calls', 0)
     for case in cases:
         case_dir = runs / case['case_id']
         result_path = case_dir / 'result.json'
@@ -264,7 +291,8 @@ def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None
             env['BB_WORKSPACE'] = str(workspace)
             env['BB_FULLFILE_CODE_COMMIT'] = commit
             env['BB_FULLFILE_DATASET_SHA256'] = suite['archive_sha256']
-            env['BB_FULLFILE_MAX_USD'] = str(min(float(env['BB_FULLFILE_MAX_USD']), remaining))
+            cap_name = f'BB_FULLFILE_MAX_{currency}'
+            env[cap_name] = str(min(float(env[cap_name]), remaining))
             env['BB_FULLFILE_MAX_ROUNDS'] = str(min(int(env.get('BB_FULLFILE_MAX_ROUNDS', '12')), call_cap - calls))
             proc = subprocess.run([sys.executable, '-m', 'src.main'], cwd=BASELINE, env=env,
                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900, text=True)
@@ -278,11 +306,13 @@ def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None
         except Exception as exc:
             item = {'case_id': case['case_id'], 'baseline_status': 'environment_error',
                     'error': type(exc).__name__ + ':' + str(exc)[:200], 'attempt': attempt,
-                    'workspace': str(workspace), 'usage': {'total_tokens': 0, 'cost_usd': 0}, 'elapsed_seconds': 0}
+                    'workspace': str(workspace), 'usage': {'total_tokens': 0, 'cost': 0,
+                    'currency': currency}, 'elapsed_seconds': 0}
         write_json(case_dir / f'attempt-{attempt:03}.json', item)
         write_json(result_path, item)
-        spent += item.get('usage', {}).get('cost_usd', 0)
-        spent += item.get('usage', {}).get('unmetered_reserved_usd', 0)
+        spent += item.get('usage', {}).get('cost', item.get('usage', {}).get('cost_usd', 0))
+        spent += item.get('usage', {}).get('unmetered_reserved_cost',
+                                         item.get('usage', {}).get('unmetered_reserved_usd', 0))
         calls += item.get('usage', {}).get('model_calls', 0)
         print(case['case_id'], item['baseline_status'], 'attempt', attempt)
 

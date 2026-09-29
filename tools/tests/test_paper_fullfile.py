@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'baselines/paper-fullfile'))
 from src.core import Files, run, prompt_for
+from src.main import model_settings, budget_settings
 
 
 class BaselineTests(unittest.TestCase):
@@ -59,6 +60,7 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(result['changed_paths'], ['debian/rules'])
         self.assertEqual(result['usage']['total_tokens'], 45)
+        self.assertEqual(result['usage']['currency'], 'USD')
         self.assertTrue((self.root / 'output/events.jsonl').is_file())
         self.assertEqual(json.loads((self.root / 'output/agent-result.json').read_text())['status'], 'completed')
 
@@ -81,9 +83,29 @@ class BaselineTests(unittest.TestCase):
         provider = Mock()
         provider.complete.side_effect = RuntimeError('model_connection_error')
         result = run(self.root, provider, 'model', 'template {source_arch} to {target_arch}',
-                     max_usd=1.0, input_usd_per_m=1.0, output_usd_per_m=1.0)
+                     max_cost=1.0, input_price_per_m=1.0, output_price_per_m=1.0, currency='CNY')
         self.assertEqual(result['usage']['model_calls'], 1)
-        self.assertGreater(result['usage']['unmetered_reserved_usd'], 0)
+        self.assertEqual(result['usage']['currency'], 'CNY')
+        self.assertGreater(result['usage']['unmetered_reserved_cost'], 0)
+
+    def test_existing_dev_model_environment_is_reused(self):
+        settings = model_settings({'BB_DEV_MODEL_BASE_URL': 'https://example.invalid/v1',
+            'BB_DEV_MODEL_NAME': 'configured-model', 'BB_DEV_MODEL_API_KEY': 'injected-key'})
+        self.assertEqual(settings[:2], ('https://example.invalid/v1', 'configured-model'))
+        self.assertEqual(settings[2], 'injected-key')
+        settings = model_settings({'BB_DEV_MODEL_BASE_URL': 'https://old.invalid/v1',
+            'BB_DEV_MODEL_NAME': 'old', 'BB_DEV_MODEL_API_KEY': 'old-key',
+            'BB_FULLFILE_BASE_URL': 'https://new.invalid/v1', 'BB_FULLFILE_MODEL': 'new',
+            'BB_FULLFILE_API_KEY': 'new-key'})
+        self.assertEqual(settings, ('https://new.invalid/v1', 'new', 'new-key'))
+
+    def test_cny_budget_does_not_get_labeled_usd(self):
+        self.assertEqual(budget_settings({'BB_FULLFILE_MAX_CNY': '20',
+            'BB_FULLFILE_INPUT_CNY_PER_M': '0.6', 'BB_FULLFILE_OUTPUT_CNY_PER_M': '2.7'}),
+            ('CNY', 20.0, 0.6, 2.7))
+        with self.assertRaises(ValueError):
+            budget_settings({'BB_FULLFILE_MAX_CNY': 'nan',
+                'BB_FULLFILE_INPUT_CNY_PER_M': '0.6', 'BB_FULLFILE_OUTPUT_CNY_PER_M': '2.7'})
 
 
 if __name__ == '__main__':

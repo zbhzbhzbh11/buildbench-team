@@ -21,6 +21,10 @@ PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RU
 
 在 WSL 内可把非密钥配置保存到私有文件，或逐项 `export`；密钥在当前 shell 临时读取，例如 `read -rsp 'API key: ' BB_FULLFILE_API_KEY; echo; export BB_FULLFILE_API_KEY`。不要把密钥发到聊天、写进配置示例或 Git。`docs/paper-fullfile-config.example.sh` 中的价格和预算只是占位值，须按获准 Provider 的真实数据和明确授权替换。
 
+已有团队 Agent 的 `BB_DEV_MODEL_BASE_URL`、`BB_DEV_MODEL_NAME`、`BB_DEV_MODEL_API_KEY` 可以直接复用；无需再设置同义的 `BB_FULLFILE_BASE_URL`、`BB_FULLFILE_MODEL`、`BB_FULLFILE_API_KEY`。交互终端的临时变量不会自动进入另一个新开的 shell，须在执行 `tools/fullfile_eval.py run` 的那个 shell 中确认变量存在（只检查密钥是否非空，别打印密钥）。预算可用美元或人民币配置；每次只用一种货币，日志中的费用是按配置单价估算，服务商账单才是最终收费。
+
+用户已确认 NovaCode `Codex-Plus` 组及 `gpt-5.6-luna`。`tools/fullfile_codex_plus_budget.sh` 使用[该组公布的较高上下文档位价格](https://docs.novacode.top/reference/models-and-pricing)（输入 ¥0.6／百万 token、输出 ¥2.7／百万 token）对每次请求保守估算。先在已设置 `BB_DEV_MODEL_*` 的**同一个 WSL 终端**执行 `source tools/fullfile_codex_plus_budget.sh pilot`，再运行固定两例。pilot 总上限 ¥20、24 次调用；daily 累计上限 ¥50、240 次调用；full 累计上限 ¥200、1000 次调用，单例上限 ¥10。三阶段使用同一个 `RUNS` 目录，预算与调用计数累积，已完成的 Case 会跳过。人民币上限比用户给出的 20/200 美元约束更严格，不依赖汇率换算。该脚本只设置预算，不存储密钥或发起调用。
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
   launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
@@ -29,6 +33,8 @@ PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" 
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --scope full
 PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUNS" --scope full
 ```
+
+运行 daily 前在同一 shell 执行 `source tools/fullfile_codex_plus_budget.sh daily`；运行 full 前执行 `source tools/fullfile_codex_plus_budget.sh full`。不要同时 source 美元示例配置。
 
 `events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
 

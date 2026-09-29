@@ -2,8 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from tools.fullfile_eval import prepare_case, summarize, make_bundle, check_bundle
+from tools.fullfile_eval import prepare_case, summarize, make_bundle, check_bundle, _preflight
 from tools.fixed_regression import load
 
 
@@ -13,6 +14,22 @@ SUITE = REPO / 'regression/suite.json'
 
 
 class EvalTests(unittest.TestCase):
+    def test_preflight_accepts_existing_dev_model_names(self):
+        values = {'BB_DEV_MODEL_BASE_URL': 'https://example.invalid/v1', 'BB_DEV_MODEL_NAME': 'model',
+                  'BB_DEV_MODEL_API_KEY': 'injected-key', 'BB_FULLFILE_MAX_USD': '1',
+                  'BB_FULLFILE_INPUT_USD_PER_M': '1', 'BB_FULLFILE_OUTPUT_USD_PER_M': '1',
+                  'BB_FULLFILE_BATCH_MAX_USD': '2', 'BB_FULLFILE_BATCH_MAX_CALLS': '4'}
+        with patch.dict('os.environ', values, clear=True):
+            _preflight()
+        cny = {key: value for key, value in values.items() if not key.endswith('_USD') and '_USD_' not in key}
+        for old, new in (('BB_FULLFILE_MAX_USD', 'BB_FULLFILE_MAX_CNY'),
+                         ('BB_FULLFILE_INPUT_USD_PER_M', 'BB_FULLFILE_INPUT_CNY_PER_M'),
+                         ('BB_FULLFILE_OUTPUT_USD_PER_M', 'BB_FULLFILE_OUTPUT_CNY_PER_M'),
+                         ('BB_FULLFILE_BATCH_MAX_USD', 'BB_FULLFILE_BATCH_MAX_CNY')):
+            cny[new] = values[old]
+        with patch.dict('os.environ', cny, clear=True):
+            _preflight()
+
     @unittest.skipUnless(ARCHIVE.is_file(), 'public dataset ZIP unavailable')
     def test_real_dsc_is_unpacked_in_isolated_workspace(self):
         _, _, by_id = load(ARCHIVE, SUITE)

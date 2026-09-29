@@ -31,15 +31,15 @@ flowchart LR
 
 | 检查 | 实际结果 | 范围 |
 | --- | --- | --- |
-| Python 离线测试 | 13/13 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、结果 JSON、状态统计、Bundle 结构 |
-| 官方 rc.3 `./bb check` | 通过，8 文件、21563 字节 | 论文基线包结构和入口 |
-| 官方 rc.3 `./bb package` | 生成 8692 字节 ZIP，SHA-256 `6654c567ed454d6a5de3daaaac922ee192e30c0e79bbe29e6151054b24de0b35`；另存为 `submissions/paper-fullfile-baseline-0.1.0-unready.zip` | 仅打包，尚未 ready |
+| Python 离线测试 | 16/16 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、已有 Provider 变量兼容、人民币预算、结果 JSON、状态统计、Bundle 结构 |
+| 官方 rc.3 `./bb check` | 通过，8 文件、23329 字节 | 论文基线包结构和入口 |
+| 官方 rc.3 `./bb package` | 生成 9303 字节 ZIP，SHA-256 `bd61625070c08b44b10fefbd2a5b2122a3c576e656d2ec37d0e5dd4214468dae`；另存为 `submissions/paper-fullfile-baseline-0.1.0-unready.zip` | 仅打包，尚未 ready |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
 | 官方 rc.3 `./bb ready` | 失败；Hello 同上 | **不能称为已就绪** |
 | Development Validation | 未上传 | 无真实模型补丁及平台授权 |
 | 目标架构本地构建 | 未运行 | 无真实模型补丁 |
 
-`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；最终代码重新执行 `bb ready` 的 Summary 在同目录的 `20260929T083214Z-153459/summary.json`。这两条记录在仓库外，不作为 Agent 包的一部分。
+`bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；最终代码重新执行 `bb ready` 的 Summary 在同目录的 `20260929T084800Z-154995/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这两条记录在仓库外，不作为 Agent 包的一部分。
 
 | 方向 | 成功 / 固定分母 | 模型错误 | 环境错误 | 无修复 | 无效补丁 | 构建失败 | 尚未运行 | token / 费用 / 模型耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -52,4 +52,4 @@ flowchart LR
 
 ## 阻塞与下一步
 
-运行环境中 `BB_FULLFILE_BASE_URL`、`BB_FULLFILE_MODEL`、`BB_FULLFILE_API_KEY`、模型单价、单例和批量费用及调用上限均未配置。最小输入是获准的 OpenAI 兼容 Provider 地址与模型名、通过环境安全注入的密钥、输入/输出实际单价，以及明确的每例与总美元/调用上限。拿到后先运行上述固定两例和 24 例，核对模型回复、差异与打包，再运行 200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存官方反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。
+用户已展示其交互式 WSL 终端中配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1` 和 `BB_DEV_MODEL_NAME=gpt-5.6-luna`，并确认 Key 属于 Codex-Plus 组；基线现已兼容 `BB_DEV_MODEL_*`。本任务新启动的 WSL 进程看不到该终端的临时变量，密钥无法从我们的进程继承。NovaCode [官方模型目录](https://docs.novacode.top/reference/models-and-pricing)列出该组较高上下文档位输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本用此价格对所有调用保守估算。用户授权两例试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币上限 ¥20、¥50、¥200，分别对应两例、24 例、200 例，累计调用上限 24、240、1000，单例 ¥10。服务商账单仍是实际收费证据。拿到密钥所在 shell 的运行权限后先运行上述固定两例和 24 例，核对模型回复、差异与打包，再运行 200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。

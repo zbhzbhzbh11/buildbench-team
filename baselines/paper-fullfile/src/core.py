@@ -143,9 +143,13 @@ def _json(path: Path, value: dict) -> None:
 
 
 def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12,
-        max_tokens: int = 80000, max_seconds: int = 600, max_usd: float = 0,
-        input_usd_per_m: float = 0, output_usd_per_m: float = 0, code_commit: str = 'unknown',
+        max_tokens: int = 80000, max_seconds: int = 600, max_cost: float = 0,
+        input_price_per_m: float = 0, output_price_per_m: float = 0, currency: str = 'USD',
+        code_commit: str = 'unknown', provider_base_url: str = 'unknown',
+        pricing_basis: str = 'configured_per_million_token_prices',
         dataset_sha256: str = 'unknown') -> dict:
+    if currency not in ('USD', 'CNY'):
+        raise ValueError('unsupported_currency')
     started = time.monotonic()
     output = root / 'output'
     output.mkdir(exist_ok=True)
@@ -161,8 +165,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
     log_path = root / 'input/initial-build.log'
     log = log_path.read_bytes()[:32000].decode('utf-8', 'replace')
     history = [{'role': 'user', 'content': json.dumps({'case': case, 'initial_failure_log': log}, ensure_ascii=False)}]
-    usage = {'input_tokens': 0, 'output_tokens': 0, 'total_tokens': 0, 'cost_usd': 0.0,
-             'unmetered_reserved_usd': 0.0, 'model_calls': 0}
+    usage = {'input_tokens': 0, 'output_tokens': 0, 'total_tokens': 0, 'cost': 0.0,
+             'unmetered_reserved_cost': 0.0, 'currency': currency, 'model_calls': 0}
     changed = {}
     read_paths = set()
     calls = set()
@@ -174,27 +178,29 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
 
     event({'event': 'start', 'case_id': case_id, 'model': model, 'prompt_version': PROMPT_VERSION,
            'prompt_sha256': sha(prompt.encode()), 'code_commit': code_commit, 'dataset_sha256': dataset_sha256,
+           'provider_base_url': provider_base_url, 'pricing_basis': pricing_basis,
            'dataset_version': case.get('release', {}).get('version', 'unknown'),
            'model_parameters': {'max_completion_tokens': 16000, 'response_format': 'json_object'},
-           'limits': {'rounds': max_rounds, 'tokens': max_tokens, 'seconds': max_seconds, 'usd': max_usd,
-                      'input_usd_per_m': input_usd_per_m, 'output_usd_per_m': output_usd_per_m}})
+           'limits': {'rounds': max_rounds, 'tokens': max_tokens, 'seconds': max_seconds,
+                      'max_cost': max_cost, 'currency': currency,
+                      'input_price_per_m': input_price_per_m, 'output_price_per_m': output_price_per_m}})
     try:
         for round_number in range(1, max_rounds + 1):
             if time.monotonic() - started > max_seconds:
                 raise RuntimeError('time_budget_exhausted')
-            if usage['total_tokens'] >= max_tokens or (max_usd and usage['cost_usd'] + usage['unmetered_reserved_usd'] >= max_usd):
+            if usage['total_tokens'] >= max_tokens or (max_cost and usage['cost'] + usage['unmetered_reserved_cost'] >= max_cost):
                 raise RuntimeError('model_budget_exhausted')
             estimated_input = len(prompt.encode()) + len(json.dumps(history, ensure_ascii=False).encode())
             if usage['total_tokens'] + estimated_input + 16000 > max_tokens:
                 raise RuntimeError('token_reservation_exhausted')
-            estimated_cost = (estimated_input * input_usd_per_m + 16000 * output_usd_per_m) / 1_000_000
-            if max_usd and usage['cost_usd'] + usage['unmetered_reserved_usd'] + estimated_cost > max_usd:
+            estimated_cost = (estimated_input * input_price_per_m + 16000 * output_price_per_m) / 1_000_000
+            if max_cost and usage['cost'] + usage['unmetered_reserved_cost'] + estimated_cost > max_cost:
                 raise RuntimeError('cost_reservation_exhausted')
             usage['model_calls'] += 1
             try:
                 decision, meter = provider.complete(prompt, history, 16000)
             except Exception:
-                usage['unmetered_reserved_usd'] = round(usage['unmetered_reserved_usd'] + estimated_cost, 8)
+                usage['unmetered_reserved_cost'] = round(usage['unmetered_reserved_cost'] + estimated_cost, 8)
                 raise
             if type(decision) is not dict or type(meter) is not dict:
                 raise ValueError('malformed_model_response')
@@ -204,9 +210,9 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
             usage['input_tokens'] += ins
             usage['output_tokens'] += outs
             usage['total_tokens'] += ins + outs
-            usage['cost_usd'] = round((usage['input_tokens'] * input_usd_per_m + usage['output_tokens'] * output_usd_per_m) / 1_000_000, 8)
+            usage['cost'] = round((usage['input_tokens'] * input_price_per_m + usage['output_tokens'] * output_price_per_m) / 1_000_000, 8)
             event({'event': 'model_decision', 'round': round_number, 'decision': decision, 'usage': meter})
-            if usage['total_tokens'] > max_tokens or (max_usd and usage['cost_usd'] + usage['unmetered_reserved_usd'] > max_usd):
+            if usage['total_tokens'] > max_tokens or (max_cost and usage['cost'] + usage['unmetered_reserved_cost'] > max_cost):
                 raise RuntimeError('model_budget_exhausted')
             action = decision.get('action')
             if action == 'finish':
@@ -254,7 +260,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
               'elapsed_seconds': round(time.monotonic() - started, 3), 'model': model,
               'prompt_version': PROMPT_VERSION, 'prompt_sha256': sha(prompt.encode()),
               'code_commit': code_commit, 'dataset_sha256': dataset_sha256,
-              'dataset_version': case.get('release', {}).get('version', 'unknown')}
+              'dataset_version': case.get('release', {}).get('version', 'unknown'),
+              'provider_base_url': provider_base_url, 'pricing_basis': pricing_basis}
     _json(output / 'agent-result.json', result)
     event({'event': 'finish', 'baseline_status': result['baseline_status'], 'changed_paths': sorted(changed)})
     return result
