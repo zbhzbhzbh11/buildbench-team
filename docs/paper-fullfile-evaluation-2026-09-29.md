@@ -32,8 +32,8 @@ flowchart LR
 | 检查 | 实际结果 | 范围 |
 | --- | --- | --- |
 | Python 离线测试 | 13/13 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、结果 JSON、状态统计、Bundle 结构 |
-| 官方 rc.3 `./bb check` | 通过，8 文件、21295 字节 | 论文基线包结构和入口 |
-| 官方 rc.3 `./bb package` | 生成 8518 字节 ZIP，SHA-256 `a951309cb309522f4a76a5ffd6403f3b9068bc8b9cd72c4f16aa9360a1718d22` | 仅打包，尚未 ready |
+| 官方 rc.3 `./bb check` | 通过，8 文件、21563 字节 | 论文基线包结构和入口 |
+| 官方 rc.3 `./bb package` | 生成 8692 字节 ZIP，SHA-256 `6654c567ed454d6a5de3daaaac922ee192e30c0e79bbe29e6151054b24de0b35`；另存为 `submissions/paper-fullfile-baseline-0.1.0-unready.zip` | 仅打包，尚未 ready |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
 | 官方 rc.3 `./bb ready` | 失败；Hello 同上 | **不能称为已就绪** |
 | Development Validation | 未上传 | 无真实模型补丁及平台授权 |
@@ -52,4 +52,4 @@ flowchart LR
 
 ## 阻塞与下一步
 
-运行环境中 `BB_FULLFILE_BASE_URL`、`BB_FULLFILE_MODEL`、`BB_FULLFILE_API_KEY`、模型单价、单例和批量费用及调用上限均未配置。最小输入是获准的 OpenAI 兼容 Provider 地址与模型名、通过环境安全注入的密钥、输入/输出实际单价，以及明确的每例与总美元/调用上限。拿到后先运行上述固定两例和 24 例，核对模型回复、差异与打包，再运行 200 例。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存官方反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。
+运行环境中 `BB_FULLFILE_BASE_URL`、`BB_FULLFILE_MODEL`、`BB_FULLFILE_API_KEY`、模型单价、单例和批量费用及调用上限均未配置。最小输入是获准的 OpenAI 兼容 Provider 地址与模型名、通过环境安全注入的密钥、输入/输出实际单价，以及明确的每例与总美元/调用上限。拿到后先运行上述固定两例和 24 例，核对模型回复、差异与打包，再运行 200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存官方反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。

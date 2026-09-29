@@ -19,6 +19,8 @@ PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RU
 
 真实模型运行前，把 `docs/paper-fullfile-config.example.sh` 中示例值换成获准的 Provider、真实单价和明确预算，另行注入 `BB_FULLFILE_API_KEY`。先用相同两例试跑，再运行不可变 24 例；只有核实费用和结果后才运行 200 例。`run` 缺配置时预检失败，不会创建假结果。每例独立目录有 `attempt-NNN/` 工作树和 `attempt-NNN.json`，`result.json` 是当前终态；默认断点续跑，`--retry` 显式新增一次尝试并保留旧记录。
 
+在 WSL 内可把非密钥配置保存到私有文件，或逐项 `export`；密钥在当前 shell 临时读取，例如 `read -rsp 'API key: ' BB_FULLFILE_API_KEY; echo; export BB_FULLFILE_API_KEY`。不要把密钥发到聊天、写进配置示例或 Git。`docs/paper-fullfile-config.example.sh` 中的价格和预算只是占位值，须按获准 Provider 的真实数据和明确授权替换。
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
   launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
@@ -39,6 +41,8 @@ cd ../工具/官方基线-rc3-source/starter-kit
 ./bb ready --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
 ./bb package --agent /mnt/d/竞赛/build-bench/buildbench-team/baselines/paper-fullfile
 ```
+
+当前 rc.3 `runner/run-agent-case.sh` 的 Docker 启动参数只显式传入 `BB_WORKSPACE` 和 `PYTHONPATH`，不会透传 shell 中的 `BB_FULLFILE_*`。因此上述 `bb test`、`bb ready` 的失败不能仅靠在 WSL `export` 模型变量解决；须有官方认可的凭据注入与联网方式。不要修改官方 Runner 作为正式就绪证据，也不要把密钥打入 Agent 包。当前可用 `tools/fullfile_eval.py run` 在本地隔离工作区执行模型试跑。
 
 Development Validation 的 Bundle 仅从已有补丁结果生成。无符号链接时打包展开源码树；有符号链接时重建完整 .dsc 源包及其引用归档。manifest 按官网当前 `schema_version: 0.1` 和 `development-recommended-v1` 生成。先用 `bundle-check` 核对清单与 SHA-256，再在官网选择完全相同的 Case 上传。`bundle-check` 是提交前结构检查，官方构建反馈仍需平台执行。
 
