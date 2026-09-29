@@ -25,17 +25,18 @@ flowchart LR
 
 - ZIP SHA-256：`94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d`；manifest SHA-256：`375ce50f7a7ea1ae2d6ff868d0b82ff4564c447db05abbdcb2b24d6aec9351c3`。`fixed_regression.py validate --verify-source` 校验源归档内容通过。
 - 真实 200 例：x86_64→aarch64 100 例，aarch64→x86_64 100 例。`regression/full_cases.json` 冻结完整清单，其 SHA-256 是 `529fe5fd44be73a2bf2cf076a38b30040b1c8ec2ef6363277d7337ddc55b33f6`。另分支的 24 例清单已选择性移植，两个方向各 12 例；运行器按此固定清单执行，不根据结果换例。
-- 预选两例：`launchpad-focal-arm64-amd64-cysignals-efa90da21cf9` 与 `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290`。两例已从真实 .dsc 在 WSL 原生文件系统展开，保留工作树；**仅验证解包，未调用真实模型或构建**。另展开 eegdev 检查源码符号链接，确认 5 个链接保留；离线测试已覆盖该类 Case 的完整 .dsc 重新打包。
+- 两个方向的预选样本现定为 `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9`（aarch64→x86_64）与 `launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a`（x86_64→aarch64）。最初把 esbuild 误认为正向样本；实际 ID `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290` 是反向。因此保留 esbuild 已发生的诊断尝试，新增固定正向 reportlab，不按结果替换失败例。cysignals、esbuild 已从真实 .dsc 在 WSL 原生文件系统展开。另展开 eegdev 检查源码符号链接，确认 5 个链接保留；离线测试覆盖该类 Case 的完整 .dsc 重新打包。
 
 ## 已执行检查与当前结果
 
 | 检查 | 实际结果 | 范围 |
 | --- | --- | --- |
-| Python 离线测试 | 16/16 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、已有 Provider 变量兼容、人民币预算、结果 JSON、状态统计、Bundle 结构 |
-| 官方 rc.3 `./bb check` | 通过，8 文件、23329 字节 | 论文基线包结构和入口 |
-| 官方 rc.3 `./bb package` | 生成 9303 字节 ZIP，SHA-256 `bd61625070c08b44b10fefbd2a5b2122a3c576e656d2ec37d0e5dd4214468dae`；另存为 `submissions/paper-fullfile-baseline-0.1.0-unready.zip` | 仅打包，尚未 ready |
+| Python 离线测试 | 修复接口适配后 18/18 通过 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、Provider 两种协议、人民币预算、结果 JSON、状态统计、Bundle 结构 |
+| 官方 rc.3 `./bb check` | Responses 修改后通过，8 文件、26044 字节 | 论文基线包结构和入口 |
+| 官方 rc.3 `./bb package` | Responses 修改后生成 9894 字节 ZIP，SHA-256 `8b602a554c5cf1dccc48e60ef3f821aa8b7e4c951b5fa7efd99fb56f86a8471c`；另存为 `submissions/paper-fullfile-baseline-0.1.0-responses-unready.zip` | 仅打包，尚未 ready；旧包保留 |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
 | 官方 rc.3 `./bb ready` | 失败；Hello 同上 | **不能称为已就绪** |
+| 本地模型试跑 | 2 例各 1 次，均为 aarch64→x86_64；cysignals `malformed_model_response`，19.08 秒；esbuild `TimeoutError`，60.488 秒；各 1 次调用，无补丁 | 两次均用旧 Chat Completions 适配，未覆盖正向 |
 | Development Validation | 未上传 | 无真实模型补丁及平台授权 |
 | 目标架构本地构建 | 未运行 | 无真实模型补丁 |
 
@@ -43,13 +44,13 @@ flowchart LR
 
 | 方向 | 成功 / 固定分母 | 模型错误 | 环境错误 | 无修复 | 无效补丁 | 构建失败 | 尚未运行 | token / 费用 / 模型耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| x86_64→aarch64 | 未测 / 100 | 0 | 0 | 0 | 0 | 0 | 100 | 0 / $0 / 0 秒 |
-| aarch64→x86_64 | 未测 / 100 | 0 | 0 | 0 | 0 | 0 | 100 | 0 / $0 / 0 秒 |
+| x86_64→aarch64 | 未测 / 100 | 0 | 0 | 0 | 0 | 0 | 100 | 0 / ¥0 / 0 秒 |
+| aarch64→x86_64 | 未验证 / 100 | 2 | 0 | 0 | 0 | 0 | 98 | 0 / 实测用量未知，预留估算 ¥0.128447 / 79.568 秒 |
 
-两方向的 95% 成功率置信区间均**不可计算**：无一次真实模型修复及目标构建验证。尚未运行不当作失败，更不能把 `completed`、补丁生成、`bb check` 或打包算作成功。后续每例记录独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误；最终成功需要目标架构构建及产物检查证据。
+两方向的 95% 成功率置信区间均**不可计算**：没有一次目标构建验证。尚未运行不当作失败，更不能把 `completed`、补丁生成、`bb check` 或打包算作成功。两次失败调用未返回 token 用量，预留估算并非服务商账单。每例独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误均保留；最终成功需要目标架构构建及产物检查证据。
 
 论文的 103/163（63.19%）与 31/105（29.52%）仅作背景参照。论文集规模、OBS 环境、反馈循环和比赛公开 200 例不同，无法公平比较。
 
 ## 阻塞与下一步
 
-用户已展示其交互式 WSL 终端中配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1` 和 `BB_DEV_MODEL_NAME=gpt-5.6-luna`，并确认 Key 属于 Codex-Plus 组；基线现已兼容 `BB_DEV_MODEL_*`。本任务新启动的 WSL 进程看不到该终端的临时变量，密钥无法从我们的进程继承。NovaCode [官方模型目录](https://docs.novacode.top/reference/models-and-pricing)列出该组较高上下文档位输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本用此价格对所有调用保守估算。用户授权两例试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币上限 ¥20、¥50、¥200，分别对应两例、24 例、200 例，累计调用上限 24、240、1000，单例 ¥10。服务商账单仍是实际收费证据。拿到密钥所在 shell 的运行权限后先运行上述固定两例和 24 例，核对模型回复、差异与打包，再运行 200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。
+用户已展示其交互式 WSL 终端中配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1` 和 `BB_DEV_MODEL_NAME=gpt-5.6-luna`，并确认 Key 属于 Codex-Plus 组；基线兼容 `BB_DEV_MODEL_*`。本任务新启动的 WSL 进程看不到该终端的临时变量。最初两次模型请求实际到达 Provider，但旧版 Chat Completions 适配分别得到无法解析响应与超时。NovaCode [协议说明](https://docs.novacode.top/reference/compatibility)要求 Codex 自定义 Provider 使用 Responses；现已加入 Responses 适配和 180 秒超时，离线测试通过，真实重试尚未执行。NovaCode [模型目录](https://docs.novacode.top/reference/models-and-pricing)列出该组较高上下文档位输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本据此保守估算。用户授权两例试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币上限 ¥20、¥50、¥200，分别对应试跑、24 例、200 例，累计调用上限 24、240、1000，单例 ¥10。服务商账单仍是实际收费证据。下一步在密钥所在 shell 对 cysignals 显式重试并运行固定正向 reportlab；错误时保留日志，核对模型回复与差异后再扩大至 24/200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅显式向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；因此在 WSL 配置变量也不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 的 OBS 回环不存在，不得将平台反馈写成该回环结果。

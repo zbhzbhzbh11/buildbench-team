@@ -9,12 +9,12 @@ PYTHONPATH=. python3 tools/fullfile_eval.py audit --archive "$ZIP" --runs "$RUNS
 PYTHONPATH=. python3 -m unittest tools.tests.test_fixed_regression tools.tests.test_fullfile_eval tools.tests.test_paper_fullfile -v
 ```
 
-先固定两例输入：aarch64→x86_64 的 cysignals 与 x86_64→aarch64 的 esbuild。`prepare` 用 ZIP 中 .dsc 引用文件和 SHA-256 清单，执行 `dpkg-source -x`，保存源包文件到 `input/source/`、只读输入到 `input/`、展开的完整树到 `work/repo/`、解包日志到 `output/`。
+先固定两个方向的输入：aarch64→x86_64 的 cysignals 与 x86_64→aarch64 的 python-reportlab。此前一次诊断还运行了 esbuild，它与 cysignals **同属 aarch64→x86_64**，不能充当另一个方向的样本。`prepare` 用 ZIP 中 .dsc 引用文件和 SHA-256 清单，执行 `dpkg-source -x`，保存源包文件到 `input/source/`、只读输入到 `input/`、展开的完整树到 `work/repo/`、解包日志到 `output/`。
 
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RUNS" --ids \
   launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
-  launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290
+  launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a
 ```
 
 真实模型运行前，把 `docs/paper-fullfile-config.example.sh` 中示例值换成获准的 Provider、真实单价和明确预算，另行注入 `BB_FULLFILE_API_KEY`。先用相同两例试跑，再运行不可变 24 例；只有核实费用和结果后才运行 200 例。`run` 缺配置时预检失败，不会创建假结果。每例独立目录有 `attempt-NNN/` 工作树和 `attempt-NNN.json`，`result.json` 是当前终态；默认断点续跑，`--retry` 显式新增一次尝试并保留旧记录。
@@ -25,10 +25,12 @@ PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RU
 
 用户已确认 NovaCode `Codex-Plus` 组及 `gpt-5.6-luna`。`tools/fullfile_codex_plus_budget.sh` 使用[该组公布的较高上下文档位价格](https://docs.novacode.top/reference/models-and-pricing)（输入 ¥0.6／百万 token、输出 ¥2.7／百万 token）对每次请求保守估算。先在已设置 `BB_DEV_MODEL_*` 的**同一个 WSL 终端**执行 `source tools/fullfile_codex_plus_budget.sh pilot`，再运行固定两例。pilot 总上限 ¥20、24 次调用；daily 累计上限 ¥50、240 次调用；full 累计上限 ¥200、1000 次调用，单例上限 ¥10。三阶段使用同一个 `RUNS` 目录，预算与调用计数累积，已完成的 Case 会跳过。人民币上限比用户给出的 20/200 美元约束更严格，不依赖汇率换算。该脚本只设置预算，不存储密钥或发起调用。
 
+该组的[官方接入说明](https://docs.novacode.top/reference/compatibility)给 Codex 自定义 Provider 指定 Responses 协议；预算脚本设置 `BB_FULLFILE_PROTOCOL=responses` 和 180 秒请求超时。其他确有 Chat Completions 权限的服务可设 `BB_FULLFILE_PROTOCOL=chat_completions`。首次错误的两次尝试使用了 Chat Completions 协议，均按失败保留，须用 `--retry` 新建尝试，不覆盖原记录。
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
   launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \
-  launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290
+  launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --scope daily
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --scope full
 PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUNS" --scope full

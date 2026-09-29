@@ -176,11 +176,13 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
         with events_path.open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(value, ensure_ascii=False, sort_keys=True) + '\n')
 
+    protocol = getattr(provider, 'protocol', None)
     event({'event': 'start', 'case_id': case_id, 'model': model, 'prompt_version': PROMPT_VERSION,
            'prompt_sha256': sha(prompt.encode()), 'code_commit': code_commit, 'dataset_sha256': dataset_sha256,
            'provider_base_url': provider_base_url, 'pricing_basis': pricing_basis,
            'dataset_version': case.get('release', {}).get('version', 'unknown'),
-           'model_parameters': {'max_completion_tokens': 16000, 'response_format': 'json_object'},
+           'model_parameters': {'protocol': protocol if isinstance(protocol, str) else 'test_double',
+                                'max_output_tokens': 16000},
            'limits': {'rounds': max_rounds, 'tokens': max_tokens, 'seconds': max_seconds,
                       'max_cost': max_cost, 'currency': currency,
                       'input_price_per_m': input_price_per_m, 'output_price_per_m': output_price_per_m}})

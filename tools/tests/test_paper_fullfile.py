@@ -8,6 +8,7 @@ from unittest.mock import Mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'baselines/paper-fullfile'))
 from src.core import Files, run, prompt_for
 from src.main import model_settings, budget_settings
+from src.provider import Provider
 
 
 class BaselineTests(unittest.TestCase):
@@ -106,6 +107,29 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             budget_settings({'BB_FULLFILE_MAX_CNY': 'nan',
                 'BB_FULLFILE_INPUT_CNY_PER_M': '0.6', 'BB_FULLFILE_OUTPUT_CNY_PER_M': '2.7'})
+
+    def test_responses_protocol_skips_reasoning_and_reads_usage(self):
+        envelope = {'status': 'completed', 'id': 'res-1', 'model': 'model',
+                    'output': [{'type': 'reasoning'}, {'type': 'message', 'role': 'assistant',
+                        'content': [{'type': 'output_text', 'text': '{"action":"finish"}'}]}],
+                    'usage': {'input_tokens': 12, 'output_tokens': 8}}
+        decision, usage = Provider._parse(envelope, 'responses')
+        self.assertEqual(decision, {'action': 'finish'})
+        self.assertEqual(usage['prompt_tokens'], 12)
+        self.assertEqual(usage['completion_tokens'], 8)
+        with self.assertRaisesRegex(ValueError, 'model_response_missing_output_text'):
+            Provider._parse({**envelope, 'output': [{'type': 'reasoning'}]}, 'responses')
+
+    def test_responses_endpoint_and_chat_compatibility(self):
+        responses = Provider('https://example.invalid/v1', 'unused', 'model', protocol='responses')
+        self.assertEqual(responses.url, 'https://example.invalid/v1/responses')
+        chat = Provider('https://example.invalid/v1', 'unused', 'model')
+        self.assertEqual(chat.url, 'https://example.invalid/v1/chat/completions')
+        decision, usage = Provider._parse({'choices': [{'finish_reason': 'stop',
+            'message': {'content': '{"action":"finish"}'}}],
+            'usage': {'prompt_tokens': 3, 'completion_tokens': 2}}, 'chat_completions')
+        self.assertEqual(decision['action'], 'finish')
+        self.assertEqual(usage['completion_tokens'], 2)
 
 
 if __name__ == '__main__':

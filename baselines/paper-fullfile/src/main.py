@@ -42,7 +42,9 @@ def main():
     try:
         base_url, model_name, api_key = model_settings(os.environ)
         currency, max_cost, input_price, output_price = budget_settings(os.environ)
-        provider = Provider(base_url, api_key, model_name)
+        provider = Provider(base_url, api_key, model_name,
+                            timeout=int(os.environ.get('BB_FULLFILE_MODEL_TIMEOUT_S', '60')),
+                            protocol=os.environ.get('BB_FULLFILE_PROTOCOL', 'chat_completions'))
         template = (Path(__file__).parent / 'full_file_prompt.txt').read_text(encoding='utf-8')
         commit = os.environ.get('BB_FULLFILE_CODE_COMMIT', 'unknown')
         result = run(root, provider, provider.model, template, max_rounds=int(os.environ.get('BB_FULLFILE_MAX_ROUNDS', '12')),

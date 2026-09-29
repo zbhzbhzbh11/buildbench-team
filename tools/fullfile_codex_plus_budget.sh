@@ -42,4 +42,6 @@ export BB_FULLFILE_PRICING_BASIS='NovaCode Codex-Plus high-context published pri
 export BB_FULLFILE_MAX_ROUNDS=12
 export BB_FULLFILE_MAX_TOKENS=80000
 export BB_FULLFILE_MAX_SECONDS=600
+export BB_FULLFILE_PROTOCOL=responses
+export BB_FULLFILE_MODEL_TIMEOUT_S=180
 echo "Full-file budget: ${1:-pilot}; CNY cap ${BB_FULLFILE_BATCH_MAX_CNY}; call cap ${BB_FULLFILE_BATCH_MAX_CALLS}."

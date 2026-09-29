@@ -1,5 +1,6 @@
-"""Minimal OpenAI-compatible JSON responder with bounded network behavior."""
+"""Bounded OpenAI-compatible Chat Completions and Responses adapters."""
 import json
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -11,24 +12,77 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Provider:
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: int = 60):
+    def __init__(self, base_url: str, api_key: str, model: str, timeout: int = 60,
+                 protocol: str = 'chat_completions'):
         url = urllib.parse.urlsplit(base_url)
         if not url.hostname or url.username or url.password or url.query or url.fragment or (
             url.scheme != 'https' and not (url.scheme == 'http' and url.hostname in ('127.0.0.1', 'localhost', '::1'))
         ):
             raise ValueError('invalid_provider_url')
-        if not api_key or not model or not 1 <= timeout <= 180:
+        if not api_key or not model or not 1 <= timeout <= 180 or protocol not in ('chat_completions', 'responses'):
             raise ValueError('invalid_provider_config')
-        self.url = base_url.rstrip('/') + '/chat/completions'
+        self.url = base_url.rstrip('/') + ('/responses' if protocol == 'responses' else '/chat/completions')
         self.key = api_key
         self.model = model
         self.timeout = timeout
+        self.protocol = protocol
         self.opener = urllib.request.build_opener(NoRedirect())
 
+    @staticmethod
+    def _usage(envelope, protocol):
+        usage = envelope.get('usage')
+        if not isinstance(usage, dict):
+            raise ValueError('model_response_missing_usage')
+        fields = ('input_tokens', 'output_tokens') if protocol == 'responses' else ('prompt_tokens', 'completion_tokens')
+        counts = [usage.get(name) for name in fields]
+        if any(type(value) is not int or value < 0 for value in counts):
+            raise ValueError('model_response_invalid_usage')
+        return {'prompt_tokens': counts[0], 'completion_tokens': counts[1],
+                'request_id': envelope.get('id'), 'model': envelope.get('model')}
+
+    @classmethod
+    def _parse(cls, envelope, protocol):
+        if not isinstance(envelope, dict):
+            raise ValueError('model_response_not_object')
+        if protocol == 'responses':
+            if envelope.get('status') != 'completed':
+                raise ValueError('model_response_incomplete')
+            chunks = []
+            for item in envelope.get('output', []):
+                if isinstance(item, dict) and item.get('type') == 'message' and item.get('role') == 'assistant':
+                    for content in item.get('content', []):
+                        if isinstance(content, dict) and content.get('type') == 'output_text' and isinstance(content.get('text'), str):
+                            chunks.append(content['text'])
+            if not chunks:
+                raise ValueError('model_response_missing_output_text')
+            content = ''.join(chunks)
+        else:
+            try:
+                choice = envelope['choices'][0]
+                if choice.get('finish_reason') != 'stop':
+                    raise ValueError('model_response_incomplete')
+                content = choice['message']['content']
+            except (KeyError, IndexError, TypeError):
+                raise ValueError('model_response_missing_chat_message') from None
+            if not isinstance(content, str):
+                raise ValueError('model_response_nontext_chat_message')
+        try:
+            decision = json.loads(content)
+        except json.JSONDecodeError:
+            raise ValueError('model_response_invalid_json') from None
+        if not isinstance(decision, dict):
+            raise ValueError('model_response_json_not_object')
+        return decision, cls._usage(envelope, protocol)
+
     def complete(self, prompt, history, max_output):
-        body = json.dumps({'model': self.model, 'messages': [{'role': 'system', 'content': prompt}, *history],
-                           'stream': False, 'max_completion_tokens': max_output,
-                           'response_format': {'type': 'json_object'}}, ensure_ascii=False).encode()
+        if self.protocol == 'responses':
+            payload = {'model': self.model, 'instructions': prompt, 'input': history,
+                       'max_output_tokens': max_output, 'stream': False}
+        else:
+            payload = {'model': self.model, 'messages': [{'role': 'system', 'content': prompt}, *history],
+                       'stream': False, 'max_completion_tokens': max_output,
+                       'response_format': {'type': 'json_object'}}
+        body = json.dumps(payload, ensure_ascii=False).encode()
         request = urllib.request.Request(self.url, body, {'Content-Type': 'application/json',
                                                          'Authorization': 'Bearer ' + self.key})
         try:
@@ -36,20 +90,14 @@ class Provider:
                 raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
                 raise ValueError('model_response_too_large')
-            envelope = json.loads(raw)
-            choice = envelope['choices'][0]
-            if choice.get('finish_reason') != 'stop':
-                raise ValueError('model_output_incomplete')
-            decision = json.loads(choice['message']['content'])
-            usage = envelope['usage']
-            return decision, {'prompt_tokens': usage['prompt_tokens'],
-                              'completion_tokens': usage['completion_tokens'],
-                              'request_id': envelope.get('id'), 'model': envelope.get('model')}
+            try:
+                envelope = json.loads(raw)
+            except json.JSONDecodeError:
+                raise ValueError('model_response_invalid_envelope_json') from None
+            return self._parse(envelope, self.protocol)
         except urllib.error.HTTPError as exc:
             code = exc.code
             exc.close()
             raise RuntimeError(f'model_http_{code}') from None
-        except urllib.error.URLError:
+        except (urllib.error.URLError, TimeoutError, socket.timeout):
             raise RuntimeError('model_connection_error') from None
-        except (KeyError, IndexError, TypeError, json.JSONDecodeError):
-            raise ValueError('malformed_model_response') from None
