@@ -121,6 +121,18 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'model_response_missing_output_text'):
             Provider._parse({**envelope, 'output': [{'type': 'reasoning'}]}, 'responses')
 
+    def test_responses_deduplicates_identical_assistant_messages(self):
+        message = {'type': 'message', 'role': 'assistant',
+                   'content': [{'type': 'output_text', 'text': '{"action":"read_file","path":"debian/control"}'}]}
+        envelope = {'status': 'completed', 'output': [{'type': 'reasoning'}, message, message],
+                    'usage': {'input_tokens': 25342, 'output_tokens': 155}}
+        decision, usage = Provider._parse(envelope, 'responses')
+        self.assertEqual(decision['path'], 'debian/control')
+        self.assertEqual(usage['prompt_tokens'], 25342)
+        different = {**message, 'content': [{'type': 'output_text', 'text': '{"action":"finish"}'}]}
+        with self.assertRaisesRegex(ValueError, 'model_response_ambiguous_output'):
+            Provider._parse({**envelope, 'output': [message, different]}, 'responses')
+
     def test_responses_endpoint_and_chat_compatibility(self):
         responses = Provider('https://example.invalid/v1', 'unused', 'model', protocol='responses')
         self.assertEqual(responses.url, 'https://example.invalid/v1/responses')

@@ -53,15 +53,20 @@ class Provider:
         if protocol == 'responses':
             if envelope.get('status') != 'completed':
                 raise ValueError('model_response_incomplete')
-            chunks = []
+            messages = []
             for item in envelope.get('output', []):
                 if isinstance(item, dict) and item.get('type') == 'message' and item.get('role') == 'assistant':
+                    chunks = []
                     for content in item.get('content', []):
                         if isinstance(content, dict) and content.get('type') == 'output_text' and isinstance(content.get('text'), str):
                             chunks.append(content['text'])
-            if not chunks:
+                    if chunks:
+                        messages.append(''.join(chunks))
+            if not messages:
                 raise ValueError('model_response_missing_output_text')
-            content = ''.join(chunks)
+            if any(message != messages[0] for message in messages[1:]):
+                raise ValueError('model_response_ambiguous_output')
+            content = messages[0]
         else:
             try:
                 choice = envelope['choices'][0]
