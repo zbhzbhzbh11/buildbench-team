@@ -370,6 +370,16 @@ def _selected(suite, by_id, scope: str, ids: list[str]):
     return [by_id[name] for name in names]
 
 
+def interleave_by_direction(cases: list[dict]) -> list[dict]:
+    directions = list(dict.fromkeys(case['platform']['direction'] for case in cases))
+    if set(directions) != set(DIRECTIONS):
+        raise ValueError('interleaving_requires_both_directions')
+    groups = {direction: [case for case in cases if case['platform']['direction'] == direction]
+              for direction in directions}
+    return [case for index in range(max(map(len, groups.values())))
+            for direction in directions for case in groups[direction][index:index + 1]]
+
+
 def _preflight():
     aliases = (('BB_FULLFILE_BASE_URL', 'BB_DEV_MODEL_BASE_URL'),
                ('BB_FULLFILE_MODEL', 'BB_DEV_MODEL_NAME'),
@@ -467,6 +477,7 @@ def main(argv=None):
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--scope', choices=('daily', 'full'), default='daily')
+    parser.add_argument('--order', choices=('manifest', 'interleaved'), default='manifest')
     parser.add_argument('--ids', nargs='*', default=[])
     parser.add_argument('--retry', action='store_true')
     parser.add_argument('--bundle', type=Path)
@@ -485,6 +496,10 @@ def main(argv=None):
         [(case['case_id'], case['platform']['direction'], case['integrity']['source_input_aggregate_sha256']) for case in cases]):
         raise ValueError('frozen_full_case_list_mismatch')
     selected = _selected(suite, by_id, args.scope, args.ids)
+    if args.order == 'interleaved':
+        if args.scope != 'full' or args.ids:
+            raise ValueError('interleaving_requires_full_scope_without_ids')
+        selected = interleave_by_direction(selected)
     if args.command == 'audit':
         print(json.dumps({'archive_sha256': suite['archive_sha256'], 'manifest_sha256': suite['manifest_sha256'],
                           'full_case_count': len(cases), 'direction_counts': suite['direction_counts'],
@@ -495,6 +510,14 @@ def main(argv=None):
             prepare_case(args.archive, case, root)
             print('prepared', case['case_id'], root)
     elif args.command == 'run':
+        if args.order == 'interleaved':
+            order = {'dataset_sha256': suite['archive_sha256'], 'order': 'interleaved',
+                     'case_ids': [case['case_id'] for case in selected]}
+            order['case_ids_sha256'] = digest(('\n'.join(order['case_ids']) + '\n').encode())
+            path = args.runs / 'full-case-order.json'
+            if path.exists() and json.loads(path.read_text(encoding='utf-8')) != order:
+                raise ValueError('frozen_full_order_mismatch')
+            write_json(path, order)
         run_cases(args.archive, selected, args.runs, args.retry)
     elif args.command == 'bundle':
         if not args.bundle:

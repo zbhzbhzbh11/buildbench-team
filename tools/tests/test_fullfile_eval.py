@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.fullfile_eval import prepare_case, summarize, case_rows, make_bundle, check_bundle, record_build, check_source_package, _preflight
+from tools.fullfile_eval import prepare_case, summarize, case_rows, interleave_by_direction, make_bundle, check_bundle, record_build, check_source_package, _preflight
 from tools.fixed_regression import load
 
 
@@ -16,6 +16,13 @@ SUITE = REPO / 'regression/suite.json'
 
 
 class EvalTests(unittest.TestCase):
+    def test_interleaving_preserves_order_within_each_direction(self):
+        cases = [{'case_id': name, 'platform': {'direction': direction}} for name, direction in (
+            ('reverse-1', 'aarch64-to-x86_64'), ('reverse-2', 'aarch64-to-x86_64'),
+            ('forward-1', 'x86_64-to-aarch64'), ('forward-2', 'x86_64-to-aarch64'))]
+        self.assertEqual([case['case_id'] for case in interleave_by_direction(cases)],
+                         ['reverse-1', 'forward-1', 'reverse-2', 'forward-2'])
+
     def test_case_rows_keep_all_fixed_cases_and_missing_reasons(self):
         rows = [{'case_id': 'a', 'platform': {'direction': 'x86_64-to-aarch64'},
                  'integrity': {'source_input_aggregate_sha256': 'a' * 64}},

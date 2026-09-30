@@ -40,6 +40,14 @@ PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUN
 
 运行 daily 前在同一 shell 执行 `source tools/fullfile_codex_plus_budget.sh daily`；运行 full 前执行 `source tools/fullfile_codex_plus_budget.sh full`。不要同时 source 美元示例配置。
 
+完整清单按原始 manifest 排列时先是 100 个反向 Case，后是 100 个正向 Case。为在 1000 次调用上限内公平覆盖两方向，完整批次使用 `--order interleaved`：两方向交替，方向内部的原清单顺序不变。生成的 `full-case-order.json` 冻结 200 个 ID 和顺序 SHA-256；续跑会核对它。已完成的 Case 按 `result.json` 跳过，已有的尝试及费用累加。当前顺序 SHA-256 是 `0bd4c68a7a8dad0346468d235127f82b02f8c63df18c724623525b7ba07db759`。
+
+```bash
+source tools/fullfile_codex_plus_budget.sh full
+PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" \
+  --scope full --order interleaved
+```
+
 `events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`report` 的最终状态每 Case 只计一次，调用、token、费用估算与耗时则累加该 Case 的全部尝试。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
 
 长构建日志会截取开头约 4 KB 和末尾约 26 KB，保留末段实际失败行；`start` 事件记录原日志 SHA-256、长度和截取方式。原始日志仍在隔离工作区 `input/initial-build.log`。
