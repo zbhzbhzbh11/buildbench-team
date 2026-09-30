@@ -1,10 +1,12 @@
 import json
+import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.fullfile_eval import prepare_case, summarize, make_bundle, check_bundle, _preflight
+from tools.fullfile_eval import prepare_case, summarize, make_bundle, check_bundle, record_build, _preflight
 from tools.fixed_regression import load
 
 
@@ -14,6 +16,43 @@ SUITE = REPO / 'regression/suite.json'
 
 
 class EvalTests(unittest.TestCase):
+    def test_record_build_requires_matching_artifact_and_preserves_agent_status(self):
+        with tempfile.TemporaryDirectory() as temp:
+            runs = Path(temp)
+            case_id = 'case-a'
+            output = runs / case_id / 'attempt-001/output'
+            output.mkdir(parents=True)
+            result_path = runs / case_id / 'result.json'
+            result_path.write_text(json.dumps({'baseline_status': 'unverified_patch',
+                                                'workspace': str(output.parent)}))
+            (output / 'target-build.log').write_text('dpkg-buildpackage finished\n')
+            package = output / 'example_1_amd64.deb'
+            control = runs / 'control/DEBIAN'
+            control.mkdir(parents=True)
+            (control / 'control').write_text('Package: example\nVersion: 1\nArchitecture: amd64\nMaintainer: test <test@example.com>\nDescription: test package\n')
+            subprocess.run(['dpkg-deb', '--build', str(control.parent), str(package)],
+                           check=True, stdout=subprocess.PIPE)
+            checksum = hashlib.sha256(package.read_bytes()).hexdigest()
+            (control / 'control').write_text('Package: docs\nVersion: 1\nArchitecture: all\nMaintainer: test <test@example.com>\nDescription: test docs\n')
+            docs = output / 'docs_1_all.deb'
+            subprocess.run(['dpkg-deb', '--build', str(control.parent), str(docs)],
+                           check=True, stdout=subprocess.PIPE)
+            docs_hash = hashlib.sha256(docs.read_bytes()).hexdigest()
+            changes = output / 'example_1_amd64.changes'
+            changes.write_text('Architecture: all amd64\nChecksums-Sha256:\n'
+                               f' {checksum} {package.stat().st_size} {package.name}\n'
+                               f' {docs_hash} {docs.stat().st_size} {docs.name}\nFiles:\n')
+            case = {'case_id': case_id, 'platform': {'target_arch': 'x86_64'}}
+            with patch('tools.fullfile_eval.subprocess.check_output', return_value='exited 0 sha256:fake ubuntu:20.04\n'):
+                evidence = record_build(runs, case, 'container', changes, output / 'target-build.log')
+            self.assertEqual(evidence['status'], 'success')
+            self.assertEqual(json.loads(result_path.read_text())['baseline_status'], 'unverified_patch')
+            self.assertEqual(json.loads(result_path.read_text())['final_status'], 'success')
+            changes.write_text(changes.read_text().replace(checksum, '0' * 64))
+            with patch('tools.fullfile_eval.subprocess.check_output', return_value='exited 0 sha256:fake ubuntu:20.04\n'):
+                with self.assertRaises(ValueError):
+                    record_build(runs, case, 'container', changes, output / 'target-build.log')
+
     def test_preflight_accepts_existing_dev_model_names(self):
         values = {'BB_DEV_MODEL_BASE_URL': 'https://example.invalid/v1', 'BB_DEV_MODEL_NAME': 'model',
                   'BB_DEV_MODEL_API_KEY': 'injected-key', 'BB_FULLFILE_MAX_USD': '1',
@@ -109,6 +148,8 @@ class EvalTests(unittest.TestCase):
             self.assertTrue(any(p.is_symlink() for p in (workspace / 'work/repo').rglob('*')))
             rules = workspace / 'work/repo/debian/rules'
             rules.write_text(rules.read_text() + '\n# offline bundle test\n')
+            readme = workspace / 'work/repo/README'
+            readme.write_text(readme.read_text() + '\nOffline upstream repair.\n')
             (runs / case['case_id'] / 'result.json').write_text(json.dumps({'baseline_status': 'unverified_patch',
                 'workspace': str(workspace)}))
             bundle = runs / 'symlink-bundle.zip'
@@ -119,6 +160,13 @@ class EvalTests(unittest.TestCase):
                 names = archive.namelist()
                 self.assertTrue(any(name.endswith('.dsc') for name in names))
                 self.assertFalse(any(name.endswith('/debian/rules') for name in names))
+                with tempfile.TemporaryDirectory() as extracted:
+                    archive.extractall(extracted)
+                    dsc = next(Path(extracted).rglob('*.dsc'))
+                    rebuilt = Path(extracted) / 'rebuilt'
+                    subprocess.run(['dpkg-source', '-x', str(dsc), str(rebuilt)], check=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                    self.assertTrue((rebuilt / 'README').read_text().endswith('Offline upstream repair.\n'))
 
 
 if __name__ == '__main__':

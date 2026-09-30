@@ -165,7 +165,11 @@ def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> N
                         shutil.copytree(repo, temp_dir / 'repo', symlinks=True)
                         for orig in (workspace / 'input/source').glob('*orig*.tar.*'):
                             shutil.copy2(orig, temp_dir / orig.name)
-                        proc = subprocess.run(['dpkg-source', '-b', 'repo'], cwd=temp_dir,
+                        source_format = (temp_dir / 'repo/debian/source/format').read_text(encoding='utf-8').strip()
+                        build_command = ['dpkg-source']
+                        if source_format == '3.0 (quilt)':
+                            build_command.append('--auto-commit')
+                        proc = subprocess.run([*build_command, '-b', 'repo'], cwd=temp_dir,
                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
                         (workspace / 'output/repackage.log').write_bytes(proc.stdout)
                         if proc.returncode:
@@ -223,6 +227,65 @@ def check_bundle(target: Path) -> dict:
         with target.open('rb') as stream:
             bundle_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
         return {'cases': len(manifest['cases']), 'sha256': bundle_hash, 'suite_id': manifest['suite_id']}
+
+
+def record_build(runs: Path, case: dict, container: str, changes: Path, build_log: Path) -> dict:
+    case_dir = runs / case['case_id']
+    result_path = case_dir / 'result.json'
+    result = json.loads(result_path.read_text(encoding='utf-8'))
+    if result.get('baseline_status') != 'unverified_patch':
+        raise ValueError('case_has_no_patch')
+    workspace = Path(result['workspace']).resolve(strict=True)
+    output = workspace / 'output'
+    if not workspace.is_relative_to(case_dir.resolve()) or not all(
+            path.resolve(strict=True).is_relative_to(output.resolve(strict=True))
+            for path in (changes, build_log)):
+        raise ValueError('build_evidence_outside_case')
+    state = subprocess.check_output(['docker', 'inspect', '--format',
+        '{{.State.Status}} {{.State.ExitCode}} {{.Image}} {{.Config.Image}}', container],
+        text=True).strip().split()
+    if len(state) != 4 or state[0] != 'exited' or state[1] != '0':
+        raise ValueError('build_container_not_successful')
+    target = {'x86_64': 'amd64', 'aarch64': 'arm64'}[case['platform']['target_arch']]
+    text = changes.read_text(encoding='utf-8')
+    architecture = next((line.split(':', 1)[1].strip().split() for line in text.splitlines()
+                         if line.startswith('Architecture:')), [])
+    if target not in architecture or not set(architecture).issubset({target, 'all'}) or \
+            'Checksums-Sha256:\n' not in text or '\nFiles:' not in text:
+        raise ValueError('invalid_build_changes')
+    checksums = text.split('Checksums-Sha256:\n', 1)[1].split('\nFiles:', 1)[0]
+    artifacts = []
+    target_packages = 0
+    for line in checksums.splitlines():
+        parts = line.strip().split()
+        if len(parts) != 3 or not re.fullmatch(r'[a-f0-9]{64}', parts[0]) or not parts[1].isdigit():
+            raise ValueError('invalid_build_changes')
+        expected_hash, size, name = parts
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*', name):
+            raise ValueError('invalid_artifact_name')
+        path = output / name
+        if not path.is_file() or path.stat().st_size != int(size) or digest(path.read_bytes()) != expected_hash:
+            raise ValueError('artifact_digest_mismatch:' + name)
+        if name.endswith(('.deb', '.ddeb')):
+            arch = subprocess.run(['dpkg-deb', '-f', str(path), 'Architecture'],
+                                  check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True).stdout.strip()
+            if arch not in {target, 'all'}:
+                raise ValueError('artifact_architecture_mismatch:' + name)
+            if name.endswith('.deb') and arch == target:
+                target_packages += 1
+        artifacts.append({'name': name, 'bytes': int(size), 'sha256': expected_hash})
+    if target_packages == 0:
+        raise ValueError('missing_target_binary_package')
+    evidence = {'status': 'success', 'scope': 'local_target_build', 'target_arch': target,
+                'container': container, 'container_image_sha256': state[2], 'container_image': state[3],
+                'exit_code': 0, 'build_log_sha256': digest(build_log.read_bytes()),
+                'changes_sha256': digest(changes.read_bytes()), 'artifacts': artifacts}
+    write_json(output / 'local-build-validation.json', evidence)
+    result['final_status'] = 'success'
+    result['validation'] = {'scope': evidence['scope'], 'evidence': str(output / 'local-build-validation.json')}
+    write_json(result_path, result)
+    return evidence
 
 
 def _selected(suite, by_id, scope: str, ids: list[str]):
@@ -325,7 +388,7 @@ def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('audit', 'prepare', 'run', 'report', 'bundle', 'bundle-check'))
+    parser.add_argument('command', choices=('audit', 'prepare', 'run', 'report', 'bundle', 'bundle-check', 'record-build'))
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--scope', choices=('daily', 'full'), default='daily')
@@ -333,6 +396,9 @@ def main(argv=None):
     parser.add_argument('--retry', action='store_true')
     parser.add_argument('--bundle', type=Path)
     parser.add_argument('--suite-id', default='development-recommended-v1')
+    parser.add_argument('--container')
+    parser.add_argument('--changes', type=Path)
+    parser.add_argument('--build-log', type=Path)
     args = parser.parse_args(argv)
     suite, cases, by_id = load(args.archive, SUITE, args.command == 'audit')
     frozen = json.loads(CASE_LIST.read_text(encoding='utf-8'))
@@ -362,6 +428,11 @@ def main(argv=None):
         if not args.bundle:
             raise ValueError('bundle_path_required')
         print(json.dumps(check_bundle(args.bundle), indent=2))
+    elif args.command == 'record-build':
+        if len(args.ids) != 1 or not args.container or not args.changes or not args.build_log:
+            raise ValueError('record_build_requires_one_case_and_build_evidence')
+        print(json.dumps(record_build(args.runs, selected[0], args.container, args.changes,
+                                      args.build_log), indent=2))
     else:
         print(json.dumps(summarize(cases, args.runs), ensure_ascii=False, indent=2))
     return 0

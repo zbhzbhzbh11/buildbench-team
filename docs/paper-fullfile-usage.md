@@ -58,6 +58,13 @@ cd ../工具/官方基线-rc3-source/starter-kit
 
 Development Validation 的 Bundle 仅从已有补丁结果生成。无符号链接时打包展开源码树；有符号链接时重建完整 .dsc 源包及其引用归档。manifest 按官网当前 `schema_version: 0.1` 和 `development-recommended-v1` 生成。先用 `bundle-check` 核对清单与 SHA-256，再在官网选择完全相同的 Case 上传。`bundle-check` 是提交前结构检查，官方构建反馈仍需平台执行。
 
+Quilt 源包若有模型修改的上游文件，重建 `.dsc` 时在临时副本里使用 `dpkg-source --auto-commit` 记录修改；不会改写 Agent 的 `work/repo`。本地目标构建完成后，用 `record-build` 指定已退出且状态为 0 的 Docker 容器、构建日志和 `.changes` 文件。它核对 `.changes` 中全部产物的大小、SHA-256 和 `.deb` 架构，要求至少一份目标架构二进制包，然后写入 `output/local-build-validation.json`，把 `result.json` 的 `final_status` 设为 `success`。Agent 原始 `baseline_status` 保持 `unverified_patch`。此状态只表示本地构建，平台反馈须另行保存。
+
+```bash
+PYTHONPATH=. python3 tools/fullfile_eval.py record-build --archive "$ZIP" --runs "$RUNS" \
+  --ids CASE_ID --container BUILD_CONTAINER --changes "$CHANGES" --build-log "$BUILD_LOG"
+```
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py bundle --archive "$ZIP" --runs "$RUNS" \
   --ids CASE_ID_1 CASE_ID_2 --bundle "$RUNS/development-validation.zip"

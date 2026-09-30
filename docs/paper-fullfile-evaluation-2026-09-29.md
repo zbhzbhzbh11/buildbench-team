@@ -31,26 +31,26 @@ flowchart LR
 
 | 检查 | 实际结果 | 范围 |
 | --- | --- | --- |
-| Python 离线测试 | 长日志截取测试先失败后修复，现 24/24 通过；真实 reportlab 日志截取后含 `cp` 错误、`debian/rules:46` 和 `dpkg-buildpackage` 错误 | 清单、真实 .dsc 展开、符号链接源包重建、路径限制、方向提示词、完整写入、Provider 两种协议、人民币预算、结果 JSON、状态统计、Bundle 结构、日志尾部 |
+| Python 离线测试 | 长日志截取及 Quilt 上游改动测试先失败后修复，现 25/25 通过；真实 reportlab 日志截取后含 `cp` 错误、`debian/rules:46` 和 `dpkg-buildpackage` 错误 | 清单、真实 .dsc 展开、符号链接源包重建及往返解包、路径限制、方向提示词、完整写入、Provider 两种协议、人民币预算、结果 JSON、状态统计、Bundle 结构、日志尾部、产物记录 |
 | 官方 rc.3 `./bb check` | 最新代码通过，8 文件、28322 字节 | 论文基线包结构和入口 |
 | 官方 rc.3 `./bb package` | 最新代码生成 10515 字节 ZIP，SHA-256 `994f6aae1b15ac3e440fe2d697d965a53d9c8d7a7098bcc5b27411a79005c097`；另存为 `submissions/paper-fullfile-baseline-0.1.0-log-tail-unready.zip` | 仅打包，尚未 ready；旧包保留 |
 | 官方 rc.3 `./bb test` | Hello 0/1；缺 Provider/费用配置，Agent 退出 1 | 无模型修复验证 |
 | 官方 rc.3 `./bb ready` | 上一提交重新执行，Hello 0/1，Agent 退出 1；`missing_provider_configuration` | **不能称为已就绪**；此次解析器变更尚未再跑 ready |
-| 本地模型试跑 | 3 例共 39 次调用：cysignals 响应格式错误及 HTTP 524，esbuild 超时；正向 reportlab 第八次尝试完成 16 轮读取后耗尽轮次，无补丁 | 原始尝试和重试独立保留；排查发现 193757 字节原日志只传开头 32000 字节，遗漏尾部 `cp` 失败；日志截取修复尚未模型重试 |
-| Development Validation | 未上传 | 无真实模型补丁及平台授权 |
-| 目标架构本地构建 | 未运行 | 无真实模型补丁 |
+| 本地模型试跑 | 3 例共 50 次调用：正向 reportlab 第九次尝试 5 次调用改 `debian/rules`；反向 cysignals 第三次尝试 6 次调用改脚本 shebang；esbuild 仍为模型错误 | 原始失败和重试独立保留；补丁生成不等于构建成功 |
+| Development Validation | 两例各生成 1 份 Bundle；另生成合并的 `development-validation-fixed-two.zip`，`bundle-check` 核对 2 例通过，SHA-256 `0d69a46a4c4cf45289ccd15b28cf819174bd2e8e6920c524b9790a4a595e4295`；未上传 | 尚无平台授权和官方反馈 |
+| 目标架构本地构建 | cysignals：Ubuntu 20.04 amd64 `dpkg-buildpackage -B` 退出 0，两份 amd64 `.deb`；reportlab：Ubuntu 23.10 ARM64 `dpkg-buildpackage -b` 退出 0，两份 arm64 `.deb` 与两份 `all` `.deb`；两例 `.changes` 中全部产物 SHA-256、大小和架构核对通过 | WSL Docker / QEMU 本地构建；与原始冻结环境和平台结果分别记录 |
 
 `bb test` 原始 Summary 在 `工具/官方基线-rc3-source/starter-kit/runs/tests/paper-fullfile-baseline/20260929T081910Z-150255/summary.json`；最新代码再次执行 `bb ready` 的 Summary 在同目录的 `20260929T132454Z-160302/summary.json`。后者在 Hello 示例中报 `missing_provider_configuration`，因为 rc.3 Runner 不传模型变量。这些记录在仓库外，不作为 Agent 包的一部分。
 
 | 方向 | 成功 / 固定分母 | 模型错误 | 环境错误 | 无修复 | 无效补丁 | 构建失败 | 尚未运行 | token / 费用 / 模型耗时 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| x86_64→aarch64 | 未验证 / 100 | 1 | 0 | 0 | 0 | 0 | 99 | 已返回 692015 token，36 次调用 / 计量估算 ¥0.427746 + 预留 ¥0.316733 / 564.809 秒 |
-| aarch64→x86_64 | 未验证 / 100 | 2 | 0 | 0 | 0 | 0 | 98 | 用量未返回，3 次调用 / 预留估算 ¥0.192638 / 201.764 秒 |
+| x86_64→aarch64 | 本地成功 1 / 100 | 0 | 0 | 0 | 0 | 0 | 99 | 已返回 764413 token，41 次调用 / 计量估算 ¥0.482187 + 预留 ¥0.316733 / 827.202 秒 |
+| aarch64→x86_64 | 本地成功 1 / 100 | 1 | 0 | 0 | 0 | 0 | 98 | 已返回 90886 token，9 次调用 / 计量估算 ¥0.060668 + 预留 ¥0.192638 / 372.804 秒 |
 
-两方向的 95% 成功率置信区间均**不可计算**：没有一次目标构建验证。尚未运行不当作失败，更不能把 `completed`、补丁生成、`bb check` 或打包算作成功。39 次调用中部分失败响应未计入实际 token；累计计量估算 ¥0.427746，预留估算 ¥0.509371，均非服务商账单。`report` 的状态按最终 Case 去重，调用、token、费用估算与耗时包含全部尝试。每例独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误均保留；最终成功需要目标架构构建及产物检查证据。
+两方向的 95% 成功率置信区间均**暂不计算**：只运行了 3/200，尚未运行的 Case 不当作失败，也不推算完整 200 例成功率。两例本地成功均有目标架构构建和产物检查证据；`completed`、补丁生成、`bb check` 或打包本身均不计成功。50 次调用中部分失败响应未计入实际 token；累计计量估算 ¥0.542855，预留估算 ¥0.509371，均非服务商账单。`report` 的状态按最终 Case 去重，调用、token、费用估算与耗时包含全部尝试。每例独立工作树、`events.jsonl`、模型及参数、提示词哈希、代码提交、数据集版本、工具调用、差异、token、费用、耗时与错误均保留。
 
 论文的 103/163（63.19%）与 31/105（29.52%）仅作背景参照。论文集规模、OBS 环境、反馈循环和比赛公开 200 例不同，无法公平比较。
 
 ## 阻塞与下一步
 
-原有 WSL 终端配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1`、`BB_DEV_MODEL_NAME=gpt-5.6-luna` 和 Codex-Plus Key；新启动的 WSL shell 看不到这些变量。现已由原终端创建私有 tmux 会话，确认三个变量均存在，本任务可直接在该会话执行模型试跑，密钥不写入文件或仓库。按 NovaCode [协议说明](https://docs.novacode.top/reference/compatibility)使用 Responses 后，真实响应显示模型有时在单次请求中返回一串 JSON 动作。控制器只执行首条动作，给模型真实工具反馈后继续。第七次 reportlab 尝试因 160000 token 上限终止；提高到 500000 token、16 轮后，第八次完成 16 轮，但没有写文件。进一步查明真实构建日志为 193757 字节，原控制器只传开头 32000 字节，末段的 `cp` 失败未交给模型。现在改为开头约 4 KB 加末尾约 26 KB，原始日志和 SHA-256 保留，离线核对实际失败行已包含；新方法尚待真实模型重试。NovaCode [模型目录](https://docs.novacode.top/reference/models-and-pricing)列出 Codex-Plus 高上下文价输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本按此估算。用户授权试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币累计上限 ¥20、¥50、¥200，分别对应试跑、24 例、200 例，调用上限 64、240、1000，单例 ¥10。服务商账单仍是实际收费证据。下一步在 tmux 中重试固定样本，核对补丁和重打包，再扩大至 24/200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；本地 tmux 配置不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。获取修复候选后需在目标架构隔离构建，并按官网检查产物；有获准的平台账号时生成 Bundle、提交 Development Validation、保存反馈。当前线上 Agent 没有 OBS 回环。
+原有 WSL 终端配置了 `BB_DEV_MODEL_BASE_URL=https://ai.novacode.top/v1`、`BB_DEV_MODEL_NAME=gpt-5.6-luna` 和 Codex-Plus Key；新启动的 WSL shell 看不到这些变量。现已由原终端创建私有 tmux 会话，确认三个变量均存在，本任务可直接在该会话执行模型试跑，密钥不写入文件或仓库。按 NovaCode [协议说明](https://docs.novacode.top/reference/compatibility)使用 Responses 后，真实响应显示模型有时在单次请求中返回一串 JSON 动作。控制器只执行首条动作，给模型真实工具反馈后继续。第七次 reportlab 尝试因 160000 token 上限终止；提高到 500000 token、16 轮后，第八次完成 16 轮但没有写文件。进一步查明真实构建日志为 193757 字节，原控制器只传开头 32000 字节，末段的 `cp` 失败未交给模型。改为开头约 4 KB 加末尾约 26 KB 后，第九次即定位 `debian/rules` 并产出补丁。两例固定样本已通过本地目标构建。Quilt 上游文件更改的重打包还需 `--auto-commit`；打包器现在只在临时副本执行它，往返解包测试通过。NovaCode [模型目录](https://docs.novacode.top/reference/models-and-pricing)列出 Codex-Plus 高上下文价输入 ¥0.6／百万 token、输出 ¥2.7／百万 token；预算脚本按此估算。用户授权试跑 20 美元、200 例最多 200 美元和 1000 次调用；实现采用更紧的人民币累计上限 ¥20、¥50、¥200，分别对应试跑、24 例、200 例，调用上限 64、240、1000，单例 ¥10。服务商账单仍是实际收费证据。下一步按冻结清单运行 24 例，再评估完整 200 例。**官方 rc.3 的 `runner/run-agent-case.sh` 仅向容器传入 `BB_WORKSPACE` 与 `PYTHONPATH`，不透传模型变量；本地 tmux 配置不能使原版 `bb test/ready` 获得密钥。** 还须官方认可的运行时密钥注入与联网方式，不能将密钥打包。两份 Bundle 已生成并通过结构检查，但无平台授权，Development Validation 尚未上传。当前线上 Agent 没有 OBS 回环。
