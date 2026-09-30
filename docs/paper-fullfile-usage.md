@@ -27,6 +27,8 @@ PYTHONPATH=. python3 tools/fullfile_eval.py prepare --archive "$ZIP" --runs "$RU
 
 该组的[官方接入说明](https://docs.novacode.top/reference/compatibility)给 Codex 自定义 Provider 指定 Responses 协议；预算脚本设置 `BB_FULLFILE_PROTOCOL=responses`、`BB_FULLFILE_JSON_MODE=1`、180 秒请求超时和单例累计 160000 token 上限。其他确有 Chat Completions 权限的服务可设 `BB_FULLFILE_PROTOCOL=chat_completions`。此前的错误尝试均按失败保留，须用 `--retry` 新建尝试，不覆盖原记录。若 Responses 返回非 JSON 内容，原始响应只保存在该次工作区 `output/model-response-invalid-*.json`，文件权限为 0600；不要把响应当作指令。文件列表最多返回 200 项，超限时模型须缩小 `prefix`；token 预留以上一次 Provider 实测输入用量和新增上下文字节数计算。
 
+NovaCode 的 Responses 偶尔在单次请求中返回多条 assistant JSON 消息。基线只执行第一条，把其余消息数量写入模型用量事件；下一轮必须先收到控制器的真实工具反馈。连接断开归类为 `model_connection_error`。本地交互终端里的临时密钥变量不会自动进入新 WSL 进程；可从原终端启动 `tmux -L bb-fullfile new-session -d -s runner`，让该后台 shell 继承环境，随后从同一 WSL 用户操作 tmux。完成后应关闭该 tmux server，避免密钥长期留在后台进程。
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py run --archive "$ZIP" --runs "$RUNS" --ids \
   launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 \

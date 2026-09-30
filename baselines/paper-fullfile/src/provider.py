@@ -64,8 +64,6 @@ class Provider:
                         messages.append(''.join(chunks))
             if not messages:
                 raise ValueError('model_response_missing_output_text')
-            if any(message != messages[0] for message in messages[1:]):
-                raise ValueError('model_response_ambiguous_output')
             content = messages[0]
         else:
             try:
@@ -83,7 +81,10 @@ class Provider:
             raise ValueError('model_response_invalid_json') from None
         if not isinstance(decision, dict):
             raise ValueError('model_response_json_not_object')
-        return decision, cls._usage(envelope, protocol)
+        usage = cls._usage(envelope, protocol)
+        if protocol == 'responses':
+            usage['ignored_output_messages'] = len(messages) - 1
+        return decision, usage
 
     def complete(self, prompt, history, max_output):
         if self.protocol == 'responses':
@@ -124,5 +125,5 @@ class Provider:
             code = exc.code
             exc.close()
             raise RuntimeError(f'model_http_{code}') from None
-        except (urllib.error.URLError, TimeoutError, socket.timeout):
+        except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError):
             raise RuntimeError('model_connection_error') from None

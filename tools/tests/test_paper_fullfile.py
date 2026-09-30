@@ -1,5 +1,6 @@
 import json
 import io
+import http.client
 import tempfile
 import unittest
 import sys
@@ -121,7 +122,7 @@ class BaselineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'model_response_missing_output_text'):
             Provider._parse({**envelope, 'output': [{'type': 'reasoning'}]}, 'responses')
 
-    def test_responses_deduplicates_identical_assistant_messages(self):
+    def test_responses_only_returns_first_assistant_action(self):
         message = {'type': 'message', 'role': 'assistant',
                    'content': [{'type': 'output_text', 'text': '{"action":"read_file","path":"debian/control"}'}]}
         envelope = {'status': 'completed', 'output': [{'type': 'reasoning'}, message, message],
@@ -129,9 +130,11 @@ class BaselineTests(unittest.TestCase):
         decision, usage = Provider._parse(envelope, 'responses')
         self.assertEqual(decision['path'], 'debian/control')
         self.assertEqual(usage['prompt_tokens'], 25342)
+        self.assertEqual(usage['ignored_output_messages'], 1)
         different = {**message, 'content': [{'type': 'output_text', 'text': '{"action":"finish"}'}]}
-        with self.assertRaisesRegex(ValueError, 'model_response_ambiguous_output'):
-            Provider._parse({**envelope, 'output': [message, different]}, 'responses')
+        decision, usage = Provider._parse({**envelope, 'output': [message, different]}, 'responses')
+        self.assertEqual(decision['action'], 'read_file')
+        self.assertEqual(usage['ignored_output_messages'], 1)
 
     def test_responses_endpoint_and_chat_compatibility(self):
         responses = Provider('https://example.invalid/v1', 'unused', 'model', protocol='responses')
@@ -161,6 +164,13 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / 'output').glob('model-response-invalid-*.json'))), 1)
         evidence = next((self.root / 'output').glob('model-response-invalid-*.json'))
         self.assertEqual(evidence.read_bytes(), raw)
+
+    def test_remote_disconnect_is_classified_as_connection_error(self):
+        provider = Provider('https://example.invalid/v1', 'unused', 'model', protocol='responses')
+        provider.opener = Mock()
+        provider.opener.open.side_effect = http.client.RemoteDisconnected('closed')
+        with self.assertRaisesRegex(RuntimeError, 'model_connection_error'):
+            provider.complete('Return JSON', [{'role': 'user', 'content': 'case'}], 100)
 
     def test_large_file_list_keeps_token_reservation_usable(self):
         (self.root / 'input/initial-build.log').write_text('failure ' * 4000)
