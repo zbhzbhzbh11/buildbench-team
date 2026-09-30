@@ -20,7 +20,7 @@ fi
 case "${1:-pilot}" in
   pilot)
     export BB_FULLFILE_BATCH_MAX_CNY=20
-    export BB_FULLFILE_BATCH_MAX_CALLS=24
+    export BB_FULLFILE_BATCH_MAX_CALLS=48
     ;;
   daily)
     export BB_FULLFILE_BATCH_MAX_CNY=50
