@@ -59,15 +59,43 @@ class EvalTests(unittest.TestCase):
             self.assertTrue((workspace / 'output/source-package-check.json').is_file())
             self.assertEqual(json.loads((runs / case['case_id'] / 'result.json').read_text()), result)
 
+    def test_source_check_uses_dsc_format_when_native_format_file_is_omitted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            runs = Path(temp)
+            case_id = 'native-default-format'
+            workspace = runs / case_id / 'attempt-001'
+            repo = workspace / 'work/repo'
+            debian = repo / 'debian'
+            (debian / 'source').mkdir(parents=True)
+            (workspace / 'input/source').mkdir(parents=True)
+            (workspace / 'output').mkdir(parents=True)
+            (debian / 'control').write_text(
+                'Source: native-default-format\nSection: misc\nPriority: optional\n'
+                'Maintainer: Test <test@example.invalid>\nStandards-Version: 4.6.0\n\n'
+                'Package: native-default-format\nArchitecture: all\nDescription: test\n')
+            (debian / 'changelog').write_text(
+                'native-default-format (0.10) unstable; urgency=medium\n\n  * Test.\n\n'
+                ' -- Test <test@example.invalid>  Tue, 01 Jan 2025 00:00:00 +0000\n')
+            rules = debian / 'rules'
+            rules.write_text('#!/usr/bin/make -f\n%:\n\tdh $@\n')
+            rules.chmod(0o755)
+            (workspace / 'input/source/native-default-format_0.10.dsc').write_text('Format: 1.0\n')
+            result = {'baseline_status': 'unverified_patch', 'workspace': str(workspace),
+                      'changed_paths': ['debian/rules']}
+            (runs / case_id / 'result.json').write_text(json.dumps(result))
+            case = {'case_id': case_id}
+            evidence = check_source_package(runs, case)
+            self.assertEqual(evidence['status'], 'repacked', evidence)
+
     def test_record_build_requires_matching_artifact_and_preserves_agent_status(self):
         with tempfile.TemporaryDirectory() as temp:
             runs = Path(temp)
             case_id = 'case-a'
-            output = runs / case_id / 'attempt-001/output'
+            output = runs / case_id / 'attempt-001/output/artifacts'
             output.mkdir(parents=True)
             result_path = runs / case_id / 'result.json'
             result_path.write_text(json.dumps({'baseline_status': 'unverified_patch',
-                                                'workspace': str(output.parent)}))
+                                                'workspace': str(output.parent.parent)}))
             (output / 'target-build.log').write_text('dpkg-buildpackage finished\n')
             package = output / 'example_1_amd64.deb'
             control = runs / 'control/DEBIAN'
@@ -82,15 +110,23 @@ class EvalTests(unittest.TestCase):
                            check=True, stdout=subprocess.PIPE)
             docs_hash = hashlib.sha256(docs.read_bytes()).hexdigest()
             changes = output / 'example_1_amd64.changes'
-            changes.write_text('Architecture: all amd64\nChecksums-Sha256:\n'
+            changes.write_text('Source: example\nVersion: 1\nArchitecture: all amd64\nChecksums-Sha256:\n'
                                f' {checksum} {package.stat().st_size} {package.name}\n'
                                f' {docs_hash} {docs.stat().st_size} {docs.name}\nFiles:\n')
-            case = {'case_id': case_id, 'platform': {'target_arch': 'x86_64'}}
+            case = {'case_id': case_id, 'package': {'name': 'example', 'version': '1'},
+                    'platform': {'target_arch': 'x86_64'}}
             with patch('tools.fullfile_eval.subprocess.check_output', return_value='exited 0 sha256:fake ubuntu:20.04\n'):
                 evidence = record_build(runs, case, 'container', changes, output / 'target-build.log')
             self.assertEqual(evidence['status'], 'success')
             self.assertEqual(json.loads(result_path.read_text())['baseline_status'], 'unverified_patch')
             self.assertEqual(json.loads(result_path.read_text())['final_status'], 'success')
+            # A cached container can build another source package successfully.
+            # Architecture and artifact hashes alone must not count it as this Case.
+            changes.write_text(changes.read_text().replace('Source: example', 'Source: unrelated'))
+            with patch('tools.fullfile_eval.subprocess.check_output', return_value='exited 0 sha256:fake ubuntu:20.04\n'):
+                with self.assertRaisesRegex(ValueError, 'build_source_identity_mismatch'):
+                    record_build(runs, case, 'container', changes, output / 'target-build.log')
+            changes.write_text(changes.read_text().replace('Source: unrelated', 'Source: example'))
             changes.write_text(changes.read_text().replace(checksum, '0' * 64))
             with patch('tools.fullfile_eval.subprocess.check_output', return_value='exited 0 sha256:fake ubuntu:20.04\n'):
                 with self.assertRaises(ValueError):

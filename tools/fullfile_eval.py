@@ -277,6 +277,11 @@ def record_build(runs: Path, case: dict, container: str, changes: Path, build_lo
         raise ValueError('build_container_not_successful')
     target = {'x86_64': 'amd64', 'aarch64': 'arm64'}[case['platform']['target_arch']]
     text = changes.read_text(encoding='utf-8')
+    fields = dict(line.split(': ', 1) for line in text.splitlines()
+                  if ': ' in line and not line.startswith(' '))
+    if (fields.get('Source', '').split(' ', 1)[0] != case['package']['name'] or
+            fields.get('Version') != case['package']['version']):
+        raise ValueError('build_source_identity_mismatch')
     architecture = next((line.split(':', 1)[1].strip().split() for line in text.splitlines()
                          if line.startswith('Architecture:')), [])
     if target not in architecture or not set(architecture).issubset({target, 'all'}) or \
@@ -292,7 +297,7 @@ def record_build(runs: Path, case: dict, container: str, changes: Path, build_lo
         expected_hash, size, name = parts
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*', name):
             raise ValueError('invalid_artifact_name')
-        path = output / name
+        path = changes.parent / name
         if not path.is_file() or path.stat().st_size != int(size) or digest(path.read_bytes()) != expected_hash:
             raise ValueError('artifact_digest_mismatch:' + name)
         if name.endswith(('.deb', '.ddeb')):
@@ -310,9 +315,10 @@ def record_build(runs: Path, case: dict, container: str, changes: Path, build_lo
                 'container': container, 'container_image_sha256': state[2], 'container_image': state[3],
                 'exit_code': 0, 'build_log_sha256': digest(build_log.read_bytes()),
                 'changes_sha256': digest(changes.read_bytes()), 'artifacts': artifacts}
-    write_json(output / 'local-build-validation.json', evidence)
+    evidence_path = changes.parent / 'local-build-validation.json'
+    write_json(evidence_path, evidence)
     result['final_status'] = 'success'
-    result['validation'] = {'scope': evidence['scope'], 'evidence': str(output / 'local-build-validation.json')}
+    result['validation'] = {'scope': evidence['scope'], 'evidence': str(evidence_path)}
     write_json(result_path, result)
     return evidence
 
@@ -333,7 +339,18 @@ def check_source_package(runs: Path, case: dict) -> dict:
             shutil.copytree(repo, root / 'repo', symlinks=True)
             for orig in (workspace / 'input/source').glob('*orig*.tar.*'):
                 shutil.copy2(orig, root / orig.name)
-            source_format = (root / 'repo/debian/source/format').read_text(encoding='utf-8').strip()
+            format_path = root / 'repo/debian/source/format'
+            if format_path.is_file():
+                source_format = format_path.read_text(encoding='utf-8').strip()
+            else:
+                original_dscs = list((workspace / 'input/source').glob('*.dsc'))
+                if len(original_dscs) != 1:
+                    raise ValueError('source_format_and_original_dsc_missing')
+                original_dsc = original_dscs[0].read_text(encoding='utf-8')
+                match = re.search(r'^Format:\s*(.+)$', original_dsc, re.MULTILINE)
+                if not match:
+                    raise ValueError('original_dsc_format_missing')
+                source_format = match.group(1).strip()
             command = ['dpkg-source']
             if source_format == '3.0 (quilt)':
                 command.append('--auto-commit')
