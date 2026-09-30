@@ -65,6 +65,15 @@ PYTHONPATH=. python3 tools/fullfile_eval.py record-build --archive "$ZIP" --runs
   --ids CASE_ID --container BUILD_CONTAINER --changes "$CHANGES" --build-log "$BUILD_LOG"
 ```
 
+固定样本或完整集结束后，可审计所有有补丁的工作树能否重建 Debian 源包，并保存每个 Case 的往返解包证据。无补丁的 Case 显示 `skipped`，不会被当作修复成功。逐例报告保留固定顺序、状态、错误、尝试次数和资源用量；完整批次因 1000 次调用上限结束时，用 `--missing-reason batch_cap_reached` 明确标记未生成工作树的 Case。
+
+```bash
+PYTHONPATH=. python3 tools/fullfile_eval.py source-check --archive "$ZIP" --runs "$RUNS" --scope daily > "$RUNS/source-check-daily.json"
+PYTHONPATH=. python3 tools/fullfile_eval.py case-report --archive "$ZIP" --runs "$RUNS" --scope daily > "$RUNS/daily-case-results.json"
+PYTHONPATH=. python3 tools/fullfile_eval.py case-report --archive "$ZIP" --runs "$RUNS" --scope full \
+  --missing-reason batch_cap_reached > "$RUNS/full-case-results.json"
+```
+
 ```bash
 PYTHONPATH=. python3 tools/fullfile_eval.py bundle --archive "$ZIP" --runs "$RUNS" \
   --ids CASE_ID_1 CASE_ID_2 --bundle "$RUNS/development-validation.zip"

@@ -126,6 +126,35 @@ def summarize(cases: list[dict], runs: Path) -> dict:
     return result
 
 
+def case_rows(cases: list[dict], runs: Path, missing_reason: str = 'not_started') -> list[dict]:
+    rows = []
+    for case in cases:
+        case_id = case['case_id']
+        record = runs / case_id / 'result.json'
+        row = {'case_id': case_id, 'direction': case['platform']['direction'],
+               'source_input_sha256': case['integrity']['source_input_aggregate_sha256']}
+        if not record.is_file():
+            rows.append({**row, 'status': 'not_run', 'reason': missing_reason, 'attempts': 0,
+                         'model_calls': 0, 'total_tokens': 0, 'costs_by_currency': {}})
+            continue
+        result = json.loads(record.read_text(encoding='utf-8'))
+        attempts = [json.loads(path.read_text(encoding='utf-8'))
+                    for path in sorted((runs / case_id).glob('attempt-*.json'))]
+        costs: dict[str, float] = {}
+        for attempt in attempts:
+            usage = attempt.get('usage', {})
+            currency = usage.get('currency', 'USD')
+            costs[currency] = costs.get(currency, 0) + usage.get('cost', 0) + usage.get('unmetered_reserved_cost', 0)
+        rows.append({**row, 'status': result.get('final_status') or result.get('baseline_status', 'environment_error'),
+                     'baseline_status': result.get('baseline_status'), 'error': result.get('error'),
+                     'changed_paths': result.get('changed_paths', []),
+                     'validation': result.get('validation'), 'attempts': len(attempts),
+                     'model_calls': sum(item.get('usage', {}).get('model_calls', 0) for item in attempts),
+                     'total_tokens': sum(item.get('usage', {}).get('total_tokens', 0) for item in attempts),
+                     'costs_by_currency': {name: round(value, 6) for name, value in costs.items()}})
+    return rows
+
+
 def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> None:
     if not cases or not suite_id or target.exists():
         raise ValueError('invalid_bundle_request_or_target_exists')
@@ -288,6 +317,52 @@ def record_build(runs: Path, case: dict, container: str, changes: Path, build_lo
     return evidence
 
 
+def check_source_package(runs: Path, case: dict) -> dict:
+    result = json.loads((runs / case['case_id'] / 'result.json').read_text(encoding='utf-8'))
+    if result.get('baseline_status') != 'unverified_patch':
+        return {'status': 'skipped', 'reason': 'case_has_no_patch'}
+    workspace = Path(result['workspace']).resolve(strict=True)
+    if not workspace.is_relative_to((runs / case['case_id']).resolve()):
+        raise ValueError('workspace_outside_run_root')
+    repo, output = workspace / 'work/repo', workspace / 'output'
+    changed = result.get('changed_paths', [])
+    evidence = {'status': 'failed', 'case_id': case['case_id'], 'changed_paths': changed}
+    try:
+        with tempfile.TemporaryDirectory(prefix='fullfile-source-check-') as temporary:
+            root = Path(temporary)
+            shutil.copytree(repo, root / 'repo', symlinks=True)
+            for orig in (workspace / 'input/source').glob('*orig*.tar.*'):
+                shutil.copy2(orig, root / orig.name)
+            source_format = (root / 'repo/debian/source/format').read_text(encoding='utf-8').strip()
+            command = ['dpkg-source']
+            if source_format == '3.0 (quilt)':
+                command.append('--auto-commit')
+            built = subprocess.run([*command, '-b', 'repo'], cwd=root, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, timeout=180)
+            (output / 'repackage-check.log').write_bytes(built.stdout)
+            if built.returncode:
+                raise ValueError('dpkg_source_build_failed')
+            dscs = list(root.glob('*.dsc'))
+            if len(dscs) != 1:
+                raise ValueError('repackaged_dsc_missing')
+            extracted = subprocess.run(['dpkg-source', '-x', dscs[0].name, 'roundtrip'], cwd=root,
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
+            (output / 'source-roundtrip.log').write_bytes(extracted.stdout)
+            if extracted.returncode:
+                raise ValueError('repackaged_dsc_extract_failed')
+            for name in changed:
+                original, roundtrip = repo / name, root / 'roundtrip' / name
+                if not original.is_file() or original.is_symlink() or not roundtrip.is_file() or \
+                        roundtrip.is_symlink() or digest(original.read_bytes()) != digest(roundtrip.read_bytes()):
+                    raise ValueError('roundtrip_patch_mismatch:' + name)
+            evidence.update({'status': 'repacked', 'dsc': dscs[0].name,
+                             'dsc_sha256': digest(dscs[0].read_bytes()), 'source_format': source_format})
+    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        evidence['error'] = str(exc)[:200]
+    write_json(output / 'source-package-check.json', evidence)
+    return evidence
+
+
 def _selected(suite, by_id, scope: str, ids: list[str]):
     names = ids or (suite['daily_case_ids'] if scope == 'daily' else list(by_id))
     if len(names) != len(set(names)) or any(name not in by_id for name in names):
@@ -388,7 +463,7 @@ def run_cases(archive: Path, cases: list[dict], runs: Path, retry: bool) -> None
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('audit', 'prepare', 'run', 'report', 'bundle', 'bundle-check', 'record-build'))
+    parser.add_argument('command', choices=('audit', 'prepare', 'run', 'report', 'case-report', 'bundle', 'bundle-check', 'record-build', 'source-check'))
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--runs', type=Path, required=True)
     parser.add_argument('--scope', choices=('daily', 'full'), default='daily')
@@ -399,6 +474,8 @@ def main(argv=None):
     parser.add_argument('--container')
     parser.add_argument('--changes', type=Path)
     parser.add_argument('--build-log', type=Path)
+    parser.add_argument('--missing-reason', choices=('not_started', 'batch_cap_reached', 'run_in_progress'),
+                        default='not_started')
     args = parser.parse_args(argv)
     suite, cases, by_id = load(args.archive, SUITE, args.command == 'audit')
     frozen = json.loads(CASE_LIST.read_text(encoding='utf-8'))
@@ -433,6 +510,12 @@ def main(argv=None):
             raise ValueError('record_build_requires_one_case_and_build_evidence')
         print(json.dumps(record_build(args.runs, selected[0], args.container, args.changes,
                                       args.build_log), indent=2))
+    elif args.command == 'source-check':
+        print(json.dumps({case['case_id']: check_source_package(args.runs, case)
+                          for case in selected if (args.runs / case['case_id'] / 'result.json').is_file()},
+                         ensure_ascii=False, indent=2))
+    elif args.command == 'case-report':
+        print(json.dumps(case_rows(selected, args.runs, args.missing_reason), ensure_ascii=False, indent=2))
     else:
         print(json.dumps(summarize(cases, args.runs), ensure_ascii=False, indent=2))
     return 0

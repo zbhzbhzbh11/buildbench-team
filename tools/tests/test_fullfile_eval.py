@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.fullfile_eval import prepare_case, summarize, make_bundle, check_bundle, record_build, _preflight
+from tools.fullfile_eval import prepare_case, summarize, case_rows, make_bundle, check_bundle, record_build, check_source_package, _preflight
 from tools.fixed_regression import load
 
 
@@ -16,6 +16,42 @@ SUITE = REPO / 'regression/suite.json'
 
 
 class EvalTests(unittest.TestCase):
+    def test_case_rows_keep_all_fixed_cases_and_missing_reasons(self):
+        rows = [{'case_id': 'a', 'platform': {'direction': 'x86_64-to-aarch64'},
+                 'integrity': {'source_input_aggregate_sha256': 'a' * 64}},
+                {'case_id': 'b', 'platform': {'direction': 'aarch64-to-x86_64'},
+                 'integrity': {'source_input_aggregate_sha256': 'b' * 64}}]
+        with tempfile.TemporaryDirectory() as temp:
+            case = Path(temp) / 'a'
+            case.mkdir()
+            (case / 'result.json').write_text(json.dumps({'baseline_status': 'unverified_patch',
+                'changed_paths': ['debian/rules'], 'usage': {'model_calls': 2, 'total_tokens': 25}}))
+            (case / 'attempt-001.json').write_text(json.dumps({'usage': {'model_calls': 2, 'total_tokens': 25}}))
+            actual = case_rows(rows, Path(temp), 'batch_cap_reached')
+            self.assertEqual(len(actual), 2)
+            self.assertEqual(actual[0]['status'], 'unverified_patch')
+            self.assertEqual(actual[0]['attempts'], 1)
+            self.assertEqual(actual[1]['status'], 'not_run')
+            self.assertEqual(actual[1]['reason'], 'batch_cap_reached')
+
+    @unittest.skipUnless(ARCHIVE.is_file(), 'public dataset ZIP unavailable')
+    def test_source_check_roundtrips_upstream_full_file_change(self):
+        _, _, by_id = load(ARCHIVE, SUITE)
+        case = by_id['launchpad-focal-arm64-amd64-cysignals-efa90da21cf9']
+        with tempfile.TemporaryDirectory() as temp:
+            runs = Path(temp)
+            workspace = runs / case['case_id'] / 'attempt-001'
+            prepare_case(ARCHIVE, case, workspace)
+            path = workspace / 'work/repo/src/scripts/cysignals-CSI'
+            path.write_text(path.read_text().replace('#!/usr/bin/env python\n', '#!/usr/bin/env python3\n', 1))
+            result = {'baseline_status': 'unverified_patch', 'workspace': str(workspace),
+                      'changed_paths': ['src/scripts/cysignals-CSI']}
+            (runs / case['case_id'] / 'result.json').write_text(json.dumps(result))
+            evidence = check_source_package(runs, case)
+            self.assertEqual(evidence['status'], 'repacked')
+            self.assertTrue((workspace / 'output/source-package-check.json').is_file())
+            self.assertEqual(json.loads((runs / case['case_id'] / 'result.json').read_text()), result)
+
     def test_record_build_requires_matching_artifact_and_preserves_agent_status(self):
         with tempfile.TemporaryDirectory() as temp:
             runs = Path(temp)
