@@ -252,7 +252,7 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
                    'feedback': feedback if action != 'write_file' else {'ok': feedback['ok'], 'result': feedback.get('result'), 'error': feedback.get('error')}})
             history.append({'role': 'assistant', 'content': json.dumps(decision, ensure_ascii=False)})
             history.append({'role': 'user', 'content': json.dumps(feedback, ensure_ascii=False)[:MAX_RESULT]})
-            if len(json.dumps(history).encode()) > 120000:
+            if len(json.dumps(history).encode()) > 240000:
                 raise RuntimeError('context_budget_exhausted')
         else:
             raise RuntimeError('round_budget_exhausted')

@@ -20,7 +20,7 @@ fi
 case "${1:-pilot}" in
   pilot)
     export BB_FULLFILE_BATCH_MAX_CNY=20
-    export BB_FULLFILE_BATCH_MAX_CALLS=48
+    export BB_FULLFILE_BATCH_MAX_CALLS=64
     ;;
   daily)
     export BB_FULLFILE_BATCH_MAX_CNY=50
@@ -39,8 +39,8 @@ export BB_FULLFILE_MAX_CNY=10
 export BB_FULLFILE_INPUT_CNY_PER_M=0.6
 export BB_FULLFILE_OUTPUT_CNY_PER_M=2.7
 export BB_FULLFILE_PRICING_BASIS='NovaCode Codex-Plus high-context published prices; conservative estimate'
-export BB_FULLFILE_MAX_ROUNDS=12
-export BB_FULLFILE_MAX_TOKENS=160000
+export BB_FULLFILE_MAX_ROUNDS=16
+export BB_FULLFILE_MAX_TOKENS=500000
 export BB_FULLFILE_MAX_SECONDS=600
 export BB_FULLFILE_PROTOCOL=responses
 export BB_FULLFILE_JSON_MODE=1
