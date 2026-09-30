@@ -42,6 +42,8 @@ PYTHONPATH=. python3 tools/fullfile_eval.py report --archive "$ZIP" --runs "$RUN
 
 `events.jsonl` 分开记录模型决策、工具反馈、工具返回摘要、文件差异和用量；`agent-result.json` 记录比赛协议完成状态与基线内部状态。`report` 的最终状态每 Case 只计一次，调用、token、费用估算与耗时则累加该 Case 的全部尝试。`completed` 和 `unverified_patch` 只表示 Agent 已结束或已改文件，不表示目标架构构建成功。模型输出是完整 UTF-8 文件内容；路径、符号链接、文件大小、重复调用、轮次、token、时间和费用预留由控制器检查。模型没有 shell、网络或 OBS 工具。费用按配置的每百万 token 价格及 Provider 返回用量计算；如 Provider 不返回用量，本例归为模型错误，不能视作零费成功。
 
+长构建日志会截取开头约 4 KB 和末尾约 26 KB，保留末段实际失败行；`start` 事件记录原日志 SHA-256、长度和截取方式。原始日志仍在隔离工作区 `input/initial-build.log`。
+
 官方 rc.3 Starter Kit 检查包：
 
 ```bash

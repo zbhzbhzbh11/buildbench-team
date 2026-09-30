@@ -28,6 +28,19 @@ class BaselineTests(unittest.TestCase):
         p = prompt_for({'platform': {'source_arch': 'aarch64', 'target_arch': 'x86_64'}}, 'template {source_arch} to {target_arch}')
         self.assertIn('aarch64 to x86_64', p)
 
+    def test_large_build_log_keeps_failure_at_end(self):
+        log = 'Build Architecture: arm64\n' + ('downloaded package\n' * 10000) + 'cp: missing destination directory\nmake: *** Error 1\n'
+        (self.root / 'input/initial-build.log').write_text(log)
+        provider = Mock()
+        provider.complete.return_value = ({'action': 'finish'}, {'prompt_tokens': 10, 'completion_tokens': 5})
+        run(self.root, provider, 'model', 'template {source_arch} to {target_arch}')
+        case_message = json.loads(provider.complete.call_args.args[1][0]['content'])
+        excerpt = case_message['initial_failure_log']
+        self.assertIn('Build Architecture: arm64', excerpt)
+        self.assertIn('cp: missing destination directory', excerpt)
+        self.assertIn('make: *** Error 1', excerpt)
+        self.assertLess(len(excerpt.encode()), 32000)
+
     def test_protocol_task_fallback(self):
         (self.root / 'input/case.json').unlink()
         (self.root / 'input/task.json').write_text(json.dumps({'case_id': 'launchpad-focal-arm64-amd64-example-123'}))

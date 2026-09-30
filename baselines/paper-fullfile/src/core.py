@@ -44,6 +44,17 @@ def prompt_for(case: dict, template: str) -> str:
     return template.replace('{source_arch}', source).replace('{target_arch}', target)
 
 
+def log_excerpt(data: bytes) -> str:
+    if len(data) <= 32000:
+        return data.decode('utf-8', 'replace')
+    head = data[:4000].rsplit(b'\n', 1)[0]
+    tail = data[-26000:]
+    line_end = tail.find(b'\n')
+    if line_end >= 0:
+        tail = tail[line_end + 1:]
+    return (head + b'\n[... middle of build log omitted ...]\n' + tail).decode('utf-8', 'replace')
+
+
 class Files:
     def __init__(self, root: Path):
         self.root = root.resolve(strict=True)
@@ -163,7 +174,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
     prompt = prompt_for(case, template)
     fs = Files(root / 'work/repo')
     log_path = root / 'input/initial-build.log'
-    log = log_path.read_bytes()[:32000].decode('utf-8', 'replace')
+    log_data = log_path.read_bytes()
+    log = log_excerpt(log_data)
     history = [{'role': 'user', 'content': json.dumps({'case': case, 'initial_failure_log': log}, ensure_ascii=False)}]
     usage = {'input_tokens': 0, 'output_tokens': 0, 'total_tokens': 0, 'cost': 0.0,
              'unmetered_reserved_cost': 0.0, 'currency': currency, 'model_calls': 0}
@@ -181,6 +193,8 @@ def run(root: Path, provider, model: str, template: str, *, max_rounds: int = 12
     protocol = getattr(provider, 'protocol', None)
     event({'event': 'start', 'case_id': case_id, 'model': model, 'prompt_version': PROMPT_VERSION,
            'prompt_sha256': sha(prompt.encode()), 'code_commit': code_commit, 'dataset_sha256': dataset_sha256,
+           'initial_log_sha256': sha(log_data), 'initial_log_bytes': len(log_data),
+           'initial_log_excerpt': 'full' if len(log_data) <= 32000 else 'head4000_tail26000',
            'provider_base_url': provider_base_url, 'pricing_basis': pricing_basis,
            'dataset_version': case.get('release', {}).get('version', 'unknown'),
            'model_parameters': {'protocol': protocol if isinstance(protocol, str) else 'test_double',
