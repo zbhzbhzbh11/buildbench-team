@@ -14,7 +14,7 @@ import sys
 import tempfile
 import zipfile
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from tools.fixed_regression import load
 
@@ -218,7 +218,10 @@ def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> N
                     for path in paths:
                         if path.is_file():
                             rel = path.relative_to(repo).as_posix()
-                            if rel.startswith(('.git/', 'config/', 'dependencies/')) or rel in ('manifest.json', 'repair.diff'):
+                            # The repaired repo is the source tree. Names such as
+                            # config/ and dependencies/ are common source paths;
+                            # platform metadata lives beside input/, not inside it.
+                            if '.git' in PurePosixPath(rel).parts:
                                 continue
                             archive.write(path, prefix + rel)
         os.replace(temp_name, target)
@@ -237,7 +240,9 @@ def check_bundle(target: Path) -> dict:
         if any((entry.external_attr >> 16) & 0o170000 == 0o120000 for entry in archive.infolist()):
             raise ValueError('bundle_symlinks_unsupported')
         manifest = json.loads(archive.read('manifest.json'))
-        if (set(manifest) != {'schema_version', 'suite_id', 'cases'} or manifest['schema_version'] != '0.1'
+        required = {'schema_version', 'suite_id', 'cases'}
+        if (not isinstance(manifest, dict) or not required.issubset(manifest) or
+            set(manifest) - (required | {'client'}) or manifest['schema_version'] != '0.1'
             or not isinstance(manifest['cases'], list) or not manifest['cases']):
             raise ValueError('invalid_bundle_manifest')
         seen = set()
@@ -251,7 +256,7 @@ def check_bundle(target: Path) -> dict:
             own = [name[len(prefix):] for name in names if name.startswith(prefix)]
             unpacked = all('debian/' + file in own for file in ('control', 'changelog', 'rules'))
             source_package = len([name for name in own if name.endswith('.dsc')]) == 1 and any('.tar.' in name for name in own)
-            if unpacked == source_package or any(name in ('manifest.json', 'repair.diff') or name.startswith(('.git/', 'config/', 'dependencies/')) for name in own):
+            if unpacked == source_package or any('.git' in PurePosixPath(name).parts for name in own):
                 raise ValueError('invalid_case_worktree_format')
         with target.open('rb') as stream:
             bundle_hash = hashlib.file_digest(stream, 'sha256').hexdigest()

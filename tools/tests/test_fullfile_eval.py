@@ -3,6 +3,7 @@ import hashlib
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -215,6 +216,55 @@ class EvalTests(unittest.TestCase):
                 manifest = json.loads(archive.read('manifest.json'))
                 self.assertEqual(manifest['cases'][0]['worktree'], 'cases/case-a/worktree')
                 self.assertIn('cases/case-a/worktree/input/debian/rules', archive.namelist())
+
+    def test_bundle_checker_accepts_official_optional_client_field(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            case_id = 'case-a'
+            workspace = root / case_id / 'attempt-001'
+            repo = workspace / 'work/repo/debian'
+            repo.mkdir(parents=True)
+            for name in ('control', 'changelog', 'rules'):
+                (repo / name).write_text(name)
+            (root / case_id / 'result.json').write_text(json.dumps({
+                'baseline_status': 'unverified_patch', 'workspace': str(workspace)}))
+            bundle = root / 'bundle.zip'
+            make_bundle([{'case_id': case_id}], root, bundle, 'development-recommended-v1')
+            with zipfile.ZipFile(bundle) as archive:
+                items = [(name, archive.read(name)) for name in archive.namelist()]
+            updated = root / 'bundle-with-client.zip'
+            with zipfile.ZipFile(updated, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                for name, data in items:
+                    if name == 'manifest.json':
+                        manifest = json.loads(data)
+                        manifest['client'] = {'name': 'buildbench-team'}
+                        data = json.dumps(manifest).encode()
+                    archive.writestr(name, data)
+            self.assertEqual(check_bundle(updated)['cases'], 1)
+
+    def test_bundle_preserves_source_directories_named_like_platform_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            case_id = 'case-source-config'
+            workspace = root / case_id / 'attempt-001'
+            repo = workspace / 'work/repo'
+            debian = repo / 'debian'
+            debian.mkdir(parents=True)
+            for name in ('control', 'changelog', 'rules'):
+                (debian / name).write_text(name)
+            (repo / 'config').mkdir()
+            (repo / 'config/project.cfg').write_text('source package configuration\n')
+            (repo / 'dependencies').mkdir()
+            (repo / 'dependencies/README').write_text('source dependency notes\n')
+            (root / case_id / 'result.json').write_text(json.dumps({
+                'baseline_status': 'unverified_patch', 'workspace': str(workspace)}))
+            bundle = root / 'source-directories.zip'
+            make_bundle([{'case_id': case_id}], root, bundle, 'development-recommended-v1')
+            with zipfile.ZipFile(bundle) as archive:
+                names = archive.namelist()
+            self.assertIn(f'cases/{case_id}/worktree/input/config/project.cfg', names)
+            self.assertIn(f'cases/{case_id}/worktree/input/dependencies/README', names)
+            self.assertEqual(check_bundle(bundle)['cases'], 1)
 
     @unittest.skipUnless(ARCHIVE.is_file(), 'public dataset ZIP unavailable')
     def test_symlink_case_bundle_rebuilds_complete_source_package(self):
