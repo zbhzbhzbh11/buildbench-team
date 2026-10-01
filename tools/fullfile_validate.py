@@ -13,6 +13,7 @@ import stat
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,10 +23,20 @@ from tools.fullfile_eval import (BASELINE, CASE_LIST, SUITE, case_rows, check_so
 
 SERIES = {'focal': '20.04', 'groovy': '20.10', 'hirsute': '21.04', 'impish': '21.10',
           'jammy': '22.04', 'kinetic': '22.10', 'lunar': '23.04', 'mantic': '23.10',
-          'noble': '24.04', 'oracular': '24.10', 'plucky': '25.04'}
+          'noble': '24.04', 'oracular': '24.10', 'plucky': '25.04', 'questing': '25.10',
+          'resolute': '26.04'}
 spec = importlib.util.spec_from_file_location('fullfile_controller', BASELINE / 'src/core.py')
 controller = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(controller)
+
+
+@contextmanager
+def scoped_umask(mask: int):
+    previous = os.umask(mask)
+    try:
+        yield
+    finally:
+        os.umask(previous)
 
 
 def build_profile(case: dict) -> dict:
@@ -73,7 +84,8 @@ def tree_state(root: Path) -> dict:
         elif path.is_file():
             with path.open('rb') as stream:
                 checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
-            inventory[relative] = {'sha256': checksum, 'mode': stat.S_IMODE(path.stat().st_mode)}
+            executable = stat.S_IMODE(path.stat().st_mode) & 0o111
+            inventory[relative] = {'sha256': checksum, 'mode': 0o111 if executable else 0}
         elif not path.is_dir():
             raise ValueError('non_regular_source_entry:' + relative)
     return inventory
@@ -192,7 +204,8 @@ def validate_case(archive: Path, runs: Path, case: dict, timeout: int) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix='fullfile-clean-input-') as temporary:
             original = Path(temporary) / 'workspace'
-            prepare_case(archive, case, original)
+            with scoped_umask(0o077):
+                prepare_case(archive, case, original)
             if tree_state(original / 'input') != tree_state(workspace / 'input'):
                 raise ValueError('original_input_changed')
             evidence['replay'] = replay_patch(original / 'work/repo', workspace / 'work/repo', out)
