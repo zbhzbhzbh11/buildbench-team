@@ -155,6 +155,13 @@ def case_rows(cases: list[dict], runs: Path, missing_reason: str = 'not_started'
     return rows
 
 
+def _write_bundle_file(archive: zipfile.ZipFile, source: Path, arcname: str) -> None:
+    info = zipfile.ZipInfo.from_file(source, arcname, strict_timestamps=False)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    with source.open('rb') as stream, archive.open(info, 'w', force_zip64=True) as target:
+        shutil.copyfileobj(stream, target)
+
+
 def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> None:
     if not cases or not suite_id or target.exists():
         raise ValueError('invalid_bundle_request_or_target_exists')
@@ -182,7 +189,9 @@ def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> N
     os.close(fd)
     try:
         with zipfile.ZipFile(temp_name, 'w', compression=zipfile.ZIP_DEFLATED, allowZip64=True) as archive:
-            archive.writestr('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
+            manifest_info = zipfile.ZipInfo('manifest.json', date_time=(1980, 1, 1, 0, 0, 0))
+            manifest_info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(manifest_info, json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
             for case_id, workspace, repo in prepared:
                 prefix = f'cases/{case_id}/worktree/input/'
                 paths = sorted(repo.rglob('*'))
@@ -213,7 +222,7 @@ def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> N
                             file = temp_dir / name
                             if not file.is_file() or file.is_symlink():
                                 raise ValueError('missing_rebuilt_source_part:' + name)
-                            archive.write(file, prefix + name)
+                            _write_bundle_file(archive, file, prefix + name)
                 else:
                     for path in paths:
                         if path.is_file():
@@ -223,7 +232,7 @@ def make_bundle(cases: list[dict], runs: Path, target: Path, suite_id: str) -> N
                             # platform metadata lives beside input/, not inside it.
                             if '.git' in PurePosixPath(rel).parts:
                                 continue
-                            archive.write(path, prefix + rel)
+                            _write_bundle_file(archive, path, prefix + rel)
         os.replace(temp_name, target)
     finally:
         if os.path.exists(temp_name):

@@ -28,4 +28,12 @@ PYTHONPATH=. python3 tools/fullfile_report.py \
 
 Worktree Bundle 使用 `tools/fullfile_eval.py bundle`，只传入确实生成了补丁的 Case ID；生成后再运行 `bundle-check`。例如可先从 `validation-case-results.json` 读取 `baseline_status=unverified_patch` 的固定列表，再使用完全相同的列表执行两个命令。Bundle 只用于候选补丁的 Development Validation，不能解释成本地线上 Agent 构建回环。
 
-2026-10-01 核对官方 Development Validation 页面：清单使用 `schema_version: "0.1"` 和 `development-recommended-v1`，根字段允许 `schema_version`、`suite_id`、可选 `client`、`cases`。本基线生成最小清单（不带 `client`），本地检查器接受官方允许的可选字段。每例只打包修复后的 `worktree/input/`，平台补齐 `manifest.json`、`config/` 和 `dependencies/`；不上传本地验证日志或构建产物。
+2026-10-02 核对官方 Development Validation 页面：清单使用 `schema_version: "0.1"` 和 `development-recommended-v1`，根字段允许 `schema_version`、`suite_id`、可选 `client`、`cases`。本基线生成最小清单（不带 `client`），本地检查器接受官方允许的可选字段。每例只打包修复后的 `worktree/input/`；平台在该树之外补齐 `manifest.json`、`config/` 和 `dependencies/`。真实源码中与平台元数据同名的目录仍保留在 `input/` 内；本 Bundle 不包含本地验证日志或构建产物。
+
+## 最终评估
+
+2026-10-02 的最终本地报告在 [`docs/paper-fullfile-final-evaluation-2026-10-02.md`](../../docs/paper-fullfile-final-evaluation-2026-10-02.md)。固定 200 例全部有终态：52 例经补丁重放、源包重建、目标架构构建及 `.changes` 产物检查后成功；x86_64→aarch64 为 31/100，aarch64→x86_64 为 21/100。逐例 JSON/CSV、方向汇总、源包审计和日志 SHA-256 索引位于 `docs/fullfile-results-final/`。
+
+Worktree Bundle 已本地生成并通过 `bundle-check`，共 71 个修复 Case，SHA-256 `f7ba848538d5593e207ba82932310a862ad365cdfd8e532abb9811ff026d8f48`。ZIP 在仓库外 `D:\竞赛\build-bench\文档\BuildBench-FullFile-DV-20261001.zip`，没有上传，因而没有官方平台反馈。打包保留源码树中真实的 `config/`、`dependencies/` 文件，并处理 ZIP 不支持的早于 1980 年时间戳。
+
+完整模型阶段有 211 次尝试、1060 次调用；之后的 28 例和 13 例队列均为离线复核，没有模型请求。Starter Kit rc.3 对正式 `agent/` 的 `bb check` 通过，但无密钥 `bb test/ready` 未通过；该基线不能标记为 ready。`tools/tests` 当前 51 项均通过。

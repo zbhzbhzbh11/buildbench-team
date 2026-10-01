@@ -1,5 +1,6 @@
 import json
 import hashlib
+import os
 import subprocess
 import tempfile
 import unittest
@@ -264,6 +265,28 @@ class EvalTests(unittest.TestCase):
                 names = archive.namelist()
             self.assertIn(f'cases/{case_id}/worktree/input/config/project.cfg', names)
             self.assertIn(f'cases/{case_id}/worktree/input/dependencies/README', names)
+            self.assertEqual(check_bundle(bundle)['cases'], 1)
+
+    def test_bundle_clamps_pre_zip_epoch_source_timestamps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            case_id = 'case-old-timestamp'
+            workspace = root / case_id / 'attempt-001'
+            repo = workspace / 'work/repo'
+            debian = repo / 'debian'
+            debian.mkdir(parents=True)
+            for name in ('control', 'changelog', 'rules'):
+                (debian / name).write_text(name)
+            legacy = repo / 'legacy-source.c'
+            legacy.write_text('int main(void) { return 0; }\n')
+            os.utime(legacy, (0, 0))
+            (root / case_id / 'result.json').write_text(json.dumps({
+                'baseline_status': 'unverified_patch', 'workspace': str(workspace)}))
+            bundle = root / 'old-timestamp.zip'
+            make_bundle([{'case_id': case_id}], root, bundle, 'development-recommended-v1')
+            with zipfile.ZipFile(bundle) as archive:
+                info = archive.getinfo(f'cases/{case_id}/worktree/input/legacy-source.c')
+            self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
             self.assertEqual(check_bundle(bundle)['cases'], 1)
 
     @unittest.skipUnless(ARCHIVE.is_file(), 'public dataset ZIP unavailable')

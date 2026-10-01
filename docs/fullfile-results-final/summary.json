@@ -1,0 +1,316 @@
+{
+  "case_count": 200,
+  "code_commit": "843649e1e2e00e2a63499e1e2f7d4e94c5b8c199",
+  "dataset": {
+    "archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+    "direction_counts": {
+      "aarch64-to-x86_64": 100,
+      "x86_64-to-aarch64": 100
+    },
+    "fixed_case_count": 200,
+    "manifest_sha256": "375ce50f7a7ea1ae2d6ff868d0b82ff4564c447db05abbdcb2b24d6aec9351c3"
+  },
+  "run_profiles": [
+    {
+      "attempt_count": 1,
+      "code_commit": "2274109bb8b1b2aa49b68a30e4aec2f0a1c511ec",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 16,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 426953
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 5,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 72398
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 6,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 90886
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 0
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 0
+    },
+    {
+      "attempt_count": 4,
+      "code_commit": "6b8c73ab482772e0a3572a4c888cb3358608693e",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 18,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 475750
+    },
+    {
+      "attempt_count": 5,
+      "code_commit": "6b8c73ab482772e0a3572a4c888cb3358608693e",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 42,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 616106
+    },
+    {
+      "attempt_count": 2,
+      "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 9,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 118366
+    },
+    {
+      "attempt_count": 2,
+      "code_commit": "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 2,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 0
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": null,
+      "model": null,
+      "model_calls": 1,
+      "pricing_basis": null,
+      "prompt_sha256": null,
+      "prompt_version": null,
+      "provider_base_url": null,
+      "total_tokens": 0
+    },
+    {
+      "attempt_count": 11,
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 74,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 1565000
+    },
+    {
+      "attempt_count": 13,
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 86,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 1924664
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "bd7594122bb8b07c50c64bc6e4231e760154d38d",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 7,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 134169
+    },
+    {
+      "attempt_count": 2,
+      "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 2,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 0
+    },
+    {
+      "attempt_count": 84,
+      "code_commit": "dd27748d7df139e9ed9fa9d7dd68d556f2fbf1b3",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 422,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 7104728
+    },
+    {
+      "attempt_count": 80,
+      "code_commit": "dd27748d7df139e9ed9fa9d7dd68d556f2fbf1b3",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 367,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 6140093
+    },
+    {
+      "attempt_count": 1,
+      "code_commit": "fa153d2bf648b3373d13de9cf9100568c2806c9b",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "total_tokens": 12527
+    }
+  ],
+  "runs_root": "/home/han/buildbench-fullfile-runs",
+  "schema_version": "buildbench.fullfile.final-report.1",
+  "source_audit_counts": {
+    "failed": 1,
+    "not_applicable": 129,
+    "repacked": 70
+  },
+  "summary": {
+    "aarch64-to-x86_64": {
+      "all_cases_terminal": true,
+      "attempt_count": 103,
+      "build_failed": 8,
+      "costs_by_currency": {
+        "CNY": {
+          "cost": 5.765516,
+          "unmetered_reserved_cost": 3.122178
+        }
+      },
+      "denominator": 100,
+      "environment_error": 1,
+      "model_calls": 505,
+      "model_error": 70,
+      "run_count": 100,
+      "success": 21,
+      "success_wilson_95": [
+        0.141657,
+        0.2998
+      ],
+      "total_seconds": 16117.016,
+      "total_tokens": 8771749
+    },
+    "overall": {
+      "all_cases_terminal": true,
+      "attempt_count": 211,
+      "build_failed": 13,
+      "costs_by_currency": {
+        "CNY": {
+          "cost": 12.240267,
+          "unmetered_reserved_cost": 6.406058
+        }
+      },
+      "denominator": 200,
+      "environment_error": 4,
+      "invalid_patch": 2,
+      "model_calls": 1060,
+      "model_error": 129,
+      "run_count": 200,
+      "success": 52,
+      "success_wilson_95": [
+        0.204138,
+        0.324907
+      ],
+      "total_seconds": 33432.341,
+      "total_tokens": 18681640
+    },
+    "x86_64-to-aarch64": {
+      "all_cases_terminal": true,
+      "attempt_count": 108,
+      "build_failed": 5,
+      "costs_by_currency": {
+        "CNY": {
+          "cost": 6.474751,
+          "unmetered_reserved_cost": 3.28388
+        }
+      },
+      "denominator": 100,
+      "environment_error": 3,
+      "invalid_patch": 2,
+      "model_calls": 555,
+      "model_error": 59,
+      "run_count": 100,
+      "success": 31,
+      "success_wilson_95": [
+        0.227797,
+        0.406261
+      ],
+      "total_seconds": 17315.325,
+      "total_tokens": 9909891
+    }
+  }
+}
