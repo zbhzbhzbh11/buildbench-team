@@ -56,7 +56,67 @@ flowchart LR
 
 ### 失败分类
 
-- 129 个模型错误：HTTP 524 为 81，重复工具调用为 22，连接错误为 12，轮次预算耗尽为 8，token 预留耗尽为 4，其他超时为 1，HTTP 502 为 1。
+#### 模型错误的终止机制
+
+以下模型错误按每个 Case 的最终终态统计，一例只计一次。表中的代码是逐例 JSON/CSV 里的 `error_class` 原值。
+
+| 最终错误类别 | x86_64→aarch64 | aarch64→x86_64 | 合计 | 记录含义 |
+| --- | ---: | ---: | ---: | --- |
+| `model_http_524` | 41 | 40 | 81 | Provider 返回 HTTP 524。 |
+| `repeated_tool_call` | 5 | 17 | 22 | Agent 重复发出相同工具调用，控制器的防重复检查终止该次尝试。 |
+| `model_connection_error` | 6 | 6 | 12 | Provider 请求连接异常；适配器将 URL、socket 和连接错误归为此类。 |
+| `round_budget_exhausted` | 4 | 4 | 8 | 用完配置轮数仍未给出结束动作。 |
+| `token_reservation_exhausted` | 2 | 2 | 4 | 按输入估算和最大回复长度预留后，剩余 token 预算不足，未继续下一次请求。 |
+| `TimeoutError` | 0 | 1 | 1 | 原始记录只给出 `TimeoutError`，没有更细的原因字段。 |
+| `model_http_502` | 1 | 0 | 1 | Provider 返回 HTTP 502。 |
+| **合计** | **59** | **70** | **129** | 固定分母分别为 100。 |
+
+因此这 129 例并非同一种故障：94 例的终态分类是 HTTP 或连接错误；22 例触发重复工具调用保护；12 例耗尽轮数或 token 预留；另 1 例只有通用超时记录。详细 Case ID、每次尝试及错误字段见 [cases.csv](fullfile-results-final/cases.csv) 和 [cases.json](fullfile-results-final/cases.json)。
+
+这里的分类表示记录到的终止机制。HTTP 或连接错误无法直接说明模型的修复能力；`model_connection_error` 没有保留下层异常原因，不能再可靠区分 DNS、TLS、连接重置或读取超时。HTTP 524/502 的记录也不足以定位 Provider 内部哪个环节发生故障。[Provider 适配器](../baselines/paper-fullfile/src/provider.py) 将这些异常归类后返回控制器。
+
+#### 失败发生在哪个阶段
+
+以下只检查每个最终模型错误 Case 所选的最后一次 attempt。阶段以 `events.jsonl` 中的 `model_decision` 为准：该事件表示响应已解析成决策，并通过用量元数据检查。“没有有效决策记录”不表示一定没有收到 HTTP 响应。调用范围也只属于这次 attempt，不与其他重试相加。
+
+| 最终错误类别 | 没有有效决策记录 | 已有决策后失败 | 记录过文件改动 | 最后一次 attempt 的调用数范围 |
+| --- | ---: | ---: | ---: | ---: |
+| `model_http_524` | 67 | 14 | 0 | 1–13 |
+| `repeated_tool_call` | 0 | 22 | 5 | 3–13 |
+| `model_connection_error` | 4 | 8 | 3 | 1–10 |
+| `round_budget_exhausted` | 0 | 8 | 2 | 3–16 |
+| `token_reservation_exhausted` | 0 | 4 | 0 | 12–15 |
+| `TimeoutError` | 1 | 0 | 0 | 1 |
+| `model_http_502` | 0 | 1 | 0 | 3 |
+| **合计** | **72** | **57** | **10** | — |
+
+按方向，x86_64→aarch64 的 59 例中，37 例没有有效决策记录，22 例已有决策后失败；aarch64→x86_64 的 70 例中，两者各 35 例。前一类大多在读取或修改源码之前终止；后一类消耗了工具交互，部分已经写入文件。
+
+#### 重复工具调用和预算保护的具体影响
+
+22 例重复调用分为重复读文件 18 例、重复写文件 3 例、重复列目录 1 例。[控制器](../baselines/paper-fullfile/src/core.py) 在一次 attempt 内按 `action` 和 `path/prefix/content` 的完整参数签名判重；与此前任意一次调用相同就终止，并不要求连续重复，也不把文件版本纳入读文件签名。
+
+其中 2 例是在成功写入变更后再次读取同一路径，仍被判为重复：
+
+- `launchpad-oracular-arm64-amd64-cxref-472d3a12cb84`：重新读取 `debian/rules`。
+- `launchpad-resolute-amd64-arm64-rapmap-7cdd6f2b0223`：重新读取 `include/ksw2pp/ksw2.h`。
+
+这两例说明该分类同时受到模型调用行为和控制器策略影响，不能把全部 22 例都解释成无效循环。具体调用、首个相同调用的轮次、被拒绝轮次和中间写入轮次已记录在诊断 JSON 中。
+
+8 例轮数耗尽中，7 例使用 16 轮上限，1 例早期尝试使用 3 轮上限。4 例 token 预留耗尽发生在 12–15 次调用之后；已记录 token 为 407,984–475,615，尚未超过 500,000 上限，但按下一次输入估算加 16,000 最大回复预留后已无法继续。这些属于预算策略导致的终止，不能等同于目标架构构建失败。
+
+#### 部分改动和未完成修复
+
+10 例在终止前有 `changed_paths` 写入记录：连接错误 3 例、重复调用 5 例、轮数耗尽 2 例；方向上为 x86_64→aarch64 4 例、aarch64→x86_64 6 例。原始失败工作树和事件仍保留。这一字段是 Agent 的写入记录，没有独立证明净补丁、源包重建或目标构建成功；这些 Case 仍归为模型错误，未计入 71 个正常结束后产生候选补丁的 Case。
+
+逐例诊断及原始 `result.json`、`agent-result.json`、`events.jsonl` 的 SHA-256 见 [model-error-analysis.json](fullfile-results-final/model-error-analysis.json)。它包含 129 个最终模型错误 Case，以及下述中间错误索引；原有逐例终态、200 例分母和成功统计保持原始记录。
+
+#### 中间尝试与最终 Case 口径
+
+按尝试看，共有 139 次尝试以 `model_error` 结束：129 次对应最终模型错误 Case，另 10 次是两个最终成功 Case 的中间失败。cysignals 在两次模型错误后第 3 次生成补丁；python-reportlab 在 8 次模型错误后第 9 次生成补丁。中间错误包括无效 JSON 3 次、token 预留不足 2 次、格式错误响应 1 次、HTTP 524 1 次、`RemoteDisconnected` 1 次、响应歧义 1 次和轮次耗尽 1 次。这 10 次保留在 attempt 记录中，不增加 129 个终态 Case 的分母。另有一次方向交错调度中断被记为 `environment_error` 尝试；对应 Case 后续收到 HTTP 524，最终仍按模型错误计一次。
+
+#### 其他失败类别
+
 - 4 个环境错误：3 个缺少构建依赖，1 个目标构建超时。
 - 2 个无效补丁：libcrypt-xxhash-perl 的源包重建失败；hippomocks 的测试覆盖绕过被拒绝。
 - 13 个目标构建失败均有独立日志。aarch64→x86_64 的 8 例为 pyfftw、python-pyaudio、dynarmic、fmtlib、mpi4py、gcc-riscv64-unknown-elf、python-apt 和 taffybar；问题分别包括测试导入/属性错误、Zydis API 不匹配、文档构建错误、MPI 头文件/接口不兼容、目标编译器不支持选项、C++ 类型不匹配和链接错误。x86_64→aarch64 的 5 例为 blastem、rocm-llvm、drawterm、lib1305 和 libelas；日志记录了类型冲突、窄化转换、目标汇编器不支持指令、链接失败和缺少 `emmintrin.h`。
@@ -66,7 +126,7 @@ flowchart LR
 
 验证器提交 `facc985` 修正了 Ubuntu questing/resolute profile、dpkg 私有解包 umask 和 Git 可执行位语义。原先受影响的 28 例全部重验：22 例通过，6 例是实际目标构建失败。另 13 例早期成功结果缺少干净重放记录，纯离线补验 13/13 通过。复核过程未产生模型请求。
 
-最终 71 个生成过补丁的 Case 中，70 个源包成功重建，1 个源包重建失败；其余 129 例没有补丁可审计。报告器再次检查了 52 个成功项的逐例证据；成功项全部有匹配的干净重放路径、重建源包、正确目标架构、构建日志哈希、`.changes` 校验和以及实际二进制包架构。没有把“Agent completed”、补丁存在或 `bb check` 通过当作构建成功。
+最终 71 个正常结束后产生候选补丁的 Case 中，70 个源包成功重建，1 个源包重建失败；其余 129 例在模型阶段失败，没有进入源包审计，其中 10 例有部分写入记录。源包审计的 `not_applicable` 表示这些失败例未执行该审计，不表示工作树必然没有改动。报告器再次检查了 52 个成功项的逐例证据；成功项全部有匹配的干净重放路径、重建源包、正确目标架构、构建日志哈希、`.changes` 校验和以及实际二进制包架构。没有把“Agent completed”、补丁存在或 `bb check` 通过当作构建成功。
 
 ## 模型、预算和耗时
 
@@ -97,6 +157,7 @@ Starter Kit 自带的 `example-agent` 演示 Agent 在本机 `bb check/test/read
 - 固定逐例结果：[cases.json](fullfile-results-final/cases.json)、[cases.csv](fullfile-results-final/cases.csv)。
 - 方向汇总和 profile：[summary.json](fullfile-results-final/summary.json)。
 - 逐例源包审计：[source-audit.json](fullfile-results-final/source-audit.json)。
+- 模型错误的阶段、重复工具调用、部分写入及中间重试诊断：[model-error-analysis.json](fullfile-results-final/model-error-analysis.json)，包含 129 个终态 Case 和 387 个原始文件摘要。
 - 5,228 个日志、事件及验证文件的路径、大小和 SHA-256：[log-index.json](fullfile-results-final/log-index.json)。原始日志保存在 `/home/han/buildbench-fullfile-runs/`。
 - 固定 200 例清单：`regression/full_cases.json`；固定 24 例 ID：`regression/suite.json`。
 - 报告与离线核验代码：`tools/fullfile_report.py`、`tools/fullfile_eval.py`。当前评估归档提交为 `843649e`；目标复核器为 `facc985`。
