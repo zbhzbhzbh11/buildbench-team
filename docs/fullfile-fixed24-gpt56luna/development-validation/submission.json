@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1",
+  "scope": "official_development_validation",
+  "run_id": "DV-20261008T074947Z-692de087",
+  "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261008T074947Z-692de087&lang=zh",
+  "dataset_display_name": "Recommended Development Set",
+  "dataset_version": "v0.1-target-evidence-20260912T1308Z",
+  "suite_id": "development-recommended-v1",
+  "case_count": 24,
+  "direction_denominators": {
+    "x86_64-to-aarch64": 12,
+    "aarch64-to-x86_64": 12
+  },
+  "bundle": "/mnt/d/竞赛/build-bench/submissions/development-validation/gpt56luna-fixed24-20261008/development-validation-gpt56luna-fixed24.zip",
+  "bundle_sha256": "afa08bed82a35565a23ed49a3b768303e60e15550e7e4f6f3eb9c97c611a15ba",
+  "bundle_bytes": 19631191,
+  "bundle_source_created": "2026-09-30",
+  "bundle_preflight_date": "2026-10-08",
+  "all_case_worktrees_roundtrip_verified": true,
+  "original_log_hashes_verified": 932,
+  "baseline_results_commit": "b4ebbdae84be2d670f9451cb128cda3e5c149d2d",
+  "fixed24_reference_commit": "04518dc74f2fe69bd5a6566f6c97ad9bf966cbcf",
+  "observed_at": "2026-10-08T07:49:49.182Z",
+  "status": "running",
+  "observed_counts": {
+    "building": 8,
+    "waiting": 16,
+    "passed": 0,
+    "failed": 0
+  },
+  "final_official_success_rate": null,
+  "new_model_calls": 0,
+  "uploaded_content": "24 complete Debian source packages; all final worktrees, including 11 model-error cases (9 unchanged, 2 partially written)",
+  "screenshot": "/mnt/d/竞赛/build-bench/submissions/development-validation/gpt56luna-fixed24-20261008/official-created.jpg"
+}

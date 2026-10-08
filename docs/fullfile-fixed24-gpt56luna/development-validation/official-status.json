@@ -1,0 +1,303 @@
+{
+  "captured_at": "2026-10-08T07:49:49.182Z",
+  "run_id": "DV-20261008T074947Z-692de087",
+  "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261008T074947Z-692de087&lang=zh",
+  "rows": [
+    [
+      "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9\ncysignals",
+      "aarch64 → x86_64",
+      "构建中",
+      "32% · 构建中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203\nlibgnomecanvasmm2.6",
+      "aarch64 → x86_64",
+      "构建中",
+      "32% · 构建中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808\npyfftw",
+      "aarch64 → x86_64",
+      "构建中",
+      "32% · 构建中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4\npython-pysam",
+      "aarch64 → x86_64",
+      "构建中",
+      "35% · 构建中",
+      "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280\nlibbpp-core",
+      "aarch64 → x86_64",
+      "构建中",
+      "32% · 构建中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824\nlibbpp-popgen",
+      "aarch64 → x86_64",
+      "构建中",
+      "30% · 构建中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0\nlibbpp-raa",
+      "aarch64 → x86_64",
+      "构建中",
+      "30% · 构建中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502\nlibbpp-seq",
+      "aarch64 → x86_64",
+      "构建中",
+      "30% · 构建中",
+      "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m",
+      "38s",
+      "1",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95\npyml",
+      "aarch64 → x86_64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3\npython-reportlab",
+      "aarch64 → x86_64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290\ngolang-github-evanw-esbuild",
+      "aarch64 → x86_64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17\neegdev",
+      "aarch64 → x86_64",
+      "等待中",
+      "0% · 等待中",
+      "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30\ngolang-v2ray-core",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33\nnode-re2",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be\nrust-blake3",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3\nlib2geom",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a\npython-reportlab",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f\nr-cran-digest",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12\nocaml-sedlex",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736\npython-jellyfish",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d\nlua-struct",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91\nlibunwind",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7\nkdsoap",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ],
+    [
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889\nxsimd",
+      "x86_64 → aarch64",
+      "等待中",
+      "0% · 等待中",
+      "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m",
+      "2m 6s",
+      "0",
+      "查看详情"
+    ]
+  ],
+  "summary": [
+    [
+      {
+        "field": "验证数据集",
+        "value": "Recommended Development Set"
+      },
+      {
+        "field": "CASE 总数",
+        "value": "24"
+      },
+      {
+        "field": "通过 CASE",
+        "value": "0"
+      },
+      {
+        "field": "失败 CASE",
+        "value": "0"
+      },
+      {
+        "field": "成功率",
+        "value": "0.0%"
+      },
+      {
+        "field": "运行时长",
+        "value": "2m 6s"
+      }
+    ],
+    [
+      {
+        "field": "任务 ID",
+        "value": "DV-20261008T074947Z-692de087"
+      },
+      {
+        "field": "工作树包",
+        "value": "development-validation-gpt56luna-fixed24.zip"
+      },
+      {
+        "field": "创建时间",
+        "value": "2026年10月8日 15:49"
+      },
+      {
+        "field": "队列",
+        "value": "第 1 · 2h 0m 预计等待"
+      }
+    ],
+    [
+      {
+        "field": "尝试次数",
+        "value": "—"
+      },
+      {
+        "field": "修复信息",
+        "value": "—"
+      }
+    ]
+  ]
+}

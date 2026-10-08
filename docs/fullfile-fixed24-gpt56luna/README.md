@@ -14,7 +14,7 @@
 - 原回归清单 SHA256：`047fffce69666c2d7711acf25180b4675718f16e375a04c7ca9084e1d33570bc`，完整原文件保存在 [suite.json](suite.json)。其中 `full_case_count: 200` 是数据集规模，固定样本仍只有 24 例。
 - 原始评估及诊断提交：`b4ebbdae84be2d670f9451cb128cda3e5c149d2d`，位于 `feature/paper-fullfile-baseline`。
 
-成功要求干净源码树重放补丁、源包重建、目标架构构建退出 0，并通过 `.changes` 的架构、产物大小和 SHA256 核验。Agent 写出 completed 或产生文件改动不计成功。以下均为本地结果，Development Validation 没有上传，官方反馈为空。
+成功要求干净源码树重放补丁、源包重建、目标架构构建退出 0，并通过 `.changes` 的架构、产物大小和 SHA256 核验。Agent 写出 completed 或产生文件改动不计成功。以下均为历史本地结果。2026-10-08 已将全部 24 例最终工作树上传 Development Validation，任务仍运行中；官方反馈独立保存在 [development-validation/README.md](development-validation/README.md)，不回写历史本地状态。
 
 ## 最终结果
 

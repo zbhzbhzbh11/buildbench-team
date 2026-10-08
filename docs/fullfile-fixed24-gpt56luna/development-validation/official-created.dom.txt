@@ -1,0 +1,519 @@
+- link "跳转到主要内容":
+  - /url: "#main-content"
+- banner:
+  - link "Build-Bench Challenge 首页":
+    - /url: index.html?lang=zh
+    - generic: Build-Bench
+  - button "打开导航":
+  - group "语言选择":
+    - button "EN"
+    - button "中文" [pressed]
+  - link "我的提交":
+    - /url: my-submissions.html
+  - button "退出登录"
+- main:
+  - link "返回任务历史":
+    - /url: development-validation.html?lang=zh#validation-history
+    - text: 返回任务历史
+  - text: 开发验证
+  - heading "DV-20261008T074947Z-692de087" [level=1]
+  - paragraph: 先查看整体表现，再进一步检查每个 Case 的结果和面向参赛者开放的构建日志。
+  - complementary "竞赛导航":
+    - strong: 竞赛
+    - navigation "竞赛页面":
+      - link "开始参赛":
+        - /url: submission.html?lang=zh
+        - text: 开始参赛
+      - link "数据与下载":
+        - /url: data-downloads.html?lang=zh
+        - text: 数据与下载
+      - link "开发验证":
+        - /url: development-validation.html?lang=zh
+        - text: 开发验证
+      - link "我的提交":
+        - /url: my-submissions.html?lang=zh
+        - text: 我的提交
+  - article:
+    - note:
+      - generic: 仅用于开发
+      - paragraph: 本任务仅提供开发反馈，不计入正式排行榜。
+    - region "摘要":
+      - generic: 任务详情
+      - heading "摘要" [level=2]
+      - generic: 运行中
+      - term: 验证数据集
+      - definition: Recommended Development Set
+      - term: Case 总数
+      - definition: "24"
+      - term: 通过 Case
+      - definition: "0"
+      - term: 失败 Case
+      - definition: "0"
+      - term: 成功率
+      - definition: 0.0%
+      - term: 运行时长
+      - definition: 57s
+      - term: 任务 ID
+      - definition:
+        - code: DV-20261008T074947Z-692de087
+      - term: 工作树包
+      - definition: development-validation-gpt56luna-fixed24.zip
+      - term: 创建时间
+      - definition: 2026年10月8日 15:49
+      - term: 队列
+      - definition: 第 2 · 4h 0m 预计等待
+      - paragraph: 正在验证已提交的工作树。
+      - button "终止任务":
+        - text: 终止任务
+    - region "迁移方向摘要":
+      - generic: 任务统计
+      - heading "迁移方向摘要" [level=2]
+      - paragraph: 成功率根据本次任务中已完成且可计分的 Case 计算。
+      - strong: aarch64 → x86_64
+      - generic: 0 / 0 通过
+      - generic: 0%
+      - strong: x86_64 → aarch64
+      - generic: 0 / 0 通过
+      - generic: 0%
+    - region "Case 结果":
+      - generic: 任务结果
+      - heading "Case 结果" [level=2]
+      - generic: 24 个 Case
+      - generic: 搜索 Case
+      - searchbox "搜索 Case"
+      - combobox "按状态筛选":
+        - option "全部状态" [selected]
+        - option "通过"
+        - option "失败"
+        - option "运行中"
+        - option "排队中"
+        - option "超时"
+        - option "系统错误"
+      - combobox "按迁移方向筛选":
+        - option "全部迁移方向" [selected]
+        - option "x86_64 → aarch64"
+        - option "aarch64 → x86_64"
+        - option "x86_64 → riscv64"
+        - option "riscv64 → x86_64"
+        - option "aarch64 → riscv64"
+        - option "riscv64 → aarch64"
+      - table:
+        - rowgroup:
+          - row "Case ID 迁移方向 状态 进度 预计运行时间 耗时 尝试次数 详情":
+            - columnheader "Case ID"
+            - columnheader "迁移方向"
+            - columnheader "状态"
+            - columnheader "进度"
+            - columnheader "预计运行时间"
+            - columnheader "耗时"
+            - columnheader "尝试次数"
+            - columnheader "详情"
+        - rowgroup:
+          - 'row "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 cysignals aarch64 → x86_64 构建中 30 30% · 构建中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 57s 1 查看详情"':
+            - cell "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 cysignals":
+              - strong: launchpad-focal-arm64-amd64-cysignals-efa90da21cf9
+              - generic: cysignals
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "30 30% · 构建中":
+              - progressbar
+              - generic: 30% · 构建中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "57s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203 libgnomecanvasmm2.6 aarch64 → x86_64 构建中 30 30% · 构建中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 57s 1 查看详情"':
+            - cell "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203 libgnomecanvasmm2.6":
+              - strong: launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203
+              - generic: libgnomecanvasmm2.6
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "30 30% · 构建中":
+              - progressbar
+              - generic: 30% · 构建中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "57s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808 pyfftw aarch64 → x86_64 构建中 30 30% · 构建中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 57s 1 查看详情"':
+            - cell "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808 pyfftw":
+              - strong: launchpad-focal-arm64-amd64-pyfftw-f9b533c96808
+              - generic: pyfftw
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "30 30% · 构建中":
+              - progressbar
+              - generic: 30% · 构建中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "57s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4 python-pysam aarch64 → x86_64 构建中 31 31% · 构建中 5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m 57s 1 查看详情"':
+            - cell "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4 python-pysam":
+              - strong: launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4
+              - generic: python-pysam
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "31 31% · 构建中":
+              - progressbar
+              - generic: 31% · 构建中
+            - 'cell "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "57s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280 libbpp-core aarch64 → x86_64 构建中 30 30% · 构建中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 57s 1 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280 libbpp-core":
+              - strong: launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280
+              - generic: libbpp-core
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "30 30% · 构建中":
+              - progressbar
+              - generic: 30% · 构建中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "57s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824 libbpp-popgen aarch64 → x86_64 构建中 29 29% · 构建中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 1 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824 libbpp-popgen":
+              - strong: launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824
+              - generic: libbpp-popgen
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "29 29% · 构建中":
+              - progressbar
+              - generic: 29% · 构建中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0 libbpp-raa aarch64 → x86_64 构建中 29 29% · 构建中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 1 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0 libbpp-raa":
+              - strong: launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0
+              - generic: libbpp-raa
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "构建中":
+              - generic: 构建中
+            - cell "29 29% · 构建中":
+              - progressbar
+              - generic: 29% · 构建中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "1"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502 libbpp-seq aarch64 → x86_64 等待中 0 0% · 等待中 5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502 libbpp-seq":
+              - strong: launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502
+              - generic: libbpp-seq
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95 pyml aarch64 → x86_64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95 pyml":
+              - strong: launchpad-jammy-arm64-amd64-pyml-d615cc69fb95
+              - generic: pyml
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3 python-reportlab aarch64 → x86_64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3 python-reportlab":
+              - strong: launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3
+              - generic: python-reportlab
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290 golang-github-evanw-esbuild aarch64 → x86_64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290 golang-github-evanw-esbuild":
+              - strong: launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290
+              - generic: golang-github-evanw-esbuild
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17 eegdev aarch64 → x86_64 等待中 0 0% · 等待中 5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17 eegdev":
+              - strong: launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17
+              - generic: eegdev
+            - cell "aarch64 → x86_64":
+              - code: aarch64 → x86_64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30 golang-v2ray-core x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30 golang-v2ray-core":
+              - strong: launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30
+              - generic: golang-v2ray-core
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33 node-re2 x86_64 → aarch64 等待中 0 0% · 等待中 5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33 node-re2":
+              - strong: launchpad-jammy-amd64-arm64-node-re2-836a739b9d33
+              - generic: node-re2
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "5m 0s–20m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be rust-blake3 x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be rust-blake3":
+              - strong: launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be
+              - generic: rust-blake3
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3 lib2geom x86_64 → aarch64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3 lib2geom":
+              - strong: launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3
+              - generic: lib2geom
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a python-reportlab x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a python-reportlab":
+              - strong: launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a
+              - generic: python-reportlab
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f r-cran-digest x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f r-cran-digest":
+              - strong: launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f
+              - generic: r-cran-digest
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12 ocaml-sedlex x86_64 → aarch64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12 ocaml-sedlex":
+              - strong: launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12
+              - generic: ocaml-sedlex
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736 python-jellyfish x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736 python-jellyfish":
+              - strong: launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736
+              - generic: python-jellyfish
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d lua-struct x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d lua-struct":
+              - strong: launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d
+              - generic: lua-struct
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91 libunwind x86_64 → aarch64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91 libunwind":
+              - strong: launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91
+              - generic: libunwind
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7 kdsoap x86_64 → aarch64 等待中 0 0% · 等待中 20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7 kdsoap":
+              - strong: launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7
+              - generic: kdsoap
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "20m 0s–1h 0m · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+          - 'row "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889 xsimd x86_64 → aarch64 等待中 0 0% · 等待中 10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m 58s 0 查看详情"':
+            - cell "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889 xsimd":
+              - strong: launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889
+              - generic: xsimd
+            - cell "x86_64 → aarch64":
+              - code: x86_64 → aarch64
+            - cell "等待中":
+              - generic: 等待中
+            - cell "0 0% · 等待中":
+              - progressbar
+              - generic: 0% · 等待中
+            - 'cell "10m 0s–40m 0s · 构建时限（含环境准备）: 4h 0m"'
+            - cell "58s"
+            - cell "0"
+            - cell "查看详情":
+              - button "查看详情"
+- contentinfo:
+  - strong: Build-Bench Challenge
+  - generic: ICSE 2027 竞赛赛道
+  - navigation "竞赛链接":
+    - strong: 竞赛
+    - link "概览":
+      - /url: index.html?lang=zh
+    - link "参赛":
+      - /url: submission.html?lang=zh
+    - link "排行榜":
+      - /url: leaderboard.html?lang=zh
+    - link "联系我们":
+      - /url: contact.html?lang=zh
+  - navigation "项目资源":
+    - strong: 资源
+    - link "论文":
+      - /url: https://arxiv.org/abs/2511.00780
+    - link "引用":
+      - /url: https://arxiv.org/bibtex/2511.00780
+    - link "GitHub":
+      - /url: https://github.com/AIOps-Lab-NKU/BuildBench-Agent-Baseline
+  - link "返回顶部":
+    - /url: "#main-content"
+    - text: 返回顶部
