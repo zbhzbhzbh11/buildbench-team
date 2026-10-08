@@ -31,5 +31,12 @@
   "final_official_success_rate": null,
   "new_model_calls": 0,
   "uploaded_content": "24 complete Debian source packages; all final worktrees, including 11 model-error cases (9 unchanged, 2 partially written)",
-  "screenshot": "/mnt/d/竞赛/build-bench/submissions/development-validation/gpt56luna-fixed24-20261008/official-created.jpg"
+  "screenshot": "/mnt/d/竞赛/build-bench/submissions/development-validation/gpt56luna-fixed24-20261008/official-created.jpg",
+  "latest_observed_at": "2026-10-08T08:00:34.652Z",
+  "latest_status_counts": {
+    "构建中": 8,
+    "等待中": 16
+  },
+  "latest_page_runtime": "12m 50s",
+  "latest_snapshot": "official-latest-status.json"
 }

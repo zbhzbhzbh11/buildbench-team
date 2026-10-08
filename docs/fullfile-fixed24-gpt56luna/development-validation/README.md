@@ -23,6 +23,8 @@
 
 首次逐例快照见 [official-status.json](official-status.json) 和 [official-created.dom.txt](official-created.dom.txt)。平台显示 24 例：8 例构建中、16 例等待中，通过 0、失败 0。队列显示第 1、预计等待 2 小时，属于动态页面估计，不是整批完成时间承诺。
 
+最新推送前复核：页面运行时长为 12 分 50 秒，仍为 8 例构建中、16 例等待中，通过 0、失败 0。最新原始页面快照见 [official-latest-status.json](official-latest-status.json) 和 [official-latest.dom.txt](official-latest.dom.txt)。首次回执继续保留，逐例对照表已更新到此次快照。
+
 **官方终态尚未产生，最终成功率为空。** 页面显示的 0% 是运行中计分值，不能当作 0/24 最终结果。完成后须读取全部 24 例终态及公开构建日志，按两个方向各 12 例统计，并与本地 12/24 比较具体差异。
 
 逐例对照见 [cases.csv](cases.csv) 和 [cases.json](cases.json)。任务、包摘要、版本、固定分母与新调用次数见 [submission.json](submission.json)。上传回执截图保存在仓库外同一提交目录 `official-created.jpg`。
