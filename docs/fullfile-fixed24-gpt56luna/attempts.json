@@ -1,0 +1,1728 @@
+[
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-001.json",
+    "attempt_record_sha256": "15ae6fb27815e944e94f9dcde5621ed93615a087696e171ee293cdc69fa198e4",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 80000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "max_completion_tokens": 16000,
+        "response_format": "json_object"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 19.08,
+    "error_class": "malformed_model_response",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-001/output/events.jsonl",
+    "start_events_sha256": "c7949227f508a5252d448b2d32f5e3a74cbaec2eea3d54ae20df9654ceb7069b",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064191
+    }
+  },
+  {
+    "attempt": 2,
+    "attempt_record": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-002.json",
+    "attempt_record_sha256": "7074a3476cec0a5eb0861da3c093dc0be96927a1e1ab0bc25caa6c772ebb8c89",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 80000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 122.196,
+    "error_class": "model_http_524",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-002/output/events.jsonl",
+    "start_events_sha256": "ae951dcacafff2ea2006bb369ab50621432f3aeb9c708b2d191b1439e6847dff",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064191
+    }
+  },
+  {
+    "attempt": 3,
+    "attempt_record": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-003.json",
+    "attempt_record_sha256": "d121e49be6f2f7832241cecbb305eaf96d8bdda9fe7979fddb81f517a1a821f8",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "changed_paths": [
+      "src/scripts/cysignals-CSI"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 155036,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "cba792c60bd626c993601accac0e33c0d3a7f1c9ea23fac568aab8cbe2193d37",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 171.04,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-003/output/events.jsonl",
+    "start_events_sha256": "556b9c15bfa18dad857aab02ea8e78a67dea91181cb74557ac82212cb2d48192",
+    "usage": {
+      "cost": 0.0606678,
+      "currency": "CNY",
+      "input_tokens": 87964,
+      "model_calls": 6,
+      "output_tokens": 2922,
+      "total_tokens": 90886,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/attempt-001.json",
+    "attempt_record_sha256": "e16ba74d537525123e158ee1e6f76d08f56c9b54aba1cb2e5e263f1054005fce",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "changed_paths": [
+      "debian/libbpp-raa4.symbols.amd64"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 82525,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "7c3f9452b8203104f5ab4851c757b290aba8e980d9d745eb064b63fae2dd5f84",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 266.208,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/attempt-001/output/events.jsonl",
+    "start_events_sha256": "42d1c5ae40401065b7e17372c757d339aa1a9ddde63a1d06e91a750021ed50a4",
+    "usage": {
+      "cost": 0.0597222,
+      "currency": "CNY",
+      "input_tokens": 59253,
+      "model_calls": 4,
+      "output_tokens": 8952,
+      "total_tokens": 68205,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/attempt-001.json",
+    "attempt_record_sha256": "6ef438294b5ce11e4c163b3e3f2540b571089006f7c1106d3ddf19a7c77a8de5",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 121470,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "f5df41c6d1bf879ae99c73ccb4e73605ea70ece174135dcde1b8eb751ccaa09d",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 192.787,
+    "error_class": "repeated_tool_call",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/attempt-001/output/events.jsonl",
+    "start_events_sha256": "c10e0f378bf4fd13a532b14daa78acca827ccb0a98f2b28f8b76a785a2c84ad6",
+    "usage": {
+      "cost": 0.0784695,
+      "currency": "CNY",
+      "input_tokens": 117836,
+      "model_calls": 6,
+      "output_tokens": 2877,
+      "total_tokens": 120713,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/attempt-001.json",
+    "attempt_record_sha256": "fd11f238bb40fe72b6a243f4707bbb4cef3a02d486b0519094b14e3443934196",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 182062,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "386676ced4d794ddfbfc7ea49bc3187ace585328ebd7fac37053a736d379eb59",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 252.205,
+    "error_class": "model_connection_error",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/attempt-001/output/events.jsonl",
+    "start_events_sha256": "4d67bafbd4f94f83d6b27bd02539870a6f737f9769dcfe277d7fc85845b29ae0",
+    "usage": {
+      "cost": 0.0423573,
+      "currency": "CNY",
+      "input_tokens": 50071,
+      "model_calls": 4,
+      "output_tokens": 4561,
+      "total_tokens": 54632,
+      "unmetered_reserved_cost": 0.0590586
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/attempt-001.json",
+    "attempt_record_sha256": "575458e60b11fa6a734e68d1a1e4cf8bb98b2bfcb1645cdb4126d710c2f79017",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 421945,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "8d4aae3fa54452d89ac16b3b60762471f44a9264897119d7916780b3cc321fc2",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 28.268,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/attempt-001/output/events.jsonl",
+    "start_events_sha256": "fe71d0030b8f3e26e8c46d606fb22e567ed2057b519b0e658411fd92f1214341",
+    "usage": {
+      "cost": 0.0324606,
+      "currency": "CNY",
+      "input_tokens": 51158,
+      "model_calls": 4,
+      "output_tokens": 654,
+      "total_tokens": 51812,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/attempt-001.json",
+    "attempt_record_sha256": "cf7dd808d308e6d58b47d4a7e1e96afb4f290aba01b6b77191200f83e4ff381e",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "changed_paths": [
+      "pyfftw/interfaces/dask_fft.py"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 398379,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "384723d643168c8061833f8b25c5f8c9b2551d14cdc6d51a24160fd7c295572e",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 223.771,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/attempt-001/output/events.jsonl",
+    "start_events_sha256": "88eaf8667d0ac44a8a9602a42c059b0e16f28acccf6430e68ae3badbae34b2e3",
+    "usage": {
+      "cost": 0.1162887,
+      "currency": "CNY",
+      "input_tokens": 158827,
+      "model_calls": 9,
+      "output_tokens": 7775,
+      "total_tokens": 166602,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/attempt-001.json",
+    "attempt_record_sha256": "d19b4a593cd45854736237a0f842b8d6107b2a85560d2513983b91f031a26c91",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "changed_paths": [
+      "debian/python-pysam-tests.docs"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 539960,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "c08437bb83c63dfa52793c033da8a2bb212188db5a18b2babb28cbc96d942c2b",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 30.727,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/attempt-001/output/events.jsonl",
+    "start_events_sha256": "4d4fa25c31d761adf98f0430875f90c6c8b1aef5609b0077d6de69f6ae4b7629",
+    "usage": {
+      "cost": 0.0700911,
+      "currency": "CNY",
+      "input_tokens": 113691,
+      "model_calls": 7,
+      "output_tokens": 695,
+      "total_tokens": 114386,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/attempt-001.json",
+    "attempt_record_sha256": "9a9877041c2263f1ab7a670ae54d9e1d86422df704be7c45b3ba6e98703db1ca",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 260557,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "8e04fbd181175a35f089985bf49667b0813e519cdc39aa3f3e60958d4059c7af",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 203.386,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/attempt-001/output/events.jsonl",
+    "start_events_sha256": "43b6f49e9feeda016bf6c3c055ffc7dc4c5d2dd97e3164c763f7f6409875aaa1",
+    "usage": {
+      "cost": 0.1029342,
+      "currency": "CNY",
+      "input_tokens": 139562,
+      "model_calls": 6,
+      "output_tokens": 7110,
+      "total_tokens": 146672,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/attempt-001.json",
+    "attempt_record_sha256": "da0512bcd62c7c2912b52b2e8598970eca9c7dacd605388c7bd9c339109c4fd9",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 87719,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "eb245a6b4f098d4d7a466900d0343f5369afdaea1de5dea6f62133cf695138a2",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 118.526,
+    "error_class": "repeated_tool_call",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/attempt-001/output/events.jsonl",
+    "start_events_sha256": "0211757bb5ec3071533714c731a8e31b462cd9eddcc3745a588a5e9b46ec2d8b",
+    "usage": {
+      "cost": 0.1649934,
+      "currency": "CNY",
+      "input_tokens": 261345,
+      "model_calls": 9,
+      "output_tokens": 3032,
+      "total_tokens": 264377,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/attempt-001.json",
+    "attempt_record_sha256": "4405250cdcb8dd6c971ccceb98fe0d58933eb703906ee3cbebb10615108e90af",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 211299,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "b7635ce1470fb814518c43b0c74ae79e8655ff16596bba7b792b845578f68fec",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 66.409,
+    "error_class": "model_connection_error",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/attempt-001/output/events.jsonl",
+    "start_events_sha256": "0480282fe2ecec0efb1a69edf73ac8919dbc5d71bd5330c3a3a7cb3736ece5d2",
+    "usage": {
+      "cost": 0.0312072,
+      "currency": "CNY",
+      "input_tokens": 41194,
+      "model_calls": 4,
+      "output_tokens": 2404,
+      "total_tokens": 43598,
+      "unmetered_reserved_cost": 0.0572496
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-001.json",
+    "attempt_record_sha256": "1e84cbc338a5ec53c7f6c57e503711e5602c2c02df5ee89794c883dd6a4cf409",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 80000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 3.28,
+    "error_class": "model_response_invalid_json",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-001/output/events.jsonl",
+    "start_events_sha256": "d30e80ddba97f8f59de490e5aea69232e28f0314891b6838c11c9f5a5dbe2a49",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    }
+  },
+  {
+    "attempt": 2,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-002.json",
+    "attempt_record_sha256": "f914565651227290385edae98fa33f12f0f9bdc7489640deec7b15f866b9cf52",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "fa153d2bf648b3373d13de9cf9100568c2806c9b",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 80000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 5.058,
+    "error_class": "token_reservation_exhausted",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-002/output/events.jsonl",
+    "start_events_sha256": "b5277badbd56e457c585460a17647bd3721e38d24996dea27005f5c0e5feb92f",
+    "usage": {
+      "cost": 0.0075897,
+      "currency": "CNY",
+      "input_tokens": 12492,
+      "model_calls": 1,
+      "output_tokens": 35,
+      "total_tokens": 12527,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 3,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-003.json",
+    "attempt_record_sha256": "0770b6379d42b7fcc8929278b438da43300c5669ae2c11054e5aa3f9945d8d92",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 160000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 86.757,
+    "error_class": "model_response_invalid_json",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-003/output/events.jsonl",
+    "start_events_sha256": "6930a2ec1937440248ca55a328585967fcc17126f5419e61b3abe532c222e09b",
+    "usage": {
+      "cost": 0.0646101,
+      "currency": "CNY",
+      "input_tokens": 105321,
+      "model_calls": 7,
+      "output_tokens": 525,
+      "total_tokens": 105846,
+      "unmetered_reserved_cost": 0.0649296
+    }
+  },
+  {
+    "attempt": 4,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-004.json",
+    "attempt_record_sha256": "3c54ad8afb8754cfee91c909b291a327dd7d324ce83f8a66553f4e77648a0e35",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 160000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 16.988,
+    "error_class": "model_response_invalid_json",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-004/output/events.jsonl",
+    "start_events_sha256": "48c213b0ee3db1502592a016236d36cd7d519987f025c116e3ad9ce9bc312647",
+    "usage": {
+      "cost": 0.0075708,
+      "currency": "CNY",
+      "input_tokens": 12492,
+      "model_calls": 2,
+      "output_tokens": 28,
+      "total_tokens": 12520,
+      "unmetered_reserved_cost": 0.0592842
+    }
+  },
+  {
+    "attempt": 5,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-005.json",
+    "attempt_record_sha256": "23936a8371c39b758915056dc5d0f626621d2c0159e6f64bd3ca8686797ab031",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 160000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 4.701,
+    "error_class": "RemoteDisconnected",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-005/output/events.jsonl",
+    "start_events_sha256": "b3323c0b87640903b6537a0e75768cdf9f88d4109b5efeedba8ecac9a867f240",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    }
+  },
+  {
+    "attempt": 6,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-006.json",
+    "attempt_record_sha256": "41fae0c353f3a18736f89f4a35b4ffb63452e81cbbd1077a520a93808ac197d3",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 160000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 84.393,
+    "error_class": "model_response_ambiguous_output",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-006/output/events.jsonl",
+    "start_events_sha256": "b3323c0b87640903b6537a0e75768cdf9f88d4109b5efeedba8ecac9a867f240",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    }
+  },
+  {
+    "attempt": 7,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-007.json",
+    "attempt_record_sha256": "0ca65024006fae148e7ae766ffadce7e731675eaf9b10aa9073bb3b984aad55f",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "bd7594122bb8b07c50c64bc6e4231e760154d38d",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 160000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 111.078,
+    "error_class": "token_reservation_exhausted",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-007/output/events.jsonl",
+    "start_events_sha256": "e86601e7b9ad8f2b242006a84c3e5fe557ff6dd6d2d91abf1a58a8e18c258ae3",
+    "usage": {
+      "cost": 0.0817614,
+      "currency": "CNY",
+      "input_tokens": 133569,
+      "model_calls": 7,
+      "output_tokens": 600,
+      "total_tokens": 134169,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 8,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-008.json",
+    "attempt_record_sha256": "8e37a8ee474d28b1343e48258659888d9852b81a2b229ee70b8fa1295a37dcc4",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "2274109bb8b1b2aa49b68a30e4aec2f0a1c511ec",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 252.554,
+    "error_class": "round_budget_exhausted",
+    "selected_final_attempt": false,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-008/output/events.jsonl",
+    "start_events_sha256": "7e60b69ec4665ff732b413ef4039ed29f220a80ecb4328d1b973d9424fd77fd4",
+    "usage": {
+      "cost": 0.266214,
+      "currency": "CNY",
+      "input_tokens": 422171,
+      "model_calls": 16,
+      "output_tokens": 4782,
+      "total_tokens": 426953,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 9,
+    "attempt_record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-009.json",
+    "attempt_record_sha256": "92d08b9c2cc10da296d08463de6aecb11f15d8a07a6bb3c3fc3cb6dc476f00eb",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 193757,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "a1e4b2db40c869f78d429646f3cdcda4bf9de2edfb4e28a7b81b0da1f390a99f",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 262.393,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-009/output/events.jsonl",
+    "start_events_sha256": "d8a14dcb430ea9139b9c813a94c19346c815ebff2bd401e55652a770a3b7ad77",
+    "usage": {
+      "cost": 0.0544407,
+      "currency": "CNY",
+      "input_tokens": 67159,
+      "model_calls": 5,
+      "output_tokens": 5239,
+      "total_tokens": 72398,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/attempt-001.json",
+    "attempt_record_sha256": "6a851754cf41466acbe7ea2ec55a3ac9d2a2e2a45074990c3e2c20ab441fad9b",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 147070,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "3e70b149264767089514c6b1895c97ada263424dd8613a25a7e355c9decaf15e",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 178.832,
+    "error_class": "round_budget_exhausted",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/attempt-001/output/events.jsonl",
+    "start_events_sha256": "681bb5d53028c9371d3cb5581c187d7a9fdff7e7b7b31ba6d9f7d3521f7a382a",
+    "usage": {
+      "cost": 0.2402229,
+      "currency": "CNY",
+      "input_tokens": 375671,
+      "model_calls": 16,
+      "output_tokens": 5489,
+      "total_tokens": 381160,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/attempt-001.json",
+    "attempt_record_sha256": "8640593d683b53d5d81a3691928b99686f83445543d88c23dfca0fae9c2616b9",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "changed_paths": [],
+    "direction": "aarch64-to-x86_64",
+    "effective_parameters": {
+      "code_commit": "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": null,
+      "initial_log_excerpt": null,
+      "initial_log_sha256": null,
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 12,
+        "seconds": 600,
+        "tokens": 80000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "max_completion_tokens": 16000,
+        "response_format": "json_object"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 60.488,
+    "error_class": "TimeoutError",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/attempt-001/output/events.jsonl",
+    "start_events_sha256": "04508246a9026e769069f72e71e27fd556c1aa8c05684d6e5cddd57d3b21e902",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.0642558
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/attempt-001.json",
+    "attempt_record_sha256": "986f1ed20d536db5e34bfd47aebcf801d05beb6bb6f9695a2ff9334403cf9357",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 316621,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "d1831d32e92442ebc5f850470d39f74848e58abe35bfb88f995761e8440e086e",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 303.396,
+    "error_class": "round_budget_exhausted",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/attempt-001/output/events.jsonl",
+    "start_events_sha256": "f31b0cf03308f650aa1e21e78c78c97b5d47d073c28f54f80cc38d739bd0b325",
+    "usage": {
+      "cost": 0.2433912,
+      "currency": "CNY",
+      "input_tokens": 362740,
+      "model_calls": 16,
+      "output_tokens": 9536,
+      "total_tokens": 372276,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/attempt-001.json",
+    "attempt_record_sha256": "e950b402524d50aa74858e4fa85680b06096eeef83b6942c8e5f24b7fe2b0931",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "changed_paths": [
+      "build.rs"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 141492,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "6d1a73f014f2f210a3fac70875234725cbfc2985d979839ba54b50e9e5e7301d",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 79.815,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/attempt-001/output/events.jsonl",
+    "start_events_sha256": "9afcff51ea59c348a75a93b40b1f4576c26df1af061615dfbe0cf7d0d0ed55c9",
+    "usage": {
+      "cost": 0.0527787,
+      "currency": "CNY",
+      "input_tokens": 70473,
+      "model_calls": 5,
+      "output_tokens": 3887,
+      "total_tokens": 74360,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/attempt-001.json",
+    "attempt_record_sha256": "0fbed0f1d60305943a4cf2312d723e5e3bd6b0a731b5a8b8023b3cf45461cd74",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 125456,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "aafe26fa39d19d2036818a820b79cc2f546c0f5eacb79dc7eee64d6df69961aa",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 14.3,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/attempt-001/output/events.jsonl",
+    "start_events_sha256": "6fdd5b745786a96619f892dc70c674192ac5d6d362d21f1cdf290846cdae59b0",
+    "usage": {
+      "cost": 0.0325536,
+      "currency": "CNY",
+      "input_tokens": 52618,
+      "model_calls": 4,
+      "output_tokens": 364,
+      "total_tokens": 52982,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/attempt-001.json",
+    "attempt_record_sha256": "5109f83dc2f72e967924ba73e4d7e28df3f10848d94ed9c5eeaa87163cdceccb",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 1949037,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "6e9039443d88673fe16315b7b9b1b86451ff222a70dc54381cc360b2b1cb372c",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 81.208,
+    "error_class": "repeated_tool_call",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/attempt-001/output/events.jsonl",
+    "start_events_sha256": "8f949f7e64d1aa316df1e67778c3614eb17e5ad13cc4ce7e8e47b31e3292b07f",
+    "usage": {
+      "cost": 0.0877086,
+      "currency": "CNY",
+      "input_tokens": 130035,
+      "model_calls": 6,
+      "output_tokens": 3588,
+      "total_tokens": 133623,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/attempt-001.json",
+    "attempt_record_sha256": "355bb5bbbc7a0860446ec7491a21b3da0a79593cab960781765db3cf5b351190",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "changed_paths": [
+      "src/crc32c/crc32c_config.h"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 140767,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "046784be0eaa169a4b7573a73c708684975717ffe7bcefb3fe2be8497e7e21c9",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 52.093,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/attempt-001/output/events.jsonl",
+    "start_events_sha256": "f83e91dc05b32bb2b03d6c488f755f294b56f91983aabb07a2f63302d6191fcc",
+    "usage": {
+      "cost": 0.0564345,
+      "currency": "CNY",
+      "input_tokens": 87231,
+      "model_calls": 6,
+      "output_tokens": 1517,
+      "total_tokens": 88748,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/attempt-001.json",
+    "attempt_record_sha256": "80fb72e8d77875fb0f71e4715c1a7831ba4efa2473836f56afa0cb51d9c7cb0a",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "changed_paths": [
+      "test/dune"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 75422,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "e33d74903407add43bbf61fee0ec66f5d6b1de8aeff8a37c1107ad7fef99a3df",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 95.429,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/attempt-001/output/events.jsonl",
+    "start_events_sha256": "9b5cbbe30681c2e844bba545215ff1048a5cf62b1bce60d0b7db049475fa0d67",
+    "usage": {
+      "cost": 0.0583809,
+      "currency": "CNY",
+      "input_tokens": 80836,
+      "model_calls": 6,
+      "output_tokens": 3659,
+      "total_tokens": 84495,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/attempt-001.json",
+    "attempt_record_sha256": "32ea4bac81ab9c2a14949acdcc4fa9759076b1d47fb1c2172a9a4178fda36b55",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 130704,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "da60b526215b41385381100368774cfe2be967b342cfb79c70718ac32530c35a",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 54.717,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/attempt-001/output/events.jsonl",
+    "start_events_sha256": "9729d4157899b7770b126f8bdde3df9eff83967c78a9588679b99eac4e3d2feb",
+    "usage": {
+      "cost": 0.0338721,
+      "currency": "CNY",
+      "input_tokens": 44884,
+      "model_calls": 4,
+      "output_tokens": 2571,
+      "total_tokens": 47455,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/attempt-001.json",
+    "attempt_record_sha256": "112843a53372bed90bef23faf4cebeb06551926664be678f5649b0c03756641d",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 140277,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "26da1eb6f6cbb2bc29f003e49ee02c3ed36988af9afe3c2cfb755225c383496c",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 132.175,
+    "error_class": "model_http_524",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/attempt-001/output/events.jsonl",
+    "start_events_sha256": "b56da1afbe21dba71c37cc25b8bf0b0736167dc43abfd21cdc0a256db9e8685f",
+    "usage": {
+      "cost": 0.0230574,
+      "currency": "CNY",
+      "input_tokens": 37889,
+      "model_calls": 4,
+      "output_tokens": 120,
+      "total_tokens": 38009,
+      "unmetered_reserved_cost": 0.0601932
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/attempt-001.json",
+    "attempt_record_sha256": "82706ed806cef5aaf876384aa5f7a4791887faa60027a0a380b50ec7afea08bd",
+    "baseline_status": "unverified_patch",
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 436017,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 240.799,
+    "error_class": null,
+    "selected_final_attempt": true,
+    "start_events": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/attempt-001/output/events.jsonl",
+    "start_events_sha256": "5d949871cbd91d05fcb662257f3637a1ffd8c39e054345e8d3c44f47e76c77c5",
+    "usage": {
+      "cost": 0.1500912,
+      "currency": "CNY",
+      "input_tokens": 212703,
+      "model_calls": 9,
+      "output_tokens": 8322,
+      "total_tokens": 221025,
+      "unmetered_reserved_cost": 0.0
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/attempt-001.json",
+    "attempt_record_sha256": "e920b5761ac91641ec8fc85ef8789e4313100c3319e54d51405807fa45337401",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 475432,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "7385399e3870d707e572e5c925064508439f449eb47bf0a00e89d7d968471cb6",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 122.009,
+    "error_class": "model_http_524",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/attempt-001/output/events.jsonl",
+    "start_events_sha256": "19b666eb6e8565df1be885c4b66d1e6f98300c3ed28a3f402acd8b2bfc4a1823",
+    "usage": {
+      "cost": 0.0,
+      "currency": "CNY",
+      "input_tokens": 0,
+      "model_calls": 1,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.0626184
+    }
+  },
+  {
+    "attempt": 1,
+    "attempt_record": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/attempt-001.json",
+    "attempt_record_sha256": "61db4d9c3f15bf3f6558a469724759d82870b37f29e4a5ea5f9e7996be4c51a2",
+    "baseline_status": "model_error",
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "changed_paths": [],
+    "direction": "x86_64-to-aarch64",
+    "effective_parameters": {
+      "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "initial_log_bytes": 669116,
+      "initial_log_excerpt": "head4000_tail26000",
+      "initial_log_sha256": "35165332e58d84befc4f5f905edf46058227b01c9f4c262d3e80a7d3f31f07ee",
+      "limits": {
+        "currency": "CNY",
+        "input_price_per_m": 0.6,
+        "max_cost": 10.0,
+        "output_price_per_m": 2.7,
+        "rounds": 16,
+        "seconds": 600,
+        "tokens": 500000
+      },
+      "model": "gpt-5.6-luna",
+      "model_parameters": {
+        "json_mode": true,
+        "max_output_tokens": 16000,
+        "protocol": "responses"
+      },
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1"
+    },
+    "elapsed_seconds": 334.504,
+    "error_class": "token_reservation_exhausted",
+    "selected_final_attempt": true,
+    "start_events": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/attempt-001/output/events.jsonl",
+    "start_events_sha256": "90990b530d56eb7a44da09f2e3682cfe2158c7404290e2c81a9ee188c18df6d7",
+    "usage": {
+      "cost": 0.2909814,
+      "currency": "CNY",
+      "input_tokens": 442615,
+      "model_calls": 13,
+      "output_tokens": 9412,
+      "total_tokens": 452027,
+      "unmetered_reserved_cost": 0.0
+    }
+  }
+]

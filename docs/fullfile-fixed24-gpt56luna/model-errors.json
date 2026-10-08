@@ -1,0 +1,687 @@
+{
+  "final_cases": [
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "aarch64-to-x86_64",
+      "duplicate_call": {
+        "action": "write_file",
+        "changed_write_rounds_between_matching_reads": [],
+        "first_matching_round": 4,
+        "path": "debian/rules",
+        "previous_tool_feedback_ok": true,
+        "rejected_round": 6,
+        "reread_after_changed_write": false,
+        "signature_sha256": "76439437ce97403cb646e9f1625d8dc827eb48334b6fe1c782b17decfbcf705e"
+      },
+      "error_class": "repeated_tool_call",
+      "evidence": [
+        {
+          "bytes": 1166,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/result.json",
+          "sha256": "6ef438294b5ce11e4c163b3e3f2540b571089006f7c1106d3ddf19a7c77a8de5"
+        },
+        {
+          "bytes": 1001,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/attempt-001/output/agent-result.json",
+          "sha256": "f8a999a2c46a2fa78d350a666f7e4a5b5ff216be871818faf3ebcb2e94632f5f"
+        },
+        {
+          "bytes": 108866,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/attempt-001/output/events.jsonl",
+          "sha256": "c10e0f378bf4fd13a532b14daa78acca827ccb0a98f2b28f8b76a785a2c84ad6"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 6,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [
+        "debian/rules"
+      ],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 117836,
+        "model_calls": 6,
+        "output_tokens": 2877,
+        "total_tokens": 120713
+      },
+      "termination_group": "duplicate_guard",
+      "tool_result_count": 5
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "aarch64-to-x86_64",
+      "error_class": "model_connection_error",
+      "evidence": [
+        {
+          "bytes": 1150,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/result.json",
+          "sha256": "fd11f238bb40fe72b6a243f4707bbb4cef3a02d486b0519094b14e3443934196"
+        },
+        {
+          "bytes": 988,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/attempt-001/output/agent-result.json",
+          "sha256": "888e3f0c181ad50237154cf56df40be6db47e4e2d15781af52f673752967ad0d"
+        },
+        {
+          "bytes": 248327,
+          "path": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/attempt-001/output/events.jsonl",
+          "sha256": "4d67bafbd4f94f83d6b27bd02539870a6f737f9769dcfe277d7fc85845b29ae0"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 3,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 50071,
+        "model_calls": 4,
+        "output_tokens": 4561,
+        "total_tokens": 54632
+      },
+      "termination_group": "request_failure",
+      "tool_result_count": 3
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "aarch64-to-x86_64",
+      "duplicate_call": {
+        "action": "read_file",
+        "changed_write_rounds_between_matching_reads": [],
+        "first_matching_round": 4,
+        "path": "pyml_stubs.c",
+        "previous_tool_feedback_ok": true,
+        "rejected_round": 9,
+        "reread_after_changed_write": false,
+        "signature_sha256": "58c668480e644212b679f31c09b148c8314e4cf2cd2783b4ade27c1b5bbe09a7"
+      },
+      "error_class": "repeated_tool_call",
+      "evidence": [
+        {
+          "bytes": 1126,
+          "path": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/result.json",
+          "sha256": "da0512bcd62c7c2912b52b2e8598970eca9c7dacd605388c7bd9c339109c4fd9"
+        },
+        {
+          "bytes": 970,
+          "path": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/attempt-001/output/agent-result.json",
+          "sha256": "e9959b9c19d3f140e695a976b7749b938c7fff0205bef63cc9f98b6aa6dd224f"
+        },
+        {
+          "bytes": 248664,
+          "path": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/attempt-001/output/events.jsonl",
+          "sha256": "0211757bb5ec3071533714c731a8e31b462cd9eddcc3745a588a5e9b46ec2d8b"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 9,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 261345,
+        "model_calls": 9,
+        "output_tokens": 3032,
+        "total_tokens": 264377
+      },
+      "termination_group": "duplicate_guard",
+      "tool_result_count": 8
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "aarch64-to-x86_64",
+      "error_class": "model_connection_error",
+      "evidence": [
+        {
+          "bytes": 1183,
+          "path": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/result.json",
+          "sha256": "4405250cdcb8dd6c971ccceb98fe0d58933eb703906ee3cbebb10615108e90af"
+        },
+        {
+          "bytes": 1015,
+          "path": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/attempt-001/output/agent-result.json",
+          "sha256": "37afc4bdfb7126295ed4a8c6ac7ba527486971d82cf27b5ce603d5169654a27a"
+        },
+        {
+          "bytes": 26385,
+          "path": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/attempt-001/output/events.jsonl",
+          "sha256": "0480282fe2ecec0efb1a69edf73ac8919dbc5d71bd5330c3a3a7cb3736ece5d2"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 3,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [
+        "debian/rules"
+      ],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 41194,
+        "model_calls": 4,
+        "output_tokens": 2404,
+        "total_tokens": 43598
+      },
+      "termination_group": "request_failure",
+      "tool_result_count": 3
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "configured_round_limit": 12,
+      "configured_token_limit": 80000,
+      "direction": "aarch64-to-x86_64",
+      "error_class": "TimeoutError",
+      "evidence": [
+        {
+          "bytes": 1150,
+          "path": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/result.json",
+          "sha256": "8640593d683b53d5d81a3691928b99686f83445543d88c23dfca0fae9c2616b9"
+        },
+        {
+          "bytes": 969,
+          "path": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/attempt-001/output/agent-result.json",
+          "sha256": "73c6c3f8626a7da89d2e68fa6b70c2afeffaefa736134fd610f327a472ad82bf"
+        },
+        {
+          "bytes": 892,
+          "path": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/attempt-001/output/events.jsonl",
+          "sha256": "04508246a9026e769069f72e71e27fd556c1aa8c05684d6e5cddd57d3b21e902"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 0,
+      "phase": "before_first_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 0,
+        "model_calls": 1,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "termination_group": "unspecified_timeout",
+      "tool_result_count": 0
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "aarch64-to-x86_64",
+      "error_class": "round_budget_exhausted",
+      "evidence": [
+        {
+          "bytes": 1139,
+          "path": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/result.json",
+          "sha256": "6a851754cf41466acbe7ea2ec55a3ac9d2a2e2a45074990c3e2c20ab441fad9b"
+        },
+        {
+          "bytes": 981,
+          "path": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/attempt-001/output/agent-result.json",
+          "sha256": "140bba177ff2d223f292ed661cf97c565bb330855004ec44faeec8f537d0478b"
+        },
+        {
+          "bytes": 892660,
+          "path": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/attempt-001/output/events.jsonl",
+          "sha256": "681bb5d53028c9371d3cb5581c187d7a9fdff7e7b7b31ba6d9f7d3521f7a382a"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 16,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 375671,
+        "model_calls": 16,
+        "output_tokens": 5489,
+        "total_tokens": 381160
+      },
+      "termination_group": "budget_guard",
+      "tool_result_count": 16
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "x86_64-to-aarch64",
+      "error_class": "round_budget_exhausted",
+      "evidence": [
+        {
+          "bytes": 1161,
+          "path": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/result.json",
+          "sha256": "986f1ed20d536db5e34bfd47aebcf801d05beb6bb6f9695a2ff9334403cf9357"
+        },
+        {
+          "bytes": 992,
+          "path": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/attempt-001/output/agent-result.json",
+          "sha256": "2bbaee289e7c2eab2fb6c512f03b95917b7bd0376c843cca09d4791d5bc5f8a0"
+        },
+        {
+          "bytes": 79035,
+          "path": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/attempt-001/output/events.jsonl",
+          "sha256": "f31b0cf03308f650aa1e21e78c78c97b5d47d073c28f54f80cc38d739bd0b325"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 16,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 362740,
+        "model_calls": 16,
+        "output_tokens": 9536,
+        "total_tokens": 372276
+      },
+      "termination_group": "budget_guard",
+      "tool_result_count": 16
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "x86_64-to-aarch64",
+      "duplicate_call": {
+        "action": "read_file",
+        "changed_write_rounds_between_matching_reads": [],
+        "first_matching_round": 5,
+        "path": "src/2geom/ellipse.cpp",
+        "previous_tool_feedback_ok": true,
+        "rejected_round": 6,
+        "reread_after_changed_write": false,
+        "signature_sha256": "b160b874b5fb12bffc56b99232bf86a255dfd5ef5943c886af2ef4940e6fcc29"
+      },
+      "error_class": "repeated_tool_call",
+      "evidence": [
+        {
+          "bytes": 1135,
+          "path": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/result.json",
+          "sha256": "5109f83dc2f72e967924ba73e4d7e28df3f10848d94ed9c5eeaa87163cdceccb"
+        },
+        {
+          "bytes": 974,
+          "path": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/attempt-001/output/agent-result.json",
+          "sha256": "d28b7e7e817a993c5fb4b2e517dd22e73b80a6e2833c11134662e48910133ada"
+        },
+        {
+          "bytes": 92789,
+          "path": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/attempt-001/output/events.jsonl",
+          "sha256": "8f949f7e64d1aa316df1e67778c3614eb17e5ad13cc4ce7e8e47b31e3292b07f"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 6,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 130035,
+        "model_calls": 6,
+        "output_tokens": 3588,
+        "total_tokens": 133623
+      },
+      "termination_group": "duplicate_guard",
+      "tool_result_count": 5
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "x86_64-to-aarch64",
+      "error_class": "model_http_524",
+      "evidence": [
+        {
+          "bytes": 1139,
+          "path": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/result.json",
+          "sha256": "112843a53372bed90bef23faf4cebeb06551926664be678f5649b0c03756641d"
+        },
+        {
+          "bytes": 974,
+          "path": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/attempt-001/output/agent-result.json",
+          "sha256": "b7216349082637e87015080942fd4e64286df897d5ee0dd37a857c4c28f57484"
+        },
+        {
+          "bytes": 25289,
+          "path": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/attempt-001/output/events.jsonl",
+          "sha256": "b56da1afbe21dba71c37cc25b8bf0b0736167dc43abfd21cdc0a256db9e8685f"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 3,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 37889,
+        "model_calls": 4,
+        "output_tokens": 120,
+        "total_tokens": 38009
+      },
+      "termination_group": "request_failure",
+      "tool_result_count": 3
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "x86_64-to-aarch64",
+      "error_class": "model_http_524",
+      "evidence": [
+        {
+          "bytes": 1115,
+          "path": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/result.json",
+          "sha256": "e920b5761ac91641ec8fc85ef8789e4313100c3319e54d51405807fa45337401"
+        },
+        {
+          "bytes": 954,
+          "path": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/attempt-001/output/agent-result.json",
+          "sha256": "c0478d9c6fdcac5409bed80a9503fc14fb2d21db2621eac3700c3df4ba6cc42c"
+        },
+        {
+          "bytes": 1043,
+          "path": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/attempt-001/output/events.jsonl",
+          "sha256": "19b666eb6e8565df1be885c4b66d1e6f98300c3ed28a3f402acd8b2bfc4a1823"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 0,
+      "phase": "before_first_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 0,
+        "model_calls": 1,
+        "output_tokens": 0,
+        "total_tokens": 0
+      },
+      "termination_group": "request_failure",
+      "tool_result_count": 0
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "configured_round_limit": 16,
+      "configured_token_limit": 500000,
+      "direction": "x86_64-to-aarch64",
+      "error_class": "token_reservation_exhausted",
+      "evidence": [
+        {
+          "bytes": 1153,
+          "path": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/result.json",
+          "sha256": "61db4d9c3f15bf3f6558a469724759d82870b37f29e4a5ea5f9e7996be4c51a2"
+        },
+        {
+          "bytes": 993,
+          "path": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/attempt-001/output/agent-result.json",
+          "sha256": "4d489e6044452e290b9d662f77362acb88cfb4a2068e91d37cc5a59c4ec12345"
+        },
+        {
+          "bytes": 414592,
+          "path": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/attempt-001/output/events.jsonl",
+          "sha256": "90990b530d56eb7a44da09f2e3682cfe2158c7404290e2c81a9ee188c18df6d7"
+        }
+      ],
+      "final_status": "model_error",
+      "model_decision_count": 13,
+      "phase": "after_logged_model_decision",
+      "recorded_changed_paths": [],
+      "selected_attempt": 1,
+      "selected_attempt_usage": {
+        "input_tokens": 442615,
+        "model_calls": 13,
+        "output_tokens": 9412,
+        "total_tokens": 452027
+      },
+      "termination_group": "budget_guard",
+      "tool_result_count": 13
+    }
+  ],
+  "intermediate_attempts": [
+    {
+      "attempt": "001",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "changed_paths": [],
+      "code_commit": "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8",
+      "cost": 0.0,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 19.08,
+      "entrypoint_exit_code": 0,
+      "error_class": "malformed_model_response",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-001.json",
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064191
+    },
+    {
+      "attempt": "002",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "changed_paths": [],
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "cost": 0.0,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 122.196,
+      "entrypoint_exit_code": 0,
+      "error_class": "model_http_524",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-002.json",
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064191
+    },
+    {
+      "attempt": "001",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+      "cost": 0.0,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 3.28,
+      "entrypoint_exit_code": 0,
+      "error_class": "model_response_invalid_json",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-001.json",
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    },
+    {
+      "attempt": "002",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "fa153d2bf648b3373d13de9cf9100568c2806c9b",
+      "cost": 0.0075897,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 5.058,
+      "entrypoint_exit_code": 0,
+      "error_class": "token_reservation_exhausted",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-002.json",
+      "total_tokens": 12527,
+      "unmetered_reserved_cost": 0.0
+    },
+    {
+      "attempt": "003",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+      "cost": 0.0646101,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 86.757,
+      "entrypoint_exit_code": 0,
+      "error_class": "model_response_invalid_json",
+      "model": "gpt-5.6-luna",
+      "model_calls": 7,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-003.json",
+      "total_tokens": 105846,
+      "unmetered_reserved_cost": 0.0649296
+    },
+    {
+      "attempt": "004",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+      "cost": 0.0075708,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 16.988,
+      "entrypoint_exit_code": 0,
+      "error_class": "model_response_invalid_json",
+      "model": "gpt-5.6-luna",
+      "model_calls": 2,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-004.json",
+      "total_tokens": 12520,
+      "unmetered_reserved_cost": 0.0592842
+    },
+    {
+      "attempt": "005",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+      "cost": 0.0,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 4.701,
+      "entrypoint_exit_code": 0,
+      "error_class": "RemoteDisconnected",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-005.json",
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    },
+    {
+      "attempt": "006",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+      "cost": 0.0,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 84.393,
+      "entrypoint_exit_code": 0,
+      "error_class": "model_response_ambiguous_output",
+      "model": "gpt-5.6-luna",
+      "model_calls": 1,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-006.json",
+      "total_tokens": 0,
+      "unmetered_reserved_cost": 0.064173
+    },
+    {
+      "attempt": "007",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "bd7594122bb8b07c50c64bc6e4231e760154d38d",
+      "cost": 0.0817614,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 111.078,
+      "entrypoint_exit_code": 0,
+      "error_class": "token_reservation_exhausted",
+      "model": "gpt-5.6-luna",
+      "model_calls": 7,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-007.json",
+      "total_tokens": 134169,
+      "unmetered_reserved_cost": 0.0
+    },
+    {
+      "attempt": "008",
+      "baseline_status": "model_error",
+      "case_final_status": "success",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "changed_paths": [],
+      "code_commit": "2274109bb8b1b2aa49b68a30e4aec2f0a1c511ec",
+      "cost": 0.266214,
+      "currency": "CNY",
+      "dataset_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "dataset_version": "v0.1",
+      "elapsed_seconds": 252.554,
+      "entrypoint_exit_code": 0,
+      "error_class": "round_budget_exhausted",
+      "model": "gpt-5.6-luna",
+      "model_calls": 16,
+      "pricing_basis": "NovaCode Codex-Plus high-context published prices; conservative estimate",
+      "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900",
+      "prompt_version": "paper-fullfile-competition.1",
+      "provider_base_url": "https://ai.novacode.top/v1",
+      "record": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-008.json",
+      "total_tokens": 426953,
+      "unmetered_reserved_cost": 0.0
+    }
+  ]
+}

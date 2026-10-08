@@ -1,0 +1,176 @@
+{
+  "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9": {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "changed_paths": [
+      "src/scripts/cysignals-CSI"
+    ],
+    "dsc": "cysignals_1.10.2+ds-3build1.dsc",
+    "dsc_sha256": "55d96a1ab58a01b87e1622a4d127388f4e2bfadaa50d2a2841e5b5dad03277e0",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203": {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "libgnomecanvasmm2.6_2.26.0-3build1.dsc",
+    "dsc_sha256": "dbef2220f604e028704beee0bfa29b0e569671407a22fa20a5ed3c5e36feb69b",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808": {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "changed_paths": [
+      "pyfftw/interfaces/dask_fft.py"
+    ],
+    "dsc": "pyfftw_0.11.1-3ubuntu1.dsc",
+    "dsc_sha256": "6e211f2b0437ee161f274cb24ff057397f53bd768e8e17e577f2578c402a5e08",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4": {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "changed_paths": [
+      "debian/python-pysam-tests.docs"
+    ],
+    "dsc": "python-pysam_0.15.3+ds-2.dsc",
+    "dsc_sha256": "c4c0a690eb8dbabcdb4062f40618c5ac8417bee16828a4c7faba4a98f8e94d6c",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33": {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "node-re2_1.16.0+~cs2.12.8-1.dsc",
+    "dsc_sha256": "e5736975960a3d11442037756df3c4a4ebbfa79b8c0e2e3212141b688a269ed5",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be": {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "changed_paths": [
+      "build.rs"
+    ],
+    "dsc": "rust-blake3_1.2.0-1.dsc",
+    "dsc_sha256": "05c68afdf169205f6d3dda5a40d1c8287eba88b0a17704d05f366ba63203c5ea",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280": {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "libbpp-core_2.4.1-6.dsc",
+    "dsc_sha256": "56d7550659fd8a7c55a4ee3c676ced5c394060642be5b85d6e6b6d508633ba2b",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0": {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "changed_paths": [
+      "debian/libbpp-raa4.symbols.amd64"
+    ],
+    "dsc": "libbpp-raa_2.4.1-5.dsc",
+    "dsc_sha256": "d4c54930a85e3d612b42e612657d33727f2b92bd3134a6ce41616080fa93665c",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a": {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "python-reportlab_4.0.4-5.dsc",
+    "dsc_sha256": "ce6c6975e4097a618300074f833024b39c0a7b1c6f672cacc52432644a5140cb",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f": {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "changed_paths": [
+      "src/crc32c/crc32c_config.h"
+    ],
+    "dsc": "r-cran-digest_0.6.32-1.dsc",
+    "dsc_sha256": "d32f22bd37a8a54b1bbc7cbdec6452e6e43c3f96937e04a3561edc63d9c51157",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12": {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "changed_paths": [
+      "test/dune"
+    ],
+    "dsc": "ocaml-sedlex_3.2-1build1.dsc",
+    "dsc_sha256": "9e89662e081b0d6a9c83ef971143507075eb8270b3b5d02a5254ff114cd0a22f",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736": {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "python-jellyfish_0.10.0-2.dsc",
+    "dsc_sha256": "c698880b0d9db94797fc353085d05d736feb600805f1b40eec9a158397a575d7",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91": {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "changed_paths": [
+      "debian/rules"
+    ],
+    "dsc": "libunwind_1.8.1-0.1.dsc",
+    "dsc_sha256": "3c4b5ec3a37a607eb82432b06df23329b290db5910638b072e3b8c29b2ff9f6d",
+    "source_format": "3.0 (quilt)",
+    "status": "repacked"
+  },
+  "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  },
+  "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889": {
+    "reason": "no_patch_generated",
+    "status": "not_applicable"
+  }
+}

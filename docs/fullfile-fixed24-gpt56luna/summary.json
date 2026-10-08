@@ -1,0 +1,549 @@
+{
+  "analysis_date": "2026-10-08",
+  "by_direction": {
+    "aarch64-to-x86_64": {
+      "attempt_count": 14,
+      "attempt_elapsed_seconds": 1933.923,
+      "denominator": 12,
+      "estimated_cost_cny": 0.9994149,
+      "estimated_cost_plus_reservation_cny": 1.3083609,
+      "final_error_classes": {
+        "TimeoutError": 1,
+        "model_connection_error": 2,
+        "repeated_tool_call": 2,
+        "round_budget_exhausted": 1
+      },
+      "input_tokens": 1456572,
+      "model_calls": 78,
+      "output_tokens": 46471,
+      "status_counts": {
+        "build_failed": 1,
+        "model_error": 6,
+        "success": 5
+      },
+      "success_rate": 0.4166666666666667,
+      "success_wilson_95": [
+        0.19326,
+        0.680489
+      ],
+      "total_tokens": 1503043,
+      "unmetered_reserved_cost_cny": 0.308946
+    },
+    "overall": {
+      "attempt_count": 34,
+      "attempt_elapsed_seconds": 4271.57,
+      "denominator": 24,
+      "estimated_cost_cny": 2.5108512,
+      "estimated_cost_plus_reservation_cny": 3.2593416,
+      "final_error_classes": {
+        "TimeoutError": 1,
+        "model_connection_error": 2,
+        "model_http_524": 2,
+        "repeated_tool_call": 3,
+        "round_budget_exhausted": 2,
+        "token_reservation_exhausted": 1
+      },
+      "input_tokens": 3731800,
+      "model_calls": 193,
+      "output_tokens": 100656,
+      "status_counts": {
+        "build_failed": 1,
+        "model_error": 11,
+        "success": 12
+      },
+      "success_rate": 0.5,
+      "success_wilson_95": [
+        0.314274,
+        0.685726
+      ],
+      "total_tokens": 3832456,
+      "unmetered_reserved_cost_cny": 0.7484904
+    },
+    "x86_64-to-aarch64": {
+      "attempt_count": 20,
+      "attempt_elapsed_seconds": 2337.647,
+      "denominator": 12,
+      "estimated_cost_cny": 1.5114363,
+      "estimated_cost_plus_reservation_cny": 1.9509807,
+      "final_error_classes": {
+        "model_http_524": 2,
+        "repeated_tool_call": 1,
+        "round_budget_exhausted": 1,
+        "token_reservation_exhausted": 1
+      },
+      "input_tokens": 2275228,
+      "model_calls": 115,
+      "output_tokens": 54185,
+      "status_counts": {
+        "model_error": 5,
+        "success": 7
+      },
+      "success_rate": 0.5833333333333334,
+      "success_wilson_95": [
+        0.319511,
+        0.80674
+      ],
+      "total_tokens": 2329413,
+      "unmetered_reserved_cost_cny": 0.4395444
+    }
+  },
+  "code_commit_counts": {
+    "2274109bb8b1b2aa49b68a30e4aec2f0a1c511ec": 1,
+    "2ef95484ccf2190691362c6a51950854293866a7": 2,
+    "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45": 2,
+    "7ef7253554bd29825b6488f85a19d5f43c66d44f": 2,
+    "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8": 2,
+    "b16b71cac8fbd21d3ec0588a24be6d7220b14a60": 21,
+    "bd7594122bb8b07c50c64bc6e4231e760154d38d": 1,
+    "db2cb0bd4ec74323383fa1a67a05597ac061e0f4": 2,
+    "fa153d2bf648b3373d13de9cf9100568c2806c9b": 1
+  },
+  "cost_note": "Recorded CNY estimates and unmetered reservations, not provider invoice; failed requests may omit usage.",
+  "dataset_archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+  "dataset_manifest_sha256": "375ce50f7a7ea1ae2d6ff868d0b82ff4564c447db05abbdcb2b24d6aec9351c3",
+  "elapsed_note": "Sum of model-stage attempts; excludes offline builds; not batch wall-clock time.",
+  "evidence_recheck": {
+    "log_files_sha256_verified": 932,
+    "new_builds": 0,
+    "new_model_calls": 0,
+    "public_source_cases_verified": 24,
+    "success_cases_verified": 12
+  },
+  "final_model_error_phase_counts": {
+    "after_logged_model_decision": 9,
+    "before_first_logged_model_decision": 2
+  },
+  "first_attempt_local_status_counts": {
+    "build_failed": 1,
+    "model_error": 13,
+    "success": 10
+  },
+  "historical_model_error_attempt_count": 21,
+  "intermediate_model_error_attempt_count": 10,
+  "limitations": [
+    "Historical controller, protocol and budgets changed between attempts.",
+    "Two final successes followed explicit retries; first-attempt view is exported separately.",
+    "Model/HTTP errors remain failures in the denominator; API errors do not isolate model capability."
+  ],
+  "model": "gpt-5.6-luna",
+  "parameter_profile_count": 12,
+  "parameter_profiles": [
+    {
+      "attempts": [
+        {
+          "attempt": 8,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "2274109bb8b1b2aa49b68a30e4aec2f0a1c511ec",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 16,
+          "seconds": 600,
+          "tokens": 500000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 9,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 16,
+          "seconds": 600,
+          "tokens": 500000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 3,
+          "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9"
+        }
+      ],
+      "parameters": {
+        "code_commit": "2ef95484ccf2190691362c6a51950854293866a7",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 16,
+          "seconds": 600,
+          "tokens": 500000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 80000
+        },
+        "model_parameters": {
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 2,
+          "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9"
+        }
+      ],
+      "parameters": {
+        "code_commit": "45cb1eeed6234d19100a238dd5c61d4ab2f3ac45",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 80000
+        },
+        "model_parameters": {
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 3,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        },
+        {
+          "attempt": 4,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "7ef7253554bd29825b6488f85a19d5f43c66d44f",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 160000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290"
+        }
+      ],
+      "parameters": {
+        "code_commit": "97314fcf4c7c5eb5ce0e14f5828b5f65aee77fe8",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 80000
+        },
+        "model_parameters": {
+          "max_completion_tokens": 16000,
+          "response_format": "json_object"
+        },
+        "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+        }
+      ],
+      "parameters": {
+        "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 16,
+          "seconds": 600,
+          "tokens": 500000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3"
+        },
+        {
+          "attempt": 1,
+          "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17"
+        }
+      ],
+      "parameters": {
+        "code_commit": "b16b71cac8fbd21d3ec0588a24be6d7220b14a60",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 16,
+          "seconds": 600,
+          "tokens": 500000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 7,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "bd7594122bb8b07c50c64bc6e4231e760154d38d",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 160000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 5,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        },
+        {
+          "attempt": 6,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "db2cb0bd4ec74323383fa1a67a05597ac061e0f4",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 160000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 2,
+          "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+        }
+      ],
+      "parameters": {
+        "code_commit": "fa153d2bf648b3373d13de9cf9100568c2806c9b",
+        "limits": {
+          "currency": "CNY",
+          "input_price_per_m": 0.6,
+          "max_cost": 10.0,
+          "output_price_per_m": 2.7,
+          "rounds": 12,
+          "seconds": 600,
+          "tokens": 80000
+        },
+        "model_parameters": {
+          "json_mode": true,
+          "max_output_tokens": 16000,
+          "protocol": "responses"
+        },
+        "prompt_sha256": "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900"
+      }
+    }
+  ],
+  "prompt_hash_counts": {
+    "33ba859a8a934516da82a95f562eb3055443a918c53942d3cd0c625a9b778900": 20,
+    "bfbf79e98aa5897d2ee09149521875fdeabd76ddcea23b72aa50698c14c9d5d8": 14
+  },
+  "prompt_template_sha256": "2b7ec3d9b030af13fa39ea29a5e27ff36e00ab1e6f3b63efdfa04bf29176e6dc",
+  "provider_base_url": "https://ai.novacode.top/v1",
+  "round_limit_counts": {
+    "12": 10,
+    "16": 24
+  },
+  "schema_version": "buildbench.fullfile-fixed24-reference.1",
+  "scope": "fixed 24-case subset of historical 200-case experiment; includes explicit retries",
+  "source_commit": "b4ebbdae84be2d670f9451cb128cda3e5c149d2d",
+  "suite_sha256": "047fffce69666c2d7711acf25180b4675718f16e375a04c7ca9084e1d33570bc",
+  "token_limit_counts": {
+    "80000": 5,
+    "160000": 5,
+    "500000": 24
+  },
+  "validation_scope": "local clean replay, source rebuild, target build and .changes audit; not official feedback"
+}

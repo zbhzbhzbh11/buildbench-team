@@ -1,0 +1,218 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 1,
+    "package": "cysignals",
+    "source_arch": "aarch64",
+    "source_input_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 2,
+    "package": "libbpp-raa",
+    "source_arch": "aarch64",
+    "source_input_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 3,
+    "package": "libbpp-popgen",
+    "source_arch": "aarch64",
+    "source_input_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 4,
+    "package": "libbpp-seq",
+    "source_arch": "aarch64",
+    "source_input_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 5,
+    "package": "libgnomecanvasmm2.6",
+    "source_arch": "aarch64",
+    "source_input_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 6,
+    "package": "pyfftw",
+    "source_arch": "aarch64",
+    "source_input_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 7,
+    "package": "python-pysam",
+    "source_arch": "aarch64",
+    "source_input_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 8,
+    "package": "libbpp-core",
+    "source_arch": "aarch64",
+    "source_input_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 9,
+    "package": "pyml",
+    "source_arch": "aarch64",
+    "source_input_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 10,
+    "package": "python-reportlab",
+    "source_arch": "aarch64",
+    "source_input_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 11,
+    "package": "python-reportlab",
+    "source_arch": "x86_64",
+    "source_input_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 12,
+    "package": "eegdev",
+    "source_arch": "aarch64",
+    "source_input_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "direction": "aarch64-to-x86_64",
+    "ordinal": 13,
+    "package": "golang-github-evanw-esbuild",
+    "source_arch": "aarch64",
+    "source_input_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+    "target_arch": "x86_64"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 14,
+    "package": "golang-v2ray-core",
+    "source_arch": "x86_64",
+    "source_input_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 15,
+    "package": "rust-blake3",
+    "source_arch": "x86_64",
+    "source_input_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 16,
+    "package": "node-re2",
+    "source_arch": "x86_64",
+    "source_input_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 17,
+    "package": "lib2geom",
+    "source_arch": "x86_64",
+    "source_input_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 18,
+    "package": "r-cran-digest",
+    "source_arch": "x86_64",
+    "source_input_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 19,
+    "package": "ocaml-sedlex",
+    "source_arch": "x86_64",
+    "source_input_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 20,
+    "package": "python-jellyfish",
+    "source_arch": "x86_64",
+    "source_input_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 21,
+    "package": "lua-struct",
+    "source_arch": "x86_64",
+    "source_input_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 22,
+    "package": "libunwind",
+    "source_arch": "x86_64",
+    "source_input_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 23,
+    "package": "kdsoap",
+    "source_arch": "x86_64",
+    "source_input_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92",
+    "target_arch": "aarch64"
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "direction": "x86_64-to-aarch64",
+    "ordinal": 24,
+    "package": "xsimd",
+    "source_arch": "x86_64",
+    "source_input_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a",
+    "target_arch": "aarch64"
+  }
+]
