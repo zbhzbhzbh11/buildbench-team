@@ -1,0 +1,88 @@
+# ============================
+# Python-generated files
+# ============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# ============================
+# Virtual environments
+# ============================
+.env
+*.pem
+.venv/
+venv/
+ENV/
+
+# ============================
+# UV / Poetry lock artifacts
+# ============================
+*.lock
+uv.lock
+!uv.lock
+
+# ============================
+# Logs / Results / Temp outputs
+# ============================
+/auto_repair_results/
+/auto_repair_log_file/
+/auto_repair_log_files/
+/temp_workspace/
+/structured_logs_all/
+/parsed_templates_drain/
+/anomaly_detection_results/
+/runs/
+/drain3_state.bin
+/.superpowers/
+
+*.log
+*.out
+
+# Keep the committed smoke-test package, but do not commit a full downloaded dataset.
+/dataset/obs_data/*
+!/dataset/obs_data/risc_v/
+!/dataset/obs_data/risc_v/failed_postquantumcryptoengine/
+!/dataset/obs_data/risc_v/failed_postquantumcryptoengine/**
+!/dataset/obs_data/risc_v_reduced/
+!/dataset/obs_data/risc_v_reduced/failed_python-stomper/
+!/dataset/obs_data/risc_v_reduced/failed_python-stomper/**
+
+# ============================
+# IDE / Editor files
+# ============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ============================
+# OS junk files
+# ============================
+.DS_Store
+Thumbs.db
+
+# ============================
+# Jupyter / Data science
+# ============================
+.ipynb_checkpoints/
+*.pkl
+*.joblib
+
+# ============================
+# Build / Distribution artifacts
+# ============================
+build/
+dist/
+*.egg-info/
+
+# ============================
+# Artifact evaluation bundles
+# ============================
+/EvidenT-issta2026-artifact/
+/EvidenT-issta2026-artifact*.tar.gz
+/EvidenT-issta2026-artifact*.tar.gz.sha256
+/EvidenT-riscv-219-dataset/
+/EvidenT-riscv-219-dataset*.tar.gz
+/EvidenT-riscv-219-dataset*.tar.gz.sha256

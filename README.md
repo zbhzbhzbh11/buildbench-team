@@ -2,6 +2,8 @@
 
 Build-Bench 挑战赛（ICSE 2027）团队开发仓库。
 
+本分支新增 [EvidenT 修改版](evident/README.md)，项目源码位于 `evident/`。本次包含 RPM 归档处理、基于 SHA-256 的局部编辑、真实构建结果保存及相关回归测试，并保留上游许可证。进入 `evident/` 后按项目说明配置依赖、运行环境、数据集和知识库文件。
+
 当前版本为 **my-agent 0.3.0 通用修复开发基线**，源码、配置和自测位于 [`agent/`](agent/)，运行方法见 [Agent 使用说明](agent/README.md)。使用 Python 3.11 标准库，无第三方依赖。
 
 已完成证据提取、模型接口、受控修改与回滚流程。正式入口可在显式配置开发 Provider 后执行通用修复，但比赛 Provider 尚待接入。

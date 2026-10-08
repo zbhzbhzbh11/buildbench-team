@@ -1,0 +1,31 @@
+[project]
+name = "evident-repair"
+version = "0.1.0"
+description = "Evidence-preserving system-level package repair artifact"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "drain3>=0.9.11",
+    "httpx>=0.28.1",
+    "mcp>=1.26.0",
+    "numpy>=2.4.1",
+    "openai>=2.16.0",
+    "pandas>=3.0.0",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.12.0",
+    "python-dotenv>=1.2.1",
+    "python-multipart>=0.0.22",
+    "pyyaml>=6.0.3",
+    "requests>=2.32.5",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.0",
+    "sse-starlette>=3.2.0",
+    "starlette>=0.52.1",
+    "tree-sitter>=0.25.2",
+    "tree-sitter-cpp>=0.23.4",
+    "tree-sitter-go>=0.25.0",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-rust>=0.24.0",
+    "tree-sitter-typescript>=0.23.2",
+    "uvicorn>=0.40.0",
+]
