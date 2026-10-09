@@ -1,0 +1,66 @@
+# DeepSeek Context and Budget Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** 保持硬保护，让正式 Agent 在有限预算内完成证据取证、合法编辑与可信收尾。
+
+**Architecture:** 审计历史不可变。根据已观察事实重建模型上下文，以完整实际请求体进行有限预检；阶段输出额度低于独立上限。正式单控制器不获得构建能力，宿主在退出后验证冻结候选。
+
+**Tech Stack:** Python 3.11 标准库；现有 DeepSeek Responses/native；现有 Debian 宿主验证工具。
+
+**Spec:** `D:/竞赛/build-bench/文档/DeepSeek上下文与预算优化执行提示词.md`（用户明确授权实施、限定实测与正常推送，不为常规内部设计再次审批）。
+
+## Global Constraints
+
+- 新分支 `feature/deepseek-context-budget`；main `26b5725e8e04652ce8f78d9ce29bfcf862f29b82`，集成基点 `40268887b5531df6f94f266888b85f2db9ce9dca`；原受测 Agent `c9f38acb07f74cd74495b3d0a1d8c64dc037ac04`。
+- 本轮只调用 deepseek-flash、https://api.deepseek.com、responses/native、reasoning.effort=none、stream=false；不打印凭据。
+- 新共享账本：人民币3元、HTTP总30、smoke最多6、A(case1)/B(case2)各12；每例80000 Token/600秒；默认最大输出4096，阶段512～4096；HTTP超时<=60秒。
+- 完整目标构建<=4、并发1、超时<=1800秒；只使用固定 cysignals Case，不增加 reportlab/24/200/其他模型/官方上传/PR。
+- 保留 UTF-8 字节加512的输入保守预留、未知用量计费、重启和单调时钟保护。不改变历史证据或账本。
+- 保留 native ID 配对、严格 JSON 兼容、源码版本与覆盖保护、事务、候选绑定。正式包无 shell/构建工具和宿主依赖；知识库不扩建。
+- 每次提交前更新仓库外开发进度。明确路径暂存；正常推送新分支。
+
+## Review Focus
+
+- 含多字节长源码和大工具 schema 的完整负载必须纳入预检，最终发送不能额外注入内容。
+- 重复或重叠读取不能误判新证据；摘要不能冒充全文，编辑后旧摘要必须失效。
+- 截断导致的输出增长有限，最低合法额度与剩余额度不足必须准确终止。
+- native 多调用组及 JSON 对话在压缩后合法，最近回执与必要局部编辑片段仍可见。
+- 中断/未知 usage/跨进程恢复不能退款或重置；未发送预检不计HTTP。
+
+### Task 1: Formal context, request planning and progress integration
+
+**Files:** `agent/src/context_manager.py`, `agent/src/request_planner.py`（或等价职责）；`controller.py`, `budget.py`, `providers.py`, `main.py`, `runtime_config.py`；必要行为测试；Agent版本与README。
+
+**Interfaces:** 消费已观察日志、源码版本/覆盖、诊断、知识与编辑回执；产生可重建模型历史、实际请求体、逐轮预检记录与准确终止。只在一次控制循环内部使用。
+
+- [ ] 写失败测试：多轮长源码仍能局部编辑；重复/重叠/编辑后读取；native配对/JSON；大schema计入预检；可调整继续/不可发送零HTTP；截断增长/实际发送一致；未知用量/重启。
+- [ ] 执行针对性测试确认缺陷，再实现结构化证据、有限3步预检、阶段额度、具体覆盖进展及统计。
+- [ ] 运行正式完整离线回归，保留RED/GREEN输出。提交前独立审查差异并修复。
+
+### Task 2: Frozen single-provider A/B and candidate validation
+
+**Files:** 宿主实验入口（仓库外运行脚本或 `tools/`）、新原始结果目录、冻结manifest与脱敏摘要。
+
+**Interfaces:** A=0.4.1独立快照，B=Task1冻结版本；同一可信原树/初始日志/环境/RAG/4096上限；共享新Ledger、独立CaseBudget；宿主复用 `formal_case_validation.py`。
+
+- [ ] 重建旧DeepSeek请求并统计初始日志/schema/历史/输出/停止余量，保存结果。核对官方CLI/本地联网与配置路径及官方价格资料。
+- [ ] 准备同输入A/B工作区、纯Agent快照、DPAPI受控管道注入；记录smoke→A→B固定顺序和来源/候选/环境/知识/配置SHA。
+- [ ] 离线通过与接口可用后，仅一次真实smoke（<=6）→A（<=12）→B（<=12）。冻结期间不改代码；所有请求入账。
+- [ ] 逐项核对原树绑定，不能证明可复用则计量新原树构建。非空候选干净重放/源包/完整目标构建；空候选不重复构建。
+
+### Task 3: Official package, evidence, report and push
+
+**Files:** `docs/deepseek-context-budget-validation-20261009.md`、脱敏证据索引；仓库外进度与ZIP。
+
+**Interfaces:** 消费Task1/2不可变证据；交付代码、能力矩阵、实际结果和分支。
+
+- [ ] Windows与正式Python3.11 Linux完整离线回归。涉及宿主工具时相应测试。
+- [ ] 实际CLI支持的check/package；逐文件核对ZIP/受测Agent，密钥匹配检查。无官方注入路径时不重复ready构建，状态仍未ready。
+- [ ] 保存所有A/B结果，分别记录实际修复、候选、预检、usage、费用、构建与限制。更新架构和五项能力矩阵。
+- [ ] 更新外部开发进度，审查、提交、正常push；核对远端HEAD与干净工作树。
+
+## Execution ledger
+
+- 2026-10-09：工作树干净，已更新main并建立新分支，快进合入正式集成；没有新增模型或构建调用。
+- 旧DeepSeek C1累计35246、C2累计35791；每轮预留38196～60206，输出16000；C1初始上下文25619字节，C2初始13294字节，确认瓶颈为下一请求保守预留及长期固定取证历史。
