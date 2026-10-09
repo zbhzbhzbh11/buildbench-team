@@ -1,0 +1,215 @@
+{
+  "record_type": "paid synthetic interface; not real repair",
+  "rounds": [
+    {
+      "attempt": 1,
+      "wire": {
+        "attempt": 1,
+        "actual_body_bytes": 8264,
+        "actual_body_sha256": "e3c5beb43615267e02b35364cb5e37d97f335a3ad4cba4ebae32be788275b5c8",
+        "max_output": 2048,
+        "timeout": 60
+      },
+      "preflight": {
+        "sent": true,
+        "phase": "evidence",
+        "original_input_bytes": 8264,
+        "input_bytes": 8264,
+        "configured_output_cap": 4096,
+        "stage_output_cap": 4096,
+        "input_estimate_tokens": 8776,
+        "max_output": 2048,
+        "reserved_tokens": 10824,
+        "remaining_tokens_before": 80000,
+        "known_actual_tokens_before": 0,
+        "unknown_reserved_tokens_before": 0,
+        "body_sha256": "e3c5beb43615267e02b35364cb5e37d97f335a3ad4cba4ebae32be788275b5c8",
+        "adjustments": [
+          {
+            "level": 0,
+            "input_bytes": 8264,
+            "input_estimate_tokens": 8776,
+            "max_output": 2048,
+            "reserved_tokens": 10824,
+            "code": null,
+            "compressed_groups": 0,
+            "retained_source_paths": [],
+            "model_visible_source_ranges": {}
+          }
+        ],
+        "adjustment_steps": 0,
+        "not_sent_reason": null,
+        "compressed_groups": 0,
+        "retained_source_paths": [],
+        "level": 0,
+        "model_visible_source_ranges": {},
+        "attempt": 1,
+        "case_record_id": "4498ea8ca27541249fcad1568d678f54",
+        "global_record_id": "ceb21ef8a03f45e498a25c0b0fc6f5e2",
+        "timeout_seconds": 60,
+        "usage": {
+          "prompt_tokens": 2220,
+          "completion_tokens": 98,
+          "request_id": "8155e3a2-e522-42d0-9dba-38ff0c685dc5",
+          "model": "deepseek-flash"
+        },
+        "error": "body_text_in_native_mode",
+        "accounting": "known",
+        "remaining_tokens_after": 77682
+      },
+      "actions": [
+        "read_file",
+        "read_log_window"
+      ],
+      "protocol_error": "body_text_in_native_mode",
+      "pairable": true,
+      "usage": {
+        "prompt_tokens": 2220,
+        "completion_tokens": 98
+      },
+      "charged_cny": "0.005224"
+    },
+    {
+      "attempt": 2,
+      "wire": {
+        "attempt": 2,
+        "actual_body_bytes": 9286,
+        "actual_body_sha256": "47acce036ddb40e583a6077837d26759d305c499018e95140833d08e3846328d",
+        "max_output": 2048,
+        "timeout": 60
+      },
+      "preflight": {
+        "sent": true,
+        "phase": "evidence",
+        "original_input_bytes": 9286,
+        "input_bytes": 9286,
+        "configured_output_cap": 4096,
+        "stage_output_cap": 4096,
+        "input_estimate_tokens": 9798,
+        "max_output": 2048,
+        "reserved_tokens": 11846,
+        "remaining_tokens_before": 77682,
+        "known_actual_tokens_before": 2318,
+        "unknown_reserved_tokens_before": 0,
+        "body_sha256": "47acce036ddb40e583a6077837d26759d305c499018e95140833d08e3846328d",
+        "adjustments": [
+          {
+            "level": 0,
+            "input_bytes": 9286,
+            "input_estimate_tokens": 9798,
+            "max_output": 2048,
+            "reserved_tokens": 11846,
+            "code": null,
+            "compressed_groups": 0,
+            "retained_source_paths": [],
+            "model_visible_source_ranges": {}
+          }
+        ],
+        "adjustment_steps": 0,
+        "not_sent_reason": null,
+        "compressed_groups": 0,
+        "retained_source_paths": [],
+        "level": 0,
+        "model_visible_source_ranges": {},
+        "attempt": 2,
+        "case_record_id": "f196965e46df4e258e32321739f28580",
+        "global_record_id": "8e4bcf7c3d684d20870bbdcbca4792cd",
+        "timeout_seconds": 60,
+        "usage": {
+          "prompt_tokens": 2434,
+          "completion_tokens": 270,
+          "request_id": "2523f7d9-d377-4fa7-bfba-825d1a8757d0",
+          "model": "deepseek-flash"
+        },
+        "error": "body_text_in_native_mode",
+        "accounting": "known",
+        "remaining_tokens_after": 74978
+      },
+      "actions": [
+        "finish"
+      ],
+      "protocol_error": "body_text_in_native_mode",
+      "pairable": true,
+      "usage": {
+        "prompt_tokens": 2434,
+        "completion_tokens": 270
+      },
+      "charged_cny": "0.007028"
+    },
+    {
+      "attempt": 3,
+      "wire": {
+        "attempt": 3,
+        "actual_body_bytes": 10237,
+        "actual_body_sha256": "595b64f22f608f7e90d12d3fc17e20566cf1f9c19e221b97c0dd9be5d7b5a540",
+        "max_output": 2048,
+        "timeout": 60
+      },
+      "preflight": {
+        "sent": true,
+        "phase": "evidence",
+        "original_input_bytes": 10237,
+        "input_bytes": 10237,
+        "configured_output_cap": 4096,
+        "stage_output_cap": 4096,
+        "input_estimate_tokens": 10749,
+        "max_output": 2048,
+        "reserved_tokens": 12797,
+        "remaining_tokens_before": 74978,
+        "known_actual_tokens_before": 5022,
+        "unknown_reserved_tokens_before": 0,
+        "body_sha256": "595b64f22f608f7e90d12d3fc17e20566cf1f9c19e221b97c0dd9be5d7b5a540",
+        "adjustments": [
+          {
+            "level": 0,
+            "input_bytes": 10237,
+            "input_estimate_tokens": 10749,
+            "max_output": 2048,
+            "reserved_tokens": 12797,
+            "code": null,
+            "compressed_groups": 0,
+            "retained_source_paths": [],
+            "model_visible_source_ranges": {}
+          }
+        ],
+        "adjustment_steps": 0,
+        "not_sent_reason": null,
+        "compressed_groups": 0,
+        "retained_source_paths": [],
+        "level": 0,
+        "model_visible_source_ranges": {},
+        "attempt": 3,
+        "case_record_id": "61eb1178ed9e4e8a8f4bba51c2b9f0fd",
+        "global_record_id": "a1ab3edd52364d2e9d7a6f1b34aa1fc6",
+        "timeout_seconds": 60,
+        "usage": {
+          "prompt_tokens": 2632,
+          "completion_tokens": 172,
+          "request_id": "2ab74a33-01a2-4e19-bc53-e885b756b542",
+          "model": "deepseek-flash"
+        },
+        "error": null,
+        "accounting": "known",
+        "remaining_tokens_after": 72174
+      },
+      "actions": [
+        "finish"
+      ],
+      "protocol_error": null,
+      "pairable": true,
+      "usage": {
+        "prompt_tokens": 2632,
+        "completion_tokens": 172
+      },
+      "charged_cny": "0.00664"
+    }
+  ],
+  "termination": {
+    "kind": "model_finished",
+    "code": "finish"
+  },
+  "disk_check": false,
+  "candidate_sha256": "6d94371b2601a1eeaff7d652c743f0ba881a9f2c5c5ef72becf7fd8b1840cdc1",
+  "baseline_sha256": "6d94371b2601a1eeaff7d652c743f0ba881a9f2c5c5ef72becf7fd8b1840cdc1",
+  "modified_paths": []
+}

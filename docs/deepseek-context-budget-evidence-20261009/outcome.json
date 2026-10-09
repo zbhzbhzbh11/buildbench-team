@@ -1,0 +1,32 @@
+{
+  "run_id": "20261009T221525",
+  "frozen_code_commit": "20b6c94497c8c7c72f9bac1f376364a78fa8b250",
+  "new_verified_repairs": 0,
+  "synthetic_interface_passed": false,
+  "smoke_http": 3,
+  "A": {
+    "status": "not_run",
+    "reason": "smoke_read_edit_finish_failed; paid dependency stopped",
+    "http_attempts": 0
+  },
+  "B": {
+    "status": "not_run",
+    "reason": "smoke_read_edit_finish_failed; paid dependency stopped",
+    "http_attempts": 0
+  },
+  "candidate_validation": "not_run_no_real_case_candidate; original control only",
+  "original_failure_reproduced": true,
+  "http_attempts_total": 3,
+  "http_cap": 30,
+  "known_input_tokens": 7286,
+  "known_output_tokens": 540,
+  "known_total_tokens": 7826,
+  "unknown_usage_reserved_tokens": 0,
+  "conservative_cost_estimate_cny": 0.018892,
+  "cost_cap_cny": 3,
+  "cost_is_invoice": false,
+  "full_builds": 1,
+  "build_cap": 4,
+  "no_model_rerun": true,
+  "official_ready": "not_run_current_rc3_network_and_injection_block"
+}

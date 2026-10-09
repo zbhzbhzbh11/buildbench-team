@@ -1,0 +1,88 @@
+{
+  "schema_version": "deepseek-context-freeze.1",
+  "created_utc": "2026-10-09T14:55:28.060704+00:00",
+  "baseline_commit": "c9f38acb07f74cd74495b3d0a1d8c64dc037ac04",
+  "code_commit": "20b6c94497c8c7c72f9bac1f376364a78fa8b250",
+  "agent_snapshots": {
+    "A": "/home/han/deepseek-context-budget-20261009T221525/agents/A",
+    "B": "/home/han/deepseek-context-budget-20261009T221525/agents/B"
+  },
+  "agent_hashes": {
+    "A": "a0760ca7583e2f5fa1c7b859f0006ce30124e4746de3965deb5669183002e482",
+    "B": "adbd61651eee7c38df6716fbafd98993bd373b50a723dcb48c51182d21845114"
+  },
+  "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+  "input_sha256": "eeb9dd5f5f7e1bc2ca27b59e589110a46a76683672d193ef226f011d61932392",
+  "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+  "environment": {
+    "schema_version": "environment.1",
+    "source_arch": "aarch64",
+    "target_arch": "x86_64",
+    "direction": "aarch64->x86_64",
+    "ecosystem": "debian",
+    "build_system": "autotools",
+    "toolchain_version": "unknown",
+    "discovery": {
+      "ecosystem": [
+        "debian"
+      ],
+      "build_system": [
+        "autotools",
+        "python",
+        "make"
+      ]
+    }
+  },
+  "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
+  "knowledge_sha256": "2968629a175b10c50fa382213ef1642a304e0ae94604bb46990a184cb0c371e5",
+  "model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com",
+    "protocol": "responses",
+    "mode": "native",
+    "parameters": {
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "stream": false,
+    "key_environment": "DEEPSEEK_API_KEY"
+  },
+  "budget": {
+    "max_cny": 3,
+    "total_http": 30,
+    "smoke": 6,
+    "A": 12,
+    "B": 12,
+    "case_tokens": 80000,
+    "case_seconds": 600,
+    "max_output": 4096,
+    "max_builds": 4,
+    "build_seconds": 1800,
+    "build_concurrency": 1
+  },
+  "run_order": [
+    "smoke",
+    "A",
+    "B"
+  ],
+  "rag": true,
+  "runtime": "WSL Python3.12.3 for both model runs; formal Python3.11 separately tested",
+  "prices": {
+    "input_cny_per_m": 2,
+    "output_cny_per_m": 8,
+    "basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice"
+  },
+  "validation_mode": "formal_initial_log_only_then_exit_host_validation",
+  "original_control": {
+    "result_sha256": "c83605c2df56f349ee05f75486ca5a37a465d03b84656fac63783cb45a195775",
+    "build_log_sha256": "18909f8c135f5523fce92b853d33ce8d997c1878470a4300f24f314d81ed033f",
+    "failure_reproduced": true,
+    "shared_error_signatures": [
+      "help2man: can't get `--help' info from <SOURCE>/debian/adhoc/wrappers/cysignals-CSI"
+    ],
+    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50"
+  }
+}

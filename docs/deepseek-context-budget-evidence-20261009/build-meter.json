@@ -1,0 +1,16 @@
+{
+  "attempts": [
+    {
+      "cleanup_confirmed": true,
+      "finished_ns": 1791555986866418608,
+      "id": "4d0fe9c747d04390a2fe44b3842051b0",
+      "identity": "{\"candidate_sha256\": \"d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59\", \"case_id\": \"launchpad-focal-arm64-amd64-cysignals-efa90da21cf9\", \"environment_sha256\": \"6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50\"}",
+      "kind": "baseline",
+      "reserved_ns": 1791555886523734116,
+      "started_ns": 1791555886621289625,
+      "status": "build_failed"
+    }
+  ],
+  "max_build_calls": 4,
+  "schema_version": "formal-build-meter.1"
+}

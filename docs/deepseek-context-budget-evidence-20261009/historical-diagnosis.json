@@ -1,0 +1,106 @@
+{
+  "source_run": "/mnt/d/竞赛/build-bench/测试结果/fullfile-evident-success-first-20261009T190000",
+  "results": [
+    {
+      "stage": "case1",
+      "requests": [
+        {
+          "attempt": 1,
+          "reservation_payload_bytes": 34009,
+          "reserved_input_tokens": 34521,
+          "output_limit": 16000,
+          "known_input_tokens": 11514,
+          "known_output_tokens": 114,
+          "remaining_tokens_after": 68372
+        },
+        {
+          "attempt": 2,
+          "reservation_payload_bytes": 35075,
+          "reserved_input_tokens": 35587,
+          "output_limit": 16000,
+          "known_input_tokens": 11706,
+          "known_output_tokens": 55,
+          "remaining_tokens_after": 56611
+        },
+        {
+          "attempt": 3,
+          "reservation_payload_bytes": 35570,
+          "reserved_input_tokens": 36082,
+          "output_limit": 16000,
+          "known_input_tokens": 11804,
+          "known_output_tokens": 53,
+          "remaining_tokens_after": 44754
+        }
+      ],
+      "known_tokens": 35246,
+      "remaining_tokens": 44754,
+      "termination": {
+        "kind": "budget_exhausted",
+        "code": "token_budget_exhausted"
+      },
+      "saved_history_bytes": 40906,
+      "initial_message_bytes": 25619,
+      "system_bytes": 1107,
+      "schema_increment_bytes": 4001,
+      "saved_final_request_pretty_bytes": 49588,
+      "next_reserved_tokens": 66100,
+      "reconstruction_limit": "Saved history was compacted by0.4.1. Final retained request is reproducible; exact intermediate content cannot be fully reconstructed. Ledger records bind all sent reservations and usage."
+    },
+    {
+      "stage": "case2",
+      "requests": [
+        {
+          "attempt": 1,
+          "reservation_payload_bytes": 21684,
+          "reserved_input_tokens": 22196,
+          "output_limit": 16000,
+          "known_input_tokens": 5578,
+          "known_output_tokens": 99,
+          "remaining_tokens_after": 74323
+        },
+        {
+          "attempt": 2,
+          "reservation_payload_bytes": 22719,
+          "reserved_input_tokens": 23231,
+          "output_limit": 16000,
+          "known_input_tokens": 5752,
+          "known_output_tokens": 83,
+          "remaining_tokens_after": 68488
+        },
+        {
+          "attempt": 3,
+          "reservation_payload_bytes": 43694,
+          "reserved_input_tokens": 44206,
+          "output_limit": 16000,
+          "known_input_tokens": 14098,
+          "known_output_tokens": 87,
+          "remaining_tokens_after": 54303
+        },
+        {
+          "attempt": 4,
+          "reservation_payload_bytes": 35726,
+          "reserved_input_tokens": 36238,
+          "output_limit": 16000,
+          "known_input_tokens": 10007,
+          "known_output_tokens": 87,
+          "remaining_tokens_after": 44209
+        }
+      ],
+      "known_tokens": 35791,
+      "remaining_tokens": 44209,
+      "termination": {
+        "kind": "budget_exhausted",
+        "code": "token_budget_exhausted"
+      },
+      "saved_history_bytes": 43674,
+      "initial_message_bytes": 13294,
+      "system_bytes": 1107,
+      "schema_increment_bytes": 4001,
+      "saved_final_request_pretty_bytes": 52334,
+      "next_reserved_tokens": 68846,
+      "reconstruction_limit": "Saved history was compacted by0.4.1. Final retained request is reproducible; exact intermediate content cannot be fully reconstructed. Ledger records bind all sent reservations and usage."
+    }
+  ],
+  "new_http_calls": 0,
+  "new_build_calls": 0
+}

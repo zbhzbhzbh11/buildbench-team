@@ -1,0 +1,163 @@
+{
+  "real_http_attempts": 0,
+  "identical_input_and_script": true,
+  "A_commit": "c9f38acb07f74cd74495b3d0a1d8c64dc037ac04",
+  "offline_archive_commit": "40268887b5531df6f94f266888b85f2db9ce9dca",
+  "archive_agent_equal_to_A": true,
+  "limits": "Synthetic behavioral regression only; no real-model repair claim.",
+  "A": {
+    "version": "0.4.1",
+    "method": "fullfile-evident-success-first.1",
+    "initial_log_sha256": "4afb967bc2e66e84c0d77098b3d79d9727165855e47eac7c88fbcf78d1773880",
+    "initial_main_sha256": "e0c06b8549ad5cc80d6bdbd25e1de2a6bfdd67ee1d94676d7863bf6e82d2c32c",
+    "initial_long_sha256": "40599b3598efd07097fe6ca0fc060f19178a5fb38f25360a7cc870244d3288f4",
+    "configured_max_output": 4096,
+    "token_limit": 80000,
+    "max_calls": 12,
+    "seconds": 600,
+    "real_http_attempts": 0,
+    "scripted_attempts": 4,
+    "requests": [
+      {
+        "number": 1,
+        "wire_bytes": 6750,
+        "body_sha256": "0593a4c8f89b3058af606d7e5640f222a379828b9b0f88dbcc94b27d29b448d3",
+        "max_output": 4096,
+        "action": "read_file",
+        "preflight_input_bytes": 9871,
+        "reserved_tokens": 14479
+      },
+      {
+        "number": 2,
+        "wire_bytes": 7280,
+        "body_sha256": "d417f10995f03fead58b94f8d4eb313d0decd773259a67486c0c62bca6359559",
+        "max_output": 4096,
+        "action": "read_file",
+        "preflight_input_bytes": 10463,
+        "reserved_tokens": 15071
+      },
+      {
+        "number": 3,
+        "wire_bytes": 32407,
+        "body_sha256": "8830936421f0fcc2360470f401ea15d244c3a2dfdc4864591bf6ea89e8131bcb",
+        "max_output": 4096,
+        "action": "read_file",
+        "preflight_input_bytes": 35652,
+        "reserved_tokens": 40260
+      },
+      {
+        "number": 4,
+        "wire_bytes": 57542,
+        "body_sha256": "5f8f9a23245a6d048570ef9f74b3d7563cbffb5c9378eb0cbeff47fba75ff07f",
+        "max_output": 4096,
+        "action": "read_file",
+        "preflight_input_bytes": 60849,
+        "reserved_tokens": 65457
+      }
+    ],
+    "termination": {
+      "kind": "budget_exhausted",
+      "code": "token_budget_exhausted"
+    },
+    "modified_paths": [],
+    "arrived_at_edit": false,
+    "applied_edit": false,
+    "audit_bytes": 77590,
+    "next_unsent_body_bytes": 82679,
+    "next_unsent_preflight_bytes": 86048,
+    "remaining_tokens": 79800
+  },
+  "B": {
+    "version": "0.4.2",
+    "method": "fullfile-evident-context-budget.1",
+    "initial_log_sha256": "4afb967bc2e66e84c0d77098b3d79d9727165855e47eac7c88fbcf78d1773880",
+    "initial_main_sha256": "e0c06b8549ad5cc80d6bdbd25e1de2a6bfdd67ee1d94676d7863bf6e82d2c32c",
+    "initial_long_sha256": "40599b3598efd07097fe6ca0fc060f19178a5fb38f25360a7cc870244d3288f4",
+    "configured_max_output": 4096,
+    "token_limit": 80000,
+    "max_calls": 12,
+    "seconds": 600,
+    "real_http_attempts": 0,
+    "scripted_attempts": 7,
+    "requests": [
+      {
+        "number": 1,
+        "wire_bytes": 8654,
+        "body_sha256": "379da86a649e2b8d1093c54b2edd8c8621f48d01cf8663852509817d41f83eb7",
+        "max_output": 2048,
+        "action": "read_file",
+        "preflight_input_bytes": 8654,
+        "reserved_tokens": 11214
+      },
+      {
+        "number": 2,
+        "wire_bytes": 9734,
+        "body_sha256": "3847949beea43ae11463432500a4a77ac1b3675b1612890682abab2862c23ee3",
+        "max_output": 2048,
+        "action": "read_file",
+        "preflight_input_bytes": 9734,
+        "reserved_tokens": 12294
+      },
+      {
+        "number": 3,
+        "wire_bytes": 43336,
+        "body_sha256": "153b782eed7617625414d9cef2edfb5cda41122a7213fc20f240edcbb6677906",
+        "max_output": 2048,
+        "action": "read_file",
+        "preflight_input_bytes": 43336,
+        "reserved_tokens": 45896
+      },
+      {
+        "number": 4,
+        "wire_bytes": 71824,
+        "body_sha256": "79dd1c36329474d753814a24dc6c6859516d37ff8edb5f0595d5b78c834e69e5",
+        "max_output": 2048,
+        "action": "read_file",
+        "preflight_input_bytes": 71824,
+        "reserved_tokens": 74384
+      },
+      {
+        "number": 5,
+        "wire_bytes": 71843,
+        "body_sha256": "8b02124c443f44f784c440dc2e3e6ab4b3c410946df4fa7f17bdbd8303018b8e",
+        "max_output": 2048,
+        "action": "read_file",
+        "preflight_input_bytes": 71843,
+        "reserved_tokens": 74403
+      },
+      {
+        "number": 6,
+        "wire_bytes": 71849,
+        "body_sha256": "934a258dac7ccfdc4dcc3d2bdae3178743d9a8c85f6f348c04e23f0f78bec22b",
+        "max_output": 2048,
+        "action": "apply_edits",
+        "preflight_input_bytes": 71849,
+        "reserved_tokens": 74409
+      },
+      {
+        "number": 7,
+        "wire_bytes": 60659,
+        "body_sha256": "5ba65b8839a15192d307cdf6dce6ca25848887610ae0262dff53ab7b4ef69ac1",
+        "max_output": 1024,
+        "action": "finish",
+        "preflight_input_bytes": 60659,
+        "reserved_tokens": 62195
+      }
+    ],
+    "termination": {
+      "kind": "model_finished",
+      "code": "finish",
+      "message": "candidate applied",
+      "candidate_has_net_modifications": true
+    },
+    "modified_paths": [
+      "input/main.c"
+    ],
+    "arrived_at_edit": true,
+    "applied_edit": true,
+    "audit_bytes": 104295,
+    "next_unsent_body_bytes": null,
+    "next_unsent_preflight_bytes": null,
+    "remaining_tokens": null
+  }
+}

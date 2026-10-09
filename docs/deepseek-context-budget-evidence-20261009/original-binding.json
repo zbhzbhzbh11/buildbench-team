@@ -1,0 +1,53 @@
+{
+  "historical_checks": {
+    "candidate": true,
+    "environment": true,
+    "profile": true,
+    "build_script": true,
+    "input_tree": true,
+    "input_files": true,
+    "log_hash": true,
+    "image": false,
+    "toolchain_records": true,
+    "new_dependency_resolution_proven": false
+  },
+  "reuse": "historical_input_evidence_only",
+  "reason": "Unpinned apt repositories require one new original control build; candidate environment compared afterward.",
+  "fresh_control": {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "status": "build_failed",
+    "exit_code": 2,
+    "phase": "build",
+    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
+    "validation_environment_sha256": "3bbb2fd65801494c84506537f2b5ffb019895ebbe50c7dc66de9aff6f25d1ca1",
+    "build_log_sha256": "18909f8c135f5523fce92b853d33ce8d997c1878470a4300f24f314d81ed033f",
+    "profile": {
+      "image": "ubuntu:20.04",
+      "platform": "linux/amd64",
+      "series": "focal",
+      "architecture": "amd64",
+      "binary_build": "all_packages_with_tests",
+      "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
+    },
+    "image": {
+      "Id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+      "Os": "linux",
+      "Architecture": "amd64",
+      "RepoDigests": [
+        "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
+      ]
+    },
+    "toolchain": {
+      "installed-packages.txt": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
+      "gcc-version.txt": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea",
+      "dpkg-version.txt": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69",
+      "kernel-architecture.txt": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
+    },
+    "elapsed_seconds": 97.852
+  },
+  "failure_reproduced": true,
+  "shared_error_signatures": [
+    "help2man: can't get `--help' info from <SOURCE>/debian/adhoc/wrappers/cysignals-CSI"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "agent": {
+    "Windows": {
+      "executed": 193,
+      "passed": 189,
+      "skipped": 4,
+      "failed": 0,
+      "raw": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009-implementation/Windows-full.txt"
+    },
+    "official_python311_linux": {
+      "executed": 193,
+      "passed": 192,
+      "skipped": 1,
+      "failed": 0,
+      "raw": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525/linux-python311-final-tests.txt"
+    }
+  },
+  "host": {
+    "Windows": {
+      "executed": 27,
+      "passed": 26,
+      "skipped": 1,
+      "failed": 0,
+      "raw": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525/windows-host-tests.txt"
+    },
+    "Linux": {
+      "executed": 27,
+      "passed": 27,
+      "skipped": 0,
+      "failed": 0,
+      "raw": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525/linux-host-tests.txt"
+    }
+  },
+  "skip_reasons": {
+    "Windows_agent": "POSIX executable mode/symlink permissions",
+    "Linux_agent": "Windows junction behavior",
+    "Windows_host": "Linux shell fixture"
+  },
+  "reviews": "Formal and host final verdict Yes, three Important context findings fixed; raw reports outside repo"
+}
