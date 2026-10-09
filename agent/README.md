@@ -1,4 +1,4 @@
-# my-agent 0.4.0 — FullFile + EvidenT 正式入口候选
+# my-agent 0.4.1 — FullFile + EvidenT 正式入口候选
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
 
@@ -13,6 +13,8 @@
 默认单 Case 600 秒、80000 token、12 次 HTTP、每次输出 4096 token；可在硬范围内调整 `BB_AGENT_MAX_SECONDS`、`BB_AGENT_TOKEN_LIMIT`、`BB_AGENT_MAX_ATTEMPTS`、`BB_AGENT_MAX_OUTPUT`。全局 Ledger 默认上限 10 元/90 次 HTTP，分模型最多 30 次，正式入口将账本放在自身 output。宿主实验使用一个共享账本串行跑三个模型，换 Case/进程不重置。用量未知时保留保守估算，已知用量替换预留；这不是供应商账单。设置 `BB_AGENT_RAG=0` 可关闭检索。
 
 状态保存在 `output/runtime-state/`。重新启动同一工作区保留原始源码和预算；未完成事务在任何模型请求前恢复。遇到遗留预算锁会拒绝运行，需要先确认没有其他写进程再处理，不能自动抢锁。该进程级路径检查不替代操作系统隔离，也不抵御恶意并发文件系统写入。
+
+0.4.1 使用单调时钟计算运行中的时间预算，避免系统时间调整使正常运行提前终止。重启仍校验持久化的原始截止时间；若重启时墙钟已回拨到已记录时间之前，拒绝恢复，不自动延长预算。
 
 输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、`history.json`、`candidate.json` 和事务审计数据（内部诊断）。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
 

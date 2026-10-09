@@ -644,7 +644,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         result.update(exit_code=state['ExitCode'],image_sha256=container_state['Image'],oom_killed=state.get('OOMKilled',False))
         if state.get('Status')!='exited' or launched.returncode!=state['ExitCode'] or type(state['ExitCode']) is not int:
             raise ValueError('docker_exit_evidence_mismatch')
-        image=subprocess.run(['docker','image','inspect',container_state['Image']],stdout=subprocess.PIPE,
+        image_command=['docker','image','inspect','--platform',profile['platform'],container_state['Image']]
+        result['image_inspection']={'command':image_command,'platform':profile['platform'],'reference':container_state['Image']}
+        image=subprocess.run(image_command,stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE,text=True,timeout=30)
         image_state=json.loads(image.stdout)[0] if image.returncode==0 else {}
         result['image']={key:image_state.get(key) for key in ('Id','Os','Architecture','RepoDigests')}

@@ -241,8 +241,14 @@ class CaseBudget:
         if (type(seconds) not in (int, float) or not 0 < seconds <= 600 or type(token_limit) is not int or
             not 1 <= token_limit <= 80000 or (max_calls is not None and (type(max_calls) is not int or max_calls < 1))):
             raise ValueError("invalid_case_budget")
-        self.clock = wall_clock if state_path is not None else clock
         self.store = _Store(state_path) if state_path is not None else None
+        if self.store:
+            # Wall time binds the durable deadline across processes. Within this
+            # process, elapsed time must survive NTP/WSL wall-clock adjustments.
+            wall_anchor, mono_anchor = wall_clock(), clock()
+            self.clock = lambda: wall_anchor + (clock() - mono_anchor)
+        else:
+            self.clock = clock
         now = self.clock()
         initial = {"schema_version": "1", "kind": "case_budget", "started": now, "last_seen": now,
                    "deadline": now + seconds, "seconds": seconds, "token_limit": token_limit,
@@ -254,6 +260,9 @@ class CaseBudget:
                     state = initial
                 else:
                     self._validate(state)
+                    if now < state["last_seen"]:
+                        raise BudgetError("case_clock_moved_backwards")
+                    state["last_seen"] = now
                     state["token_limit"] = min(token_limit, state["token_limit"])
                     state["seconds"] = min(seconds, state["seconds"])
                     state["deadline"] = min(state["deadline"], state["started"] + seconds)
@@ -293,19 +302,21 @@ class CaseBudget:
         else:
             yield self.state
 
-    def _check(self, state):
+    def _observe(self, state):
         now = self.clock()
         if now < state["last_seen"]:
             raise BudgetError("case_clock_moved_backwards")
         state["last_seen"] = now
+        return now
+
+    def _check(self, state):
+        now = self._observe(state)
         if now >= state["deadline"]:
             raise BudgetError("time_budget_exhausted")
 
     def remaining(self):
-        with self._state() as state:
-            now = self.clock()
-            if now < state["last_seen"]:
-                raise BudgetError("case_clock_moved_backwards")
+        with self._state(write=True) as state:
+            now = self._observe(state)
             return max(0, state["deadline"] - now)
 
     def check(self):
@@ -329,6 +340,9 @@ class CaseBudget:
 
     def settle(self, attempt_id, usage=None, error=None):
         with self._state(write=True) as state:
+            # Accounting is still recorded after the deadline. Persist the
+            # monotonic high-water mark so restart cannot refund elapsed time.
+            self._observe(state)
             record = next((record for record in state["records"] if record["id"] == attempt_id), None)
             if record is None or record["settled"]:
                 raise BudgetError("unknown_or_settled_attempt")
@@ -340,10 +354,11 @@ class CaseBudget:
             return deepcopy(record)
 
     def summary(self):
-        with self._state() as state:
+        with self._state(write=True) as state:
+            now = self._observe(state)
             return {"attempts": len(state["records"]), "charged_tokens": sum(record["charged_tokens"] for record in state["records"]),
                     "token_limit": state["token_limit"], "deadline": state["deadline"],
-                    "remaining_seconds": max(0, state["deadline"] - self.clock()), "records": deepcopy(state["records"])}
+                    "remaining_seconds": max(0, state["deadline"] - now), "records": deepcopy(state["records"])}
 
     @property
     def calls(self):

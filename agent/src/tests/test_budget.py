@@ -195,17 +195,68 @@ class CaseBudgetTests(unittest.TestCase):
     def test_restart_keeps_case_tokens_attempts_and_wall_deadline(self):
         with tempfile.TemporaryDirectory() as directory:
             now = [1000.0]
+            mono = [0.0]
             path = Path(directory) / "case.json"
-            budget = CaseBudget(seconds=600, state_path=path, wall_clock=lambda: now[0])
+            budget = CaseBudget(seconds=600, state_path=path, clock=lambda: mono[0], wall_clock=lambda: now[0])
             budget.reserve(100, 100)
             now[0] = 1400
-            restarted = CaseBudget(state_path=path, wall_clock=lambda: now[0])
+            restarted = CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: now[0])
             self.assertEqual(restarted.remaining(), 200)
             self.assertEqual(restarted.summary()["charged_tokens"], 712)
             self.assertEqual(restarted.summary()["attempts"], 1)
             now[0] = 1600
             with self.assertRaises(BudgetError):
-                CaseBudget(state_path=path, wall_clock=lambda: now[0]).reserve(1, 1)
+                CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: now[0]).reserve(1, 1)
+
+    def test_persistent_running_case_ignores_wall_adjustments_and_expires_at_monotonic_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            wall, mono = [1000.0], [10.0]
+            path = Path(directory) / "case.json"
+            budget = CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: wall[0])
+            attempt = budget.reserve(100, 100)
+            mono[0], wall[0] = 110, 900
+            self.assertEqual(budget.remaining(), 500)
+            budget.check()
+            budget.settle(attempt, {"prompt_tokens": 10, "completion_tokens": 5})
+            mono[0], wall[0] = 210, 10000
+            budget.check()
+            self.assertEqual(budget.summary()["remaining_seconds"], 400)
+            self.assertEqual(budget.summary()["deadline"], 1600)
+            self.assertEqual(budget.summary()["charged_tokens"], 15)
+            mono[0], wall[0] = 610, 42
+            self.assertEqual(budget.remaining(), 0)
+            with self.assertRaisesRegex(BudgetError, "time_budget_exhausted"):
+                budget.check()
+
+    def test_restart_wall_rollback_is_rejected_without_resetting_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            wall, mono = [1000.0], [10.0]
+            path = Path(directory) / "case.json"
+            budget = CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: wall[0])
+            attempt = budget.reserve(1, 1)
+            mono[0] = 110
+            budget.settle(attempt)
+            original = path.read_bytes()
+            self.assertEqual(json.loads(original)["last_seen"], 1100)
+            wall[0], mono[0] = 1099, 1000
+            with self.assertRaisesRegex(BudgetError, "case_clock_moved_backwards"):
+                CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: wall[0])
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_restart_anchors_remaining_time_to_original_persistent_deadline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            wall, mono = [1000.0], [10.0]
+            path = Path(directory) / "case.json"
+            budget = CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: wall[0])
+            budget.reserve(100, 100)
+            wall[0], mono[0] = 1300, 500
+            restarted = CaseBudget(state_path=path, clock=lambda: mono[0], wall_clock=lambda: wall[0])
+            self.assertEqual(restarted.remaining(), 300)
+            mono[0], wall[0] = 650, 9000
+            self.assertEqual(restarted.remaining(), 150)
+            self.assertEqual(restarted.summary()["charged_tokens"], 712)
+            self.assertEqual(restarted.summary()["attempts"], 1)
+            self.assertEqual(restarted.summary()["deadline"], 1600)
 
     def test_summary_cannot_mutate_in_memory_charges(self):
         budget = CaseBudget()

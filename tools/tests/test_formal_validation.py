@@ -280,6 +280,50 @@ class FormalValidationTests(unittest.TestCase):
                 if not timeout:
                     self.assertEqual(len(result['validation_environment_sha256']),64)
 
+    def test_target_image_index_is_inspected_for_the_requested_platform(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            module,source,case,output,commands=self.validation_fixture(root)
+            meter=module.BuildMeter(root/'meter.json')
+            candidate=module.tree_digest({'input/'+name:info for name,info in module.tree_state(source).items()})
+            environment={'schema_version':'environment.1','target_arch':'aarch64','ecosystem':'debian'}
+            environment_hash=hashlib.sha256((json.dumps(environment,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+            inspected=[]
+            def index_commands(command,**kwargs):
+                if command[:3]==['docker','image','inspect']:
+                    inspected.append(command)
+                    if '--platform' not in command:
+                        return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'Id':'sha256:'+'a'*64,'Architecture':'','Os':'','RepoDigests':[]}]))
+                    self.assertEqual(command[command.index('--platform')+1],'linux/arm64')
+                    self.assertEqual(command[-1],'sha256:'+'a'*64)
+                    return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'Id':'sha256:'+'b'*64,'Architecture':'arm64','Os':'linux','RepoDigests':['ubuntu@sha256:'+'a'*64]}]))
+                return commands(command,**kwargs)
+            with patch.object(module.subprocess,'run',side_effect=index_commands):
+                result=module.validate_target(source,case,output,meter,candidate,environment_hash,environment=environment)
+            self.assertEqual(result['status'],'success')
+            self.assertEqual(result['image_sha256'],'sha256:'+'a'*64)
+            self.assertEqual(result['image']['Id'],'sha256:'+'b'*64)
+            self.assertEqual(result['image_inspection']['platform'],'linux/arm64')
+            self.assertEqual(inspected,[['docker','image','inspect','--platform','linux/arm64','sha256:'+'a'*64]])
+
+    def test_wrong_platform_image_configuration_still_rejects_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            module,source,case,output,commands=self.validation_fixture(root)
+            meter=module.BuildMeter(root/'meter.json')
+            candidate=module.tree_digest({'input/'+name:info for name,info in module.tree_state(source).items()})
+            environment={'schema_version':'environment.1','target_arch':'aarch64','ecosystem':'debian'}
+            environment_hash=hashlib.sha256((json.dumps(environment,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+            def wrong_configuration(command,**kwargs):
+                if command[:3]==['docker','image','inspect']:
+                    return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'Id':'sha256:'+'a'*64,'Architecture':'amd64','Os':'linux'}]))
+                return commands(command,**kwargs)
+            with patch.object(module.subprocess,'run',side_effect=wrong_configuration):
+                result=module.validate_target(source,case,output,meter,candidate,environment_hash,environment=environment)
+            self.assertEqual(result['status'],'invalid_artifacts')
+            self.assertEqual(result['verification_status'],'unverified')
+            self.assertIn('target_image_architecture_mismatch',result['reason'])
+
     @unittest.skipUnless(os.name=='posix','Behavioral shell-script fixture runs on Linux')
     def test_build_script_checks_dependencies_and_propagates_binary_failure(self):
         module=self.module()
