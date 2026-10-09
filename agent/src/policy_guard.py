@@ -104,12 +104,29 @@ def editable(relative: str, prefix: str) -> None:
 
 
 def reject_bypass(old: str, new: str) -> None:
+    reject_noop_overrides(old, new)
     patterns = (r"\|\|\s*(?:true|:)", r"\b(?:nocheck|skip_tests|skiptests|disable-tests)\b",
                 r"\b(?:exit\s+0|set\s+\+e)\b", r"\b(?:NDEBUG|pytest\.(?:skip|xfail)|unittest\.skip)\b",
                 r"\bpytest\.mark\.(?:skip|skipif|xfail)\b", r"\b(?:skipTest|expectedFailure)\b",
                 r"\b(?:BUILD_TESTING|BUILD_TESTS|ENABLE_TESTS)\s*(?:=|:)\s*(?:OFF|FALSE|0)\b")
     if any(len(re.findall(p, new, re.I)) > len(re.findall(p, old, re.I)) for p in patterns):
         raise AgentError("Potential build/test bypass rejected")
+
+
+def reject_noop_overrides(old: str, new: str) -> None:
+    pattern = re.compile(r'^(override_dh_auto_(test|build|configure)(?:-(?:arch|indep))?)[^:\n]*:[ \t]*([^\n]*)\n((?:[ \t].*(?:\n|$)|\n)*)', re.M)
+    previous = {(m.group(1), m.group(3), m.group(4)) for m in pattern.finditer(old)}
+    test_command = re.compile(r'(?:[A-Za-z_]\w*=\S+\s+)*(?:dh_auto_test\b|pytest\b|py\.test\b|nosetests\w*\b|ctest\b|prove\b|python\d*(?:\.\d+)?\s+-m\s+(?:pytest|unittest)\b|(?:make|\$\(MAKE\))\s+.*\b(?:check|tests?)\b)')
+    build_command = re.compile(r'(?:[A-Za-z_]\w*=\S+\s+)*(?:dh_auto_(?:build|configure)\b|make\b|\$\(MAKE\)|ninja\b|cmake\b|meson\b|cargo\b|python\d*(?:\.\d+)?\s+setup\.py\s+(?:build|configure)\b)')
+    for match in pattern.finditer(new):
+        if (match.group(1), match.group(3), match.group(4)) in previous:
+            continue
+        lines = [match.group(3).lstrip(';'), *match.group(4).splitlines()]
+        commands = [line.split('#', 1)[0].strip().lstrip('@+').strip() for line in lines]
+        allowed = test_command if match.group(2) == 'test' else build_command
+        inactive = re.compile(r"(?:^|[\s'\"])(?:--(?:collect-only|co|show-only|help|version|dry-run|no-act)(?:=\S+)?|-(?:N|h|V))(?=$|[\s'\"])")
+        if not any(command and not command.startswith('-') and allowed.match(command) and not inactive.search(command) for command in commands):
+            raise AgentError('Build/test override must retain an actual supported build/test command')
 
 
 def test_source(relative: str) -> bool:

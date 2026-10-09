@@ -416,5 +416,29 @@ class CompatibilityPolicyTests(unittest.TestCase):
         editable("input/tests/test_compat.py", "input")
 
 
+class BuildRulePolicyTests(unittest.TestCase):
+    def test_noop_debian_test_override_is_rejected_but_real_override_allowed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/'repo/debian').mkdir(parents=True)
+            path=root/'repo/debian/rules'
+            original='#!/usr/bin/make -f\n%:\n\tdh $@\n'
+            path.write_bytes(original.encode())
+            tools=SourceTools(root/'repo',root/'output')
+            version=tools.read_file('debian/rules')['sha256']
+            for body in ['\t:\n','\ttrue\n','\t@echo skipped\n','\t# tests handled elsewhere\n',
+                         '\tpytest --collect-only\n','\tpytest --co\n','\tctest -N\n','\tctest --show-only\n',
+                         '\tpytest --help\n','\tpytest --version\n','\tdh_auto_test --no-act\n']:
+                path.write_bytes(original.encode())
+                version=tools.read_file('debian/rules')['sha256']
+                with self.subTest(body=body),self.assertRaises(AgentError):
+                    tools.apply_edits([{'kind':'replace','path':'debian/rules','reason':'Compatibility','expected_sha256':version,
+                                        'content':original+'\noverride_dh_auto_test:\n'+body}])
+            self.assertEqual(path.read_bytes(),original.encode())
+            tools.apply_edits([{'kind':'replace','path':'debian/rules','reason':'Supported test invocation','expected_sha256':version,
+                                'content':original+'\noverride_dh_auto_test:\n\tdh_auto_test -- --verbose\n'}])
+            self.assertIn(b'dh_auto_test -- --verbose',path.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()
