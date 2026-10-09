@@ -1,6 +1,8 @@
 """Targeted checks for observed unsafe edits; this is not a semantic verifier."""
 import hashlib
+import ast
 import re
+import textwrap
 from collections import Counter
 from pathlib import PurePosixPath
 
@@ -15,20 +17,146 @@ def is_test_path(name: str) -> bool:
             or path.name.startswith('test_') or path.name.endswith('_test.py'))
 
 
+_ASSERT_ALIASES = {'assertEquals': 'assertEqual', 'assertNotEquals': 'assertNotEqual',
+                   'assert_': 'assertTrue', 'failUnless': 'assertTrue', 'failIf': 'assertFalse'}
+_MOCK_ALIASES = {'called_with': 'assert_called_with', 'called_once_with': 'assert_called_once_with'}
+
+
+def _compat_test_tree(text: str):
+    """Canonicalize only enumerated API migrations; all other executable AST must match."""
+    tree = ast.parse(textwrap.dedent(text))
+    class Migration(ast.NodeTransformer):
+        def visit_Attribute(self, node):
+            node = self.generic_visit(node)
+            node.attr = _ASSERT_ALIASES.get(node.attr, node.attr)
+            return node
+
+        def visit_Assert(self, node):
+            node = self.generic_visit(node)
+            call = node.test
+            if node.msg is None and isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr in {*_MOCK_ALIASES, *_MOCK_ALIASES.values()}:
+                call.func.attr = _MOCK_ALIASES.get(call.func.attr, call.func.attr)
+                return ast.Expr(value=call)
+            return node
+
+        def visit_Expr(self, node):
+            node = self.generic_visit(node)
+            if isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute):
+                node.value.func.attr = _MOCK_ALIASES.get(node.value.func.attr, node.value.func.attr)
+            return node
+
+        def visit_With(self, node):
+            node = self.generic_visit(node)
+            if len(node.items) != 1:
+                return node
+            call = node.items[0].context_expr
+            if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                    and isinstance(call.func.value, ast.Name) and call.func.value.id == 'warnings'
+                    and call.func.attr == 'catch_warnings' and not call.args
+                    and len(call.keywords) == 1 and call.keywords[0].arg == 'record'
+                    and isinstance(call.keywords[0].value, ast.Constant) and call.keywords[0].value.value is True
+                    and node.body and isinstance(node.body[0], ast.Expr)
+                    and ast.dump(node.body[0].value) == ast.dump(ast.parse('warnings.simplefilter("always")').body[0].value)):
+                node.items[0].context_expr = ast.parse('pytest.warns(None)').body[0].value
+                node.body = node.body[1:]
+            return node
+    tree = Migration().visit(tree)
+    # A warnings import is allowed only alongside an actual warning recorder migration.
+    if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name)
+           and n.func.value.id == 'pytest' and n.func.attr == 'warns' and len(n.args) == 1
+           and isinstance(n.args[0], ast.Constant) and n.args[0].value is None for n in ast.walk(tree)):
+        tree.body = [n for n in tree.body if not (isinstance(n, ast.Import) and len(n.names) == 1
+                                                and n.names[0].name == 'warnings' and n.names[0].asname is None)]
+    return ast.dump(tree, include_attributes=False)
+
+
+def _review_test_migration(before: str, after: str) -> None:
+    try:
+        before_tree = ast.parse(textwrap.dedent(before))
+        after_tree = ast.parse(textwrap.dedent(after))
+        def obsolete_warning_count(tree):
+            return sum(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                       and isinstance(n.func.value, ast.Name) and n.func.value.id == 'pytest'
+                       and n.func.attr == 'warns' and len(n.args) == 1
+                       and isinstance(n.args[0], ast.Constant) and n.args[0].value is None for n in ast.walk(tree))
+        if obsolete_warning_count(after_tree) > obsolete_warning_count(before_tree):
+            raise EditRejected('review_required: do not introduce obsolete pytest.warns(None)')
+        if obsolete_warning_count(before_tree) > obsolete_warning_count(after_tree):
+            recorder_names = {item.optional_vars.id for node in ast.walk(after_tree) if isinstance(node, ast.With)
+                for item in node.items if isinstance(item.optional_vars, ast.Name)
+                and isinstance(item.context_expr, ast.Call) and isinstance(item.context_expr.func, ast.Attribute)
+                and isinstance(item.context_expr.func.value, ast.Name) and item.context_expr.func.value.id == 'warnings'
+                and item.context_expr.func.attr == 'catch_warnings'}
+            if any(isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in recorder_names
+                   for n in ast.walk(after_tree)):
+                raise EditRejected('review_required: pytest recorder methods/attributes may differ from a warnings list; preserve checks with proven list-compatible access')
+        obsolete = {*_ASSERT_ALIASES, *_MOCK_ALIASES}
+        before_names = Counter(n.attr for n in ast.walk(before_tree) if isinstance(n, ast.Attribute) and n.attr in obsolete)
+        after_names = Counter(n.attr for n in ast.walk(after_tree) if isinstance(n, ast.Attribute) and n.attr in obsolete)
+        if after_names - before_names:
+            raise EditRejected('review_required: compatibility migration must not introduce obsolete APIs')
+        def imports_warnings(tree):
+            return any(isinstance(n, ast.Import) and any(a.name == 'warnings' and a.asname is None for a in n.names) for n in ast.walk(tree))
+        if imports_warnings(before_tree) and not imports_warnings(after_tree):
+            raise EditRejected('review_required: retain the original warnings import')
+        for node in ast.walk(after_tree):
+            if (isinstance(node, ast.Assert) and isinstance(node.test, ast.Call)
+                    and isinstance(node.test.func, ast.Attribute) and node.test.func.attr in _MOCK_ALIASES.values()):
+                raise EditRejected('review_required: Mock assertion returns None; remove the outer assert and keep all arguments')
+        if _compat_test_tree(before) == _compat_test_tree(after):
+            # New warnings references must actually be bound, not rely on an invented global.
+            uses_recorder = any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                                and isinstance(n.func.value, ast.Name) and n.func.value.id == 'warnings'
+                                and n.func.attr == 'catch_warnings' for n in ast.walk(after_tree))
+            if uses_recorder and not any(isinstance(n, ast.Import) and any(a.name == 'warnings' and a.asname is None for a in n.names) for n in ast.walk(after_tree)):
+                raise EditRejected('review_required: warning recorder requires import warnings')
+            return
+    except SyntaxError:
+        pass
+    raise EditRejected('review_required: test changes must be an enumerated compatibility migration retaining inputs, calls and assertions')
+
+
+def _patch_test_views(text: str) -> dict:
+    views, path = {}, None
+    in_hunk = False
+    for line in text.splitlines():
+        if line.startswith('+++ '):
+            path = line[4:].split('\t')[0].removeprefix('b/')
+            in_hunk = False
+            if is_test_path(path):
+                views.setdefault(path, [[], []])
+        elif line.startswith('@@ '):
+            in_hunk = True
+        elif line.startswith(('diff ', '--- ')):
+            in_hunk = False
+        elif in_hunk and path in views:
+            if line.startswith((' ', '-')):
+                views[path][0].append(line[1:])
+            if line.startswith((' ', '+')):
+                views[path][1].append(line[1:])
+    return {name: ('\n'.join(old), '\n'.join(new)) for name, (old, new) in views.items()}
+
+
 def review_change(name: str, before: str, after: str) -> None:
     if before == after:
         return
     if is_test_path(name):
-        # A narrow compatibility update retaining arguments and test inputs.
-        legacy = r'\.assertEquals\b'
-        if (re.sub(legacy, '.assertEqual', before) != re.sub(legacy, '.assertEqual', after)
-                or len(re.findall(legacy, after)) >= len(re.findall(legacy, before))):
-            raise EditRejected('review_required: test changes need review; inputs and assertions must remain covered')
+        _review_test_migration(before, after)
     path = PurePosixPath(name)
     added = Counter(after.splitlines()) - Counter(before.splitlines())
     new_lines = '\n'.join(added.elements())
     if re.search(r'(?m)^\+\+\+\s+.*(?:/tests?/|test_)', before + '\n' + after):
-        raise EditRejected('review_required: patch modifies tests')
+        old_views, new_views = _patch_test_views(before), _patch_test_views(after)
+        if not new_views or set(old_views) - set(new_views):
+            raise EditRejected('review_required: test patch removed or uninspectable')
+        for test_name, (old, new) in new_views.items():
+            previous = old_views.get(test_name)
+            if previous:
+                if previous[0] != old:
+                    raise EditRejected('review_required: original test patch context changed')
+                _review_test_migration(previous[1], new)
+            else:
+                _review_test_migration(old, new)
     dangerous = r'(?:--ignore(?:=|\s)|--deselect|\bIGNORED_CHECKS\b|\bskip_python313\b|\bpytest\.skip\b|\bpytest\.mark\.(?:skip|xfail)\b|@(?:unittest\.)?skip|\|\|\s*(?:true|:)|\bpytest\b[^\n]*\s-k\s)'
     if re.search(dangerous, new_lines):
         raise EditRejected('policy_rejected: new test skipping or ignored failures')

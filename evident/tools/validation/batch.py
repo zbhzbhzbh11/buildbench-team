@@ -193,7 +193,7 @@ async def run_repair_batch(report: dict, output_dir: Path, config: dict | None =
                     entry['stop_reason'] = model_error
                 verified = bool(result and result.get("status") == "succeeded"
                                 and result.get('build_executed') is not False
-                                and not model_error
+                                and not is_model_api_error(model_error)
                                 and entry['repair'].get('status') == 'succeeded'
                                 and result.get("artifacts_checked") is True
                                 and result.get("validation_profile") == report["profile"])

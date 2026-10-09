@@ -1,4 +1,7 @@
 import os
+import json
+import re
+import uuid
 import shlex
 import subprocess
 from pathlib import Path
@@ -73,6 +76,51 @@ zypper --non-interactive ar -f {mirror}/update/tumbleweed/ repo-update
 """
 
 
+def _environment_setup_script(target_python: Optional[str], expected_version: str = '3.13', check_magic: bool = True) -> str:
+    script = ''
+    if target_python:
+        target = shlex.quote(target_python)
+        expected = shlex.quote(expected_version)
+        script += f'''
+if ! test -x {target}; then
+  echo "Target Python unavailable: "{target}
+  exit 88
+fi
+if ! actual_python="$({target} -c 'import sys; print("%d.%d" % sys.version_info[:2])')"; then
+  echo "Target Python unavailable: interpreter probe failed"
+  exit 88
+fi
+if test "$actual_python" != {expected}; then
+  echo "Target Python mismatch: expected "{expected}", got $actual_python"
+  exit 88
+fi
+echo "EvidenT target Python: "{target}" ($actual_python)"
+mkdir -p /tmp/evident-toolchain
+ln -sf {target} /tmp/evident-toolchain/python3
+ln -sf {target} /tmp/evident-toolchain/python
+# FindPython and FindPython3 are independent CMake modules; bind both.
+if actual_cmake="$(command -v cmake)"; then
+  cat > /tmp/evident-toolchain/cmake <<EOF
+#!/bin/bash
+case "\\$1" in
+  --build|--install|--version|--help*|-E|-P|--find-package) exec "$actual_cmake" "\\$@" ;;
+  *) exec "$actual_cmake" -DPYTHON_EXECUTABLE={target} -DPython_EXECUTABLE={target} -DPython3_EXECUTABLE={target} "\\$@" ;;
+esac
+EOF
+  chmod +x /tmp/evident-toolchain/cmake
+fi
+export PATH=/tmp/evident-toolchain:/usr/bin:/bin:$PATH
+'''
+    if check_magic:
+        script += '''
+if ! file --version || ! file -b -L /bin/sh; then
+  echo "Magic environment check failed: file/libmagic/database must be compatible."
+  exit 88
+fi
+'''
+    return script
+
+
 def _container_script(
     spec_name: str,
     repo_mirror: Optional[str],
@@ -82,6 +130,8 @@ def _container_script(
     install_buildrequires: bool,
     rpmbuild_nodeps: bool,
     rpmbuild_defines: Optional[list[str]],
+    target_python: Optional[str] = None,
+    target_python_version: str = '3.13',
 ) -> str:
     quoted_spec = shlex.quote(spec_name)
     dependency_setup = ""
@@ -114,7 +164,7 @@ fi"""
 {refresh_cmd}
 if ! zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install \\
   bash coreutils rpm-build \\
-  tar gzip bzip2 xz unzip patch diffutils findutils which file \\
+  tar gzip bzip2 xz unzip patch diffutils findutils which file libmagic1 file-magic \\
   make gcc gcc-c++ pkg-config; then
   echo "Build dependency bootstrap failed."
   exit 88
@@ -137,6 +187,10 @@ fi
 
 while IFS= read -r req; do
   test -n "$req" || continue
+  if ! zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install --dry-run -- "$req"; then
+    echo "Build dependency unavailable: $req"
+    exit 88
+  fi
   if ! zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install -- "$req"; then
     echo "Build dependency installation failed: $req"
     exit 88
@@ -146,6 +200,10 @@ done < /tmp/buildrequires.txt
 
     nodeps_flag = "--nodeps" if rpmbuild_nodeps else ""
     define_flags = ""
+    rpmbuild_defines = list(rpmbuild_defines or [])
+    if target_python:
+        rpmbuild_defines.extend([f'__python3 {target_python}', f'__python {target_python}',
+                                 '__cmake /tmp/evident-toolchain/cmake'])
     if rpmbuild_defines:
         define_flags = " \\\n  ".join(
             f"--define {shlex.quote(str(item))}" for item in rpmbuild_defines
@@ -159,6 +217,8 @@ cd /workspace
 sed 's/\\r$//' {quoted_spec} > /tmp/evident-normalized.spec
 
 {dependency_setup}
+
+{_environment_setup_script(target_python, target_python_version, install_buildrequires)}
 
 if test -f /workspace/_constraints; then
   echo "Note: Docker validator does not enforce OBS _constraints."
@@ -199,6 +259,38 @@ def _run_to_log(cmd: list[str], log_path: Path, timeout: int) -> subprocess.Comp
         return subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
 
 
+def _docker_mount_path(path: Path) -> str:
+    """Windows extended prefixes are filesystem syntax, not Docker volume syntax."""
+    value = str(path)
+    if value.startswith('\\\\?\\UNC\\'):
+        return '\\\\' + value[8:]
+    return value[4:] if value.startswith('\\\\?\\') else value
+
+
+def _cleanup_owned_container(name: str, run_id: str) -> dict:
+    """Remove only the exact container whose random run label we created."""
+    try:
+        inspected = subprocess.run(['docker', 'container', 'inspect', name],
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=20)
+        if inspected.returncode != 0:
+            return {'status': 'not_found' if 'no such' in str(inspected.stderr).lower() else 'inspect_failed'}
+        rows = json.loads(inspected.stdout)
+        if not isinstance(rows, list) or len(rows) != 1:
+            return {'status': 'ownership_mismatch'}
+        item = rows[0]
+        container_id = item.get('Id', '')
+        if (item.get('Name') != '/' + name or
+            item.get('Config', {}).get('Labels', {}).get('evident.run_id') != run_id or
+            not re.fullmatch('[a-f0-9]{64}', container_id)):
+            return {'status': 'ownership_mismatch'}
+        removed = subprocess.run(['docker', 'rm', '-f', container_id],
+            capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
+        return {'status': 'removed' if removed.returncode == 0 else 'remove_failed', 'container_id': container_id}
+    except Exception as exc:
+        # Cleanup must never erase the original timeout or its raw log.
+        return {'status': 'cleanup_failed', 'reason': type(exc).__name__}
+
+
 def run_docker_build_result(
     package_dir: Path, package_name: str, config: Dict[str, Any], output_dir: Path
 ) -> dict:
@@ -209,6 +301,8 @@ def run_docker_build_result(
     platform = str(_cfg(config, "platform", None) or _default_platform(config))
     result = initial_result(output_dir, source_sha256=None, platform=platform,
                             image_id=None, profile=profile)
+    result['target_python'] = _cfg(config, 'target_python', None)
+    result['target_python_version'] = _cfg(config, 'target_python_version', '3.13')
     if output_dir == package_path or output_dir.is_relative_to(package_path):
         result["reason"] = "Build output must be outside the package source"
         return result
@@ -267,10 +361,16 @@ def run_docker_build_result(
         bool(_cfg(config, "install_buildrequires", True)),
         bool(_cfg(config, "rpmbuild_nodeps", False)),
         _cfg(config, "rpmbuild_defines", None) or [],
+        _cfg(config, 'target_python', None),
+        str(_cfg(config, 'target_python_version', '3.13')),
     )
+    run_id = uuid.uuid4().hex
+    container_name = 'evident-build-' + run_id
+    result['container_name'] = container_name
     cmd = [
         "docker", "run", "--rm", "--pull", "never", "--platform", platform,
-        "-v", f"{package_path}:/workspace:ro", "-v", f"{output_dir}:/output:rw",
+        '--name', container_name, '--label', 'evident.run_id=' + run_id,
+        "-v", f"{_docker_mount_path(package_path)}:/workspace:ro", "-v", f"{_docker_mount_path(output_dir)}:/output:rw",
         "-w", "/workspace", result["image_id"], "bash", "-lc", script,
     ]
     log_path = output_dir / "build.log"
@@ -282,6 +382,7 @@ def run_docker_build_result(
     except subprocess.TimeoutExpired:
         result.update(status="timeout", log_sha256=file_sha256(log_path),
                       reason=f"Docker build exceeded {_cfg(config, 'timeout_seconds', 3600)} seconds")
+        result['container_cleanup'] = _cleanup_owned_container(container_name, run_id)
         return result
 
     log = log_path.read_text(encoding="utf-8", errors="replace")

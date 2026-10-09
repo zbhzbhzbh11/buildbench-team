@@ -29,6 +29,37 @@ def make_args_key(tool_name: str, tool_args: dict) -> str:
     return f"{tool_name}::{json.dumps(tool_args, sort_keys=True, ensure_ascii=False, separators=(',', ':'))}"
 
 
+def validate_tool_arguments(tool_name: str, raw: str, tools: list) -> tuple:
+    """Validate the existing tool contract before dispatch; never invent editing arguments."""
+    error = {'success': False, 'reason_code': 'invalid_tool_arguments',
+             'next_action': 'Supply the declared tool parameters. To finish, return report text directly, not an editing-tool call.'}
+    try:
+        args = json.loads(raw or '{}')
+    except (ValueError, TypeError):
+        return None, {**error, 'reason': 'Tool arguments must be valid JSON'}
+    if not isinstance(args, dict):
+        return None, {**error, 'reason': 'Tool arguments must be a JSON object'}
+    selected = next((t['function'] for t in tools if t.get('function', {}).get('name') == tool_name), None)
+    if tools and selected is None:
+        return None, {**error, 'reason': 'Tool is not in the active catalog'}
+    schema = (selected or {}).get('parameters', {})
+    missing = [key for key in schema.get('required', []) if key not in args]
+    if missing:
+        return None, {**error, 'reason': 'Missing required tool arguments', 'missing_fields': missing}
+    kinds = {'string': str, 'object': dict, 'array': list, 'boolean': bool, 'integer': int, 'number': (int, float)}
+    for key, value in args.items():
+        expected = schema.get('properties', {}).get(key, {}).get('type')
+        if isinstance(expected, str) and expected in kinds:
+            if not isinstance(value, kinds[expected]) or (expected in {'integer', 'number'} and isinstance(value, bool)):
+                return None, {**error, 'reason': f'{key} must have type {expected}'}
+    if tool_name == 'apply_text_edits_tool' and args.get('edits') is not None:
+        edits = args['edits']
+        if not isinstance(edits, list) or not edits or any(not isinstance(e, dict) or set(e) != {'old_text', 'new_text'}
+                                                         or not all(isinstance(v, str) for v in e.values()) for e in edits):
+            return None, {**error, 'reason': 'edits requires nonempty old_text/new_text string pairs'}
+    return args, None
+
+
 def parse_local_build_result(raw: str) -> Optional[Dict]:
     """Accept only the structured result returned by the local validator."""
     try:
@@ -126,7 +157,8 @@ class AutoRepairClient:
         self.max_build_attempts = max_build_attempts
         self.max_tool_rounds = max_tool_rounds
         self.max_completion_tokens = int(os.getenv("LLM_MAX_OUTPUT", "16000"))
-        self.max_model_calls = int(os.getenv("EVIDENT_MODEL_MAX_CALLS", "20"))
+        self.max_model_calls = int(os.getenv("EVIDENT_MODEL_MAX_CALLS", "30"))
+        self.model_finish_reserve = int(os.getenv('EVIDENT_MODEL_FINISH_RESERVE', '8'))
         self.max_tool_calls = int(os.getenv("EVIDENT_TOOL_MAX_CALLS", "120"))
         self.model_call_count = 0
         self.tool_call_count = 0
@@ -137,8 +169,19 @@ class AutoRepairClient:
 
     def _request_completion(self, messages: List[Dict], tools: List[Dict]):
         count = getattr(self, "model_call_count", 0)
-        if count >= getattr(self, "max_model_calls", 20):
+        limit = getattr(self, 'max_model_calls', 30)
+        if count >= limit:
             raise ModelCallBudgetExceeded("Model call budget exhausted")
+        remaining = limit - count
+        reserve = min(getattr(self, 'model_finish_reserve', 8), max(1, limit // 3))
+        if remaining <= reserve:
+            # Keep local reads/edits/packing/build feedback, but end optional research.
+            research = {'history_case_tool', 'arch_knowledge_search_tool', 'get_failure_solution'}
+            tools = [t for t in tools if t.get('function', {}).get('name') not in research]
+            if not getattr(self, '_finish_notice_sent', False):
+                messages.append({'role': 'user', 'content':
+                    f'{remaining} model requests remain. Finish the smallest justified candidate, recompress verified extraction, run local validation, and use its feedback for correction. Optional research is closed. Return the report directly; the program saves it.'})
+                self._finish_notice_sent = True
         self.model_call_count = count + 1
         return self.client.chat.completions.create(
             model=self.model, messages=messages, tools=tools,
@@ -284,6 +327,9 @@ class AutoRepairClient:
         self.latest_model_error = None
         self.model_call_count = 0
         self.tool_call_count = 0
+        self._finish_notice_sent = False
+        self._optional_unavailable = set()
+        self._edit_failures = {}
 
         # 2) Read the system prompt word template
         with open("utils/prompts/merged_prompt_loop.txt", "r") as f:
@@ -436,6 +482,7 @@ class AutoRepairClient:
 
         did_upload = False
         did_check = False
+        candidate_changed_since_check = False
 
         while rounds < self.max_tool_rounds and choice.finish_reason == "tool_calls":
             rounds += 1
@@ -451,11 +498,30 @@ class AutoRepairClient:
                 tool_count = getattr(self, "tool_call_count", 0)
                 if tool_count >= getattr(self, "max_tool_calls", 120):
                     self.latest_model_error = "ToolCallBudgetExceeded"
-                    return "Tool call budget exhausted", False
+                    latest_text = (latest_text + '\nTool call budget exhausted; validating the latest completed candidate.').strip()
+                    break
                 self.tool_call_count = tool_count + 1
                 tool_name = tc.function.name
-                tool_args = json.loads(tc.function.arguments or "{}")
+                tool_args, argument_error = validate_tool_arguments(tool_name, tc.function.arguments, tools)
+                if argument_error:
+                    tool_ret = json.dumps(argument_error)
+                    self._log(package_name, f'Tool argument rejected: {tool_name}: {tool_ret}')
+                    messages.append({'role': 'tool', 'tool_call_id': tc.id, 'content': tool_ret})
+                    continue
                 self._log(package_name, f"Tool call: {tool_name}({tool_args})")
+                unavailable = getattr(self, '_optional_unavailable', set())
+                if tool_name == 'get_failure_solution' and package_name in unavailable:
+                    messages.append({'role': 'tool', 'tool_call_id': tc.id, 'content': json.dumps({
+                        'available': False, 'reason_code': 'analysis_material_missing',
+                        'reason': 'This optional material is unavailable. Use the supplied build log instead of repeating the lookup.'})})
+                    continue
+                failures = getattr(self, '_edit_failures', {})
+                edit_path = tool_args.get('file_path')
+                if tool_name == 'apply_text_edits_tool' and failures.get(edit_path, 0) >= 2:
+                    messages.append({'role': 'tool', 'tool_call_id': tc.id, 'content': json.dumps({
+                        'success': False, 'reason_code': 'refresh_snapshot_required',
+                        'reason': 'Repeated edit mismatch: read_file_snapshot_tool must read this file again before another edit.'})})
+                    continue
 
                 if tool_name in ["log_anomaly_detection_tool", "dependency_constrain_tool"]:
                     tool_args["input_dir"] = package_path
@@ -566,8 +632,29 @@ class AutoRepairClient:
                     did_upload = tool_ret.startswith("Upload successful.")
                     if self.validator_backend == "obs" and not did_upload:
                         return f"OBS upload failed: {tool_ret}", False
-                if tool_name == "check_build_result":
+                try:
+                    body = json.loads(tool_ret)
+                except (TypeError, ValueError):
+                    body = {}
+                if not isinstance(body, dict):
+                    body = {}
+                if tool_name == 'check_build_result' and body.get('build_executed') is not False:
                     did_check = True
+                    candidate_changed_since_check = False
+                if tool_name == 'get_failure_solution' and body.get('reason_code') == 'analysis_material_missing':
+                    self._optional_unavailable = unavailable | {package_name}
+                if tool_name == 'read_file_snapshot_tool' and body.get('success'):
+                    failures.pop(edit_path, None)
+                if tool_name == 'apply_text_edits_tool':
+                    if body.get('success'):
+                        candidate_changed_since_check = True
+                        failures.pop(edit_path, None)
+                    elif body.get('reason_code') in {'snapshot_stale', 'fragment_not_unique'} or any(
+                            s in str(body.get('reason', '')) for s in ['match exactly once', 'SHA-256 changed']):
+                        failures[edit_path] = failures.get(edit_path, 0) + 1
+                self._edit_failures = failures
+                if tool_name == 'compress_to_archive_tool' and tool_ret.startswith('Success:'):
+                    candidate_changed_since_check = True
 
                 # Feed back the tool result
                 messages.append(
@@ -582,6 +669,8 @@ class AutoRepairClient:
                     if feedback and feedback["status"] in {"environment_error", "timeout"}:
                         return latest_text, False
 
+            if getattr(self, 'latest_model_error', None) == 'ToolCallBudgetExceeded':
+                break
             # Continue to the next round of models
             try:
                 resp = self._request_completion(messages, tools)
@@ -592,7 +681,7 @@ class AutoRepairClient:
                 self._log(package_name, f"Model continuation failed: {self.latest_model_error}")
                 break
 
-        if getattr(self, 'latest_model_error', None):
+        if getattr(self, 'latest_model_error', None) not in {None, 'ModelCallBudgetExceeded', 'ToolCallBudgetExceeded'}:
             return latest_text, False
 
         # ---------- Fallback: If the model does not explicitly perform upload/verification build, it is enforced by the client ----------
@@ -620,8 +709,16 @@ class AutoRepairClient:
                 self._log(package_name, f"[fallback] upload failed: {e}")
                 return f"OBS upload failed: {e}", False
 
-        if not did_check:
+        if not did_check or candidate_changed_since_check:
             try:
+                if self.validator_backend in {'docker', 'osc-local'} and (Path(package_path) / 'extracted').is_dir():
+                    packed = await self.session.call_tool('compress_to_archive_tool', {'package_path': package_path})
+                    packed_text = _txt(packed.content)
+                    self._log(package_name, f'[fallback] compress_to_archive_tool => {packed_text[:1000]}')
+                    if not packed_text.startswith('Success:'):
+                        self._record_build_feedback(json.dumps({'status': 'failed', 'build_executed': False,
+                            'reason': 'Candidate packing not completed: ' + packed_text}))
+                        return latest_text, False
                 chk_res = await asyncio.wait_for(
                     self.session.call_tool(
                         "check_build_result",

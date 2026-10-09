@@ -201,6 +201,22 @@ class LocalDockerResultTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "environment_error")
 
+    @unittest.skipUnless(__import__('os').name == 'nt', 'Windows extended filesystem paths')
+    def test_extended_windows_paths_are_not_forwarded_as_docker_volume_syntax(self):
+        package = Path('\\\\?\\' + str(self.package.resolve()))
+        output = Path('\\\\?\\' + str((self.root / 'extended-output').resolve()))
+        mounts = []
+        def run(cmd, **kwargs):
+            if cmd[:3] == ['docker', 'image', 'inspect']:
+                return subprocess.CompletedProcess(cmd, 0, 'sha256:fixed-image\n')
+            mounts.extend(cmd[i + 1] for i, arg in enumerate(cmd) if arg == '-v')
+            kwargs['stdout'].write(b'package build failed\n')
+            return subprocess.CompletedProcess(cmd, 1)
+        with patch('tools.validation.docker_build.subprocess.run', side_effect=run):
+            result = run_docker_build_result(package, 'demo', self.config, output)
+        self.assertEqual(result['status'], 'failed')
+        self.assertEqual(mounts, [str(self.package.resolve()) + ':/workspace:ro', str(self.root / 'extended-output') + ':/output:rw'])
+
     def test_timeout_preserves_partial_log(self):
         output = self.root / "build"
         def timed_out(cmd, **kwargs):
@@ -213,6 +229,51 @@ class LocalDockerResultTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "timeout")
         self.assertIn("partial log", (output / "build.log").read_text())
+
+    def test_timeout_removes_only_its_owned_container_and_preserves_raw_log(self):
+        import json
+        output = self.root / 'owned-timeout'
+        removed = []
+        run_id = None
+        name = None
+        def run(cmd, **kwargs):
+            nonlocal run_id, name
+            if cmd[:3] == ['docker', 'image', 'inspect']:
+                return subprocess.CompletedProcess(cmd, 0, 'sha256:fixed-image\n')
+            if cmd[:2] == ['docker', 'run']:
+                name = cmd[cmd.index('--name') + 1]
+                run_id = cmd[cmd.index('--label') + 1].split('=', 1)[1]
+                kwargs['stdout'].write(b'partial\xff\xfe\n')
+                raise subprocess.TimeoutExpired(cmd, 30)
+            if cmd[:3] == ['docker', 'container', 'inspect']:
+                self.assertEqual(cmd[-1], name)
+                return subprocess.CompletedProcess(cmd, 0, json.dumps([{'Id': 'a' * 64, 'Name': '/' + name, 'Config': {'Labels': {'evident.run_id': run_id}}}]))
+            if cmd[:3] == ['docker', 'rm', '-f']:
+                removed.append(cmd[-1])
+                return subprocess.CompletedProcess(cmd, 0, '')
+            raise AssertionError(cmd)
+        with patch('tools.validation.docker_build.subprocess.run', side_effect=run):
+            result = run_docker_build_result(self.package, 'demo', self.config, output)
+        self.assertEqual(result['status'], 'timeout')
+        self.assertEqual(removed, ['a' * 64])
+        self.assertEqual(result['container_cleanup']['status'], 'removed')
+        self.assertEqual((output / 'build.log').read_bytes(), b'partial\xff\xfe\n')
+
+    def test_timeout_refuses_container_with_another_owner(self):
+        import json
+        output = self.root / 'other-owner'
+        def run(cmd, **kwargs):
+            if cmd[:3] == ['docker', 'image', 'inspect']:
+                return subprocess.CompletedProcess(cmd, 0, 'sha256:fixed-image\n')
+            if cmd[:2] == ['docker', 'run']:
+                kwargs['stdout'].write(b'partial')
+                raise subprocess.TimeoutExpired(cmd, 30)
+            if cmd[:3] == ['docker', 'container', 'inspect']:
+                return subprocess.CompletedProcess(cmd, 0, json.dumps([{'Id': 'b' * 64, 'Name': '/' + cmd[-1], 'Config': {'Labels': {'evident.run_id': 'another-run'}}}]))
+            raise AssertionError('Unowned container must not be removed')
+        with patch('tools.validation.docker_build.subprocess.run', side_effect=run):
+            result = run_docker_build_result(self.package, 'demo', self.config, output)
+        self.assertEqual(result['container_cleanup']['status'], 'ownership_mismatch')
 
     def test_strict_profile_rejects_nodeps_before_running(self):
         output = self.root / "build"

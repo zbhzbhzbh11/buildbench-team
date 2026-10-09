@@ -26,7 +26,7 @@ from tools.analysis_and_repair.localize_structure import get_project_structure_f
 from tools.analysis_and_repair.dependency_constrain import spec_parser_main
 from tools.validation.check_build_res import check_main, check_main_result
 from tools.validation.upload_files import main_upload
-from config_utils import get_validator_backend
+from config_utils import get_validator_backend, get_path, load_config
 from tools.dataset.preflight import inspect_package
 from tools.repair.archive_io import extract_checked, repack_checked, save_json
 from tools.repair.edit_guard import edited_text, review_change
@@ -508,31 +508,26 @@ def get_structure_of_files(package_path) -> dict:
 
 @mcp.tool()
 def get_failure_solution(package_path: str):
-    """
-    Get failure solution for build failure.
-    Args:
-        package_path (str): Package path.
-    """
-    package_name = package_path.split("/")[-1]
+    """Read optional historical analysis for the registered case, never infer its name from source/."""
     try:
-        root_cause_path = os.path.join("analysis_results", f"{package_name}.txt")
-        if not os.path.exists(root_cause_path):
-            return f"root cause file not found: {root_cause_path}"
-
-        with open(root_cause_path, "r", encoding="utf-8", errors="ignore") as f:
-            content = f.read()
-            start_marker = "Solution: "
-            start_index = content.find(start_marker)
-
-            if start_index != -1:
-                root_cause_result = content[start_index + len(start_marker) :]
-                return f"The failure solution is: {root_cause_result}"
-            else:
-                result = content[-500:]
-                return f"Could not find solution in the log, here is the last 500 characters: {result}"
-
-    except Exception as e:
-        return f"get failure solution failed: {str(e)}"
+        active = _active_workspace_for(package_path)
+        if active is None or active[2] != active[1]:
+            return json.dumps({'available': False, 'reason_code': 'inactive_workspace',
+                               'reason': 'Use the registered active package root'})
+        package_name = active[0]
+        root = Path(get_path(load_config(), 'analysis_dir', 'analysis_results')).resolve()
+        material = root / f'{package_name}.txt'
+        if not material.is_file() or material.is_symlink():
+            return json.dumps({'available': False, 'package_name': package_name,
+                               'reason_code': 'analysis_material_missing',
+                               'reason': 'No pre-generated analysis is available. Diagnose the bound build log; do not repeat this optional lookup.'})
+        content = material.read_text(encoding='utf-8', errors='replace')
+        solution = content.split('Solution: ', 1)[-1].strip() if 'Solution: ' in content else content[-2000:]
+        return json.dumps({'available': True, 'package_name': package_name,
+                           'evidence_kind': 'historical_analysis_not_current_validation',
+                           'content': solution}, ensure_ascii=False)
+    except (OSError, ValueError) as exc:
+        return json.dumps({'available': False, 'reason_code': 'analysis_unreadable', 'reason': str(exc)})
 
 
 def _write_file_content(file_path: str, new_content: str):
@@ -560,6 +555,13 @@ def _write_file_content(file_path: str, new_content: str):
                 return f"Error: Symlink path is not editable - {file_path}"
         old_bytes = target.read_bytes()
         old_content = old_bytes.decode("utf-8")
+        state_file = workspace.parent / 'extraction.json'
+        if relative.parts and relative.parts[0] == 'extracted' and state_file.is_file():
+            manifest = json.loads(state_file.read_text(encoding='utf-8'))
+            name = Path(*relative.parts[1:]).as_posix()
+            alias = next((m for m in manifest['members'] if m['name'] == name and m['kind'] in {'symlink', 'hardlink'}), None)
+            if alias:
+                return f"Error: link alias is read-only; edit extracted/{alias['resolved_target']} instead"
         review_change(str(relative), old_content, new_content)
         original = server_state['original_texts'].get(package_name, {}).get(relative.as_posix())
         if original is not None:
@@ -617,7 +619,19 @@ def read_file_snapshot_tool(file_path: str) -> str:
                            'sha256': hashlib.sha256(data).hexdigest(),
                            'total_lines': len(data.splitlines()), 'content': data.decode('utf-8')})
     except Exception as exc:
-        return json.dumps({'success': False, 'reason': str(exc)})
+        return json.dumps({'success': False, 'reason': str(exc), 'reason_code': 'file_unavailable',
+                           'next_action': 'Inspect the current workspace structure; re-extract the archive if compression removed the extracted tree.'})
+
+
+def _edit_failure(exc):
+        reason = str(exc)
+        code = 'edit_rejected'
+        if 'SHA-256 changed' in reason:
+            code = 'snapshot_stale'
+        elif 'match exactly once' in reason:
+            code = 'fragment_not_unique'
+        return json.dumps({'success': False, 'reason': reason, 'reason_code': code,
+                           'next_action': 'Read a fresh snapshot and select a unique local fragment; retain the original test inputs and assertions.'})
 
 
 @mcp.tool()
@@ -632,7 +646,7 @@ def apply_text_edits_tool(file_path: str, expected_sha256: str, edits: list[dict
         message = _write_file_content(file_path, candidate)
         return json.dumps({'success': message.startswith('Success:'), 'reason': message})
     except Exception as exc:
-        return json.dumps({'success': False, 'reason': str(exc)})
+        return _edit_failure(exc)
 
 
 SUPPORTED_FORMATS = {
@@ -676,7 +690,7 @@ def extract_archive_tool(package_path: str):
         extract_dir = workspace / "extracted"
         state = workspace.parent / "extraction.json"
         extract_checked(archive_path, extract_dir, state, mode if fmt != 'zip' else None)
-        return f"Successfully extracted {archive_path.name} to {extract_dir}"
+        return f"Successfully extracted {archive_path.name} to {extract_dir}. File-link aliases are read-only copies; edit their real targets."
 
     except Exception as e:
         return f"Error: Extraction failed: {str(e)}"
@@ -709,7 +723,7 @@ def compress_to_archive_tool(package_path: str):
             "new_sha256": new_hash, "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         })
         server_state["tool_cache"].setdefault(package_name, {}).clear()
-        return f"Success: Compressed to {original_archive}"
+        return f"Success: Compressed to {original_archive}. The extracted directory was removed; extract again before further source edits."
 
     except Exception as e:
         return f"Error: Compression failed: {str(e)}"

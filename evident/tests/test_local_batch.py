@@ -157,6 +157,24 @@ class LocalBatchTests(unittest.TestCase):
         self.assertIn("HTTP 401", repair["reason"])
         self.assertFalse(report["packages"]["failed_match"]["local_verified"])
 
+    def test_budget_stop_does_not_hide_successful_final_validation(self):
+        import asyncio
+        report = {'profile': 'strict-docker', 'dataset_root': str(self.data),
+                  'packages': {'failed_match': {'eligible_for_repair': True, 'build': {'image_id': 'fixed'}}},
+                  'eligible_packages': ['failed_match'], 'summary': {'repair_attempted': 0, 'local_verified': 0}}
+        class FakeClient:
+            async def connect(self): return True
+            async def list_tools(self): return []
+            def model_tools(self, tools): return tools
+            async def process_one_package(self, *args, **kwargs):
+                self.latest_model_error = 'ModelCallBudgetExceeded'
+                self.latest_build_result = {'status': 'succeeded', 'build_executed': True,
+                    'artifacts_checked': True, 'validation_profile': 'strict-docker', 'image_id': 'fixed'}
+            async def cleanup(self): pass
+        asyncio.run(run_repair_batch(report, self.root / 'out-budget', config={'docker': {}}, client_factory=FakeClient))
+        self.assertTrue(report['packages']['failed_match']['local_verified'])
+        self.assertEqual(report['packages']['failed_match']['stop_reason'], 'ModelCallBudgetExceeded')
+
     def test_repair_batch_passes_validator_settings_to_client_and_server(self):
         import asyncio
         import json
