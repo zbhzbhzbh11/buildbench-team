@@ -1,0 +1,143 @@
+{
+  "baseline_status": "unverified_patch",
+  "build_result": "not_run",
+  "capabilities": {
+    "action_mode": "json",
+    "context_tokens": null,
+    "docs_access_date": "2026-10-09",
+    "history_fields": [],
+    "model": "LongCat-2.0",
+    "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+    "native_protocol_evidence": "hosted_schema_pending",
+    "new_files": false,
+    "output_limit": 16000,
+    "output_parameter": "max_tokens",
+    "parallel_behavior": "unknown",
+    "parameters": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "protocol": "chat_completions",
+    "provider": "longcat",
+    "real_interface_validation": "not_run",
+    "real_repair_validation": "not_run",
+    "reasoning_reservation": 0,
+    "request_url": "https://api.longcat.chat/openai/v1/chat/completions",
+    "strict_schema": false,
+    "structured_output": "not_requested",
+    "timeout": 60,
+    "tool_choice": "auto",
+    "usage_fields": [
+      "prompt_tokens",
+      "completion_tokens"
+    ],
+    "usage_subcounts": "cached_and_reasoning_are_subsets_not_added"
+  },
+  "case_id": "synthetic-interface-smoke",
+  "changed_paths": [
+    "probe.txt"
+  ],
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "dataset_sha256": "not_applicable_synthetic_interface_probe",
+  "dataset_version": "unknown",
+  "elapsed_seconds": 19.921,
+  "error": null,
+  "error_details": null,
+  "message": "Synthetic interface smoke test completed: read probe.txt, wrote 'after\\n', confirmed write success.",
+  "method_id": "paper-fullfile-reliability.2",
+  "model": "LongCat-2.0",
+  "model_completed": true,
+  "net_tree_change": true,
+  "pricing_basis": "longcat_official_2026-10-09_no_cache_discount",
+  "prompt_sha256": "8895965d6acbf58b21b80cb23d87d6eae18ea1317faeb305344394a04a06dabc",
+  "prompt_version": "paper-fullfile-reliability.2",
+  "provider_base_url": "https://api.longcat.chat/openai/v1",
+  "schema_version": "0.2",
+  "semantic_review": [],
+  "status": "completed",
+  "termination_kind": "candidate_patch",
+  "tool_errors": [],
+  "usage": {
+    "cost": 0.003398,
+    "currency": "CNY",
+    "input_tokens": 1419,
+    "ledger": [
+      {
+        "call": 1,
+        "evidence": "model-response-0001.json",
+        "input_tokens": 275,
+        "output_tokens": 23,
+        "raw_usage": {
+          "completion_tokens": 23,
+          "prompt_tokens": 275,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 0,
+            "image_tokens": 0,
+            "text_tokens": 0,
+            "video_tokens": 0
+          },
+          "total_tokens": 298
+        },
+        "reserved_cost": 0,
+        "reserved_tokens": 0,
+        "usage_known": true
+      },
+      {
+        "call": 2,
+        "evidence": "model-response-0002.json",
+        "input_tokens": 443,
+        "output_tokens": 17,
+        "raw_usage": {
+          "completion_tokens": 17,
+          "prompt_tokens": 443,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 0,
+            "image_tokens": 0,
+            "text_tokens": 0,
+            "video_tokens": 0
+          },
+          "total_tokens": 460
+        },
+        "reserved_cost": 0,
+        "reserved_tokens": 0,
+        "usage_known": true
+      },
+      {
+        "call": 3,
+        "evidence": "model-response-0003.json",
+        "input_tokens": 701,
+        "output_tokens": 30,
+        "raw_usage": {
+          "completion_tokens": 30,
+          "prompt_tokens": 701,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 384,
+            "image_tokens": 0,
+            "text_tokens": 0,
+            "video_tokens": 0
+          },
+          "total_tokens": 731
+        },
+        "reserved_cost": 0,
+        "reserved_tokens": 0,
+        "usage_known": true
+      }
+    ],
+    "model_calls": 3,
+    "output_tokens": 70,
+    "total_tokens": 1489,
+    "unmetered_calls": 0,
+    "unmetered_reserved_cost": 0.0,
+    "unmetered_reserved_tokens": 0
+  },
+  "written_paths": [
+    "probe.txt"
+  ]
+}

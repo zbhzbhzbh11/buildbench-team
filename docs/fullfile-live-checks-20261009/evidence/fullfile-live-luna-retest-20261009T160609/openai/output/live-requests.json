@@ -1,0 +1,66 @@
+{
+  "http_attempts": 3,
+  "max_attempts": 3,
+  "conservative_known_cny": 0.00433,
+  "unknown_usage_reserved_cny": 0,
+  "budget_debit_cny": 0.00433,
+  "requests": [
+    {
+      "request": 1,
+      "url": "https://ai.novacode.top/v1/responses",
+      "serialized_bytes": 2355,
+      "request_sha256": "c10bd414c90768921df90c7ab48cb65723959a3f3db7944e71422228408a015e",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0001.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "read_file"
+      ],
+      "input_tokens": 427,
+      "output_tokens": 28,
+      "conservative_cost_cny": 0.001134,
+      "elapsed_seconds": 17.403
+    },
+    {
+      "request": 2,
+      "url": "https://ai.novacode.top/v1/responses",
+      "serialized_bytes": 2995,
+      "request_sha256": "b0791a67ba3ab4245f58ebcaf3b6fb5ec7961b194f2450e7f5dcf5d790c03210",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0002.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "write_file"
+      ],
+      "input_tokens": 577,
+      "output_tokens": 24,
+      "conservative_cost_cny": 0.001394,
+      "elapsed_seconds": 16.482
+    },
+    {
+      "request": 3,
+      "url": "https://ai.novacode.top/v1/responses",
+      "serialized_bytes": 3803,
+      "request_sha256": "ae333064d7d0d023c3dcd110a3eeb0f865ebcc4ce243c068ef6a4d72596c58ca",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0003.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "finish"
+      ],
+      "input_tokens": 791,
+      "output_tokens": 22,
+      "conservative_cost_cny": 0.001802,
+      "elapsed_seconds": 25.154
+    }
+  ]
+}

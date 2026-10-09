@@ -1,6 +1,6 @@
 # FullFile 可靠性修复版 .2
 
-方法编号：`paper-fullfile-reliability.2`，包版本 `0.2.0`。这是独立改进版论文基线，仅完成离线工程验收。正式比赛 `agent/` 和演示 Agent 均未修改。历史 Luna / DeepSeek 受测方法和固定分母 24 不变。
+方法编号：`paper-fullfile-reliability.2`，包版本 `0.2.0`。这是独立改进版论文基线，已完成离线工程验收和三个具体配置的真实接口小规模检查。正式比赛 `agent/` 和演示 Agent 均未修改。历史 Luna / DeepSeek 受测方法和固定分母 24 不变。
 
 从 main `26b5725` 建立修复分支，导入受测提交 `8bd515ec83b0f6b56de79a110592daa2b3820236` 的独立基线及直接评估工具/测试。外部论文源码仅参考接口设计，没有复制源码或提示词。
 
@@ -30,4 +30,6 @@ output/agent-result.json 分别记录 model_completed、net_tree_change、change
 
 仓库根目录执行：`python tools/fullfile_offline_check.py`。入口封禁网络和构建子进程，保留必要的离线 git diff/apply 与临时链接检查。九项会实际构建/解包 Debian 包的历史集成测试明确排除；Windows 另排除四项 POSIX 权限测试。排除清单写入 JSON，不能视为通过。
 
-证据、矩阵和测试结果见 [新方法文档](../../docs/fullfile-reliability-v2/)。真实接口、修复能力、目标构建和官方验证均尚未运行。LongCat 原生代码与合成合同已实现，但托管 REST 完整工具 schema 仍待核验；不支持 LongCat Responses、Claude Messages 或 Gemini 原生接口。
+工程证据、合成矩阵和测试结果见 [离线验收文档](../../docs/fullfile-reliability-v2/)。最新具体配置和请求证据见 [真实接口检查](../../docs/fullfile-live-checks-20261009/)。NovaCode Luna 和官方 DeepSeek 的原生 Responses，以及官方 LongCat-2.0 的严格 JSON Chat 往返已通过；Luna 首轮未完成记录保留。Qwen 未配置，LongCat native 原生工具仍待实测。真实修复、目标构建和官方验证尚未运行；不支持 LongCat Responses、Claude Messages 或 Gemini 原生接口。
+
+跨架构修复依赖 Case 信息、初始目标失败日志和按需读取的源码，最终候选补丁由独立工具验证。当前未配置 RAG、向量知识库或检索服务。

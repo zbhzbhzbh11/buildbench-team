@@ -1,0 +1,26 @@
+{
+  "model": "deepseek-flash",
+  "status": "completed",
+  "error": null,
+  "incomplete_details": null,
+  "usage": {
+    "input_tokens": 1149,
+    "input_tokens_details": {
+      "cached_tokens": 896
+    },
+    "output_tokens": 69,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 1218
+  },
+  "output": [
+    {
+      "type": "function_call",
+      "id": "4e381afd-3e48-4be8-92cb-b32310e3fd91",
+      "call_id": "call_00_vQr8jlwFjHMaP587g1vO8915",
+      "name": "finish",
+      "arguments": "{\"message\": \"Smoke test complete: read probe.txt (\\\"before\\\\n\\\"), then replaced its entire content with \\\"after\\\\n\\\". No build was run, so no build success is claimed.\"}"
+    }
+  ]
+}

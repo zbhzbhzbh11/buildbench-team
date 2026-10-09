@@ -1,0 +1,66 @@
+{
+  "http_attempts": 3,
+  "max_attempts": 3,
+  "conservative_known_cny": 0.007058,
+  "unknown_usage_reserved_cny": 0,
+  "budget_debit_cny": 0.007058,
+  "requests": [
+    {
+      "request": 1,
+      "url": "https://api.deepseek.com/responses",
+      "serialized_bytes": 2199,
+      "request_sha256": "b9f2485ee02f9b5b8b41c633dcc7215ced37f8cfa75e9f11a065df4f6ebac075",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0001.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "read_file"
+      ],
+      "input_tokens": 698,
+      "output_tokens": 72,
+      "conservative_cost_cny": 0.001972,
+      "elapsed_seconds": 0.833
+    },
+    {
+      "request": 2,
+      "url": "https://api.deepseek.com/responses",
+      "serialized_bytes": 2817,
+      "request_sha256": "28a133b38ba2e3de8e58135b8645cc699fa1afb6f0dae770ae8fcaee70cf93e1",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0002.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "write_file"
+      ],
+      "input_tokens": 894,
+      "output_tokens": 56,
+      "conservative_cost_cny": 0.002236,
+      "elapsed_seconds": 0.823
+    },
+    {
+      "request": 3,
+      "url": "https://api.deepseek.com/responses",
+      "serialized_bytes": 3601,
+      "request_sha256": "f013eaf9b0889447d978ba7234c04423a83c93d0c01ed3442f0c762b700d1573",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0003.json",
+      "status": "completed",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "finish"
+      ],
+      "input_tokens": 1149,
+      "output_tokens": 69,
+      "conservative_cost_cny": 0.00285,
+      "elapsed_seconds": 0.565
+    }
+  ]
+}

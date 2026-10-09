@@ -1,0 +1,26 @@
+{
+  "model": "deepseek-flash",
+  "status": "completed",
+  "error": null,
+  "incomplete_details": null,
+  "usage": {
+    "input_tokens": 894,
+    "input_tokens_details": {
+      "cached_tokens": 640
+    },
+    "output_tokens": 56,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 950
+  },
+  "output": [
+    {
+      "type": "function_call",
+      "id": "568ebfe5-a150-423a-8083-67c2651688ef",
+      "call_id": "call_00_u174ARcmi7ROyWnPhfwp0721",
+      "name": "write_file",
+      "arguments": "{\"path\": \"probe.txt\", \"content\": \"after\\n\"}"
+    }
+  ]
+}

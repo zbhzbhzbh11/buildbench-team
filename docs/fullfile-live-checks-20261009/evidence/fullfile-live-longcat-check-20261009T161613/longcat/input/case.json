@@ -1,0 +1,7 @@
+{
+  "case_id": "synthetic-interface-smoke",
+  "platform": {
+    "source_arch": "x86_64",
+    "target_arch": "aarch64"
+  }
+}

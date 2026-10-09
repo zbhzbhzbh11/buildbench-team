@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-09",
+  "method_id": "paper-fullfile-reliability.2",
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "redaction": "Requests contain only synthetic input and no authentication headers. Response envelopes retain original actions, tool IDs, status, and usage; unrelated account/cache/private metadata is omitted. No credentials, live runners or private host paths are included.",
+  "files": [
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/summary.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "summary.json",
+      "source_sha256": "03dfcaaabdc5bc2bad82cdd19febd3225c0afd4c6fd2de7c02dd950be89e4f62",
+      "source_bytes": 10482,
+      "kind": "copied_evidence",
+      "sha256": "03dfcaaabdc5bc2bad82cdd19febd3225c0afd4c6fd2de7c02dd950be89e4f62",
+      "bytes": 10482
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/agent-result.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/agent-result.json",
+      "source_sha256": "51106fabee39ad95753a92d43a2befb727048c1473c893343668ed18509ba0b7",
+      "source_bytes": 6974,
+      "kind": "copied_evidence",
+      "sha256": "51106fabee39ad95753a92d43a2befb727048c1473c893343668ed18509ba0b7",
+      "bytes": 6974
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/live-requests.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/live-requests.json",
+      "source_sha256": "80a9c745e8004c3d1c1d27ab2d5b8e2ea949facd3af2afd8994b2c97051e4ce6",
+      "source_bytes": 1700,
+      "kind": "copied_evidence",
+      "sha256": "80a9c745e8004c3d1c1d27ab2d5b8e2ea949facd3af2afd8994b2c97051e4ce6",
+      "bytes": 1700
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/model-request-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/model-request-0001.json",
+      "source_sha256": "c10bd414c90768921df90c7ab48cb65723959a3f3db7944e71422228408a015e",
+      "source_bytes": 2355,
+      "kind": "copied_evidence",
+      "sha256": "c10bd414c90768921df90c7ab48cb65723959a3f3db7944e71422228408a015e",
+      "bytes": 2355
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/model-request-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/model-request-0002.json",
+      "source_sha256": "bcfef70a637ec0b83f0398c20862e8a58e84aa1a60f0c92cf2c251e0b93ea071",
+      "source_bytes": 2995,
+      "kind": "copied_evidence",
+      "sha256": "bcfef70a637ec0b83f0398c20862e8a58e84aa1a60f0c92cf2c251e0b93ea071",
+      "bytes": 2995
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/model-request-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/model-request-0003.json",
+      "source_sha256": "bcfef70a637ec0b83f0398c20862e8a58e84aa1a60f0c92cf2c251e0b93ea071",
+      "source_bytes": 2995,
+      "kind": "copied_evidence",
+      "sha256": "bcfef70a637ec0b83f0398c20862e8a58e84aa1a60f0c92cf2c251e0b93ea071",
+      "bytes": 2995
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/model-response-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/model-response-0001.json",
+      "source_sha256": "82cdff045b49923cb084ca64c7aa10edb23392e68de1fe8e098bc21d08d5fdec",
+      "source_bytes": 3990,
+      "kind": "reduced_response",
+      "sha256": "7a4697ae1db66cd0d0810d4bf87ee29a6fc6a61145de0f04b34a1c0348c88421",
+      "bytes": 1655
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/output/model-response-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/output/model-response-0002.json",
+      "source_sha256": "79c977d005366afd71d6bac33aa9f0e4d0595df4078943c7b44ea273e32a59f5",
+      "source_bytes": 4351,
+      "kind": "reduced_response",
+      "sha256": "5f33a72151d8b15943ca60aa6a95994d43c6c5a08a2f813539eb1f2a43037183",
+      "bytes": 2263
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/input/case.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/input/case.json",
+      "source_sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "source_bytes": 124,
+      "kind": "copied_evidence",
+      "sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "bytes": 124
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/input/initial-build.log",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/input/initial-build.log",
+      "source_sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "source_bytes": 50,
+      "kind": "copied_evidence",
+      "sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "bytes": 50
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/openai/work/repo/probe.txt",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "openai/work/repo/probe.txt",
+      "source_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "source_bytes": 6,
+      "kind": "copied_evidence",
+      "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "bytes": 6
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/agent-result.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/agent-result.json",
+      "source_sha256": "0ee6d32f71e522bb377a7b517da76eb95c26e0ff6d25ddb1f369e9419b50bd45",
+      "source_bytes": 4034,
+      "kind": "copied_evidence",
+      "sha256": "0ee6d32f71e522bb377a7b517da76eb95c26e0ff6d25ddb1f369e9419b50bd45",
+      "bytes": 4034
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/live-requests.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/live-requests.json",
+      "source_sha256": "5960cc4b11aa8c50950955e8fff969ea606d7391ac9a8a4aca78b11defbcf750",
+      "source_bytes": 1849,
+      "kind": "copied_evidence",
+      "sha256": "5960cc4b11aa8c50950955e8fff969ea606d7391ac9a8a4aca78b11defbcf750",
+      "bytes": 1849
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-request-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-request-0001.json",
+      "source_sha256": "b9f2485ee02f9b5b8b41c633dcc7215ced37f8cfa75e9f11a065df4f6ebac075",
+      "source_bytes": 2199,
+      "kind": "copied_evidence",
+      "sha256": "b9f2485ee02f9b5b8b41c633dcc7215ced37f8cfa75e9f11a065df4f6ebac075",
+      "bytes": 2199
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-request-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-request-0002.json",
+      "source_sha256": "28a133b38ba2e3de8e58135b8645cc699fa1afb6f0dae770ae8fcaee70cf93e1",
+      "source_bytes": 2817,
+      "kind": "copied_evidence",
+      "sha256": "28a133b38ba2e3de8e58135b8645cc699fa1afb6f0dae770ae8fcaee70cf93e1",
+      "bytes": 2817
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-request-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-request-0003.json",
+      "source_sha256": "f013eaf9b0889447d978ba7234c04423a83c93d0c01ed3442f0c762b700d1573",
+      "source_bytes": 3601,
+      "kind": "copied_evidence",
+      "sha256": "f013eaf9b0889447d978ba7234c04423a83c93d0c01ed3442f0c762b700d1573",
+      "bytes": 3601
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-response-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-response-0001.json",
+      "source_sha256": "272daa569e64aa9c6c4184c6f123e4092b6ba0d51a47c807a500929be02da9b2",
+      "source_bytes": 2918,
+      "kind": "reduced_response",
+      "sha256": "016154daaa69ae1ff1e7cf40c714968416360316aa6a5ab6ede23192196fc9b8",
+      "bytes": 597
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-response-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-response-0002.json",
+      "source_sha256": "7cad9ba008918fe6edf8da40f90a5e589b64a6ff3d6160f2b7aeb488b8cc8c8f",
+      "source_bytes": 2916,
+      "kind": "reduced_response",
+      "sha256": "b94679ddd696b03b9470806ccb143d1d8b6511777cede9066167a02e53a3c08b",
+      "bytes": 595
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/output/model-response-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/output/model-response-0003.json",
+      "source_sha256": "64ff22a4f8fa64f51d53d4d4e5cc3ad0c1d40bdac8c98270c50c576a3d446451",
+      "source_bytes": 3047,
+      "kind": "reduced_response",
+      "sha256": "053af239ef44b557c17aa47a3592112965619bc6dc2619a6fc195bf3cceaec79",
+      "bytes": 726
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/input/case.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/input/case.json",
+      "source_sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "source_bytes": 124,
+      "kind": "copied_evidence",
+      "sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "bytes": 124
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/input/initial-build.log",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/input/initial-build.log",
+      "source_sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "source_bytes": 50,
+      "kind": "copied_evidence",
+      "sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "bytes": 50
+    },
+    {
+      "path": "evidence/fullfile-live-interface-smoke-20261009T155349/deepseek/work/repo/probe.txt",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-interface-smoke-20261009T155349",
+      "source_relative_path": "deepseek/work/repo/probe.txt",
+      "source_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "source_bytes": 6,
+      "kind": "copied_evidence",
+      "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "bytes": 6
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/summary.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "summary.json",
+      "source_sha256": "2f64e6342c6fca51a05e3bfabbc4ac8f2c6ef87f4231d399cd496710407808f7",
+      "source_bytes": 10344,
+      "kind": "copied_evidence",
+      "sha256": "2f64e6342c6fca51a05e3bfabbc4ac8f2c6ef87f4231d399cd496710407808f7",
+      "bytes": 10344
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/agent-result.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/agent-result.json",
+      "source_sha256": "299d4182bef217d0dc51f2a94a90ea7cdc2f1cfc898638e24e0e65785ee2ec98",
+      "source_bytes": 9881,
+      "kind": "copied_evidence",
+      "sha256": "299d4182bef217d0dc51f2a94a90ea7cdc2f1cfc898638e24e0e65785ee2ec98",
+      "bytes": 9881
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/live-requests.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/live-requests.json",
+      "source_sha256": "4f02bad3f8a702b7dfc8593783c45c5dc1cbde9abcf6157dcd1b7054599439ac",
+      "source_bytes": 1856,
+      "kind": "copied_evidence",
+      "sha256": "4f02bad3f8a702b7dfc8593783c45c5dc1cbde9abcf6157dcd1b7054599439ac",
+      "bytes": 1856
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-request-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-request-0001.json",
+      "source_sha256": "c10bd414c90768921df90c7ab48cb65723959a3f3db7944e71422228408a015e",
+      "source_bytes": 2355,
+      "kind": "copied_evidence",
+      "sha256": "c10bd414c90768921df90c7ab48cb65723959a3f3db7944e71422228408a015e",
+      "bytes": 2355
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-request-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-request-0002.json",
+      "source_sha256": "b0791a67ba3ab4245f58ebcaf3b6fb5ec7961b194f2450e7f5dcf5d790c03210",
+      "source_bytes": 2995,
+      "kind": "copied_evidence",
+      "sha256": "b0791a67ba3ab4245f58ebcaf3b6fb5ec7961b194f2450e7f5dcf5d790c03210",
+      "bytes": 2995
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-request-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-request-0003.json",
+      "source_sha256": "ae333064d7d0d023c3dcd110a3eeb0f865ebcc4ce243c068ef6a4d72596c58ca",
+      "source_bytes": 3803,
+      "kind": "copied_evidence",
+      "sha256": "ae333064d7d0d023c3dcd110a3eeb0f865ebcc4ce243c068ef6a4d72596c58ca",
+      "bytes": 3803
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-response-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-response-0001.json",
+      "source_sha256": "bc3437b9de0ae83f8b494b403db27fb0333cc0dea3d16f88bbe33a51dac5cf8a",
+      "source_bytes": 3990,
+      "kind": "reduced_response",
+      "sha256": "64af47d2310ebc0f02fefc41f45419847cbc3f2e0d6250223ea969976d547ccb",
+      "bytes": 1655
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-response-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-response-0002.json",
+      "source_sha256": "b4c411b1bcc737b0bfcb18ccfff63b15945de8ddb836e7a8b01114763249a9d7",
+      "source_bytes": 4351,
+      "kind": "reduced_response",
+      "sha256": "1975f5137e9e9818abe4722732e28aa2e9afa12ceabe3c107a6448a012d160eb",
+      "bytes": 2263
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/output/model-response-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/output/model-response-0003.json",
+      "source_sha256": "68def194e8d3ce377f37b69bd0dccc45ca409c0ac009593375cdebcc3f437e51",
+      "source_bytes": 4715,
+      "kind": "reduced_response",
+      "sha256": "ffee2b8cf68c686ed944df89f71a94553fe8d3f63590419e8fc15d6c21cdc864",
+      "bytes": 2874
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/input/case.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/input/case.json",
+      "source_sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "source_bytes": 124,
+      "kind": "copied_evidence",
+      "sha256": "85a2c630eb8a37a192827db0da2696b80f5250d57765b51db717d37344438ca4",
+      "bytes": 124
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/input/initial-build.log",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/input/initial-build.log",
+      "source_sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "source_bytes": 50,
+      "kind": "copied_evidence",
+      "sha256": "f91055044af6165f051ac60705afdfd2f206b1fd879fe1f52271d57847fa7ffb",
+      "bytes": 50
+    },
+    {
+      "path": "evidence/fullfile-live-luna-retest-20261009T160609/openai/work/repo/probe.txt",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-luna-retest-20261009T160609",
+      "source_relative_path": "openai/work/repo/probe.txt",
+      "source_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "source_bytes": 6,
+      "kind": "copied_evidence",
+      "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "bytes": 6
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/summary.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "summary.json",
+      "source_sha256": "b2384abb7c049ff3dca3630c74ac138ad81ece5d2e797686dd538d51fe83d33a",
+      "source_bytes": 3776,
+      "kind": "copied_evidence",
+      "sha256": "b2384abb7c049ff3dca3630c74ac138ad81ece5d2e797686dd538d51fe83d33a",
+      "bytes": 3776
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/agent-result.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/agent-result.json",
+      "source_sha256": "ed20d595a11897a09c64c4d93e2546c75be71f1585006a9f323b7a3b01525055",
+      "source_bytes": 4334,
+      "kind": "copied_evidence",
+      "sha256": "ed20d595a11897a09c64c4d93e2546c75be71f1585006a9f323b7a3b01525055",
+      "bytes": 4334
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/live-requests.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/live-requests.json",
+      "source_sha256": "a51f94a4ff371f3726836ae9b82b809a53c64054037d7859a152e5a50c4c41db",
+      "source_bytes": 1951,
+      "kind": "copied_evidence",
+      "sha256": "a51f94a4ff371f3726836ae9b82b809a53c64054037d7859a152e5a50c4c41db",
+      "bytes": 1951
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-request-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-request-0001.json",
+      "source_sha256": "a4633a3a9f10d835e0ffe3c39860f78525c717b8f4f71165e67c9e0418199a97",
+      "source_bytes": 1282,
+      "kind": "copied_evidence",
+      "sha256": "a4633a3a9f10d835e0ffe3c39860f78525c717b8f4f71165e67c9e0418199a97",
+      "bytes": 1282
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-request-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-request-0002.json",
+      "source_sha256": "4cd919d7b2e91e486acfface10da17cc6912291f2b196ef5e6bdc346f19e6867",
+      "source_bytes": 1741,
+      "kind": "copied_evidence",
+      "sha256": "4cd919d7b2e91e486acfface10da17cc6912291f2b196ef5e6bdc346f19e6867",
+      "bytes": 1741
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-request-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-request-0003.json",
+      "source_sha256": "5decee8275820e57baf6fcff3a98c5bb0c6089d286ecc0ebc6030ca1a12ad3e1",
+      "source_bytes": 2368,
+      "kind": "copied_evidence",
+      "sha256": "5decee8275820e57baf6fcff3a98c5bb0c6089d286ecc0ebc6030ca1a12ad3e1",
+      "bytes": 2368
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-response-0001.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-response-0001.json",
+      "source_sha256": "243d975cc395707e235a1d4ab52660989ebb572c848902c54fe91a5f23728d03",
+      "source_bytes": 547,
+      "kind": "reduced_response",
+      "sha256": "efd13351ffdeb7c275d9886d9d7adc804df9ad7b3abe7c650232ec04084d7d54",
+      "bytes": 555
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-response-0002.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-response-0002.json",
+      "source_sha256": "d56553be70c2b5612281bc2eb9a413d8e49d180d5d1656062950a3cd37eff703",
+      "source_bytes": 545,
+      "kind": "reduced_response",
+      "sha256": "bf19239ef5c02e3b17aab57c6e6ba7a50e1dbfe8c7bcaff5734418f3af2792d8",
+      "bytes": 553
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/output/model-response-0003.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/output/model-response-0003.json",
+      "source_sha256": "2189fb3354b9efccd95e99b5eec8994c90dd491e76be4938ac2634f9c386105e",
+      "source_bytes": 614,
+      "kind": "reduced_response",
+      "sha256": "ed5b866b73820b5c52d2a053822a9d14137dba8d038fc94d8ed2d7f8aa303c83",
+      "bytes": 622
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/input/case.json",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/input/case.json",
+      "source_sha256": "c3205a34fa189c3dafab6c53b72c36c4c59991656ede5d5c3dac637c52ffb1dc",
+      "source_bytes": 131,
+      "kind": "copied_evidence",
+      "sha256": "c3205a34fa189c3dafab6c53b72c36c4c59991656ede5d5c3dac637c52ffb1dc",
+      "bytes": 131
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/input/initial-build.log",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/input/initial-build.log",
+      "source_sha256": "8f1b056050725ce552ceb49d754707ffd3e8e98a01c7afa11356d5a1c888c01c",
+      "source_bytes": 51,
+      "kind": "copied_evidence",
+      "sha256": "8f1b056050725ce552ceb49d754707ffd3e8e98a01c7afa11356d5a1c888c01c",
+      "bytes": 51
+    },
+    {
+      "path": "evidence/fullfile-live-longcat-check-20261009T161613/longcat/work/repo/probe.txt",
+      "source_archive_workspace_relative": "测试结果/fullfile-live-longcat-check-20261009T161613",
+      "source_relative_path": "longcat/work/repo/probe.txt",
+      "source_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "source_bytes": 6,
+      "kind": "copied_evidence",
+      "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "bytes": 6
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "experiment_id": "fullfile-live-luna-retest.1",
+  "date": "2026-10-09",
+  "timezone": "Asia/Shanghai",
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "method_id": "paper-fullfile-reliability.2",
+  "scope": "synthetic read/write/finish native Responses only",
+  "authorization": {
+    "max_cny": 2.5,
+    "max_http_attempts_per_provider": 3
+  },
+  "builds": "not_run",
+  "repair_validation": "not_run",
+  "profiles": [
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "base_url": "https://ai.novacode.top/v1",
+      "endpoint_kind": "third_party_compatibility",
+      "protocol": "responses",
+      "mode": "native",
+      "parameters": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "pricing": {
+        "currency": "CNY",
+        "input_per_m": 2.0,
+        "output_per_m": 10.0,
+        "basis": "conservative ceiling; no cache discount; not provider invoice"
+      },
+      "status": "passed",
+      "model_completed": true,
+      "final_file_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+      "final_file_exact": true,
+      "net_tree_change": true,
+      "termination_kind": "candidate_patch",
+      "error": null,
+      "error_details": null,
+      "tool_errors": [],
+      "http_attempts": 3,
+      "usage": {
+        "input_tokens": 1795,
+        "output_tokens": 74,
+        "total_tokens": 1869,
+        "cost": 0.00433,
+        "unmetered_reserved_cost": 0.0,
+        "unmetered_reserved_tokens": 0,
+        "unmetered_calls": 0,
+        "currency": "CNY",
+        "model_calls": 3,
+        "ledger": [
+          {
+            "call": 1,
+            "evidence": "model-response-0001.json",
+            "raw_usage": {
+              "input_tokens": 427,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 28,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 455,
+              "attribution": {
+                "items": {
+                  "fc_01e25bc7aab83a2a016ac8a082c9b481a3ba3c4a4323f5487c": {
+                    "input_tokens": 2,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 28
+                  },
+                  "msg_01e25bc7aab83a2a016ac8a073374481a39483f1e5a99fe81b": {
+                    "input_tokens": 59,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 59,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  }
+                },
+                "request_fields": {
+                  "instructions": {
+                    "input_tokens": 129,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "tools": {
+                    "input_tokens": 237,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  }
+                }
+              }
+            },
+            "usage_known": true,
+            "input_tokens": 427,
+            "output_tokens": 28,
+            "reserved_tokens": 0,
+            "reserved_cost": 0
+          },
+          {
+            "call": 2,
+            "evidence": "model-response-0002.json",
+            "raw_usage": {
+              "input_tokens": 577,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 24,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 601,
+              "attribution": {
+                "items": {
+                  "fc_01e25bc7aab83a2a016ac8a082c9b481a3ba3c4a4323f5487c": {
+                    "input_tokens": 30,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a0866ac081a3bceaef742f53c6a5": {
+                    "input_tokens": 120,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 120,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a093e62081a39cb92852afaa16c9": {
+                    "input_tokens": 2,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 24
+                  },
+                  "msg_01e25bc7aab83a2a016ac8a0866ac081a39ceea1a82813312c": {
+                    "input_tokens": 59,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 59,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  }
+                },
+                "request_fields": {
+                  "instructions": {
+                    "input_tokens": 129,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "tools": {
+                    "input_tokens": 237,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  }
+                }
+              }
+            },
+            "usage_known": true,
+            "input_tokens": 577,
+            "output_tokens": 24,
+            "reserved_tokens": 0,
+            "reserved_cost": 0
+          },
+          {
+            "call": 3,
+            "evidence": "model-response-0003.json",
+            "raw_usage": {
+              "input_tokens": 791,
+              "input_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0
+              },
+              "output_tokens": 22,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 813,
+              "attribution": {
+                "items": {
+                  "fc_01e25bc7aab83a2a016ac8a082c9b481a3ba3c4a4323f5487c": {
+                    "input_tokens": 30,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a093e62081a39cb92852afaa16c9": {
+                    "input_tokens": 26,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a0a57f7c81a3a08504c21f753827": {
+                    "input_tokens": 120,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 120,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a0a57f7c81a3a50eedea7a6cb0a3": {
+                    "input_tokens": 188,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 188,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  },
+                  "fc_01e25bc7aab83a2a016ac8a0ae195c81a3b786d4f7cd051479": {
+                    "input_tokens": 2,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 22
+                  },
+                  "msg_01e25bc7aab83a2a016ac8a0a57f7c81a3bbfe18a256b6b2a8": {
+                    "input_tokens": 59,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0,
+                    "content": [
+                      {
+                        "input_tokens": 59,
+                        "cached_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "output_tokens": 0
+                      }
+                    ]
+                  }
+                },
+                "request_fields": {
+                  "instructions": {
+                    "input_tokens": 129,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  },
+                  "tools": {
+                    "input_tokens": 237,
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 0
+                  }
+                }
+              }
+            },
+            "usage_known": true,
+            "input_tokens": 791,
+            "output_tokens": 22,
+            "reserved_tokens": 0,
+            "reserved_cost": 0
+          }
+        ]
+      },
+      "budget_debit_cny": 0.00433,
+      "conservative_known_cny": 0.00433,
+      "unknown_reserved_cny": 0
+    }
+  ],
+  "total_budget_debit_cny": 0.00433,
+  "total_http_attempts": 3
+}

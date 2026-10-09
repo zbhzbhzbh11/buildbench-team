@@ -1,0 +1,26 @@
+{
+  "model": "LongCat-2.0",
+  "usage": {
+    "completion_tokens": 30,
+    "prompt_tokens": 701,
+    "total_tokens": 731,
+    "prompt_tokens_details": {
+      "cached_tokens": 384,
+      "audio_tokens": 0,
+      "image_tokens": 0,
+      "video_tokens": 0,
+      "text_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  },
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"action\":\"finish\",\"message\":\"Synthetic interface smoke test completed: read probe.txt, wrote 'after\\\\n', confirmed write success.\"}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Preserve archived request bytes and evidence hashes on every checkout.
+evidence/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

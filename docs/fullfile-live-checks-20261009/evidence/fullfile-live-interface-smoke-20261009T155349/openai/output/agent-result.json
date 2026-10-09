@@ -1,0 +1,229 @@
+{
+  "baseline_status": "model_error",
+  "build_result": "not_run",
+  "capabilities": {
+    "action_mode": "native",
+    "context_tokens": null,
+    "docs_access_date": "2026-10-09",
+    "history_fields": [],
+    "model": "gpt-5.6-luna",
+    "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+    "native_protocol_evidence": "official_docs",
+    "new_files": false,
+    "output_limit": 16000,
+    "output_parameter": "max_output_tokens",
+    "parallel_behavior": "unknown",
+    "parameters": {
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "protocol": "responses",
+    "provider": "openai",
+    "real_interface_validation": "not_run",
+    "real_repair_validation": "not_run",
+    "reasoning_reservation": 0,
+    "request_url": "https://ai.novacode.top/v1/responses",
+    "strict_schema": false,
+    "structured_output": "not_requested",
+    "timeout": 60,
+    "tool_choice": "auto",
+    "usage_fields": [
+      "input_tokens",
+      "output_tokens"
+    ],
+    "usage_subcounts": "cached_and_reasoning_are_subsets_not_added"
+  },
+  "case_id": "synthetic-interface-smoke",
+  "changed_paths": [
+    "probe.txt"
+  ],
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "dataset_sha256": "not_applicable_synthetic_interface_probe",
+  "dataset_version": "unknown",
+  "elapsed_seconds": 93.289,
+  "error": "round_budget_exhausted",
+  "error_details": {
+    "cause": "round_budget_exhausted",
+    "code": "round_budget_exhausted",
+    "evidence": null,
+    "recoverable": false,
+    "stage": "budget"
+  },
+  "message": "round_budget_exhausted",
+  "method_id": "paper-fullfile-reliability.2",
+  "model": "gpt-5.6-luna",
+  "model_completed": false,
+  "net_tree_change": true,
+  "pricing_basis": "conservative ceiling; no cache discount; not provider invoice",
+  "prompt_sha256": "0ea3ee2c712eb5c2e6fe23a8da6e3bdd4e2ef654a8348f5bbe68c2ca116c383e",
+  "prompt_version": "paper-fullfile-reliability.2",
+  "provider_base_url": "https://ai.novacode.top/v1",
+  "schema_version": "0.2",
+  "semantic_review": [],
+  "status": "completed",
+  "termination_kind": "budget_termination",
+  "tool_errors": [],
+  "usage": {
+    "cost": 0.002528,
+    "currency": "CNY",
+    "input_tokens": 1004,
+    "ledger": [
+      {
+        "call": 1,
+        "evidence": "model-response-0001.json",
+        "input_tokens": 427,
+        "output_tokens": 28,
+        "raw_usage": {
+          "attribution": {
+            "items": {
+              "fc_0c43ac7184a34022016ac89d9959e4819fbfc041cf3da80ba3": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 2,
+                "output_tokens": 28
+              },
+              "msg_0c43ac7184a34022016ac89d8ed054819fa98058571da502f8": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "content": [
+                  {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0,
+                    "input_tokens": 59,
+                    "output_tokens": 0
+                  }
+                ],
+                "input_tokens": 59,
+                "output_tokens": 0
+              }
+            },
+            "request_fields": {
+              "instructions": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 129,
+                "output_tokens": 0
+              },
+              "tools": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 237,
+                "output_tokens": 0
+              }
+            }
+          },
+          "input_tokens": 427,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 28,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 455
+        },
+        "reserved_cost": 0,
+        "reserved_tokens": 0,
+        "usage_known": true
+      },
+      {
+        "call": 2,
+        "evidence": null,
+        "raw_usage": null,
+        "reserved_cost": 0.16599,
+        "reserved_tokens": 18995,
+        "usage_known": false
+      },
+      {
+        "call": 3,
+        "evidence": "model-response-0002.json",
+        "input_tokens": 577,
+        "output_tokens": 24,
+        "raw_usage": {
+          "attribution": {
+            "items": {
+              "fc_0c43ac7184a34022016ac89d9959e4819fbfc041cf3da80ba3": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 30,
+                "output_tokens": 0
+              },
+              "fc_0c43ac7184a34022016ac89ddf0360819fa970488b2f2e0ea7": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "content": [
+                  {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0,
+                    "input_tokens": 120,
+                    "output_tokens": 0
+                  }
+                ],
+                "input_tokens": 120,
+                "output_tokens": 0
+              },
+              "fc_0c43ac7184a34022016ac89decbeac819f8207d2796c2cc9b9": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 2,
+                "output_tokens": 24
+              },
+              "msg_0c43ac7184a34022016ac89ddf0360819fa98642d400acd17c": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "content": [
+                  {
+                    "cache_write_tokens": 0,
+                    "cached_tokens": 0,
+                    "input_tokens": 59,
+                    "output_tokens": 0
+                  }
+                ],
+                "input_tokens": 59,
+                "output_tokens": 0
+              }
+            },
+            "request_fields": {
+              "instructions": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 129,
+                "output_tokens": 0
+              },
+              "tools": {
+                "cache_write_tokens": 0,
+                "cached_tokens": 0,
+                "input_tokens": 237,
+                "output_tokens": 0
+              }
+            }
+          },
+          "input_tokens": 577,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cached_tokens": 0
+          },
+          "output_tokens": 24,
+          "output_tokens_details": {
+            "reasoning_tokens": 0
+          },
+          "total_tokens": 601
+        },
+        "reserved_cost": 0,
+        "reserved_tokens": 0,
+        "usage_known": true
+      }
+    ],
+    "model_calls": 3,
+    "output_tokens": 52,
+    "total_tokens": 1056,
+    "unmetered_calls": 1,
+    "unmetered_reserved_cost": 0.16599,
+    "unmetered_reserved_tokens": 18995
+  },
+  "written_paths": [
+    "probe.txt"
+  ]
+}

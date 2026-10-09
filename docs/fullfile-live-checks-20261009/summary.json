@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-09",
+  "method_id": "paper-fullfile-reliability.2",
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "scope": "Live service responses to synthetic read/write/finish probe; no package repair or builds.",
+  "latest_profiles": [
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "endpoint_kind": "NovaCode",
+      "protocol": "responses",
+      "action_mode": "native",
+      "interface_check": "passed_synthetic_live_loop",
+      "repair_validation": "not_run",
+      "build_validation": "not_run"
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "endpoint_kind": "official",
+      "protocol": "responses",
+      "action_mode": "native",
+      "interface_check": "passed_synthetic_live_loop",
+      "repair_validation": "not_run",
+      "build_validation": "not_run"
+    },
+    {
+      "provider": "longcat",
+      "model": "LongCat-2.0",
+      "endpoint_kind": "official",
+      "protocol": "chat_completions",
+      "action_mode": "json",
+      "interface_check": "passed_synthetic_live_loop",
+      "repair_validation": "not_run",
+      "build_validation": "not_run"
+    },
+    {
+      "provider": "qwen",
+      "model": null,
+      "endpoint_kind": null,
+      "protocol": "chat_completions",
+      "action_mode": null,
+      "interface_check": "not_configured_not_run",
+      "repair_validation": "not_run",
+      "build_validation": "not_run"
+    }
+  ],
+  "runs": [
+    {
+      "archive_id": "fullfile-live-interface-smoke-20261009T155349",
+      "profiles": [
+        {
+          "provider": "openai",
+          "model": "gpt-5.6-luna",
+          "endpoint": "https://ai.novacode.top/v1/responses",
+          "endpoint_kind": "third_party_compatibility",
+          "protocol": "responses",
+          "action_mode": "native",
+          "parameters": {
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "original_status": "failed",
+          "interface_check": "partial_loop_incomplete",
+          "http_attempts": 3,
+          "observed_actions": [
+            [
+              "read_file"
+            ],
+            [],
+            [
+              "write_file"
+            ]
+          ],
+          "model_completed": false,
+          "net_tree_change": true,
+          "termination_kind": "budget_termination",
+          "error": "round_budget_exhausted",
+          "input_tokens": 1004,
+          "output_tokens": 52,
+          "conservative_known_cny": 0.002528,
+          "unknown_reserved_cny": 0.16599,
+          "budget_debit_cny": 0.168518,
+          "build_validation": "not_run",
+          "repair_validation": "not_run"
+        },
+        {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "endpoint": "https://api.deepseek.com/responses",
+          "endpoint_kind": "official",
+          "protocol": "responses",
+          "action_mode": "native",
+          "parameters": {
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "original_status": "passed",
+          "interface_check": "passed_synthetic_live_loop",
+          "http_attempts": 3,
+          "observed_actions": [
+            [
+              "read_file"
+            ],
+            [
+              "write_file"
+            ],
+            [
+              "finish"
+            ]
+          ],
+          "model_completed": true,
+          "net_tree_change": true,
+          "termination_kind": "candidate_patch",
+          "error": null,
+          "input_tokens": 2741,
+          "output_tokens": 197,
+          "conservative_known_cny": 0.007058,
+          "unknown_reserved_cny": 0,
+          "budget_debit_cny": 0.007058,
+          "build_validation": "not_run",
+          "repair_validation": "not_run"
+        }
+      ]
+    },
+    {
+      "archive_id": "fullfile-live-luna-retest-20261009T160609",
+      "profiles": [
+        {
+          "provider": "openai",
+          "model": "gpt-5.6-luna",
+          "endpoint": "https://ai.novacode.top/v1/responses",
+          "endpoint_kind": "third_party_compatibility",
+          "protocol": "responses",
+          "action_mode": "native",
+          "parameters": {
+            "reasoning": {
+              "effort": "none"
+            }
+          },
+          "original_status": "passed",
+          "interface_check": "passed_synthetic_live_loop",
+          "http_attempts": 3,
+          "observed_actions": [
+            [
+              "read_file"
+            ],
+            [
+              "write_file"
+            ],
+            [
+              "finish"
+            ]
+          ],
+          "model_completed": true,
+          "net_tree_change": true,
+          "termination_kind": "candidate_patch",
+          "error": null,
+          "input_tokens": 1795,
+          "output_tokens": 74,
+          "conservative_known_cny": 0.00433,
+          "unknown_reserved_cny": 0,
+          "budget_debit_cny": 0.00433,
+          "build_validation": "not_run",
+          "repair_validation": "not_run"
+        }
+      ]
+    },
+    {
+      "archive_id": "fullfile-live-longcat-check-20261009T161613",
+      "profiles": [
+        {
+          "provider": "longcat",
+          "model": "LongCat-2.0",
+          "endpoint": "https://api.longcat.chat/openai/v1/chat/completions",
+          "endpoint_kind": "official",
+          "protocol": "chat_completions",
+          "action_mode": "json",
+          "parameters": {
+            "thinking": {
+              "type": "disabled"
+            }
+          },
+          "original_status": "passed",
+          "interface_check": "passed_synthetic_live_loop",
+          "http_attempts": 3,
+          "observed_actions": [
+            [
+              "read_file"
+            ],
+            [
+              "write_file"
+            ],
+            [
+              "finish"
+            ]
+          ],
+          "model_completed": true,
+          "net_tree_change": true,
+          "termination_kind": "candidate_patch",
+          "error": null,
+          "input_tokens": 1419,
+          "output_tokens": 70,
+          "conservative_known_cny": 0.003398,
+          "unknown_reserved_cny": 0,
+          "budget_debit_cny": 0.003398,
+          "build_validation": "not_run",
+          "repair_validation": "not_run"
+        }
+      ]
+    }
+  ],
+  "total_http_attempts": 12,
+  "total_budget_debit_cny": 0.183304,
+  "longcat_native_validation": "not_run",
+  "rag_configured": false
+}

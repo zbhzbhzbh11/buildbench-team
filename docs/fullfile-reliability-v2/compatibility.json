@@ -782,7 +782,13 @@
     "subtest_counts_included": true,
     "status": "red_expected_defects_exposed"
   },
-  "subsequent_verification": "pending",
+  "matrix_scope": "synthetic_offline_profiles",
+  "subsequent_verification": {
+    "status": "passed_offline_contracts",
+    "windows": {"run": 133, "passed": 133, "failures": 0, "errors": 0, "evidence": "../fullfile-live-checks-20261009/offline-windows.json"},
+    "linux": {"run": 137, "passed": 137, "failures": 0, "errors": 0, "evidence": "../fullfile-live-checks-20261009/offline-linux.json"}
+  },
+  "live_configurations_evidence": "../fullfile-live-checks-20261009/summary.json",
   "credential_policy": {
     "provider_required": "BB_FULLFILE_PROVIDER",
     "aliases": {

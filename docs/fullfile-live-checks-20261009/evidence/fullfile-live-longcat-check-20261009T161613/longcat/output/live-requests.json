@@ -1,0 +1,66 @@
+{
+  "http_attempts": 3,
+  "max_attempts": 3,
+  "conservative_known_cny": 0.003398,
+  "unknown_usage_reserved_cny": 0,
+  "budget_debit_cny": 0.003398,
+  "requests": [
+    {
+      "request": 1,
+      "url": "https://api.longcat.chat/openai/v1/chat/completions",
+      "serialized_bytes": 1282,
+      "request_sha256": "a4633a3a9f10d835e0ffe3c39860f78525c717b8f4f71165e67c9e0418199a97",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0001.json",
+      "status": "stop",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "read_file"
+      ],
+      "input_tokens": 275,
+      "output_tokens": 23,
+      "conservative_cost_cny": 0.000734,
+      "elapsed_seconds": 7.391
+    },
+    {
+      "request": 2,
+      "url": "https://api.longcat.chat/openai/v1/chat/completions",
+      "serialized_bytes": 1741,
+      "request_sha256": "4cd919d7b2e91e486acfface10da17cc6912291f2b196ef5e6bdc346f19e6867",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0002.json",
+      "status": "stop",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "write_file"
+      ],
+      "input_tokens": 443,
+      "output_tokens": 17,
+      "conservative_cost_cny": 0.001022,
+      "elapsed_seconds": 5.984
+    },
+    {
+      "request": 3,
+      "url": "https://api.longcat.chat/openai/v1/chat/completions",
+      "serialized_bytes": 2368,
+      "request_sha256": "5decee8275820e57baf6fcff3a98c5bb0c6089d286ecc0ebc6030ca1a12ad3e1",
+      "reserved_cny": 0,
+      "usage_known": true,
+      "response": "model-response-0003.json",
+      "status": "stop",
+      "parse_error": null,
+      "pairable": true,
+      "actions": [
+        "finish"
+      ],
+      "input_tokens": 701,
+      "output_tokens": 30,
+      "conservative_cost_cny": 0.001642,
+      "elapsed_seconds": 6.422
+    }
+  ]
+}

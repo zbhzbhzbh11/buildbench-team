@@ -1,0 +1,85 @@
+{
+  "model": "gpt-5.6-luna",
+  "status": "completed",
+  "error": null,
+  "incomplete_details": null,
+  "usage": {
+    "input_tokens": 577,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0
+    },
+    "output_tokens": 24,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 601,
+    "attribution": {
+      "items": {
+        "fc_0c43ac7184a34022016ac89d9959e4819fbfc041cf3da80ba3": {
+          "input_tokens": 30,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0
+        },
+        "fc_0c43ac7184a34022016ac89ddf0360819fa970488b2f2e0ea7": {
+          "input_tokens": 120,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 120,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        },
+        "fc_0c43ac7184a34022016ac89decbeac819f8207d2796c2cc9b9": {
+          "input_tokens": 2,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 24
+        },
+        "msg_0c43ac7184a34022016ac89ddf0360819fa98642d400acd17c": {
+          "input_tokens": 59,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0,
+          "content": [
+            {
+              "input_tokens": 59,
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 0
+            }
+          ]
+        }
+      },
+      "request_fields": {
+        "instructions": {
+          "input_tokens": 129,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0
+        },
+        "tools": {
+          "input_tokens": 237,
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    }
+  },
+  "output": [
+    {
+      "type": "function_call",
+      "id": "fc_0c43ac7184a34022016ac89decbeac819f8207d2796c2cc9b9",
+      "call_id": "call_118bcae1bf214354b634a6b83e66fac5",
+      "name": "write_file",
+      "arguments": "{\"path\":\"probe.txt\",\"content\":\"after\\n\"}"
+    }
+  ]
+}

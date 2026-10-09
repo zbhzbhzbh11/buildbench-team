@@ -1,0 +1,128 @@
+{
+  "experiment_id": "fullfile-live-longcat-check.1",
+  "date": "2026-10-09",
+  "timezone": "Asia/Shanghai",
+  "code_commit": "312d68ec0fe3e63c5dcb84c8b156a09a007dd4f2",
+  "method_id": "paper-fullfile-reliability.2",
+  "authorization": {
+    "max_http_attempts": 3,
+    "max_cny": 2.5,
+    "source": "continuation_of_authorized_small_live_check"
+  },
+  "scope": "synthetic read/write/finish; configured JSON Chat Completions only",
+  "provider": "longcat",
+  "model": "LongCat-2.0",
+  "protocol": "chat_completions",
+  "action_mode": "json",
+  "parameters": {
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "profile_sha256": "11dc23f97ca88242eb0530a1df0d1c0cb2963d6f3476499bbba29a8cf4427853",
+  "native_tool_validation": "not_run",
+  "repair_validation": "not_run",
+  "build_validation": "not_run",
+  "pricing": {
+    "input_cny_per_m": 2,
+    "output_cny_per_m": 8,
+    "cache_discount": false,
+    "source": "https://longcat.ai/platform/docs/zh/pricing/longcat-2.0",
+    "checked_on": "2026-10-09",
+    "provider_invoice": false
+  },
+  "request_url": "https://api.longcat.chat/openai/v1/chat/completions",
+  "status": "passed",
+  "http_attempts": 3,
+  "model_completed": true,
+  "net_tree_change": true,
+  "final_file_sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+  "final_file_exact": true,
+  "termination_kind": "candidate_patch",
+  "error": null,
+  "error_details": null,
+  "tool_errors": [],
+  "usage": {
+    "input_tokens": 1419,
+    "output_tokens": 70,
+    "total_tokens": 1489,
+    "cost": 0.003398,
+    "unmetered_reserved_cost": 0.0,
+    "unmetered_reserved_tokens": 0,
+    "unmetered_calls": 0,
+    "currency": "CNY",
+    "model_calls": 3,
+    "ledger": [
+      {
+        "call": 1,
+        "evidence": "model-response-0001.json",
+        "raw_usage": {
+          "completion_tokens": 23,
+          "prompt_tokens": 275,
+          "total_tokens": 298,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0,
+            "video_tokens": 0,
+            "text_tokens": 0,
+            "cache_write_tokens": 0
+          }
+        },
+        "usage_known": true,
+        "input_tokens": 275,
+        "output_tokens": 23,
+        "reserved_tokens": 0,
+        "reserved_cost": 0
+      },
+      {
+        "call": 2,
+        "evidence": "model-response-0002.json",
+        "raw_usage": {
+          "completion_tokens": 17,
+          "prompt_tokens": 443,
+          "total_tokens": 460,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "audio_tokens": 0,
+            "image_tokens": 0,
+            "video_tokens": 0,
+            "text_tokens": 0,
+            "cache_write_tokens": 0
+          }
+        },
+        "usage_known": true,
+        "input_tokens": 443,
+        "output_tokens": 17,
+        "reserved_tokens": 0,
+        "reserved_cost": 0
+      },
+      {
+        "call": 3,
+        "evidence": "model-response-0003.json",
+        "raw_usage": {
+          "completion_tokens": 30,
+          "prompt_tokens": 701,
+          "total_tokens": 731,
+          "prompt_tokens_details": {
+            "cached_tokens": 384,
+            "audio_tokens": 0,
+            "image_tokens": 0,
+            "video_tokens": 0,
+            "text_tokens": 0,
+            "cache_write_tokens": 0
+          }
+        },
+        "usage_known": true,
+        "input_tokens": 701,
+        "output_tokens": 30,
+        "reserved_tokens": 0,
+        "reserved_cost": 0
+      }
+    ]
+  },
+  "conservative_known_cny": 0.003398,
+  "unknown_reserved_cny": 0,
+  "budget_debit_cny": 0.003398,
+  "credential_matches": 0
+}
