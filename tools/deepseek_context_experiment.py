@@ -19,8 +19,39 @@ REPO = ROOT/'buildbench-team'
 CASE_ID = 'launchpad-focal-arm64-amd64-cysignals-efa90da21cf9'
 BASELINE = 'c9f38acb07f74cd74495b3d0a1d8c64dc037ac04'
 
+def experiment_paths(root, home, run_id, revision):
+    if type(revision) is not int or revision not in (1,2):
+        raise ValueError('unsupported_experiment_revision')
+    raw=root/'测试结果'/('deepseek-context-budget-'+run_id)
+    native=home/('deepseek-context-budget-'+run_id)
+    return {'raw':raw,'native':native,'dest':raw if revision==1 else raw/'compatibility-followup',
+        'ledger':raw/'model-ledger.json','meter':raw/'build-meter.json',
+        'b_snapshot':native/'agents'/('B' if revision==1 else 'B-compatibility'),
+        'run_prefix':'' if revision==1 else 'compatibility-'}
+
+def require_retained_accounting(paths):
+    """A followup must never recreate a missing cumulative paid/build ledger."""
+    retained=paths['raw']/'first-attempt-preserved'
+    for key,name,records in (('ledger','model-ledger.json','records'),('meter','build-meter.json','attempts')):
+        current,previous=paths[key],retained/name
+        if any(not path.is_file() or path.is_symlink() for path in (current,previous)):
+            raise ValueError('retained_accounting_missing')
+        before=json.loads(previous.read_text()).get(records)
+        after=json.loads(current.read_text()).get(records)
+        if not isinstance(before,list) or not before or not isinstance(after,list) or after[:len(before)]!=before:
+            raise ValueError('retained_accounting_changed')
+
+def assert_followup_freeze(prior, current):
+    keys=('baseline_commit','case_id','input_sha256','candidate_sha256','environment_sha256',
+          'model','budget','rag','knowledge_sha256')
+    if any(prior.get(key)!=current.get(key) for key in keys) or prior['agent_hashes']['A']!=current['agent_hashes']['A']:
+        raise ValueError('followup_frozen_conditions_changed')
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+def file_bytes_hash(path):
+    return sha(path.read_bytes())
 
 def save(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -85,17 +116,28 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('phase',choices=['prepare','audit','baseline','freeze','smoke','A','B','validate'])
     parser.add_argument('--run-id',required=True)
+    parser.add_argument('--revision',type=int,choices=(1,2),default=1)
     args=parser.parse_args()
     if not re.fullmatch(r'[0-9T]+',args.run_id):
         raise ValueError('invalid_run_id')
-    native=pathlib.Path.home()/('deepseek-context-budget-'+args.run_id)
-    dest=ROOT/'测试结果'/('deepseek-context-budget-'+args.run_id)
-    dest.mkdir(exist_ok=True)
+    if args.revision==2 and args.phase in ('prepare','audit','baseline'):
+        raise ValueError('followup_reuses_original_control')
+    paths=experiment_paths(ROOT,pathlib.Path.home(),args.run_id,args.revision)
+    if args.revision==2:
+        require_retained_accounting(paths)
+        for name in ('freeze.json','smoke.json'):
+            retained=paths['raw']/'first-attempt-preserved'/name
+            current=paths['raw']/name
+            if (not retained.is_file() or not current.is_file() or retained.is_symlink() or current.is_symlink()
+                    or file_bytes_hash(retained)!=file_bytes_hash(current)):
+                raise ValueError('prior_failure_evidence_changed')
+    native,dest=paths['native'],paths['dest']
+    dest.mkdir(parents=True,exist_ok=True)
     native.mkdir(mode=0o700,exist_ok=True)
     sys.path.insert(0,str(REPO))
     from tools.formal_case_validation import (prepare_case, tree_state, tree_digest, clean_replay,
         source_roundtrip, validate_target, BuildMeter, build_profile, docker_command, file_digest)
-    meter=BuildMeter(dest/'build-meter.json',max_build_calls=4)
+    meter=BuildMeter(paths['meter'],max_build_calls=4)
     if args.phase=='prepare':
         snapshot(BASELINE,native/'agents/A')
         trusted=json.loads((REPO/'regression/full_cases.json').read_text())
@@ -111,7 +153,7 @@ def main():
                                     'baseline_agent_sha256':fingerprint(native/'agents/A')})
         print('fixed_case_prepared; no_model_or_build_calls')
         return
-    sys.path.insert(0,str(native/'agents'/('A' if args.phase in ('audit','baseline','A') else 'B')))
+    sys.path.insert(0,str(native/'agents/A' if args.phase in ('audit','baseline','A') else paths['b_snapshot']))
     if args.phase=='baseline':
         from src.case_loader import Workspace
         from src.environment_profile import profile
@@ -163,8 +205,8 @@ def main():
         return
     if args.phase=='freeze':
         commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=REPO,text=True).strip()
-        snapshot(commit,native/'agents/B')
-        sys.path.insert(0,str(native/'agents/B'))
+        snapshot(commit,paths['b_snapshot'])
+        sys.path.insert(0,str(paths['b_snapshot']))
         from src.environment_profile import profile
         from src.common import json_bytes
         from src.controller import input_identity
@@ -200,12 +242,12 @@ def main():
         same_failure=failure_signatures(native/'original/input/initial-build.log') & failure_signatures(native/'validation/original/target-build.log')
         reproduced=original_result['status']=='build_failed' and original_result.get('phase')=='build' and bool(same_failure)
         for label in ('A','B'):
-            shutil.copytree(native/'original',native/'runs'/label,symlinks=True)
+            shutil.copytree(native/'original',native/'runs'/(paths['run_prefix']+label),symlinks=True)
         freeze={'schema_version':'deepseek-context-freeze.1','created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            'baseline_commit':BASELINE,'code_commit':commit,'agent_snapshots':{label:str(native/'agents'/label) for label in ('A','B')},
-            'agent_hashes':{label:fingerprint(native/'agents'/label) for label in ('A','B')},'case_id':CASE_ID,
+            'baseline_commit':BASELINE,'code_commit':commit,'agent_snapshots':{'A':str(native/'agents/A'),'B':str(paths['b_snapshot'])},
+            'agent_hashes':{'A':fingerprint(native/'agents/A'),'B':fingerprint(paths['b_snapshot'])},'case_id':CASE_ID,
             'input_sha256':input_identity(workspace),'candidate_sha256':candidate,'environment':env,
-            'environment_sha256':sha(json_bytes(env)),'knowledge_sha256':file_digest(native/'agents/B/src/knowledge/entries.json'),
+            'environment_sha256':sha(json_bytes(env)),'knowledge_sha256':file_digest(paths['b_snapshot']/'src/knowledge/entries.json'),
             'model':{'provider':'deepseek','model':'deepseek-flash','base_url':'https://api.deepseek.com','protocol':'responses','mode':'native',
                      'parameters':{'reasoning':{'effort':'none'}},'stream':False,'key_environment':'DEEPSEEK_API_KEY'},
             'budget':{'max_cny':3,'total_http':30,'smoke':6,'A':12,'B':12,'case_tokens':80000,'case_seconds':600,'max_output':4096,
@@ -217,10 +259,30 @@ def main():
             'build_log_sha256':original_result['build_log_sha256'],'failure_reproduced':reproduced,
             'shared_error_signatures':sorted(same_failure),'candidate_sha256':original_result['candidate_sha256'],
             'environment_sha256':original_result['environment_sha256']}
+        freeze['revision']=args.revision
+        freeze['shared_model_ledger']=str(paths['ledger'])
+        freeze['shared_build_meter']=str(paths['meter'])
+        if args.revision==2:
+            prior=json.loads((paths['raw']/'freeze.json').read_text())
+            smoke=json.loads((paths['raw']/'smoke.json').read_text())
+            if smoke['interface_passed'] or not paths['ledger'].exists():
+                raise ValueError('followup_requires_preserved_failed_smoke_and_ledger')
+            freeze['prior_failed_freeze_sha256']=file_digest(paths['raw']/'freeze.json')
+            freeze['prior_failed_smoke_sha256']=file_digest(paths['raw']/'smoke.json')
+            freeze['prior_code_commit']=prior['code_commit']
+            freeze['followup_authorization']='User explicitly requested mixed native output fix, new freeze and smoke with cumulative ledger.'
+            assert_followup_freeze(prior,freeze)
         save(dest/'freeze.json',freeze)
         print('A/B_frozen '+commit)
         return
     freeze=json.loads((dest/'freeze.json').read_text())
+    if args.revision==2:
+        prior=json.loads((paths['raw']/'freeze.json').read_text())
+        if (file_digest(paths['raw']/'freeze.json')!=freeze['prior_failed_freeze_sha256']
+                or file_digest(paths['raw']/'smoke.json')!=freeze['prior_failed_smoke_sha256']
+                or fingerprint(pathlib.Path(prior['agent_snapshots']['B']))!=prior['agent_hashes']['B']):
+            raise ValueError('prior_failure_evidence_changed')
+        assert_followup_freeze(prior,freeze)
     if any(fingerprint(pathlib.Path(path))!=freeze['agent_hashes'][label] for label,path in freeze['agent_snapshots'].items()):
         raise ValueError('frozen_agent_changed')
     if args.phase in ('smoke','A','B','validate'):
@@ -241,7 +303,7 @@ def main():
                 or sha(json_bytes(current_env))!=freeze['environment_sha256']):
             raise ValueError('frozen_original_input_changed')
         if args.phase in ('A','B'):
-            current=Workspace.load(native/'runs'/args.phase,development=False)
+            current=Workspace.load(native/'runs'/(paths['run_prefix']+args.phase),development=False)
             current_candidate=tree_digest({'input/'+name:value for name,value in tree_state(current.repo/'input').items()})
             current_env=profile(current.metadata,current.repo/'input')
             if (input_identity(current)!=freeze['input_sha256'] or current_candidate!=freeze['candidate_sha256']
@@ -263,9 +325,9 @@ def main():
             print('original '+result['status'],flush=True)
         baseline_result=json.loads((baseline_output/'validation.json').read_text())
         for label in ('A','B'):
-            workspace=native/'runs'/label
+            workspace=native/'runs'/(paths['run_prefix']+label)
             record=json.loads((dest/(label+'.json')).read_text())
-            out=native/'validation'/label
+            out=native/'validation'/(paths['run_prefix']+label)
             replay=clean_replay(original/'work/repo',workspace/'work/repo',out/'replay-audit')
             if not replay['modified_paths']:
                 source={'status':'not_run_no_candidate'}
@@ -300,8 +362,8 @@ def main():
     with marker.open('x') as stream:
         stream.write('single_attempt_no_restart\n')
     key=credentials()
-    ledger=Ledger(dest/'model-ledger.json',max_cny=3,max_attempts=30,provider_limits={'deepseek':30})
-    workspace=native/'runs'/args.phase
+    ledger=Ledger(paths['ledger'],max_cny=3,max_attempts=30,provider_limits={'deepseek':30})
+    workspace=native/'runs'/(paths['run_prefix']+args.phase)
     instruction=None
     if args.phase=='smoke':
         (workspace/'work/repo/input').mkdir(parents=True)

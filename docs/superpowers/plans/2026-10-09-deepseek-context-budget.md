@@ -70,3 +70,9 @@
 - 原树新完整控制1/4，build_failed/退出2，复现同一help2man无法取得cysignals-CSI --help的故障。尚未发起本轮付费HTTP；3元/30次新账本待冻结后建立。
 - 三项审查问题已加入RED→GREEN修复；通用CLI元数据失败排名修复不包含包名。最终正式Windows193执行/189通过/4跳过，官方Python3.11 Linux193执行/192通过/1跳过，零失败。最终独立审查进行中，尚未冻结或发起模型HTTP。
 - 最终独立复核Yes，三项问题闭环，无未修复Critical/Important。当前DeepSeek密钥精确匹配扫描115份项目及本轮证据文件，0命中。正式代码准备提交并冻结；生产文件随后不再修改。
+- 0.4.2已提交20b6c94并冻结。首次真实smoke3次HTTP，前两次body_text_in_native_mode拒绝、第三次finish，文件无修改。按当时门槛停止A/B；费用估算0.018892元，构建累计1/4。check/package通过，39文件与冻结代码一致。
+- 首次失败报告和证据提交14791ba。用户追加授权兼容性修复、新冻结和重新smoke，要求保留失败与累计账本。0.4.3修复进行中；首次快照/报告不改。仍共享3元/30HTTP、smoke累计6、构建4上限。
+- 宿主revision2采用B-compatibility及compatibility-*独立目录、共享根账本；路径行为RED后，Windows29执行/28通过/1跳过、Linux29通过。最终宿主复核进行中。
+- 0.4.3合法native调用附带正文已加入离线RED→GREEN，正文只对话/审计不提取命令；非法参数、重复ID、截断和凭据反射仍拒绝。Windows198执行/194通过/4跳过，官方Python3.11 Linux198执行/197通过/1跳过，零失败。
+- 宿主复核发现累计账本缺失可重建和跨冻结条件未固定，已补失败关闭、旧记录前缀、旧证据SHA/旧B及相同input/environment/model/budget/RAG/knowledge/Ahash门槛。最新Windows31执行/30通过/1跳过、Linux31通过。正式/宿主最终复核待完成，没有新增HTTP或构建。
+- 0.4.3正式兼容性与revision2宿主最终独立复核均Yes，无未修复Critical/Important。代码准备提交并新冻结；累计预算保留首次失败3次HTTP/1次构建。

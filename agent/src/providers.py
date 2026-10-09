@@ -347,6 +347,10 @@ class Provider:
                         batch.error = "unsupported_output_content"
                     else:
                         texts.append("".join(chunk["text"] for chunk in chunks))
+                        if self.native_tools:
+                            # Ordinary narration is conversation data. Only the
+                            # separate validated function_call items can execute.
+                            batch.history.append({key: item[key] for key in ("type", "id", "role", "content") if key in item})
                 else:
                     batch.error = "unsupported_response_item"
             if batch.status != "completed":
@@ -413,10 +417,8 @@ class Provider:
         if not batch.pairable:
             batch.error = "invalid_or_duplicate_call_id"
         if self.native_tools:
-            if any(text.strip() for text in texts) and not batch.error:
-                batch.error = "body_dsml" if any("DSML" in text for text in texts) else "body_text_in_native_mode"
             if not batch.calls and not batch.error:
-                batch.error = "no_action"
+                batch.error = ("body_dsml" if any("DSML" in text for text in texts) else "body_text_in_native_mode") if any(text.strip() for text in texts) else "no_action"
         elif raw_calls:
             batch.error, batch.pairable = "native_calls_in_json_mode", False
         elif len(texts) != 1:

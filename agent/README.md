@@ -1,8 +1,10 @@
-# my-agent 0.4.2 — FullFile + EvidenT 上下文与预算优化
+# my-agent 0.4.3 — FullFile + EvidenT 上下文与预算优化
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
 
 `controller.py` 组织一个 Provider、一个 CaseBudget 和持久 Ledger。Provider 接收统一工具注册表；Luna/NovaCode 与 DeepSeek 使用 Responses/native，LongCat 使用 Chat Completions/严格单 JSON。所有 native 调用 ID 都配对回执，读取与写入混用拒绝，finish 独占。网络重试与格式纠正均计入同一账本。
+
+0.4.3 允许合法 Responses/native 或 Chat Completions/native 调用附带普通助手文字。正文仅保留为对话和审计，不从正文、JSON 文本或 DSML 标签恢复命令。只执行独立的、已校验 native 调用；非法参数、重复 ID、截断、凭据反射仍拒绝执行。只有正文而没有 native 调用仍是协议错误。LongCat 严格 JSON 模式保持原合同。
 
 `context_manager.py` 将完整审计和模型上下文分开。完整工具调用和原始回执写入 `history.json`；旧运行的审计也保留。每轮从已观察事实重建当前日志、假设、源码哈希与区间、精确片段、条件知识、候选与编辑回执。已完成 native 组整体保留或删除。过期源码与依赖旧版本的假设失效。省略的源码要求重新读取；局部编辑必须在本轮模型收到的精确原文中，全文替换必须在本轮收到完整当前文件。控制器的版本、全文覆盖和事务保护同时保留。
 
