@@ -1,4 +1,46 @@
-# my-agent 0.3.0 — 通用修复开发基线
+# my-agent 0.4.0 — FullFile + EvidenT 正式入口候选
+
+正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
+
+`controller.py` 组织一个 Provider、一个 CaseBudget 和持久 Ledger。Provider 接收统一工具注册表；Luna/NovaCode 与 DeepSeek 使用 Responses/native，LongCat 使用 Chat Completions/严格单 JSON。所有 native 调用 ID 都配对回执，读取与写入混用拒绝，finish 独占。网络重试与格式纠正均计入同一账本。
+
+`source_tools.py` 和 `candidate.py` 提供版本化读取、全文覆盖保护、唯一片段编辑、新文本文件、保留模式、多文件暂存/事务日志/恢复、候选净差异和干净重放。事务不是跨文件的文件系统原子操作；进程恢复时回滚未完成发布。测试兼容修改允许保留断言与覆盖，绕过操作拒绝。当前仅支持 UTF-8 文本，不支持二进制修改、删除或重命名。
+
+`environment_profile.py` 规范化 x86_64/aarch64/riscv64 和 Debian/RPM 元数据；未知源架构保持 unknown。`diagnosis.py` 保存日志位置、源码版本、假设与待确认信息。`retrieval.py` 先过滤适用条件再进行关键词排序，可返回空结果。`feedback.py` 只消费开发模式下绑定候选/环境/目标的反馈，不启动构建；正式工具表没有 shell、Docker、Validator 或构建动作。
+
+正式运行必须显式设置 `BB_AGENT_ALLOW_NETWORK=1`、`BB_AGENT_PROVIDER=openai|deepseek|longcat`，并提供对应 `LUNA_API_KEY`、`DEEPSEEK_API_KEY` 或 `LONGCAT_API_KEY`。还需设置正数 `BB_AGENT_INPUT_CNY_PER_M`、`BB_AGENT_OUTPUT_CNY_PER_M` 与 `BB_AGENT_PRICING_BASIS`。不读取通用 API_KEY 或旧 BB_DEV_MODEL_API_KEY，不将某域名的 key 转发到其他端点。配置样例位于 `src/config/`，不含凭据。第三方许可说明位于 `src/THIRD_PARTY_NOTICES.md`。Luna 端点是 NovaCode 第三方兼容服务，不是 OpenAI 官方端点。
+
+默认单 Case 600 秒、80000 token、12 次 HTTP、每次输出 4096 token；可在硬范围内调整 `BB_AGENT_MAX_SECONDS`、`BB_AGENT_TOKEN_LIMIT`、`BB_AGENT_MAX_ATTEMPTS`、`BB_AGENT_MAX_OUTPUT`。全局 Ledger 默认上限 10 元/90 次 HTTP，分模型最多 30 次，正式入口将账本放在自身 output。宿主实验使用一个共享账本串行跑三个模型，换 Case/进程不重置。用量未知时保留保守估算，已知用量替换预留；这不是供应商账单。设置 `BB_AGENT_RAG=0` 可关闭检索。
+
+状态保存在 `output/runtime-state/`。重新启动同一工作区保留原始源码和预算；未完成事务在任何模型请求前恢复。遇到遗留预算锁会拒绝运行，需要先确认没有其他写进程再处理，不能自动抢锁。该进程级路径检查不替代操作系统隔离，也不抵御恶意并发文件系统写入。
+
+输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、`history.json`、`candidate.json` 和事务审计数据（内部诊断）。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
+
+```mermaid
+flowchart TB
+  I[Case 初始日志与源码] --> M[main v0.1 入口]
+  M --> C[controller 单循环]
+  P[三种显式 Provider] <--> C
+  B[持久 Ledger 与 CaseBudget] <--> C
+  C --> D[日志窗口与版本化诊断]
+  C --> F[读取与版本化事务]
+  F --> K[候选哈希与静态检查 unverified]
+  K --> C
+  C --> R[按需检索 可关闭]
+  Q[包内原创知识] --> R
+  R --> D
+  C --> O[最终工作树与 completed]
+  O --> V[仅开发：退出后干净重放与构建后端]
+  V -.-> A[开发反馈消费者 接口已实现]
+  A -.-> C
+  H[官方运行中构建反馈 未启用]
+```
+
+运行离线测试：`python -m unittest discover -s src/tests -v`。在 Linux 额外覆盖权限、链接和进程中断。当前 rc.3 Runner 禁网且不注入此模型配置；本地 `ready` 以实际命令结果为准，不能通过演示模型或 Hello 特判绕过。来源与验证报告见仓库 `docs/fullfile-evident-*`。
+
+下面保留原 0.3.0 开发原型说明，仅适用于 `src.dev_driver`，不属于新的正式控制循环。
+
+---
 
 这是开发原型，尚不是合格的正式比赛提交包。使用 Python 3.11 标准库，无需安装第三方依赖；实现和自测均位于 `src/`。仓库中的 `examples/hello-agent/` 保存已通过官方 Hosted Smoke Test 的 rc.3 快速开始示例，仅作为协议回归基准，不参与本 Agent 的通用修复决策。
 

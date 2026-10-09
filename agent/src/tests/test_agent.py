@@ -126,7 +126,12 @@ class TempCase(unittest.TestCase):
 
     def test_symlink_and_hardlink_rejected(self):
         for name, create in [("linked.py", os.symlink), ("hard.py", os.link)]:
-            create(self.source / "calc.py", self.ws.repo / name)
+            try:
+                create(self.source / "calc.py", self.ws.repo / name)
+            except OSError as exc:
+                if os.name == 'nt' and getattr(exc, 'winerror', None) == 1314:
+                    self.skipTest('Windows symlink privilege unavailable; covered separately on Linux')
+                raise
             with self.assertRaises(AgentError):
                 checked_file(self.ws.repo, name)
 
@@ -182,19 +187,17 @@ class TempCase(unittest.TestCase):
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["modified_paths"], [])
 
-    def test_protocol_uses_repair_phase_with_explicit_provider(self):
+    def test_protocol_does_not_reuse_legacy_development_credentials(self):
         (self.ws.repo / "input").mkdir()
         (self.ws.repo / "input" / "example.c").write_text("int x = 1;\n")
-        synthetic = {"stop_reason": "Synthetic repair completed", "modified_paths": ["input/example.c"]}
-        with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root)}, clear=True), \
-                patch("src.main.ModelConfig.from_env", return_value=object()), \
-                patch("src.main.OnlineProvider", return_value=object()), \
-                patch("src.main.run", return_value=synthetic) as invoke, \
-                contextlib.redirect_stdout(io.StringIO()):
+        with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root), 'BB_DEV_ALLOW_NETWORK':'1',
+             'BB_DEV_MODEL_BASE_URL':'https://example.org/v1','BB_DEV_MODEL_NAME':'legacy',
+             'BB_DEV_MODEL_API_KEY':'legacy-key'}, clear=True), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(protocol_main(), 0)
-        self.assertEqual(invoke.call_args.args[1], "repair")
         report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
-        self.assertEqual(report["modified_paths"], ["input/example.c"])
+        self.assertEqual(report["modified_paths"], [])
+        internal = json.loads((self.ws.root / 'output/runtime-state/run-report.json').read_text())
+        self.assertEqual(internal['termination']['kind'], 'configuration_error')
 
     def test_protocol_excludes_large_dependency_tree(self):
         (self.ws.repo / "input").mkdir()

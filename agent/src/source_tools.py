@@ -1,0 +1,371 @@
+"""Observed-version text tools and recoverable multi-file transactions.
+
+Publication is atomic per file. A durable journal and original/staged bytes make
+partial publication recoverable; this is not filesystem atomicity across files.
+"""
+from __future__ import annotations
+
+import ast
+import fnmatch
+import os
+import re
+import stat
+import time
+import uuid
+from pathlib import Path
+
+from .candidate import CandidateStore, checked_target
+from .common import AgentError, atomic_write, digest, write_json
+from .policy_guard import (MAX_FILE_BYTES, MAX_FILES, MAX_TREE_BYTES, checked_file, editable,
+                           inventory, no_links, read_text, relative_path, reject_test_weakening)
+
+TEXT_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".s", ".asm", ".py", ".pyx", ".pxd", ".pxi",
+                 ".rs", ".go", ".java", ".js", ".ts", ".mjs", ".sh", ".bash", ".pl", ".rb", ".f", ".f90",
+                 ".cmake", ".mk", ".in", ".ac", ".am", ".toml", ".yaml", ".yml", ".json", ".cfg", ".ini",
+                 ".spec", ".txt", ".md", ".rst", ".xml", ".meson", ".gradle"}
+TEXT_NAMES = {"makefile", "gnumakefile", "cmakelists.txt", "configure", "rules", "control", "changelog", "copyright",
+              "readme", "license", "copying", "meson.build", "meson_options.txt", "dockerfile"}
+MAX_PAGE_CHARS = 65536
+
+
+def integer(value, name, minimum=0, maximum=None):
+    if type(value) is not int or value < minimum or maximum is not None and value > maximum:
+        raise AgentError(f"Invalid {name}")
+
+
+class SourceTools:
+    def __init__(self, workspace, output):
+        self.repo = no_links(Path(workspace.repo if hasattr(workspace, "repo") else workspace))
+        if not self.repo.is_dir():
+            raise AgentError("Missing source directory")
+        self.prefix = getattr(workspace, "prefix", "")
+        if self.prefix:
+            relative_path(self.prefix)
+        self.output = no_links(Path(output))
+        if self.output.is_relative_to(self.repo) or self.repo.is_relative_to(self.output):
+            raise AgentError("Audit state must be outside source directory")
+        self.output.mkdir(parents=True, exist_ok=True)
+        self.store = CandidateStore(self.repo, self.output, self.prefix)
+        self._observed = {}
+        self._cache = {}
+
+    def _path(self, path, *, writing=False):
+        relative_path(path)
+        if self.prefix and not path.startswith(self.prefix + "/"):
+            raise AgentError("Source path is outside allowed prefix")
+        if writing:
+            editable(path, self.prefix)
+        return checked_target(self.repo, path)
+
+    def _ready(self):
+        self.recover()
+
+    def _text(self, path):
+        self._path(path)
+        try:
+            data, text = read_text(self.repo, path)
+        except FileNotFoundError as exc:
+            raise AgentError("Source file does not exist") from exc
+        version = digest(data)
+        cached = self._cache.get(path)
+        if cached is not None and cached[0] == version:
+            text = cached[1]
+        else:
+            self._cache[path] = (version, text)
+            self._observed.pop(path, None)
+        return data, text, version
+
+    def _observe(self, path, version, start, end):
+        observed = self._observed.setdefault(path, {"sha256": version, "ranges": []})
+        if observed["sha256"] != version:
+            observed = self._observed[path] = {"sha256": version, "ranges": []}
+        merged = []
+        for left, right in sorted(observed["ranges"] + [(start, end)]):
+            if merged and left <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(right, merged[-1][1]))
+            else:
+                merged.append((left, right))
+        observed["ranges"] = merged
+
+    def _covered(self, path, version, start, end):
+        observed = self._observed.get(path)
+        return bool(observed and observed["sha256"] == version and
+                    any(left <= start and right >= end for left, right in observed["ranges"]))
+
+    def list_files(self, prefix="", offset=0, limit=200):
+        self._ready()
+        integer(offset, "offset")
+        integer(limit, "limit", 1, 200)
+        if prefix:
+            # A listing prefix is a lexical filter, including directories and
+            # partial file names. It must not be resolved as an ordinary file.
+            relative_path(prefix[:-1] if prefix.endswith("/") else prefix)
+            if self.prefix and prefix != self.prefix and not prefix.startswith(self.prefix + "/"):
+                raise AgentError("Source path is outside allowed prefix")
+        entries = inventory(self.repo, self.prefix)
+        names = sorted(path for path in entries if path.startswith(prefix))
+        if offset > len(names):
+            raise AgentError("File offset exceeds inventory")
+        end = min(offset + limit, len(names))
+        return {"files": [{"path": path, **entries[path]} for path in names[offset:end]], "offset": offset,
+                "next_offset": end if end < len(names) else None, "total": len(names), "complete": end == len(names)}
+
+    def read_file(self, path, offset=0, limit=8192):
+        self._ready()
+        integer(offset, "offset")
+        integer(limit, "limit", 1, MAX_PAGE_CHARS)
+        _, text, version = self._text(path)
+        if offset > len(text):
+            raise AgentError("Character offset exceeds source length")
+        end = min(len(text), offset + limit)
+        self._observe(path, version, offset, end)
+        return {"path": path, "sha256": version, "hash": version, "content": text[offset:end], "offset": offset,
+                "next_offset": end if end < len(text) else None, "total": len(text), "complete": end == len(text),
+                "observed_ranges": [list(item) for item in self._observed[path]["ranges"]]}
+
+    def search_text(self, query, pattern="*"):
+        self._ready()
+        if not isinstance(query, str) or not query or len(query) > 1024 or not isinstance(pattern, str) or not pattern or len(pattern) > 512:
+            raise AgentError("Invalid source search")
+        matches, truncated = [], False
+        entries = inventory(self.repo, self.prefix)
+        for path in sorted(entries):
+            if not fnmatch.fnmatchcase(path, pattern):
+                continue
+            try:
+                _, text, version = self._text(path)
+            except AgentError:
+                continue  # Inventory can include binary/large files, not search evidence.
+            offset = 0
+            for line, content in enumerate(text.splitlines(keepends=True), 1):
+                found = content.find(query)
+                if found >= 0:
+                    start = offset + max(0, found - 200)
+                    end = min(offset + len(content), start + max(512, len(query)))
+                    shown = text[start:end]
+                    self._observe(path, version, start, end)
+                    matches.append({"path": path, "line": line, "text": shown, "sha256": version,
+                                    "offset": start, "end_offset": end})
+                    if len(matches) >= 200:
+                        truncated = True
+                        break
+                offset += len(content)
+            if truncated:
+                break
+        return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated}
+
+    def _prepare(self, edits):
+        if not isinstance(edits, list) or not edits or len(edits) > MAX_FILES:
+            raise AgentError("Expected a nonempty list of source edits")
+        prepared, seen, size_delta, new_count = [], set(), 0, 0
+        for edit in edits:
+            if not isinstance(edit, dict):
+                raise AgentError("Source edit must be an object")
+            kind = edit.get("kind")
+            allowed = {"kind", "path", "reason"}
+            if kind == "replace":
+                allowed |= {"expected_sha256", "content"}
+            elif kind == "edit":
+                allowed |= {"expected_sha256", "old_text", "new_text"}
+            elif kind == "create":
+                allowed |= {"content", "executable"}
+            else:
+                raise AgentError("Unsupported source edit kind")
+            if set(edit) - allowed or not isinstance(edit.get("reason"), str) or not edit["reason"].strip() or len(edit["reason"]) > 4096:
+                raise AgentError("Unexpected edit field or missing reason")
+            path = edit.get("path")
+            target = self._path(path, writing=True)
+            if path in seen:
+                raise AgentError("Only one operation per source path is allowed in a transaction")
+            seen.add(path)
+            if kind == "create":
+                if target.exists():
+                    raise AgentError("Create requires a nonexistent source path")
+                pure = relative_path(path)
+                if pure.suffix.lower() not in TEXT_SUFFIXES and pure.name.lower() not in TEXT_NAMES:
+                    raise AgentError("New files must be recognized source, build or test text")
+                if "executable" in edit and type(edit["executable"]) is not bool:
+                    raise AgentError("Executable flag must be boolean")
+                before, old, version = None, "", None
+                content = edit.get("content")
+                mode = 0o755 if edit.get("executable", False) else 0o644
+                new_count += 1
+            else:
+                before, old, version = self._text(path)
+                if edit.get("expected_sha256") != version:
+                    raise AgentError("Source SHA-256 precondition is stale")
+                mode = stat.S_IMODE(checked_file(self.repo, path).stat().st_mode)
+                if kind == "replace":
+                    if not self._covered(path, version, 0, len(old)):
+                        raise AgentError("Full replacement requires observation of the complete current source")
+                    content = edit.get("content")
+                else:
+                    old_text, new_text = edit.get("old_text"), edit.get("new_text")
+                    if not isinstance(old_text, str) or not old_text or not isinstance(new_text, str) or old.count(old_text) != 1:
+                        raise AgentError("Local edit requires one exact unique nonempty match")
+                    start = old.index(old_text)
+                    if not self._covered(path, version, start, start + len(old_text)):
+                        raise AgentError("Local edit lacks observation of matching current source")
+                    content = old[:start] + new_text + old[start + len(old_text):]
+            if not isinstance(content, str) or "\0" in content:
+                raise AgentError("Source content must be text without NUL bytes")
+            try:
+                after = content.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise AgentError("Source must encode as UTF-8") from exc
+            if len(after) > MAX_FILE_BYTES:
+                raise AgentError("Source exceeds 1 MiB text limit")
+            if after == before:
+                raise AgentError("Edit must change source content")
+            if "\r\n" in old and re.search(r"(?<!\r)\n", content):
+                raise AgentError("Edit must preserve CRLF line endings")
+            reject_test_weakening(path, old, content)
+            if path.endswith(".py"):
+                try:
+                    ast.parse(content, filename=path)
+                except (SyntaxError, ValueError) as exc:
+                    raise AgentError("Candidate fails Python syntax check") from exc
+            size_delta += len(after) - len(before or b"")
+            prepared.append({"path": path, "kind": kind, "reason": edit["reason"], "before_bytes": before,
+                             "after_bytes": after, "mode": mode})
+        current = inventory(self.repo, self.prefix)
+        if len(current) + new_count > MAX_FILES or sum(checked_file(self.repo, p).stat().st_size for p in current) + size_delta > MAX_TREE_BYTES:
+            raise AgentError("Candidate exceeds source resource limit")
+        return prepared
+
+    def _precheck(self, entries, directory, *, rollback=False):
+        for entry in entries:
+            target = self._path(entry["path"], writing=True)
+            before = self.store.blob(directory, entry, "before")
+            after = self.store.blob(directory, entry, "after")
+            if target.exists():
+                actual = target.read_bytes()
+                mode = stat.S_IMODE(target.stat().st_mode)
+                expected = [(after, entry["after"]["mode"])] if rollback else []
+                if before is not None:
+                    expected.append((before, entry["before"]["mode"]))
+                if (actual, mode) not in expected:
+                    raise AgentError("Source changed before transaction publication or recovery")
+            elif before is not None:
+                raise AgentError("Existing transaction source disappeared")
+
+    def _temporary(self, directory, entry):
+        index = entry.get("index")
+        integer(index, "transaction entry index", 0, MAX_FILES)
+        parent = relative_path(entry["path"]).parent
+        expected = (parent / f".bb-publish-{directory.name}-{index}").as_posix()
+        if entry.get("temporary") != expected or not re.fullmatch(r"[0-9a-f]{32}", directory.name):
+            raise AgentError("Invalid journaled publication temporary path")
+        return checked_target(self.repo, expected)
+
+    def _publish(self, directory, entry, side):
+        target = self._path(entry["path"], writing=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self._temporary(directory, entry)
+        data = self.store.blob(directory, entry, side)
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            no_links(temporary)
+            os.chmod(temporary, entry[side]["mode"])
+            self._path(entry["path"], writing=True)
+            os.replace(temporary, target)
+        finally:
+            if temporary.exists():
+                checked_file(self.repo, entry["temporary"]).unlink()
+
+    def _cleanup_temporaries(self, directory, entries):
+        for entry in entries:
+            target = self._temporary(directory, entry)
+            if target.exists():
+                checked_file(self.repo, entry["temporary"]).unlink()
+
+    def _rollback(self, directory, journal):
+        # Recheck every participant before the first restoration. A link or
+        # unrelated external change leaves a pending journal for safe retry.
+        self._cleanup_temporaries(directory, journal["entries"])
+        self._precheck(journal["entries"], directory, rollback=True)
+        journal["status"] = "rolling_back"
+        write_json(no_links(directory / "journal.json"), journal)
+        for entry in reversed(journal["entries"]):
+            target = self._path(entry["path"], writing=True)
+            before = self.store.blob(directory, entry, "before")
+            if before is None:
+                if target.exists():
+                    if digest(target.read_bytes()) != entry["after"]["sha256"]:
+                        raise AgentError("Created source changed during rollback")
+                    target.unlink()
+            else:
+                self._publish(directory, entry, "before")
+            self._cache.pop(entry["path"], None)
+            self._observed.pop(entry["path"], None)
+        journal["status"] = "rolled_back"
+        write_json(no_links(directory / "journal.json"), journal)
+
+    def recover(self):
+        recovered = []
+        for directory, journal in self.store.journals():
+            status = journal.get("status")
+            if status in {"committed", "rolled_back"}:
+                continue
+            if status not in {"staged", "publishing", "rolling_back"}:
+                raise AgentError("Unknown transaction recovery status")
+            self._rollback(directory, journal)
+            recovered.append({"transaction_id": directory.name, "status": "rolled_back"})
+        return recovered
+
+    def apply_edits(self, edits):
+        self._ready()
+        prepared = self._prepare(edits)
+        transaction_id = uuid.uuid4().hex
+        directory = no_links(self.store.transactions / transaction_id)
+        directory.mkdir(mode=0o700)
+        entries = []
+        for index, op in enumerate(prepared):
+            entry = {key: op[key] for key in ("path", "kind", "reason")}
+            entry["index"] = index
+            entry["temporary"] = (relative_path(op["path"]).parent / f".bb-publish-{transaction_id}-{index}").as_posix()
+            entry["before"] = None
+            if op["before_bytes"] is not None:
+                name = f"{index}-before.bin"
+                atomic_write(directory / name, op["before_bytes"], op["mode"])
+                entry["before"] = {"blob": name, "sha256": digest(op["before_bytes"]), "mode": op["mode"]}
+            name = f"{index}-after.bin"
+            atomic_write(directory / name, op["after_bytes"], op["mode"])
+            entry["after"] = {"blob": name, "sha256": digest(op["after_bytes"]),
+                              "mode": stat.S_IMODE((directory / name).stat().st_mode)}
+            entries.append(entry)
+        journal = {"schema_version": "source-transaction.1", "workspace": str(self.repo), "created_ns": time.time_ns(),
+                   "status": "staged", "entries": entries, "published": []}
+        write_json(directory / "journal.json", journal)
+        try:
+            self._precheck(entries, directory)
+            journal["status"] = "publishing"
+            write_json(directory / "journal.json", journal)
+            for entry in entries:
+                # Paths and bytes are rechecked immediately before each publish.
+                self._precheck([entry], directory)
+                self._publish(directory, entry, "after")
+                self._cache.pop(entry["path"], None)
+                self._observed.pop(entry["path"], None)
+                journal["published"].append(entry["path"])
+                write_json(directory / "journal.json", journal)
+            journal["status"] = "committed"
+            write_json(directory / "journal.json", journal)
+        except BaseException:
+            self._rollback(directory, journal)
+            raise
+        candidate = self.candidate()
+        return {"transaction_id": transaction_id, "status": "committed", "modified_paths": candidate["modified_paths"],
+                "checks": [{"id": "policy", "status": "passed"}], **candidate}
+
+    def candidate(self):
+        self._ready()
+        return self.store.candidate()
+
+    def replay(self, destination):
+        self._ready()
+        return self.store.replay(destination)
