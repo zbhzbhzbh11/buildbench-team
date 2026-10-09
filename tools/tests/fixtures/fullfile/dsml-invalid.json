@@ -1,0 +1,30 @@
+{
+  "status": "completed",
+  "error": null,
+  "incomplete_details": null,
+  "usage": {
+    "input_tokens": 19306,
+    "input_tokens_details": {
+      "cached_tokens": 18176
+    },
+    "output_tokens": 1573,
+    "output_tokens_details": {
+      "reasoning_tokens": 1543
+    },
+    "total_tokens": 20879
+  },
+  "output": [
+    {
+      "type": "message",
+      "status": "completed",
+      "role": "assistant",
+      "phase": "final_answer",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "{\"action\": \"read_file\", \"path\": \"debian/changelog\"}</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>"
+        }
+      ]
+    }
+  ]
+}

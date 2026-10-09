@@ -1,0 +1,799 @@
+{
+  "schema_version": "fullfile-reliability-compatibility-v2.1",
+  "method": "independent_fullfile_v2_offline_engineering_revision",
+  "docs_access_date": "2026-10-09",
+  "timezone": "Asia/Shanghai",
+  "fixture_policy": "Synthetic fixtures are not hosted API or repair evidence.",
+  "matrix_status": "offline_contracts_passed_real_validation_not_run",
+  "profiles": [
+    {
+      "provider": "openai",
+      "protocol": "responses",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.openai.com/v1/responses",
+      "parameters": {},
+      "output_parameter": "max_output_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "openai:responses:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "OPENAI_API_KEY"
+      ],
+      "official_sources": [
+        "https://developers.openai.com/api/docs/guides/function-calling",
+        "https://developers.openai.com/api/reference/resources/responses/methods/create",
+        "https://developers.openai.com/api/reference/resources/chat",
+        "https://developers.openai.com/api/docs/guides/token-counting"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "openai",
+      "protocol": "responses",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.openai.com/v1/responses",
+      "parameters": {},
+      "output_parameter": "max_output_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "openai:responses:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "OPENAI_API_KEY"
+      ],
+      "official_sources": [
+        "https://developers.openai.com/api/docs/guides/function-calling",
+        "https://developers.openai.com/api/reference/resources/responses/methods/create",
+        "https://developers.openai.com/api/reference/resources/chat",
+        "https://developers.openai.com/api/docs/guides/token-counting"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "openai",
+      "protocol": "chat_completions",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.openai.com/v1/chat/completions",
+      "parameters": {},
+      "output_parameter": "max_completion_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "openai:chat_completions:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "OPENAI_API_KEY"
+      ],
+      "official_sources": [
+        "https://developers.openai.com/api/docs/guides/function-calling",
+        "https://developers.openai.com/api/reference/resources/responses/methods/create",
+        "https://developers.openai.com/api/reference/resources/chat",
+        "https://developers.openai.com/api/docs/guides/token-counting"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "openai",
+      "protocol": "chat_completions",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.openai.com/v1/chat/completions",
+      "parameters": {},
+      "output_parameter": "max_completion_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "openai:chat_completions:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "OPENAI_BASE_URL",
+        "OPENAI_MODEL",
+        "OPENAI_API_KEY"
+      ],
+      "official_sources": [
+        "https://developers.openai.com/api/docs/guides/function-calling",
+        "https://developers.openai.com/api/reference/resources/responses/methods/create",
+        "https://developers.openai.com/api/reference/resources/chat",
+        "https://developers.openai.com/api/docs/guides/token-counting"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "protocol": "responses",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.deepseek.com/responses",
+      "parameters": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "output_parameter": "max_output_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "server_ignores_control",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "deepseek:responses:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "DEEPSEEK_BASE_URL",
+        "DEEPSEEK_MODEL",
+        "DEEPSEEK_API_KEY"
+      ],
+      "official_sources": [
+        "https://api-docs.deepseek.com/zh-cn/guides/responses_api/",
+        "https://api-docs.deepseek.com/guides/thinking_mode/",
+        "https://api-docs.deepseek.com/api/create-chat-completion/",
+        "https://api-docs.deepseek.com/guides/tool_calls/"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "protocol": "responses",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.deepseek.com/responses",
+      "parameters": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "output_parameter": "max_output_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "server_ignores_control",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "deepseek:responses:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "DEEPSEEK_BASE_URL",
+        "DEEPSEEK_MODEL",
+        "DEEPSEEK_API_KEY"
+      ],
+      "official_sources": [
+        "https://api-docs.deepseek.com/zh-cn/guides/responses_api/",
+        "https://api-docs.deepseek.com/guides/thinking_mode/",
+        "https://api-docs.deepseek.com/api/create-chat-completion/",
+        "https://api-docs.deepseek.com/guides/tool_calls/"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "protocol": "chat_completions",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.deepseek.com/chat/completions",
+      "parameters": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "deepseek:chat_completions:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "DEEPSEEK_BASE_URL",
+        "DEEPSEEK_MODEL",
+        "DEEPSEEK_API_KEY"
+      ],
+      "official_sources": [
+        "https://api-docs.deepseek.com/zh-cn/guides/responses_api/",
+        "https://api-docs.deepseek.com/guides/thinking_mode/",
+        "https://api-docs.deepseek.com/api/create-chat-completion/",
+        "https://api-docs.deepseek.com/guides/tool_calls/"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "protocol": "chat_completions",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.deepseek.com/chat/completions",
+      "parameters": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "deepseek:chat_completions:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "DEEPSEEK_BASE_URL",
+        "DEEPSEEK_MODEL",
+        "DEEPSEEK_API_KEY"
+      ],
+      "official_sources": [
+        "https://api-docs.deepseek.com/zh-cn/guides/responses_api/",
+        "https://api-docs.deepseek.com/guides/thinking_mode/",
+        "https://api-docs.deepseek.com/api/create-chat-completion/",
+        "https://api-docs.deepseek.com/guides/tool_calls/"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "qwen",
+      "protocol": "chat_completions",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "qwen:chat_completions:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "QWEN_BASE_URL",
+        "QWEN_MODEL",
+        "QWEN_API_KEY"
+      ],
+      "official_sources": [
+        "https://help.aliyun.com/zh/model-studio/qwen-function-calling",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions",
+        "https://help.aliyun.com/zh/model-studio/deep-thinking"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "qwen",
+      "protocol": "chat_completions",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [
+        "reasoning_content"
+      ],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "official_docs",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "qwen:chat_completions:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "official_docs_protocol_not_fixture_model",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "QWEN_BASE_URL",
+        "QWEN_MODEL",
+        "QWEN_API_KEY"
+      ],
+      "official_sources": [
+        "https://help.aliyun.com/zh/model-studio/qwen-function-calling",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions",
+        "https://help.aliyun.com/zh/model-studio/deep-thinking"
+      ],
+      "documentation_version": "publication_version_unavailable_access_date_recorded",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "longcat",
+      "protocol": "chat_completions",
+      "action_mode": "native",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.longcat.chat/openai/v1/chat/completions",
+      "parameters": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "hosted_schema_pending",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "longcat:chat_completions:native:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "hosted_schema_pending",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "passed_synthetic_wire_contract",
+      "credential_variables": [
+        "LONGCAT_BASE_URL",
+        "LONGCAT_MODEL",
+        "LONGCAT_API_KEY"
+      ],
+      "official_sources": [
+        "https://longcat.ai/platform/docs/zh/api/chat",
+        "https://longcat.ai/platform/docs/ChangeLog.html",
+        "https://github.com/meituan-longcat/LongCat-2.0",
+        "https://github.com/meituan-longcat/LongCat-DeepResearch"
+      ],
+      "documentation_version": "2026-09-25_latest_visible_changelog",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    },
+    {
+      "provider": "longcat",
+      "protocol": "chat_completions",
+      "action_mode": "json",
+      "model": "explicit-fixture-model",
+      "request_url": "https://api.longcat.chat/openai/v1/chat/completions",
+      "parameters": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "output_parameter": "max_tokens",
+      "tool_choice": "auto",
+      "parallel_behavior": "unknown",
+      "structured_output": "not_requested",
+      "strict_schema": false,
+      "history_fields": [],
+      "context_tokens": null,
+      "output_limit": 16000,
+      "timeout": 60,
+      "reasoning_reservation": 0,
+      "new_files": false,
+      "native_protocol_evidence": "hosted_schema_pending",
+      "model_capabilities": "explicit_parameters_only_unverified_model_limits",
+      "real_interface_validation": "not_run",
+      "real_repair_validation": "not_run",
+      "usage_fields": [
+        "prompt_tokens",
+        "completion_tokens"
+      ],
+      "usage_subcounts": "cached_and_reasoning_are_subsets_not_added",
+      "docs_access_date": "2026-10-09",
+      "profile_id": "longcat:chat_completions:json:synthetic-offline",
+      "fixture_origin": "synthetic-offline",
+      "model_id_is_real": false,
+      "code_support": "implemented",
+      "protocol_evidence": "hosted_schema_pending",
+      "offline_contract_validation": "passed_synthetic_wire_contract",
+      "target_build_validation": "not_run",
+      "native_read_write_finish": "not_applicable_json_roundtrip_passed",
+      "credential_variables": [
+        "LONGCAT_BASE_URL",
+        "LONGCAT_MODEL",
+        "LONGCAT_API_KEY"
+      ],
+      "official_sources": [
+        "https://longcat.ai/platform/docs/zh/api/chat",
+        "https://longcat.ai/platform/docs/ChangeLog.html",
+        "https://github.com/meituan-longcat/LongCat-2.0",
+        "https://github.com/meituan-longcat/LongCat-DeepResearch"
+      ],
+      "documentation_version": "2026-09-25_latest_visible_changelog",
+      "test_evidence": [
+        "offline-windows.json",
+        "offline-linux.json",
+        "test_fullfile_reliability.test_four_providers_individual_native_and_json_wire_roundtrip",
+        "test_fullfile_config"
+      ]
+    }
+  ],
+  "historical_model_documentation_examples": [
+    {
+      "provider": "openai",
+      "model_id": "gpt-5",
+      "origin": "paper_source_default_mapping",
+      "protocol_evidence": "Function calling guide mentions GPT-5 reasoning items; limits must be configured per snapshot.",
+      "official_sources": [
+        "https://developers.openai.com/api/docs/guides/function-calling"
+      ],
+      "live_verified_by_this_task": false,
+      "configuration_policy": "Do not substitute current example models."
+    },
+    {
+      "provider": "deepseek",
+      "model_id": "deepseek-v3",
+      "origin": "paper_source_default_mapping",
+      "protocol_evidence": "Current direct DeepSeek docs show deepseek-flash, not this legacy exact identifier.",
+      "official_sources": [
+        "https://api-docs.deepseek.com/zh-cn/guides/responses_api/",
+        "https://api-docs.deepseek.com/guides/thinking_mode/"
+      ],
+      "exact_current_model_availability": "unknown",
+      "live_verified_by_this_task": false,
+      "configuration_policy": "Preserve explicit identifier; do not silently substitute or confuse Qwen-hosted DeepSeek with direct DeepSeek."
+    },
+    {
+      "provider": "qwen",
+      "model_id": "qwen3-max",
+      "origin": "paper_source_default_mapping",
+      "protocol_evidence": "Current Qwen Function Calling and deep-thinking pages list the Qwen3-Max family.",
+      "official_sources": [
+        "https://help.aliyun.com/zh/model-studio/qwen-function-calling",
+        "https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions",
+        "https://help.aliyun.com/zh/model-studio/deep-thinking"
+      ],
+      "max_completion_tokens_evidence": "not_listed_for_this_legacy_max_generation",
+      "live_verified_by_this_task": false,
+      "configuration_policy": "max_tokens is answer-only; enable_thinking requires explicit thinking_budget."
+    },
+    {
+      "provider": "longcat",
+      "model_id": "LongCat-Flash-Chat",
+      "origin": "official_historical_model_example",
+      "protocol_evidence": "Official changelog retires this model on 2026-05-29.",
+      "official_sources": [
+        "https://longcat.ai/platform/docs/zh/api/chat",
+        "https://longcat.ai/platform/docs/ChangeLog.html"
+      ],
+      "exact_current_model_availability": "retired_per_official_changelog",
+      "live_verified_by_this_task": false,
+      "configuration_policy": "Not a default. Current LongCat model ID must be explicitly configured."
+    }
+  ],
+  "not_implemented": [
+    "qwen:responses",
+    "longcat:responses",
+    "claude:messages",
+    "gemini:native",
+    "deepseek:chat_strict_beta"
+  ],
+  "limits": {
+    "context_window": "unknown_unless_explicitly_configured",
+    "actual_model_limits": "not_probed",
+    "default_output_limit": 16000,
+    "default_timeout_seconds": 60,
+    "unknown_usage": "conservative_reservation_required",
+    "longcat_usage_subfield_semantics": "unknown"
+  },
+  "configuration_contract_first_run": {
+    "command": "python -m unittest discover -s tools/tests -p test_fullfile_config.py -v",
+    "test_methods": 35,
+    "failures": 16,
+    "errors": 10,
+    "exit_code": 1,
+    "subtest_counts_included": true,
+    "status": "red_expected_defects_exposed"
+  },
+  "subsequent_verification": "pending",
+  "credential_policy": {
+    "provider_required": "BB_FULLFILE_PROVIDER",
+    "aliases": {
+      "meituan": "longcat"
+    },
+    "explicit_overrides": [
+      "BB_FULLFILE_BASE_URL",
+      "BB_FULLFILE_MODEL",
+      "BB_FULLFILE_API_KEY"
+    ],
+    "legacy_fallback": "BB_DEV_MODEL_* only when provider is explicitly openai",
+    "shared_API_KEY": "not_read"
+  }
+}

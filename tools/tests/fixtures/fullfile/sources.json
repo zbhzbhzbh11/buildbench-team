@@ -1,0 +1,55 @@
+{
+  "schema_version": "1",
+  "fixture_purpose": "Offline replay of observed invalid responses. These are reduced source envelopes, not new model calls or evaluation results.",
+  "redaction": "Retain status, error, incomplete_details, original usage, and message output type/status/role/phase plus output_text type/text. Text is copied byte-for-byte after JSON decoding. Omit identifiers, timestamps, reasoning content/encrypted_content, instructions, request/tool declarations, and unrelated response metadata. No source configuration or authentication material is included.",
+  "fixtures": [
+    {
+      "fixture_path": "dsml-invalid.json",
+      "source_artifact_workspace_relative": "测试结果/fullfile-deepseek-v41-flash-fixed24-20261008/deepseek-v41-flash-fixed24-evidence-final.zip",
+      "source_path": "native-runs/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/attempt-004/output/model-response-invalid-v894dubx.json",
+      "source_root_kind": "zip_entry",
+      "source_sha256": "3d688e7609522419b9d2e74a9b2d7a9afe1bdb69b143b1a74e712180133af95c",
+      "source_bytes": 9338,
+      "fixture_sha256": "549671d2f767a33317e02349254659c9c6fd266b8a5cef9a6c01525e0171483e",
+      "model_family": "deepseek",
+      "attempt_scope": "selected_fixed24_attempt",
+      "observed_response_status": "completed",
+      "expected_behavior": "Reject with a protocol error and execute no tool action.",
+      "failure_mechanism": "DSML closing tags follow a JSON action; the entire text is invalid JSON.",
+      "usage_preserved": true,
+      "text_preserved": true
+    },
+    {
+      "fixture_path": "explanation-finish-invalid.json",
+      "source_artifact_workspace_relative": "测试结果/fullfile-deepseek-v41-flash-fixed24-20261008/deepseek-v41-flash-fixed24-evidence-final.zip",
+      "source_path": "native-runs/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/attempt-001/output/model-response-invalid-t5vrzzmo.json",
+      "source_root_kind": "zip_entry",
+      "source_sha256": "edcfdc0b01787702feaf5a39068e2634d2a997be5894bca5a8002ab1a6d2def3",
+      "source_bytes": 5048,
+      "fixture_sha256": "fdaa4a458298281a3355b460e132a1d418292bd6a987c628263988a1ca7ec390",
+      "model_family": "deepseek",
+      "attempt_scope": "selected_fixed24_attempt",
+      "observed_response_status": "completed",
+      "expected_behavior": "Reject with a protocol error and execute no tool action.",
+      "failure_mechanism": "Explanatory prose precedes a finish JSON object; extracting that object would conceal a protocol violation.",
+      "usage_preserved": true,
+      "text_preserved": true
+    },
+    {
+      "fixture_path": "luna-multiple-json-invalid.json",
+      "source_root_kind": "external_archive_reference",
+      "source_path": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/attempt-003/output/model-response-invalid-s0l5o168.json",
+      "source_sha256": "22bb3a454373225519dd3686fecc3abc2f3981df05ca394d0d80dac7eedb84d5",
+      "source_bytes": 5155,
+      "fixture_sha256": "11e183013468a9cd1f826d2c895842300d722a88449f89cbd46b271c329f276f",
+      "model_family": "luna",
+      "attempt_scope": "earlier_diagnostic_attempt_not_selected_fixed24",
+      "observed_response_status": "completed",
+      "expected_behavior": "Reject with a protocol error and execute no tool action.",
+      "failure_mechanism": "Two output messages contain the same complete JSON action, one commentary and one final_answer; concatenation is not one JSON object.",
+      "usage_preserved": true,
+      "text_preserved": true,
+      "source_locator": "Luna历史运行存档（仓库外）"
+    }
+  ]
+}

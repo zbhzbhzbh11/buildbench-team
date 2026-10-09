@@ -1,0 +1,66 @@
+{
+  "method_id": "paper-fullfile-reliability.2",
+  "offline_only": true,
+  "network_enabled": false,
+  "package_builds_enabled": false,
+  "platform": "win32",
+  "run": 133,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [],
+  "excluded": [
+    {
+      "test": "test_fullfile_eval.EvalTests.test_real_dsc_is_unpacked_in_isolated_workspace",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_eval.EvalTests.test_record_build_requires_matching_artifact_and_preserves_agent_status",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_eval.EvalTests.test_source_check_roundtrips_upstream_full_file_change",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_eval.EvalTests.test_source_check_uses_dsc_format_when_native_format_file_is_omitted",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_eval.EvalTests.test_symlink_case_bundle_rebuilds_complete_source_package",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_report.FullFileReportTests.test_report_verifies_complete_build_evidence_and_exports_consistent_rows",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_report.FullFileReportTests.test_success_with_replay_for_different_paths_is_unverified",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_report.FullFileReportTests.test_success_without_clean_replay_is_unverified",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_report.FullFileReportTests.test_success_without_matching_changes_artifact_is_unverified",
+      "reason": "requires_debian_package_construction_or_unpacking"
+    },
+    {
+      "test": "test_fullfile_validate.ValidationTests.test_replay_ignores_nonsemantic_permission_bits_from_umask",
+      "reason": "requires_posix_permissions_or_symlinks"
+    },
+    {
+      "test": "test_fullfile_validate.ValidationTests.test_replay_preserves_symlinks_modes_and_file_without_final_newline",
+      "reason": "requires_posix_permissions_or_symlinks"
+    },
+    {
+      "test": "test_fullfile_validate.ValidationTests.test_replay_rejects_file_mode_changes",
+      "reason": "requires_posix_permissions_or_symlinks"
+    },
+    {
+      "test": "test_fullfile_validate.ValidationTests.test_scoped_umask_applies_during_extraction_and_restores_caller",
+      "reason": "requires_posix_permissions_or_symlinks"
+    }
+  ],
+  "passed": 133
+}
