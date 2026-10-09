@@ -235,12 +235,14 @@ class ProviderContractTests(unittest.TestCase):
 
 class WireTests(unittest.TestCase):
     def setUp(self):
-        self.queue, self.seen = [], []
+        self.queue, self.seen, self.wire_bytes = [], [], []
         owner = self
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
+                raw_body=self.rfile.read(int(self.headers['Content-Length']))
+                owner.wire_bytes.append(raw_body)
                 owner.seen.append((self.path, self.headers.get("Authorization"),
-                                   json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                                   json.loads(raw_body)))
                 code, raw, headers = owner.queue.pop(0)
                 self.send_response(code)
                 for key, value in headers.items():
@@ -263,6 +265,17 @@ class WireTests(unittest.TestCase):
             self.assertIsNone(result.error)
         self.assertEqual([x[1] for x in self.seen], ["Bearer key-luna", "Bearer key-ds"])
         self.assertEqual([x[0] for x in self.seen], ["/v1/responses", "/v1/responses"])
+
+    def test_prepared_request_is_sent_byte_for_byte_after_payload_inputs_change(self):
+        p=provider(base_url=self.base)
+        history=[{'role':'user','content':'observed 界 source'}]
+        prepared=p.prepare('Inspect',history,1024)
+        history[0]['content']='changed after preflight'
+        p.specs['read_file']['description']='changed schema after preflight'
+        self.queue.append((200,json.dumps({'status':'completed','output':[response_call()]}).encode(),{}))
+        p.complete_prepared(prepared)
+        self.assertEqual(self.wire_bytes,[prepared])
+        self.assertNotIn(b'changed after preflight',self.wire_bytes[0])
 
     def test_http_failure_safe_and_never_retries(self):
         self.queue.append((401, b'{"error":"synthetic-key"}', {}))

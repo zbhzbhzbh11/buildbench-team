@@ -30,6 +30,34 @@ class FormalValidationTests(unittest.TestCase):
                 module.BuildMeter(path).reserve('hello','overflow')
             self.assertEqual(meter.summary()['build_calls'],9)
 
+    def test_build_meter_lower_cap_persists_when_reopened_with_default(self):
+        module = self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'build-meter.json'
+            try:
+                meter = module.BuildMeter(path, max_build_calls=4)
+            except TypeError:
+                self.fail('host build meter cannot enforce the four-build experiment cap')
+            for i in range(4):
+                module.BuildMeter(path).reserve('candidate',str(i))
+            with self.assertRaisesRegex(ValueError,'full_build_cap_exhausted'):
+                module.BuildMeter(path).reserve('hello','overflow')
+            self.assertEqual(meter.summary()['max_build_calls'],4)
+
+    def test_build_meter_tightening_does_not_discard_reserved_attempts(self):
+        module = self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'build-meter.json'
+            for i in range(3):
+                module.BuildMeter(path).reserve('baseline',str(i))
+            try:
+                meter = module.BuildMeter(path, max_build_calls=2)
+            except TypeError:
+                self.fail('host build meter cannot tighten an existing cap')
+            self.assertEqual(meter.summary()['build_calls'],3)
+            with self.assertRaisesRegex(ValueError,'full_build_cap_exhausted'):
+                meter.reserve('candidate','overflow')
+
     def test_clean_replay_checks_full_source_and_file_creation(self):
         module = self.module()
         with tempfile.TemporaryDirectory() as directory:

@@ -212,6 +212,45 @@ class Ledger:
             self.store.write(state)
             return attempt
 
+    def preview(self, provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis):
+        """Read-only preflight. It never records or consumes an HTTP attempt."""
+        if type(provider) is not str or not provider or stage not in STAGES or type(pricing_basis) is not str or not pricing_basis.strip():
+            raise ValueError('invalid_reservation_identity')
+        prompt, output = _reservation(input_bytes, max_output)
+        price_in, price_out = _decimal(input_price), _decimal(output_price)
+        estimated = (prompt*price_in+output*price_out)/1000000
+        pricing = {'input_price': str(price_in), 'output_price': str(price_out), 'pricing_basis': pricing_basis}
+        with self.store.lock():
+            state = self._validate(self.store.read() or {})
+            summary = self._summary(state)
+            limits = state['limits']
+            used = summary['providers'].get(provider, {'attempts': 0, **{s: 0 for s in STAGES}})
+            cost = sum((_decimal(r['charged_cny']) for r in state['records']), Decimal(0))
+            code = None
+            if summary['attempts'] >= limits['max_attempts']:
+                code = 'global_http_limit_exhausted'
+            elif used['attempts'] >= limits['provider_limits'].get(provider, 30):
+                code = 'provider_http_limit_exhausted'
+            elif used[stage] >= STAGES[stage]:
+                code = 'stage_http_limit_exhausted'
+            elif cost >= _decimal(limits['max_cny']):
+                code = 'cost_budget_exhausted'
+            elif cost+estimated > _decimal(limits['max_cny']):
+                code = 'next_request_cost_reservation_insufficient'
+            elif provider in state['provider_pricing'] and state['provider_pricing'][provider] != pricing:
+                code = 'provider_pricing_changed'
+            return {'fits': code is None, 'code': code, 'reserved_cny': float(estimated),
+                    'remaining_cny': float(max(Decimal(0),_decimal(limits['max_cny'])-cost))}
+
+    def cancel_unsent(self, attempt_id):
+        with self.store.lock():
+            state = self._validate(self.store.read() or {})
+            record = next((r for r in state['records'] if r['id'] == attempt_id), None)
+            if record is None or record['settled']:
+                raise BudgetError('unknown_or_settled_attempt')
+            state['records'].remove(record)
+            self.store.write(state)
+
     def settle(self, attempt_id, usage=None, error=None):
         with self.store.lock():
             state = self._validate(self.store.read() or {})
@@ -322,8 +361,31 @@ class CaseBudget:
     def check(self):
         with self._state(write=True) as state:
             self._check(state)
-            if sum(record["charged_tokens"] for record in state["records"]) > state["token_limit"]:
+            if sum(record["charged_tokens"] for record in state["records"]) >= state["token_limit"]:
                 raise BudgetError("token_budget_exhausted")
+
+    def preview(self, input_bytes, max_output):
+        prompt, output = _reservation(input_bytes, max_output)
+        with self._state(write=True) as state:
+            self._check(state)
+            used = sum(r['charged_tokens'] for r in state['records'])
+            code = None
+            if state['max_calls'] is not None and len(state['records']) >= state['max_calls']:
+                code = 'case_http_limit_exhausted'
+            elif used >= state['token_limit']:
+                code = 'token_budget_exhausted'
+            elif used+prompt+output > state['token_limit']:
+                code = 'next_request_reservation_insufficient'
+            return {'fits': code is None, 'code': code, 'reserved_input_tokens': prompt,
+                    'reserved_tokens': prompt+output, 'remaining_tokens': max(0,state['token_limit']-used)}
+
+    def cancel_unsent(self, attempt_id):
+        with self._state(write=True) as state:
+            self._observe(state)
+            record = next((r for r in state['records'] if r['id'] == attempt_id), None)
+            if record is None or record['settled']:
+                raise BudgetError('unknown_or_settled_attempt')
+            state['records'].remove(record)
 
     def reserve(self, input_bytes, max_output):
         prompt, output = _reservation(input_bytes, max_output)
@@ -356,7 +418,12 @@ class CaseBudget:
     def summary(self):
         with self._state(write=True) as state:
             now = self._observe(state)
-            return {"attempts": len(state["records"]), "charged_tokens": sum(record["charged_tokens"] for record in state["records"]),
+            known = sum(r['charged_tokens'] for r in state['records'] if r['usage'] is not None)
+            unknown = sum(r['charged_tokens'] for r in state['records'] if r['usage'] is None)
+            return {"attempts": len(state["records"]), "charged_tokens": known+unknown,
+                    'known_actual_tokens': known, 'unknown_reserved_tokens': unknown,
+                    'remaining_tokens': max(0,state['token_limit']-known-unknown),
+                    'max_calls': state['max_calls'],
                     "token_limit": state["token_limit"], "deadline": state["deadline"],
                     "remaining_seconds": max(0, state["deadline"] - now), "records": deepcopy(state["records"])}
 

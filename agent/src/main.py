@@ -27,6 +27,7 @@ def main() -> int:
         ledger = Ledger(output / 'budget-ledger.json',max_cny=config.max_cny if config else 10)
         case_budget = CaseBudget(seconds=config.max_seconds if config else 600,
                                  token_limit=config.token_limit if config else 80000,
+                                 max_calls=config.max_attempts if config else 12,
                                  state_path=output / 'case-budget.json')
         provider = Provider(config.base_url,config.api_key,config.model,provider_id=config.provider,
                    protocol=config.protocol,mode=config.mode,parameters=config.parameters,timeout=60,

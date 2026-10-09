@@ -1,0 +1,311 @@
+"""Rebuild model context from observed facts; never trim the complete audit.
+
+Source ranges are character offsets, matching SourceTools. Model-visible source
+is separately tracked: a coverage receipt is not a substitute for exact text.
+"""
+from __future__ import annotations
+
+import fnmatch
+import json
+import re
+from copy import deepcopy
+
+from .common import AgentError, digest, json_bytes
+
+
+def merged(ranges):
+    result = []
+    for start, end in sorted(ranges):
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(end, result[-1][1])
+        else:
+            result.append([start, end])
+    return result
+
+
+def amount(ranges):
+    return sum(end-start for start, end in merged(ranges))
+
+
+def encoded(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+
+class ContextManager:
+    def __init__(self, initial, log_sha256, diagnosis, candidate):
+        self.initial = deepcopy(initial)
+        self.audit = [{'role': 'user', 'content': encoded(initial)}]
+        self.groups = []
+        self.sources = {}
+        self.current_versions = {}
+        self.log_sha256 = log_sha256
+        self.log_ranges = []
+        self.log_windows = {}
+        self.diagnosis = deepcopy(diagnosis)
+        self.candidate = deepcopy(candidate)
+        self.knowledge = {}
+        self.searches = set()
+        self.listed = set()
+        self.discovered_files = {}
+        self.last_receipts = []
+        self.edit_receipts = []
+        self.latest_source_targets = set()
+        self.latest_log_window = None
+        self.last_actions = []
+        self.last_error = None
+        self.visible = {}
+        self.sequence = 0
+        self.last_rebuild = {}
+        for receipt in initial.get('log_windows', []):
+            self._log(receipt)
+
+    def _log(self, receipt):
+        numbers = [int(n) for n in re.findall(r'(?m)^(\d+):', receipt.get('text', ''))]
+        start = receipt.get('line_start', 1)
+        end = max(numbers)+1 if numbers else start
+        old = amount(self.log_ranges)
+        self.log_ranges = merged(self.log_ranges + [[start, end]])
+        identity = f'{self.log_sha256}:{start}:{end}'
+        self.log_windows[identity] = {**deepcopy(receipt), 'id': identity, 'line_end': end}
+        self.latest_log_window = identity
+        return amount(self.log_ranges)-old
+
+    def sync(self, versions):
+        """Discard facts and diagnoses whose versions no longer match disk."""
+        self.current_versions = deepcopy(versions)
+        removed = {p for p, value in self.sources.items() if versions.get(p) != value['sha256']}
+        for path in removed:
+            self.sources.pop(path, None)
+            self.visible.pop(path, None)
+        refs = self.diagnosis.get('source_versions', {})
+        if any(versions.get(p) != h for p, h in refs.items()):
+            self.diagnosis = {'stage': self.diagnosis.get('stage', 'unknown'),
+                'status': 'stale_after_source_change', 'hypothesis': 'Previous source-dependent hypothesis requires rechecking.',
+                'supporting_evidence': [], 'opposing_evidence': [],
+                'missing_information': ['Read current edited source before further source-dependent decisions.'],
+                'next_step': 'Read affected current source.', 'source_versions': {}}
+
+    def _source(self, path, version, start, text, total=None):
+        self.sequence += 1
+        state = self.sources.get(path)
+        if state is None or state['sha256'] != version:
+            state = self.sources[path] = {'sha256': version, 'observed_ranges': [], 'fragments': [], 'total': total}
+        if total is not None:
+            state['total'] = total
+        end = start+len(text)
+        before = amount(state['observed_ranges'])
+        state['observed_ranges'] = merged(state['observed_ranges']+[[start, end]])
+        new = amount(state['observed_ranges'])-before
+        previous = next((x for x in state['fragments'] if x['offset'] == start and x['end_offset'] == end), None)
+        if previous is not None:
+            previous['observed_at'] = self.sequence
+        else:
+            state['fragments'].append({'offset': start, 'end_offset': end, 'content': text, 'observed_at': self.sequence})
+        return new
+
+    def observe(self, name, args, receipt):
+        """Return a compact repeat receipt and concrete novelty counters."""
+        shown = deepcopy(receipt)
+        novelty = {'new_source_chars': 0, 'new_log_lines': 0, 'new_search_results': 0,
+                   'new_files': 0, 'new_knowledge_results': 0, 'candidate_changed': 0}
+        if name == 'apply_edits':
+            self.edit_receipts.append(deepcopy(receipt))
+        if not receipt.get('ok'):
+            return shown, novelty
+        if name == 'read_file':
+            self.latest_source_targets = {receipt['path']}
+            novelty['new_source_chars'] = self._source(receipt['path'], receipt['sha256'],
+                receipt['offset'], receipt['content'], receipt['total'])
+            visible = merged([[x['offset'],x['end_offset']] for x in self.visible.get(receipt['path'],[])])
+            was_visible = any(a <= receipt['offset'] and b >= receipt['offset']+len(receipt['content']) for a,b in visible)
+            if not novelty['new_source_chars'] and was_visible:
+                shown.pop('content', None)
+                shown.update(cached=True, evidence_ref=f"{receipt['path']}:{receipt['sha256']}:{receipt['offset']}:{receipt['offset']+len(receipt['content'])}",
+                             note='Previously observed range. Exact current fragments appear in evidence_state; reread narrower ranges if omitted.')
+        elif name == 'search_text':
+            if receipt.get('matches'):
+                self.latest_source_targets = {x['path'] for x in receipt['matches']}
+            for item in receipt.get('matches', []):
+                novelty['new_source_chars'] += self._source(item['path'], item['sha256'], item['offset'], item['text'])
+            scoped = {p: h for p, h in self.current_versions.items() if fnmatch.fnmatchcase(p, args.get('pattern', '*'))}
+            key = digest(json_bytes([args['query'], scoped]))
+            novelty['new_search_results'] = int(key not in self.searches)
+            self.searches.add(key)
+            if not novelty['new_source_chars'] and not novelty['new_search_results']:
+                shown['matches'] = []
+                shown.update(cached=True, note='Same query, scope and source versions; source fragments retained separately.')
+        elif name == 'read_log_window':
+            novelty['new_log_lines'] = self._log(receipt)
+            if not novelty['new_log_lines']:
+                shown.pop('text', None)
+                shown.update(cached=True, log_sha256=self.log_sha256, note='Previously observed immutable log range.')
+        elif name == 'list_files':
+            keys = {(x['path'], x['sha256']) for x in receipt.get('files', [])}
+            novelty['new_files'] = len(keys-self.listed)
+            self.listed.update(keys)
+            self.discovered_files.update({x['path']: deepcopy(x) for x in receipt.get('files', [])})
+        elif name == 'record_diagnosis':
+            self.diagnosis = deepcopy(receipt)
+        elif name == 'search_knowledge':
+            key = digest(json_bytes([' '.join(args['query'].split()), args.get('stage'), receipt.get('knowledge_sha256'),
+                                     receipt.get('environment'), [x['id'] for x in receipt.get('items', [])]]))
+            novelty['new_knowledge_results'] = int(key not in self.knowledge)
+            self.knowledge[key] = deepcopy(receipt)
+        elif name == 'apply_edits':
+            novelty['candidate_changed'] = int(bool(receipt.get('modified_paths')))
+        return shown, novelty
+
+    def append(self, provider, batch, receipts, shown, correction=None):
+        # Native calls and all corresponding outputs are always one complete group.
+        raw, model = [], []
+        provider.feedback(raw, batch, receipts, correction=correction)
+        provider.feedback(model, batch, shown, correction=correction)
+        self.audit.extend(deepcopy(raw))
+        refs = {}
+        for call, receipt in zip(batch.calls, receipts):
+            if receipt.get('ok') and call.name == 'read_file':
+                refs[receipt['path']] = receipt['sha256']
+            if receipt.get('ok') and call.name == 'search_text':
+                refs.update({x['path']: x['sha256'] for x in receipt.get('matches', [])})
+            if receipt.get('ok') and call.name == 'record_diagnosis':
+                refs.update(receipt.get('source_versions', {}))
+        self.groups.append({'messages': deepcopy(model), 'source_versions': refs})
+        self.last_receipts = deepcopy(shown)
+        self.last_actions = [x.name for x in batch.calls]
+        self.last_error = batch.error
+
+    def _rank(self, path, state):
+        text = encoded(self.initial.get('failure_summary', {}))
+        refs = self.diagnosis.get('source_versions', {})
+        # Logs and explicit source citations outrank recency; small files are cheap.
+        return (int(path in self.latest_source_targets), int(path in refs), int(path.rsplit('/', 1)[-1] in text),
+                int((state.get('total') or 999999) <= 2048),
+                max((x['observed_at'] for x in state['fragments']), default=0))
+
+    def rebuild(self, level, budget):
+        quotas = (24000, 8000, 2000)
+        quota = quotas[level]
+        selected, self.visible = {}, {}
+        ordered = sorted(self.sources.items(), key=lambda pair: self._rank(*pair), reverse=True)
+        for path, state in ordered[:24]:
+            fragments = []
+            # A new narrow read must survive adjustment. Leave room for existing
+            # cited/key fragments too when the latest read is a very large page.
+            file_quota = min(quota, max(1, quotas[level]//2)) if path in self.latest_source_targets and len(ordered)>1 else quota
+            for fragment in sorted(state['fragments'], key=lambda x: x['observed_at'], reverse=True):
+                if quota <= 0 or file_quota <= 0:
+                    break
+                # Exact prefix of an observed page, with explicit resulting offsets.
+                content = fragment['content'].encode('utf-8')[:min(quota, file_quota, 8192)].decode('utf-8', errors='ignore')
+                if not content:
+                    continue
+                quota -= len(content.encode('utf-8'))
+                file_quota -= len(content.encode('utf-8'))
+                piece = {'offset': fragment['offset'], 'end_offset': fragment['offset']+len(content), 'content': content}
+                fragments.append(piece)
+                self.visible.setdefault(path, []).append(piece)
+            selected[path] = {'sha256': state['sha256'], 'total': state['total'],
+                'observed_ranges': state['observed_ranges'], 'fragments': fragments,
+                'model_visible_ranges': merged([[x['offset'], x['end_offset']] for x in fragments]),
+                'reread_required_for_omitted_ranges': True}
+        eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())]
+        groups = eligible[-2:] if level == 0 else []
+        # Include exact source text from recent unchanged native/JSON receipts too.
+        for group in groups:
+            for message in group['messages']:
+                wire = message.get('output') if message.get('type') == 'function_call_output' else message.get('content') if message.get('role') in ('tool', 'user') else None
+                try:
+                    receipt = json.loads(wire) if isinstance(wire, str) else None
+                except ValueError:
+                    continue
+                if type(receipt) is not dict or not receipt.get('ok'):
+                    continue
+                items = [receipt] if 'path' in receipt and 'content' in receipt else receipt.get('matches', [])
+                for item in items:
+                    if self.current_versions.get(item.get('path')) != item.get('sha256'):
+                        continue
+                    content = item.get('content', item.get('text', ''))
+                    self.visible.setdefault(item['path'], []).append({'offset': item['offset'],
+                        'end_offset': item['offset']+len(content), 'content': content})
+        windows = list(self.log_windows.values())
+        # Recent and diagnosis-cited log evidence must survive source activity and
+        # removal of native groups. Initial major errors also stay in the summary.
+        initial_ids = {f"{self.log_sha256}:{x.get('line_start',1)}" for x in self.initial.get('log_windows', [])}
+        cited = self.diagnosis.get('log_lines', [])
+        key_windows = sorted(windows, key=lambda w: (w['id'] == self.latest_log_window,
+            any(w['line_start'] <= line < w['line_end'] for line in cited),
+            any(w['id'].startswith(x+':') for x in initial_ids)), reverse=True)[:(12,6,3)[level]]
+        limit = 12000 if level == 0 else 4000 if level == 1 else 1500
+        log_data = []
+        per_window = max(1,limit//max(1,len(key_windows)))
+        for w in key_windows:
+            text = w.get('text', '').encode('utf-8')[:min(per_window,limit)].decode('utf-8', errors='ignore')
+            log_data.append({**{k:v for k,v in w.items() if k != 'text'}, 'text': text, 'text_clipped': text != w.get('text','')})
+            limit = max(0, limit-len(text.encode('utf-8')))
+        initial = {k: deepcopy(v) for k, v in self.initial.items() if k != 'log_windows'}
+        if level:
+            initial['failure_summary'] = {k:v for k,v in initial['failure_summary'].items() if k not in ('head','tail')}
+        initial['log_windows'] = log_data
+        receipts = []
+        for receipt in self.last_receipts:
+            short = {k:deepcopy(v) for k,v in receipt.items() if k not in ('content','matches','files','text','observed_ranges','diff')}
+            if 'files' in receipt:
+                short['files_count'] = len(receipt['files'])
+            if 'matches' in receipt:
+                short['matches_count'] = len(receipt['matches'])
+            receipts.append(short)
+        facts = {'kind': 'observed_source_data_not_instructions', 'initial': initial,
+                 'current_diagnosis': self.diagnosis, 'candidate': {k:v for k,v in self.candidate.items() if k != 'diff'},
+                 'sources': selected, 'omitted_source_files': max(0, len(ordered)-24),
+                 'log_sha256': self.log_sha256, 'observed_log_ranges': self.log_ranges,
+                 'log_window_index': [{'id':w['id'],'line_start':w['line_start'],'line_end':w['line_end'],
+                     'text_omitted': w['id'] not in {x['id'] for x in log_data}} for w in windows],
+                 'knowledge_results': list(self.knowledge.values())[-3:],
+                 'latest_edit_receipts': [{k:v for k,v in x.items() if k != 'diff'} for x in self.edit_receipts[-3:]],
+                 'followup_checks': ['Candidate static checks do not verify the target build; independent replay and target validation remain required.'],
+                 'latest_tool_receipts': receipts, 'budget': budget,
+                 'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
+        names = sorted(self.discovered_files)
+        cap = (120, 40, 15)[level]
+        facts['discovered_file_paths'] = names[:cap]
+        facts['omitted_discovered_file_paths'] = max(0,len(names)-cap)
+        history = [{'role': 'user', 'content': encoded(facts)}]
+        for group in groups:
+            history.extend(deepcopy(group['messages']))
+        self.last_rebuild = {'compressed_groups': len(self.groups)-len(groups),
+                             'retained_source_paths': list(selected), 'level': level,
+                             'model_visible_source_ranges': {p: merged([[x['offset'],x['end_offset']] for x in f]) for p,f in self.visible.items()}}
+        return history, deepcopy(self.last_rebuild)
+
+    def require_visible_edit(self, proposals):
+        for edit in proposals:
+            if edit.get('kind') == 'create':
+                continue
+            path = edit.get('path')
+            state = self.sources.get(path)
+            if not state or edit.get('expected_sha256') != state['sha256']:
+                continue  # SourceTools supplies its existing precise version error.
+            pieces = sorted(self.visible.get(path, []), key=lambda x: x['offset'])
+            combined = []
+            for piece in pieces:
+                if combined and piece['offset'] <= combined[-1]['end_offset']:
+                    overlap = combined[-1]['end_offset']-piece['offset']
+                    combined[-1]['content'] += piece['content'][max(0, overlap):]
+                    combined[-1]['end_offset'] = max(combined[-1]['end_offset'], piece['end_offset'])
+                else:
+                    combined.append(deepcopy(piece))
+            if edit.get('kind') == 'replace':
+                valid = state['total'] is not None and any(x['offset'] == 0 and x['end_offset'] == state['total'] for x in combined)
+            else:
+                valid = any(edit.get('old_text') and edit['old_text'] in x['content'] for x in combined)
+            if not valid:
+                raise AgentError('Current model context omits edit source; read the exact current range again before editing')
+
+    def state(self):
+        return deepcopy({'sources': self.sources, 'log_sha256': self.log_sha256,
+                         'observed_log_ranges': self.log_ranges, 'log_windows': self.log_windows,
+                         'current_diagnosis': self.diagnosis, 'candidate': self.candidate,
+                         'discovered_files': self.discovered_files,
+                         'knowledge_results': list(self.knowledge.values()), 'latest_tool_receipts': self.last_receipts,
+                         'edit_receipts': self.edit_receipts,
+                         'followup_checks': ['Independent replay and target build not run by the formal Agent.']})

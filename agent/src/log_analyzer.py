@@ -27,8 +27,10 @@ def lines(path: Path, limit: int = 4096):
 
 def rank(text: str, stage: str) -> int:
     value = text.lower()
-    if re.search(r"assertion.*fail|assert.*failed|traceback|segmentation fault", value):
+    if re.search(r"assertion.*fail|assert.*failed|segmentation fault", value) or re.search(r"^\s*traceback \(most recent call last\):", value):
         return 100
+    if re.search(r"\b(?:can't|cannot) (?:get|obtain)\b.*--(?:help|version)\b", value):
+        return 85
     if re.search(r"undefined reference|fatal error:|error:|cannot find -l|no rule to make", value):
         if re.search(r"dpkg-buildpackage:|dh_auto_|returned exit|subprocess", value):
             return 15

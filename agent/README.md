@@ -1,8 +1,14 @@
-# my-agent 0.4.1 — FullFile + EvidenT 正式入口候选
+# my-agent 0.4.2 — FullFile + EvidenT 上下文与预算优化
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
 
 `controller.py` 组织一个 Provider、一个 CaseBudget 和持久 Ledger。Provider 接收统一工具注册表；Luna/NovaCode 与 DeepSeek 使用 Responses/native，LongCat 使用 Chat Completions/严格单 JSON。所有 native 调用 ID 都配对回执，读取与写入混用拒绝，finish 独占。网络重试与格式纠正均计入同一账本。
+
+`context_manager.py` 将完整审计和模型上下文分开。完整工具调用和原始回执写入 `history.json`；旧运行的审计也保留。每轮从已观察事实重建当前日志、假设、源码哈希与区间、精确片段、条件知识、候选与编辑回执。已完成 native 组整体保留或删除。过期源码与依赖旧版本的假设失效。省略的源码要求重新读取；局部编辑必须在本轮模型收到的精确原文中，全文替换必须在本轮收到完整当前文件。控制器的版本、全文覆盖和事务保护同时保留。
+
+`request_planner.py` 对含系统约束、初始信息、工具 schema 和所有序列化开销的实际请求体最多做三次本地预检：当前上下文、压缩上下文、进一步压缩并降低输出。Provider 冻结完整 UTF-8 字节后原样发送，预检未发送不计 HTTP。输入继续按字节加 512 保守预留；已知 usage 结算，未知 usage、超时、中断和跨进程恢复不退款。每轮记录请求体积、哈希、输出、调整、实际用量、剩余额度与未发送原因。
+
+取证默认输出 2048；有编辑依据时按片段需求调整，接近收尾时通常为 1024。截断纠正可增长到 4096，保持原有格式纠正次数上限。当前阶段分配为 512～4096；独立配置上限 `BB_AGENT_MAX_OUTPUT` 可为 512～16000，默认 4096，本控制策略仍限制单次分配不超过 4096。硬预算始终为最多 80000 Token、600 秒。源码进展按路径、版本与新增字符区间计算；日志按输入哈希与新增行计算；搜索按查询、实际范围与源码版本计算。重复大回复缩为缓存回执，重叠新增区间和编辑后的新版本仍可读取。停滞不会强迫生成补丁。
 
 `source_tools.py` 和 `candidate.py` 提供版本化读取、全文覆盖保护、唯一片段编辑、新文本文件、保留模式、多文件暂存/事务日志/恢复、候选净差异和干净重放。事务不是跨文件的文件系统原子操作；进程恢复时回滚未完成发布。测试兼容修改允许保留断言与覆盖，绕过操作拒绝。当前仅支持 UTF-8 文本，不支持二进制修改、删除或重命名。
 
@@ -16,14 +22,18 @@
 
 0.4.1 使用单调时钟计算运行中的时间预算，避免系统时间调整使正常运行提前终止。重启仍校验持久化的原始截止时间；若重启时墙钟已回拨到已记录时间之前，拒绝恢复，不自动延长预算。
 
-输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、`history.json`、`candidate.json` 和事务审计数据（内部诊断）。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
+输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、完整 `history.json`、最后请求的 `model-context.json`、`candidate.json` 和事务审计数据（内部诊断）。报告的 `requests`、`progress`、`evidence_state` 分别提供预检/请求、具体新增证据和当前事实。`events.jsonl` 保存每次冻结请求的脱敏内容与响应历史，后续压缩不会改写旧记录。正式方法为 `fullfile-evident-context-budget.1`。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
 
 ```mermaid
 flowchart TB
   I[Case 初始日志与源码] --> M[main v0.1 入口]
   M --> C[controller 单循环]
-  P[三种显式 Provider] <--> C
-  B[持久 Ledger 与 CaseBudget] <--> C
+  C --> E[已观察事实与完整审计]
+  E --> X[重建当前模型上下文]
+  X --> Y[完整请求体有限预检]
+  Y --> P[三种显式 Provider]
+  P --> C
+  B[持久 Ledger 与 CaseBudget] <--> Y
   C --> D[日志窗口与版本化诊断]
   C --> F[读取与版本化事务]
   F --> K[候选哈希与静态检查 unverified]

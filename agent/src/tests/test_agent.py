@@ -155,6 +155,22 @@ class TempCase(unittest.TestCase):
         self.log.write_text("checking for feature\nprobe.c:1: error: intentional check\nconfigure: error: required library missing\n")
         self.assertEqual(analyze(self.log)["candidates"][0]["line"], 3)
 
+    def test_traceback_named_compiler_define_is_not_a_python_failure(self):
+        self.log.write_text('gcc -DCYTHON_CLINE_IN_TRACEBACK=0 -c module.c\n'
+                            'manual.rst:4: error: unknown directive\n'
+                            'make: *** Error 1\n',encoding='utf-8')
+        self.assertEqual(analyze(self.log)['candidates'][0]['line'],2)
+        self.log.write_text('gcc -DCYTHON_CLINE_IN_TRACEBACK=0 -c module.c\n'
+                            'Traceback (most recent call last):\n'
+                            'AssertionError: incompatible target\n',encoding='utf-8')
+        self.assertEqual(analyze(self.log)['candidates'][0]['line'],2)
+
+    def test_cli_metadata_failure_outranks_earlier_nonfatal_signature_warning(self):
+        self.log.write_text('source-tool: warning: failed to verify source signature\n'
+                            "doc-generator: can't get `--help' info from wrapper\n"
+                            'make: *** Error 2\nE: Build failure\n',encoding='utf-8')
+        self.assertEqual(analyze(self.log)['candidates'][0]['line'],2)
+
     def test_huge_line_and_invalid_utf8_are_bounded(self):
         self.log.write_bytes(b"x" * 3000000 + b"\n" + b"bad\xff\n" + b"assertion failed\n")
         parsed = list(lines(self.log))

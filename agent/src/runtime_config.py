@@ -56,7 +56,7 @@ class RuntimeConfig:
                 max_cny=float(os.environ.get('BB_AGENT_MAX_CNY','10')))
         except ValueError:
             raise AgentError('invalid_numeric_runtime_config') from None
-        if not (128 <= values['max_output'] <= 16000 and 1 <= values['max_attempts'] <= 30 and
+        if not (512 <= values['max_output'] <= 16000 and 1 <= values['max_attempts'] <= 30 and
                 1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= 80000 and
                 0 < values['max_cny'] <= 10):
             raise AgentError('runtime_limit_out_of_range')

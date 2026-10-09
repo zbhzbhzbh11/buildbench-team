@@ -1,5 +1,5 @@
 {
-  "method": "fullfile-evident-success-first.1",
+  "method": "fullfile-evident-context-budget.1",
   "credentials": "Runtime environment only; never store keys in this file.",
   "profiles": [
     {"BB_AGENT_PROVIDER": "openai", "base_url": "https://ai.novacode.top/v1", "model": "gpt-5.6-luna", "protocol": "responses", "mode": "native", "parameters": {"reasoning": {"effort": "none"}}, "key_environment": "LUNA_API_KEY", "endpoint_kind": "third_party_novacode"},

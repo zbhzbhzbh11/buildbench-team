@@ -161,6 +161,32 @@ class LedgerTests(unittest.TestCase):
 
 
 class CaseBudgetTests(unittest.TestCase):
+    def test_previews_and_cancel_unsent_do_not_consume_calls_or_refund_sent_unknown(self):
+        with tempfile.TemporaryDirectory() as directory:
+            wall,mono=[1000.0],[0.0]
+            budget=CaseBudget(token_limit=1300,state_path=Path(directory)/'case.json',
+                              clock=lambda:mono[0],wall_clock=lambda:wall[0])
+            ledger=Ledger(Path(directory)/'ledger.json')
+            for _ in range(3):
+                self.assertFalse(budget.preview(1000,512)['fits'])
+                self.assertTrue(ledger.preview('ds','case1',100,512,2,10,'fixed')['fits'])
+            self.assertEqual(budget.calls,0)
+            self.assertEqual(ledger.summary()['attempts'],0)
+            local=budget.reserve(100,100)
+            global_id=ledger.reserve('ds','case1',100,100,2,10,'fixed')
+            budget.cancel_unsent(local)
+            ledger.cancel_unsent(global_id)
+            self.assertEqual(budget.calls,0)
+            self.assertEqual(ledger.summary()['attempts'],0)
+            sent=budget.reserve(100,100)
+            budget.settle(sent,error='timeout')
+            with self.assertRaises(BudgetError):
+                budget.cancel_unsent(sent)
+            wall[0]=1001.0
+            restarted=CaseBudget(state_path=Path(directory)/'case.json',clock=lambda:mono[0],wall_clock=lambda:wall[0])
+            self.assertEqual(restarted.summary()['unknown_reserved_tokens'],712)
+            self.assertFalse(restarted.preview(100,100)['fits'])
+
     def test_known_tokens_replace_unknown_and_retry_reserves_separately(self):
         now = [0.0]
         budget = CaseBudget(token_limit=1300, clock=lambda: now[0])

@@ -444,8 +444,17 @@ class Provider:
             batch.history = self._redact(batch.history)
         return batch
 
+    def prepare(self, prompt, history, max_output):
+        """Freeze the entire wire body, including schema, before reservation."""
+        return json.dumps(self.payload(prompt, history, max_output), ensure_ascii=False,
+                          separators=(',', ':'), allow_nan=False).encode("utf-8")
+
     def complete(self, prompt, history, max_output):
-        body = json.dumps(self.payload(prompt, history, max_output), ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return self.complete_prepared(self.prepare(prompt, history, max_output))
+
+    def complete_prepared(self, body):
+        if type(body) is not bytes:
+            raise ValueError('invalid_prepared_request')
         request = urllib.request.Request(self.url, body, {"Content-Type": "application/json", "Authorization": "Bearer " + self.key})
         try:
             with self.opener.open(request, timeout=self.timeout) as response:

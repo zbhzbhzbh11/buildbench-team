@@ -31,7 +31,8 @@ class RuntimeTests(unittest.TestCase):
         self.output = self.root / 'output/runtime'
         self.output.mkdir()
 
-    def run_script(self, script, *, protocol_profile='openai', development=False, case_budget_override=None, **options):
+    def run_script(self, script, *, protocol_profile='openai', development=False, case_budget_override=None,
+                   provider_specs=None, **options):
         self.assertIsNotNone(importlib.util.find_spec('src.controller'), 'formal action controller is missing')
         from src.controller import run
         from src.providers import Provider
@@ -42,12 +43,21 @@ class RuntimeTests(unittest.TestCase):
                 from src.runtime_config import PROFILES
                 base,model,protocol,mode,_,parameters=PROFILES[protocol_profile]
                 super().__init__(base, 'synthetic-key', model, provider_id=protocol_profile,
-                    protocol=protocol, mode=mode, parameters=parameters, tool_specs=specs())
+                    protocol=protocol, mode=mode, parameters=parameters, tool_specs=provider_specs or specs())
                 self.steps = iter(script)
                 self.histories = []
                 self.timeouts = []
+                self.output_limits = []
+                self.bodies = []
+            def complete_prepared(self, body):
+                self.bodies.append(body)
+                payload = json.loads(body)
+                if self.protocol == 'responses':
+                    return self.complete(payload['instructions'], payload['input'], payload['max_output_tokens'])
+                return self.complete(payload['messages'][0]['content'], payload['messages'][1:], payload['max_tokens'])
             def complete(self, prompt, history, max_output):
                 self.timeouts.append(self.timeout)
+                self.output_limits.append(max_output)
                 self.histories.append(json.loads(json.dumps(history)))
                 step = next(self.steps)
                 if callable(step):
@@ -141,6 +151,263 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn('int value = 1;',json.dumps(provider.histories[3]))
         self.assertEqual(report['termination']['kind'],'model_finished')
         self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
+
+    def test_heavy_read_history_reaches_local_edit_with_original_fragment_and_hash(self):
+        # Pinning every source reply makes the sixth request exceed the hard cap.
+        (self.file.parent/'long.c').write_text('界'*40000,encoding='utf-8')
+        script = [{'action':'read_file','path':'input/main.c'}]
+        script += [{'action':'read_file','path':'input/long.c','offset':n*8192,'limit':8192} for n in range(4)]
+        script += [self.edit, {'action':'finish','message':'candidate applied'}]
+        report, provider, ledger = self.run_script(script)
+        self.assertEqual(self.file.read_bytes(), b'int value = 2;\n')
+        self.assertEqual(report['termination']['kind'], 'model_finished')
+        self.assertEqual(ledger.summary()['attempts'], 7)
+        audit = json.loads((self.output/'history.json').read_text(encoding='utf-8'))
+        self.assertGreater(len(json.dumps(audit,ensure_ascii=False).encode('utf-8')), 95000)
+        self.assertIn(digest(b'int value = 1;\n'),json.dumps(provider.histories[5]))
+        self.assertTrue(any(r['compressed_groups'] for r in report['requests']))
+        self.assertTrue(all(r['reserved_tokens'] <= r['remaining_tokens_before'] for r in report['requests'] if r['sent']))
+
+    def test_next_request_can_reduce_output_to_fit_without_recording_unsent_attempts(self):
+        from src.budget import CaseBudget
+        from src.tool_registry import specs
+        # Huge schema remains in the real wire body even when history is small.
+        definitions=specs()
+        definitions[0]['description']='界'*3000
+        budget=CaseBudget(token_limit=19500)
+        report, provider, ledger=self.run_script([{'action':'finish','message':'missing evidence'}],
+            provider_specs=definitions,case_budget_override=budget)
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        self.assertEqual(ledger.summary()['attempts'],1)
+        self.assertEqual(budget.calls,1)
+        self.assertLess(provider.output_limits[0],2048)
+        request=report['requests'][0]
+        self.assertGreater(request['original_input_bytes'],9000)
+        self.assertEqual(request['input_bytes'],len(provider.bodies[0]))
+        self.assertEqual(request['reserved_tokens'],len(provider.bodies[0])+512+provider.output_limits[0])
+
+    def test_unfit_schema_stops_before_http_with_specific_reservation_reason(self):
+        from src.budget import CaseBudget
+        from src.tool_registry import specs
+        definitions=specs()
+        definitions[0]['description']='界'*30000
+        budget=CaseBudget()
+        report, provider, ledger=self.run_script([],provider_specs=definitions,case_budget_override=budget)
+        self.assertEqual(ledger.summary()['attempts'],0)
+        self.assertEqual(budget.calls,0)
+        self.assertEqual(report['termination']['code'],'next_request_reservation_insufficient')
+        self.assertEqual(len(report['requests'][0]['adjustments']),3)
+        self.assertFalse(report['requests'][0]['sent'])
+
+    def test_overlapping_reads_count_new_coverage_and_duplicate_has_zero_progress(self):
+        (self.file.parent/'long.c').write_text('abcdef'*2000,encoding='utf-8')
+        report,provider,_=self.run_script([
+            {'action':'read_file','path':'input/long.c','offset':0,'limit':1000},
+            {'action':'read_file','path':'input/long.c','offset':500,'limit':1000},
+            {'action':'read_file','path':'input/long.c','offset':500,'limit':1000},
+            {'action':'finish','message':'missing evidence'}])
+        self.assertEqual([r['new_source_chars'] for r in report.get('progress',[])[:3]],[1000,500,0])
+        latest=provider.histories[3]
+        outputs=[json.loads(x['output']) for x in latest if x.get('type')=='function_call_output']
+        self.assertTrue(any(x.get('cached') and 'content' not in x for x in outputs))
+
+    def test_edit_invalidates_old_source_facts_and_allows_new_version_read(self):
+        report,provider,_=self.run_script([{'action':'read_file','path':'input/main.c'},self.edit,
+            {'action':'read_file','path':'input/main.c'},{'action':'finish','message':'done'}])
+        self.assertIn('evidence_state',report)
+        facts=report['evidence_state']['sources']['input/main.c']
+        self.assertEqual(facts['sha256'],digest(b'int value = 2;\n'))
+        self.assertEqual(report['progress'][2]['new_source_chars'],15)
+        model_facts=json.loads(provider.histories[-1][0]['content'])
+        self.assertNotIn('int value = 1;',json.dumps(model_facts['sources']))
+        reads=[json.loads(x['output']) for x in provider.histories[-1] if x.get('type')=='function_call_output']
+        self.assertFalse(any(x.get('content')=='int value = 1;\n' for x in reads))
+
+    def test_rereading_omitted_old_range_restores_exact_edit_text_without_fake_novelty(self):
+        # Complete controller coverage must not authorize an omitted model range.
+        from src.common import digest
+        text='int head = 1;\n'+'a'*12000+'\nint tail = 1;\n'
+        self.file.write_bytes(text.encode('utf-8'))
+        (self.file.parent/'long.c').write_text('界'*10000,encoding='utf-8')
+        edit={'action':'apply_edits','edits':[{'kind':'edit','path':'input/main.c',
+            'expected_sha256':digest(text.encode()),'old_text':'int tail = 1;',
+            'new_text':'int tail = 2;','reason':'observed target tail'}]}
+        script=[{'action':'read_file','path':'input/main.c','offset':len(text)-14,'limit':14},
+                {'action':'read_file','path':'input/main.c','offset':0,'limit':8192},
+                {'action':'read_file','path':'input/long.c','offset':0,'limit':8192},
+                {'action':'read_file','path':'input/long.c','offset':8192,'limit':1808},
+                edit,{'action':'read_file','path':'input/main.c','offset':len(text)-14,'limit':14},
+                edit,{'action':'finish','message':'done'}]
+        # Make the first proposed tail edit operate with tight context so the old
+        # tail has fallen outside visible fragments and recent legal groups.
+        from src.context_manager import ContextManager
+        original=ContextManager.rebuild
+        def tight(manager,level,budget):
+            return original(manager,2 if len(manager.groups)>=4 else level,budget)
+        with patch.object(ContextManager,'rebuild',tight):
+            report,provider,_=self.run_script(script)
+        self.assertTrue(self.file.read_text().endswith('int tail = 2;\n'))
+        self.assertEqual(report['progress'][5]['new_source_chars'],0)
+        self.assertTrue(report['candidate']['modified_paths'])
+        audit=json.loads((self.output/'history.json').read_text())
+        errors=[json.loads(x['output']).get('reason','') for x in audit if x.get('type')=='function_call_output']
+        self.assertTrue(any('context omits edit source' in x for x in errors))
+        edit_receipts=report['evidence_state'].get('edit_receipts',[])
+        self.assertEqual([x['ok'] for x in edit_receipts],[False,True])
+
+    def test_truncated_output_grows_within_cap_and_correction_limit_still_stops(self):
+        envelope={'status':'incomplete','output':[],'usage':{'input_tokens':10,'output_tokens':5}}
+        report,provider,ledger=self.run_script([{'raw_envelope':envelope}]*3)
+        self.assertEqual(provider.output_limits,[2048,4096,4096])
+        self.assertEqual(report['termination']['kind'],'protocol_failure')
+        self.assertEqual(ledger.summary()['attempts'],3)
+        self.assertTrue(all(r['adjustment_steps']<=2 for r in report['requests']))
+
+    def test_native_many_call_group_compaction_preserves_every_remaining_pair(self):
+        (self.file.parent/'long.c').write_text('界'*30000,encoding='utf-8')
+        report,provider,_=self.run_script([
+            [{'action':'read_file','path':'input/main.c'},
+             {'action':'read_file','path':'input/long.c','offset':0,'limit':8192}],
+            {'action':'read_file','path':'input/long.c','offset':8192,'limit':8192},
+            {'action':'read_file','path':'input/long.c','offset':16384,'limit':8192},
+            self.edit,{'action':'finish','message':'done'}])
+        self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
+        for history in provider.histories:
+            calls=[x['call_id'] for x in history if x.get('type')=='function_call']
+            results=[x['call_id'] for x in history if x.get('type')=='function_call_output']
+            self.assertCountEqual(calls,results)
+
+    def test_diagnosis_wording_changes_without_evidence_do_not_reset_stagnation(self):
+        base={'stage':'unknown','log_lines':[1],'supporting_evidence':['log line 1 unsupported flag'],
+              'opposing_evidence':[],'missing_information':['current source'], 'next_step':'inspect source'}
+        steps=[{'action':'record_diagnosis','diagnosis':{**base,'hypothesis':f'unsupported flag hypothesis {n}'}} for n in range(8)]
+        steps.append({'action':'finish','message':'stop'})
+        report,_,_=self.run_script(steps,soft_stagnation=2)
+        self.assertEqual(report['termination']['kind'],'no_progress')
+        self.assertLess(report['http_attempts'],8)
+
+    def test_restart_preserves_complete_prior_audit_without_replaying_stale_source(self):
+        self.run_script([{'action':'read_file','path':'input/main.c'},self.edit,
+                         {'action':'finish','message':'done'}])
+        before=json.loads((self.output/'history.json').read_text())
+        report,provider,_=self.run_script([{'action':'finish','message':'existing candidate unverified'}])
+        after=json.loads((self.output/'history.json').read_text())
+        self.assertEqual(after[:len(before)],before)
+        self.assertGreater(len(after),len(before))
+        model_facts=json.loads(provider.histories[0][0]['content'])
+        self.assertEqual(model_facts['sources'],{})
+        self.assertTrue(report['candidate']['modified_paths'])
+
+    def test_full_replacement_after_compaction_requires_and_receives_whole_current_file(self):
+        text='int value = 1;\n'+'/*'+'x'*9000+'*/\n'
+        self.file.write_bytes(text.encode())
+        (self.file.parent/'long.c').write_bytes(('界'*30000).encode())
+        def replace(history):
+            facts=json.loads(history[0]['content'])
+            self.assertEqual(facts['sources']['input/main.c']['sha256'],digest(text.encode()))
+            # Whole receipt, not summary observed_ranges, supplies the file.
+            receipts=[json.loads(x['output']) for x in history if x.get('type')=='function_call_output']
+            self.assertTrue(any(x.get('content')==text for x in receipts))
+            return {'action':'apply_edits','edits':[{'kind':'replace','path':'input/main.c',
+                'expected_sha256':digest(text.encode()),'content':text.replace('value = 1','value = 2'),
+                'reason':'replace completely observed current file'}]}
+        script=[{'action':'read_file','path':'input/main.c','offset':0,'limit':4096},
+                {'action':'read_file','path':'input/main.c','offset':4096,'limit':4096},
+                {'action':'read_file','path':'input/main.c','offset':8192,'limit':4096}]
+        script += [{'action':'read_file','path':'input/long.c','offset':n*8192,'limit':8192} for n in range(3)]
+        script += [{'action':'read_file','path':'input/main.c','offset':0,'limit':16000},replace,
+                   {'action':'finish','message':'done'}]
+        report,_,_=self.run_script(script)
+        self.assertEqual(self.file.read_bytes(),text.replace('value = 1','value = 2').encode())
+        self.assertEqual(report['termination']['kind'],'model_finished')
+
+    def test_cancelled_prepared_request_preserves_unknown_charge_and_prior_edit(self):
+        from src.budget import CaseBudget
+        budget=CaseBudget()
+        report,_,ledger=self.run_script([{'action':'read_file','path':'input/main.c'},self.edit,
+                                        KeyboardInterrupt()],case_budget_override=budget)
+        self.assertEqual(report['termination']['kind'],'cancelled')
+        self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
+        self.assertEqual(ledger.summary()['unknown_attempts'],1)
+        self.assertEqual(budget.summary()['known_actual_tokens'],100)
+        self.assertGreater(budget.summary()['unknown_reserved_tokens'],512)
+
+    def test_repeated_different_invalid_tools_do_not_create_progress(self):
+        script=[{'action':'read_file','path':'input/missing'+str(n)+'.c'} for n in range(8)]
+        report,_,_=self.run_script(script,soft_stagnation=2)
+        self.assertEqual(report['termination']['kind'],'no_progress')
+        self.assertEqual(report['http_attempts'],5)
+        self.assertFalse(any(r['new_evidence'] for r in report['progress']))
+
+    def test_equivalent_search_scopes_do_not_create_new_version_bound_results(self):
+        report,_,_=self.run_script([{'action':'search_text','query':'value','pattern':'*'},
+            {'action':'search_text','query':'value','pattern':'input/*'},
+            {'action':'finish','message':'done'}])
+        self.assertFalse(report['progress'][1]['new_evidence'])
+
+    def test_independent_output_cap_can_be_higher_than_formal_stage_allocation(self):
+        try:
+            report,provider,_=self.run_script([{'action':'finish','message':'done'}],max_output=16000)
+        except ValueError:
+            self.fail('Configured provider cap should remain independent of <=4096 stage allocation')
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        self.assertLessEqual(provider.output_limits[0],4096)
+
+    def test_edit_drops_entire_stale_diagnosis_group_in_native_and_json_context(self):
+        for profile in ('deepseek','longcat'):
+            self.setUp()
+            with self.subTest(provider=profile):
+                data={'stage':'compile','log_lines':[1],'hypothesis':'Unique obsolete source assumption',
+                      'supporting_evidence':['log line 1 unsupported flag'], 'opposing_evidence':[],
+                      'missing_information':['target build'], 'next_step':'edit source',
+                      'source_evidence':[{'path':'input/main.c','sha256':digest(b'int value = 1;\n')}]}
+                report,provider,_=self.run_script([{'action':'read_file','path':'input/main.c'},
+                    {'action':'record_diagnosis','diagnosis':data},self.edit,
+                    {'action':'finish','message':'done'}],protocol_profile=profile)
+                self.assertNotIn('Unique obsolete source assumption',json.dumps(provider.histories[-1]))
+                audit=json.loads((self.output/'history.json').read_text())
+                self.assertIn('Unique obsolete source assumption',json.dumps(audit))
+                self.assertEqual(report['evidence_state']['current_diagnosis']['status'],'stale_after_source_change')
+
+    def test_new_log_window_text_survives_every_adjustment_after_recent_groups_drop(self):
+        from src.context_manager import ContextManager
+        self.root.joinpath('input/initial-build.log').write_bytes(
+            b'main.c:1: error: unsupported flag\n'+b'context\n'*98+b'UNIQUE_LATEST_LOG_EVIDENCE\n'+b'tail\n'*30)
+        original=ContextManager.rebuild
+        for level in (0,1,2):
+            with self.subTest(level=level):
+                def adjusted(manager,ignored,budget):
+                    return original(manager,level,budget)
+                with patch.object(ContextManager,'rebuild',adjusted):
+                    report,provider,_=self.run_script([{'action':'read_log_window','start':100,'count':1},
+                        {'action':'read_file','path':'input/main.c'},
+                        {'action':'read_file','path':'input/main.c'},
+                        {'action':'finish','message':'done'}])
+                self.assertIn('UNIQUE_LATEST_LOG_EVIDENCE',json.dumps(provider.histories[-1]))
+                # Reuse same source, but independent counter/ledger for each level.
+                (self.root/'output/ledger.json').unlink()
+
+    def test_latest_narrow_read_is_visible_before_old_small_files_under_tight_context(self):
+        from src.context_manager import ContextManager
+        for name in ('a.c','b.c','c.c'):
+            (self.file.parent/name).write_bytes(b'x'*1000)
+        text='a'*9000+'\nint target = 1;\n'+'b'*10000
+        target=self.file.parent/'large.c'
+        target.write_bytes(text.encode())
+        script=[{'action':'read_file','path':'input/'+name} for name in ('a.c','b.c','c.c')]
+        script += [{'action':'read_file','path':'input/large.c','offset':9001,'limit':16},
+                   {'action':'read_file','path':'input/large.c','offset':9001,'limit':16},
+                   {'action':'apply_edits','edits':[{'kind':'edit','path':'input/large.c',
+                    'expected_sha256':digest(text.encode()),'old_text':'int target = 1;',
+                    'new_text':'int target = 2;','reason':'edit current narrow observed fragment'}]},
+                   {'action':'finish','message':'done'}]
+        original=ContextManager.rebuild
+        def tight(manager,level,budget):
+            return original(manager,2,budget)
+        with patch.object(ContextManager,'rebuild',tight):
+            report,provider,_=self.run_script(script)
+        self.assertTrue(b'int target = 2;' in target.read_bytes())
+        self.assertEqual(report['termination']['kind'],'model_finished')
 
     def test_budget_stop_after_edit_keeps_complete_candidate(self):
         report, _, ledger = self.run_script([{'action':'read_file','path':'input/main.c'}, self.edit], max_attempts=2)

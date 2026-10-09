@@ -103,16 +103,23 @@ def exclusive(path):
 
 class BuildMeter:
     """Reserved attempts never reset; a persistent running slot enforces one build."""
-    def __init__(self,path):
+    def __init__(self,path,max_build_calls=9):
+        if type(max_build_calls) is not int or not 1 <= max_build_calls <= 9:
+            raise ValueError('invalid_build_cap')
         self.path=no_links(path)
         self.lock=self.path.with_name(self.path.name+'.lock')
         self.active=self.path.with_name(self.path.name+'.running')
+        with exclusive(self.lock):
+            data=self._read()
+            data['max_build_calls']=min(max_build_calls,data['max_build_calls'])
+            write_json(self.path,data)
 
     def _read(self):
         if not self.path.exists():
             return {'schema_version':'formal-build-meter.1','max_build_calls':9,'attempts':[]}
         data=json.loads(ordinary(self.path).read_text(encoding='utf-8'))
-        if (not isinstance(data,dict) or data.get('schema_version')!='formal-build-meter.1' or data.get('max_build_calls')!=9
+        if (not isinstance(data,dict) or data.get('schema_version')!='formal-build-meter.1'
+                or type(data.get('max_build_calls')) is not int or not 1 <= data['max_build_calls'] <= 9
                 or not isinstance(data.get('attempts'),list) or len(data['attempts'])>9):
             raise ValueError('invalid_build_meter')
         return data
@@ -122,7 +129,7 @@ class BuildMeter:
             raise ValueError('invalid_build_identity')
         with exclusive(self.lock):
             data=self._read()
-            if len(data['attempts'])>=9:
+            if len(data['attempts'])>=data['max_build_calls']:
                 raise ValueError('full_build_cap_exhausted')
             attempt_id=uuid.uuid4().hex
             data['attempts'].append({'id':attempt_id,'kind':kind,'identity':identity,'status':'reserved','reserved_ns':time.time_ns()})
