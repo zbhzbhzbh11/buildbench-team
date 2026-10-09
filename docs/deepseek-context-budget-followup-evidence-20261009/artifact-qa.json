@@ -1,0 +1,10 @@
+{
+  "report_links_existing": true,
+  "zip_files_equal_frozen_git_blobs": true,
+  "files_verified": 39,
+  "current_agent_host_equal_frozen_commit": true,
+  "first_paid_records_unchanged": true,
+  "http_records": 16,
+  "unknown_or_pending_usage": 0,
+  "package_sha256": "edf0865bdcd9984d79b4f0cc20b452123c740ae6bc8b1992074258d6522f6521"
+}

@@ -1,0 +1,2120 @@
+{
+  "captured_utc": "2026-10-09T15:27:16.776846+00:00",
+  "raw_windows_directory": "D:/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525",
+  "files": {
+    "baseline-binding.json": {
+      "bytes": 5044,
+      "sha256": "5a9bdb5436f462314a4879a9db38ba19f528e7e43bf4c87fb356ed0ea07b5ba5"
+    },
+    "build-meter.json": {
+      "bytes": 644,
+      "sha256": "7eb15adc63e3a16e947d11a552c2cf2858dd1c588da6a8c30e5eda1325ba04c7"
+    },
+    "compatibility-followup/A-next-request-reconstruction.json": {
+      "bytes": 393,
+      "sha256": "7ea052bed977de4e5769aa15a7eb4433ae3798b18b9e54626fd4817e822400ef"
+    },
+    "compatibility-followup/A.attempted": {
+      "bytes": 26,
+      "sha256": "4fa79872008e3a04e9680afc8bfba1c4bb7bfa6c126a31dcd4e71441807cf62c"
+    },
+    "compatibility-followup/A.json": {
+      "bytes": 10099,
+      "sha256": "644a535fbd4356b1a7ad8abcfcd96f53abb16b9e0d8024c7137a1ec1256efb70"
+    },
+    "compatibility-followup/B.attempted": {
+      "bytes": 26,
+      "sha256": "4fa79872008e3a04e9680afc8bfba1c4bb7bfa6c126a31dcd4e71441807cf62c"
+    },
+    "compatibility-followup/B.json": {
+      "bytes": 61512,
+      "sha256": "ad997d10998dfd57674c880d77c198716d28566730da19a84b6b1b0735d92711"
+    },
+    "compatibility-followup/Windows-agent-198-tests.txt": {
+      "bytes": 29737,
+      "sha256": "ea9093bab01ddc7a54e7452080015f9d1ed082b688ea742686aa3f0ac8262c4d"
+    },
+    "compatibility-followup/artifact-qa.json": {
+      "bytes": 337,
+      "sha256": "1f4b8a350098ac31b6696d8eff327efd18a9538cf7f7acafd1eacf76cbc4699c"
+    },
+    "compatibility-followup/baseline-binding.json": {
+      "bytes": 5044,
+      "sha256": "5a9bdb5436f462314a4879a9db38ba19f528e7e43bf4c87fb356ed0ea07b5ba5"
+    },
+    "compatibility-followup/final-report-review.md": {
+      "bytes": 5108,
+      "sha256": "cc0fc080628be711076c1368d8f821e8fb49a61e3d1a5065a6da4d1e927dcfcc"
+    },
+    "compatibility-followup/formal-compatibility-review.md": {
+      "bytes": 5404,
+      "sha256": "ab7461b0f32c50d45c80ec9d0e0d864dcb853a3a539c83e8c7fcedf389bd7afb"
+    },
+    "compatibility-followup/freeze.json": {
+      "bytes": 3657,
+      "sha256": "5391d31a688838deb11474e350d0e6d517711a315b9d570270d23a799f187eff"
+    },
+    "compatibility-followup/fullfile-evident-0.4.3-deepseek-context-20261009T221525.zip": {
+      "bytes": 113842,
+      "sha256": "edf0865bdcd9984d79b4f0cc20b452123c740ae6bc8b1992074258d6522f6521"
+    },
+    "compatibility-followup/host-followup-review.md": {
+      "bytes": 3925,
+      "sha256": "1c72f95204b9da2e0fcae39e78be27fdf64dbd2604f7db78bb507a1e7c8d7806"
+    },
+    "compatibility-followup/linux-python311-final-tests.txt": {
+      "bytes": 29328,
+      "sha256": "6bae01435c3982d513b4010c0feb41028faae080411072207b9e53c22535922d"
+    },
+    "compatibility-followup/official-check.txt": {
+      "bytes": 107,
+      "sha256": "a254cfcbeaff7a77d4f01954cff62c6625a0303bec672b38c71e569c9ee8f058"
+    },
+    "compatibility-followup/official-package.txt": {
+      "bytes": 261,
+      "sha256": "72e4053cd724d96dc01c36599db0cd96abb64378b2ed7be4719a120dd9a65bd9"
+    },
+    "compatibility-followup/outcome.json": {
+      "bytes": 6196,
+      "sha256": "02e168c1dfa5607ca082b5fc5c1c489db509d246efa52e46e3d2ba13b850af84"
+    },
+    "compatibility-followup/package-verification.json": {
+      "bytes": 5018,
+      "sha256": "4fe377b75bd02ce2914ffc4f39e53767a4de95962965c48d58aa0462a2fdf1af"
+    },
+    "compatibility-followup/runtime/A/candidate.json": {
+      "bytes": 481,
+      "sha256": "c5b5d104fc44464659c197f5ae09f558ceb2af65a36155f597a0bb3f2efc45b5"
+    },
+    "compatibility-followup/runtime/A/case-budget.json": {
+      "bytes": 1020,
+      "sha256": "2abb4101741b4ae7be6749129937cbd3e8614e006e1679d062b4e1023e2677fd"
+    },
+    "compatibility-followup/runtime/A/events.jsonl": {
+      "bytes": 33042,
+      "sha256": "2de264a4c6653d9672c1d6e405b65fb9066853636d6e1b9b5bd3d10ee9dc4f42"
+    },
+    "compatibility-followup/runtime/A/history.json": {
+      "bytes": 52245,
+      "sha256": "3823da5786117a42b14aead68d90c5425ef5507835a8f21b49896b4fa5c21021"
+    },
+    "compatibility-followup/runtime/A/request-1.json": {
+      "bytes": 30887,
+      "sha256": "8d5ef312e817772efa85dc25965b48db3d155e710fb44bed9fccc2fba4f791bf"
+    },
+    "compatibility-followup/runtime/A/request-2.json": {
+      "bytes": 31795,
+      "sha256": "469ce09cdfa7b0bde5ca211f338e9f2ad92375cece37eeb41e73a02f1b7d6bec"
+    },
+    "compatibility-followup/runtime/A/request-3.json": {
+      "bytes": 39444,
+      "sha256": "dfaf7ddcf5f25a4af1c5951038246d4114dce930fcd47afc6eacdce85dc1a6e6"
+    },
+    "compatibility-followup/runtime/A/run-manifest.json": {
+      "bytes": 5981,
+      "sha256": "8b7829dd7479b1040e2ab38a0dde42db514925d05227d39dc40715d99898c0b7"
+    },
+    "compatibility-followup/runtime/A/run-report.json": {
+      "bytes": 17257,
+      "sha256": "290faae42fc21bbae219bc41a46f008efc072aeea8e1cad6e1f7b1b83a4e15ae"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/0.bin": {
+      "bytes": 15,
+      "sha256": "0623de532bc23399e87e6c1914e8e90e999efbfd26b6b956666a493893739f0d"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/1.bin": {
+      "bytes": 7,
+      "sha256": "9afbb183d1b683d2770aecb9b379093804ccc56027f07ecf7fc252d5b93a8df2"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/10.bin": {
+      "bytes": 3518,
+      "sha256": "08ea0998d31b9cf49830d2afff787b2e66a0eb925c544769ff265d6a3fbcbfa3"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/11.bin": {
+      "bytes": 5433,
+      "sha256": "87f3a4b89c9470287aa82cadbb2607fd743bf0e9d522bcf534500885a1b9ec96"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/12.bin": {
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/13.bin": {
+      "bytes": 335,
+      "sha256": "4a5a492aa51fb63afefaf7a06f81ed3a9235bab1a1088b0595162f7c1673a40a"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/14.bin": {
+      "bytes": 4385,
+      "sha256": "79c3bc22a985ea4ed67da39dd934b1c7f55e5a768b54d85d3201bd23b1b03f38"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/15.bin": {
+      "bytes": 2919,
+      "sha256": "9748040c95dce3495d812bda5d705bfd43bb0f7301dcfb86b4bb96c5d19c05a6"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/16.bin": {
+      "bytes": 1440,
+      "sha256": "73dee7dafab67e92d4625a45e86eada24555921aabeb13da0a75e064227ebce4"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/17.bin": {
+      "bytes": 7,
+      "sha256": "50020f5178d4e42fca05b2455fbe25f0a8a19b7537bab9fa87429ec5ebe20de1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/18.bin": {
+      "bytes": 4376,
+      "sha256": "33cf96531be312e6e39098c7fdcc31325acc94cdd5aeac0376467fe519f78ec1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/19.bin": {
+      "bytes": 1887,
+      "sha256": "75cdb37849b3258ca56411d7b1d4dc30892343f860d208912469c4a9463ed944"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/2.bin": {
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/20.bin": {
+      "bytes": 1180,
+      "sha256": "3ce6ef4c531b466efae57939771d0ca7ed867804d8c2a6e1655ad8c2d29c3e33"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/21.bin": {
+      "bytes": 561,
+      "sha256": "1a65685793b2a3507bc96464f3bcabaaa2b1f99d8915fe015a034bc83a1c4aa2"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/22.bin": {
+      "bytes": 580,
+      "sha256": "5bfd2d0dfa6573eb53beaae787bec658c50fbc802d8784035e1d60a1139e2f7f"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/23.bin": {
+      "bytes": 205,
+      "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/24.bin": {
+      "bytes": 9778,
+      "sha256": "fc61fa836dadc49334836ce65bc13e46886cf2d463926800103323571828cc8b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/25.bin": {
+      "bytes": 72,
+      "sha256": "cb795405933f5921729e4c5f5aae3107bea8ef3a391cb0337765cc61bc222e42"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/26.bin": {
+      "bytes": 3091,
+      "sha256": "362fac8117d3ca788fd958e9db64645e7ac6016b86da30483a92ae4cf4821933"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/27.bin": {
+      "bytes": 2053,
+      "sha256": "e5f3208cfe3c365afe3b2d73a50e3959e048455d14f69cbad89861552cc5a678"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/28.bin": {
+      "bytes": 44,
+      "sha256": "08d48e1228de689926df45398686828a487cf727644e6d9428bb4fd478ed34bf"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/29.bin": {
+      "bytes": 97,
+      "sha256": "daee67da9f37b7d6f3d45927561fda5781837d3138aa66a1178473c64f353e98"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/3.bin": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/30.bin": {
+      "bytes": 16,
+      "sha256": "a9e33c780e256e652f31b2aa835c56f9e6cf104412bdabfa457c9545814365a5"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/31.bin": {
+      "bytes": 30,
+      "sha256": "3a72a0ec6a4bef707cd8efb4ca4c9152b20a9618b18f47ddc79473cf8c48b533"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/32.bin": {
+      "bytes": 1156,
+      "sha256": "87b4f711306a7cf301e30caa7d07765843425f987060cf36b70b11d91aaa90eb"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/33.bin": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/34.bin": {
+      "bytes": 668,
+      "sha256": "3385f364f260edea6b62a96d1951c2117bb57a0c3c176a8be015068174c1f070"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/35.bin": {
+      "bytes": 12795,
+      "sha256": "d86c4c57d5cb1fe0e225e47bb0b55a3b014d0cdb6b3d14c520207b601b4e6d2f"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/36.bin": {
+      "bytes": 2532,
+      "sha256": "28d6eda9faf4fd26a3b89be74ebb0543f0ad615f0c69144c6c5be78661a6c5ab"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/37.bin": {
+      "bytes": 628,
+      "sha256": "bba324fd6547fbdc23ef950834ff779ac09ab69522b00a5f7a4bac9c691a683c"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/38.bin": {
+      "bytes": 20,
+      "sha256": "af1d037f89e61fcf4c3fadc80a887ce107e9c45a1ff32f6ded0a9ca1f1c80f0b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/39.bin": {
+      "bytes": 32,
+      "sha256": "4851059151f803ab413e65b114b6c45990835d137c5b87b0bdbf2d4169410192"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/4.bin": {
+      "bytes": 658,
+      "sha256": "01e2d459b3fff54830b3afae4a20abd8cbc7d00eaffcd6a3bb20886a5425c1fd"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/40.bin": {
+      "bytes": 88,
+      "sha256": "8da536b92ff3e5ee569a90779ff4056c21080d33abbfb762b27baf811c5c1a7a"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/41.bin": {
+      "bytes": 102,
+      "sha256": "0a08e95034ef98c18c75d6f1157b385e71502b6e0e25706e1ea9348ad90f8f23"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/42.bin": {
+      "bytes": 104,
+      "sha256": "03a2467b83ccf69dcf078f628861753af0952f1817d02866d963460f2ce6a6d9"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/43.bin": {
+      "bytes": 71,
+      "sha256": "9a610970f3b48f563081b28064753c621f7c738a998562a8c41e4166804d6ea7"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/44.bin": {
+      "bytes": 104,
+      "sha256": "1ccc13f49cfac416916af0a65a0d6a54dbdb24c7106faa20a0877f619701e6e8"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/45.bin": {
+      "bytes": 71,
+      "sha256": "5bf3bd3be5ac93c021584c0de0cd6d430b3f3d8e0d84615929bca7a379239d48"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/46.bin": {
+      "bytes": 4606,
+      "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/47.bin": {
+      "bytes": 12,
+      "sha256": "1be7080d72e6b566df3e236ce2c55efdfbbb8fa1c972d825e5b672ff8773be1a"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/48.bin": {
+      "bytes": 176,
+      "sha256": "e89a115cecd78f3634754af847e9fd0b4b1a34f6962c3caab52f726f5fa6fcc5"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/49.bin": {
+      "bytes": 545,
+      "sha256": "442b3f0698b2611770b120030f785bbe7c7e467563dcd9f163f69066642db4cd"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/5.bin": {
+      "bytes": 5988,
+      "sha256": "13a44bedd48f68b4a506a04642b0e70799eaccffe4188bb3fa7ae0bfb0202a80"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/50.bin": {
+      "bytes": 660,
+      "sha256": "5b77edc339579dfd4cbf197817a22920b4aea1ae34f67326abb5dc9a9f1b96a0"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/51.bin": {
+      "bytes": 168,
+      "sha256": "5fe8f7b110589238c0eccab0d6f6e7e8377ca0bc01d04c6c3e476a5a33b859d8"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/52.bin": {
+      "bytes": 6783,
+      "sha256": "afc8fdaf1788831893ece8ef798053902386d58fa057f5469f0bdd60559ed079"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/53.bin": {
+      "bytes": 8645,
+      "sha256": "228182f545e5d82ef3799248903453c943ba14d89a2b86b1563a9f0f93a4a580"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/54.bin": {
+      "bytes": 1662,
+      "sha256": "7884f5c24456968af827b9f5f257a2ae6866d876711041c94eb4d4d25d14cfe6"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/55.bin": {
+      "bytes": 1815,
+      "sha256": "2a41a37ab995225b7525d8c4543c00bb0a484eeb9e6a294bdb483f4e64f02457"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/56.bin": {
+      "bytes": 8686,
+      "sha256": "018c7771c3eece7bab07a85978c264833ec52e603be855aaf3892534eb1b53cb"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/57.bin": {
+      "bytes": 90,
+      "sha256": "39c521ca3b3c54f5e6c2b7dc8cf4d1c50abbe431b9f19f86ab322313d9d65a97"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/58.bin": {
+      "bytes": 50,
+      "sha256": "3fb0244dc24f24439bd456f08e0d1f2af6484c84e9a7fe12f7e36f2310a366f6"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/59.bin": {
+      "bytes": 3907,
+      "sha256": "968ef99878035d16c70e5c7451b305e4a994084971147976dc034771d201bf4b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/6.bin": {
+      "bytes": 4383,
+      "sha256": "b123766e976082b9020707b2bcf3c6667b49a99471cceb9fcf5760751c34ec2b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/60.bin": {
+      "bytes": 1946,
+      "sha256": "8e48f807242a988d507c0d81388f7de3b59824f7b0dc0f94c5de34611cc083a1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/61.bin": {
+      "bytes": 2067,
+      "sha256": "624da8f53fab750ac86f3fea4f80139849297bfe1254cac78a8b995e1c23de53"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/62.bin": {
+      "bytes": 123,
+      "sha256": "5d602296128c634df02bedd38f2a510883553b46eecb846fbd3a6deef1befcc1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/63.bin": {
+      "bytes": 710,
+      "sha256": "db393c603e3a7416ac03aafcb42c5080966bfc7cdefc7659c4f24aac45751bed"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/64.bin": {
+      "bytes": 660,
+      "sha256": "4a769f2fe160c07f9c0e64244ed81b57eb53b32576a02282571eb6c994039e83"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/65.bin": {
+      "bytes": 9146,
+      "sha256": "a848875b304c3203c4d63676e3abc796a2ec179c8d44e0304cb94d6099a704c1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/66.bin": {
+      "bytes": 3417,
+      "sha256": "6a75e587b2ee267ab0cfd5c0a8007f5bb835ec0bcedb3b152b8408a91f1161d0"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/67.bin": {
+      "bytes": 38,
+      "sha256": "1c473cbaee8da5fc46e7f0158794af5cea4414c34a3cf3f180c2001f5e38bd3e"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/68.bin": {
+      "bytes": 5690,
+      "sha256": "81fb1ff317e75c5c2830c339d80209ef76b5dc8268188d33ab66770f3dafea6b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/69.bin": {
+      "bytes": 91,
+      "sha256": "18e44bfb94f4d5b547c6487d7c033bf36e1ee70a2b71fd0660a2a1c99d89691b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/7.bin": {
+      "bytes": 4057,
+      "sha256": "c74bfe999ab91c0707edb8ccad62200f0c4ccb07515b5346f89c4b71b51f7692"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/70.bin": {
+      "bytes": 2700,
+      "sha256": "bfa3d3bc980828ac0bda8b4dff41cab1ae52246e22a895b319ca7ce8db8bc2bb"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/71.bin": {
+      "bytes": 753,
+      "sha256": "b288d5d3803081d8d3ea4fae3981ecd3ffd2d1a1fdd55d338ad1f94582c913fd"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/72.bin": {
+      "bytes": 19627,
+      "sha256": "086892a5996d1735c1156c37d4e424d23e2e507634c555aa758fd46f05cbe4fb"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/73.bin": {
+      "bytes": 2973,
+      "sha256": "a38f505d7d65cd87a6ea52055ed9de35f02b588464590be86df621178fd7b87c"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/74.bin": {
+      "bytes": 10605,
+      "sha256": "43419babe8abcabdcf1b9a6f6b028d10bab0a5ec8404724b196fba4bb0873853"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/75.bin": {
+      "bytes": 4526,
+      "sha256": "73244d636d01009fc8c843c2e6c2790409390c9524d6b4e4c7fe130402d1e1b3"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/76.bin": {
+      "bytes": 257,
+      "sha256": "0c95de27ae4cf69930c2f3079d19f36fa8ebff03f1260556c3242298f7089ad1"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/77.bin": {
+      "bytes": 15352,
+      "sha256": "b88abf5136668216d4d43c21f6a46527e1bafb58a0f9965074b16d2c780154d5"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/78.bin": {
+      "bytes": 138,
+      "sha256": "f94932fdf97bc376b7208c5cad33492753579f902fadf6ca39e33af8d0a537ad"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/79.bin": {
+      "bytes": 86,
+      "sha256": "3656f8fa9c2598b0b7bb3a343c4a417f83c5dc388e026ea61f3f17d8b74a5c1b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/8.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/80.bin": {
+      "bytes": 16757,
+      "sha256": "12cb2e63333bfa6a5b194f0d5a6548a7b8ee28a93339de3c5f5059eca660ab5c"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/81.bin": {
+      "bytes": 3530,
+      "sha256": "1b92ed23bce6ba0194cf958298a5262e6600d1531d28f21ae507a1c72179ace5"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/82.bin": {
+      "bytes": 73,
+      "sha256": "be89d989bffa08851e12c64239cef05e3f205c8d8e0b302f944e3f576bc092a2"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/83.bin": {
+      "bytes": 11757,
+      "sha256": "41efc4c6605a6e951577ef5768ac3e4191098ffcc7cd56ff1e89ca582d41109b"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/84.bin": {
+      "bytes": 3717,
+      "sha256": "885fb859b209544aa61a78c70d4b92b3cb260d0b672abfde4e19eab1805b30cc"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/85.bin": {
+      "bytes": 34222,
+      "sha256": "a2e5eed276a98dd8df98eab8ef673d5517a1ba93db1aa9454c9ca72d2c0276b8"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/86.bin": {
+      "bytes": 4906,
+      "sha256": "b25e7c05b968ab8b5562562e955560952b2d6a71556c414262e88a5ea0358aef"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/87.bin": {
+      "bytes": 7335,
+      "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/88.bin": {
+      "bytes": 4966,
+      "sha256": "81d50f469bbc25117e3dafac9b1c32d8cc0798e32ad05e5afd5bc541bd5e5d90"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/89.bin": {
+      "bytes": 832,
+      "sha256": "11c3897108d5223721988e565addb8df3f594849e41aa52fb56a2fc7ac3a5f06"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/9.bin": {
+      "bytes": 5181,
+      "sha256": "e826b3bc2bff13909c997a8a460ce55b441eba11e52bcb100464a45d1c4adcc7"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline/90.bin": {
+      "bytes": 1564,
+      "sha256": "35c442a6eb7e9db413afcaf995ed0cadf8e387c2ba6dc89f1cdb15a1eb5179ce"
+    },
+    "compatibility-followup/runtime/A/source-state/source-state/baseline.json": {
+      "bytes": 14193,
+      "sha256": "ac2f01136bc4c43b76ee7bd608e17d81528bfb236b8e7355b60e7ea910d242f6"
+    },
+    "compatibility-followup/runtime/A/wire.json": {
+      "bytes": 588,
+      "sha256": "a0c8c3131eb7b384160e753f815dd18c833bd79a020dc29f3e1d8f65faddf193"
+    },
+    "compatibility-followup/runtime/B/candidate.json": {
+      "bytes": 481,
+      "sha256": "c5b5d104fc44464659c197f5ae09f558ceb2af65a36155f597a0bb3f2efc45b5"
+    },
+    "compatibility-followup/runtime/B/case-budget.json": {
+      "bytes": 2031,
+      "sha256": "2c0ce6647049da06048f7f8105889723761746949285a1ffe48ad1711d886022"
+    },
+    "compatibility-followup/runtime/B/events.jsonl": {
+      "bytes": 466361,
+      "sha256": "3e3d76849796afd21b317f4b18263b38199b4105a220951bb0ba843fb8e16f96"
+    },
+    "compatibility-followup/runtime/B/history.json": {
+      "bytes": 89571,
+      "sha256": "6aa9dacdb9e8bb90b30fa4c10503f9bb3b2ec011f6559219bfb77ade24ea1c99"
+    },
+    "compatibility-followup/runtime/B/model-context.json": {
+      "bytes": 14857,
+      "sha256": "f236d6845ca20c4e63299516f896b4381de3db376c199ff9aa3acf612b28deb0"
+    },
+    "compatibility-followup/runtime/B/request-1.json": {
+      "bytes": 16091,
+      "sha256": "7a344097dc305b6f7ba2c73192e5f651d4e2ace78520e82562134b98de74ab4b"
+    },
+    "compatibility-followup/runtime/B/request-2.json": {
+      "bytes": 43889,
+      "sha256": "7baad6f087498b6aaee5974aecb547054bc543e452f54d969a641ad082386c7a"
+    },
+    "compatibility-followup/runtime/B/request-3.json": {
+      "bytes": 27717,
+      "sha256": "7feaa48981a5948987d5e4e10d2bfe41ae72d40ed5fd20a94c69a7d6852389c7"
+    },
+    "compatibility-followup/runtime/B/request-4.json": {
+      "bytes": 30954,
+      "sha256": "afcbaa826e41e7570015709d49a9004fab3a585f96295e4b2897d0a02a36652e"
+    },
+    "compatibility-followup/runtime/B/request-5.json": {
+      "bytes": 31123,
+      "sha256": "c7439aa373346e7a998255f4f01bbf441d529c47e67c4d8c064c40454d658717"
+    },
+    "compatibility-followup/runtime/B/request-6.json": {
+      "bytes": 20320,
+      "sha256": "7aa9bf9f7086a9a64e0bb7752d00734a0c24b04c5696310f15e8056ddeb64913"
+    },
+    "compatibility-followup/runtime/B/request-7.json": {
+      "bytes": 20364,
+      "sha256": "06b1e4916ce855d7bcc5165357d1341d6484a0ad4d262d48e8c14c73deb47b52"
+    },
+    "compatibility-followup/runtime/B/run-manifest.json": {
+      "bytes": 8156,
+      "sha256": "1689b93cd69c3b3a974ec077a93a7c2e3a6a9213ab7a161b89a8be080115029a"
+    },
+    "compatibility-followup/runtime/B/run-report.json": {
+      "bytes": 149264,
+      "sha256": "7b6853208ac1c3eac6270ca5f0624bfb57dcb08c8141962457e9c36350d78bac"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/0.bin": {
+      "bytes": 15,
+      "sha256": "0623de532bc23399e87e6c1914e8e90e999efbfd26b6b956666a493893739f0d"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/1.bin": {
+      "bytes": 7,
+      "sha256": "9afbb183d1b683d2770aecb9b379093804ccc56027f07ecf7fc252d5b93a8df2"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/10.bin": {
+      "bytes": 3518,
+      "sha256": "08ea0998d31b9cf49830d2afff787b2e66a0eb925c544769ff265d6a3fbcbfa3"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/11.bin": {
+      "bytes": 5433,
+      "sha256": "87f3a4b89c9470287aa82cadbb2607fd743bf0e9d522bcf534500885a1b9ec96"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/12.bin": {
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/13.bin": {
+      "bytes": 335,
+      "sha256": "4a5a492aa51fb63afefaf7a06f81ed3a9235bab1a1088b0595162f7c1673a40a"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/14.bin": {
+      "bytes": 4385,
+      "sha256": "79c3bc22a985ea4ed67da39dd934b1c7f55e5a768b54d85d3201bd23b1b03f38"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/15.bin": {
+      "bytes": 2919,
+      "sha256": "9748040c95dce3495d812bda5d705bfd43bb0f7301dcfb86b4bb96c5d19c05a6"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/16.bin": {
+      "bytes": 1440,
+      "sha256": "73dee7dafab67e92d4625a45e86eada24555921aabeb13da0a75e064227ebce4"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/17.bin": {
+      "bytes": 7,
+      "sha256": "50020f5178d4e42fca05b2455fbe25f0a8a19b7537bab9fa87429ec5ebe20de1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/18.bin": {
+      "bytes": 4376,
+      "sha256": "33cf96531be312e6e39098c7fdcc31325acc94cdd5aeac0376467fe519f78ec1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/19.bin": {
+      "bytes": 1887,
+      "sha256": "75cdb37849b3258ca56411d7b1d4dc30892343f860d208912469c4a9463ed944"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/2.bin": {
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/20.bin": {
+      "bytes": 1180,
+      "sha256": "3ce6ef4c531b466efae57939771d0ca7ed867804d8c2a6e1655ad8c2d29c3e33"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/21.bin": {
+      "bytes": 561,
+      "sha256": "1a65685793b2a3507bc96464f3bcabaaa2b1f99d8915fe015a034bc83a1c4aa2"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/22.bin": {
+      "bytes": 580,
+      "sha256": "5bfd2d0dfa6573eb53beaae787bec658c50fbc802d8784035e1d60a1139e2f7f"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/23.bin": {
+      "bytes": 205,
+      "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/24.bin": {
+      "bytes": 9778,
+      "sha256": "fc61fa836dadc49334836ce65bc13e46886cf2d463926800103323571828cc8b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/25.bin": {
+      "bytes": 72,
+      "sha256": "cb795405933f5921729e4c5f5aae3107bea8ef3a391cb0337765cc61bc222e42"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/26.bin": {
+      "bytes": 3091,
+      "sha256": "362fac8117d3ca788fd958e9db64645e7ac6016b86da30483a92ae4cf4821933"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/27.bin": {
+      "bytes": 2053,
+      "sha256": "e5f3208cfe3c365afe3b2d73a50e3959e048455d14f69cbad89861552cc5a678"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/28.bin": {
+      "bytes": 44,
+      "sha256": "08d48e1228de689926df45398686828a487cf727644e6d9428bb4fd478ed34bf"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/29.bin": {
+      "bytes": 97,
+      "sha256": "daee67da9f37b7d6f3d45927561fda5781837d3138aa66a1178473c64f353e98"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/3.bin": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/30.bin": {
+      "bytes": 16,
+      "sha256": "a9e33c780e256e652f31b2aa835c56f9e6cf104412bdabfa457c9545814365a5"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/31.bin": {
+      "bytes": 30,
+      "sha256": "3a72a0ec6a4bef707cd8efb4ca4c9152b20a9618b18f47ddc79473cf8c48b533"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/32.bin": {
+      "bytes": 1156,
+      "sha256": "87b4f711306a7cf301e30caa7d07765843425f987060cf36b70b11d91aaa90eb"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/33.bin": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/34.bin": {
+      "bytes": 668,
+      "sha256": "3385f364f260edea6b62a96d1951c2117bb57a0c3c176a8be015068174c1f070"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/35.bin": {
+      "bytes": 12795,
+      "sha256": "d86c4c57d5cb1fe0e225e47bb0b55a3b014d0cdb6b3d14c520207b601b4e6d2f"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/36.bin": {
+      "bytes": 2532,
+      "sha256": "28d6eda9faf4fd26a3b89be74ebb0543f0ad615f0c69144c6c5be78661a6c5ab"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/37.bin": {
+      "bytes": 628,
+      "sha256": "bba324fd6547fbdc23ef950834ff779ac09ab69522b00a5f7a4bac9c691a683c"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/38.bin": {
+      "bytes": 20,
+      "sha256": "af1d037f89e61fcf4c3fadc80a887ce107e9c45a1ff32f6ded0a9ca1f1c80f0b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/39.bin": {
+      "bytes": 32,
+      "sha256": "4851059151f803ab413e65b114b6c45990835d137c5b87b0bdbf2d4169410192"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/4.bin": {
+      "bytes": 658,
+      "sha256": "01e2d459b3fff54830b3afae4a20abd8cbc7d00eaffcd6a3bb20886a5425c1fd"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/40.bin": {
+      "bytes": 88,
+      "sha256": "8da536b92ff3e5ee569a90779ff4056c21080d33abbfb762b27baf811c5c1a7a"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/41.bin": {
+      "bytes": 102,
+      "sha256": "0a08e95034ef98c18c75d6f1157b385e71502b6e0e25706e1ea9348ad90f8f23"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/42.bin": {
+      "bytes": 104,
+      "sha256": "03a2467b83ccf69dcf078f628861753af0952f1817d02866d963460f2ce6a6d9"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/43.bin": {
+      "bytes": 71,
+      "sha256": "9a610970f3b48f563081b28064753c621f7c738a998562a8c41e4166804d6ea7"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/44.bin": {
+      "bytes": 104,
+      "sha256": "1ccc13f49cfac416916af0a65a0d6a54dbdb24c7106faa20a0877f619701e6e8"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/45.bin": {
+      "bytes": 71,
+      "sha256": "5bf3bd3be5ac93c021584c0de0cd6d430b3f3d8e0d84615929bca7a379239d48"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/46.bin": {
+      "bytes": 4606,
+      "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/47.bin": {
+      "bytes": 12,
+      "sha256": "1be7080d72e6b566df3e236ce2c55efdfbbb8fa1c972d825e5b672ff8773be1a"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/48.bin": {
+      "bytes": 176,
+      "sha256": "e89a115cecd78f3634754af847e9fd0b4b1a34f6962c3caab52f726f5fa6fcc5"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/49.bin": {
+      "bytes": 545,
+      "sha256": "442b3f0698b2611770b120030f785bbe7c7e467563dcd9f163f69066642db4cd"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/5.bin": {
+      "bytes": 5988,
+      "sha256": "13a44bedd48f68b4a506a04642b0e70799eaccffe4188bb3fa7ae0bfb0202a80"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/50.bin": {
+      "bytes": 660,
+      "sha256": "5b77edc339579dfd4cbf197817a22920b4aea1ae34f67326abb5dc9a9f1b96a0"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/51.bin": {
+      "bytes": 168,
+      "sha256": "5fe8f7b110589238c0eccab0d6f6e7e8377ca0bc01d04c6c3e476a5a33b859d8"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/52.bin": {
+      "bytes": 6783,
+      "sha256": "afc8fdaf1788831893ece8ef798053902386d58fa057f5469f0bdd60559ed079"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/53.bin": {
+      "bytes": 8645,
+      "sha256": "228182f545e5d82ef3799248903453c943ba14d89a2b86b1563a9f0f93a4a580"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/54.bin": {
+      "bytes": 1662,
+      "sha256": "7884f5c24456968af827b9f5f257a2ae6866d876711041c94eb4d4d25d14cfe6"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/55.bin": {
+      "bytes": 1815,
+      "sha256": "2a41a37ab995225b7525d8c4543c00bb0a484eeb9e6a294bdb483f4e64f02457"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/56.bin": {
+      "bytes": 8686,
+      "sha256": "018c7771c3eece7bab07a85978c264833ec52e603be855aaf3892534eb1b53cb"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/57.bin": {
+      "bytes": 90,
+      "sha256": "39c521ca3b3c54f5e6c2b7dc8cf4d1c50abbe431b9f19f86ab322313d9d65a97"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/58.bin": {
+      "bytes": 50,
+      "sha256": "3fb0244dc24f24439bd456f08e0d1f2af6484c84e9a7fe12f7e36f2310a366f6"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/59.bin": {
+      "bytes": 3907,
+      "sha256": "968ef99878035d16c70e5c7451b305e4a994084971147976dc034771d201bf4b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/6.bin": {
+      "bytes": 4383,
+      "sha256": "b123766e976082b9020707b2bcf3c6667b49a99471cceb9fcf5760751c34ec2b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/60.bin": {
+      "bytes": 1946,
+      "sha256": "8e48f807242a988d507c0d81388f7de3b59824f7b0dc0f94c5de34611cc083a1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/61.bin": {
+      "bytes": 2067,
+      "sha256": "624da8f53fab750ac86f3fea4f80139849297bfe1254cac78a8b995e1c23de53"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/62.bin": {
+      "bytes": 123,
+      "sha256": "5d602296128c634df02bedd38f2a510883553b46eecb846fbd3a6deef1befcc1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/63.bin": {
+      "bytes": 710,
+      "sha256": "db393c603e3a7416ac03aafcb42c5080966bfc7cdefc7659c4f24aac45751bed"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/64.bin": {
+      "bytes": 660,
+      "sha256": "4a769f2fe160c07f9c0e64244ed81b57eb53b32576a02282571eb6c994039e83"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/65.bin": {
+      "bytes": 9146,
+      "sha256": "a848875b304c3203c4d63676e3abc796a2ec179c8d44e0304cb94d6099a704c1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/66.bin": {
+      "bytes": 3417,
+      "sha256": "6a75e587b2ee267ab0cfd5c0a8007f5bb835ec0bcedb3b152b8408a91f1161d0"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/67.bin": {
+      "bytes": 38,
+      "sha256": "1c473cbaee8da5fc46e7f0158794af5cea4414c34a3cf3f180c2001f5e38bd3e"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/68.bin": {
+      "bytes": 5690,
+      "sha256": "81fb1ff317e75c5c2830c339d80209ef76b5dc8268188d33ab66770f3dafea6b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/69.bin": {
+      "bytes": 91,
+      "sha256": "18e44bfb94f4d5b547c6487d7c033bf36e1ee70a2b71fd0660a2a1c99d89691b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/7.bin": {
+      "bytes": 4057,
+      "sha256": "c74bfe999ab91c0707edb8ccad62200f0c4ccb07515b5346f89c4b71b51f7692"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/70.bin": {
+      "bytes": 2700,
+      "sha256": "bfa3d3bc980828ac0bda8b4dff41cab1ae52246e22a895b319ca7ce8db8bc2bb"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/71.bin": {
+      "bytes": 753,
+      "sha256": "b288d5d3803081d8d3ea4fae3981ecd3ffd2d1a1fdd55d338ad1f94582c913fd"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/72.bin": {
+      "bytes": 19627,
+      "sha256": "086892a5996d1735c1156c37d4e424d23e2e507634c555aa758fd46f05cbe4fb"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/73.bin": {
+      "bytes": 2973,
+      "sha256": "a38f505d7d65cd87a6ea52055ed9de35f02b588464590be86df621178fd7b87c"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/74.bin": {
+      "bytes": 10605,
+      "sha256": "43419babe8abcabdcf1b9a6f6b028d10bab0a5ec8404724b196fba4bb0873853"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/75.bin": {
+      "bytes": 4526,
+      "sha256": "73244d636d01009fc8c843c2e6c2790409390c9524d6b4e4c7fe130402d1e1b3"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/76.bin": {
+      "bytes": 257,
+      "sha256": "0c95de27ae4cf69930c2f3079d19f36fa8ebff03f1260556c3242298f7089ad1"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/77.bin": {
+      "bytes": 15352,
+      "sha256": "b88abf5136668216d4d43c21f6a46527e1bafb58a0f9965074b16d2c780154d5"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/78.bin": {
+      "bytes": 138,
+      "sha256": "f94932fdf97bc376b7208c5cad33492753579f902fadf6ca39e33af8d0a537ad"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/79.bin": {
+      "bytes": 86,
+      "sha256": "3656f8fa9c2598b0b7bb3a343c4a417f83c5dc388e026ea61f3f17d8b74a5c1b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/8.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/80.bin": {
+      "bytes": 16757,
+      "sha256": "12cb2e63333bfa6a5b194f0d5a6548a7b8ee28a93339de3c5f5059eca660ab5c"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/81.bin": {
+      "bytes": 3530,
+      "sha256": "1b92ed23bce6ba0194cf958298a5262e6600d1531d28f21ae507a1c72179ace5"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/82.bin": {
+      "bytes": 73,
+      "sha256": "be89d989bffa08851e12c64239cef05e3f205c8d8e0b302f944e3f576bc092a2"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/83.bin": {
+      "bytes": 11757,
+      "sha256": "41efc4c6605a6e951577ef5768ac3e4191098ffcc7cd56ff1e89ca582d41109b"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/84.bin": {
+      "bytes": 3717,
+      "sha256": "885fb859b209544aa61a78c70d4b92b3cb260d0b672abfde4e19eab1805b30cc"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/85.bin": {
+      "bytes": 34222,
+      "sha256": "a2e5eed276a98dd8df98eab8ef673d5517a1ba93db1aa9454c9ca72d2c0276b8"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/86.bin": {
+      "bytes": 4906,
+      "sha256": "b25e7c05b968ab8b5562562e955560952b2d6a71556c414262e88a5ea0358aef"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/87.bin": {
+      "bytes": 7335,
+      "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/88.bin": {
+      "bytes": 4966,
+      "sha256": "81d50f469bbc25117e3dafac9b1c32d8cc0798e32ad05e5afd5bc541bd5e5d90"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/89.bin": {
+      "bytes": 832,
+      "sha256": "11c3897108d5223721988e565addb8df3f594849e41aa52fb56a2fc7ac3a5f06"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/9.bin": {
+      "bytes": 5181,
+      "sha256": "e826b3bc2bff13909c997a8a460ce55b441eba11e52bcb100464a45d1c4adcc7"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline/90.bin": {
+      "bytes": 1564,
+      "sha256": "35c442a6eb7e9db413afcaf995ed0cadf8e387c2ba6dc89f1cdb15a1eb5179ce"
+    },
+    "compatibility-followup/runtime/B/source-state/source-state/baseline.json": {
+      "bytes": 14193,
+      "sha256": "f6fa720cd8b5245846c9c86f21fff23692e54f19f920fc6bdd0c8a384f20d692"
+    },
+    "compatibility-followup/runtime/B/wire.json": {
+      "bytes": 1368,
+      "sha256": "b7c078ff29c12767a1098d3f4b4d9a5d745b8692f15732a7ab39f54a74ee3dc7"
+    },
+    "compatibility-followup/runtime/smoke/candidate.json": {
+      "bytes": 919,
+      "sha256": "dda304a62871d8c0cb222ac3c1fca3c45fb9ee1b399afa4d05e956cf048307d0"
+    },
+    "compatibility-followup/runtime/smoke/case-budget.json": {
+      "bytes": 1004,
+      "sha256": "6784761bf6dfa3d743026ed1dd8f677c79a98fa8489e7b6b9b6e2c39b6e07ecc"
+    },
+    "compatibility-followup/runtime/smoke/events.jsonl": {
+      "bytes": 51690,
+      "sha256": "058198339ce35fd92ff927d66ff89e4357690f8a5e1a538b05bd502141d17491"
+    },
+    "compatibility-followup/runtime/smoke/history.json": {
+      "bytes": 5781,
+      "sha256": "43a065b939841ef57a29477ec900e71808027a6fc809eda614d8c055a2baa3ec"
+    },
+    "compatibility-followup/runtime/smoke/model-context.json": {
+      "bytes": 6289,
+      "sha256": "4d264ff692dc9ced12452aa9ac6767acfcecf5422860a9b66d597ddbdc78335b"
+    },
+    "compatibility-followup/runtime/smoke/request-1.json": {
+      "bytes": 8264,
+      "sha256": "1e68f2dc90d2c5f53b38323c80f19d9839db77a8b9280a8cd4df33e14b0c9ffb"
+    },
+    "compatibility-followup/runtime/smoke/request-2.json": {
+      "bytes": 9672,
+      "sha256": "11d5c85ebcb8aea16579fe028c4c320096a78847a7b8ad4039ffaad90d5f798c"
+    },
+    "compatibility-followup/runtime/smoke/request-3.json": {
+      "bytes": 11291,
+      "sha256": "e52e01fa89b29d78874cff2369e3f66f62dc306005ba81c90e356bef4f01a26e"
+    },
+    "compatibility-followup/runtime/smoke/run-manifest.json": {
+      "bytes": 3824,
+      "sha256": "685c8620655a1df146649d0c195fdcb9051017f48e378df5ac3e7c49205842c8"
+    },
+    "compatibility-followup/runtime/smoke/run-report.json": {
+      "bytes": 20397,
+      "sha256": "6c138d652782294272c5c4094ea587e0b7585d0c8edbdad0f444f074d8c2e1db"
+    },
+    "compatibility-followup/runtime/smoke/source-state/source-state/baseline/0.bin": {
+      "bytes": 7,
+      "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+    },
+    "compatibility-followup/runtime/smoke/source-state/source-state/baseline.json": {
+      "bytes": 410,
+      "sha256": "1e3d84584b29741eb81b3871ddb98ca03c93e476c4c1fa54b099e4be8ca039d3"
+    },
+    "compatibility-followup/runtime/smoke/source-state/source-state/transactions/292ef90f0b3040aaa2ea9f6b0a60f895/0-after.bin": {
+      "bytes": 6,
+      "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919"
+    },
+    "compatibility-followup/runtime/smoke/source-state/source-state/transactions/292ef90f0b3040aaa2ea9f6b0a60f895/0-before.bin": {
+      "bytes": 7,
+      "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+    },
+    "compatibility-followup/runtime/smoke/source-state/source-state/transactions/292ef90f0b3040aaa2ea9f6b0a60f895/journal.json": {
+      "bytes": 975,
+      "sha256": "2b509f717d74d1105dc5d4130e6cff73e022be4bfa0d6028d57988bfdd83a7d9"
+    },
+    "compatibility-followup/runtime/smoke/wire.json": {
+      "bytes": 586,
+      "sha256": "5855c3683d6eae45dfb727932f999320a177a4b049b893e9879ca20c43ca240f"
+    },
+    "compatibility-followup/smoke.attempted": {
+      "bytes": 26,
+      "sha256": "4fa79872008e3a04e9680afc8bfba1c4bb7bfa6c126a31dcd4e71441807cf62c"
+    },
+    "compatibility-followup/smoke.json": {
+      "bytes": 13999,
+      "sha256": "ae6fd4e6d9d583031c4c37361751c79f7626882cb1e8e5cbc40e6795eafb52f1"
+    },
+    "compatibility-followup/validation/compatibility-A/combined.json": {
+      "bytes": 1327,
+      "sha256": "acf3895afee3f969fb204ecc7139e381495676ed6afdca69524be450bcd291a6"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/repair.diff": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/cysignals_1.10.2+ds.orig.tar.xz": {
+      "bytes": 49384,
+      "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/.quilt_patches": {
+      "bytes": 15,
+      "sha256": "0623de532bc23399e87e6c1914e8e90e999efbfd26b6b956666a493893739f0d"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/.quilt_series": {
+      "bytes": 7,
+      "sha256": "9afbb183d1b683d2770aecb9b379093804ccc56027f07ecf7fc252d5b93a8df2"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/.version": {
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/applied-patches": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/debianization.patch/example/setup.py": {
+      "bytes": 658,
+      "sha256": "01e2d459b3fff54830b3afae4a20abd8cbc7d00eaffcd6a3bb20886a5425c1fd"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/debianization.patch/setup.py": {
+      "bytes": 5988,
+      "sha256": "13a44bedd48f68b4a506a04642b0e70799eaccffe4188bb3fa7ae0bfb0202a80"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization-harden-generic.patch/Makefile": {
+      "bytes": 4383,
+      "sha256": "b123766e976082b9020707b2bcf3c6667b49a99471cceb9fcf5760751c34ec2b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/configure.ac": {
+      "bytes": 4057,
+      "sha256": "c74bfe999ab91c0707edb8ccad62200f0c4ccb07515b5346f89c4b71b51f7692"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/m4/pari.m4": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py": {
+      "bytes": 5181,
+      "sha256": "e826b3bc2bff13909c997a8a460ce55b441eba11e52bcb100464a45d1c4adcc7"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/src/cysignals/signals.pxd.in": {
+      "bytes": 3518,
+      "sha256": "08ea0998d31b9cf49830d2afff787b2e66a0eb925c544769ff265d6a3fbcbfa3"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py": {
+      "bytes": 5433,
+      "sha256": "87f3a4b89c9470287aa82cadbb2607fd743bf0e9d522bcf534500885a1b9ec96"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/LICENSE": {
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/MANIFEST.in": {
+      "bytes": 335,
+      "sha256": "4a5a492aa51fb63afefaf7a06f81ed3a9235bab1a1088b0595162f7c1673a40a"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/Makefile": {
+      "bytes": 4385,
+      "sha256": "79c3bc22a985ea4ed67da39dd934b1c7f55e5a768b54d85d3201bd23b1b03f38"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/PKG-INFO": {
+      "bytes": 2919,
+      "sha256": "9748040c95dce3495d812bda5d705bfd43bb0f7301dcfb86b4bb96c5d19c05a6"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/README.rst": {
+      "bytes": 1440,
+      "sha256": "73dee7dafab67e92d4625a45e86eada24555921aabeb13da0a75e064227ebce4"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/VERSION": {
+      "bytes": 7,
+      "sha256": "50020f5178d4e42fca05b2455fbe25f0a8a19b7537bab9fa87429ec5ebe20de1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/configure.ac": {
+      "bytes": 4376,
+      "sha256": "33cf96531be312e6e39098c7fdcc31325acc94cdd5aeac0376467fe519f78ec1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/README.Debian": {
+      "bytes": 1887,
+      "sha256": "75cdb37849b3258ca56411d7b1d4dc30892343f860d208912469c4a9463ed944"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/adhoc/examples/example/Makefile": {
+      "bytes": 1180,
+      "sha256": "3ce6ef4c531b466efae57939771d0ca7ed867804d8c2a6e1655ad8c2d29c3e33"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/adhoc/tests/check-doctest": {
+      "bytes": 561,
+      "sha256": "1a65685793b2a3507bc96464f3bcabaaa2b1f99d8915fe015a034bc83a1c4aa2"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/adhoc/tests/check-example": {
+      "bytes": 580,
+      "sha256": "5bfd2d0dfa6573eb53beaae787bec658c50fbc802d8784035e1d60a1139e2f7f"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/adhoc/wrappers/cysignals-CSI": {
+      "bytes": 205,
+      "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/changelog": {
+      "bytes": 9778,
+      "sha256": "fc61fa836dadc49334836ce65bc13e46886cf2d463926800103323571828cc8b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/clean": {
+      "bytes": 72,
+      "sha256": "cb795405933f5921729e4c5f5aae3107bea8ef3a391cb0337765cc61bc222e42"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/control": {
+      "bytes": 3091,
+      "sha256": "362fac8117d3ca788fd958e9db64645e7ac6016b86da30483a92ae4cf4821933"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/copyright": {
+      "bytes": 2053,
+      "sha256": "e5f3208cfe3c365afe3b2d73a50e3959e048455d14f69cbad89861552cc5a678"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/cysignals-tools.install": {
+      "bytes": 44,
+      "sha256": "08d48e1228de689926df45398686828a487cf727644e6d9428bb4fd478ed34bf"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/cysignals-tools.lintian-overrides": {
+      "bytes": 97,
+      "sha256": "daee67da9f37b7d6f3d45927561fda5781837d3138aa66a1178473c64f353e98"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/cysignals-tools.manpages": {
+      "bytes": 16,
+      "sha256": "a9e33c780e256e652f31b2aa835c56f9e6cf104412bdabfa457c9545814365a5"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/gbp.conf": {
+      "bytes": 30,
+      "sha256": "3a72a0ec6a4bef707cd8efb4ca4c9152b20a9618b18f47ddc79473cf8c48b533"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/patches/debianization.patch": {
+      "bytes": 1156,
+      "sha256": "87b4f711306a7cf301e30caa7d07765843425f987060cf36b70b11d91aaa90eb"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/patches/series": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/patches/upstream-autotoolization-harden-generic.patch": {
+      "bytes": 668,
+      "sha256": "3385f364f260edea6b62a96d1951c2117bb57a0c3c176a8be015068174c1f070"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/patches/upstream-autotoolization-harden-pari_gp.patch": {
+      "bytes": 12795,
+      "sha256": "d86c4c57d5cb1fe0e225e47bb0b55a3b014d0cdb6b3d14c520207b601b4e6d2f"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/patches/upstream-autotoolization_pytoolization-harden-build_directory.patch": {
+      "bytes": 2532,
+      "sha256": "28d6eda9faf4fd26a3b89be74ebb0543f0ad615f0c69144c6c5be78661a6c5ab"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python-cysignals-doc.doc-base": {
+      "bytes": 628,
+      "sha256": "bba324fd6547fbdc23ef950834ff779ac09ab69522b00a5f7a4bac9c691a683c"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python-cysignals-doc.docs": {
+      "bytes": 20,
+      "sha256": "af1d037f89e61fcf4c3fadc80a887ce107e9c45a1ff32f6ded0a9ca1f1c80f0b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python-cysignals-doc.examples": {
+      "bytes": 32,
+      "sha256": "4851059151f803ab413e65b114b6c45990835d137c5b87b0bdbf2d4169410192"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python-cysignals-doc.links": {
+      "bytes": 88,
+      "sha256": "8da536b92ff3e5ee569a90779ff4056c21080d33abbfb762b27baf811c5c1a7a"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python-cysignals-doc.lintian-overrides": {
+      "bytes": 102,
+      "sha256": "0a08e95034ef98c18c75d6f1157b385e71502b6e0e25706e1ea9348ad90f8f23"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python3-cysignals-bare.lintian-overrides": {
+      "bytes": 104,
+      "sha256": "03a2467b83ccf69dcf078f628861753af0952f1817d02866d963460f2ce6a6d9"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python3-cysignals-bare.pyinstall": {
+      "bytes": 71,
+      "sha256": "9a610970f3b48f563081b28064753c621f7c738a998562a8c41e4166804d6ea7"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python3-cysignals-pari.lintian-overrides": {
+      "bytes": 104,
+      "sha256": "1ccc13f49cfac416916af0a65a0d6a54dbdb24c7106faa20a0877f619701e6e8"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/python3-cysignals-pari.pyinstall": {
+      "bytes": 71,
+      "sha256": "5bf3bd3be5ac93c021584c0de0cd6d430b3f3d8e0d84615929bca7a379239d48"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/rules": {
+      "bytes": 4606,
+      "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/source/format": {
+      "bytes": 12,
+      "sha256": "1be7080d72e6b566df3e236ce2c55efdfbbb8fa1c972d825e5b672ff8773be1a"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/source/lintian-overrides": {
+      "bytes": 176,
+      "sha256": "e89a115cecd78f3634754af847e9fd0b4b1a34f6962c3caab52f726f5fa6fcc5"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/tests/check": {
+      "bytes": 545,
+      "sha256": "442b3f0698b2611770b120030f785bbe7c7e467563dcd9f163f69066642db4cd"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/tests/control": {
+      "bytes": 660,
+      "sha256": "5b77edc339579dfd4cbf197817a22920b4aea1ae34f67326abb5dc9a9f1b96a0"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/debian/watch": {
+      "bytes": 168,
+      "sha256": "5fe8f7b110589238c0eccab0d6f6e7e8377ca0bc01d04c6c3e476a5a33b859d8"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/Makefile": {
+      "bytes": 6783,
+      "sha256": "afc8fdaf1788831893ece8ef798053902386d58fa057f5469f0bdd60559ed079"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/conf.py": {
+      "bytes": 8645,
+      "sha256": "228182f545e5d82ef3799248903453c943ba14d89a2b86b1563a9f0f93a4a580"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/crash.rst": {
+      "bytes": 1662,
+      "sha256": "7884f5c24456968af827b9f5f257a2ae6866d876711041c94eb4d4d25d14cfe6"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/index.rst": {
+      "bytes": 1815,
+      "sha256": "2a41a37ab995225b7525d8c4543c00bb0a484eeb9e6a294bdb483f4e64f02457"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/interrupt.rst": {
+      "bytes": 8686,
+      "sha256": "018c7771c3eece7bab07a85978c264833ec52e603be855aaf3892534eb1b53cb"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/pselect.rst": {
+      "bytes": 90,
+      "sha256": "39c521ca3b3c54f5e6c2b7dc8cf4d1c50abbe431b9f19f86ab322313d9d65a97"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/pysignals.rst": {
+      "bytes": 50,
+      "sha256": "3fb0244dc24f24439bd456f08e0d1f2af6484c84e9a7fe12f7e36f2310a366f6"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/sigadvanced.rst": {
+      "bytes": 3907,
+      "sha256": "968ef99878035d16c70e5c7451b305e4a994084971147976dc034771d201bf4b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/sigerror.rst": {
+      "bytes": 1946,
+      "sha256": "8e48f807242a988d507c0d81388f7de3b59824f7b0dc0f94c5de34611cc083a1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/docs/source/signals.rst": {
+      "bytes": 2067,
+      "sha256": "624da8f53fab750ac86f3fea4f80139849297bfe1254cac78a8b995e1c23de53"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/example/README": {
+      "bytes": 123,
+      "sha256": "5d602296128c634df02bedd38f2a510883553b46eecb846fbd3a6deef1befcc1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/example/cysignals_example.pyx": {
+      "bytes": 710,
+      "sha256": "db393c603e3a7416ac03aafcb42c5080966bfc7cdefc7659c4f24aac45751bed"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/example/setup.py": {
+      "bytes": 660,
+      "sha256": "4a769f2fe160c07f9c0e64244ed81b57eb53b32576a02282571eb6c994039e83"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/m4/pari.m4": {
+      "bytes": 9146,
+      "sha256": "a848875b304c3203c4d63676e3abc796a2ec179c8d44e0304cb94d6099a704c1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/rundoctests.py": {
+      "bytes": 3417,
+      "sha256": "6a75e587b2ee267ab0cfd5c0a8007f5bb835ec0bcedb3b152b8408a91f1161d0"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/setup.cfg": {
+      "bytes": 38,
+      "sha256": "1c473cbaee8da5fc46e7f0158794af5cea4414c34a3cf3f180c2001f5e38bd3e"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/setup.py": {
+      "bytes": 5690,
+      "sha256": "81fb1ff317e75c5c2830c339d80209ef76b5dc8268188d33ab66770f3dafea6b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/__init__.py": {
+      "bytes": 91,
+      "sha256": "18e44bfb94f4d5b547c6487d7c033bf36e1ee70a2b71fd0660a2a1c99d89691b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/alarm.pyx": {
+      "bytes": 2700,
+      "sha256": "bfa3d3bc980828ac0bda8b4dff41cab1ae52246e22a895b319ca7ce8db8bc2bb"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/cysignals_config.h.in": {
+      "bytes": 753,
+      "sha256": "b288d5d3803081d8d3ea4fae3981ecd3ffd2d1a1fdd55d338ad1f94582c913fd"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/implementation.c": {
+      "bytes": 19627,
+      "sha256": "086892a5996d1735c1156c37d4e424d23e2e507634c555aa758fd46f05cbe4fb"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/implementation_cygwin.c": {
+      "bytes": 2973,
+      "sha256": "a38f505d7d65cd87a6ea52055ed9de35f02b588464590be86df621178fd7b87c"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/macros.h": {
+      "bytes": 10605,
+      "sha256": "43419babe8abcabdcf1b9a6f6b028d10bab0a5ec8404724b196fba4bb0873853"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/memory.pxd": {
+      "bytes": 4526,
+      "sha256": "73244d636d01009fc8c843c2e6c2790409390c9524d6b4e4c7fe130402d1e1b3"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/memory.pxi": {
+      "bytes": 257,
+      "sha256": "0c95de27ae4cf69930c2f3079d19f36fa8ebff03f1260556c3242298f7089ad1"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/pselect.pyx": {
+      "bytes": 15352,
+      "sha256": "b88abf5136668216d4d43c21f6a46527e1bafb58a0f9965074b16d2c780154d5"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/pxi_warning.h": {
+      "bytes": 138,
+      "sha256": "f94932fdf97bc376b7208c5cad33492753579f902fadf6ca39e33af8d0a537ad"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/pysignals.pxd": {
+      "bytes": 86,
+      "sha256": "3656f8fa9c2598b0b7bb3a343c4a417f83c5dc388e026ea61f3f17d8b74a5c1b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/pysignals.pyx": {
+      "bytes": 16757,
+      "sha256": "12cb2e63333bfa6a5b194f0d5a6548a7b8ee28a93339de3c5f5059eca660ab5c"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/signals.pxd.in": {
+      "bytes": 3530,
+      "sha256": "1b92ed23bce6ba0194cf958298a5262e6600d1531d28f21ae507a1c72179ace5"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/signals.pxi": {
+      "bytes": 73,
+      "sha256": "be89d989bffa08851e12c64239cef05e3f205c8d8e0b302f944e3f576bc092a2"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/signals.pyx": {
+      "bytes": 11757,
+      "sha256": "41efc4c6605a6e951577ef5768ac3e4191098ffcc7cd56ff1e89ca582d41109b"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/struct_signals.h": {
+      "bytes": 3717,
+      "sha256": "885fb859b209544aa61a78c70d4b92b3cb260d0b672abfde4e19eab1805b30cc"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/tests.pyx": {
+      "bytes": 34222,
+      "sha256": "a2e5eed276a98dd8df98eab8ef673d5517a1ba93db1aa9454c9ca72d2c0276b8"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/cysignals/tests_helper.c": {
+      "bytes": 4906,
+      "sha256": "b25e7c05b968ab8b5562562e955560952b2d6a71556c414262e88a5ea0358aef"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/scripts/cysignals-CSI": {
+      "bytes": 7335,
+      "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/scripts/cysignals-CSI-helper.py": {
+      "bytes": 4966,
+      "sha256": "81d50f469bbc25117e3dafac9b1c32d8cc0798e32ad05e5afd5bc541bd5e5d90"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/src/setjmp_bench.c": {
+      "bytes": 832,
+      "sha256": "11c3897108d5223721988e565addb8df3f594849e41aa52fb56a2fc7ac3a5f06"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay/input/testgdb.py": {
+      "bytes": 1564,
+      "sha256": "35c442a6eb7e9db413afcaf995ed0cadf8e387c2ba6dc89f1cdb15a1eb5179ce"
+    },
+    "compatibility-followup/validation/compatibility-A/replay-audit/replay-check.json": {
+      "bytes": 785,
+      "sha256": "50218b117aa2b81ff65978db5db3cb4b9b2920b9f5302b8a71b10bb9cb0129d2"
+    },
+    "compatibility-followup/validation/compatibility-B/combined.json": {
+      "bytes": 1327,
+      "sha256": "d0cc897ae48f7b463bb146083ff3940f824bab5675c36045f6e81fa7230e8ac8"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/repair.diff": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/cysignals_1.10.2+ds.orig.tar.xz": {
+      "bytes": 49384,
+      "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/.quilt_patches": {
+      "bytes": 15,
+      "sha256": "0623de532bc23399e87e6c1914e8e90e999efbfd26b6b956666a493893739f0d"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/.quilt_series": {
+      "bytes": 7,
+      "sha256": "9afbb183d1b683d2770aecb9b379093804ccc56027f07ecf7fc252d5b93a8df2"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/.version": {
+      "bytes": 2,
+      "sha256": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/applied-patches": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/debianization.patch/example/setup.py": {
+      "bytes": 658,
+      "sha256": "01e2d459b3fff54830b3afae4a20abd8cbc7d00eaffcd6a3bb20886a5425c1fd"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/debianization.patch/setup.py": {
+      "bytes": 5988,
+      "sha256": "13a44bedd48f68b4a506a04642b0e70799eaccffe4188bb3fa7ae0bfb0202a80"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization-harden-generic.patch/Makefile": {
+      "bytes": 4383,
+      "sha256": "b123766e976082b9020707b2bcf3c6667b49a99471cceb9fcf5760751c34ec2b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/configure.ac": {
+      "bytes": 4057,
+      "sha256": "c74bfe999ab91c0707edb8ccad62200f0c4ccb07515b5346f89c4b71b51f7692"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/m4/pari.m4": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py": {
+      "bytes": 5181,
+      "sha256": "e826b3bc2bff13909c997a8a460ce55b441eba11e52bcb100464a45d1c4adcc7"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization-harden-pari_gp.patch/src/cysignals/signals.pxd.in": {
+      "bytes": 3518,
+      "sha256": "08ea0998d31b9cf49830d2afff787b2e66a0eb925c544769ff265d6a3fbcbfa3"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py": {
+      "bytes": 5433,
+      "sha256": "87f3a4b89c9470287aa82cadbb2607fd743bf0e9d522bcf534500885a1b9ec96"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/LICENSE": {
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/MANIFEST.in": {
+      "bytes": 335,
+      "sha256": "4a5a492aa51fb63afefaf7a06f81ed3a9235bab1a1088b0595162f7c1673a40a"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/Makefile": {
+      "bytes": 4385,
+      "sha256": "79c3bc22a985ea4ed67da39dd934b1c7f55e5a768b54d85d3201bd23b1b03f38"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/PKG-INFO": {
+      "bytes": 2919,
+      "sha256": "9748040c95dce3495d812bda5d705bfd43bb0f7301dcfb86b4bb96c5d19c05a6"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/README.rst": {
+      "bytes": 1440,
+      "sha256": "73dee7dafab67e92d4625a45e86eada24555921aabeb13da0a75e064227ebce4"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/VERSION": {
+      "bytes": 7,
+      "sha256": "50020f5178d4e42fca05b2455fbe25f0a8a19b7537bab9fa87429ec5ebe20de1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/configure.ac": {
+      "bytes": 4376,
+      "sha256": "33cf96531be312e6e39098c7fdcc31325acc94cdd5aeac0376467fe519f78ec1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/README.Debian": {
+      "bytes": 1887,
+      "sha256": "75cdb37849b3258ca56411d7b1d4dc30892343f860d208912469c4a9463ed944"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/adhoc/examples/example/Makefile": {
+      "bytes": 1180,
+      "sha256": "3ce6ef4c531b466efae57939771d0ca7ed867804d8c2a6e1655ad8c2d29c3e33"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/adhoc/tests/check-doctest": {
+      "bytes": 561,
+      "sha256": "1a65685793b2a3507bc96464f3bcabaaa2b1f99d8915fe015a034bc83a1c4aa2"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/adhoc/tests/check-example": {
+      "bytes": 580,
+      "sha256": "5bfd2d0dfa6573eb53beaae787bec658c50fbc802d8784035e1d60a1139e2f7f"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/adhoc/wrappers/cysignals-CSI": {
+      "bytes": 205,
+      "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/changelog": {
+      "bytes": 9778,
+      "sha256": "fc61fa836dadc49334836ce65bc13e46886cf2d463926800103323571828cc8b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/clean": {
+      "bytes": 72,
+      "sha256": "cb795405933f5921729e4c5f5aae3107bea8ef3a391cb0337765cc61bc222e42"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/control": {
+      "bytes": 3091,
+      "sha256": "362fac8117d3ca788fd958e9db64645e7ac6016b86da30483a92ae4cf4821933"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/copyright": {
+      "bytes": 2053,
+      "sha256": "e5f3208cfe3c365afe3b2d73a50e3959e048455d14f69cbad89861552cc5a678"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/cysignals-tools.install": {
+      "bytes": 44,
+      "sha256": "08d48e1228de689926df45398686828a487cf727644e6d9428bb4fd478ed34bf"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/cysignals-tools.lintian-overrides": {
+      "bytes": 97,
+      "sha256": "daee67da9f37b7d6f3d45927561fda5781837d3138aa66a1178473c64f353e98"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/cysignals-tools.manpages": {
+      "bytes": 16,
+      "sha256": "a9e33c780e256e652f31b2aa835c56f9e6cf104412bdabfa457c9545814365a5"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/gbp.conf": {
+      "bytes": 30,
+      "sha256": "3a72a0ec6a4bef707cd8efb4ca4c9152b20a9618b18f47ddc79473cf8c48b533"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/patches/debianization.patch": {
+      "bytes": 1156,
+      "sha256": "87b4f711306a7cf301e30caa7d07765843425f987060cf36b70b11d91aaa90eb"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/patches/series": {
+      "bytes": 180,
+      "sha256": "cdbe7bf42dd0a2af55e9e52cedbad4f1b84ed4c4d1687ccf761156ced6b76e93"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/patches/upstream-autotoolization-harden-generic.patch": {
+      "bytes": 668,
+      "sha256": "3385f364f260edea6b62a96d1951c2117bb57a0c3c176a8be015068174c1f070"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/patches/upstream-autotoolization-harden-pari_gp.patch": {
+      "bytes": 12795,
+      "sha256": "d86c4c57d5cb1fe0e225e47bb0b55a3b014d0cdb6b3d14c520207b601b4e6d2f"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/patches/upstream-autotoolization_pytoolization-harden-build_directory.patch": {
+      "bytes": 2532,
+      "sha256": "28d6eda9faf4fd26a3b89be74ebb0543f0ad615f0c69144c6c5be78661a6c5ab"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python-cysignals-doc.doc-base": {
+      "bytes": 628,
+      "sha256": "bba324fd6547fbdc23ef950834ff779ac09ab69522b00a5f7a4bac9c691a683c"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python-cysignals-doc.docs": {
+      "bytes": 20,
+      "sha256": "af1d037f89e61fcf4c3fadc80a887ce107e9c45a1ff32f6ded0a9ca1f1c80f0b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python-cysignals-doc.examples": {
+      "bytes": 32,
+      "sha256": "4851059151f803ab413e65b114b6c45990835d137c5b87b0bdbf2d4169410192"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python-cysignals-doc.links": {
+      "bytes": 88,
+      "sha256": "8da536b92ff3e5ee569a90779ff4056c21080d33abbfb762b27baf811c5c1a7a"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python-cysignals-doc.lintian-overrides": {
+      "bytes": 102,
+      "sha256": "0a08e95034ef98c18c75d6f1157b385e71502b6e0e25706e1ea9348ad90f8f23"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python3-cysignals-bare.lintian-overrides": {
+      "bytes": 104,
+      "sha256": "03a2467b83ccf69dcf078f628861753af0952f1817d02866d963460f2ce6a6d9"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python3-cysignals-bare.pyinstall": {
+      "bytes": 71,
+      "sha256": "9a610970f3b48f563081b28064753c621f7c738a998562a8c41e4166804d6ea7"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python3-cysignals-pari.lintian-overrides": {
+      "bytes": 104,
+      "sha256": "1ccc13f49cfac416916af0a65a0d6a54dbdb24c7106faa20a0877f619701e6e8"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/python3-cysignals-pari.pyinstall": {
+      "bytes": 71,
+      "sha256": "5bf3bd3be5ac93c021584c0de0cd6d430b3f3d8e0d84615929bca7a379239d48"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/rules": {
+      "bytes": 4606,
+      "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/source/format": {
+      "bytes": 12,
+      "sha256": "1be7080d72e6b566df3e236ce2c55efdfbbb8fa1c972d825e5b672ff8773be1a"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/source/lintian-overrides": {
+      "bytes": 176,
+      "sha256": "e89a115cecd78f3634754af847e9fd0b4b1a34f6962c3caab52f726f5fa6fcc5"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/tests/check": {
+      "bytes": 545,
+      "sha256": "442b3f0698b2611770b120030f785bbe7c7e467563dcd9f163f69066642db4cd"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/tests/control": {
+      "bytes": 660,
+      "sha256": "5b77edc339579dfd4cbf197817a22920b4aea1ae34f67326abb5dc9a9f1b96a0"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/debian/watch": {
+      "bytes": 168,
+      "sha256": "5fe8f7b110589238c0eccab0d6f6e7e8377ca0bc01d04c6c3e476a5a33b859d8"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/Makefile": {
+      "bytes": 6783,
+      "sha256": "afc8fdaf1788831893ece8ef798053902386d58fa057f5469f0bdd60559ed079"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/conf.py": {
+      "bytes": 8645,
+      "sha256": "228182f545e5d82ef3799248903453c943ba14d89a2b86b1563a9f0f93a4a580"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/crash.rst": {
+      "bytes": 1662,
+      "sha256": "7884f5c24456968af827b9f5f257a2ae6866d876711041c94eb4d4d25d14cfe6"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/index.rst": {
+      "bytes": 1815,
+      "sha256": "2a41a37ab995225b7525d8c4543c00bb0a484eeb9e6a294bdb483f4e64f02457"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/interrupt.rst": {
+      "bytes": 8686,
+      "sha256": "018c7771c3eece7bab07a85978c264833ec52e603be855aaf3892534eb1b53cb"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/pselect.rst": {
+      "bytes": 90,
+      "sha256": "39c521ca3b3c54f5e6c2b7dc8cf4d1c50abbe431b9f19f86ab322313d9d65a97"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/pysignals.rst": {
+      "bytes": 50,
+      "sha256": "3fb0244dc24f24439bd456f08e0d1f2af6484c84e9a7fe12f7e36f2310a366f6"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/sigadvanced.rst": {
+      "bytes": 3907,
+      "sha256": "968ef99878035d16c70e5c7451b305e4a994084971147976dc034771d201bf4b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/sigerror.rst": {
+      "bytes": 1946,
+      "sha256": "8e48f807242a988d507c0d81388f7de3b59824f7b0dc0f94c5de34611cc083a1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/docs/source/signals.rst": {
+      "bytes": 2067,
+      "sha256": "624da8f53fab750ac86f3fea4f80139849297bfe1254cac78a8b995e1c23de53"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/example/README": {
+      "bytes": 123,
+      "sha256": "5d602296128c634df02bedd38f2a510883553b46eecb846fbd3a6deef1befcc1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/example/cysignals_example.pyx": {
+      "bytes": 710,
+      "sha256": "db393c603e3a7416ac03aafcb42c5080966bfc7cdefc7659c4f24aac45751bed"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/example/setup.py": {
+      "bytes": 660,
+      "sha256": "4a769f2fe160c07f9c0e64244ed81b57eb53b32576a02282571eb6c994039e83"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/m4/pari.m4": {
+      "bytes": 9146,
+      "sha256": "a848875b304c3203c4d63676e3abc796a2ec179c8d44e0304cb94d6099a704c1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/rundoctests.py": {
+      "bytes": 3417,
+      "sha256": "6a75e587b2ee267ab0cfd5c0a8007f5bb835ec0bcedb3b152b8408a91f1161d0"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/setup.cfg": {
+      "bytes": 38,
+      "sha256": "1c473cbaee8da5fc46e7f0158794af5cea4414c34a3cf3f180c2001f5e38bd3e"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/setup.py": {
+      "bytes": 5690,
+      "sha256": "81fb1ff317e75c5c2830c339d80209ef76b5dc8268188d33ab66770f3dafea6b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/__init__.py": {
+      "bytes": 91,
+      "sha256": "18e44bfb94f4d5b547c6487d7c033bf36e1ee70a2b71fd0660a2a1c99d89691b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/alarm.pyx": {
+      "bytes": 2700,
+      "sha256": "bfa3d3bc980828ac0bda8b4dff41cab1ae52246e22a895b319ca7ce8db8bc2bb"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/cysignals_config.h.in": {
+      "bytes": 753,
+      "sha256": "b288d5d3803081d8d3ea4fae3981ecd3ffd2d1a1fdd55d338ad1f94582c913fd"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/implementation.c": {
+      "bytes": 19627,
+      "sha256": "086892a5996d1735c1156c37d4e424d23e2e507634c555aa758fd46f05cbe4fb"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/implementation_cygwin.c": {
+      "bytes": 2973,
+      "sha256": "a38f505d7d65cd87a6ea52055ed9de35f02b588464590be86df621178fd7b87c"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/macros.h": {
+      "bytes": 10605,
+      "sha256": "43419babe8abcabdcf1b9a6f6b028d10bab0a5ec8404724b196fba4bb0873853"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/memory.pxd": {
+      "bytes": 4526,
+      "sha256": "73244d636d01009fc8c843c2e6c2790409390c9524d6b4e4c7fe130402d1e1b3"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/memory.pxi": {
+      "bytes": 257,
+      "sha256": "0c95de27ae4cf69930c2f3079d19f36fa8ebff03f1260556c3242298f7089ad1"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/pselect.pyx": {
+      "bytes": 15352,
+      "sha256": "b88abf5136668216d4d43c21f6a46527e1bafb58a0f9965074b16d2c780154d5"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/pxi_warning.h": {
+      "bytes": 138,
+      "sha256": "f94932fdf97bc376b7208c5cad33492753579f902fadf6ca39e33af8d0a537ad"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/pysignals.pxd": {
+      "bytes": 86,
+      "sha256": "3656f8fa9c2598b0b7bb3a343c4a417f83c5dc388e026ea61f3f17d8b74a5c1b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/pysignals.pyx": {
+      "bytes": 16757,
+      "sha256": "12cb2e63333bfa6a5b194f0d5a6548a7b8ee28a93339de3c5f5059eca660ab5c"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/signals.pxd.in": {
+      "bytes": 3530,
+      "sha256": "1b92ed23bce6ba0194cf958298a5262e6600d1531d28f21ae507a1c72179ace5"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/signals.pxi": {
+      "bytes": 73,
+      "sha256": "be89d989bffa08851e12c64239cef05e3f205c8d8e0b302f944e3f576bc092a2"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/signals.pyx": {
+      "bytes": 11757,
+      "sha256": "41efc4c6605a6e951577ef5768ac3e4191098ffcc7cd56ff1e89ca582d41109b"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/struct_signals.h": {
+      "bytes": 3717,
+      "sha256": "885fb859b209544aa61a78c70d4b92b3cb260d0b672abfde4e19eab1805b30cc"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/tests.pyx": {
+      "bytes": 34222,
+      "sha256": "a2e5eed276a98dd8df98eab8ef673d5517a1ba93db1aa9454c9ca72d2c0276b8"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/cysignals/tests_helper.c": {
+      "bytes": 4906,
+      "sha256": "b25e7c05b968ab8b5562562e955560952b2d6a71556c414262e88a5ea0358aef"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/scripts/cysignals-CSI": {
+      "bytes": 7335,
+      "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/scripts/cysignals-CSI-helper.py": {
+      "bytes": 4966,
+      "sha256": "81d50f469bbc25117e3dafac9b1c32d8cc0798e32ad05e5afd5bc541bd5e5d90"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/src/setjmp_bench.c": {
+      "bytes": 832,
+      "sha256": "11c3897108d5223721988e565addb8df3f594849e41aa52fb56a2fc7ac3a5f06"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay/input/testgdb.py": {
+      "bytes": 1564,
+      "sha256": "35c442a6eb7e9db413afcaf995ed0cadf8e387c2ba6dc89f1cdb15a1eb5179ce"
+    },
+    "compatibility-followup/validation/compatibility-B/replay-audit/replay-check.json": {
+      "bytes": 785,
+      "sha256": "ba9ee158043e80cdf36d57869d18224feb20fb4254d809075a01b8ce844228e4"
+    },
+    "compatibility-followup/validation/original/artifacts/dpkg-version.txt": {
+      "bytes": 188,
+      "sha256": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69"
+    },
+    "compatibility-followup/validation/original/artifacts/gcc-version.txt": {
+      "bytes": 244,
+      "sha256": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea"
+    },
+    "compatibility-followup/validation/original/artifacts/installed-packages.txt": {
+      "bytes": 10923,
+      "sha256": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6"
+    },
+    "compatibility-followup/validation/original/artifacts/kernel-architecture.txt": {
+      "bytes": 7,
+      "sha256": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
+    },
+    "compatibility-followup/validation/original/artifacts/phase": {
+      "bytes": 5,
+      "sha256": "44575cf5b28512d75644bf54a517dcef304ff809fd511747621b4d64f19aac66"
+    },
+    "compatibility-followup/validation/original/artifacts/target-architecture.txt": {
+      "bytes": 6,
+      "sha256": "d54d20eadbec9c9cc5ac6e0e371abc96d64a0d724d1cf45297fab6098026a69d"
+    },
+    "compatibility-followup/validation/original/build-feedback.json": {
+      "bytes": 3766,
+      "sha256": "58b8efda72e7fa724bbf959d29586e48660e6f0bd34c37023c1bf5e93ab6d312"
+    },
+    "compatibility-followup/validation/original/launch.json": {
+      "bytes": 3187,
+      "sha256": "25397120bc757186f350249667a75413ddd85cf3c063256d1fa227a7f20756a8"
+    },
+    "compatibility-followup/validation/original/target-build.log": {
+      "bytes": 145059,
+      "sha256": "18909f8c135f5523fce92b853d33ce8d997c1878470a4300f24f314d81ed033f"
+    },
+    "compatibility-followup/validation/original/validation.json": {
+      "bytes": 4632,
+      "sha256": "c83605c2df56f349ee05f75486ca5a37a465d03b84656fac63783cb45a195775"
+    },
+    "first-attempt-preserved/baseline-binding.json": {
+      "bytes": 5044,
+      "sha256": "5a9bdb5436f462314a4879a9db38ba19f528e7e43bf4c87fb356ed0ea07b5ba5"
+    },
+    "first-attempt-preserved/build-meter.json": {
+      "bytes": 644,
+      "sha256": "7eb15adc63e3a16e947d11a552c2cf2858dd1c588da6a8c30e5eda1325ba04c7"
+    },
+    "first-attempt-preserved/formal-review.md": {
+      "bytes": 10281,
+      "sha256": "ae55a87cda3ab0ff03002676db44e09f8d8a6bdde07a6c487c85bb22ae1ffc04"
+    },
+    "first-attempt-preserved/freeze.json": {
+      "bytes": 2985,
+      "sha256": "1f39171a61e1c5460770943293aa5a3e99f1172fd66f70bb0429d205107ae5f8"
+    },
+    "first-attempt-preserved/harness-binding-tests.txt": {
+      "bytes": 501,
+      "sha256": "fd887e51d88b190251a3bad3ee51114b86e490fb0f45838cfc6712d5c8779da1"
+    },
+    "first-attempt-preserved/historical-diagnosis.json": {
+      "bytes": 3525,
+      "sha256": "3c2b479f7c29462f132d03c5026a90fab7997eaa7b473e75a924b2164473d645"
+    },
+    "first-attempt-preserved/host-followup-Linux.txt": {
+      "bytes": 5216,
+      "sha256": "eff8c08f6d562dfaf8a925d8801e2280de916a3aae7a0adb50fa6625d976bcac"
+    },
+    "first-attempt-preserved/host-followup-RED.txt": {
+      "bytes": 2452,
+      "sha256": "1ff1a06c2ba847db9ba176edbc1e0803cfc8e5c46e861a501d533429247c5cc9"
+    },
+    "first-attempt-preserved/host-followup-Windows.txt": {
+      "bytes": 5315,
+      "sha256": "bda2df6a7208dd88d674d37f4087c6ecf0efe424fe2381a69467c20eacccc022"
+    },
+    "first-attempt-preserved/host-review.md": {
+      "bytes": 5811,
+      "sha256": "e88fc2ea5c8db4cff562dc8dacabb9d7c5b7b9b22e7c3f9da1095e270b4396f3"
+    },
+    "first-attempt-preserved/linux-host-tests.txt": {
+      "bytes": 4916,
+      "sha256": "ba5c4d03264d562cf3661e674ee7ddead871c182237c6fb87b6950f45de6943e"
+    },
+    "first-attempt-preserved/linux-python311-final-tests.txt": {
+      "bytes": 28411,
+      "sha256": "38231b7528d1387efc53d6fc6d78084e181ceb01f784c5828bbf760b93f7813f"
+    },
+    "first-attempt-preserved/linux-python311-tests.txt": {
+      "bytes": 27685,
+      "sha256": "beed0e81a6715f686e507175b6b7b87e277ce12223cae1ce091887d290915ccb"
+    },
+    "first-attempt-preserved/model-ledger.json": {
+      "bytes": 2384,
+      "sha256": "3f41f9919040c9d0fddf48152b1469e9a0d06acf45e1f3b328b5591078cf8862"
+    },
+    "first-attempt-preserved/official-access-evidence.json": {
+      "bytes": 1758,
+      "sha256": "6decf9614b7a1f6f3282ef93dd4e194ba80e96c9401352aa0f00eff91df642b3"
+    },
+    "first-attempt-preserved/official-check.txt": {
+      "bytes": 107,
+      "sha256": "880deb30224387bc51d4716cd38f14aab4129c6a87649af547b7b845e95a5281"
+    },
+    "first-attempt-preserved/official-help.txt": {
+      "bytes": 887,
+      "sha256": "09b393ed8198c22d6e7a558408f3d9ebf080032cd339f219a9f8c9acbb01ec34"
+    },
+    "first-attempt-preserved/official-package.txt": {
+      "bytes": 261,
+      "sha256": "4ae69268a42efd6510297bf1dd8397d1aa0ee2dfb433625d51464a119d7021be"
+    },
+    "first-attempt-preserved/original-build-console.txt": {
+      "bytes": 22,
+      "sha256": "5252a9351fbe6f67d598269ea6809d647ec7ab62019bdaad2ea103e343816442"
+    },
+    "first-attempt-preserved/original-control.json": {
+      "bytes": 4632,
+      "sha256": "e7b8d2fe5eaf775ad5b75a5aeab8aa0e8d1562897f20197f91af88705e2a3a20"
+    },
+    "first-attempt-preserved/package-verification.json": {
+      "bytes": 4944,
+      "sha256": "cf7d61e11430a8b576aac80e55728eaeae40055c35209bf96ab477c63131bf93"
+    },
+    "first-attempt-preserved/paid-case-status.json": {
+      "bytes": 983,
+      "sha256": "892c76aa53f355bf5c0f01acc5bca46709bf4f11e92f0b396d3ed87e35066b2a"
+    },
+    "first-attempt-preserved/preparation.json": {
+      "bytes": 1803,
+      "sha256": "6180d7de14b604179e7a8390a3f569cec097fb4384ee0412cdd3c857a40bb357"
+    },
+    "first-attempt-preserved/smoke.attempted": {
+      "bytes": 26,
+      "sha256": "4fa79872008e3a04e9680afc8bfba1c4bb7bfa6c126a31dcd4e71441807cf62c"
+    },
+    "first-attempt-preserved/smoke.json": {
+      "bytes": 11141,
+      "sha256": "63de778d0843421973b3f54d3d3b18bb5410e18570c45fb63faeb1e4c7740866"
+    },
+    "first-attempt-preserved/windows-host-red.txt": {
+      "bytes": 2836,
+      "sha256": "a1b82a85ce52340ecbf8ee940da1bc417b157d0dcd420a428c0a0be895088108"
+    },
+    "first-attempt-preserved/windows-host-tests.txt": {
+      "bytes": 5013,
+      "sha256": "ed8977d27d5b6779f0f848f730cdf378c5fc71c5704c4e644c345555e7bf15d2"
+    },
+    "formal-review.md": {
+      "bytes": 10281,
+      "sha256": "ae55a87cda3ab0ff03002676db44e09f8d8a6bdde07a6c487c85bb22ae1ffc04"
+    },
+    "freeze.json": {
+      "bytes": 2985,
+      "sha256": "1f39171a61e1c5460770943293aa5a3e99f1172fd66f70bb0429d205107ae5f8"
+    },
+    "fullfile-evident-0.4.2-deepseek-context-20261009T221525.zip": {
+      "bytes": 112093,
+      "sha256": "8a632efcaa87938895e5255a85c0e8391d85a5935a9902b0aa775153f3bed8b1"
+    },
+    "harness-binding-tests.txt": {
+      "bytes": 501,
+      "sha256": "fd887e51d88b190251a3bad3ee51114b86e490fb0f45838cfc6712d5c8779da1"
+    },
+    "historical-diagnosis.json": {
+      "bytes": 3525,
+      "sha256": "3c2b479f7c29462f132d03c5026a90fab7997eaa7b473e75a924b2164473d645"
+    },
+    "host-followup-Linux.txt": {
+      "bytes": 5588,
+      "sha256": "c98ebe606efa37cdafbc09be4b1676a24da7b5c70082264bad67890d609b7649"
+    },
+    "host-followup-RED.txt": {
+      "bytes": 2452,
+      "sha256": "1ff1a06c2ba847db9ba176edbc1e0803cfc8e5c46e861a501d533429247c5cc9"
+    },
+    "host-followup-Windows.txt": {
+      "bytes": 5689,
+      "sha256": "a7c94ac904ad91a976cf2b18f2504e532ddc45907532a5b68b5a307a56bff578"
+    },
+    "host-followup-accounting-RED.txt": {
+      "bytes": 1920,
+      "sha256": "97021a3f98e022c18fa322176cf7ec9d0c6a096ebc7c5454ad13dad4412997ec"
+    },
+    "host-review.md": {
+      "bytes": 5811,
+      "sha256": "e88fc2ea5c8db4cff562dc8dacabb9d7c5b7b9b22e7c3f9da1095e270b4396f3"
+    },
+    "linux-host-tests.txt": {
+      "bytes": 4916,
+      "sha256": "ba5c4d03264d562cf3661e674ee7ddead871c182237c6fb87b6950f45de6943e"
+    },
+    "linux-python311-final-tests.txt": {
+      "bytes": 28411,
+      "sha256": "38231b7528d1387efc53d6fc6d78084e181ceb01f784c5828bbf760b93f7813f"
+    },
+    "linux-python311-tests.txt": {
+      "bytes": 27685,
+      "sha256": "beed0e81a6715f686e507175b6b7b87e277ce12223cae1ce091887d290915ccb"
+    },
+    "model-ledger.json": {
+      "bytes": 10721,
+      "sha256": "b0d2d6b12cf758bbdf77ca82da4222fa43b016ad10a30be56cbb699e5d0d5f21"
+    },
+    "official-access-evidence.json": {
+      "bytes": 1758,
+      "sha256": "6decf9614b7a1f6f3282ef93dd4e194ba80e96c9401352aa0f00eff91df642b3"
+    },
+    "official-check.txt": {
+      "bytes": 107,
+      "sha256": "880deb30224387bc51d4716cd38f14aab4129c6a87649af547b7b845e95a5281"
+    },
+    "official-help.txt": {
+      "bytes": 887,
+      "sha256": "09b393ed8198c22d6e7a558408f3d9ebf080032cd339f219a9f8c9acbb01ec34"
+    },
+    "official-package.txt": {
+      "bytes": 261,
+      "sha256": "4ae69268a42efd6510297bf1dd8397d1aa0ee2dfb433625d51464a119d7021be"
+    },
+    "original-build-console.txt": {
+      "bytes": 22,
+      "sha256": "5252a9351fbe6f67d598269ea6809d647ec7ab62019bdaad2ea103e343816442"
+    },
+    "original-control.json": {
+      "bytes": 4632,
+      "sha256": "e7b8d2fe5eaf775ad5b75a5aeab8aa0e8d1562897f20197f91af88705e2a3a20"
+    },
+    "package-verification.json": {
+      "bytes": 4944,
+      "sha256": "cf7d61e11430a8b576aac80e55728eaeae40055c35209bf96ab477c63131bf93"
+    },
+    "paid-case-status.json": {
+      "bytes": 983,
+      "sha256": "892c76aa53f355bf5c0f01acc5bca46709bf4f11e92f0b396d3ed87e35066b2a"
+    },
+    "preparation.json": {
+      "bytes": 1803,
+      "sha256": "6180d7de14b604179e7a8390a3f569cec097fb4384ee0412cdd3c857a40bb357"
+    },
+    "runtime/smoke/candidate.json": {
+      "bytes": 482,
+      "sha256": "ed46f7e35981e32c44530dd85d2e033ea7cdc2fc1da0bfef38a84ffe823a1c95"
+    },
+    "runtime/smoke/case-budget.json": {
+      "bytes": 1028,
+      "sha256": "38146857b0bdff58256e538db0f54dda1a94449140d47aaa40ddf129428e94ee"
+    },
+    "runtime/smoke/events.jsonl": {
+      "bytes": 46992,
+      "sha256": "3f33b521e7ae48da320663e550f4239c46e749f67d435fc19fcae30faa69ff65"
+    },
+    "runtime/smoke/history.json": {
+      "bytes": 4524,
+      "sha256": "4fdba901a72d63498022dda95edaf3deacab4d7f4d8338a5ccfde699bf02119c"
+    },
+    "runtime/smoke/model-context.json": {
+      "bytes": 5302,
+      "sha256": "42636989400e9dac6a98ba422e4e8c2a573347ca842b7c35183249eea1bd48dd"
+    },
+    "runtime/smoke/request-1.json": {
+      "bytes": 8264,
+      "sha256": "e3c5beb43615267e02b35364cb5e37d97f335a3ad4cba4ebae32be788275b5c8"
+    },
+    "runtime/smoke/request-2.json": {
+      "bytes": 9286,
+      "sha256": "47acce036ddb40e583a6077837d26759d305c499018e95140833d08e3846328d"
+    },
+    "runtime/smoke/request-3.json": {
+      "bytes": 10237,
+      "sha256": "595b64f22f608f7e90d12d3fc17e20566cf1f9c19e221b97c0dd9be5d7b5a540"
+    },
+    "runtime/smoke/run-manifest.json": {
+      "bytes": 1477,
+      "sha256": "18a7f878f20692faed599b6413710d37564af1f8f8221888778f6d6a61eb5b6d"
+    },
+    "runtime/smoke/run-report.json": {
+      "bytes": 14408,
+      "sha256": "d301fa098816d58590e291af8b5596bfa0abfd6c5ada51b5f262fd9485ecd99f"
+    },
+    "runtime/smoke/source-state/source-state/baseline/0.bin": {
+      "bytes": 7,
+      "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+    },
+    "runtime/smoke/source-state/source-state/baseline.json": {
+      "bytes": 396,
+      "sha256": "2d4cbbac891217cdcb976942fa7dc55387ecc6ba0251a0669e3be710879ec0bf"
+    },
+    "runtime/smoke/wire.json": {
+      "bytes": 586,
+      "sha256": "0d61b863c2db74bb0df8710b908db03ad177eb95cf40866d0a74167ec74056c0"
+    },
+    "smoke.attempted": {
+      "bytes": 26,
+      "sha256": "4fa79872008e3a04e9680afc8bfba1c4bb7bfa6c126a31dcd4e71441807cf62c"
+    },
+    "smoke.json": {
+      "bytes": 11141,
+      "sha256": "63de778d0843421973b3f54d3d3b18bb5410e18570c45fb63faeb1e4c7740866"
+    },
+    "validation/original/artifacts/dpkg-version.txt": {
+      "bytes": 188,
+      "sha256": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69"
+    },
+    "validation/original/artifacts/gcc-version.txt": {
+      "bytes": 244,
+      "sha256": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea"
+    },
+    "validation/original/artifacts/installed-packages.txt": {
+      "bytes": 10923,
+      "sha256": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6"
+    },
+    "validation/original/artifacts/kernel-architecture.txt": {
+      "bytes": 7,
+      "sha256": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
+    },
+    "validation/original/artifacts/phase": {
+      "bytes": 5,
+      "sha256": "44575cf5b28512d75644bf54a517dcef304ff809fd511747621b4d64f19aac66"
+    },
+    "validation/original/artifacts/target-architecture.txt": {
+      "bytes": 6,
+      "sha256": "d54d20eadbec9c9cc5ac6e0e371abc96d64a0d724d1cf45297fab6098026a69d"
+    },
+    "validation/original/build-feedback.json": {
+      "bytes": 3766,
+      "sha256": "58b8efda72e7fa724bbf959d29586e48660e6f0bd34c37023c1bf5e93ab6d312"
+    },
+    "validation/original/launch.json": {
+      "bytes": 3187,
+      "sha256": "25397120bc757186f350249667a75413ddd85cf3c063256d1fa227a7f20756a8"
+    },
+    "validation/original/target-build.log": {
+      "bytes": 145059,
+      "sha256": "18909f8c135f5523fce92b853d33ce8d997c1878470a4300f24f314d81ed033f"
+    },
+    "validation/original/validation.json": {
+      "bytes": 4632,
+      "sha256": "c83605c2df56f349ee05f75486ca5a37a465d03b84656fac63783cb45a195775"
+    },
+    "windows-host-red.txt": {
+      "bytes": 2836,
+      "sha256": "a1b82a85ce52340ecbf8ee940da1bc417b157d0dcd420a428c0a0be895088108"
+    },
+    "windows-host-tests.txt": {
+      "bytes": 5013,
+      "sha256": "ed8977d27d5b6779f0f848f730cdf378c5fc71c5704c4e644c345555e7bf15d2"
+    }
+  },
+  "compatibility_implementation": {
+    "GREEN.txt": {
+      "bytes": 11795,
+      "sha256": "4b4f3dc2c161535570b8eb0fe3cf0cf2e187e0d570839aab0cf44c7bad4894ad"
+    },
+    "RED.txt": {
+      "bytes": 8643,
+      "sha256": "ac7e25d4ff076bd270d85805371f9ddb79b8c4329ff59d4dc695acabbaa74fb9"
+    },
+    "Windows-full.txt": {
+      "bytes": 29737,
+      "sha256": "ea9093bab01ddc7a54e7452080015f9d1ed082b688ea742686aa3f0ac8262c4d"
+    },
+    "implementation-report.md": {
+      "bytes": 2614,
+      "sha256": "0deea833e20e330b4f44bae0102b3198630a779b7dab5a506a1f3cb20523efea"
+    }
+  }
+}

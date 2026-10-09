@@ -1,0 +1,340 @@
+{
+  "schema_version": "1",
+  "kind": "http_ledger",
+  "limits": {
+    "max_cny": "3",
+    "max_attempts": 30,
+    "provider_limits": {
+      "deepseek": 30
+    }
+  },
+  "provider_pricing": {
+    "deepseek": {
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice"
+    }
+  },
+  "records": [
+    {
+      "id": "ceb21ef8a03f45e498a25c0b0fc6f5e2",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 8264,
+      "reserved_input_tokens": 8776,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.033936",
+      "charged_cny": "0.005224",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 2220,
+        "completion_tokens": 98
+      },
+      "error": "request_failed"
+    },
+    {
+      "id": "8e4bcf7c3d684d20870bbdcbca4792cd",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 9286,
+      "reserved_input_tokens": 9798,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.03598",
+      "charged_cny": "0.007028",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 2434,
+        "completion_tokens": 270
+      },
+      "error": "request_failed"
+    },
+    {
+      "id": "a1ab3edd52364d2e9d7a6f1b34aa1fc6",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 10237,
+      "reserved_input_tokens": 10749,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.037882",
+      "charged_cny": "0.00664",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 2632,
+        "completion_tokens": 172
+      },
+      "error": null
+    },
+    {
+      "id": "1a2f82d0f59745ab8a6f11289a51569a",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 8264,
+      "reserved_input_tokens": 8776,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.033936",
+      "charged_cny": "0.00484",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 2220,
+        "completion_tokens": 50
+      },
+      "error": null
+    },
+    {
+      "id": "2ec2b4ba123d4505aa18e7317f09261d",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 9672,
+      "reserved_input_tokens": 10184,
+      "max_output": 1024,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.02856",
+      "charged_cny": "0.006914",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 2645,
+        "completion_tokens": 203
+      },
+      "error": null
+    },
+    {
+      "id": "19d3127c980a445394abafb3bc193fae",
+      "provider": "deepseek",
+      "stage": "smoke",
+      "input_bytes": 11291,
+      "reserved_input_tokens": 11803,
+      "max_output": 1024,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.031798",
+      "charged_cny": "0.008486",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 3307,
+        "completion_tokens": 234
+      },
+      "error": null
+    },
+    {
+      "id": "3046f4950ebd4591858808071180ce61",
+      "provider": "deepseek",
+      "stage": "case1",
+      "input_bytes": 34008,
+      "reserved_input_tokens": 34520,
+      "max_output": 4096,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.101808",
+      "charged_cny": "0.023924",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 11514,
+        "completion_tokens": 112
+      },
+      "error": "request_failed"
+    },
+    {
+      "id": "fe67e134e56442bd8734a289a3f2c0d7",
+      "provider": "deepseek",
+      "stage": "case1",
+      "input_bytes": 35074,
+      "reserved_input_tokens": 35586,
+      "max_output": 4096,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.10394",
+      "charged_cny": "0.02422",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 11706,
+        "completion_tokens": 101
+      },
+      "error": null
+    },
+    {
+      "id": "df918913d91c467facf051496d13e161",
+      "provider": "deepseek",
+      "stage": "case1",
+      "input_bytes": 42859,
+      "reserved_input_tokens": 43371,
+      "max_output": 4096,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.11951",
+      "charged_cny": "0.029436",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 14322,
+        "completion_tokens": 99
+      },
+      "error": null
+    },
+    {
+      "id": "2d33796fca344a3387ae808b8b46b20b",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 16091,
+      "reserved_input_tokens": 16603,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.04959",
+      "charged_cny": "0.010498",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 4789,
+        "completion_tokens": 115
+      },
+      "error": null
+    },
+    {
+      "id": "9815d092216642eb8fe5080d9d0d6a72",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 43889,
+      "reserved_input_tokens": 44401,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.105186",
+      "charged_cny": "0.03279",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 15823,
+        "completion_tokens": 143
+      },
+      "error": null
+    },
+    {
+      "id": "c917428a3c9945b0b41d3c4c5e587c45",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 27717,
+      "reserved_input_tokens": 28229,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.072842",
+      "charged_cny": "0.018852",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 8738,
+        "completion_tokens": 172
+      },
+      "error": null
+    },
+    {
+      "id": "4abb43593cd9400481865fd0bc3f58bd",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 30954,
+      "reserved_input_tokens": 31466,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.079316",
+      "charged_cny": "0.021336",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 9752,
+        "completion_tokens": 229
+      },
+      "error": null
+    },
+    {
+      "id": "3f9ad3bcec6c475294676fdc140e8e11",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 31123,
+      "reserved_input_tokens": 31635,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.079654",
+      "charged_cny": "0.021262",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 9911,
+        "completion_tokens": 180
+      },
+      "error": null
+    },
+    {
+      "id": "b82c286bffea4fc3bd753a62862a1e89",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 20320,
+      "reserved_input_tokens": 20832,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.058048",
+      "charged_cny": "0.014286",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 6491,
+        "completion_tokens": 163
+      },
+      "error": null
+    },
+    {
+      "id": "9b62310b103d4d0c9c97ba58fbbd1a94",
+      "provider": "deepseek",
+      "stage": "case2",
+      "input_bytes": 20364,
+      "reserved_input_tokens": 20876,
+      "max_output": 2048,
+      "input_price": "2",
+      "output_price": "8",
+      "pricing_basis": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak_no_cache_checked_2026-10-09; conservative estimate, not invoice",
+      "reserved_cny": "0.058136",
+      "charged_cny": "0.014282",
+      "accounting": "known",
+      "settled": true,
+      "usage": {
+        "prompt_tokens": 6585,
+        "completion_tokens": 139
+      },
+      "error": null
+    }
+  ]
+}

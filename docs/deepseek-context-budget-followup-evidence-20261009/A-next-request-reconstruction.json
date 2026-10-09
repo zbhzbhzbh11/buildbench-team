@@ -1,0 +1,11 @@
+{
+  "reconstruction": "Saved final model history afterpre-reservation stop; no HTTP invoked",
+  "remaining_tokens": 42146,
+  "known_used_tokens": 37854,
+  "next_preflight_input_bytes": 60663,
+  "next_would_send_body_bytes": 57406,
+  "output_cap": 4096,
+  "next_required_reservation_tokens": 65271,
+  "actual_limit_reached": false,
+  "precise_reason": "next_request_reservation_insufficient"
+}

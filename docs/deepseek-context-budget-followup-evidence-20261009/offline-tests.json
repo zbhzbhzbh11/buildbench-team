@@ -1,0 +1,33 @@
+{
+  "agent": {
+    "Windows": {
+      "executed": 198,
+      "passed": 194,
+      "skipped": 4,
+      "failed": 0
+    },
+    "official_python311_linux": {
+      "executed": 198,
+      "passed": 197,
+      "skipped": 1,
+      "failed": 0
+    }
+  },
+  "host": {
+    "Windows": {
+      "executed": 31,
+      "passed": 30,
+      "skipped": 1,
+      "failed": 0
+    },
+    "Linux": {
+      "executed": 31,
+      "passed": 31,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "skip_reasons": "Windows POSIX mode/symlink; Linux Windows junction; Windows host Linux shell fixture",
+  "mixed_output_RED": "8 behavioral subtest failures, no harness errors",
+  "mixed_output_GREEN": "66 provider/runtime tests passed"
+}

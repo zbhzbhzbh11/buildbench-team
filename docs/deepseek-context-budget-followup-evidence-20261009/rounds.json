@@ -1,0 +1,2535 @@
+{
+  "smoke": {
+    "sent_rounds": [
+      {
+        "attempt": 1,
+        "wire": {
+          "attempt": 1,
+          "actual_body_bytes": 8264,
+          "actual_body_sha256": "1e68f2dc90d2c5f53b38323c80f19d9839db77a8b9280a8cd4df33e14b0c9ffb",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 8264,
+        "reserved_input_tokens": 8776,
+        "max_output": 2048,
+        "reserved_cny": "0.033936",
+        "charged_cny": "0.00484",
+        "usage": {
+          "prompt_tokens": 2220,
+          "completion_tokens": 50
+        },
+        "actions": [
+          "read_file"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 8264,
+          "input_bytes": 8264,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 8776,
+          "max_output": 2048,
+          "reserved_tokens": 10824,
+          "remaining_tokens_before": 80000,
+          "known_actual_tokens_before": 0,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "1e68f2dc90d2c5f53b38323c80f19d9839db77a8b9280a8cd4df33e14b0c9ffb",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 8264,
+              "input_estimate_tokens": 8776,
+              "max_output": 2048,
+              "reserved_tokens": 10824,
+              "code": null,
+              "compressed_groups": 0,
+              "retained_source_paths": [],
+              "model_visible_source_ranges": {}
+            }
+          ],
+          "adjustment_steps": 0,
+          "not_sent_reason": null,
+          "compressed_groups": 0,
+          "retained_source_paths": [],
+          "level": 0,
+          "model_visible_source_ranges": {},
+          "attempt": 1,
+          "case_record_id": "03f47f89e94d4b0fa70ed571dd22f766",
+          "global_record_id": "1a2f82d0f59745ab8a6f11289a51569a",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 2220,
+            "completion_tokens": 50,
+            "request_id": "718753c0-5052-4e88-a84d-d45e915da560",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 77730
+        }
+      },
+      {
+        "attempt": 2,
+        "wire": {
+          "attempt": 2,
+          "actual_body_bytes": 9672,
+          "actual_body_sha256": "11d5c85ebcb8aea16579fe028c4c320096a78847a7b8ad4039ffaad90d5f798c",
+          "max_output": 1024,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 9672,
+        "reserved_input_tokens": 10184,
+        "max_output": 1024,
+        "reserved_cny": "0.02856",
+        "charged_cny": "0.006914",
+        "usage": {
+          "prompt_tokens": 2645,
+          "completion_tokens": 203
+        },
+        "actions": [
+          "apply_edits"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "finalize",
+          "original_input_bytes": 9672,
+          "input_bytes": 9672,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 10184,
+          "max_output": 1024,
+          "reserved_tokens": 11208,
+          "remaining_tokens_before": 77730,
+          "known_actual_tokens_before": 2270,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "11d5c85ebcb8aea16579fe028c4c320096a78847a7b8ad4039ffaad90d5f798c",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 9672,
+              "input_estimate_tokens": 10184,
+              "max_output": 1024,
+              "reserved_tokens": 11208,
+              "code": null,
+              "compressed_groups": 0,
+              "retained_source_paths": [
+                "input/probe.txt"
+              ],
+              "model_visible_source_ranges": {
+                "input/probe.txt": [
+                  [
+                    0,
+                    7
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 0,
+          "not_sent_reason": null,
+          "compressed_groups": 0,
+          "retained_source_paths": [
+            "input/probe.txt"
+          ],
+          "level": 0,
+          "model_visible_source_ranges": {
+            "input/probe.txt": [
+              [
+                0,
+                7
+              ]
+            ]
+          },
+          "attempt": 2,
+          "case_record_id": "444264756de645b5adb641a2ff6ba9fd",
+          "global_record_id": "2ec2b4ba123d4505aa18e7317f09261d",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 2645,
+            "completion_tokens": 203,
+            "request_id": "348ce41c-7b8f-4b0b-a0ee-c313a55c496b",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 74882
+        }
+      },
+      {
+        "attempt": 3,
+        "wire": {
+          "attempt": 3,
+          "actual_body_bytes": 11291,
+          "actual_body_sha256": "e52e01fa89b29d78874cff2369e3f66f62dc306005ba81c90e356bef4f01a26e",
+          "max_output": 1024,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 11291,
+        "reserved_input_tokens": 11803,
+        "max_output": 1024,
+        "reserved_cny": "0.031798",
+        "charged_cny": "0.008486",
+        "usage": {
+          "prompt_tokens": 3307,
+          "completion_tokens": 234
+        },
+        "actions": [
+          "finish"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "finalize",
+          "original_input_bytes": 11291,
+          "input_bytes": 11291,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 11803,
+          "max_output": 1024,
+          "reserved_tokens": 12827,
+          "remaining_tokens_before": 74882,
+          "known_actual_tokens_before": 5118,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "e52e01fa89b29d78874cff2369e3f66f62dc306005ba81c90e356bef4f01a26e",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 11291,
+              "input_estimate_tokens": 11803,
+              "max_output": 1024,
+              "reserved_tokens": 12827,
+              "code": null,
+              "compressed_groups": 1,
+              "retained_source_paths": [],
+              "model_visible_source_ranges": {}
+            }
+          ],
+          "adjustment_steps": 0,
+          "not_sent_reason": null,
+          "compressed_groups": 1,
+          "retained_source_paths": [],
+          "level": 0,
+          "model_visible_source_ranges": {},
+          "attempt": 3,
+          "case_record_id": "98a3a8ae092244ffab206d6bb54149c8",
+          "global_record_id": "19d3127c980a445394abafb3bc193fae",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 3307,
+            "completion_tokens": 234,
+            "request_id": "f1f09ea3-8cc5-4efe-95c2-094219fd40fa",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 71341
+        }
+      }
+    ],
+    "unsent_preflights": [],
+    "tools": [
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/probe.txt",
+        "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "apply_edits",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "finish",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      }
+    ],
+    "progress": [
+      {
+        "attempt": 1,
+        "new_source_chars": 7,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 2,
+        "new_source_chars": 0,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 1,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 3,
+        "new_source_chars": 0,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": false,
+        "consecutive_without_new_evidence": 1
+      }
+    ],
+    "final_diagnosis": {
+      "stage": "unknown",
+      "log_lines": [],
+      "hypothesis": "Model-proposed repair: Synthetic interface test requires the obsolete migration label 'before' to become 'after'; unique occurrence confirmed at hash 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.",
+      "supporting_evidence": [],
+      "source_evidence": [
+        {
+          "path": "input/probe.txt",
+          "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+        }
+      ],
+      "opposing_evidence": [],
+      "missing_information": [
+        "Actual target build and package artifacts have not been validated"
+      ],
+      "next_step": "Apply version-checked transaction and inspect the resulting candidate.",
+      "id": "D2",
+      "source_versions": {
+        "input/probe.txt": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb"
+      },
+      "environment": {
+        "schema_version": "environment.1",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64->aarch64",
+        "ecosystem": "unknown",
+        "build_system": "unknown",
+        "toolchain_version": "unknown",
+        "discovery": {
+          "ecosystem": [],
+          "build_system": []
+        }
+      },
+      "status": "hypothesis",
+      "root_cause_confirmed": false,
+      "proposal_status": "applied_unverified"
+    }
+  },
+  "A": {
+    "sent_rounds": [
+      {
+        "attempt": 1,
+        "wire": {
+          "attempt": 1,
+          "actual_body_bytes": 30887,
+          "actual_body_sha256": "8d5ef312e817772efa85dc25965b48db3d155e710fb44bed9fccc2fba4f791bf",
+          "max_output": 4096,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 34008,
+        "reserved_input_tokens": 34520,
+        "max_output": 4096,
+        "reserved_cny": "0.101808",
+        "charged_cny": "0.023924",
+        "usage": {
+          "prompt_tokens": 11514,
+          "completion_tokens": 112
+        },
+        "actions": [
+          "list_files",
+          "read_log_window"
+        ],
+        "protocol_error": "body_text_in_native_mode",
+        "pairable": true
+      },
+      {
+        "attempt": 2,
+        "wire": {
+          "attempt": 2,
+          "actual_body_bytes": 31795,
+          "actual_body_sha256": "469ce09cdfa7b0bde5ca211f338e9f2ad92375cece37eeb41e73a02f1b7d6bec",
+          "max_output": 4096,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 35074,
+        "reserved_input_tokens": 35586,
+        "max_output": 4096,
+        "reserved_cny": "0.10394",
+        "charged_cny": "0.02422",
+        "usage": {
+          "prompt_tokens": 11706,
+          "completion_tokens": 101
+        },
+        "actions": [
+          "list_files",
+          "read_log_window"
+        ],
+        "protocol_error": null,
+        "pairable": true
+      },
+      {
+        "attempt": 3,
+        "wire": {
+          "attempt": 3,
+          "actual_body_bytes": 39444,
+          "actual_body_sha256": "dfaf7ddcf5f25a4af1c5951038246d4114dce930fcd47afc6eacdce85dc1a6e6",
+          "max_output": 4096,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 42859,
+        "reserved_input_tokens": 43371,
+        "max_output": 4096,
+        "reserved_cny": "0.11951",
+        "charged_cny": "0.029436",
+        "usage": {
+          "prompt_tokens": 14322,
+          "completion_tokens": 99
+        },
+        "actions": [
+          "list_files",
+          "read_log_window"
+        ],
+        "protocol_error": null,
+        "pairable": true
+      }
+    ],
+    "unsent_preflights": [],
+    "tools": [
+      {
+        "tool": "list_files",
+        "ok": false,
+        "error": "tool_failure",
+        "path": null,
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_log_window",
+        "ok": true,
+        "error": null,
+        "path": "input/initial-build.log",
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": 1860,
+        "cached": false
+      },
+      {
+        "tool": "list_files",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_log_window",
+        "ok": true,
+        "error": null,
+        "path": "input/initial-build.log",
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": 1960,
+        "cached": false
+      }
+    ],
+    "progress": [],
+    "final_diagnosis": {
+      "stage": "compile",
+      "log_lines": [
+        1840,
+        1843,
+        1846
+      ],
+      "hypothesis": "Initial failure candidates require source evidence before a repair hypothesis can be confirmed.",
+      "supporting_evidence": [
+        "x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/<<BUILDDIR>>/cysignals-1.10.2+ds=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Isrc/cysignals -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -I/usr/include/python3.8 -c build/bare/src/cysignals/signals.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/signals.o -pthread",
+        "x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/<<BUILDDIR>>/cysignals-1.10.2+ds=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/bare/src/cysignals/pysignals.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/pysignals.o -pthread",
+        "x86_64-linux-gnu-gcc -pthread -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -g -O2 -fdebug-prefix-map=/<<BUILDDIR>>/cysignals-1.10.2+ds=. -fstack-protector-strong -Wformat -Werror=format-security -Wdate-time -D_FORTIFY_SOURCE=2 -fPIC -DCYTHON_CLINE_IN_TRACEBACK=0 -U_FORTIFY_SOURCE -Ibuild/bare/src -Ibuild/bare/src/cysignals -Isrc -Isrc/cysignals -I/usr/include/python3.8 -c build/bare/src/cysignals/alarm.c -o build/temp.linux-x86_64-3.8/build/bare/src/cysignals/alarm.o -pthread"
+      ],
+      "opposing_evidence": [],
+      "missing_information": [
+        "Current source versions and causal relationship to the failure"
+      ],
+      "next_step": "Inspect relevant source and trace the error chain.",
+      "id": "D1",
+      "source_versions": {},
+      "environment": {
+        "schema_version": "environment.1",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64->x86_64",
+        "ecosystem": "debian",
+        "build_system": "autotools",
+        "toolchain_version": "unknown",
+        "discovery": {
+          "ecosystem": [
+            "debian"
+          ],
+          "build_system": [
+            "autotools",
+            "python",
+            "make"
+          ]
+        }
+      },
+      "status": "hypothesis",
+      "root_cause_confirmed": false
+    }
+  },
+  "B": {
+    "sent_rounds": [
+      {
+        "attempt": 1,
+        "wire": {
+          "attempt": 1,
+          "actual_body_bytes": 16091,
+          "actual_body_sha256": "7a344097dc305b6f7ba2c73192e5f651d4e2ace78520e82562134b98de74ab4b",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 16091,
+        "reserved_input_tokens": 16603,
+        "max_output": 2048,
+        "reserved_cny": "0.04959",
+        "charged_cny": "0.010498",
+        "usage": {
+          "prompt_tokens": 4789,
+          "completion_tokens": 115
+        },
+        "actions": [
+          "list_files",
+          "read_log_window"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 16091,
+          "input_bytes": 16091,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 16603,
+          "max_output": 2048,
+          "reserved_tokens": 18651,
+          "remaining_tokens_before": 80000,
+          "known_actual_tokens_before": 0,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "7a344097dc305b6f7ba2c73192e5f651d4e2ace78520e82562134b98de74ab4b",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 16091,
+              "input_estimate_tokens": 16603,
+              "max_output": 2048,
+              "reserved_tokens": 18651,
+              "code": null,
+              "compressed_groups": 0,
+              "retained_source_paths": [],
+              "model_visible_source_ranges": {}
+            }
+          ],
+          "adjustment_steps": 0,
+          "not_sent_reason": null,
+          "compressed_groups": 0,
+          "retained_source_paths": [],
+          "level": 0,
+          "model_visible_source_ranges": {},
+          "attempt": 1,
+          "case_record_id": "5646f334bc9b48b4954f0a976d1d6b24",
+          "global_record_id": "2d33796fca344a3387ae808b8b46b20b",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 4789,
+            "completion_tokens": 115,
+            "request_id": "74f8b581-096f-4a4d-a8ab-42229eaaa8dd",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 75096
+        }
+      },
+      {
+        "attempt": 2,
+        "wire": {
+          "attempt": 2,
+          "actual_body_bytes": 43889,
+          "actual_body_sha256": "7baad6f087498b6aaee5974aecb547054bc543e452f54d969a641ad082386c7a",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 43889,
+        "reserved_input_tokens": 44401,
+        "max_output": 2048,
+        "reserved_cny": "0.105186",
+        "charged_cny": "0.03279",
+        "usage": {
+          "prompt_tokens": 15823,
+          "completion_tokens": 143
+        },
+        "actions": [
+          "read_file",
+          "read_file",
+          "read_file"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 43889,
+          "input_bytes": 43889,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 44401,
+          "max_output": 2048,
+          "reserved_tokens": 46449,
+          "remaining_tokens_before": 75096,
+          "known_actual_tokens_before": 4904,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "7baad6f087498b6aaee5974aecb547054bc543e452f54d969a641ad082386c7a",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 43889,
+              "input_estimate_tokens": 44401,
+              "max_output": 2048,
+              "reserved_tokens": 46449,
+              "code": null,
+              "compressed_groups": 0,
+              "retained_source_paths": [],
+              "model_visible_source_ranges": {}
+            }
+          ],
+          "adjustment_steps": 0,
+          "not_sent_reason": null,
+          "compressed_groups": 0,
+          "retained_source_paths": [],
+          "level": 0,
+          "model_visible_source_ranges": {},
+          "attempt": 2,
+          "case_record_id": "1762270215964c12bf0139f5e2805b88",
+          "global_record_id": "9815d092216642eb8fe5080d9d0d6a72",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 15823,
+            "completion_tokens": 143,
+            "request_id": "4d799f66-c927-4a7a-b41f-6ed83137ae94",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 59130
+        }
+      },
+      {
+        "attempt": 3,
+        "wire": {
+          "attempt": 3,
+          "actual_body_bytes": 27717,
+          "actual_body_sha256": "7feaa48981a5948987d5e4e10d2bfe41ae72d40ed5fd20a94c69a7d6852389c7",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 27717,
+        "reserved_input_tokens": 28229,
+        "max_output": 2048,
+        "reserved_cny": "0.072842",
+        "charged_cny": "0.018852",
+        "usage": {
+          "prompt_tokens": 8738,
+          "completion_tokens": 172
+        },
+        "actions": [
+          "read_file",
+          "search_text"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 74766,
+          "input_bytes": 27717,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 28229,
+          "max_output": 2048,
+          "reserved_tokens": 30277,
+          "remaining_tokens_before": 59130,
+          "known_actual_tokens_before": 20870,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "7feaa48981a5948987d5e4e10d2bfe41ae72d40ed5fd20a94c69a7d6852389c7",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 74766,
+              "input_estimate_tokens": 75278,
+              "max_output": 2048,
+              "reserved_tokens": 77326,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 0,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    4606
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    7335
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 1,
+              "input_bytes": 27717,
+              "input_estimate_tokens": 28229,
+              "max_output": 2048,
+              "reserved_tokens": 30277,
+              "code": null,
+              "compressed_groups": 2,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    4000
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    3795
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 1,
+          "not_sent_reason": null,
+          "compressed_groups": 2,
+          "retained_source_paths": [
+            "input/debian/rules",
+            "input/debian/adhoc/wrappers/cysignals-CSI",
+            "input/src/scripts/cysignals-CSI"
+          ],
+          "level": 1,
+          "model_visible_source_ranges": {
+            "input/debian/rules": [
+              [
+                0,
+                4000
+              ]
+            ],
+            "input/debian/adhoc/wrappers/cysignals-CSI": [
+              [
+                0,
+                205
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI": [
+              [
+                0,
+                3795
+              ]
+            ]
+          },
+          "attempt": 3,
+          "case_record_id": "f0d7c244e796412ba36509f7d97cbd87",
+          "global_record_id": "c917428a3c9945b0b41d3c4c5e587c45",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 8738,
+            "completion_tokens": 172,
+            "request_id": "172e3233-ba98-44e1-8d0e-f747f3aafc0f",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 50220
+        }
+      },
+      {
+        "attempt": 4,
+        "wire": {
+          "attempt": 4,
+          "actual_body_bytes": 30954,
+          "actual_body_sha256": "afcbaa826e41e7570015709d49a9004fab3a585f96295e4b2897d0a02a36652e",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 30954,
+        "reserved_input_tokens": 31466,
+        "max_output": 2048,
+        "reserved_cny": "0.079316",
+        "charged_cny": "0.021336",
+        "usage": {
+          "prompt_tokens": 9752,
+          "completion_tokens": 229
+        },
+        "actions": [
+          "read_file",
+          "read_file",
+          "list_files"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 75444,
+          "input_bytes": 30954,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 31466,
+          "max_output": 2048,
+          "reserved_tokens": 33514,
+          "remaining_tokens_before": 50220,
+          "known_actual_tokens_before": 29780,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "afcbaa826e41e7570015709d49a9004fab3a585f96295e4b2897d0a02a36652e",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 75444,
+              "input_estimate_tokens": 75956,
+              "max_output": 2048,
+              "reserved_tokens": 78004,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 1,
+              "retained_source_paths": [
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/rules",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    7335
+                  ]
+                ],
+                "input/testgdb.py": [
+                  [
+                    24,
+                    83
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI-helper.py": [
+                  [
+                    0,
+                    56
+                  ],
+                  [
+                    1401,
+                    1471
+                  ]
+                ],
+                "input/src/cysignals/implementation.c": [
+                  [
+                    17728,
+                    17783
+                  ],
+                  [
+                    17846,
+                    17881
+                  ],
+                  [
+                    18019,
+                    18080
+                  ],
+                  [
+                    18103,
+                    18146
+                  ]
+                ],
+                "input/setup.py": [
+                  [
+                    5481,
+                    5637
+                  ]
+                ],
+                "input/debian/rules": [
+                  [
+                    0,
+                    4606
+                  ]
+                ],
+                "input/debian/cysignals-tools.manpages": [
+                  [
+                    0,
+                    16
+                  ]
+                ],
+                "input/debian/cysignals-tools.install": [
+                  [
+                    22,
+                    44
+                  ]
+                ],
+                "input/debian/clean": [
+                  [
+                    56,
+                    72
+                  ]
+                ],
+                "input/debian/README.Debian": [
+                  [
+                    1623,
+                    1701
+                  ]
+                ],
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py": [
+                  [
+                    5224,
+                    5380
+                  ]
+                ],
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py": [
+                  [
+                    4972,
+                    5128
+                  ]
+                ],
+                "input/.pc/debianization.patch/setup.py": [
+                  [
+                    5779,
+                    5935
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 1,
+              "input_bytes": 30954,
+              "input_estimate_tokens": 31466,
+              "max_output": 2048,
+              "reserved_tokens": 33514,
+              "code": null,
+              "compressed_groups": 3,
+              "retained_source_paths": [
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/rules",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    390
+                  ],
+                  [
+                    2710,
+                    2780
+                  ],
+                  [
+                    3795,
+                    7335
+                  ]
+                ],
+                "input/testgdb.py": [
+                  [
+                    24,
+                    83
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI-helper.py": [
+                  [
+                    0,
+                    56
+                  ],
+                  [
+                    1401,
+                    1471
+                  ]
+                ],
+                "input/src/cysignals/implementation.c": [
+                  [
+                    17728,
+                    17783
+                  ],
+                  [
+                    17846,
+                    17881
+                  ],
+                  [
+                    18019,
+                    18080
+                  ],
+                  [
+                    18103,
+                    18146
+                  ]
+                ],
+                "input/setup.py": [
+                  [
+                    5481,
+                    5637
+                  ]
+                ],
+                "input/debian/rules": [
+                  [
+                    0,
+                    3101
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 1,
+          "not_sent_reason": null,
+          "compressed_groups": 3,
+          "retained_source_paths": [
+            "input/debian/adhoc/wrappers/cysignals-CSI",
+            "input/src/scripts/cysignals-CSI",
+            "input/testgdb.py",
+            "input/src/scripts/cysignals-CSI-helper.py",
+            "input/src/cysignals/implementation.c",
+            "input/setup.py",
+            "input/debian/rules",
+            "input/debian/cysignals-tools.manpages",
+            "input/debian/cysignals-tools.install",
+            "input/debian/clean",
+            "input/debian/README.Debian",
+            "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+            "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+            "input/.pc/debianization.patch/setup.py"
+          ],
+          "level": 1,
+          "model_visible_source_ranges": {
+            "input/debian/adhoc/wrappers/cysignals-CSI": [
+              [
+                0,
+                205
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI": [
+              [
+                0,
+                390
+              ],
+              [
+                2710,
+                2780
+              ],
+              [
+                3795,
+                7335
+              ]
+            ],
+            "input/testgdb.py": [
+              [
+                24,
+                83
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI-helper.py": [
+              [
+                0,
+                56
+              ],
+              [
+                1401,
+                1471
+              ]
+            ],
+            "input/src/cysignals/implementation.c": [
+              [
+                17728,
+                17783
+              ],
+              [
+                17846,
+                17881
+              ],
+              [
+                18019,
+                18080
+              ],
+              [
+                18103,
+                18146
+              ]
+            ],
+            "input/setup.py": [
+              [
+                5481,
+                5637
+              ]
+            ],
+            "input/debian/rules": [
+              [
+                0,
+                3101
+              ]
+            ]
+          },
+          "attempt": 4,
+          "case_record_id": "ec982c6bc84d4ab1affb41a8d9c96a97",
+          "global_record_id": "4abb43593cd9400481865fd0bc3f58bd",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 9752,
+            "completion_tokens": 229,
+            "request_id": "27ff1510-b47a-4419-b4d8-816579315118",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 40239
+        }
+      },
+      {
+        "attempt": 5,
+        "wire": {
+          "attempt": 5,
+          "actual_body_bytes": 31123,
+          "actual_body_sha256": "c7439aa373346e7a998255f4f01bbf441d529c47e67c4d8c064c40454d658717",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 31123,
+        "reserved_input_tokens": 31635,
+        "max_output": 2048,
+        "reserved_cny": "0.079654",
+        "charged_cny": "0.021262",
+        "usage": {
+          "prompt_tokens": 9911,
+          "completion_tokens": 180
+        },
+        "actions": [
+          "read_file",
+          "read_file",
+          "read_file"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 70516,
+          "input_bytes": 31123,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 31635,
+          "max_output": 2048,
+          "reserved_tokens": 33683,
+          "remaining_tokens_before": 40239,
+          "known_actual_tokens_before": 39761,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "c7439aa373346e7a998255f4f01bbf441d529c47e67c4d8c064c40454d658717",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 70516,
+              "input_estimate_tokens": 71028,
+              "max_output": 2048,
+              "reserved_tokens": 73076,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 2,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    4606
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    7335
+                  ]
+                ],
+                "input/testgdb.py": [
+                  [
+                    24,
+                    83
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI-helper.py": [
+                  [
+                    0,
+                    56
+                  ],
+                  [
+                    1401,
+                    1471
+                  ]
+                ],
+                "input/src/cysignals/implementation.c": [
+                  [
+                    17728,
+                    17783
+                  ],
+                  [
+                    17846,
+                    17881
+                  ],
+                  [
+                    18019,
+                    18080
+                  ],
+                  [
+                    18103,
+                    18146
+                  ]
+                ],
+                "input/setup.py": [
+                  [
+                    5481,
+                    5637
+                  ]
+                ],
+                "input/debian/cysignals-tools.manpages": [
+                  [
+                    0,
+                    16
+                  ]
+                ],
+                "input/debian/cysignals-tools.install": [
+                  [
+                    22,
+                    44
+                  ]
+                ],
+                "input/debian/clean": [
+                  [
+                    56,
+                    72
+                  ]
+                ],
+                "input/debian/README.Debian": [
+                  [
+                    1623,
+                    1701
+                  ]
+                ],
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py": [
+                  [
+                    5224,
+                    5380
+                  ]
+                ],
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py": [
+                  [
+                    4972,
+                    5128
+                  ]
+                ],
+                "input/.pc/debianization.patch/setup.py": [
+                  [
+                    5779,
+                    5935
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 1,
+              "input_bytes": 31123,
+              "input_estimate_tokens": 31635,
+              "max_output": 2048,
+              "reserved_tokens": 33683,
+              "code": null,
+              "compressed_groups": 4,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    3475
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    3200
+                  ],
+                  [
+                    3795,
+                    4286
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 1,
+          "not_sent_reason": null,
+          "compressed_groups": 4,
+          "retained_source_paths": [
+            "input/debian/rules",
+            "input/debian/adhoc/wrappers/cysignals-CSI",
+            "input/src/scripts/cysignals-CSI",
+            "input/testgdb.py",
+            "input/src/scripts/cysignals-CSI-helper.py",
+            "input/src/cysignals/implementation.c",
+            "input/setup.py",
+            "input/debian/cysignals-tools.manpages",
+            "input/debian/cysignals-tools.install",
+            "input/debian/clean",
+            "input/debian/README.Debian",
+            "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+            "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+            "input/.pc/debianization.patch/setup.py"
+          ],
+          "level": 1,
+          "model_visible_source_ranges": {
+            "input/debian/rules": [
+              [
+                0,
+                3475
+              ]
+            ],
+            "input/debian/adhoc/wrappers/cysignals-CSI": [
+              [
+                0,
+                205
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI": [
+              [
+                0,
+                3200
+              ],
+              [
+                3795,
+                4286
+              ]
+            ]
+          },
+          "attempt": 5,
+          "case_record_id": "20ecd3d1a8ad406e98157222dbf7e585",
+          "global_record_id": "3f9ad3bcec6c475294676fdc140e8e11",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 9911,
+            "completion_tokens": 180,
+            "request_id": "031a643f-6d1e-4fab-b302-9d64fffec5d9",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 30148
+        }
+      },
+      {
+        "attempt": 6,
+        "wire": {
+          "attempt": 6,
+          "actual_body_bytes": 20320,
+          "actual_body_sha256": "7aa9bf9f7086a9a64e0bb7752d00734a0c24b04c5696310f15e8056ddeb64913",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 20320,
+        "reserved_input_tokens": 20832,
+        "max_output": 2048,
+        "reserved_cny": "0.058048",
+        "charged_cny": "0.014286",
+        "usage": {
+          "prompt_tokens": 6491,
+          "completion_tokens": 163
+        },
+        "actions": [
+          "read_log_window",
+          "read_file",
+          "read_file"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 69934,
+          "input_bytes": 20320,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 20832,
+          "max_output": 2048,
+          "reserved_tokens": 22880,
+          "remaining_tokens_before": 30148,
+          "known_actual_tokens_before": 49852,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "7aa9bf9f7086a9a64e0bb7752d00734a0c24b04c5696310f15e8056ddeb64913",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 69934,
+              "input_estimate_tokens": 70446,
+              "max_output": 2048,
+              "reserved_tokens": 72494,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 3,
+              "retained_source_paths": [
+                "input/testgdb.py",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/debian/rules",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/testgdb.py": [
+                  [
+                    0,
+                    1564
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    7335
+                  ]
+                ],
+                "input/debian/rules": [
+                  [
+                    0,
+                    3333
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 1,
+              "input_bytes": 30751,
+              "input_estimate_tokens": 31263,
+              "max_output": 2048,
+              "reserved_tokens": 33311,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 5,
+              "retained_source_paths": [
+                "input/testgdb.py",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/debian/rules",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/testgdb.py": [
+                  [
+                    0,
+                    1564
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    2003
+                  ],
+                  [
+                    3200,
+                    7335
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 2,
+              "input_bytes": 20320,
+              "input_estimate_tokens": 20832,
+              "max_output": 2048,
+              "reserved_tokens": 22880,
+              "code": null,
+              "compressed_groups": 5,
+              "retained_source_paths": [
+                "input/testgdb.py",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/debian/rules",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/testgdb.py": [
+                  [
+                    0,
+                    1000
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    3200,
+                    3961
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 2,
+          "not_sent_reason": null,
+          "compressed_groups": 5,
+          "retained_source_paths": [
+            "input/testgdb.py",
+            "input/debian/adhoc/wrappers/cysignals-CSI",
+            "input/src/scripts/cysignals-CSI",
+            "input/debian/rules",
+            "input/src/scripts/cysignals-CSI-helper.py",
+            "input/src/cysignals/implementation.c",
+            "input/setup.py",
+            "input/debian/cysignals-tools.manpages",
+            "input/debian/cysignals-tools.install",
+            "input/debian/clean",
+            "input/debian/README.Debian",
+            "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+            "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+            "input/.pc/debianization.patch/setup.py"
+          ],
+          "level": 2,
+          "model_visible_source_ranges": {
+            "input/testgdb.py": [
+              [
+                0,
+                1000
+              ]
+            ],
+            "input/debian/adhoc/wrappers/cysignals-CSI": [
+              [
+                0,
+                205
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI": [
+              [
+                3200,
+                3961
+              ]
+            ]
+          },
+          "attempt": 6,
+          "case_record_id": "3d29b285cda5494b85bd1fb4be8acac6",
+          "global_record_id": "b82c286bffea4fc3bd753a62862a1e89",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 6491,
+            "completion_tokens": 163,
+            "request_id": "8de959b9-1d85-4185-a075-a61d27b918c6",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 23494
+        }
+      },
+      {
+        "attempt": 7,
+        "wire": {
+          "attempt": 7,
+          "actual_body_bytes": 20364,
+          "actual_body_sha256": "06b1e4916ce855d7bcc5165357d1341d6484a0ad4d262d48e8c14c73deb47b52",
+          "max_output": 2048,
+          "timeout": 60
+        },
+        "reservation_input_bytes": 20364,
+        "reserved_input_tokens": 20876,
+        "max_output": 2048,
+        "reserved_cny": "0.058136",
+        "charged_cny": "0.014282",
+        "usage": {
+          "prompt_tokens": 6585,
+          "completion_tokens": 139
+        },
+        "actions": [
+          "read_log_window",
+          "read_file"
+        ],
+        "protocol_error": null,
+        "pairable": true,
+        "preflight": {
+          "sent": true,
+          "phase": "evidence",
+          "original_input_bytes": 75214,
+          "input_bytes": 20364,
+          "configured_output_cap": 4096,
+          "stage_output_cap": 4096,
+          "input_estimate_tokens": 20876,
+          "max_output": 2048,
+          "reserved_tokens": 22924,
+          "remaining_tokens_before": 23494,
+          "known_actual_tokens_before": 56506,
+          "unknown_reserved_tokens_before": 0,
+          "body_sha256": "06b1e4916ce855d7bcc5165357d1341d6484a0ad4d262d48e8c14c73deb47b52",
+          "adjustments": [
+            {
+              "level": 0,
+              "input_bytes": 75214,
+              "input_estimate_tokens": 75726,
+              "max_output": 2048,
+              "reserved_tokens": 77774,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 4,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    4606
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    0,
+                    7335
+                  ]
+                ],
+                "input/testgdb.py": [
+                  [
+                    0,
+                    1564
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 1,
+              "input_bytes": 31093,
+              "input_estimate_tokens": 31605,
+              "max_output": 2048,
+              "reserved_tokens": 33653,
+              "code": "next_request_reservation_insufficient",
+              "compressed_groups": 6,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    4000
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    3200,
+                    6961
+                  ]
+                ]
+              }
+            },
+            {
+              "level": 2,
+              "input_bytes": 20364,
+              "input_estimate_tokens": 20876,
+              "max_output": 2048,
+              "reserved_tokens": 22924,
+              "code": null,
+              "compressed_groups": 6,
+              "retained_source_paths": [
+                "input/debian/rules",
+                "input/debian/adhoc/wrappers/cysignals-CSI",
+                "input/src/scripts/cysignals-CSI",
+                "input/testgdb.py",
+                "input/src/scripts/cysignals-CSI-helper.py",
+                "input/src/cysignals/implementation.c",
+                "input/setup.py",
+                "input/debian/cysignals-tools.manpages",
+                "input/debian/cysignals-tools.install",
+                "input/debian/clean",
+                "input/debian/README.Debian",
+                "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+                "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+                "input/.pc/debianization.patch/setup.py"
+              ],
+              "model_visible_source_ranges": {
+                "input/debian/rules": [
+                  [
+                    0,
+                    1000
+                  ]
+                ],
+                "input/debian/adhoc/wrappers/cysignals-CSI": [
+                  [
+                    0,
+                    205
+                  ]
+                ],
+                "input/src/scripts/cysignals-CSI": [
+                  [
+                    3200,
+                    3961
+                  ]
+                ]
+              }
+            }
+          ],
+          "adjustment_steps": 2,
+          "not_sent_reason": null,
+          "compressed_groups": 6,
+          "retained_source_paths": [
+            "input/debian/rules",
+            "input/debian/adhoc/wrappers/cysignals-CSI",
+            "input/src/scripts/cysignals-CSI",
+            "input/testgdb.py",
+            "input/src/scripts/cysignals-CSI-helper.py",
+            "input/src/cysignals/implementation.c",
+            "input/setup.py",
+            "input/debian/cysignals-tools.manpages",
+            "input/debian/cysignals-tools.install",
+            "input/debian/clean",
+            "input/debian/README.Debian",
+            "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+            "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+            "input/.pc/debianization.patch/setup.py"
+          ],
+          "level": 2,
+          "model_visible_source_ranges": {
+            "input/debian/rules": [
+              [
+                0,
+                1000
+              ]
+            ],
+            "input/debian/adhoc/wrappers/cysignals-CSI": [
+              [
+                0,
+                205
+              ]
+            ],
+            "input/src/scripts/cysignals-CSI": [
+              [
+                3200,
+                3961
+              ]
+            ]
+          },
+          "attempt": 7,
+          "case_record_id": "baba463d48eb45479763782504c4a236",
+          "global_record_id": "9b62310b103d4d0c9c97ba58fbbd1a94",
+          "timeout_seconds": 60,
+          "usage": {
+            "prompt_tokens": 6585,
+            "completion_tokens": 139,
+            "request_id": "66234d99-57bf-4cef-80c4-c3e946eff08d",
+            "model": "deepseek-flash"
+          },
+          "error": null,
+          "accounting": "known",
+          "remaining_tokens_after": 16770
+        }
+      }
+    ],
+    "unsent_preflights": [
+      {
+        "sent": false,
+        "phase": "evidence",
+        "original_input_bytes": 72139,
+        "input_bytes": 19827,
+        "configured_output_cap": 4096,
+        "stage_output_cap": 4096,
+        "input_estimate_tokens": 20339,
+        "max_output": 512,
+        "reserved_tokens": 20851,
+        "remaining_tokens_before": 16770,
+        "known_actual_tokens_before": 63230,
+        "unknown_reserved_tokens_before": 0,
+        "body_sha256": "e36be574b7f2a72c0bfaecca750e6e3ac13e5a2e683f00667d1d0b2c0661694b",
+        "adjustments": [
+          {
+            "level": 0,
+            "input_bytes": 72139,
+            "input_estimate_tokens": 72651,
+            "max_output": 2048,
+            "reserved_tokens": 74699,
+            "code": "next_request_reservation_insufficient",
+            "compressed_groups": 5,
+            "retained_source_paths": [
+              "input/src/scripts/cysignals-CSI",
+              "input/debian/adhoc/wrappers/cysignals-CSI",
+              "input/testgdb.py",
+              "input/debian/rules",
+              "input/src/scripts/cysignals-CSI-helper.py",
+              "input/src/cysignals/implementation.c",
+              "input/setup.py",
+              "input/debian/cysignals-tools.manpages",
+              "input/debian/cysignals-tools.install",
+              "input/debian/clean",
+              "input/debian/README.Debian",
+              "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+              "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+              "input/.pc/debianization.patch/setup.py"
+            ],
+            "model_visible_source_ranges": {
+              "input/src/scripts/cysignals-CSI": [
+                [
+                  0,
+                  7335
+                ]
+              ],
+              "input/debian/adhoc/wrappers/cysignals-CSI": [
+                [
+                  0,
+                  205
+                ]
+              ],
+              "input/testgdb.py": [
+                [
+                  0,
+                  1564
+                ]
+              ],
+              "input/debian/rules": [
+                [
+                  0,
+                  4606
+                ]
+              ],
+              "input/src/scripts/cysignals-CSI-helper.py": [
+                [
+                  0,
+                  56
+                ],
+                [
+                  1401,
+                  1471
+                ]
+              ],
+              "input/src/cysignals/implementation.c": [
+                [
+                  17728,
+                  17783
+                ],
+                [
+                  17846,
+                  17881
+                ],
+                [
+                  18019,
+                  18080
+                ],
+                [
+                  18103,
+                  18146
+                ]
+              ],
+              "input/setup.py": [
+                [
+                  5481,
+                  5637
+                ]
+              ],
+              "input/debian/cysignals-tools.manpages": [
+                [
+                  0,
+                  16
+                ]
+              ],
+              "input/debian/cysignals-tools.install": [
+                [
+                  22,
+                  44
+                ]
+              ],
+              "input/debian/clean": [
+                [
+                  56,
+                  72
+                ]
+              ],
+              "input/debian/README.Debian": [
+                [
+                  1623,
+                  1701
+                ]
+              ],
+              "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py": [
+                [
+                  5224,
+                  5380
+                ]
+              ],
+              "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py": [
+                [
+                  4972,
+                  5128
+                ]
+              ],
+              "input/.pc/debianization.patch/setup.py": [
+                [
+                  5779,
+                  5935
+                ]
+              ]
+            }
+          },
+          {
+            "level": 1,
+            "input_bytes": 31041,
+            "input_estimate_tokens": 31553,
+            "max_output": 2048,
+            "reserved_tokens": 33601,
+            "code": "next_request_reservation_insufficient",
+            "compressed_groups": 7,
+            "retained_source_paths": [
+              "input/src/scripts/cysignals-CSI",
+              "input/debian/adhoc/wrappers/cysignals-CSI",
+              "input/testgdb.py",
+              "input/debian/rules",
+              "input/src/scripts/cysignals-CSI-helper.py",
+              "input/src/cysignals/implementation.c",
+              "input/setup.py",
+              "input/debian/cysignals-tools.manpages",
+              "input/debian/cysignals-tools.install",
+              "input/debian/clean",
+              "input/debian/README.Debian",
+              "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+              "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+              "input/.pc/debianization.patch/setup.py"
+            ],
+            "model_visible_source_ranges": {
+              "input/src/scripts/cysignals-CSI": [
+                [
+                  0,
+                  4000
+                ]
+              ],
+              "input/debian/adhoc/wrappers/cysignals-CSI": [
+                [
+                  0,
+                  205
+                ]
+              ],
+              "input/testgdb.py": [
+                [
+                  0,
+                  1564
+                ]
+              ],
+              "input/debian/rules": [
+                [
+                  0,
+                  2138
+                ]
+              ]
+            }
+          },
+          {
+            "level": 2,
+            "input_bytes": 19827,
+            "input_estimate_tokens": 20339,
+            "max_output": 512,
+            "reserved_tokens": 20851,
+            "code": "next_request_reservation_insufficient",
+            "compressed_groups": 7,
+            "retained_source_paths": [
+              "input/src/scripts/cysignals-CSI",
+              "input/debian/adhoc/wrappers/cysignals-CSI",
+              "input/testgdb.py",
+              "input/debian/rules",
+              "input/src/scripts/cysignals-CSI-helper.py",
+              "input/src/cysignals/implementation.c",
+              "input/setup.py",
+              "input/debian/cysignals-tools.manpages",
+              "input/debian/cysignals-tools.install",
+              "input/debian/clean",
+              "input/debian/README.Debian",
+              "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+              "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+              "input/.pc/debianization.patch/setup.py"
+            ],
+            "model_visible_source_ranges": {
+              "input/src/scripts/cysignals-CSI": [
+                [
+                  0,
+                  1000
+                ]
+              ],
+              "input/debian/adhoc/wrappers/cysignals-CSI": [
+                [
+                  0,
+                  205
+                ]
+              ],
+              "input/testgdb.py": [
+                [
+                  0,
+                  761
+                ]
+              ]
+            }
+          }
+        ],
+        "adjustment_steps": 2,
+        "not_sent_reason": "next_request_reservation_insufficient",
+        "compressed_groups": 7,
+        "retained_source_paths": [
+          "input/src/scripts/cysignals-CSI",
+          "input/debian/adhoc/wrappers/cysignals-CSI",
+          "input/testgdb.py",
+          "input/debian/rules",
+          "input/src/scripts/cysignals-CSI-helper.py",
+          "input/src/cysignals/implementation.c",
+          "input/setup.py",
+          "input/debian/cysignals-tools.manpages",
+          "input/debian/cysignals-tools.install",
+          "input/debian/clean",
+          "input/debian/README.Debian",
+          "input/.pc/upstream-autotoolization_pytoolization-harden-build_directory.patch/setup.py",
+          "input/.pc/upstream-autotoolization-harden-pari_gp.patch/setup.py",
+          "input/.pc/debianization.patch/setup.py"
+        ],
+        "level": 2,
+        "model_visible_source_ranges": {
+          "input/src/scripts/cysignals-CSI": [
+            [
+              0,
+              1000
+            ]
+          ],
+          "input/debian/adhoc/wrappers/cysignals-CSI": [
+            [
+              0,
+              205
+            ]
+          ],
+          "input/testgdb.py": [
+            [
+              0,
+              761
+            ]
+          ]
+        }
+      }
+    ],
+    "tools": [
+      {
+        "tool": "list_files",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_log_window",
+        "ok": true,
+        "error": null,
+        "path": "input/initial-build.log",
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": 1990,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/adhoc/wrappers/cysignals-CSI",
+        "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/src/scripts/cysignals-CSI",
+        "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/rules",
+        "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/src/scripts/cysignals-CSI",
+        "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5",
+        "offset": 3795,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "search_text",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/src/scripts/cysignals-CSI",
+        "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5",
+        "offset": 0,
+        "end_offset": 3200,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/rules",
+        "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03",
+        "offset": 0,
+        "end_offset": 400,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "list_files",
+        "ok": true,
+        "error": null,
+        "path": null,
+        "sha256": null,
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/src/scripts/cysignals-CSI",
+        "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5",
+        "offset": 3200,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/adhoc/wrappers/cysignals-CSI",
+        "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/testgdb.py",
+        "sha256": "35c442a6eb7e9db413afcaf995ed0cadf8e387c2ba6dc89f1cdb15a1eb5179ce",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_log_window",
+        "ok": true,
+        "error": null,
+        "path": "input/initial-build.log",
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": 2050,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/adhoc/wrappers/cysignals-CSI",
+        "sha256": "3ae0edb2100e8d609d66a6db44a5458f2333396fa98243fa7910976fcf4b2e8c",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/debian/rules",
+        "sha256": "d0cf7b1e885211c656d889739af61b9429b686e271da233a969a20880090af03",
+        "offset": 0,
+        "end_offset": null,
+        "log_line_start": null,
+        "cached": false
+      },
+      {
+        "tool": "read_log_window",
+        "ok": true,
+        "error": null,
+        "path": "input/initial-build.log",
+        "sha256": null,
+        "offset": null,
+        "end_offset": null,
+        "log_line_start": 2050,
+        "cached": false
+      },
+      {
+        "tool": "read_file",
+        "ok": true,
+        "error": null,
+        "path": "input/src/scripts/cysignals-CSI",
+        "sha256": "28f650c560471d471be4bee99071d05e2a2fe6a46d080b551d3aa626df06e1c5",
+        "offset": 0,
+        "end_offset": 3200,
+        "log_line_start": null,
+        "cached": false
+      }
+    ],
+    "progress": [
+      {
+        "attempt": 1,
+        "new_source_chars": 0,
+        "new_log_lines": 58,
+        "new_search_results": 0,
+        "new_files": 91,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 2,
+        "new_source_chars": 12146,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 3,
+        "new_source_chars": 1135,
+        "new_log_lines": 0,
+        "new_search_results": 1,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 4,
+        "new_source_chars": 0,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": false,
+        "consecutive_without_new_evidence": 1
+      },
+      {
+        "attempt": 5,
+        "new_source_chars": 1505,
+        "new_log_lines": 0,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 6,
+        "new_source_chars": 0,
+        "new_log_lines": 5,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      },
+      {
+        "attempt": 7,
+        "new_source_chars": 0,
+        "new_log_lines": 5,
+        "new_search_results": 0,
+        "new_files": 0,
+        "new_knowledge_results": 0,
+        "candidate_changed": 0,
+        "new_evidence": true,
+        "consecutive_without_new_evidence": 0
+      }
+    ],
+    "final_diagnosis": {
+      "stage": "test",
+      "log_lines": [
+        2056,
+        1656,
+        2068
+      ],
+      "hypothesis": "Initial failure candidates require source evidence before a repair hypothesis can be confirmed.",
+      "supporting_evidence": [
+        "help2man: can't get `--help' info from /<<BUILDDIR>>/cysignals-1.10.2+ds/debian/adhoc/wrappers/cysignals-CSI",
+        "dpkg-source: warning: failed to verify signature on ./cysignals_1.10.2+ds-3build1.dsc",
+        "E: Build failure (dpkg-buildpackage died)"
+      ],
+      "opposing_evidence": [],
+      "missing_information": [
+        "Current source versions and causal relationship to the failure"
+      ],
+      "next_step": "Inspect relevant source and trace the error chain.",
+      "id": "D1",
+      "source_versions": {},
+      "environment": {
+        "schema_version": "environment.1",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64->x86_64",
+        "ecosystem": "debian",
+        "build_system": "autotools",
+        "toolchain_version": "unknown",
+        "discovery": {
+          "ecosystem": [
+            "debian"
+          ],
+          "build_system": [
+            "autotools",
+            "python",
+            "make"
+          ]
+        }
+      },
+      "status": "hypothesis",
+      "root_cause_confirmed": false
+    }
+  }
+}

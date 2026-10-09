@@ -1,0 +1,157 @@
+{
+  "run_id": "20261009T221525",
+  "revision": 2,
+  "frozen_code_commit": "bc0d9a326ef73df7581ff671f811becded196d73",
+  "first_failed_smoke_preserved": true,
+  "prior_accounting_prefix_unchanged": true,
+  "new_verified_repairs": 0,
+  "http_attempts_total": 16,
+  "http_cap": 30,
+  "smoke_http_total": 6,
+  "smoke_cap": 6,
+  "full_builds": 1,
+  "build_cap": 4,
+  "known_input_tokens": 115089,
+  "known_output_tokens": 2480,
+  "unknown_usage_records": 0,
+  "cost_estimate_cny": 0.250018,
+  "cost_cap_cny": 3,
+  "is_invoice": false,
+  "results": {
+    "smoke": {
+      "label": "smoke",
+      "code_commit": "bc0d9a326ef73df7581ff671f811becded196d73",
+      "agent_version": "0.4.3",
+      "termination": {
+        "kind": "model_finished",
+        "code": "finish",
+        "message": "Synthetic communication check complete. `input/probe.txt` was read at sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb, and a unique local edit changed the obsolete label `before` to `after` (old_text/new_text matched once), producing after-sha256 7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919. Transaction 292ef90f0b3040aaa2ea9f6b0a60f895 committed; policy check passed; diff is exactly `-before` / `+after`. No build was performed and no target build success is claimed. Candidate static checks are unverified and independent replay/target validation remain required.",
+        "candidate_has_net_modifications": true
+      },
+      "http_attempts": 3,
+      "elapsed_seconds": 4.079,
+      "known_input_tokens": 8172,
+      "known_output_tokens": 487,
+      "known_tokens": 8659,
+      "unknown_reserved_tokens": 0,
+      "remaining_tokens": 71341,
+      "cost_estimate_cny": 0.02024,
+      "candidate": {
+        "baseline_sha256": "6d94371b2601a1eeaff7d652c743f0ba881a9f2c5c5ef72becf7fd8b1840cdc1",
+        "candidate_sha256": "fd4581a21c26d62a01053914806cfc57a23d9d6531a8f0b699d707bd9893290e",
+        "modified_paths": [
+          "input/probe.txt"
+        ],
+        "changes": [
+          {
+            "path": "input/probe.txt",
+            "before": {
+              "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+              "mode": 420
+            },
+            "after": {
+              "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+              "mode": 420
+            },
+            "kind": "modify"
+          }
+        ],
+        "diff": "--- a/input/probe.txt\n+++ b/input/probe.txt\n@@ -1 +1 @@\n-before\n+after\n",
+        "verification_status": "unverified",
+        "input_sha256": "00cfb45c3b08443347ea1a8176e74b015668c0112e0f0e72b68b6b84a5b93d02",
+        "environment_sha256": "9d923dd5f061456581be1416b4f4bda68462b7973b9eb9d958149e64bddb7d4a",
+        "target_arch": "aarch64"
+      },
+      "tool_count": 3,
+      "apply_edits_calls": 1,
+      "diagnosis_count": 2,
+      "knowledge_ids": [],
+      "disk_check": true,
+      "interface_passed": true
+    },
+    "A": {
+      "label": "A",
+      "code_commit": "c9f38acb07f74cd74495b3d0a1d8c64dc037ac04",
+      "agent_version": "0.4.1",
+      "termination": {
+        "kind": "budget_exhausted",
+        "code": "token_budget_exhausted"
+      },
+      "http_attempts": 3,
+      "elapsed_seconds": 3.305,
+      "known_input_tokens": 37542,
+      "known_output_tokens": 312,
+      "known_tokens": 37854,
+      "unknown_reserved_tokens": 0,
+      "remaining_tokens": 42146,
+      "cost_estimate_cny": 0.07758,
+      "candidate": {
+        "baseline_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+        "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+        "modified_paths": [],
+        "changes": [],
+        "diff": "",
+        "verification_status": "unverified",
+        "input_sha256": "eeb9dd5f5f7e1bc2ca27b59e589110a46a76683672d193ef226f011d61932392",
+        "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
+        "target_arch": "x86_64"
+      },
+      "tool_count": 4,
+      "apply_edits_calls": 0,
+      "diagnosis_count": 1,
+      "knowledge_ids": [],
+      "validation_status": "no_candidate",
+      "repair_verified": false,
+      "clean_replay_status": "passed",
+      "source_roundtrip": {
+        "status": "not_run_no_candidate"
+      },
+      "precise_termination_reason": "next_request_reservation_insufficient",
+      "next_request_reconstruction_sha256": "7ea052bed977de4e5769aa15a7eb4433ae3798b18b9e54626fd4817e822400ef",
+      "next_required_reservation_tokens": 65271
+    },
+    "B": {
+      "label": "B",
+      "code_commit": "bc0d9a326ef73df7581ff671f811becded196d73",
+      "agent_version": "0.4.3",
+      "termination": {
+        "kind": "budget_exhausted",
+        "code": "next_request_reservation_insufficient",
+        "remaining_tokens": 16770,
+        "required_reservation_tokens": 20851,
+        "adjustment_steps": 2,
+        "candidate_has_net_modifications": false
+      },
+      "http_attempts": 7,
+      "elapsed_seconds": 9.556,
+      "known_input_tokens": 62089,
+      "known_output_tokens": 1141,
+      "known_tokens": 63230,
+      "unknown_reserved_tokens": 0,
+      "remaining_tokens": 16770,
+      "cost_estimate_cny": 0.133306,
+      "candidate": {
+        "baseline_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+        "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+        "modified_paths": [],
+        "changes": [],
+        "diff": "",
+        "verification_status": "unverified",
+        "input_sha256": "eeb9dd5f5f7e1bc2ca27b59e589110a46a76683672d193ef226f011d61932392",
+        "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
+        "target_arch": "x86_64"
+      },
+      "tool_count": 18,
+      "apply_edits_calls": 0,
+      "diagnosis_count": 1,
+      "knowledge_ids": [],
+      "validation_status": "no_candidate",
+      "repair_verified": false,
+      "clean_replay_status": "passed",
+      "source_roundtrip": {
+        "status": "not_run_no_candidate"
+      }
+    }
+  },
+  "ready": "not_run_current_rc3_network_and_model_injection_block"
+}
