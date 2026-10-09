@@ -599,6 +599,97 @@ def source_roundtrip(workspace,output,modified_paths):
     return result
 
 
+def to_build_feedback(validation,output):
+    """Read a host validation record into development feedback; launch/write nothing.
+
+    Package control was audited by validate_target. Recheck retained bytes here so
+    missing or changed evidence cannot become verified feedback after conversion.
+    """
+    if not isinstance(validation,dict):
+        raise ValueError('validation_record_must_be_object')
+    output=no_links(output)
+    identities={key:validation.get(key) for key in ('candidate_sha256','environment_sha256')}
+    if any(not isinstance(value,str) or not re.fullmatch(r'[a-f0-9]{64}',value) for value in identities.values()):
+        raise ValueError('feedback_requires_candidate_and_environment_hashes')
+    profile=validation.get('profile')
+    package_target=profile.get('architecture') if isinstance(profile,dict) else None
+    target={'amd64':'x86_64','arm64':'aarch64'}.get(package_target)
+    if target is None:
+        raise ValueError('feedback_requires_supported_target_profile')
+    status={'success':'succeeded','build_failed':'failed','environment_error':'environment_error',
+            'cancelled':'cancelled'}.get(validation.get('status'),'unverified')
+    exit_code=validation.get('exit_code')
+    if exit_code is not None and type(exit_code) is not int:
+        exit_code=None
+        status='unverified'
+    if status=='failed' and exit_code in (None,0):
+        status='unverified'
+    reasons={'succeeded':'Target build completed and package artifacts were audited.',
+             'failed':'Target build exited unsuccessfully.',
+             'environment_error':'Target build environment did not complete validation.',
+             'cancelled':'Target build was cancelled.',
+             'unverified':'Target build evidence is unverified.'}
+    reason=validation.get('reason')
+    reason=reason[:3500] if isinstance(reason,str) and reason.strip() else reasons[status]
+    log_path,log_sha256,summary=None,None,'Target build log evidence is unavailable.'
+    try:
+        log=ordinary(output/'target-build.log')
+        actual_log_hash=file_digest(log)
+        expected_log_hash=validation.get('build_log_sha256')
+        if expected_log_hash is not None and expected_log_hash!=actual_log_hash:
+            raise ValueError('feedback_log_checksum_mismatch')
+        with log.open('rb') as stream:
+            stream.seek(max(0,log.stat().st_size-16384))
+            tail=stream.read(16384).decode('utf-8',errors='replace')
+        summary='\n'.join(tail.splitlines()[-40:])[-4000:].strip() or 'Target build log is empty.'
+        log_path,log_sha256=str(log),actual_log_hash
+    except (OSError,ValueError):
+        pass
+    artifacts=[]
+    if status=='succeeded':
+        build=validation.get('build')
+        try:
+            if (validation.get('verification_status')!='verified' or exit_code!=0 or log_sha256 is None
+                    or validation.get('build_log_sha256')!=log_sha256 or not isinstance(build,dict)
+                    or build.get('status')!='success' or build.get('exit_code')!=0
+                    or build.get('target_arch')!=package_target or not isinstance(build.get('artifacts'),list)):
+                raise ValueError('feedback_missing_audited_build_evidence')
+            seen=set()
+            for entry in build['artifacts']:
+                if not isinstance(entry,dict) or not isinstance(entry.get('name'),str):
+                    raise ValueError('feedback_invalid_artifact_record')
+                name=entry['name']
+                if not name.endswith('.deb'):
+                    continue
+                if (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name) or name in seen
+                        or entry.get('architecture') not in {package_target,'all'}
+                        or type(entry.get('bytes')) is not int or entry['bytes']<=0
+                        or not isinstance(entry.get('sha256'),str) or not re.fullmatch(r'[a-f0-9]{64}',entry['sha256'])):
+                    raise ValueError('feedback_invalid_binary_artifact')
+                path=ordinary(output/'artifacts'/name)
+                if path.stat().st_size!=entry['bytes'] or file_digest(path)!=entry['sha256']:
+                    raise ValueError('feedback_artifact_bytes_changed')
+                with path.open('rb') as stream:
+                    if stream.read(8)!=b'!<arch>\n':
+                        raise ValueError('feedback_artifact_package_format_mismatch')
+                seen.add(name)
+                artifacts.append({'path':str(path),'size':entry['bytes'],'sha256':entry['sha256'],'kind':'deb',
+                                  'target_arch':target,'package_architecture':entry['architecture'],
+                                  'package':entry.get('package')})
+            if not artifacts or len(artifacts)>100:
+                raise ValueError('feedback_requires_bounded_binary_artifacts')
+        except (OSError,ValueError,KeyError,TypeError):
+            status,artifacts='unverified',[]
+            reason='Target build evidence is missing, invalid, or changed.'
+    feedback={'schema_version':'build-feedback.1','status':status,**identities,'target_arch':target,
+              'exit_code':exit_code,'exit_reason':reason,'log_path':log_path,'log_sha256':log_sha256,
+              'log_summary':summary,'artifacts':artifacts,
+              'verification_status':'verified' if status=='succeeded' and artifacts else 'unverified'}
+    if isinstance(validation.get('validation_environment_sha256'),str):
+        feedback['validation_environment_sha256']=validation['validation_environment_sha256']
+    return feedback
+
+
 def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
@@ -694,4 +785,5 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
                       build_log_sha256=file_digest(log) if log.exists() else None)
         meter.finish(attempt_id,result['status'],release=cleanup_ok)
         write_json(output/'validation.json',result)
+        write_json(output/'build-feedback.json',to_build_feedback(result,output))
     return result

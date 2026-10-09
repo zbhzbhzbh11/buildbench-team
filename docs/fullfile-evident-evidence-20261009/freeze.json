@@ -1,0 +1,91 @@
+{
+  "schema_version": "formal-experiment-freeze.1",
+  "run_id": "20261009T190000",
+  "code_commit": "99531d30520c93eccf558e23d09034ed95cdd5ae",
+  "agent_tree_sha256": "a1a45345568226603eaf4229d760ab81b86613e1b53470130c2ce42c5918817e",
+  "base_commit": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "created_utc": "2026-10-09T12:25:18.745594+00:00",
+  "cases": [
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+  ],
+  "budgets": {
+    "max_cny": 10,
+    "max_http_attempts": 90,
+    "per_provider": 30,
+    "smoke": 6,
+    "per_case": 12,
+    "builds": 9,
+    "build_concurrency": 1,
+    "case_seconds": 600,
+    "case_tokens": 80000,
+    "output_tokens": 16000,
+    "http_seconds": 60,
+    "build_seconds": 1800
+  },
+  "profiles": {
+    "openai": {
+      "base_url": "https://ai.novacode.top/v1",
+      "model": "gpt-5.6-luna",
+      "protocol": "responses",
+      "mode": "native",
+      "credential_env": "LUNA_API_KEY",
+      "parameters": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "deepseek": {
+      "base_url": "https://api.deepseek.com",
+      "model": "deepseek-flash",
+      "protocol": "responses",
+      "mode": "native",
+      "credential_env": "DEEPSEEK_API_KEY",
+      "parameters": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "longcat": {
+      "base_url": "https://api.longcat.chat/openai/v1",
+      "model": "LongCat-2.0",
+      "protocol": "chat_completions",
+      "mode": "json",
+      "credential_env": "LONGCAT_API_KEY",
+      "parameters": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    }
+  },
+  "validation_mode": "formal_initial_log_only_then_exit_host_validation",
+  "official_snapshot": "/home/han/fullfile-evident-success-first-20261009T190000/official/agent",
+  "prices_cny_per_million": {
+    "openai": {
+      "input": 2,
+      "output": 10,
+      "basis": "existing_novacode_conservative_estimate"
+    },
+    "deepseek": {
+      "input": 2,
+      "output": 8,
+      "basis": "official_peak_no_cache_2026-10-09"
+    },
+    "longcat": {
+      "input": 2,
+      "output": 8,
+      "basis": "official_no_cache_2026-10-09"
+    }
+  },
+  "price_warning": "budget estimates, not invoices",
+  "planned_layers": [
+    "offline",
+    "synthetic_smoke",
+    "two_baseline_builds",
+    "six_formal_case_runs_and_candidate_builds",
+    "official_check_ready_package"
+  ]
+}

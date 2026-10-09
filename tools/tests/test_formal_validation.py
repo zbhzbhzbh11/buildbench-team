@@ -108,7 +108,7 @@ class FormalValidationTests(unittest.TestCase):
         (source/'debian/control').write_text('Source: example\n\nPackage: example-native\nArchitecture: any\n\nPackage: example-data\nArchitecture: all\n')
         artifacts=root/'artifacts'
         artifacts.mkdir()
-        files={'example-native_1.0_arm64.deb':b'native payload','example-data_1.0_all.deb':b'data payload'}
+        files={'example-native_1.0_arm64.deb':b'!<arch>\nnative payload','example-data_1.0_all.deb':b'!<arch>\ndata payload'}
         for name,data in files.items():
             (artifacts/name).write_bytes(data)
         sums=''.join(' '+hashlib.sha256(data).hexdigest()+' '+str(len(data))+' '+name+'\n' for name,data in files.items())
@@ -261,6 +261,10 @@ class FormalValidationTests(unittest.TestCase):
             self.assertEqual(result['environment_sha256'],environment_hash)
             self.assertEqual(meter.summary()['build_calls'],1)
             self.assertFalse(meter.summary()['active_or_uncertain'])
+            feedback=json.loads((output/'build-feedback.json').read_text(encoding='utf-8'))
+            from agent.src.feedback import consume_feedback
+            consumed=consume_feedback(feedback,candidate,environment_hash,'arm64',development=True)
+            self.assertEqual(consumed['verification_status'],'verified')
 
     def test_failed_or_timed_out_target_validation_never_verifies(self):
         self.assertTrue(hasattr(self.module(),'validate_target'), 'explicit target build backend missing')
@@ -279,6 +283,32 @@ class FormalValidationTests(unittest.TestCase):
                 self.assertEqual(meter.summary()['build_calls'],1)
                 if not timeout:
                     self.assertEqual(len(result['validation_environment_sha256']),64)
+                feedback=json.loads((output/'build-feedback.json').read_text(encoding='utf-8'))
+                from agent.src.feedback import consume_feedback
+                consumed=consume_feedback(feedback,candidate,environment_hash,'aarch64',development=True)
+                self.assertEqual(consumed['status'],'environment_error' if timeout else 'failed')
+                self.assertEqual(consumed['verification_status'],'unverified')
+
+    def test_cancelled_target_validation_saves_unverified_feedback_before_reraising(self):
+        from agent.src.feedback import consume_feedback
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            module,source,case,output,commands=self.validation_fixture(root)
+            meter=module.BuildMeter(root/'meter.json')
+            candidate=module.tree_digest({'input/'+name:info for name,info in module.tree_state(source).items()})
+            environment={'schema_version':'environment.1','target_arch':'aarch64','ecosystem':'debian'}
+            environment_hash=hashlib.sha256((json.dumps(environment,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+            def cancel(command,**kwargs):
+                if command[:2]==['docker','run']:
+                    raise KeyboardInterrupt()
+                return commands(command,**kwargs)
+            with patch.object(module.subprocess,'run',side_effect=cancel),self.assertRaises(KeyboardInterrupt):
+                module.validate_target(source,case,output,meter,candidate,environment_hash,environment=environment)
+            feedback=json.loads((output/'build-feedback.json').read_text(encoding='utf-8'))
+            consumed=consume_feedback(feedback,candidate,environment_hash,'arm64',development=True)
+            self.assertEqual(consumed['status'],'cancelled')
+            self.assertEqual(consumed['verification_status'],'unverified')
+            self.assertFalse(meter.summary()['active_or_uncertain'])
 
     def test_target_image_index_is_inspected_for_the_requested_platform(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -400,6 +430,77 @@ class FormalValidationTests(unittest.TestCase):
             (after/'input/debian/rules').write_text(original+'\noverride_dh_auto_test:\n\tpytest --collect-only\n')
             with self.assertRaises(ValueError):
                 module.clean_replay(before,after,root/'collect-audit')
+
+    def feedback_fixture(self,root):
+        module=self.module()
+        self.assertTrue(hasattr(module,'to_build_feedback'),'unified development feedback converter missing')
+        source,artifacts,case,dpkg=self.artifact_fixture(root)
+        with patch.object(module.subprocess,'run',side_effect=dpkg):
+            audited=module.audit_artifacts(artifacts,case,source,exit_code=0)
+        (root/'target-build.log').write_text('compiler output\n'+('completed line\n'*1000),encoding='utf-8')
+        validation={'status':'success','verification_status':'verified','candidate_sha256':'1'*64,'environment_sha256':'2'*64,
+                    'profile':{'architecture':'arm64','platform':'linux/arm64'},'exit_code':0,'build':audited,
+                    'build_log_sha256':hashlib.sha256((root/'target-build.log').read_bytes()).hexdigest()}
+        return module,validation
+
+    def test_build_feedback_conversion_matches_development_consumer_and_formal_rejects(self):
+        from agent.src.feedback import consume_feedback
+        from agent.src.common import AgentError
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            module,validation=self.feedback_fixture(root)
+            with patch.object(module.subprocess,'run',side_effect=AssertionError('conversion must never launch a command')):
+                feedback=module.to_build_feedback(validation,root)
+            self.assertEqual(feedback['schema_version'],'build-feedback.1')
+            self.assertEqual(feedback['status'],'succeeded')
+            self.assertEqual(feedback['target_arch'],'aarch64')
+            self.assertEqual({item['package_architecture'] for item in feedback['artifacts']},{'all','arm64'})
+            self.assertTrue(all(item['target_arch']=='aarch64' for item in feedback['artifacts']))
+            self.assertLessEqual(len(feedback['log_summary']),4000)
+            self.assertEqual(feedback['log_sha256'],validation['build_log_sha256'])
+            self.assertTrue(Path(feedback['log_path']).is_absolute())
+            self.assertIn('completed line',feedback['log_summary'])
+            self.assertEqual(consume_feedback(feedback,'1'*64,'2'*64,'aarch64',development=True)['verification_status'],'verified')
+            with self.assertRaises(AgentError):
+                consume_feedback(feedback,'1'*64,'2'*64,'aarch64',development=False)
+            for candidate,environment,target in [('3'*64,'2'*64,'aarch64'),('1'*64,'3'*64,'aarch64'),('1'*64,'2'*64,'x86_64')]:
+                with self.subTest(candidate=candidate,environment=environment,target=target),self.assertRaises(AgentError):
+                    consume_feedback(feedback,candidate,environment,target,development=True)
+            self.assertFalse((root/'build-feedback.json').exists(),'pure converter must not write an artifact')
+
+    def test_build_feedback_failure_statuses_and_invalid_artifacts_stay_unverified(self):
+        from agent.src.feedback import consume_feedback
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            module,validation=self.feedback_fixture(root)
+            for status,mapped,exit_code in [('build_failed','failed',1),('environment_error','environment_error',124),
+                                            ('cancelled','cancelled',None),('invalid_artifacts','unverified',0),
+                                            ('unverified','unverified',None)]:
+                with self.subTest(status=status):
+                    feedback=module.to_build_feedback({**validation,'status':status,'verification_status':'unverified','exit_code':exit_code},root)
+                    consumed=consume_feedback(feedback,'1'*64,'2'*64,'aarch64',development=True)
+                    self.assertEqual(consumed['status'],mapped)
+                    self.assertEqual(consumed['verification_status'],'unverified')
+                    self.assertEqual(consumed['artifacts'],[])
+            empty=module.to_build_feedback({**validation,'build':{**validation['build'],'artifacts':[]}},root)
+            self.assertEqual(empty['status'],'unverified')
+            self.assertEqual(empty['verification_status'],'unverified')
+            log=(root/'target-build.log').read_bytes()
+            for payload in (None,b'changed log'):
+                with self.subTest(log=payload):
+                    if payload is None:
+                        (root/'target-build.log').unlink()
+                    else:
+                        (root/'target-build.log').write_bytes(payload)
+                    invalid_log=module.to_build_feedback(validation,root)
+                    self.assertEqual(invalid_log['status'],'unverified')
+                    self.assertEqual(invalid_log['log_sha256'],None)
+                    self.assertEqual(consume_feedback(invalid_log,'1'*64,'2'*64,'aarch64',development=True)['verification_status'],'unverified')
+            (root/'target-build.log').write_bytes(log)
+            (root/'artifacts/example-native_1.0_arm64.deb').write_bytes(b'tampered')
+            changed=module.to_build_feedback(validation,root)
+            self.assertEqual(changed['verification_status'],'unverified')
+            self.assertEqual(changed['artifacts'],[])
 
 
 if __name__ == '__main__':

@@ -38,9 +38,9 @@
 - `ModelResponse.calls/history/usage/error/pairable/status`、`ToolCall.id/name/decision/error`；`TransportError.code/stage/recoverable`。
 - `Ledger(path, max_cny=10, max_attempts=90, provider_limits=None)`，`reserve(provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis) -> attempt_id` 原子持久记录；`settle(attempt_id, usage=None, error=None)` 结算已知/保留未知；`summary() -> dict`。stage 固定 smoke/case1/case2/hello；限制 6/12/12（hello 从总模型额度中扣除）。CaseBudget 独立限制同一运行总时间/Token，重试全入账。
 
-- [ ] 先写 wire 回放、截断、native ID、非法 JSON、不同模型 key 隔离、账本重启/未知用量/辅助调用/超限失败测试，运行看到缺失行为。
-- [ ] 从 `57e04d777027c3a5f41d933211bdfa0cf2b49152` 的 Provider/capabilities 选择性移植，改为注册接口；不改旧 `llm_client.py`，不新增收费调用。
-- [ ] 运行 `python -m unittest src.tests.test_providers src.tests.test_budget -v`，所有测试通过。
+- [x] 先写 wire 回放、截断、native ID、非法 JSON、不同模型 key 隔离、账本重启/未知用量/辅助调用/超限失败测试，运行看到缺失行为。
+- [x] 从 `57e04d777027c3a5f41d933211bdfa0cf2b49152` 的 Provider/capabilities 选择性移植，改为注册接口；不改旧 `llm_client.py`，不新增收费调用。
+- [x] 运行 `python -m unittest src.tests.test_providers src.tests.test_budget -v`，所有测试通过。
 
 ## Task 2: 版本化文件和事务（独立工作者）
 
@@ -52,9 +52,9 @@
 - `candidate() -> dict` 给出 baseline_sha256、candidate_sha256、modified_paths、净差异/模式、verification_status="unverified"；`replay(destination)` 干净目录重放并核对哈希。保留原事务实现的适用测试。
 - 新文件只有源码/构建/测试文本类型，禁止二进制/输入元数据/越界/测试绕过，保留兼容修改的断言和覆盖。
 
-- [ ] 先写完整/部分读取、唯一片段、过期、模式、CRLF、创建、跨文件失败和恢复、净撤回、重放、缓存与测试绕过测试，观察失败。
-- [ ] 实现通用工具，不设 3 文件/150 行经验硬限制；遵守文件资源安全上限。
-- [ ] 运行 `python -m unittest src.tests.test_source_tools -v`，Windows 排除权限缺失测试并在 WSL 补测。
+- [x] 先写完整/部分读取、唯一片段、过期、模式、CRLF、创建、跨文件失败和恢复、净撤回、重放、缓存与测试绕过测试，观察失败。
+- [x] 实现通用工具，不设 3 文件/150 行经验硬限制；遵守文件资源安全上限。
+- [x] 运行 `python -m unittest src.tests.test_source_tools -v`，Windows 排除权限缺失测试并在 WSL 补测。
 
 ## Task 3: 环境、诊断、检索与反馈（独立工作者）
 
@@ -66,25 +66,33 @@
 - `Retriever(enabled=True, entries_path=None)`，`search(query, environment, stage=None, limit=3) -> dict`，返回 knowledge_version/items/query；条件过滤先于关键词排序，无命中可空，有限文本，符号精确保留，版本缓存。
 - `consume_feedback(feedback, candidate_sha256, environment_sha256, target_arch, *, development=False) -> dict`；正式模式拒绝，开发模式检查 status/hash/架构/产物等；无实际产物不能 verified。
 
-- [ ] 先写三架构/生态合同、因果链日志、适用条件/版本/空结果/关闭 RAG、候选或环境过期反馈、正式构建不可用测试。
-- [ ] 只写小型原创知识条目，source/provenance/license/version/conditions/symptom/risk 齐全。EvidenT 仅启发机制，不复制 CSV/MCP 或隐含模型分析调用。
-- [ ] 运行 `python -m unittest src.tests.test_reasoning -v`，所有测试通过。
+- [x] 先写三架构/生态合同、因果链日志、适用条件/版本/空结果/关闭 RAG、候选或环境过期反馈、正式构建不可用测试。
+- [x] 只写小型原创知识条目，source/provenance/license/version/conditions/symptom/risk 齐全。EvidenT 仅启发机制，不复制 CSV/MCP 或隐含模型分析调用。
+- [x] 运行 `python -m unittest src.tests.test_reasoning -v`，所有测试通过。
 
 ## Task 4: 正式入口和单控制器（协调者，消费任务 1–3）
 
 **Files:** `agent/src/controller.py`, `tool_registry.py`, `runtime_config.py`, 修改 main/manifest/version/README；`tests/test_runtime.py`。
 
-- [ ] 先写注册工具全流程（diagnose/read/edit/finish）、多操作冲突、预算终止一致状态、工具失败恢复/停滞策略、独立包启动和官方 schema 测试并确认 RED。
-- [ ] 控制器只调用一个 Provider，所有请求先 reserve 后 settle，传输重试最多 2 次/有限格式纠正。只读批量允许，读取和修改混用拒绝，事务单独执行，finish 独占。
-- [ ] 写版本和可关闭检索摘要/候选记录/脱敏日志；关键初始日志固定，成对 native 历史作为整组压缩。同版本重复读取不硬终止，有新证据继续，软停滞提示后才停止。
-- [ ] 执行 Windows/WSL 全套适用测试，旧原型测试的合法语义变化明确更新；保留旧开发入口验证。
+- [x] 先写注册工具全流程（diagnose/read/edit/finish）、多操作冲突、预算终止一致状态、工具失败恢复/停滞策略、独立包启动和官方 schema 测试并确认 RED。
+- [x] 控制器只调用一个 Provider，所有请求先 reserve 后 settle，传输重试最多 2 次/有限格式纠正。只读批量允许，读取和修改混用拒绝，事务单独执行，finish 独占。
+- [x] 写版本和可关闭检索摘要/候选记录/脱敏日志；关键初始日志固定，成对 native 历史作为整组压缩。同版本重复读取不硬终止，有新证据继续，软停滞提示后才停止。
+- [x] 执行 Windows/WSL 全套适用测试，旧原型测试的合法语义变化明确更新；保留旧开发入口验证。
 
 ## Task 5: 有限验证、许可与交付（协调者）
 
 **Files:** 版本化来源/架构/测试/能力报告，脱敏配置样例，必要宿主工具和离线测试；原始数据仓库外。
 
-- [ ] 核查固定来源提交、MIT 许可、知识来源；补齐冻结日常清单索引（main 无此清单时选取来源提交的元数据），不引入源码/历史答案。
-- [ ] 构建 run manifest 和持久费用账本，核查配置与价格依据。三模型串行相同合成 read/edit/finish；再两个指定真实 Case，每模型一次。
-- [ ] 每原树一次同环境对照；候选净补丁/干净重放/源包一致/目标构建/产物审计；环境不足分别记录未运行和失败，绝不换题或扩大预算。
-- [ ] 官方 `bb --help`, check, ready（遵守禁网/凭据合同），独立 package；记录 ZIP/SHA 与准确 ready 状态。
-- [ ] 全分支独立审查并修复重要问题；检查敏感内容和许可，更新外部进度，明确路径提交并正常 push；验证工作树干净和远端 SHA。
+- [x] 核查固定来源提交、MIT 许可、知识来源；补齐冻结日常清单索引（main 无此清单时选取来源提交的元数据），不引入源码/历史答案。
+- [x] 构建 run manifest 和持久费用账本，核查配置与价格依据。三模型串行相同合成 read/edit/finish；再两个指定真实 Case，每模型一次。
+- [x] 每原树一次同环境对照；候选净补丁/干净重放/源包一致/目标构建/产物审计；环境不足分别记录未运行和失败，绝不换题或扩大预算。
+- [x] 官方 `bb --help`, check, ready（遵守禁网/凭据合同），独立 package；记录 ZIP/SHA 与准确 ready 状态。
+- [x] 全分支独立审查并修复重要问题；检查敏感内容和许可，更新外部进度，明确路径提交并正常 push；验证工作树干净和远端 SHA。
+
+## 执行记录
+
+- 按已授权任务直接执行内部计划，使用现有仓库的 feature 分支；不另开工作树，不重复设计审批。
+- 工程集成、有限测试、审计、打包和报告已执行；check通过，ready失败及真实无修改已在报告列明。勾选表示步骤执行，不表示修复成功。
+- 实测发现墙钟回拨与 Docker 多平台查询问题，新增 RED→GREEN 修复。Luna 旧记录保留，DS/LC与最终包新冻结，不将六条当同版本公平对照。
+- 六候选与原树完全相同，独立重放/源包检查后引用绑定原树证据；没有六次冗余目标构建。总3次完整构建、28次HTTP，未扩大样本。
+- 分支收尾遵循用户已选的正常推送方式；不创建PR、合并main或上传官方。

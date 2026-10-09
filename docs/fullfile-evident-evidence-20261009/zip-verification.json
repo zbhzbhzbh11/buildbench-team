@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "files": 37,
+  "bytes": 98197,
+  "sha256": "9bd2b909ee7f747c16b6cbc5cced800a4cf7554e99f0a5e7fea25243e5eb673f",
+  "code_commit": "c9f38acb07f74cd74495b3d0a1d8c64dc037ac04",
+  "snapshot_match": true,
+  "ready": false
+}
