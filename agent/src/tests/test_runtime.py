@@ -266,7 +266,9 @@ class RuntimeTests(unittest.TestCase):
         from src.budget import CaseBudget
         from src.tool_registry import specs
         definitions=specs()
-        definitions[0]['description']='界'*30000
+        # Even the permitted finish subset must exceed the real hard cap.
+        # A large read schema can now be omitted by a legal finish-only request.
+        next(x for x in definitions if x['name']=='finish')['description']='界'*30000
         budget=CaseBudget()
         report, provider, ledger=self.run_script([],provider_specs=definitions,case_budget_override=budget)
         self.assertEqual(ledger.summary()['attempts'],0)

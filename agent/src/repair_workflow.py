@@ -111,6 +111,7 @@ class RepairWorkflow:
         state=self.state()
         registered=[{'gap_id':g['id'],'target':canonical_target(g['target'])}
                     for g in self.gaps if g['status'] in ('open','still_open')]
+        read_targets=self.known_first_source_targets(context)
         if self.phase=='finalize':
             advice='Send finish alone with the current candidate state and explicit limitations; target validation remains unverified.'
         elif getattr(context,'candidate',{}).get('modified_paths'):
@@ -121,15 +122,57 @@ class RepairWorkflow:
             advice='Use a registered open gap_id and its exact target from evidence_recovery. After two targeted read rounds send record_diagnosis alone with observed citations, or finish.'
         else:
             advice='Send record_diagnosis alone with observed citations and the essential question, or declare a matching essential evidence.new_gap within the existing read window; finish remains available.'
+        if code=='first_source_evidence_required':
+            facts.update(error_code=code,field='action',rejection_category='precondition')
+            if self.phase=='locate':
+                advice='Read directly relevant current source from the observed path hints within the existing locate window, or record the specific missing fact or finish.'
+        if read_targets:
+            advice+=' Known read targets are observed path hints, not registered gaps or source evidence; after the locate checkpoint use a matching registered gap or essential evidence.new_gap within the existing read window.'
         if attempts>=3:
             advice='The same evidence target/problem exhausted its corrections. '+advice
         facts.update(workflow_phase=self.phase,expected_next_actions=state['expected_next_actions'],
             suggested_next_action=advice,retryable=attempts<3,
             evidence_recovery={'registered_open_gaps':registered,'problem_code':code,
-                'problem_attempts':attempts,'remaining_corrections':max(0,2-attempts)})
+                'problem_attempts':attempts,'remaining_corrections':max(0,2-attempts),
+                'known_read_targets':read_targets})
         error=AgentError(code)
         error.refusal=facts
         raise error
+
+    def known_first_source_targets(self,context):
+        versions=getattr(context,'current_versions',{})
+        if any(versions.get(path)==source.get('sha256')
+               for path,source in getattr(context,'sources',{}).items()):
+            return []  # Omitted current source remains observed; rehydration is not first discovery.
+        paths=[path for path,item in getattr(context,'discovered_files',{}).items()
+               if versions.get(path)==item.get('sha256')]
+        registered={g['target'].get('path') for g in self.gaps
+                    if g['status'] in ('open','still_open') and g['target']['tool']=='read_file'}
+        logs='\n'.join(x.get('text','') for x in getattr(context,'initial',{}).get('failure_summary',{}).get('candidates',[]))
+        paths.sort(key=lambda path:(path not in registered,path.rsplit('/',1)[-1] not in logs,path))
+        return [{'tool':'read_file','path':path,'offset':0,'limit':8192} for path in paths[:8]]
+
+    def redundant_first_source_location(self,decision,context):
+        if not self.known_first_source_targets(context):
+            return False
+        target=canonical_target(decision)
+        if target['tool']=='list_files':
+            offset,limit=target['offset'],target['limit']
+            if type(offset) is not int or type(limit) is not int or offset<0 or not 1<=limit<=200:
+                return False
+            versions=getattr(context,'current_versions',{})
+            paths=sorted(path for path in versions if path.startswith(target['prefix']))[offset:offset+limit]
+            discovered=getattr(context,'discovered_files',{})
+            return bool(paths) and all(discovered.get(path,{}).get('sha256')==versions[path] for path in paths)
+        if target['tool']=='read_log_window':
+            start,count=target['start'],target['count']
+            if type(start) is not int or type(count) is not int or start<1 or not 1<=count<=100:
+                return False
+            total=getattr(context,'initial',{}).get('failure_summary',{}).get('total_lines')
+            end=min(start+count,total+1) if type(total) is int else start+count
+            return (start<end and set(range(start,end)).issubset(getattr(context,'visible_log_lines',set()))
+                    and any(a<=start and b>=end for a,b in getattr(context,'log_ranges',[])))
+        return False
 
     def guard(self,decision,context,rejection=None):
         name=decision['action']
@@ -144,7 +187,11 @@ class RepairWorkflow:
             transaction=state.get('transaction_rejection')
             if transaction and state.get('rejections',{}).get(transaction,0)>=2:
                 raise AgentError('edit_correction_limit: repeated transaction failure; finish with the limitation')
-        if name not in READ_ONLY or self.phase=='locate':
+        if name not in READ_ONLY:
+            return None
+        if self.phase=='locate':
+            if self.redundant_first_source_location(decision,context):
+                self.reject_evidence('first_source_evidence_required',decision,context)
             return None
         if name=='read_file' and decision.get('path') in self.pending_recovery:
             return 'Read only the current exact range needed to correct the rejected edit.'
@@ -174,9 +221,13 @@ class RepairWorkflow:
                 self.reject_evidence('evidence_action_does_not_match_gap_target',decision,context)
             if self.reads_since_diagnosis>=2 and self.active_diagnosis:
                 self.reject_evidence('gap_evidence_requires_judgment_update',decision,context)
+            if self.redundant_first_source_location(decision,context):
+                self.reject_evidence('first_source_evidence_required',decision,context)
             if evidence.get('new_gap'):
                 self.gaps=[g for g in self.gaps if g['status'] in ('open','still_open')]+[selected]
             return None
+        if self.redundant_first_source_location(decision,context):
+            self.reject_evidence('first_source_evidence_required',decision,context)
         if self.phase in ('diagnose','fill_gap','candidate'):
             self.ignored_checkpoints+=1
             if self.ignored_checkpoints>1:
@@ -233,6 +284,8 @@ class RepairWorkflow:
         self.active_diagnosis=record['id']
         self.active_diagnosis_effective=effective
         self.gaps=deepcopy(record.get('gaps',[]))
+        self.gap_observations={g['id']:self.gap_observations[g['id']] for g in self.gaps
+            if self.gap_observations.get(g['id'],{}).get('target')==canonical_target(g['target'])}
         self.plan=deepcopy(record.get('candidate_plan'))
         # A log-only checkpoint can open one bounded source-discovery window.
         # New IDs, prose, questions or targets cannot keep refreshing it.
@@ -299,7 +352,10 @@ class RepairWorkflow:
             if receipt.get('rehydration'):
                 self.rehydration_count+=1
             evidence=decision.get('evidence')
-            if evidence:
+            selected=next((g for g in self.gaps if evidence and g['id']==evidence['gap_id']
+                           and g['status'] in ('open','still_open')
+                           and canonical_target(g['target'])==canonical_target(decision)),None)
+            if selected:
                 target=canonical_target(decision)
                 self.gap_observations[evidence['gap_id']]={'attempt':attempt,'tool':name,
                     'path':receipt.get('path'),'sha256':receipt.get('sha256'),'reason':evidence['reason'],

@@ -505,7 +505,7 @@ class ContextManager:
                  'latest_tool_receipts': receipts, 'budget': deepcopy(budget),
                  'repair_workflow':deepcopy(self.workflow),
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
-        if budget.get('remaining_calls') == 1:
+        if budget.get('remaining_calls') == 1 or budget.get('allowed_tools') in (['finish'], ('finish',)):
             # Closing an unverified candidate does not make an old source-bound
             # diagnosis current. Only the model-visible next action changes.
             candidate_available = bool(self.candidate.get('modified_paths'))
@@ -519,14 +519,22 @@ class ContextManager:
             instruction = ('Call finish alone now. Summarize the current candidate and unresolved limitations; '
                 'target build is unverified. No source refresh is required to finish.' if candidate_available else
                 'Call finish alone now. State that no candidate was applied and report missing evidence or limitations.')
-            facts['final_call'] = {'required_action':'finish', 'alone':True,
+            pending = facts['repair_workflow'].get('schema_correction')
+            if isinstance(pending, dict) and pending:
+                pending['deferred_until_resumed'] = True
+                limitations.append('unresolved_diagnosis_schema')
+                instruction += ' The unresolved diagnosis schema correction is deferred; do not resubmit diagnosis in this finish-only request.'
+            reason = budget.get('finalize_reason', 'last_call')
+            facts['final_call'] = {'required_action':'finish', 'alone':True, 'reason':reason,
                 'candidate_available':candidate_available, 'verification_status':'unverified',
                 'limitations':limitations,
                 'source_refresh_required_before':['record_diagnosis','apply_edits']}
             facts['initial']['available_tools'] = ['finish']
             facts['current_diagnosis'].update(next_action='finish',next_step=instruction)
             facts['repair_workflow'].update(workflow_phase='finalize',expected_next_actions=['finish'],
-                checkpoint_reason='Last remaining model request: finish alone with explicit limitations.')
+                checkpoint_reason=('Last remaining model request: finish alone with explicit limitations.'
+                    if reason == 'last_call' else
+                    'Current request capacity approaches the remaining Token or cost budget: finish alone with explicit limitations.'))
             facts['budget'].update(phase='finalize',workflow_phase='finalize',allowed_tools=['finish'],recommendation=instruction)
             facts['context_rule'] = ('Finish alone from the current candidate and observed evidence. '
                 'Source summaries do not authorize further diagnosis or editing; preserve stale and unverified limitations.')

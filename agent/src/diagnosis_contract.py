@@ -10,6 +10,24 @@ def refusal(code, field='diagnosis', *, allowed_values=None, required_fields=Non
     return result
 
 
+def schema_correction(result, schema, location):
+    """Describe how to resubmit a rejected diagnosis, never supply new values."""
+    if not location.startswith('diagnosis'):
+        return result
+    correction={'action':'record_diagnosis','submit_alone':True,'field':location,
+                'rejected_gaps_registered':False}
+    missing=result.get('required_fields')
+    if missing:
+        correction['required_fields']=list(missing)
+        enums={field:child['enum'] for field in missing
+               if (child:=schema.get('properties',{}).get(field,{})).get('enum')}
+        if enums:
+            correction['allowed_values']=enums
+    result['schema_correction']=correction
+    result['suggested_next_action']='Resubmit record_diagnosis alone with the indicated fields and observed evidence, or finish. No rejected gaps were registered; reading with their IDs cannot correct this schema error.'
+    return result
+
+
 def diagnosis_refusal(reason):
     code=reason.split(':')[0]
     workflow_fields={'active_gap_required':'evidence.gap_id','gap_id_mismatch':'evidence.gap_id',

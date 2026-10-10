@@ -114,7 +114,8 @@ class ReservationRecoveryTests(unittest.TestCase):
         before = budget.summary()
         plan = self.plan(context, budget)
         self.assertIsNone(plan.code)
-        self.assertEqual(plan.body, self.provider.prepare('system', plan.history, plan.max_output))
+        self.assertEqual(plan.body, self.provider.prepare('system', plan.history, plan.max_output,
+            allowed_tools=plan.allowed_tools))
         self.assertEqual(plan.metrics['reserved_tokens'], len(plan.body) + 512 + plan.max_output)
         self.assertLessEqual(plan.metrics['reserved_tokens'], before['remaining_tokens'])
         self.assertEqual(budget.summary()['unknown_reserved_tokens'], 1512)

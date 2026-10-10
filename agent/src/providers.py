@@ -150,22 +150,27 @@ def _accepts_null(schema):
         return False
 
 
-def _parameter_refusal(value,schema,path='arguments'):
+def _parameter_refusal(value,schema,path='arguments',location=None):
     """Find a bounded schema field without echoing the rejected model value."""
-    from .diagnosis_contract import refusal,diagnosis_refusal
-    if path=='diagnosis.stage':return diagnosis_refusal('Unknown diagnosis stage')
+    from .diagnosis_contract import refusal,diagnosis_refusal,schema_correction
+    location=path if location is None else location
+    def facts(result):
+        return schema_correction(result,schema,location)
+    if path=='diagnosis.stage':return facts(diagnosis_refusal('Unknown diagnosis stage'))
     if type(value) is dict:
         missing=[k for k in schema.get('required',[]) if k not in value]
-        if missing:return refusal('invalid_tool_parameters',path,required_fields=missing[:16])
+        if missing:return facts(refusal('invalid_tool_parameters',path,required_fields=missing[:16]))
         for key,child in schema.get('properties',{}).items():
             if key in value:
                 try:_validate(value[key],child)
-                except ValueError:return _parameter_refusal(value[key],child,key if path=='arguments' else path+'.'+key)
+                except ValueError:return _parameter_refusal(value[key],child,
+                    key if path=='arguments' else path+'.'+key,
+                    key if location=='arguments' else location+'.'+key)
     if type(value) is list and 'items' in schema:
-        for item in value:
+        for index,item in enumerate(value):
             try:_validate(item,schema['items'])
-            except ValueError:return _parameter_refusal(item,schema['items'],path+'[]')
-    return refusal('invalid_tool_parameters',path,allowed_values=schema.get('enum'))
+            except ValueError:return _parameter_refusal(item,schema['items'],path+'[]',location+'['+str(index)+']')
+    return facts(refusal('invalid_tool_parameters',path,allowed_values=schema.get('enum')))
 
 
 def _strict_schema(schema):

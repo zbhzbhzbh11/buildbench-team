@@ -18,7 +18,7 @@ At a repair_workflow checkpoint record a revisable diagnosis: model-visible log_
 For next_action=fill_gap give <=3 gaps with id, question, exact target, expected_discriminator and status open. Targets can be list_files prefix/offset/limit, read_file path/offset/limit, read_log_window start/count, search_text query/pattern or search_knowledge query/stage/limit. If source is not yet found, cite observed log lines and leave source_evidence empty; this opens only one bounded discovery window and is not an effective source diagnosis. Targeted calls use evidence {gap_id,reason}, matching the target exactly; evidence.new_gap may declare a new essential question. After at most two read rounds update the judgment with observed citations and resolved/still-open gaps, or finish. Changing IDs, prose or planned targets is not progress. Retrieve knowledge only for a concrete gap; empty results are valid.
 For next_action=candidate cite current source_evidence and supply candidate_plan: changes [{path,sha256,old_text,mechanism}], behavior_change, expected_effect, risks, unresolved independent build questions. Exact old_text must be currently model-visible. Propose from reasonable evidence; certainty and target build success are not prerequisites. apply_edits alone can carry this diagnosis and perform the edit in one response. Legacy edits still need current original text and specific reasons. Plans do not change source. With a current candidate and no registered open gaps, apply_edits alone or finish; do not invent gap IDs to reread already-visible evidence. Refusals report registered targets and bounded corrections.
 Prefer unique local edits; full replacement needs complete current coverage of one hash. Preserve assertions, feature coverage, path restrictions and transactions. On refusal use the indicated field and recovery guidance, reread only necessary current ranges or revise the plan; repeating the same rejection is bounded. Rehydrate required original text if compression omitted it. Source changes invalidate old hypotheses.
-Use actual budget and workflow state to reserve room for an edit and finish. Hard limits remain binding; checkpoints never force a patch. Finish alone after coherent changes and necessary static checks, or state the precise missing fact preventing repair. When only one request remains, only finish is available: report applied changes, missing checks and limitations. A stale diagnosis requires current evidence before further source-dependent reasoning or edits; it never requires rereading before an honest finish. Formal mode has no build feedback. A candidate is unverified; finish, static checks and confidence never mean target build passed.'''
+Use actual budget and workflow state to reserve room for an edit and finish. Hard limits remain binding; checkpoints never force a patch. Finish alone after coherent changes and necessary static checks, or state the precise missing fact preventing repair. When only one request remains, or the actual request plus a minimal finish no longer fits remaining Token/cost capacity, only finish is available: report applied changes, missing checks and limitations. Correct a pending diagnosis schema_correction by resubmitting record_diagnosis alone when normal tools remain available; rejected gaps never register IDs or authorize reads. In finish-only scope report pending corrections as unresolved limitations without resubmitting diagnosis. A stale diagnosis requires current evidence before further source-dependent reasoning or edits; it never requires rereading before an honest finish. Formal mode has no build feedback. A candidate is unverified; finish, static checks and confidence never mean target build passed.'''
 
 
 def input_identity(workspace):
@@ -76,6 +76,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     if consumed_feedback is not None:
         initial['development_feedback'] = consumed_feedback
     source_versions, diagnoses, knowledge_ids = {}, [], []
+    pending_diagnosis_correction = None
     failure_stage = summary['candidates'][0]['stage'] if summary['candidates'] else 'unknown'
     diagnoses.append(diagnosis.record({'stage':failure_stage,
         'log_lines':[x['line'] for x in summary['candidates']],
@@ -203,9 +204,11 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 global_status['limits']['max_attempts']-global_status['attempts'],
                 global_status['limits']['provider_limits'].get(provider.capabilities.provider,30)-global_used.get('attempts',0))
             workflow.before_request(context,case_budget.summary(),remaining_calls)
+            if pending_diagnosis_correction is not None:
+                context.workflow['schema_correction']=deepcopy(pending_diagnosis_correction)
             planned = planner.plan(provider,prompt,context,case_budget,ledger,stage=stage,
                 input_price=input_price,output_price=output_price,pricing_basis=pricing_basis,
-                remaining_calls=remaining_calls)
+                remaining_calls=remaining_calls,workflow=workflow)
             if planned.metrics['workflow_phase']!=workflow.phase:
                 workflow.transition(planned.metrics['workflow_phase'],context.workflow['checkpoint_reason'])
             requests.append(planned.metrics)
@@ -294,6 +297,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     elif call.error or call.decision is None:
                         receipt = {'ok':False,'error':call.error or 'invalid_action','failure_type':'protocol',
                                    'reason':call.error or 'invalid_action',**(call.refusal or {})}
+                        if call.name in ('record_diagnosis','apply_edits') and receipt.get('schema_correction'):
+                            pending_diagnosis_correction=deepcopy(receipt['schema_correction'])
                         if call.recovery_decision:
                             receipt['rejection_identity']=workflow.rejection_key(receipt)
                             try:
@@ -327,6 +332,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                                     raise AgentError(validation_failure['reason'])
                             advice = workflow.guard(call.decision,context)
                             receipt = {'ok':True,**action(call.decision,prepared_record)}
+                            if call.name=='record_diagnosis' or call.name=='apply_edits' and call.decision.get('diagnosis'):
+                                pending_diagnosis_correction=None
                             if advice:
                                 receipt['workflow_advice']=advice
                             if call.name == 'finish':

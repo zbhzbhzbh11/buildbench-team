@@ -1,7 +1,8 @@
-"""At most three local preflights; the accepted bytes are the bytes sent."""
+"""Freeze legal requests and preserve capacity for a real finish-only request."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from copy import deepcopy
 import json
 
 from .common import digest
@@ -40,10 +41,89 @@ class RequestPlanner:
         return phase, max(512, desired)
 
     def plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
-             output_price, pricing_basis, remaining_calls):
+             output_price, pricing_basis, remaining_calls, workflow=None):
+        options = dict(stage=stage, input_price=input_price, output_price=output_price,
+            pricing_basis=pricing_basis, remaining_calls=remaining_calls)
+        normal = self._plan(provider, prompt, context, case_budget, ledger,
+            **options, workflow=workflow)
+        if normal.allowed_tools or normal.code not in (None, 'next_request_reservation_insufficient',
+                'next_request_cost_reservation_insufficient'):
+            return normal
+        # This is an actual serialized finish request from today's evidence,
+        # not a guarantee about future evidence or tokenizer/provider usage.
+        # Work on a copy so an estimate cannot enlarge/change visible evidence.
+        finish = deepcopy(self)._plan(provider, prompt, deepcopy(context), case_budget, ledger,
+            **options, finalize_reason='token_capacity', preceding=normal if normal.code is None else None)
+        combined_tokens = normal.metrics['reserved_tokens'] + finish.metrics['reserved_tokens']
+        combined = ledger.preview(provider.capabilities.provider, stage,
+            normal.metrics['input_bytes'] + finish.metrics['input_bytes'] + 512,
+            normal.max_output + finish.max_output, input_price, output_price, pricing_basis)
+        fits_tokens = combined_tokens <= normal.metrics['remaining_tokens_before']
+        capacity = {'normal_request_fits': normal.code is None,
+            'normal_request_reserved_tokens': normal.metrics['reserved_tokens'],
+            'normal_request_body_sha256': normal.metrics['body_sha256'],
+            'normal_request_code': normal.code,
+            'normal_adjustments': normal.metrics['adjustments'],
+            'finish_request_fits': finish.code is None,
+            'finish_request_reserved_tokens': finish.metrics['reserved_tokens'],
+            'finish_request_body_sha256': finish.metrics['body_sha256'],
+            'finish_request_code': finish.code,
+            'finish_probe_adjustments': finish.metrics['adjustments'],
+            'normal_and_finish_reserved_tokens': combined_tokens,
+            'normal_and_finish_fit_tokens': fits_tokens,
+            'normal_and_finish_fit_cost': combined['fits'],
+            'normal_and_finish_reserved_cny': combined['reserved_cny'],
+            'basis': 'actual frozen current normal and finish-subset requests; future evidence and usage unknown',
+            'soft_only': True}
+        if normal.code is None and fits_tokens and combined['fits']:
+            normal.metrics['finish_capacity'] = capacity
+            return normal
+        reason = ('token_capacity' if not fits_tokens or normal.code == 'next_request_reservation_insufficient'
+            else 'cost_capacity')
+        # Rebuild against the real context and authoritative workflow before
+        # selecting its bytes; any additional state is charged in full again.
+        final = self._plan(provider, prompt, context, case_budget, ledger,
+            **options, workflow=workflow, finalize_reason=reason)
+        capacity.update(finish_request_fits=final.code is None,
+            finish_request_reserved_tokens=final.metrics['reserved_tokens'],
+            finish_request_body_sha256=final.metrics['body_sha256'], finish_request_code=final.code)
+        combined_tokens = normal.metrics['reserved_tokens'] + final.metrics['reserved_tokens']
+        combined = ledger.preview(provider.capabilities.provider, stage,
+            normal.metrics['input_bytes'] + final.metrics['input_bytes'] + 512,
+            normal.max_output + final.max_output, input_price, output_price, pricing_basis)
+        capacity.update(normal_and_finish_reserved_tokens=combined_tokens,
+            normal_and_finish_fit_tokens=combined_tokens <= normal.metrics['remaining_tokens_before'],
+            normal_and_finish_fit_cost=combined['fits'],
+            normal_and_finish_reserved_cny=combined['reserved_cny'])
+        final.metrics['finish_capacity'] = capacity
+        return final
+
+    def _plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
+             output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None):
+        def transition(new_phase, reason):
+            if workflow is not None:
+                pending = {key:deepcopy(context.workflow[key]) for key in ('schema_correction',)
+                    if key in context.workflow}
+                workflow.transition(new_phase, reason)
+                context.workflow = {**workflow.state(), **pending}
+            else:
+                from .repair_workflow import RepairWorkflow
+                view = RepairWorkflow()
+                view.transition(new_phase, reason)
+                actions = view.state()['expected_next_actions']
+                context.workflow.update(workflow_phase=new_phase, checkpoint_reason=reason,
+                    expected_next_actions=actions)
         summary = case_budget.summary()
+        request_room = summary['remaining_tokens'] - (preceding.metrics['reserved_tokens'] if preceding else 0)
         phase, output = self.output(context, summary['remaining_tokens'], remaining_calls)
-        allowed_tools = ('finish',) if remaining_calls == 1 else None
+        finalize_reason = finalize_reason or ('last_call' if remaining_calls == 1 else None)
+        allowed_tools = ('finish',) if finalize_reason else None
+        if allowed_tools:
+            phase, output = 'finalize', min(self.cap, 1024)
+            reason = ('Last remaining model request: finish alone with explicit limitations.'
+                if finalize_reason == 'last_call' else
+                'Current request capacity approaches the remaining Token or cost budget: finish alone with explicit limitations.')
+            transition('finalize', reason)
         recommendation = ('Inspect a concrete missing source/log range; record judgment at the checkpoint.' if phase in ('locate','fill_gap') else
                           'Use observed exact current fragments for a justified local edit, or finish with missing evidence.' if phase == 'candidate' else
                           'Finish coherently or make a small justified candidate from existing current evidence; stop low-value exploration.')
@@ -56,9 +136,18 @@ class RequestPlanner:
                   'workflow_phase':'finalize' if allowed_tools else context.workflow.get('workflow_phase','locate')}
         if allowed_tools:
             status['allowed_tools'] = list(allowed_tools)
+            status['finalize_reason'] = finalize_reason
         def prepare(history, cap):
             options = {'allowed_tools': allowed_tools} if allowed_tools else {}
             return provider.prepare(prompt, history, cap, **options)
+        def combined_preview(body, cap):
+            if preceding is None:
+                return True, {'fits': True, 'code': None}
+            fits_tokens = preceding.metrics['reserved_tokens'] + len(body) + 512 + cap <= summary['remaining_tokens']
+            cost = ledger.preview(provider.capabilities.provider, stage,
+                preceding.metrics['input_bytes'] + len(body) + 512,
+                preceding.max_output + cap, input_price, output_price, pricing_basis)
+            return fits_tokens, cost
         def freeze(history, cap):
             # Include this exact request in the soft estimate. Updating numeric
             # lengths converges after framing digits settle; no ledger changes.
@@ -88,7 +177,8 @@ class RequestPlanner:
         # A simple candidate may carry its diagnosis in apply_edits. Estimate
         # that supported combined request plus finish, without mandating an
         # extra paid diagnosis-only turn.
-        followup_outputs=([min(self.cap,4096),min(self.cap,1024)] if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
+        followup_outputs=([] if allowed_tools else [min(self.cap,4096),min(self.cap,1024)]
+            if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
         available_followups = max(0,remaining_calls-1)
         followup_outputs = followup_outputs[-available_followups:] if available_followups else []
         planned_followup=sum(len(prepare(minimum_history,x))+512+x for x in followup_outputs)
@@ -98,8 +188,7 @@ class RequestPlanner:
             'soft_only':True,'fits_remaining_tokens':minimum_bytes+512+output+planned_followup<=summary['remaining_tokens'],
             'fits_remaining_calls':1+len(followup_outputs)<=remaining_calls}
         if phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']:
-            context.workflow['workflow_phase']='diagnose'
-            context.workflow['checkpoint_reason']='Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.'
+            transition('diagnose','Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.')
             phase='diagnose'
             status['phase']='diagnose'
             status['recommendation']='Record a concise evidence-bound judgment and candidate or missing discriminator now; preserve edit and finalization room.'
@@ -118,29 +207,38 @@ class RequestPlanner:
                     # Soft future room can request stronger compaction but must
                     # never become a new reason to reject a legal request.
                     fixed = len(prepare([],output))
-                    hard_history = summary['remaining_tokens']-512-output-fixed+2
+                    hard_history = request_room-512-output-fixed+2
                     soft_history = hard_history-planned_followup
                     status['context_history_byte_limit']=max(0,soft_history if soft_history>0 else hard_history)
                 history, detail = context.rebuild(level, status)
             if level == 2:
                 # Compute the largest safe output for this exact minimal context.
                 minimum_body = freeze(history, 512)
-                available = summary['remaining_tokens']-len(minimum_body)-512-3
+                available = request_room-len(minimum_body)-512-3
                 output = min(output, max(512, available))
                 cost = ledger.preview(provider.capabilities.provider, stage, len(minimum_body), output,
                                       input_price, output_price, pricing_basis)
-                if not cost['fits'] and cost['code'] == 'next_request_cost_reservation_insufficient':
+                _, combined_cost = combined_preview(minimum_body, output)
+                if (not cost['fits'] and cost['code'] == 'next_request_cost_reservation_insufficient' or
+                        not combined_cost['fits'] and combined_cost['code'] == 'next_request_cost_reservation_insufficient'):
                     output = 512
             body = freeze(history, output)
             case = case_budget.preview(len(body), output)
             global_preview = ledger.preview(provider.capabilities.provider, stage, len(body), output,
                                             input_price, output_price, pricing_basis)
             code = case['code'] or global_preview['code']
+            fits_combined_tokens, combined_cost = combined_preview(body, output)
             adjustments.append({'level': level, 'input_bytes': len(body), 'input_estimate_tokens': len(body)+512,
                                 'max_output': output, 'reserved_tokens': len(body)+512+output, 'code': code,
+                                **({'preceding_and_request_fit_tokens': fits_combined_tokens,
+                                    'preceding_and_request_fit_cost': combined_cost['fits']} if preceding else {}),
                                 **detail})
             if case['fits'] and global_preview['fits']:
-                if level == 2 or detail.get('retained_recent_tool_group') or len(body)+512+output+planned_followup<=summary['remaining_tokens']:
+                # A finish probe must fit beside the normal frozen request,
+                # even when its uncompressed body independently fits now.
+                if (fits_combined_tokens and combined_cost['fits'] and
+                        (level == 2 or detail.get('retained_recent_tool_group') or
+                         len(body)+512+output+planned_followup<=summary['remaining_tokens'])) or level == 2:
                     break
                 # A fit current request can still exhaust the room for a simple
                 # candidate and finish. Try the next local compaction first.
@@ -157,5 +255,6 @@ class RequestPlanner:
                    'body_sha256': digest(body), 'adjustments': adjustments, 'adjustment_steps': len(adjustments)-1,
                    'not_sent_reason': code,'workflow_phase':'finalize' if allowed_tools else context.workflow.get('workflow_phase','locate'),
                    'allowed_tools':list(allowed_tools) if allowed_tools else None,
+                   'finalize_reason':finalize_reason,
                    'planned_followup_reservation':status['planned_followup_reservation'],**detail}
         return Plan(body if code is None else None, history, output, metrics, code, allowed_tools)

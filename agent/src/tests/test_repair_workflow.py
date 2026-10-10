@@ -390,14 +390,18 @@ class WorkflowRuntimeTests(unittest.TestCase):
         report,provider,ledger=self.run_script([{'action':'finish','message':'insufficient editing room'}],
                                          case_budget_override=CaseBudget(token_limit=35000))
         request=report['requests'][0]
-        self.assertEqual(request['workflow_phase'],'diagnose')
+        self.assertEqual(request['workflow_phase'],'finalize')
+        self.assertEqual(request['allowed_tools'],['finish'])
+        self.assertEqual(request['finalize_reason'],'token_capacity')
         self.assertTrue(request['planned_followup_reservation']['soft_only'])
-        self.assertEqual(request['planned_followup_reservation']['estimated_calls'],2)
-        self.assertGreater(request['planned_followup_reservation']['estimated_tokens'],35000)
+        self.assertEqual(request['planned_followup_reservation']['estimated_calls'],0)
+        self.assertGreater(request['finish_capacity']['normal_and_finish_reserved_tokens'],35000)
+        self.assertLessEqual(request['reserved_tokens'],35000)
         self.assertEqual(ledger.summary()['attempts'],1)
         self.assertEqual(report['http_attempts'],1)
         facts=json.loads(provider.histories[0][0]['content'])
         self.assertEqual(facts['budget']['phase'],facts['repair_workflow']['workflow_phase'])
+        self.assertEqual(facts['repair_workflow']['expected_next_actions'],['finish'])
         self.assertNotIn('Inspect a concrete missing',facts['budget']['recommendation'])
 
     def test_unread_gap_parameter_changes_do_not_refresh_progress(self):
@@ -493,3 +497,211 @@ class WorkflowRuntimeTests(unittest.TestCase):
             report,_,_=self.run_script(steps,checkpoint_rounds=30)
         self.assertEqual(report['progress'][4]['new_source_chars'],0)
         self.assertGreaterEqual(report['workflow']['rehydration_reads'],1)
+
+    def test_known_listing_redirects_first_source_without_registering_gap(self):
+        received=[]
+        def read_suggested(history):
+            receipt=json.loads(history[-1]['output'])
+            self.assertFalse(receipt['ok'])
+            self.assertEqual(receipt['error_code'],'first_source_evidence_required')
+            recovery=receipt['evidence_recovery']
+            self.assertEqual(recovery['registered_open_gaps'],[])
+            self.assertEqual(recovery['known_read_targets'],[
+                {'tool':'read_file','path':PATH,'offset':0,'limit':8192}])
+            received.append(receipt)
+            return {'action':'read_file','path':PATH}
+        report,_,_=self.run_script([
+            {'action':'list_files','evidence':{'gap_id':'G1','reason':'Locate source'}},
+            {'action':'list_files','prefix':'input'},read_suggested,{'action':'finish'}],
+            checkpoint_rounds=30)
+        self.assertEqual(len(received),1)
+        self.assertEqual(report['progress'][1]['new_files'],0)
+        self.assertEqual(report['progress'][1]['reasoning_progress'],0)
+        self.assertEqual(report['workflow']['read_only_rounds'],2)
+        self.assertEqual(report['workflow']['gap_observations'],{})
+        self.assertEqual(report['workflow']['gaps'],[])
+        self.assertIn(PATH,report['evidence_state']['sources'])
+        self.assertFalse(report['candidate']['modified_paths'])
+
+    def test_completed_listing_pages_do_not_reopen_first_source_budget(self):
+        (self.file.parent/'other.c').write_bytes(b'call(value);\n')
+        report,_,_=self.run_script([
+            {'action':'list_files','limit':1},
+            {'action':'list_files','offset':1,'limit':1},
+            {'action':'list_files','limit':1},{'action':'finish'}],checkpoint_rounds=30)
+        receipts=[json.loads(x['output']) for x in json.loads((self.fixture.output/'history.json').read_text())
+                  if x.get('type')=='function_call_output']
+        self.assertTrue(receipts[0]['ok'])
+        self.assertTrue(receipts[1]['ok'])
+        self.assertFalse(receipts[2]['ok'])
+        self.assertEqual(receipts[2]['error_code'],'first_source_evidence_required')
+        self.assertEqual([x['new_files'] for x in report['progress'][:3]],[1,1,0])
+        self.assertEqual(report['workflow']['read_only_rounds'],2)
+        self.assertEqual(report['evidence_state']['sources'],{})
+
+    def test_observed_log_replay_redirects_to_known_first_source(self):
+        report,_,_=self.run_script([
+            {'action':'list_files'}, {'action':'read_log_window','start':1,'count':2},
+            {'action':'finish'}],checkpoint_rounds=30)
+        receipts=[json.loads(x['output']) for x in json.loads((self.fixture.output/'history.json').read_text())
+                  if x.get('type')=='function_call_output']
+        self.assertFalse(receipts[1]['ok'])
+        self.assertEqual(receipts[1]['error_code'],'first_source_evidence_required')
+        self.assertEqual(report['progress'][1]['new_log_lines'],0)
+        self.assertEqual(report['workflow']['read_only_rounds'],1)
+        self.assertEqual(report['evidence_state']['sources'],{})
+
+    def test_locate_evidence_label_never_creates_registered_observation(self):
+        report,_,_=self.run_script([
+            {'action':'list_files','evidence':{'gap_id':'G1','reason':'Locate source'}},
+            {'action':'finish'}])
+        self.assertEqual(report['workflow']['gap_observations'],{})
+        self.assertEqual(report['workflow']['open_gap_ids'],[])
+        self.assertIsNone(report['workflow']['first_effective_diagnosis'])
+
+    def test_reused_gap_id_discards_observation_for_previous_target(self):
+        initial=gap();initial['target']={'tool':'list_files','prefix':''}
+        replacement=gap();replacement['target']={'tool':'search_text','query':'value','pattern':PATH}
+        report,_,_=self.run_script([
+            {'action':'read_file','path':PATH},
+            {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[initial])},
+            {'action':'list_files','evidence':{'gap_id':'G1','reason':'Observe directory'}},
+            {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[replacement])},
+            {'action':'finish'}])
+        self.assertIn('G1',report['progress'][2]['workflow']['gap_observations'])
+        self.assertEqual(report['workflow']['gap_observations'],{})
+        self.assertEqual(report['workflow']['open_gap_ids'],['G1'])
+
+    def test_first_source_hint_does_not_extend_registered_gap_read_window(self):
+        first=diagnosis('fill_gap',[gap(path=PATH)])
+        first['source_evidence']=[]
+        restated=diagnosis('fill_gap',[gap(path=PATH)])
+        restated['source_evidence']=[]
+        restated['gaps'][0]['id']='G2'
+        read={'action':'read_file','path':PATH,'limit':100,
+              'evidence':{'gap_id':'G1','reason':'Observe current implementation'}}
+        report,_,_=self.run_script([
+            {'action':'list_files'}, {'action':'list_files'},
+            {'action':'record_diagnosis','diagnosis':first},read,read,
+            {'action':'record_diagnosis','diagnosis':restated},
+            {**read,'evidence':{'gap_id':'G2','reason':'Same source question'}},
+            {'action':'finish'}])
+        receipts=[json.loads(x['output']) for x in json.loads((self.fixture.output/'history.json').read_text())
+                  if x.get('type')=='function_call_output']
+        self.assertEqual(receipts[1]['error_code'],'first_source_evidence_required')
+        self.assertTrue(receipts[3]['ok'])
+        self.assertTrue(receipts[4]['ok'])
+        self.assertEqual(receipts[6]['error_code'],'gap_evidence_requires_judgment_update')
+        self.assertEqual(report['workflow']['read_only_rounds'],3)
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),0)
+        self.assertIsNone(report['workflow']['first_effective_diagnosis'])
+
+    def test_observed_source_omitted_from_context_allows_rehydration(self):
+        from src.case_loader import Workspace
+        from src.context_manager import ContextManager
+        from src.repair_workflow import RepairWorkflow
+        from src.source_tools import SourceTools
+        tools=SourceTools(Workspace.load(self.root,development=False),self.fixture.output/'rehydration')
+        context=ContextManager({'failure_summary':{'candidates':[]}},'',{},tools.candidate())
+        context.sync({PATH:HASH})
+        listing=tools.list_files();listing['ok']=True
+        context.observe('list_files',{},listing)
+        read=tools.read_file(PATH);read['ok']=True
+        context.observe('read_file',{'path':PATH},read)
+        context.visible={}
+        workflow=RepairWorkflow()
+        self.assertIsNone(workflow.guard({'action':'list_files'},context))
+        self.assertEqual(workflow.known_first_source_targets(context),[])
+        self.assertIsNone(workflow.guard({'action':'read_file','path':PATH},context))
+        shown,novelty=context.observe('read_file',{'path':PATH},read)
+        self.assertTrue(shown['rehydration'])
+        self.assertEqual(shown['content'],'int value = 1;\n')
+        self.assertEqual(novelty['new_source_chars'],0)
+
+    def test_first_source_hints_are_bounded_current_observed_paths(self):
+        from src.case_loader import Workspace
+        from src.context_manager import ContextManager
+        from src.repair_workflow import RepairWorkflow
+        from src.source_tools import SourceTools
+        from src.common import AgentError
+        for n in range(12):(self.file.parent/('a'+str(n)+'.c')).write_bytes(b'call();\n')
+        tools=SourceTools(Workspace.load(self.root,development=False),self.fixture.output/'bounded-hints')
+        context=ContextManager({'failure_summary':{'candidates':[{'text':'src/main.c:1: error'}]}},'',{},tools.candidate())
+        listing=tools.list_files();listing['ok']=True
+        versions={x['path']:x['sha256'] for x in listing['files']}
+        versions['input/unlisted.c']=HASH
+        context.sync(versions)
+        context.observe('list_files',{},listing)
+        context.current_versions['input/a0.c']='0'*64
+        workflow=RepairWorkflow()
+        targets=workflow.known_first_source_targets(context)
+        self.assertEqual(len(targets),8)
+        self.assertEqual(targets[0]['path'],PATH)
+        self.assertNotIn('input/unlisted.c',[x['path'] for x in targets])
+        self.assertNotIn('input/a0.c',[x['path'] for x in targets])
+        workflow.transition('diagnose','Current judgment is due')
+        with self.assertRaisesRegex(AgentError,'active_gap_required') as rejected:
+            workflow.guard({'action':'read_file','path':PATH,
+                'evidence':{'gap_id':'unregistered','reason':'Hint is not permission'}},context)
+        self.assertEqual(rejected.exception.refusal['evidence_recovery']['registered_open_gaps'],[])
+        self.assertEqual(context.sources,{})
+        self.assertEqual(workflow.gaps,[])
+
+    def test_same_gap_target_keeps_observation_across_judgment_update(self):
+        question=gap();question['target']={'tool':'list_files','prefix':''}
+        updated=gap('answered');updated['target']={'tool':'list_files','offset':0,'limit':200}
+        report,_,_=self.run_script([
+            {'action':'read_file','path':PATH},
+            {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[question])},
+            {'action':'list_files','evidence':{'gap_id':'G1','reason':'Observe directory'}},
+            {'action':'record_diagnosis','diagnosis':diagnosis('finish',[updated])},
+            {'action':'finish'}])
+        self.assertEqual(report['workflow']['gaps'][0]['status'],'answered')
+        self.assertIn('G1',report['workflow']['gap_observations'])
+
+    def test_omitted_log_window_can_rehydrate_before_first_source_within_same_read_budget(self):
+        from src.case_loader import Workspace
+        from src.context_manager import ContextManager
+        from src.repair_workflow import RepairWorkflow
+        from src.source_tools import SourceTools
+        from src.common import AgentError
+        text=''.join(str(n)+': observed log line\n' for n in range(1,6))
+        initial={'failure_summary':{'total_lines':5,'candidates':[{'line':1,'text':'Observed failure'}]},
+                 'log_windows':[{'line_start':1,'text':text}]}
+        tools=SourceTools(Workspace.load(self.root,development=False),self.fixture.output/'log-rehydration')
+        context=ContextManager(initial,'',{},tools.candidate())
+        context.sync({PATH:HASH})
+        listing=tools.list_files();listing['ok']=True
+        context.observe('list_files',{},listing)
+        workflow=RepairWorkflow()
+        context.workflow=workflow.state()
+        history,_=context.rebuild(2,{'context_history_byte_limit':0})
+        self.assertNotIn(5,context.visible_log_lines)
+        self.assertEqual(context.log_ranges,[[1,6]])
+        self.assertNotIn('5: observed log line',history[0]['content'])
+        action={'action':'read_log_window','start':5,'count':1,
+                'evidence':{'gap_id':'unregistered','reason':'Recover omitted original line'}}
+        rejection=None
+        try:workflow.guard(action,context)
+        except AgentError as exc:rejection=str(exc)
+        self.assertIsNone(rejection,'An omitted observed log line must remain available for bounded rehydration.')
+        receipt={'ok':True,'kind':'log','line_start':5,'text':'5: observed log line\n'}
+        shown,novelty=context.observe('read_log_window',action,receipt)
+        self.assertTrue(shown['rehydration'])
+        self.assertEqual(novelty['new_log_lines'],0)
+        workflow.observe(action,shown,novelty,1,{'known_actual_tokens':0},context)
+        workflow.end_round([action],[shown],1)
+        self.assertEqual(workflow.gap_observations,{})
+        question=gap();question['target']={'tool':'read_log_window','start':5,'count':1}
+        record=diagnosis('fill_gap',[question]);record.update(id='D2',source_versions={},source_evidence=[])
+        workflow.record(record,context)
+        action['evidence']['gap_id']='G1'
+        for attempt in (2,3):
+            workflow.guard(action,context)
+            workflow.observe(action,shown,novelty,attempt,{'known_actual_tokens':0},context)
+            workflow.end_round([action],[shown],attempt)
+        with self.assertRaisesRegex(AgentError,'gap_evidence_requires_judgment_update'):
+            workflow.guard(action,context)
+        self.assertEqual(workflow.read_rounds,3)
+        self.assertEqual(workflow.round_progress,0)
+        self.assertEqual(context.sources,{})
