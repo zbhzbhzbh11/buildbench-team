@@ -55,7 +55,7 @@ class RequestPlanner:
         # that supported combined request plus finish, without mandating an
         # extra paid diagnosis-only turn.
         followup_outputs=([min(self.cap,4096),min(self.cap,1024)] if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
-        planned_followup=sum(minimum_bytes+512+x for x in followup_outputs)
+        planned_followup=sum(len(provider.prepare(prompt,minimum_history,x))+512+x for x in followup_outputs)
         status['planned_followup_reservation']={'estimated_tokens':planned_followup,'estimated_calls':len(followup_outputs),
             'stages':(['diagnosis_and_candidate_with_inline_diagnosis','finalize'] if len(followup_outputs)==2 else ['finalize']),
             'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
@@ -75,6 +75,15 @@ class RequestPlanner:
         # Build actual payload every time; never reserve the rejected candidates.
         for level in range(3):
             if level:
+                if level == 2:
+                    # Context receives the actual history bytes left after fixed
+                    # prompt/schema framing and the unchanged hard reservation.
+                    # Soft future room can request stronger compaction but must
+                    # never become a new reason to reject a legal request.
+                    fixed = len(provider.prepare(prompt,[],output))
+                    hard_history = summary['remaining_tokens']-512-output-fixed+2
+                    soft_history = hard_history-planned_followup
+                    status['context_history_byte_limit']=max(0,soft_history if soft_history>0 else hard_history)
                 history, detail = context.rebuild(level, status)
             if level == 2:
                 # Compute the largest safe output for this exact minimal context.
@@ -94,7 +103,11 @@ class RequestPlanner:
                                 'max_output': output, 'reserved_tokens': len(body)+512+output, 'code': code,
                                 **detail})
             if case['fits'] and global_preview['fits']:
-                break
+                if level == 2 or detail.get('retained_recent_tool_group') or len(body)+512+output+planned_followup<=summary['remaining_tokens']:
+                    break
+                # A fit current request can still exhaust the room for a simple
+                # candidate and finish. Try the next local compaction first.
+                continue
             if code not in ('next_request_reservation_insufficient', 'next_request_cost_reservation_insufficient'):
                 break
         self.previous_output = output

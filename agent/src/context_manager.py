@@ -191,13 +191,182 @@ class ContextManager:
                 int((state.get('total') or 999999) <= 2048),
                 max((x['observed_at'] for x in state['fragments']), default=0))
 
+    def _required_source_pieces(self, path, state):
+        """Retain observed originals required by the current typed judgment."""
+        pieces = []
+        for fragment in sorted(state['fragments'], key=lambda x: x['offset']):
+            if pieces and fragment['offset'] <= pieces[-1]['end_offset']:
+                overlap = pieces[-1]['end_offset'] - fragment['offset']
+                pieces[-1]['content'] += fragment['content'][max(0, overlap):]
+                pieces[-1]['end_offset'] = max(pieces[-1]['end_offset'], fragment['end_offset'])
+            else:
+                pieces.append({k:fragment[k] for k in ('offset','end_offset','content')})
+        ranges = []
+        total = state.get('total')
+        if (type(total) is int and total <= 2048 and path.rsplit('/',1)[-1] in encoded(self.initial.get('failure_summary',{}))):
+            ranges.append([0,total])
+        if path in self.latest_source_targets:
+            latest = max(state['fragments'],key=lambda x:x['observed_at'],default=None)
+            if latest and len(latest['content'].encode('utf-8')) <= 2000:
+                ranges.append([latest['offset'],latest['end_offset']])
+        for citation in self.diagnosis.get('source_evidence', []):
+            if citation.get('path') == path and citation.get('sha256') == state['sha256']:
+                a,b = citation.get('offset'),citation.get('end_offset')
+                if type(a) is int and type(b) is int and a < b:
+                    ranges.append([a,b])
+                elif pieces:
+                    piece = max(state['fragments'],key=lambda x:x['observed_at'])
+                    text = piece['content'].encode('utf-8')[:256].decode('utf-8',errors='ignore')
+                    if text:
+                        ranges.append([piece['offset'],piece['offset']+len(text)])
+        plans = [self.diagnosis.get('candidate_plan') or {}, self.workflow.get('candidate_plan') or {}]
+        for plan in plans:
+            for change in plan.get('changes', []):
+                if change.get('path') != path or change.get('sha256') != state['sha256']:
+                    continue
+                if change.get('kind') == 'replace' and state.get('total') is not None:
+                    ranges.append([0,state['total']])
+                elif change.get('old_text'):
+                    for piece in pieces:
+                        start = piece['content'].find(change['old_text'])
+                        if start >= 0:
+                            ranges.append([piece['offset']+start,piece['offset']+start+len(change['old_text'])])
+                            break
+        for gap in self.diagnosis.get('gaps', []):
+            target = gap.get('target', {})
+            if gap.get('status') in ('answered','contradicted') and target.get('tool') == 'read_file' and target.get('path') == path:
+                start = target.get('offset',0)
+                ranges.append([start,min(start+target.get('limit',8192),state.get('total') or start+target.get('limit',8192))])
+        required = []
+        for start,end in merged(ranges):
+            for piece in pieces:
+                if piece['offset'] <= start and piece['end_offset'] >= end:
+                    required.append({'offset':start,'end_offset':end,
+                        'content':piece['content'][start-piece['offset']:end-piece['offset']]})
+                    break
+        return required
+
+    def _cited_log_lines(self):
+        lines = set(self.diagnosis.get('log_lines', []))
+        for field in ('supporting_evidence','opposing_evidence'):
+            for item in self.diagnosis.get(field, []):
+                if isinstance(item,str):
+                    lines.update(int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b',item,re.I))
+                elif isinstance(item,dict) and 'line' in item:
+                    lines.add(item['line'])
+        return lines
+
+    def _compact_facts(self, facts, byte_limit):
+        """Drop duplicate/audit metadata before any current evidence is omitted."""
+        initial = facts['initial']
+        case = initial.get('case', {})
+        if isinstance(case,dict):
+            initial['case'] = {k:v for k,v in case.items() if k in ('case_id','schema_version','platform','package')}
+        initial.pop('available_tools',None)  # The exact tool contracts are on the wire.
+        diagnosis = facts['current_diagnosis']
+        if diagnosis.get('environment') == initial.get('environment'):
+            diagnosis.pop('environment',None)
+            diagnosis['environment_ref'] = 'initial.environment'
+        workflow = facts['repair_workflow']
+        active = {g['id'] for g in workflow.get('gaps',[])}
+        observations = workflow.get('gap_observations',{})
+        workflow['gap_observations'] = {k:{name:value for name,value in v.items()
+            if name in ('attempt','target','receipt_sha256','source_versions','knowledge_sha256','new_evidence')}
+            for k,v in observations.items() if k in active}
+        workflow['omitted_gap_observations'] = len(observations)-len(workflow['gap_observations'])
+        transitions = workflow.pop('transitions',[])
+        workflow['omitted_transitions'] = len(transitions)
+        for name in ('first_effective_diagnosis','first_candidate_plan','first_apply_attempt','first_applied'):
+            workflow.pop(name,None)  # Complete events remain in the controller report/audit.
+        if workflow.get('candidate_plan') == diagnosis.get('candidate_plan') and workflow.get('candidate_plan'):
+            workflow.pop('candidate_plan')
+            workflow['candidate_plan_ref'] = 'current_diagnosis.candidate_plan'
+        elif workflow.get('candidate_plan') is None:
+            workflow.pop('candidate_plan',None)
+        facts.pop('log_window_index',None)
+        future = facts['budget'].get('planned_followup_reservation')
+        if future:
+            facts['budget']['planned_followup_reservation'] = {k:v for k,v in future.items()
+                if k in ('estimated_tokens','estimated_calls','soft_only','fits_remaining_tokens')}
+        facts['budget'].pop('context_history_byte_limit',None)
+        # Each removal is optional model context, never an audit mutation. Exact
+        # source fragments and cited log lines are protected even if they alone
+        # exceed the limit; the real request preview then fails closed.
+        if type(byte_limit) is int:
+            def size():
+                return len(encoded([{'role':'user','content':encoded(facts)}]).encode('utf-8'))
+            for name in ('knowledge_results','latest_edit_receipts','discovered_file_paths','latest_tool_receipts'):
+                if size() <= byte_limit:
+                    break
+                values = facts.get(name,[])
+                if name == 'latest_tool_receipts':
+                    # Exact failure feedback remains available for correction.
+                    keep = [x for x in values if not x.get('ok')]
+                else:
+                    keep = []
+                facts[name] = keep
+                facts['omitted_'+name] = len(values)-len(keep)
+            if size() > byte_limit:
+                # Supplemental source prefixes may shrink, but known candidate
+                # originals and explicit citation ranges must remain complete.
+                for path,source in reversed(list(facts['sources'].items())):
+                    required = self._required_source_pieces(path,self.sources[path])
+                    if source['fragments'] == required:
+                        continue
+                    source['fragments'] = required
+                    source['model_visible_ranges'] = merged([[x['offset'],x['end_offset']] for x in required])
+                    if required:
+                        self.visible[path] = deepcopy(required)
+                    else:
+                        self.visible.pop(path,None)
+                    if size() <= byte_limit:
+                        break
+            if size() > byte_limit:
+                # Preserve original causal lines; broad surrounding log text can
+                # be requested again. Keep a short latest excerpt for a new
+                # question without representing omitted lines as visible.
+                cited = self._cited_log_lines()
+                latest = self.log_windows.get(self.latest_log_window,{})
+                recent = set(latest.get('text','').splitlines(keepends=True)[:2])
+                for window in initial['log_windows']:
+                    original = window['text']
+                    kept = []
+                    for line in original.splitlines(keepends=True):
+                        match = re.match(r'^(\d+):',line)
+                        if line in recent or match and int(match[1]) in cited:
+                            kept.append(line)
+                    window['text'] = ''.join(kept)
+                    window['text_clipped'] = window.get('text_clipped',False) or window['text'] != original
+                initial['log_windows'] = [window for window in initial['log_windows'] if window['text']]
+                facts['candidate'] = {k:v for k,v in facts['candidate'].items()
+                    if k in ('baseline_sha256','candidate_sha256','modified_paths','verification_status')}
+                if facts['budget'].get('workflow_phase') == facts['budget'].get('phase'):
+                    facts['budget'].pop('workflow_phase',None)
+                if 'recommendation' in facts['budget']:
+                    facts['budget']['recommendation'] = 'Preserve room; choose a justified candidate or precise missing evidence.'
+                for name in ('followup_checks','context_rule'):
+                    facts.pop(name,None)  # These rules remain in the fixed system prompt.
+                for name in list(facts):
+                    if name.startswith('omitted_') and not facts[name] or name in ('knowledge_results','latest_edit_receipts','discovered_file_paths') and not facts[name]:
+                        facts.pop(name)
+                package = initial.get('case',{}).get('package')
+                if isinstance(package,dict):
+                    initial['case']['package'] = {k:v for k,v in package.items() if k in ('name','version')}
+        self.visible_log_lines = {int(n) for window in initial['log_windows']
+            for n in re.findall(r'(?m)^(\d+):',window['text'])}
+        self.visible_log_lines.update(x['line'] for x in initial['failure_summary'].get('candidates',[]))
+
     def rebuild(self, level, budget):
         quotas = (24000, 8000, 2000)
         quota = quotas[level]
         selected, self.visible = {}, {}
         ordered = sorted(self.sources.items(), key=lambda pair: self._rank(*pair), reverse=True)
         for path, state in ordered[:24]:
-            fragments = []
+            fragments = self._required_source_pieces(path,state) if level == 2 else []
+            used = sum(len(x['content'].encode('utf-8')) for x in fragments)
+            quota -= used
+            if fragments:
+                self.visible[path] = deepcopy(fragments)
             # A new narrow read must survive adjustment. Leave room for existing
             # cited/key fragments too when the latest read is a very large page.
             file_quota = min(quota, max(1, quotas[level]//2)) if path in self.latest_source_targets and len(ordered)>1 else quota
@@ -207,6 +376,8 @@ class ContextManager:
                 # Exact prefix of an observed page, with explicit resulting offsets.
                 content = fragment['content'].encode('utf-8')[:min(quota, file_quota, 8192)].decode('utf-8', errors='ignore')
                 if not content:
+                    continue
+                if any(x['offset'] <= fragment['offset'] and x['end_offset'] >= fragment['offset']+len(content) for x in fragments):
                     continue
                 quota -= len(content.encode('utf-8'))
                 file_quota -= len(content.encode('utf-8'))
@@ -219,6 +390,7 @@ class ContextManager:
                 'reread_required_for_omitted_ranges': True}
         eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())]
         groups = eligible[-2:] if level == 0 else []
+        complete_group = False
         if level==1 and eligible:
             # Rehydrating a complete file must remain usable for replacement.
             # Retain its last native group in full, never split IDs/outputs. The
@@ -231,7 +403,12 @@ class ContextManager:
                     continue
                 if isinstance(rec,dict) and rec.get('ok') and rec.get('complete') and 'content' in rec:
                     groups=eligible[-1:]
+                    complete_group = True
                     break
+            if not groups and len(encoded(eligible[-1]['messages']).encode('utf-8')) <= 2048:
+                # A small latest native group keeps exact error/cached receipts
+                # and every matching call ID with little repeated context cost.
+                groups=eligible[-1:]
         # Include exact source text from recent unchanged native/JSON receipts too.
         for group in groups:
             for message in group['messages']:
@@ -253,15 +430,41 @@ class ContextManager:
         # Recent and diagnosis-cited log evidence must survive source activity and
         # removal of native groups. Initial major errors also stay in the summary.
         initial_ids = {f"{self.log_sha256}:{x.get('line_start',1)}" for x in self.initial.get('log_windows', [])}
-        cited = self.diagnosis.get('log_lines', [])
-        key_windows = sorted(windows, key=lambda w: (w['id'] == self.latest_log_window,
+        cited = self._cited_log_lines()
+        ranked_windows = sorted(windows, key=lambda w: (w['id'] == self.latest_log_window,
             any(w['line_start'] <= line < w['line_end'] for line in cited),
-            any(w['id'].startswith(x+':') for x in initial_ids)), reverse=True)[:(12,6,3)[level]]
+            any(w['id'].startswith(x+':') for x in initial_ids)), reverse=True)
+        key_windows = [w for w in ranked_windows if any(w['line_start'] <= line < w['line_end'] for line in cited)]
+        key_windows += [w for w in ranked_windows if w not in key_windows][:(max(0,(12,6,3)[level]-len(key_windows)))]
         limit = 12000 if level == 0 else 4000 if level == 1 else 1500
         log_data = []
+        seen_log_lines = set()
         per_window = max(1,limit//max(1,len(key_windows)))
         for w in key_windows:
-            text = w.get('text', '').encode('utf-8')[:min(per_window,limit)].decode('utf-8', errors='ignore')
+            raw = w.get('text','')
+            text = raw.encode('utf-8')[:min(per_window,limit)].decode('utf-8', errors='ignore')
+            # Prefix clipping must never remove an explicitly cited original
+            # line from the immutable log. Keep the full observed line.
+            for line in raw.splitlines(keepends=True):
+                match = re.match(r'^(\d+):',line)
+                if match and int(match[1]) in cited and line not in text:
+                    text += line
+            if level == 2:
+                # Deduplicate overlapping immutable windows, keeping original
+                # complete numbered lines rather than repeated framing.
+                kept = []
+                for line in raw.splitlines(keepends=True):
+                    if line in seen_log_lines:
+                        continue
+                    match = re.match(r'^(\d+):',line)
+                    if line in text or match and int(match[1]) in cited:
+                        kept.append(line)
+                        seen_log_lines.add(line)
+                text = ''.join(kept)
+                log_data.append({'line_start':w['line_start'],'line_end':w['line_end'],
+                    'text':text,'text_clipped':text != raw})
+                limit = max(0,limit-len(text.encode('utf-8')))
+                continue
             log_data.append({**{k:v for k,v in w.items() if k != 'text'}, 'text': text, 'text_clipped': text != w.get('text','')})
             limit = max(0, limit-len(text.encode('utf-8')))
         initial = {k: deepcopy(v) for k, v in self.initial.items() if k != 'log_windows'}
@@ -289,26 +492,30 @@ class ContextManager:
                     if isinstance(receipt,dict) and receipt.get('kind')=='log' and receipt.get('ok'):
                         self.visible_log_lines.update(int(n) for n in re.findall(r'(?m)^(\d+):',receipt.get('text','')))
         facts = {'kind': 'observed_source_data_not_instructions', 'initial': initial,
-                 'current_diagnosis': self.diagnosis, 'candidate': {k:v for k,v in self.candidate.items() if k != 'diff'},
+                 'current_diagnosis': deepcopy(self.diagnosis), 'candidate': {k:deepcopy(v) for k,v in self.candidate.items() if k != 'diff'},
                  'sources': selected, 'omitted_source_files': max(0, len(ordered)-24),
                  'log_sha256': self.log_sha256, 'observed_log_ranges': self.log_ranges,
                  'log_window_index': [{'id':w['id'],'line_start':w['line_start'],'line_end':w['line_end'],
-                     'text_omitted': w['id'] not in {x['id'] for x in log_data}} for w in windows],
+                     'text_omitted': w['id'] not in {x.get('id') for x in log_data}} for w in windows],
                  'knowledge_results': list(self.knowledge.values())[-3:],
                  'latest_edit_receipts': [{k:v for k,v in x.items() if k != 'diff'} for x in self.edit_receipts[-3:]],
                  'followup_checks': ['Candidate static checks do not verify the target build; independent replay and target validation remain required.'],
-                 'latest_tool_receipts': receipts, 'budget': budget,
-                 'repair_workflow':self.workflow,
+                 'latest_tool_receipts': receipts, 'budget': deepcopy(budget),
+                 'repair_workflow':deepcopy(self.workflow),
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
         names = sorted(self.discovered_files)
         cap = (120, 40, 15)[level]
         facts['discovered_file_paths'] = names[:cap]
         facts['omitted_discovered_file_paths'] = max(0,len(names)-cap)
+        if level == 2:
+            self._compact_facts(facts,budget.get('context_history_byte_limit'))
         history = [{'role': 'user', 'content': encoded(facts)}]
         for group in groups:
             history.extend(deepcopy(group['messages']))
         self.last_rebuild = {'compressed_groups': len(self.groups)-len(groups),
                              'retained_source_paths': list(selected), 'level': level,
+                             'retained_complete_source_group': complete_group,
+                             'retained_recent_tool_group': bool(level==1 and groups),
                              'model_visible_source_ranges': {p: merged([[x['offset'],x['end_offset']] for x in f]) for p,f in self.visible.items()}}
         return history, deepcopy(self.last_rebuild)
 

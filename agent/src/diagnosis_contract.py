@@ -11,6 +11,16 @@ def refusal(code, field='diagnosis', *, allowed_values=None, required_fields=Non
 
 
 def diagnosis_refusal(reason):
+    code=reason.split(':')[0]
+    workflow_fields={'active_gap_required':'evidence.gap_id','gap_id_mismatch':'evidence.gap_id',
+        'new_gap_must_be_open':'evidence.new_gap.status','active_gap_limit':'evidence.new_gap',
+        'evidence_action_does_not_match_gap_target':'evidence',
+        'gap_evidence_requires_judgment_update':'evidence',
+        'diagnosis_checkpoint_required':'diagnosis'}
+    if code in workflow_fields:
+        result=refusal(code,workflow_fields[code],category='precondition')
+        result['suggested_next_action']='Send record_diagnosis alone with observed citations and a fill_gap target, then use evidence.gap_id/reason and the exact target; use evidence.new_gap for a new open question. After two targeted read rounds update the diagnosis or finish.'
+        return result
     if reason in ('Unknown diagnosis stage','unknown_diagnosis_stage'):
         return refusal('unknown_diagnosis_stage','diagnosis.stage',allowed_values=FAILURE_STAGES)
     if reason=='candidate_plan_required':

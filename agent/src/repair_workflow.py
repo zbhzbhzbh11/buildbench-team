@@ -8,7 +8,8 @@ from .tool_registry import READ_ONLY
 
 def canonical_target(target):
     name=target.get('tool',target.get('action'))
-    fields={'read_file':{'path':None,'offset':0,'limit':8192},
+    fields={'list_files':{'prefix':'','offset':0,'limit':200},
+            'read_file':{'path':None,'offset':0,'limit':8192},
             'read_log_window':{'start':None,'count':40},
             'search_text':{'query':None,'pattern':'*'},
             'search_knowledge':{'query':None,'stage':None,'limit':3}}
@@ -29,8 +30,8 @@ def validate_workflow(data):
     for item in gaps:
         target=item['target']
         name=target['tool']
-        required={'read_file':'path','search_text':'query','read_log_window':'start','search_knowledge':'query'}[name]
-        if required not in target or (isinstance(target[required],str) and not target[required].strip()):
+        required={'list_files':None,'read_file':'path','search_text':'query','read_log_window':'start','search_knowledge':'query'}[name]
+        if required and (required not in target or (isinstance(target[required],str) and not target[required].strip())):
             raise AgentError('gap_target_not_locatable')
         if item['status'] in ('answered','contradicted','unavailable') and not item.get('resolution','').strip():
             raise AgentError('gap_resolution_required')
@@ -56,6 +57,8 @@ class RepairWorkflow:
         self.plan=None
         self.candidate_state='none'
         self.active_diagnosis=None
+        self.active_diagnosis_effective=False
+        self.discovery_checkpoint_used=False
         self.read_rounds=0
         self.reads_since_diagnosis=0
         self.ignored_checkpoints=0
@@ -78,6 +81,7 @@ class RepairWorkflow:
     def before_request(self,context,budget,remaining_calls):
         if self.active_diagnosis and context.diagnosis.get('status')=='stale_after_source_change':
             self.active_diagnosis=None
+            self.active_diagnosis_effective=False
             if self.candidate_state not in ('applied','unverified'):
                 self.plan=None
                 self.candidate_state='rejected'
@@ -130,7 +134,8 @@ class RepairWorkflow:
             if not selected or selected['status'] not in ('open','still_open'):
                 raise AgentError('active_gap_required')
             target=selected['target']
-            if target['tool']!=name or any(decision.get(k,{'offset':0,'limit':8192,'count':40,'pattern':'*'}.get(k))!=v
+            actual=canonical_target(decision)
+            if canonical_target(target)!=actual or any(actual.get(k)!=v
                                            for k,v in target.items() if k!='tool'):
                 raise AgentError('evidence_action_does_not_match_gap_target')
             if self.reads_since_diagnosis>=2 and self.active_diagnosis:
@@ -147,12 +152,15 @@ class RepairWorkflow:
 
     def record(self,record,context):
         effective=bool(record.get('log_lines') and record.get('source_versions'))
-        if not effective:
+        discovery=bool(record.get('log_lines') and record.get('next_action')=='fill_gap' and
+                       any(g['status'] in ('open','still_open') for g in record.get('gaps',[])) and
+                       not record.get('candidate_plan'))
+        if not effective and not discovery:
             return
         # Deliberately exclude hypothesis prose, confidence and arbitrary IDs.
         # New cited versions, contrary observations, resolved questions and exact
         # proposal mechanisms are observable changes; equivalent restatements are not.
-        signature={'sources':record['source_versions'],'logs':sorted(record['log_lines']),
+        signature={'sources':record.get('source_versions',{}),'logs':sorted(record['log_lines']),
             'source_ranges':[(x['path'],x.get('offset'),x.get('end_offset')) for x in record.get('source_evidence',[])],
             # Planned targets have no observed facts. Changing their parameters,
             # IDs or wording cannot refresh the convergence clock.
@@ -160,14 +168,19 @@ class RepairWorkflow:
                                     if g['status'] in ('answered','contradicted')],key=lambda x:json_bytes(x)),
             'plan':[(x['path'],x.get('sha256'),x.get('old_text')) for x in record.get('candidate_plan',{}).get('changes',[])]}
         key=digest(json_bytes(signature))
-        if key not in self.signatures:
+        if effective and key not in self.signatures:
             self.signatures.add(key)
             self.round_progress+=1
         self.active_diagnosis=record['id']
+        self.active_diagnosis_effective=effective
         self.gaps=deepcopy(record.get('gaps',[]))
         self.plan=deepcopy(record.get('candidate_plan'))
-        self.reads_since_diagnosis=0
-        self.ignored_checkpoints=0
+        # A log-only checkpoint can open one bounded source-discovery window.
+        # New IDs, prose, questions or targets cannot keep refreshing it.
+        if effective or not self.discovery_checkpoint_used:
+            self.reads_since_diagnosis=0
+            self.ignored_checkpoints=0
+        if not effective:self.discovery_checkpoint_used=True
         if self.plan:
             self.candidate_state='proposed'
             self.transition('candidate','Structured candidate plan has current visible citations and original text.')
@@ -202,7 +215,7 @@ class RepairWorkflow:
             elif receipt.get('ok'):
                 state.pop('transaction_rejection',None)
             receipt['remaining_corrections']=state['remaining_corrections']
-            receipt['recovery']={'previous_rejection':previous,'current_rejection':rejection,
+            receipt['recovery']={**receipt.get('recovery',{}),'previous_rejection':previous,'current_rejection':rejection,
                 'previous_rejection_removed':state['previous_rejection_removed']}
             if state['remaining_corrections']==0:receipt['retryable']=False
         if not receipt.get('ok'):
@@ -211,7 +224,7 @@ class RepairWorkflow:
                 self.pending_recovery.update(x['path'] for x in decision.get('edits',[]))
             return
         if name=='record_diagnosis' or (name=='apply_edits' and self.active_diagnosis):
-            if self.active_diagnosis and self.first_effective_diagnosis is None:
+            if self.active_diagnosis_effective and self.first_effective_diagnosis is None:
                 self.first_effective_diagnosis=deepcopy(event)
             if self.plan and self.first_candidate_plan is None:
                 self.first_candidate_plan=deepcopy(event)

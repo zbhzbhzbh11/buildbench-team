@@ -28,6 +28,20 @@ TEXT_NAMES = {"makefile", "gnumakefile", "cmakelists.txt", "configure", "rules",
 MAX_PAGE_CHARS = 65536
 
 
+class SourcePathError(AgentError):
+    """Safe recovery facts; submitted paths are never copied into feedback."""
+    def __init__(self, message, *, code, field, allowed_prefix, category="request"):
+        super().__init__(message)
+        self.refusal = {
+            "error_code": code, "field": field, "allowed_prefix": allowed_prefix,
+            "retryable": True, "rejection_category": category,
+            "example_prefix": allowed_prefix + "/" if allowed_prefix else "",
+            "recovery": {"tool": "list_files", "arguments": {}},
+            "suggested_next_action": "Call list_files with prefix omitted or empty to discover permitted source paths, "
+                                     "then use an exact returned path. Do not guess or translate paths.",
+        }
+
+
 def integer(value, name, minimum=0, maximum=None):
     if type(value) is not int or value < minimum or maximum is not None and value > maximum:
         raise AgentError(f"Invalid {name}")
@@ -49,23 +63,39 @@ class SourceTools:
         self._observed = {}
         self._cache = {}
 
-    def _path(self, path, *, writing=False):
-        relative_path(path)
+    def _path_error(self, message, code, field, category="request"):
+        return SourcePathError(message, code=code, field=field, allowed_prefix=self.prefix, category=category)
+
+    def _relative(self, path, field):
+        try:
+            return relative_path(path)
+        except AgentError as exc:
+            protected = str(exc) == "Protected path"
+            raise self._path_error(str(exc), "protected_path" if protected else "invalid_source_path", field,
+                                   "policy" if protected else "request") from exc
+
+    def _path(self, path, *, writing=False, field=None):
+        field = field or ("edits.path" if writing else "path")
+        self._relative(path, field)
         if self.prefix and not path.startswith(self.prefix + "/"):
-            raise AgentError("Source path is outside allowed prefix")
+            raise self._path_error("Source path is outside allowed prefix", "source_path_outside_prefix", field, "policy")
         if writing:
-            editable(path, self.prefix)
+            try:
+                editable(path, self.prefix)
+            except AgentError as exc:
+                code = "protected_path" if str(exc) == "Metadata is read-only" else "policy_rejected"
+                raise self._path_error(str(exc), code, field, "policy") from exc
         return checked_target(self.repo, path)
 
     def _ready(self):
         self.recover()
 
-    def _text(self, path):
-        self._path(path)
+    def _text(self, path, *, field="path"):
+        self._path(path, field=field)
         try:
             data, text = read_text(self.repo, path)
         except FileNotFoundError as exc:
-            raise AgentError("Source file does not exist") from exc
+            raise self._path_error("Source file does not exist", "source_file_not_found", field, "precondition") from exc
         version = digest(data)
         cached = self._cache.get(path)
         if cached is not None and cached[0] == version:
@@ -99,9 +129,9 @@ class SourceTools:
         if prefix:
             # A listing prefix is a lexical filter, including directories and
             # partial file names. It must not be resolved as an ordinary file.
-            relative_path(prefix[:-1] if prefix.endswith("/") else prefix)
+            self._relative(prefix[:-1] if prefix.endswith("/") else prefix, "prefix")
             if self.prefix and prefix != self.prefix and not prefix.startswith(self.prefix + "/"):
-                raise AgentError("Source path is outside allowed prefix")
+                raise self._path_error("Source path is outside allowed prefix", "source_path_outside_prefix", "prefix", "policy")
         entries = inventory(self.repo, self.prefix)
         names = sorted(path for path in entries if path.startswith(prefix))
         if offset > len(names):
@@ -200,7 +230,7 @@ class SourceTools:
                 mode = 0o755 if edit.get("executable", False) else 0o644
                 new_count += 1
             else:
-                before, old, version = self._text(path)
+                before, old, version = self._text(path, field="edits.path")
                 if edit.get("expected_sha256") != version:
                     raise AgentError("Source SHA-256 precondition is stale")
                 mode = stat.S_IMODE(checked_file(self.repo, path).stat().st_mode)
