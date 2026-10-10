@@ -194,14 +194,37 @@ class RepairWorkflow:
         # Deliberately exclude hypothesis prose, confidence and arbitrary IDs.
         # New cited versions, contrary observations, resolved questions and exact
         # proposal mechanisms are observable changes; equivalent restatements are not.
+        from .context_manager import merged
+        ranges={}
+        whole_versions=set()
+        for citation in record.get('source_evidence',[]):
+            path=citation['path']
+            ranges.setdefault(path,[])
+            if citation.get('offset') is None and citation.get('end_offset') is None:
+                whole_versions.add(path)
+            else:
+                ranges[path].append((citation['offset'],citation['end_offset']))
+        source_ranges=[]
+        for path,intervals in ranges.items():
+            coverage=merged(intervals)
+            source=getattr(context,'sources',{}).get(path,{})
+            total=source.get('total') if source.get('sha256')==record.get('source_versions',{}).get(path) else None
+            # This normalizes cited version facts only. It never supplies source
+            # text, expands model visibility or authorizes an edit.
+            if path in whole_versions or (total is not None and coverage==[[0,total]]):
+                source_ranges.append((path,None,None))
+            else:
+                source_ranges.extend((path,start,end) for start,end in coverage)
         signature={'sources':record.get('source_versions',{}),'logs':sorted(set(record['log_lines'])),
-            'source_ranges':sorted({(x['path'],x.get('offset'),x.get('end_offset'))
-                                    for x in record.get('source_evidence',[])},key=json_bytes),
+            'source_ranges':sorted(source_ranges,key=json_bytes),
             # Planned targets have no observed facts. Changing their parameters,
             # IDs or wording cannot refresh the convergence clock.
-            'resolved_gaps':sorted([(canonical_target(g['target']),g['status']) for g in record.get('gaps',[])
-                                    if g['status'] in ('answered','contradicted')],key=lambda x:json_bytes(x)),
-            'plan':[(x['path'],x.get('sha256'),x.get('old_text')) for x in record.get('candidate_plan',{}).get('changes',[])]}
+            'resolved_gaps':sorted({json.dumps([canonical_target(g['target']),g['status']],sort_keys=True,
+                                               ensure_ascii=False,separators=(',',':'))
+                                    for g in record.get('gaps',[]) if g['status'] in ('answered','contradicted')}),
+            'plan':[(x['path'],None if x.get('kind')=='create' else x.get('sha256'),
+                     None if x.get('kind')=='create' else x.get('old_text'))
+                    for x in record.get('candidate_plan',{}).get('changes',[])]}
         key=digest(json.dumps(signature,sort_keys=True,ensure_ascii=False).encode('utf-8'))
         new_evidence=effective and key not in self.signatures
         if new_evidence:

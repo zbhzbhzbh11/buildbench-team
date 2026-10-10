@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from src.common import AgentError
 from src.context_manager import ContextManager
+from src.diagnosis import Diagnosis
 from src.repair_workflow import RepairWorkflow
 from src.tests import test_runtime as runtime_fixture
 from src.tests.test_repair_workflow import diagnosis, gap, HASH, PATH
@@ -20,6 +21,18 @@ def current_context():
 
 def recorded(next_action='candidate', gaps=None):
     return {**diagnosis(next_action,gaps),'id':'D1','source_versions':{PATH:HASH}}
+
+
+def observed_context():
+    initial={'case':{'case_id':'synthetic'},'environment':{},
+        'failure_summary':{'candidates':[{'line':1,'text':'unsupported option'}]},
+        'log_windows':[{'line_start':1,'text':'1: unsupported option\n'}]}
+    context=ContextManager(initial,'b'*64,{}, {'modified_paths':[],'verification_status':'not_modified'})
+    context.sync({PATH:HASH})
+    context.observe('read_file',{'path':PATH},{'ok':True,'path':PATH,'sha256':HASH,
+        'offset':0,'content':'int value = 1;\n','total':15})
+    context.rebuild(0,{})
+    return context
 
 
 class WorkflowFinishTests(unittest.TestCase):
@@ -146,6 +159,87 @@ class WorkflowFinishTests(unittest.TestCase):
                 self.assertEqual(workflow.round_progress,0)
                 self.assertEqual(len(workflow.signatures),1)
                 self.assertEqual(repeated,original)
+
+    def test_duplicate_resolved_gap_with_new_id_does_not_refresh_progress(self):
+        for status in ('answered','contradicted'):
+            with self.subTest(status=status):
+                context=observed_context();validator=Diagnosis({'total_lines':1},{})
+                workflow=RepairWorkflow()
+                question=gap(status,path=PATH);question['resolution']='The current source answers this discriminator'
+                first=diagnosis('finish',[question])
+                context.require_visible_diagnosis(first)
+                workflow.record(validator.record(first,context.current_versions),context)
+                workflow.reads_since_diagnosis=2;workflow.round_progress=0
+                repeated=deepcopy(first);duplicate=deepcopy(question);duplicate['id']='new-arbitrary-id'
+                duplicate['target']=dict(reversed(list(duplicate['target'].items())))
+                repeated['gaps'].append(duplicate)
+                before=deepcopy(repeated)
+                context.require_visible_diagnosis(repeated)
+                workflow.record(validator.record(repeated,context.current_versions),context)
+                self.assertEqual(workflow.reads_since_diagnosis,2)
+                self.assertEqual(workflow.round_progress,0)
+                self.assertEqual(len(workflow.signatures),1)
+                self.assertEqual(repeated,before)
+                self.assertEqual(workflow.gaps,repeated['gaps'])
+
+    def test_resolved_gap_omitted_defaults_and_mapping_order_are_equivalent(self):
+        context=observed_context();validator=Diagnosis({'total_lines':1},{})
+        workflow=RepairWorkflow();question=gap('answered',path=PATH)
+        question['target']={'tool':'read_file','path':PATH}
+        first=diagnosis('finish',[question]);context.require_visible_diagnosis(first)
+        workflow.record(validator.record(first,context.current_versions),context)
+        workflow.reads_since_diagnosis=2;workflow.round_progress=0
+        explicit=deepcopy(first)
+        explicit['gaps'][0]['target']={'limit':8192,'offset':0,'path':PATH,'tool':'read_file'}
+        explicit['gaps'][0]['id']='new-id'
+        context.require_visible_diagnosis(explicit)
+        workflow.record(validator.record(explicit,context.current_versions),context)
+        self.assertEqual(workflow.reads_since_diagnosis,2)
+        self.assertEqual(workflow.round_progress,0)
+        self.assertEqual(len(workflow.signatures),1)
+
+    def test_equivalent_source_range_splits_and_full_version_citations_are_stable(self):
+        for initial_ranges,other_ranges in [
+            ([(0,15)],[(0,7),(7,15)]),
+            ([(0,15)],[(0,10),(5,15)]),
+            ([(0,15)],[None]),
+            ([None],[(0,15)]),
+            ([None],[None,(0,7)])]:
+            with self.subTest(ranges=other_ranges):
+                context=observed_context();validator=Diagnosis({'total_lines':1},{})
+                workflow=RepairWorkflow();first=diagnosis('finish')
+                def citations(ranges):
+                    return [{'path':PATH,'sha256':HASH,
+                        **({'offset':item[0],'end_offset':item[1]} if item is not None else {})} for item in ranges]
+                first['source_evidence']=citations(initial_ranges)
+                context.require_visible_diagnosis(first)
+                workflow.record(validator.record(first,context.current_versions),context)
+                workflow.reads_since_diagnosis=2;workflow.round_progress=0
+                equivalent=deepcopy(first);equivalent['source_evidence']=citations(other_ranges)
+                original=deepcopy(equivalent)
+                context.require_visible_diagnosis(equivalent)
+                workflow.record(validator.record(equivalent,context.current_versions),context)
+                self.assertEqual(workflow.reads_since_diagnosis,2)
+                self.assertEqual(workflow.round_progress,0)
+                self.assertEqual(len(workflow.signatures),1)
+                self.assertEqual(equivalent,original)
+
+    def test_create_plan_inapplicable_hash_and_original_do_not_refresh_progress(self):
+        context=observed_context();validator=Diagnosis({'total_lines':1},{})
+        workflow=RepairWorkflow();first=diagnosis()
+        first['candidate_plan']['changes']=[{'kind':'create','path':'input/helper.c','mechanism':'Supply the required compatibility implementation'}]
+        context.require_visible_diagnosis(first)
+        workflow.record(validator.record(first,context.current_versions),context)
+        workflow.reads_since_diagnosis=2;workflow.round_progress=0
+        unused=deepcopy(first);unused['candidate_plan']['changes'][0].update(sha256='unused hash',old_text='unused original')
+        original=deepcopy(unused)
+        context.require_visible_diagnosis(unused)
+        workflow.record(validator.record(unused,context.current_versions),context)
+        self.assertEqual(workflow.reads_since_diagnosis,2)
+        self.assertEqual(workflow.round_progress,0)
+        self.assertEqual(len(workflow.signatures),1)
+        self.assertEqual(workflow.plan,unused['candidate_plan'])
+        self.assertEqual(unused,original)
 
     def test_last_request_prioritizes_finish_after_apply_and_stale_diagnosis(self):
         for applied,stale in [(False,False),(False,True),(True,False),(True,True)]:
