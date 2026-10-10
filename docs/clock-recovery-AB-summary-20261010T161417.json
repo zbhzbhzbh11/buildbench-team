@@ -1,0 +1,85 @@
+{
+  "schema_version": "clock-recovery-AB-preparation.1",
+  "run_id": "20261010T161417",
+  "branch": "feature/fullfile-evident-success-first",
+  "start_commit": "66dc8e545569fab22a71f4a537a1b1f308539fee",
+  "agent_version": "0.4.5",
+  "formal_agent_sha256": "f37c2aaca5273d5e73ebbf496c60a4d6a2314de5e7174beeee3a5f630b1a2d12",
+  "production_code_changed": false,
+  "windows_network_sync_restored": true,
+  "windows_peer": "ntp.aliyun.com,0x8",
+  "windows_postsync_offset_seconds": [
+    0.0009098,
+    0.0022187,
+    0.0031513
+  ],
+  "manual_sync_attribution": "user screenshot success16:36:42 preceded peer helper16:37:20; do not attribute all recovery to helper",
+  "timing_root_cause_status": "unresolved",
+  "clock_stability_passed": false,
+  "stop_condition": "three scheme cap; recovery-3 scored guest/container step exceeds0.1sec",
+  "deepseek_synthetic_smoke": "not_run_this_phase",
+  "initial_failure_reproduced_twice": false,
+  "local_case_tests_can_start": false,
+  "real_AB_status": "not_run",
+  "real_candidate_verified": false,
+  "official_ready": "not_checked_this_run",
+  "official_prior_ready_passed": false,
+  "new_phase_budget": {
+    "preparation_http": {
+      "used": 0,
+      "cap": 6
+    },
+    "preparation_cny": {
+      "used": "0",
+      "cap": "3"
+    },
+    "AB_http": {
+      "used": 0,
+      "cap": 30
+    },
+    "AB_cny": {
+      "used": "0",
+      "cap": "3"
+    },
+    "full_builds_combined": {
+      "used": 0,
+      "cap": 4,
+      "original_controls": 2,
+      "candidates": 2
+    },
+    "directed_tests": {
+      "used": 0,
+      "cap": 12
+    },
+    "clock_schemes": {
+      "used": 3,
+      "cap": 3
+    }
+  },
+  "history": {
+    "associated_runs": 4,
+    "all_bound_hashes_unchanged": true,
+    "http_attempts": 25,
+    "full_build_calls": 5,
+    "cost_cny_conservative": "0.434028"
+  },
+  "persistent_changes": {
+    "W32Time_startup": "Automatic (previous Manual)",
+    "W32Time_peer": "ntp.aliyun.com,0x8 (previous time.windows.com,0x9)",
+    "Ubuntu_timesyncd": "active/enabled again; transient stop externally reverted; no disable",
+    "HyperV_timesync_implicit": "Y unchanged",
+    "WSL_Docker_restart": false
+  },
+  "rollback": "w32tm /config /manualpeerlist:time.windows.com,0x9 /syncfromflags:manual /update; Set-Service W32Time -StartupType Manual; requires admin; do not rewind system time",
+  "continuation": "agree an exclusive clock maintenance window and evidence rules before another attempt; preserve current failures/budgets; fixed original controls only after new stable window",
+  "evidence_root": "/mnt/d/竞赛/build-bench/测试结果/schema-cysignals-stability-20261010T161417",
+  "diagnostic_exit_codes": {
+    "timesync-status": 0,
+    "timesync-service": 0,
+    "timesync-journal": 0,
+    "clock": 0,
+    "containers": 0
+  },
+  "raw_summary_sha256": "a910dcf59f3093c4eb9c297c178f7f3dccbf6c245d77a035e17757890a67b7f0",
+  "evidence_index_sha256": "e8d39fea37933f42e2e6bc7978c114b66c7b7063a4fa10a564c70027a26562c9"
+}
