@@ -42,9 +42,9 @@
 
 **Interfaces:** CLI prepare/baseline/freeze/smoke/A/B/validate with --run-id; fixed A commit and new B snapshot; immutable manifests and history refs; rounds include workflow transition/checkpoint/reasoning progress/first events, usage/wire bytes and candidate validation. Reuse only fully-bound evidence; otherwise one measured baseline.
 
-- [ ] Write and run RED for history association, immutable run/freeze, fixed A, stage order, snapshot/input binding, accounting and metrics.
-- [ ] Implement new independent ledger and meter linked to prior final evidence; same source/initial log, no A/history model decisions given to B. Smoke uses actual default SYSTEM and typed diagnosis/edit contract.
-- [ ] Run host Windows/Linux tests. Expected: zero failures and explicit platform skips. Update progress and commit host harness.
+- [x] Write and run RED for history association, immutable run/freeze, fixed A, stage order, snapshot/input binding, accounting and metrics.
+- [x] Implement new independent ledger and meter linked to prior final evidence; same source/initial log, no A/history model decisions given to B. Smoke uses actual default SYSTEM and typed diagnosis/edit contract.
+- [x] Run host Windows/Linux tests. Expected: zero failures and explicit platform skips. Update progress and commit host harness.
 
 ### Task 3: 审查、限定实测与报告交付
 
@@ -59,3 +59,4 @@
 
 - 原始失败机制已与0.4.3控制器/阶段选择和逐轮轨迹交叉核验。新实验预算由本提示词执行授权，旧轮账本不重置，独立关联保留。
 - Task 1：正式213项，Windows209通过/4跳过，官方Python3.11 Linux212通过/1跳过，零失败。新增15项行为回归；旧上下文独立测试使用可配置检查点30轮隔离调度，预算夹具按扩展schema的实际体积调整为33900。无新增付费HTTP或目标构建。
+- Task 2：宿主37项，Windows36通过/1跳过，Linux37通过。六项新增冻结/历史关联/阶段顺序/指标测试先RED再GREEN。DeepSeek官方价格页核对，采用峰值非缓存2/8元每百万Token作为保守估算，非账单。
