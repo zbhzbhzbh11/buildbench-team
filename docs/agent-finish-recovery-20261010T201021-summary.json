@@ -1,0 +1,62 @@
+{
+  "run_id": "20261010T201021",
+  "branch": "feature/fullfile-evident-success-first",
+  "formal_agent_version": "0.4.8",
+  "tested_B_commit": "3c34b165ce8372a404e897b936924bf7d6836495",
+  "formal_agent_sha256": "0586678d29b2c31a0d85cf7c02c32a284c53dfe98ea31ed495b473906f3cd576",
+  "same_authorization_generations": ["20261010T195546", "20261010T201021"],
+  "superseded_generation_consumption": {"http": 0, "full_builds": 0, "directed_tests": 0, "cost_cny": "0.000000"},
+  "fresh_offline_suites_passed": true,
+  "offline": [
+    {"platform": "Windows/Python3.11.7", "suite": "agent", "tests": 289, "skipped": 4, "exit_code": 0},
+    {"platform": "Windows/Python3.11.7", "suite": "host", "tests": 58, "skipped": 1, "exit_code": 0},
+    {"platform": "Docker/Python3.11.9", "suite": "agent", "tests": 289, "skipped": 1, "exit_code": 0},
+    {"platform": "Docker/Python3.11.9", "suite": "host", "tests": 58, "skipped": 0, "exit_code": 0}
+  ],
+  "package": {
+    "check_exit_code": 0, "package_exit_code": 0, "frozen_bytes_match": true,
+    "files": 50, "bytes": 160502,
+    "sha256": "31914efa79668c89a4eac5cd9ee0d49f08df3c90abbef4e5e77cd78fbc7348ca"
+  },
+  "smoke": {
+    "same_B": true, "interface_passed": true, "disk_check": true,
+    "http": 6, "known_tokens": 48631, "conservative_cost_cny": "0.109952",
+    "first_effective_diagnosis_attempt": 2, "first_applied_attempt": 5, "independent_finish_attempt": 6,
+    "final_allowed_tools": ["finish"], "candidate_verification_status": "unverified"
+  },
+  "original_controls": [
+    {"elapsed_seconds": 116.473, "expected_failure_reproduced": true, "target_build_exit_code": 2, "clock_window_passed": true, "max_clock_step_seconds": 0.09356870804913342},
+    {"elapsed_seconds": 99.325, "expected_failure_reproduced": true, "target_build_exit_code": 2, "clock_window_passed": true, "max_clock_step_seconds": 0.09374089213088155}
+  ],
+  "clock_permanently_fixed": false,
+  "production_case_ready_passed": true,
+  "local_case_tests_can_start": true,
+  "real_AB_status": "executed_no_candidate",
+  "real_candidate_verified": false,
+  "model_results": [
+    {"label": "A", "code_commit": "bc0d9a326ef73df7581ff671f811becded196d73", "http": 7, "known_tokens": 62190, "conservative_cost_cny": "0.130518", "remaining_tokens": 17810, "required_reservation_tokens": 18931, "termination_code": "next_request_reservation_insufficient", "target_build_status": "no_candidate", "legacy_workflow_metrics_available": false},
+    {"label": "B", "code_commit": "3c34b165ce8372a404e897b936924bf7d6836495", "http": 6, "known_tokens": 53419, "conservative_cost_cny": "0.121166", "remaining_tokens": 26581, "required_reservation_tokens": 29858, "termination_code": "next_request_reservation_insufficient", "target_build_status": "no_candidate", "source_chars_read": 0, "first_effective_diagnosis": null, "first_candidate_plan": null, "first_applied": null, "independent_finish": false}
+  ],
+  "candidate_full_builds": 0,
+  "caps": {"preparation_http": 6, "preparation_cny": 3, "AB_http": 30, "AB_cny": 3, "combined_full_builds": 4, "candidate_full_builds": 2},
+  "new_accounting": {"http": 19, "known_tokens": 164240, "conservative_cost_cny": "0.361636", "full_builds": 2, "directed_tests": 4, "unknown_usage": 0},
+  "prior_accounting": {"http": 47, "full_builds": 7, "conservative_cost_cny": "0.886334"},
+  "cumulative_accounting": {"http": 66, "full_builds": 9, "conservative_cost_cny": "1.247970"},
+  "history_scope": "Linked formal history; other tasks' known-patch diagnostics excluded.",
+  "old_bound_hashes_unchanged": true,
+  "sensitive_scan_passed": true,
+  "all_http_settled": true,
+  "all_builds_cleaned": true,
+  "stop_condition": "fixed_AB_completed_without_candidate",
+  "case_budgets_reset": false,
+  "official_ready": "not_checked_this_run",
+  "official_prior_ready_passed": false,
+  "auto_push": false,
+  "official_upload": false,
+  "remaining_issues": [
+    "Repeated listing delays first source read.",
+    "Malformed diagnostic gap fields and unregistered gap IDs still cost correction rounds.",
+    "Token reservation can fail while multiple HTTP calls remain, before finish-only enforcement triggers.",
+    "Expected actions and old gap observations need synchronization after phase or gap-ID reuse."
+  ]
+}
