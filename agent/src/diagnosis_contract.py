@@ -19,7 +19,7 @@ def diagnosis_refusal(reason):
         'diagnosis_checkpoint_required':'diagnosis'}
     if code in workflow_fields:
         result=refusal(code,workflow_fields[code],category='precondition')
-        result['suggested_next_action']='Send record_diagnosis alone with observed citations and a fill_gap target, then use evidence.gap_id/reason and the exact target; use evidence.new_gap for a new open question. After two targeted read rounds update the diagnosis or finish.'
+        result['suggested_next_action']='Follow the current repair_workflow: use only registered open evidence.gap_id values with their exact targets, correct the diagnosis using observed citations, or finish with the limitation. A current candidate with no open gaps may use apply_edits alone.'
         return result
     if reason in ('Unknown diagnosis stage','unknown_diagnosis_stage'):
         return refusal('unknown_diagnosis_stage','diagnosis.stage',allowed_values=FAILURE_STAGES)

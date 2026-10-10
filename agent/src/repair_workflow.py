@@ -68,6 +68,7 @@ class RepairWorkflow:
         self.gap_observations={}
         self.pending_recovery=set()
         self.edit_failures={}
+        self.evidence_failures={}
         self.round_progress=0
         self.transitions=[]
         self.first_effective_diagnosis=self.first_candidate_plan=None
@@ -86,7 +87,9 @@ class RepairWorkflow:
                 self.plan=None
                 self.candidate_state='rejected'
         pressure=(budget['known_actual_tokens']>=budget['token_limit']*self.convergence_fraction or remaining_calls<=3)
-        if context.candidate.get('modified_paths'):
+        if remaining_calls<=1:
+            self.transition('finalize','Only the final request remains: send finish alone with the candidate state and explicit limitations; target validation remains unverified.')
+        elif context.candidate.get('modified_paths'):
             self.transition('check','Candidate applied; make only necessary consistency reads or finish unverified.')
         elif self.plan and self.active_diagnosis:
             self.transition('candidate','A version-bound proposal exists; apply it or state the specific blocking fact.')
@@ -96,6 +99,37 @@ class RepairWorkflow:
             self.transition('diagnose','Record current hypothesis, observed citations, specific gaps and next_action; no forced patch.')
         context.workflow=self.state()
         return self.state()
+
+    def reject_evidence(self,code,decision,context):
+        """Bound one actual target/problem; recovery facts never echo refused prose."""
+        from .diagnosis_contract import diagnosis_refusal
+        key=digest(json_bytes({'problem':code,'target':canonical_target(decision)}))
+        attempts=min(3,self.evidence_failures.get(key,{}).get('attempts',0)+1)
+        self.evidence_failures[key]={'problem_code':code,'attempts':attempts,
+            'remaining_corrections':max(0,2-attempts)}
+        facts=diagnosis_refusal(code)
+        state=self.state()
+        registered=[{'gap_id':g['id'],'target':canonical_target(g['target'])}
+                    for g in self.gaps if g['status'] in ('open','still_open')]
+        if self.phase=='finalize':
+            advice='Send finish alone with the current candidate state and explicit limitations; target validation remains unverified.'
+        elif getattr(context,'candidate',{}).get('modified_paths'):
+            advice='Send finish alone for the applied unverified candidate, or make only a necessary current-source consistency check while requests remain.'
+        elif self.plan and self.active_diagnosis and not registered:
+            advice='A current candidate plan already exists with no open gaps. Send apply_edits alone using its observed original text and hash, or finish with the limitation.'
+        elif registered:
+            advice='Use a registered open gap_id and its exact target from evidence_recovery. After two targeted read rounds send record_diagnosis alone with observed citations, or finish.'
+        else:
+            advice='Send record_diagnosis alone with observed citations and the essential question, or declare a matching essential evidence.new_gap within the existing read window; finish remains available.'
+        if attempts>=3:
+            advice='The same evidence target/problem exhausted its corrections. '+advice
+        facts.update(workflow_phase=self.phase,expected_next_actions=state['expected_next_actions'],
+            suggested_next_action=advice,retryable=attempts<3,
+            evidence_recovery={'registered_open_gaps':registered,'problem_code':code,
+                'problem_attempts':attempts,'remaining_corrections':max(0,2-attempts)})
+        error=AgentError(code)
+        error.refusal=facts
+        raise error
 
     def guard(self,decision,context,rejection=None):
         name=decision['action']
@@ -122,31 +156,31 @@ class RepairWorkflow:
             if evidence.get('new_gap'):
                 selected=deepcopy(evidence['new_gap'])
                 if selected['id']!=evidence['gap_id']:
-                    raise AgentError('gap_id_mismatch')
+                    self.reject_evidence('gap_id_mismatch',decision,context)
                 # Validate a new question without claiming it has already been answered.
                 if selected['status']!='open':
-                    raise AgentError('new_gap_must_be_open')
+                    self.reject_evidence('new_gap_must_be_open',decision,context)
                 validate_workflow({'stage':'unknown','log_lines':[],'hypothesis':'Explicit new evidence question',
                     'supporting_evidence':[],'opposing_evidence':[],'missing_information':[],
                     'next_step':'Answer the discriminator','next_action':'fill_gap','gaps':[selected]})
                 if len([g for g in self.gaps if g['status'] in ('open','still_open')])>=3:
-                    raise AgentError('active_gap_limit')
+                    self.reject_evidence('active_gap_limit',decision,context)
             if not selected or selected['status'] not in ('open','still_open'):
-                raise AgentError('active_gap_required')
+                self.reject_evidence('active_gap_required',decision,context)
             target=selected['target']
             actual=canonical_target(decision)
             if canonical_target(target)!=actual or any(actual.get(k)!=v
                                            for k,v in target.items() if k!='tool'):
-                raise AgentError('evidence_action_does_not_match_gap_target')
+                self.reject_evidence('evidence_action_does_not_match_gap_target',decision,context)
             if self.reads_since_diagnosis>=2 and self.active_diagnosis:
-                raise AgentError('gap_evidence_requires_judgment_update')
+                self.reject_evidence('gap_evidence_requires_judgment_update',decision,context)
             if evidence.get('new_gap'):
                 self.gaps=[g for g in self.gaps if g['status'] in ('open','still_open')]+[selected]
             return None
         if self.phase in ('diagnose','fill_gap','candidate'):
             self.ignored_checkpoints+=1
             if self.ignored_checkpoints>1:
-                raise AgentError('diagnosis_checkpoint_required: record_diagnosis or use evidence gap_id/reason with an exact target; finish remains available')
+                self.reject_evidence('diagnosis_checkpoint_required',decision,context)
             return 'Diagnosis checkpoint due: record current judgment next, or associate essential evidence with a specific gap.'
         return None
 
@@ -160,15 +194,17 @@ class RepairWorkflow:
         # Deliberately exclude hypothesis prose, confidence and arbitrary IDs.
         # New cited versions, contrary observations, resolved questions and exact
         # proposal mechanisms are observable changes; equivalent restatements are not.
-        signature={'sources':record.get('source_versions',{}),'logs':sorted(record['log_lines']),
-            'source_ranges':[(x['path'],x.get('offset'),x.get('end_offset')) for x in record.get('source_evidence',[])],
+        signature={'sources':record.get('source_versions',{}),'logs':sorted(set(record['log_lines'])),
+            'source_ranges':sorted({(x['path'],x.get('offset'),x.get('end_offset'))
+                                    for x in record.get('source_evidence',[])},key=json_bytes),
             # Planned targets have no observed facts. Changing their parameters,
             # IDs or wording cannot refresh the convergence clock.
             'resolved_gaps':sorted([(canonical_target(g['target']),g['status']) for g in record.get('gaps',[])
                                     if g['status'] in ('answered','contradicted')],key=lambda x:json_bytes(x)),
             'plan':[(x['path'],x.get('sha256'),x.get('old_text')) for x in record.get('candidate_plan',{}).get('changes',[])]}
-        key=digest(json_bytes(signature))
-        if effective and key not in self.signatures:
+        key=digest(json.dumps(signature,sort_keys=True,ensure_ascii=False).encode('utf-8'))
+        new_evidence=effective and key not in self.signatures
+        if new_evidence:
             self.signatures.add(key)
             self.round_progress+=1
         self.active_diagnosis=record['id']
@@ -177,7 +213,7 @@ class RepairWorkflow:
         self.plan=deepcopy(record.get('candidate_plan'))
         # A log-only checkpoint can open one bounded source-discovery window.
         # New IDs, prose, questions or targets cannot keep refreshing it.
-        if effective or not self.discovery_checkpoint_used:
+        if new_evidence or (not effective and discovery and not self.discovery_checkpoint_used):
             self.reads_since_diagnosis=0
             self.ignored_checkpoints=0
         if not effective:self.discovery_checkpoint_used=True
@@ -292,6 +328,8 @@ class RepairWorkflow:
             'candidate':['apply_edits','targeted evidence','finish'],
             'check':['read_file for consistency','apply_edits for related changes','finish'],
             'finalize':['finish']}[self.phase]
+        if self.phase=='candidate' and not any(g['status'] in ('open','still_open') for g in self.gaps):
+            expected=['apply_edits','finish']
         return deepcopy({'workflow_phase':self.phase,'checkpoint_reason':self.reason,
             'active_hypothesis_id':self.active_diagnosis,'open_gap_ids':[g['id'] for g in self.gaps if g['status'] in ('open','still_open')],
             'gaps':self.gaps,'candidate_plan':self.plan,'candidate_state':self.candidate_state,
@@ -299,6 +337,7 @@ class RepairWorkflow:
             'consecutive_without_reasoning_progress':self.without_convergence,
             'duplicate_reads':self.repeat_count,'rehydration_reads':self.rehydration_count,
             'gap_observations':self.gap_observations,'edit_failures':self.edit_failures,
+            'evidence_failures':self.evidence_failures,
             'first_effective_diagnosis':self.first_effective_diagnosis,'first_candidate_plan':self.first_candidate_plan,
             'first_apply_attempt':self.first_apply_attempt,'first_applied':self.first_applied,
             'transitions':self.transitions[-30:]})

@@ -16,9 +16,9 @@ SYSTEM = '''You are a Build-Bench package migration repair Agent. Trace the fina
 Tool paths are relative to the source tree: use initial.allowed_prefix, for example input/file.c. Do not prepend work/repo or source. list_files with omitted prefix finds legal names; use its returned paths. Only independent readonly calls may share a batch. record_diagnosis, apply_edits and finish must each be alone. Writes require source receipts from a previous response.
 At a repair_workflow checkpoint record a revisable diagnosis: model-visible log_lines, hypothesis_status suspected/supported/contradicted, supporting/opposing evidence, specific missing_information and typed next_action. The automatic initial placeholder is not a model judgment. Citations and confidence never confirm a root cause.
 For next_action=fill_gap give <=3 gaps with id, question, exact target, expected_discriminator and status open. Targets can be list_files prefix/offset/limit, read_file path/offset/limit, read_log_window start/count, search_text query/pattern or search_knowledge query/stage/limit. If source is not yet found, cite observed log lines and leave source_evidence empty; this opens only one bounded discovery window and is not an effective source diagnosis. Targeted calls use evidence {gap_id,reason}, matching the target exactly; evidence.new_gap may declare a new essential question. After at most two read rounds update the judgment with observed citations and resolved/still-open gaps, or finish. Changing IDs, prose or planned targets is not progress. Retrieve knowledge only for a concrete gap; empty results are valid.
-For next_action=candidate cite current source_evidence and supply candidate_plan: changes [{path,sha256,old_text,mechanism}], behavior_change, expected_effect, risks, unresolved independent build questions. Exact old_text must be currently model-visible. Propose from reasonable evidence; certainty and target build success are not prerequisites. apply_edits alone can carry this diagnosis and perform the edit in one response. Legacy edits still need current original text and specific reasons. Plans do not change source.
+For next_action=candidate cite current source_evidence and supply candidate_plan: changes [{path,sha256,old_text,mechanism}], behavior_change, expected_effect, risks, unresolved independent build questions. Exact old_text must be currently model-visible. Propose from reasonable evidence; certainty and target build success are not prerequisites. apply_edits alone can carry this diagnosis and perform the edit in one response. Legacy edits still need current original text and specific reasons. Plans do not change source. With a current candidate and no registered open gaps, apply_edits alone or finish; do not invent gap IDs to reread already-visible evidence. Refusals report registered targets and bounded corrections.
 Prefer unique local edits; full replacement needs complete current coverage of one hash. Preserve assertions, feature coverage, path restrictions and transactions. On refusal use the indicated field and recovery guidance, reread only necessary current ranges or revise the plan; repeating the same rejection is bounded. Rehydrate required original text if compression omitted it. Source changes invalidate old hypotheses.
-Use actual budget and workflow state to reserve room for an edit and finish. Hard limits remain binding; checkpoints never force a patch. Finish alone after coherent changes and necessary static checks, or state the precise missing fact preventing repair. Formal mode has no build feedback. A candidate is unverified; finish, static checks and confidence never mean target build passed.'''
+Use actual budget and workflow state to reserve room for an edit and finish. Hard limits remain binding; checkpoints never force a patch. Finish alone after coherent changes and necessary static checks, or state the precise missing fact preventing repair. When only one request remains, only finish is available: report applied changes, missing checks and limitations. A stale diagnosis requires current evidence before further source-dependent reasoning or edits; it never requires rereading before an honest finish. Formal mode has no build feedback. A candidate is unverified; finish, static checks and confidence never mean target build passed.'''
 
 
 def input_identity(workspace):
@@ -304,6 +304,16 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                         prepared_record=None
                         validation_failure=None
                         try:
+                            if planned.allowed_tools is not None and call.name not in planned.allowed_tools:
+                                from .diagnosis_contract import refusal
+                                rejected = AgentError('tool_not_available_in_request')
+                                rejected.refusal = {
+                                    **refusal('tool_not_available_in_request','action',allowed_values=list(planned.allowed_tools)),
+                                    'workflow_phase':'finalize',
+                                    'expected_next_actions':list(planned.allowed_tools),
+                                    'retryable':False,
+                                    'suggested_next_action':'Only finish is available in this final request; report the candidate and explicit limitations. No read or write was executed.'}
+                                raise rejected
                             if call.name=='apply_edits':
                                 try:
                                     prepared_record=prepare_edit(call.decision)

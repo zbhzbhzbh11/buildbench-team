@@ -290,9 +290,15 @@ class Provider:
         _validate(args, self.specs[name]["parameters"])
         return {"action": name, **args}
 
-    def tools(self):
+    def tools(self, allowed_tools=None):
+        if allowed_tools is not None and (type(allowed_tools) not in (list, tuple) or not allowed_tools or
+            any(not isinstance(name, str) or name not in self.specs for name in allowed_tools) or
+            len(set(allowed_tools)) != len(allowed_tools)):
+            raise ValueError('invalid_allowed_tools')
         result = []
         for spec in self.specs.values():
+            if allowed_tools is not None and spec['name'] not in allowed_tools:
+                continue
             function = deepcopy(spec)
             if self.capabilities.provider == "openai":
                 function["strict"] = self.capabilities.strict
@@ -301,7 +307,7 @@ class Provider:
             result.append({"type": "function", **function} if self.protocol == "responses" else {"type": "function", "function": function})
         return result
 
-    def payload(self, prompt, history, max_output):
+    def payload(self, prompt, history, max_output, *, allowed_tools=None):
         cap = self.capabilities
         if type(max_output) is not int or not 1 <= max_output <= cap.output_limit:
             raise ValueError("output_limit_exceeds_profile")
@@ -315,8 +321,9 @@ class Provider:
             body = {"model": self.model, "messages": [{"role": "system", "content": prompt}, *deepcopy(history)],
                     cap.output_parameter: max_output, "stream": False}
         body.update(deepcopy(cap.parameters))
+        tools = self.tools(allowed_tools) if self.native_tools or allowed_tools is not None else None
         if self.native_tools:
-            body.update(tools=self.tools(), tool_choice=cap.tool_choice)
+            body.update(tools=tools, tool_choice=cap.tool_choice)
             if cap.provider == "openai":
                 body["parallel_tool_calls"] = False
         elif cap.json_format:
@@ -475,9 +482,9 @@ class Provider:
             batch.history = self._redact(batch.history)
         return batch
 
-    def prepare(self, prompt, history, max_output):
+    def prepare(self, prompt, history, max_output, *, allowed_tools=None):
         """Freeze the entire wire body, including schema, before reservation."""
-        return json.dumps(self.payload(prompt, history, max_output), ensure_ascii=False,
+        return json.dumps(self.payload(prompt, history, max_output, allowed_tools=allowed_tools), ensure_ascii=False,
                           separators=(',', ':'), allow_nan=False).encode("utf-8")
 
     def complete(self, prompt, history, max_output):

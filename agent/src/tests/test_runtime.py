@@ -486,10 +486,17 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(report['termination']['kind'],'model_finished')
 
     def test_budget_stop_after_edit_keeps_complete_candidate(self):
-        report, _, ledger = self.run_script([{'action':'read_file','path':'input/main.c'}, self.edit], max_attempts=2)
+        from src.budget import CaseBudget
+        clock=[0.0]
+        budget=CaseBudget(seconds=10,clock=lambda:clock[0])
+        def late_finish(history):
+            clock[0]=11.0
+            return {'action':'finish','message':'applied candidate remains unverified'}
+        report, _, ledger = self.run_script([{'action':'read_file','path':'input/main.c'},
+                    self.edit,late_finish], max_attempts=3,case_budget_override=budget)
         self.assertEqual(report['termination']['kind'], 'budget_exhausted')
         self.assertEqual(self.file.read_bytes(), b'int value = 2;\n')
-        self.assertEqual(ledger.summary()['attempts'], 2)
+        self.assertEqual(ledger.summary()['attempts'], 3)
         self.assertEqual(report['candidate']['verification_status'], 'unverified')
 
     def test_timeout_reserves_finalization_and_late_response_never_mutates(self):

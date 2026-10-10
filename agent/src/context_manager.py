@@ -287,7 +287,8 @@ class ContextManager:
         future = facts['budget'].get('planned_followup_reservation')
         if future:
             facts['budget']['planned_followup_reservation'] = {k:v for k,v in future.items()
-                if k in ('estimated_tokens','estimated_calls','soft_only','fits_remaining_tokens')}
+                if k in ('estimated_tokens','estimated_calls','soft_only','fits_remaining_tokens',
+                    'current_request_estimated_tokens','total_estimated_tokens','total_estimated_calls','fits_remaining_calls')}
         facts['budget'].pop('context_history_byte_limit',None)
         # Each removal is optional model context, never an audit mutation. Exact
         # source fragments and cited log lines are protected even if they alone
@@ -343,7 +344,8 @@ class ContextManager:
                 if facts['budget'].get('workflow_phase') == facts['budget'].get('phase'):
                     facts['budget'].pop('workflow_phase',None)
                 if 'recommendation' in facts['budget']:
-                    facts['budget']['recommendation'] = 'Preserve room; choose a justified candidate or precise missing evidence.'
+                    facts['budget']['recommendation'] = ('Call finish alone now; summarize the candidate and explicit limitations.'
+                        if facts.get('final_call') else 'Preserve room; choose a justified candidate or precise missing evidence.')
                 for name in ('followup_checks','context_rule'):
                     facts.pop(name,None)  # These rules remain in the fixed system prompt.
                 for name in list(facts):
@@ -503,6 +505,31 @@ class ContextManager:
                  'latest_tool_receipts': receipts, 'budget': deepcopy(budget),
                  'repair_workflow':deepcopy(self.workflow),
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
+        if budget.get('remaining_calls') == 1:
+            # Closing an unverified candidate does not make an old source-bound
+            # diagnosis current. Only the model-visible next action changes.
+            candidate_available = bool(self.candidate.get('modified_paths'))
+            limitations = ['target_build_unverified']
+            if self.diagnosis.get('status') == 'stale_after_source_change':
+                limitations.append('stale_diagnosis')
+                facts['current_diagnosis']['missing_information'] = [
+                    'Current edited source was not rechecked; refresh before any further source-dependent diagnosis or edit.']
+            if not candidate_available:
+                limitations.append('no_applied_candidate')
+            instruction = ('Call finish alone now. Summarize the current candidate and unresolved limitations; '
+                'target build is unverified. No source refresh is required to finish.' if candidate_available else
+                'Call finish alone now. State that no candidate was applied and report missing evidence or limitations.')
+            facts['final_call'] = {'required_action':'finish', 'alone':True,
+                'candidate_available':candidate_available, 'verification_status':'unverified',
+                'limitations':limitations,
+                'source_refresh_required_before':['record_diagnosis','apply_edits']}
+            facts['initial']['available_tools'] = ['finish']
+            facts['current_diagnosis'].update(next_action='finish',next_step=instruction)
+            facts['repair_workflow'].update(workflow_phase='finalize',expected_next_actions=['finish'],
+                checkpoint_reason='Last remaining model request: finish alone with explicit limitations.')
+            facts['budget'].update(phase='finalize',workflow_phase='finalize',allowed_tools=['finish'],recommendation=instruction)
+            facts['context_rule'] = ('Finish alone from the current candidate and observed evidence. '
+                'Source summaries do not authorize further diagnosis or editing; preserve stale and unverified limitations.')
         names = sorted(self.discovered_files)
         cap = (120, 40, 15)[level]
         facts['discovered_file_paths'] = names[:cap]
