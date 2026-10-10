@@ -47,6 +47,28 @@ class FormalValidationTests(unittest.TestCase):
         self.assertEqual(delta['nr_throttled'],2)
         self.assertEqual(delta['throttled_usec'],50)
 
+    def test_fractional_cpu_inspection_uses_exact_nanocpus(self):
+        for cpus,nanocpus,valid in (('1.001',1001000000,True),('1.003',1003000000,True),
+                                   ('2.002',2002000000,True),('1.001',1000999999,False)):
+            with self.subTest(cpus=cpus,valid=valid),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory)
+                module,source,case,output,commands=self.validation_fixture(root)
+                meter=module.BuildMeter(root/'meter.json')
+                candidate=module.tree_digest({'input/'+p:v for p,v in module.tree_state(source).items()})
+                environment={'target_arch':'aarch64'}
+                env_hash=hashlib.sha256((json.dumps(environment,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+                def command(cmd,**kwargs):
+                    result=commands(cmd,**kwargs)
+                    if cmd[:2]==['docker','inspect']:
+                        facts=json.loads(result.stdout);facts[0]['HostConfig']['NanoCpus']=nanocpus
+                        result.stdout=json.dumps(facts)
+                    return result
+                with patch.object(module.subprocess,'run',side_effect=command):
+                    result=module.validate_target(source,case,output,meter,candidate,env_hash,environment=environment,
+                        configuration=module.build_configuration(cpus=cpus))
+                self.assertEqual(result['status'],'success' if valid else 'environment_error')
+                if not valid:self.assertEqual(result['reason'],'ValueError:actual_build_resources_mismatch')
+
     def test_external_observer_preserves_command_stdout_and_exit(self):
         import io
         m=self.module();stream=io.BytesIO()

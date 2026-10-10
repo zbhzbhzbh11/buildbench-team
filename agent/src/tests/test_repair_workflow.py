@@ -162,6 +162,71 @@ class WorkflowRuntimeTests(unittest.TestCase):
         self.assertEqual(len(report['diagnosis']),1)
         self.assertIsNone(report['workflow']['active_hypothesis_id'])
 
+    def test_kind_inapplicable_fields_cannot_reset_edit_budget(self):
+        def invalid(n):
+            def step(history):
+                result=self.fixture.edit(history)
+                result['edits'][0]['content']='Unused content '+str(n)
+                result['diagnosis']=diagnosis();result['diagnosis']['stage']='locate'
+                return result
+            return step
+        report,_,_=self.run_script([{'action':'read_file','path':PATH}]+[invalid(n) for n in range(5)]+[{'action':'finish'}])
+        states=list(report['workflow']['edit_failures'].values())
+        self.assertEqual(len(states),1)
+        self.assertEqual((states[0]['attempts'],states[0]['submissions']),(4,5))
+        self.assertEqual(self.file.read_bytes(),b'int value = 1;\n')
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),0)
+
+    def test_default_create_mode_cannot_refresh_exhausted_budget(self):
+        from src.repair_workflow import RepairWorkflow
+        from src.common import AgentError
+        from copy import deepcopy
+        workflow=RepairWorkflow()
+        decision={'action':'apply_edits','edits':[{'kind':'create','path':'input/new.c','content':'int value;\n','reason':'observed intent'}]}
+        for code in ('stage','plan','visibility','policy'):
+            workflow.observe(decision,{'ok':False,'error_code':code},{},1,{'known_actual_tokens':0},None)
+        explicit=deepcopy(decision);explicit['edits'][0]['executable']=False
+        with self.assertRaisesRegex(AgentError,'edit_recovery_budget_exhausted'):workflow.guard(explicit,None)
+        changed=deepcopy(explicit);changed['edits'][0]['executable']=True
+        workflow.guard(changed,None)
+
+    def test_distinct_missing_fields_allow_corrected_fourth_edit(self):
+        def revision(missing=None):
+            def step(history):
+                result=self.fixture.edit(history);result['diagnosis']=diagnosis()
+                if missing:result['diagnosis'].pop(missing)
+                return result
+            return step
+        report,_,_=self.run_script([{'action':'read_file','path':PATH}]+[
+            revision(field) for field in ('hypothesis','next_step','supporting_evidence')]+[revision(),{'action':'finish'}])
+        self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        state=list(report['workflow']['edit_failures'].values())[0]
+        self.assertEqual(len(state['rejections']),3)
+        self.assertEqual(state['attempts'],4)
+        self.assertTrue(state['previous_rejection_removed'])
+        self.assertNotIn('edit_correction_limit',(self.fixture.output/'history.json').read_text())
+
+    def test_runtime_transaction_failure_is_not_cleared_by_valid_diagnosis(self):
+        from src.source_tools import SourceTools
+        from unittest.mock import patch
+        def edit(history):
+            result=self.fixture.edit(history);result['diagnosis']=diagnosis()
+            return result
+        with patch.object(SourceTools,'apply_edits',side_effect=OSError('private runtime path')) as apply:
+            report,_,_=self.run_script([{'action':'read_file','path':PATH},edit,edit,edit,{'action':'finish'}])
+        self.assertEqual(apply.call_count,2)
+        receipts=[json.loads(x['output']) for x in json.loads((self.fixture.output/'history.json').read_text())
+                  if x.get('type')=='function_call_output']
+        self.assertEqual([r['rejection_category'] for r in receipts[1:3]],['transaction']*2)
+        self.assertEqual(receipts[1]['error_code'],'edit_transaction_failed')
+        self.assertEqual(receipts[3]['error_code'],'edit_correction_limit')
+        self.assertFalse(list(report['workflow']['edit_failures'].values())[0]['previous_rejection_removed'])
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(len(report['diagnosis']),1)
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),0)
+        self.assertNotIn('private runtime path',json.dumps(receipts))
+
     def test_pure_retry_validation_does_not_mutate_diagnosis_or_source(self):
         from src.diagnosis import Diagnosis
         from src.source_tools import SourceTools

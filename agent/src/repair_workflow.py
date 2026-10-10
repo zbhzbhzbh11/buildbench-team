@@ -101,6 +101,11 @@ class RepairWorkflow:
                 raise AgentError('edit_recovery_budget_exhausted')
             if rejection and state.get('rejections',{}).get(self.rejection_key(rejection),0)>=2:
                 raise AgentError('edit_correction_limit: repeated rejected problem; revise judgment or finish')
+            # Pure diagnosis/source checks cannot prove a runtime transaction
+            # obstacle has disappeared. Keep its own latch for this patch.
+            transaction=state.get('transaction_rejection')
+            if transaction and state.get('rejections',{}).get(transaction,0)>=2:
+                raise AgentError('edit_correction_limit: repeated transaction failure; finish with the limitation')
         if name not in READ_ONLY or self.phase=='locate':
             return None
         if name=='read_file' and decision.get('path') in self.pending_recovery:
@@ -186,11 +191,16 @@ class RepairWorkflow:
             state['submissions']=state.get('submissions',0)+1
             state['attempts']=min(4,state['attempts']+1)
             state['remaining_corrections']=max(0,4-state['attempts'])
-            state['previous_rejection_removed']=bool(previous and previous!=rejection)
+            state['previous_rejection_removed']=bool(previous and previous!=rejection and
+                (receipt.get('ok') or previous!=state.get('transaction_rejection')))
             if rejection:
                 state['rejections'][rejection]=state['rejections'].get(rejection,0)+1
                 state['last_rejection']=rejection
                 state['error']=receipt.get('error_code',receipt.get('reason',receipt.get('error','unknown')))
+                if receipt.get('rejection_category')=='transaction':
+                    state['transaction_rejection']=rejection
+            elif receipt.get('ok'):
+                state.pop('transaction_rejection',None)
             receipt['remaining_corrections']=state['remaining_corrections']
             receipt['recovery']={'previous_rejection':previous,'current_rejection':rejection,
                 'previous_rejection_removed':state['previous_rejection_removed']}
@@ -231,12 +241,20 @@ class RepairWorkflow:
 
     @staticmethod
     def rejection_key(receipt):
-        return digest(json_bytes({k:receipt.get(k) for k in ('error_code','field','rejection_category','condition_sha256')}))
+        facts={k:receipt.get(k) for k in ('error_code','field','rejection_category','condition_sha256')}
+        for key in ('required_fields','allowed_values'):
+            facts[key]=sorted(receipt.get(key) or [],key=json_bytes)
+        return digest(json_bytes(facts))
 
     @staticmethod
     def edit_key(decision):
-        edits=[{k:x.get(k) for k in ('kind','path','expected_sha256','old_text','new_text','content','executable')}
-               for x in decision.get('edits',[])]
+        fields={'edit':('expected_sha256','old_text','new_text'),
+                'replace':('expected_sha256','content'),'create':('content',)}
+        edits=[]
+        for item in decision.get('edits',[]):
+            value={k:item.get(k) for k in ('kind','path',*fields.get(item.get('kind'),()))}
+            if item.get('kind')=='create':value['executable']=item.get('executable',False)
+            edits.append(value)
         return digest(json_bytes(sorted(edits,key=lambda x:json.dumps(x,sort_keys=True))))
 
     def end_round(self,decisions,receipts,attempt):

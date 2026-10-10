@@ -16,6 +16,7 @@ import tempfile
 import time
 import uuid
 import zipfile
+from decimal import Decimal
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
@@ -861,7 +862,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         container_state=json.loads(inspected.stdout)[0]
         host=container_state.get('HostConfig',{})
         result['actual_resources']={k:host.get(k) for k in ('NanoCpus','CpuQuota','CpuPeriod','CpusetCpus','Memory','PidsLimit')}
-        if (host.get('NanoCpus')!=int(float(configuration['cpus'])*1000000000)
+        if (host.get('NanoCpus')!=int(Decimal(configuration['cpus'])*1000000000)
                 or host.get('CpusetCpus')!=(configuration['cpuset_cpus'] or '')
                 or host.get('Memory')!=4294967296 or host.get('PidsLimit')!=1024):
             raise ValueError('actual_build_resources_mismatch')

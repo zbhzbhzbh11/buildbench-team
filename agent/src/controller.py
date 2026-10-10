@@ -168,7 +168,12 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             return result
         if name == 'apply_edits':
             proposals = args['edits']
-            result = tools.apply_edits(proposals)
+            try:
+                result = tools.apply_edits(proposals)
+            except (AgentError,ValueError,OSError) as exc:
+                # Runtime failures have no automatically established recovery
+                # condition. Do not expose OS paths or exception text.
+                raise AgentError('edit_transaction_failed') from exc
             # Commit the already validated judgment only after a real transaction.
             record=prepared_record
             record['proposal_status']='applied_unverified'
@@ -318,13 +323,20 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                             if call.name == 'finish':
                                 finished = True
                         except (AgentError,ValueError,OSError) as exc:
-                            from .diagnosis_contract import diagnosis_refusal
+                            from .diagnosis_contract import diagnosis_refusal,refusal
                             receipt = {'ok':False,'error':'tool_failure','reason':str(exc) if isinstance(exc,AgentError) else 'unsupported_or_unavailable',
                                        'failure_type':'tool',**diagnosis_refusal(str(exc) if isinstance(exc,AgentError) else '')}
                             if validation_failure:
                                 receipt={**validation_failure,**receipt,'rejection_identity':workflow.rejection_key(validation_failure)}
+                            if str(exc)=='edit_transaction_failed':
+                                receipt.update(refusal('edit_transaction_failed','edits',category='transaction'))
+                                receipt['suggested_next_action']='A runtime transaction failed; the same patch permits at most one retry, then finish with the limitation.'
                             if str(exc).startswith(('edit_correction_limit','edit_recovery_budget_exhausted')):
                                 receipt.update(error_code=str(exc).split(':')[0],retryable=False)
+                                if not validation_failure:
+                                    state=workflow.edit_failures.get(workflow.edit_key(call.decision),{})
+                                    if state.get('transaction_rejection'):
+                                        receipt.update(rejection_category='transaction',rejection_identity=state['transaction_rejection'])
                     receipts.append(receipt)
                     displayed,new = context.observe(call.name,call.decision or {},receipt)
                     if displayed.get('cached') and call.name in READ_ONLY:
