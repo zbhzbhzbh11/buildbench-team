@@ -89,6 +89,45 @@ def workflow_metrics(report):
             'sent_rounds':rounds,'unsent_preflight':unsent,'legacy_A_workflow_metrics_available':bool(workflow)}
 
 
+def repair_verified(replay,source,target,baseline):
+    return bool(replay.get('modified_paths')) and source.get('status')=='repacked' and target.get('status')=='success' and bool(
+        target.get('validation_environment_sha256')) and target['validation_environment_sha256']==baseline.get('validation_environment_sha256')
+
+
+def validate_candidates(native,dest,freeze,meter,metadata):
+    from .formal_case_validation import clean_replay,source_roundtrip,validate_target
+    baseline=freeze['original_control']['result']
+    for label in ('A','B'):
+        work=native/'runs'/label
+        record=json.loads((dest/(label+'.json')).read_text())
+        output=native/'validation'/label
+        replay={'modified_paths':[],'status':'not_run'}
+        source={'status':'not_run_no_candidate'}
+        target={'status':'no_candidate','verification_status':'unverified',
+                'original_result_sha256':freeze['original_control']['result_sha256']}
+        failure=None
+        stage='replay'
+        try:
+            replay=clean_replay(native/'original/work/repo',work/'work/repo',output/'replay-audit')
+            if replay['modified_paths']:
+                stage='source_roundtrip'
+                source=source_roundtrip(work,output/'source-audit',replay['modified_paths'])
+                stage='target_build'
+                target=validate_target(pathlib.Path(replay['replay'])/'input',metadata,output/'target',meter,
+                    record['candidate']['candidate_sha256'],record['environment_sha256'],kind='candidate',environment=record['environment'])
+        except (ValueError,OSError,subprocess.SubprocessError) as exc:
+            # Expected negative validation is a result for this candidate. Retain
+            # partial evidence and move on without rerunning any paid/build action.
+            failure={'stage':stage,'type':type(exc).__name__,'reason':str(exc)}
+            if stage=='source_roundtrip':source={'status':'failed','failure':failure}
+            target={'status':'validation_failed','verification_status':'unverified','failure':failure}
+        same_environment=bool(target.get('validation_environment_sha256')) and target.get('validation_environment_sha256')==baseline.get('validation_environment_sha256')
+        verified=repair_verified(replay,source,target,baseline)
+        save_new(output/'combined.json',{'label':label,'audit':replay,'source_roundtrip':source,'build':target,
+            'failure':failure,'same_validation_environment':same_environment,'repair_verified':verified})
+        print(label+' repair_verified='+str(verified)+' build='+target['status'],flush=True)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('phase',choices=('prepare','baseline','freeze','smoke','A','B','validate'))
@@ -194,24 +233,7 @@ def main():
     assert_stage_order(dest,args.phase)
     if args.phase=='validate':
         save_new(dest/'validate.attempted',{'single_attempt':True})
-        baseline=freeze['original_control']['result']
-        for label in ('A','B'):
-            work=native/'runs'/label
-            record=json.loads((dest/(label+'.json')).read_text())
-            output=native/'validation'/label
-            replay=clean_replay(native/'original/work/repo',work/'work/repo',output/'replay-audit')
-            source={'status':'not_run_no_candidate'}
-            if replay['modified_paths']:
-                source=source_roundtrip(work,output/'source-audit',replay['modified_paths'])
-                target=validate_target(pathlib.Path(replay['replay'])/'input',original.metadata,output/'target',meter,
-                    record['candidate']['candidate_sha256'],record['environment_sha256'],kind='candidate',environment=record['environment'])
-            else:
-                target={'status':'no_candidate','verification_status':'unverified','original_result_sha256':freeze['original_control']['result_sha256']}
-            same_environment=target.get('validation_environment_sha256')==baseline.get('validation_environment_sha256') and bool(target.get('validation_environment_sha256'))
-            verified=bool(replay['modified_paths']) and source.get('status')=='passed' and target['status']=='success' and same_environment
-            save_new(output/'combined.json',{'label':label,'audit':replay,'source_roundtrip':source,'build':target,
-                'same_validation_environment':same_environment,'repair_verified':verified})
-            print(label+' repair_verified='+str(verified)+' build='+target['status'],flush=True)
+        validate_candidates(native,dest,freeze,meter,original.metadata)
         shutil.copytree(native/'validation',dest/'validation',symlinks=True)
         return
     label='A' if args.phase=='A' else 'B'

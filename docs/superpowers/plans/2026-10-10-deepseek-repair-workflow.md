@@ -50,7 +50,7 @@
 
 **Files:** docs/deepseek-repair-workflow-validation-20261010.md, docs/deepseek-repair-workflow-evidence-20261010/*; raw outside repo.
 
-- [ ] Fresh reviewer checks the complete delta, spec and Review Focus; fix Important findings with RED→GREEN/full suite before new freeze.
+- [x] Fresh reviewer checks the complete delta, spec and Review Focus; fix Important findings with RED→GREEN/full suite before new freeze.
 - [ ] Freeze B and same conditions; run smoke, original control and once A/B within limits; if smoke fails, stop dependent real runs and preserve failure. Validate all nonempty candidates with clean replay/source roundtrip/target build/artifacts. Expected: honest results, including failure/no_candidate.
 - [ ] Execute actual bb check/package and verify all frozen Git blobs, package SHA, resources and secrets. Preserve ready=false while known runner blockage remains.
 - [ ] Report first effective diagnosis/plan/apply events, gap/phase/rehydration/progress per round and full cumulative ledger. Update local progress, commit explicit paths, normally push and verify remote SHA/clean status. Expected: complete auditable delivery; no invented success.
@@ -60,3 +60,5 @@
 - 原始失败机制已与0.4.3控制器/阶段选择和逐轮轨迹交叉核验。新实验预算由本提示词执行授权，旧轮账本不重置，独立关联保留。
 - Task 1：正式213项，Windows209通过/4跳过，官方Python3.11 Linux212通过/1跳过，零失败。新增15项行为回归；旧上下文独立测试使用可配置检查点30轮隔离调度，预算夹具按扩展schema的实际体积调整为33900。无新增付费HTTP或目标构建。
 - Task 2：宿主37项，Windows36通过/1跳过，Linux37通过。六项新增冻结/历史关联/阶段顺序/指标测试先RED再GREEN。DeepSeek官方价格页核对，采用峰值非缓存2/8元每百万Token作为保守估算，非账单。
+- 最终独立审查：5项Important均用离线RED→GREEN修复。阶段预算显示不一致虽标Minor，但违反明确的阶段预算要求，提升为Important并修复。正式218项Windows214通过/4跳过、官方Python3.11 Linux217通过/1跳过；宿主39项Windows38通过/1跳过、Linux39通过。
+- 裁决：观察接口增加context参数，以绑定实际搜索的源码版本。软预算按支持的inline诊断+候选请求及finish估算，避免强制额外诊断HTTP；硬80000Token上限不放宽。审查者未判断真实转换效果，后续限定实验负责给出证据。

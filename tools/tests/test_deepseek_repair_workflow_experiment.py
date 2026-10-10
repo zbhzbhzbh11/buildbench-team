@@ -1,7 +1,43 @@
 import copy,importlib,json,pathlib,tempfile,unittest
+from unittest.mock import patch
 
 
 class WorkflowExperimentTests(unittest.TestCase):
+    def test_verified_repair_uses_roundtrip_helper_status_and_bound_environment(self):
+        m=self.module()
+        replay={'modified_paths':['input/main.c']}
+        source={'status':'repacked','roundtrip_tree_sha256':'current'}
+        baseline={'validation_environment_sha256':'env'}
+        build={'status':'success','validation_environment_sha256':'env'}
+        self.assertTrue(m.repair_verified(replay,source,build,baseline))
+        self.assertFalse(m.repair_verified(replay,source,dict(build,status='build_failed'),baseline))
+        self.assertFalse(m.repair_verified(replay,source,dict(build,validation_environment_sha256='different'),baseline))
+        self.assertFalse(m.repair_verified({'modified_paths':[]},source,build,baseline))
+
+    def test_A_validation_failure_does_not_block_B_or_retry_A(self):
+        m=self.module()
+        for failure_stage in ('replay','source_roundtrip'):
+            with self.subTest(failure_stage=failure_stage),tempfile.TemporaryDirectory() as directory:
+                root=pathlib.Path(directory);native=root/'native';dest=root/'raw';dest.mkdir()
+                for label in ('A','B'):
+                    (native/'runs'/label/'work/repo').mkdir(parents=True)
+                    (dest/(label+'.json')).write_text(json.dumps({'candidate':{'candidate_sha256':'source'},'environment_sha256':'env','environment':{}}))
+                freeze={'original_control':{'result':{'validation_environment_sha256':'env'},'result_sha256':'original'}}
+                def replay(original,modified,output):
+                    if failure_stage=='replay' and 'A' in modified.parts:raise ValueError('build_or_test_bypass')
+                    return {'modified_paths':['input/main.c'],'replay':str(root/'replay')}
+                def roundtrip(work,output,paths):
+                    if failure_stage=='source_roundtrip' and work.name=='A':raise ValueError('source_roundtrip_bytes_or_modes_mismatch:main.c')
+                    return {'status':'repacked'}
+                with patch('tools.formal_case_validation.clean_replay',side_effect=replay) as r,\
+                     patch('tools.formal_case_validation.source_roundtrip',side_effect=roundtrip) as s,\
+                     patch('tools.formal_case_validation.validate_target',return_value={'status':'success','validation_environment_sha256':'env'}) as b:
+                    m.validate_candidates(native,dest,freeze,object(),{})
+                a=json.loads((native/'validation/A/combined.json').read_text())
+                result=json.loads((native/'validation/B/combined.json').read_text())
+                self.assertFalse(a['repair_verified']);self.assertEqual(a['failure']['stage'],failure_stage)
+                self.assertTrue(result['repair_verified']);self.assertEqual(r.call_count,2);self.assertEqual(b.call_count,1)
+
     def module(self):
         self.assertIsNotNone(importlib.util.find_spec('tools.deepseek_repair_workflow_experiment'))
         return importlib.import_module('tools.deepseek_repair_workflow_experiment')
@@ -68,4 +104,3 @@ class WorkflowExperimentTests(unittest.TestCase):
         for key in ('baseline_commit','input_sha256','knowledge_sha256','budget','model','agent_hashes'):
             changed=copy.deepcopy(current);changed[key]='changed'
             with self.assertRaises(ValueError):m.assert_conditions(freeze,changed)
-

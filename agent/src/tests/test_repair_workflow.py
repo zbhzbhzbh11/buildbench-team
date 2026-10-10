@@ -153,14 +153,80 @@ class WorkflowRuntimeTests(unittest.TestCase):
 
     def test_planning_pressure_is_soft_and_creates_no_extra_paid_records(self):
         from src.budget import CaseBudget
-        report,_,ledger=self.run_script([{'action':'finish','message':'insufficient editing room'}],
+        report,provider,ledger=self.run_script([{'action':'finish','message':'insufficient editing room'}],
                                          case_budget_override=CaseBudget(token_limit=35000))
         request=report['requests'][0]
         self.assertEqual(request['workflow_phase'],'diagnose')
         self.assertTrue(request['planned_followup_reservation']['soft_only'])
+        self.assertEqual(request['planned_followup_reservation']['estimated_calls'],2)
         self.assertGreater(request['planned_followup_reservation']['estimated_tokens'],35000)
         self.assertEqual(ledger.summary()['attempts'],1)
         self.assertEqual(report['http_attempts'],1)
+        facts=json.loads(provider.histories[0][0]['content'])
+        self.assertEqual(facts['budget']['phase'],facts['repair_workflow']['workflow_phase'])
+        self.assertNotIn('Inspect a concrete missing',facts['budget']['recommendation'])
+
+    def test_unread_gap_parameter_changes_do_not_refresh_progress(self):
+        steps=[{'action':'read_file','path':PATH}]
+        for n in range(7):
+            data=diagnosis('fill_gap',[gap()])
+            data['gaps'][0]['target'].update(offset=n,limit=100+n)
+            steps.append({'action':'record_diagnosis','diagnosis':data})
+        report,_,_=self.run_script(steps+[{'action':'finish'}],soft_stagnation=2)
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),1)
+        self.assertEqual(report['termination']['kind'],'no_progress')
+
+    def test_search_resolution_is_bound_to_query_and_scope(self):
+        g=gap();g['target']={'tool':'search_text','query':'value','pattern':PATH}
+        changed=dict(g,target={'tool':'search_text','query':'never searched','pattern':PATH},
+                     status='answered',resolution='No matching call')
+        report,_,_=self.run_script([{'action':'read_file','path':PATH},
+          {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[g])},
+          {'action':'search_text','query':'value','pattern':PATH,'evidence':{'gap_id':'G1','reason':'Find caller'}},
+          {'action':'record_diagnosis','diagnosis':diagnosis('finish',[changed])},{'action':'finish'}])
+        self.assertIn('gap_resolution_requires_target_evidence',(self.fixture.output/'history.json').read_text())
+        self.assertEqual(report['workflow']['gaps'][0]['status'],'open')
+
+    def test_search_resolution_expires_after_source_change(self):
+        g=gap();g['target']={'tool':'search_text','query':'value','pattern':PATH}
+        updated=diagnosis('finish',[dict(g,status='answered',resolution='Original caller found')])
+        updated['source_evidence'][0]['sha256']=digest(b'int value = 2;\n')
+        report,_,_=self.run_script([{'action':'read_file','path':PATH},
+          {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[g])},
+          {'action':'search_text','query':'value','pattern':PATH,'evidence':{'gap_id':'G1','reason':'Find caller'}},
+          self.fixture.edit,{'action':'read_file','path':PATH},
+          {'action':'record_diagnosis','diagnosis':updated},{'action':'finish'}])
+        self.assertIn('gap_resolution_requires_target_evidence',(self.fixture.output/'history.json').read_text())
+
+    def test_empty_search_can_resolve_its_exact_question(self):
+        g=gap();g['target']={'tool':'search_text','query':'not present','pattern':PATH}
+        report,_,_=self.run_script([{'action':'read_file','path':PATH},
+          {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[g])},
+          {'action':'search_text','query':'not present','pattern':PATH,'evidence':{'gap_id':'G1','reason':'Rule out obsolete call'}},
+          {'action':'record_diagnosis','diagnosis':diagnosis('finish',[dict(g,status='answered',resolution='No obsolete call found')])},
+          {'action':'finish'}])
+        self.assertEqual(report['workflow']['gaps'][0]['status'],'answered')
+
+    def test_corrected_replacement_content_after_two_policy_rejections_can_apply(self):
+        for kind in ('edit','replace'):
+            with self.subTest(kind=kind):
+                if kind=='replace':
+                    bad={'kind':kind,'path':PATH,'expected_sha256':HASH,'content':'int value = 2; // skip_tests\n','reason':'bad bypass'}
+                    good=dict(bad,content='int value = 2;\n',reason='Preserve checks')
+                else:
+                    bad={'kind':kind,'path':PATH,'expected_sha256':HASH,'old_text':'value = 1','new_text':'value = 2; // skip_tests','reason':'bad bypass'}
+                    good=dict(bad,new_text='value = 2',reason='Preserve checks')
+                self.file.write_bytes(b'int value = 1;\n')
+                # Independent audit/budget paths for each concrete transaction shape.
+                if kind=='replace':
+                    import shutil
+                    shutil.rmtree(self.fixture.output);self.fixture.output.mkdir()
+                    (self.root/'output/ledger.json').unlink()
+                report,_,_=self.run_script([{'action':'read_file','path':PATH},
+                  {'action':'apply_edits','edits':[bad]},{'action':'apply_edits','edits':[bad]},
+                  {'action':'apply_edits','edits':[good]},{'action':'finish'}])
+                self.assertEqual(report['workflow']['first_applied']['attempt'],4)
+                self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
 
     def test_rejected_edit_recovery_is_bounded_and_not_marked_applied(self):
         bad={'action':'apply_edits','edits':[{'kind':'edit','path':PATH,'expected_sha256':HASH,

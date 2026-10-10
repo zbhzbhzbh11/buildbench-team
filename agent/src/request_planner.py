@@ -51,15 +51,21 @@ class RequestPlanner:
         # payload; no hypothetical HTTP/usage records are reserved in either ledger.
         minimum_history,_=context.rebuild(2,status)
         minimum_bytes=len(provider.prepare(prompt,minimum_history,512))
+        # A simple candidate may carry its diagnosis in apply_edits. Estimate
+        # that supported combined request plus finish, without mandating an
+        # extra paid diagnosis-only turn.
         followup_outputs=([min(self.cap,4096),min(self.cap,1024)] if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
         planned_followup=sum(minimum_bytes+512+x for x in followup_outputs)
         status['planned_followup_reservation']={'estimated_tokens':planned_followup,'estimated_calls':len(followup_outputs),
+            'stages':(['diagnosis_and_candidate_with_inline_diagnosis','finalize'] if len(followup_outputs)==2 else ['finalize']),
             'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
             'soft_only':True,'fits_remaining_tokens':planned_followup<=summary['remaining_tokens']}
         if phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']:
             context.workflow['workflow_phase']='diagnose'
             context.workflow['checkpoint_reason']='Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.'
             phase='diagnose'
+            status['phase']='diagnose'
+            status['recommendation']='Record a concise evidence-bound judgment and candidate or missing discriminator now; preserve edit and finalization room.'
             status['workflow_phase']='diagnose'
         adjustments = []
         history, detail = context.rebuild(0, status)

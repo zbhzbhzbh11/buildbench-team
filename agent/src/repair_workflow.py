@@ -1,7 +1,17 @@
 """Bounded repair checkpoints; provenance and progress are not semantic proof."""
 from copy import deepcopy
+import fnmatch
 from .common import AgentError, digest, json_bytes
 from .tool_registry import READ_ONLY
+
+
+def canonical_target(target):
+    name=target.get('tool',target.get('action'))
+    fields={'read_file':{'path':None,'offset':0,'limit':8192},
+            'read_log_window':{'start':None,'count':40},
+            'search_text':{'query':None,'pattern':'*'},
+            'search_knowledge':{'query':None,'stage':None,'limit':3}}
+    return {'tool':name,**{key:target.get(key,default) for key,default in fields.get(name,{}).items()}}
 
 
 def validate_workflow(data):
@@ -133,9 +143,11 @@ class RepairWorkflow:
         # New cited versions, contrary observations, resolved questions and exact
         # proposal mechanisms are observable changes; equivalent restatements are not.
         signature={'sources':record['source_versions'],'logs':sorted(record['log_lines']),
-            'status':record.get('hypothesis_status','suspected'),
             'source_ranges':[(x['path'],x.get('offset'),x.get('end_offset')) for x in record.get('source_evidence',[])],
-            'gaps':sorted([(g['target'],g['status']) for g in record.get('gaps',[])],key=lambda x:json_bytes(x)),
+            # Planned targets have no observed facts. Changing their parameters,
+            # IDs or wording cannot refresh the convergence clock.
+            'resolved_gaps':sorted([(canonical_target(g['target']),g['status']) for g in record.get('gaps',[])
+                                    if g['status'] in ('answered','contradicted')],key=lambda x:json_bytes(x)),
             'plan':[(x['path'],x.get('sha256'),x.get('old_text')) for x in record.get('candidate_plan',{}).get('changes',[])]}
         key=digest(json_bytes(signature))
         if key not in self.signatures:
@@ -156,7 +168,7 @@ class RepairWorkflow:
         else:
             self.transition('diagnose','Choose a typed next_action and specific gap or candidate plan.')
 
-    def observe(self,decision,receipt,novelty,attempt,budget):
+    def observe(self,decision,receipt,novelty,attempt,budget,context):
         name=decision['action']
         event={'attempt':attempt,'known_actual_tokens':budget['known_actual_tokens']}
         if name=='apply_edits' and self.first_apply_attempt is None:
@@ -187,15 +199,20 @@ class RepairWorkflow:
                 self.rehydration_count+=1
             evidence=decision.get('evidence')
             if evidence:
+                target=canonical_target(decision)
                 self.gap_observations[evidence['gap_id']]={'attempt':attempt,'tool':name,
                     'path':receipt.get('path'),'sha256':receipt.get('sha256'),'reason':evidence['reason'],
                     'log_range':[receipt.get('line_start'),receipt.get('line_end')],
+                    'target':target,'receipt_sha256':digest(json_bytes(receipt)),
+                    'source_versions':{p:h for p,h in context.current_versions.items()
+                                       if name=='search_text' and fnmatch.fnmatchcase(p,target['pattern'])},
+                    'knowledge_sha256':receipt.get('knowledge_sha256'),
                     'new_evidence':any(novelty.values())}
                 # Receipt is evidence, not an automatically answered semantic question.
 
     @staticmethod
     def edit_key(decision):
-        return digest(json_bytes([{k:x.get(k) for k in ('kind','path','expected_sha256','old_text')}
+        return digest(json_bytes([{k:x.get(k) for k in ('kind','path','expected_sha256','old_text','new_text','content','executable')}
                                   for x in decision.get('edits',[])]))
 
     def end_round(self,decisions,receipts,attempt):

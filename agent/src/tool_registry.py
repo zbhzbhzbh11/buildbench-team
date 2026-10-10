@@ -12,7 +12,7 @@ def obj(properties, required=()):
 def gap_schema():
     text={'type':'string','minLength':1,'maxLength':1200}
     target=obj({'tool':{'type':'string','enum':['read_file','read_log_window','search_text','search_knowledge']},
-        'path':text,'query':text,'pattern':text,
+        'path':text,'query':text,'pattern':text,'stage':text,
         **{k:{'type':'integer','minimum':0 if k=='offset' else 1,'maximum':10000000} for k in ('offset','limit','start','count')}},['tool'])
     return obj({'id':{'type':'string','minLength':1,'maxLength':40},'question':text,'target':target,
         'expected_discriminator':text,'status':{'type':'string','enum':['open','answered','contradicted','still_open','unavailable']},

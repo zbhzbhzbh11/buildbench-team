@@ -303,7 +303,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     displayed,new = context.observe(call.name,call.decision or {},receipt)
                     if displayed.get('cached') and call.name in READ_ONLY:
                         displayed['reasoning_advice']='Already-visible duplicate evidence is not convergence; update the judgment or identify a specific new discriminator.'
-                    workflow.observe(call.decision or {'action':call.name},displayed,new,attempts,case_budget.summary())
+                    workflow.observe(call.decision or {'action':call.name},displayed,new,attempts,case_budget.summary(),context)
                     shown.append(displayed)
                     for key,value in new.items():
                         novelty[key] += value

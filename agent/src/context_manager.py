@@ -346,8 +346,12 @@ class ContextManager:
                 if not any(target['start']<=line<target['start']+target.get('count',40) for line in lines):
                     raise AgentError('gap_resolution_requires_target_evidence')
             else:
+                from .repair_workflow import canonical_target
                 observation=self.workflow.get('gap_observations',{}).get(gap['id'],{})
-                if observation.get('tool')!=target['tool']:
+                if observation.get('target')!=canonical_target(target) or not observation.get('receipt_sha256'):
+                    raise AgentError('gap_resolution_requires_target_evidence')
+                if target['tool']=='search_text' and observation.get('source_versions')!={
+                    p:h for p,h in self.current_versions.items() if fnmatch.fnmatchcase(p,target.get('pattern','*'))}:
                     raise AgentError('gap_resolution_requires_target_evidence')
         for change in data.get('candidate_plan',{}).get('changes',[]):
             if not change['mechanism'].strip():
