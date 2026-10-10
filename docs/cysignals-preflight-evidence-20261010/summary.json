@@ -1,0 +1,197 @@
+{
+  "root_cause_status": "unresolved",
+  "initial_failure_reproduced_twice": false,
+  "deepseek_synthetic_smoke_passed": false,
+  "local_case_tests_can_start": false,
+  "real_AB_status": "not_run",
+  "real_candidate_verified": false,
+  "official_ready": "not_checked_this_run",
+  "run_id": "20261010T113220",
+  "start_commit": "7eefd0aec0f707455271181a7e47e1c2cd93030c",
+  "tested_B": "2d39434cb3b0c21bd8209c543f6bb6fb7a562b44",
+  "formal_version": "0.4.4",
+  "formal_src_changed": false,
+  "raw_root_windows": "D:/竞赛/build-bench/测试结果/cysignals-preflight-unblock-20261010T113220",
+  "native_root": "/home/han/cysignals-preflight-unblock-20261010T113220",
+  "stop_conditions": [
+    "6/6 HTTP exhausted; second smoke cannot run",
+    "Two final controls stop in different phases"
+  ],
+  "current": {
+    "http": 6,
+    "charged_cny": 0.125228,
+    "known_input_tokens": 50906,
+    "known_output_tokens": 2927,
+    "unknown_attempts": 0,
+    "smoke_attempts": 1,
+    "builds": 3,
+    "directed_tests": 7,
+    "repair_hypotheses": 0
+  },
+  "remaining": {
+    "http": 0,
+    "cny": 2.874772,
+    "smoke_attempt_slots": 1,
+    "builds": 1,
+    "directed_tests": 1,
+    "repair_hypotheses": 3,
+    "note": "Stop conditions take precedence; unused allowances do not authorize more attempts."
+  },
+  "history": [
+    {
+      "run_id": "20261009T221525",
+      "http": 16,
+      "builds": 1,
+      "charged_cny": 0.250018,
+      "files_sha256": {
+        "model-ledger.json": "b0d2d6b12cf758bbdf77ca82da4222fa43b016ad10a30be56cbb699e5d0d5f21",
+        "build-meter.json": "7eb15adc63e3a16e947d11a552c2cf2858dd1c588da6a8c30e5eda1325ba04c7",
+        "freeze.json": "1f39171a61e1c5460770943293aa5a3e99f1172fd66f70bb0429d205107ae5f8",
+        "smoke.json": "63de778d0843421973b3f54d3d3b18bb5410e18570c45fb63faeb1e4c7740866",
+        "compatibility-followup/freeze.json": "5391d31a688838deb11474e350d0e6d517711a315b9d570270d23a799f187eff",
+        "compatibility-followup/smoke.json": "ae6fd4e6d9d583031c4c37361751c79f7626882cb1e8e5cbc40e6795eafb52f1",
+        "compatibility-followup/A.json": "644a535fbd4356b1a7ad8abcfcd96f53abb16b9e0d8024c7137a1ec1256efb70",
+        "compatibility-followup/B.json": "ad997d10998dfd57674c880d77c198716d28566730da19a84b6b1b0735d92711"
+      }
+    },
+    {
+      "run_id": "20261010T100514",
+      "http": 0,
+      "builds": 1,
+      "charged_cny": 0,
+      "files_sha256": {
+        "model-ledger.json": "bb8c20e3cf2425e913ca1456174e2d9ac7c7bd38dd79640f976b2a7628ec2a3c",
+        "build-meter.json": "197b6b6152c814572643fd3710cf563acf5d4cc7731e2ba491ffa72e66adabeb",
+        "delivery-freeze.json": "414ed8a473db111682d97527ef41a644b1f137222d439940ef20166c59306fdc",
+        "original-control.json": "88923fddd44ab991ff892aaa826dd3678d4fedb22b55eb8e0b866995821d53cb"
+      }
+    }
+  ],
+  "associated_cumulative": {
+    "http": 22,
+    "builds": 5
+  },
+  "controls": [
+    {
+      "label": "diagnostic-1",
+      "attempt_id": "e253f506039a40ceb93e6ab85deda3e9",
+      "status": "build_failed",
+      "exit_code": 2,
+      "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
+      "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+      "validation_environment_sha256": "bb58374d4da5efd02229923e2f7ec74a47851f037b9a3e0b1d01e39cdbdd1baf",
+      "build_configuration_sha256": "44c3bdfe51eb4f2ee832417f8dcb2bdbf2b6b12d7646f76367192395926d2362",
+      "initial_fault_reproduced": true,
+      "signatures": [
+        "help2man: can't get `--help' info from <SOURCE>/debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "cleanup_confirmed": true
+    },
+    {
+      "label": "final-1",
+      "attempt_id": "f72e749b9a1743bfa0cb44a7ae52f05e",
+      "status": "build_failed",
+      "exit_code": 2,
+      "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
+      "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+      "validation_environment_sha256": "bb58374d4da5efd02229923e2f7ec74a47851f037b9a3e0b1d01e39cdbdd1baf",
+      "build_configuration_sha256": "44c3bdfe51eb4f2ee832417f8dcb2bdbf2b6b12d7646f76367192395926d2362",
+      "initial_fault_reproduced": true,
+      "signatures": [
+        "help2man: can't get `--help' info from <SOURCE>/debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "cleanup_confirmed": true
+    },
+    {
+      "label": "final-2",
+      "attempt_id": "ced0cb98130f4f74a515ec09aac056b4",
+      "status": "build_failed",
+      "exit_code": 2,
+      "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
+      "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+      "validation_environment_sha256": "bb58374d4da5efd02229923e2f7ec74a47851f037b9a3e0b1d01e39cdbdd1baf",
+      "build_configuration_sha256": "44c3bdfe51eb4f2ee832417f8dcb2bdbf2b6b12d7646f76367192395926d2362",
+      "initial_fault_reproduced": false,
+      "signatures": [],
+      "cleanup_confirmed": true
+    }
+  ],
+  "offline": {
+    "code_commit": "2d39434cb3b0c21bd8209c543f6bb6fb7a562b44",
+    "host_hashes": {
+      "formal_case_validation.py": "1cf9818ec4554bc370e23e7b1bcb67c0a83efa98a8f9e5f6b089c8ecfe0a077e",
+      "deepseek_repair_workflow_experiment.py": "c797fbb6ec9909906a5f81d2a9d57fb888049444af15b878b4851f405fe4524a"
+    },
+    "failures": 0,
+    "platforms": [
+      "Windows",
+      "Linux/Python3.11"
+    ],
+    "suites": [
+      {
+        "log": "formal-windows-final.log",
+        "executed": 218,
+        "skipped": 4,
+        "sha256": "0a538b45eb2231208088eda9cb7b4d1ee66612fd5ac019250ea52dd5533b60e2"
+      },
+      {
+        "log": "host-windows-final.log",
+        "executed": 49,
+        "skipped": 1,
+        "sha256": "920b1d87b484c5da717d15055a1401d63a86d7f7e3c96d9216ee5e6a8ca51eef"
+      },
+      {
+        "log": "formal-linux311-v2.log",
+        "executed": 218,
+        "skipped": 1,
+        "sha256": "0efef376297d6edce5c41bba3879cdae01317eb61b99f744e1db94afeb38a4aa"
+      },
+      {
+        "log": "host-linux311-v2.log",
+        "executed": 49,
+        "skipped": 0,
+        "sha256": "e58b70767a2339bfef948a902ceafbcae5f1602873edfd14f2722c65103e5000"
+      }
+    ],
+    "retained_failed_environment_run": "host-linux311-v1.log: missing git, two errors; installed only git in isolated test container, no target package build."
+  },
+  "package": {
+    "check_passed": true,
+    "byte_match": true,
+    "sensitive_scan_passed": true,
+    "agent_sha256": "74845db43605708b217c51c013c4e32022d332d50506016802e542abb9c935ff",
+    "package_path": "/mnt/d/竞赛/build-bench/测试结果/cysignals-preflight-unblock-20261010T113220/fullfile-evident-0.4.4-cysignals-preflight-20261010T113220.zip",
+    "bytes": 127224,
+    "files": 41,
+    "sha256": "33712e8ba01374541912490596d3fc0678014e4042d1a5af3ce2f2948e0db5ec",
+    "commands": [
+      {
+        "phase": "check",
+        "exit_code": 0
+      },
+      {
+        "phase": "package",
+        "exit_code": 0
+      }
+    ],
+    "official_ready": "not_checked_this_run",
+    "historical_official_limit": "rc.3 network=none; no supported model config injection; ready exit5 unchanged"
+  },
+  "smoke_failure": {
+    "termination": {
+      "kind": "budget_exhausted",
+      "code": "case_http_limit_exhausted",
+      "candidate_has_net_modifications": false
+    },
+    "disk_check": false,
+    "modified_paths": [],
+    "first_effective_diagnosis": {
+      "attempt": 5,
+      "known_actual_tokens": 44743
+    },
+    "first_applied": null,
+    "offline_replay": "smoke-offline-replay.json"
+  },
+  "no_push": true,
+  "no_case_ready_manifest": true
+}
