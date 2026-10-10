@@ -1,0 +1,1302 @@
+{
+  "run_id": "20261010T191133",
+  "branch": "feature/fullfile-evident-success-first",
+  "formal_agent_version": "0.4.6",
+  "tested_B_commit": "7fc9c709514e2826b26e5bf8bc2f68121086ad92",
+  "formal_agent_sha256": "c3c68411f2c38d5901c506ca350b7392cddfacc46e05c08a0f74774f88baef37",
+  "production_agent_changed": true,
+  "host_validator_unchanged": true,
+  "fresh_offline_suites_passed": true,
+  "deepseek_synthetic_smoke_passed": false,
+  "smoke_result": {
+    "interface_passed": false,
+    "disk_check": true,
+    "http_attempts": 6,
+    "termination": {
+      "kind": "budget_exhausted",
+      "code": "case_http_limit_exhausted",
+      "candidate_has_net_modifications": true
+    },
+    "workflow_metrics": {
+      "first_effective_diagnosis": {
+        "attempt": 2,
+        "known_actual_tokens": 16705
+      },
+      "first_candidate_plan": {
+        "attempt": 2,
+        "known_actual_tokens": 16705
+      },
+      "first_apply_attempt": {
+        "attempt": 5,
+        "known_actual_tokens": 42880
+      },
+      "first_applied": {
+        "attempt": 5,
+        "known_actual_tokens": 42880
+      },
+      "read_only_rounds": 2,
+      "duplicate_reads": 1,
+      "rehydration_reads": 0,
+      "gaps": [],
+      "gap_observations": {
+        "probe-content": {
+          "attempt": 6,
+          "tool": "read_file",
+          "path": "input/probe.txt",
+          "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+          "reason": "Need current model-visible text of probe.txt to confirm the applied edit and hash state before recording candidate diagnosis.",
+          "log_range": [
+            null,
+            null
+          ],
+          "target": {
+            "tool": "read_file",
+            "path": "input/probe.txt",
+            "offset": 0,
+            "limit": 8192
+          },
+          "receipt_sha256": "378ca6d93b07c106f74abea56888cfbf9c3eec15ecc556d37e26c6e920211f27",
+          "source_versions": {},
+          "knowledge_sha256": null,
+          "new_evidence": true
+        }
+      },
+      "transitions": [
+        {
+          "attempt": 2,
+          "from": "locate",
+          "to": "candidate",
+          "reason": "Structured candidate plan has current visible citations and original text."
+        },
+        {
+          "attempt": 3,
+          "from": "candidate",
+          "to": "candidate",
+          "reason": "A version-bound proposal exists; apply it or state the specific blocking fact."
+        },
+        {
+          "attempt": 5,
+          "from": "candidate",
+          "to": "candidate",
+          "reason": "Structured candidate plan has current visible citations and original text."
+        },
+        {
+          "attempt": 6,
+          "from": "candidate",
+          "to": "check",
+          "reason": "Candidate applied; make only necessary consistency reads or finish unverified."
+        }
+      ],
+      "edit_failures": {
+        "ecbcacaa7b341c7fbde0492e475612e45d87ea3d05d2d7944d2465121436b7d2": {
+          "attempts": 1,
+          "rejections": {},
+          "error": null,
+          "submissions": 1,
+          "remaining_corrections": 3,
+          "previous_rejection_removed": false
+        }
+      },
+      "sent_rounds": [
+        {
+          "attempt": 1,
+          "request": {
+            "sent": true,
+            "phase": "locate",
+            "original_input_bytes": 24554,
+            "input_bytes": 24554,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 25066,
+            "max_output": 2048,
+            "reserved_tokens": 27114,
+            "remaining_tokens_before": 80000,
+            "known_actual_tokens_before": 0,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "3cccd433861cadf2a41355ab8c27164aeb6f228b3ee8a1380dc48ae5d2d9f64f",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 24554,
+                "input_estimate_tokens": 25066,
+                "max_output": 2048,
+                "reserved_tokens": 27114,
+                "code": null,
+                "compressed_groups": 0,
+                "retained_source_paths": [],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {}
+              }
+            ],
+            "adjustment_steps": 0,
+            "not_sent_reason": null,
+            "workflow_phase": "locate",
+            "planned_followup_reservation": {
+              "estimated_tokens": 52522,
+              "estimated_calls": 2,
+              "stages": [
+                "diagnosis_and_candidate_with_inline_diagnosis",
+                "finalize"
+              ],
+              "minimal_payload_bytes": 23188,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 0,
+            "retained_source_paths": [],
+            "level": 0,
+            "retained_complete_source_group": false,
+            "retained_recent_tool_group": false,
+            "model_visible_source_ranges": {},
+            "attempt": 1,
+            "case_record_id": "d076118518884eac9150fe772bbf853e",
+            "global_record_id": "2deab001568a41a7814221b270042f34",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 7684,
+              "completion_tokens": 100,
+              "request_id": "f1182427-d2e5-4347-82f2-cc7d63476659",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 72216
+          },
+          "progress": {
+            "attempt": 1,
+            "new_source_chars": 7,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 0,
+            "new_evidence": true,
+            "reasoning_progress": 0,
+            "workflow_phase": "locate",
+            "workflow": {
+              "workflow_phase": "locate",
+              "checkpoint_reason": "Locate the stopping error and directly relevant current source.",
+              "active_hypothesis_id": null,
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": null,
+              "candidate_state": "none",
+              "expected_next_actions": [
+                "read_log_window",
+                "read_file",
+                "search_text"
+              ],
+              "read_only_rounds": 1,
+              "consecutive_without_reasoning_progress": 0,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {},
+              "edit_failures": {},
+              "first_effective_diagnosis": null,
+              "first_candidate_plan": null,
+              "first_apply_attempt": null,
+              "first_applied": null,
+              "transitions": []
+            },
+            "consecutive_without_new_evidence": 0
+          },
+          "workflow_phase": "locate"
+        },
+        {
+          "attempt": 2,
+          "request": {
+            "sent": true,
+            "phase": "locate",
+            "original_input_bytes": 26999,
+            "input_bytes": 26747,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 27259,
+            "max_output": 2048,
+            "reserved_tokens": 29307,
+            "remaining_tokens_before": 72216,
+            "known_actual_tokens_before": 7784,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "b146c38b8f55ba776fd9efba09d619a9d9a31db0801e762b56e0582f7ccff279",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 26999,
+                "input_estimate_tokens": 27511,
+                "max_output": 2048,
+                "reserved_tokens": 29559,
+                "code": null,
+                "compressed_groups": 0,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 1,
+                "input_bytes": 26747,
+                "input_estimate_tokens": 27259,
+                "max_output": 2048,
+                "reserved_tokens": 29307,
+                "code": null,
+                "compressed_groups": 0,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": true,
+                "retained_recent_tool_group": true,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              }
+            ],
+            "adjustment_steps": 1,
+            "not_sent_reason": null,
+            "workflow_phase": "locate",
+            "planned_followup_reservation": {
+              "estimated_tokens": 54402,
+              "estimated_calls": 2,
+              "stages": [
+                "diagnosis_and_candidate_with_inline_diagnosis",
+                "finalize"
+              ],
+              "minimal_payload_bytes": 24128,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 0,
+            "retained_source_paths": [
+              "input/probe.txt"
+            ],
+            "level": 1,
+            "retained_complete_source_group": true,
+            "retained_recent_tool_group": true,
+            "model_visible_source_ranges": {
+              "input/probe.txt": [
+                [
+                  0,
+                  7
+                ]
+              ]
+            },
+            "attempt": 2,
+            "case_record_id": "6422b95a28fe41568f57e5e1ddd8ee79",
+            "global_record_id": "b779a68707784c40b0e82a6784c2238c",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 8328,
+              "completion_tokens": 593,
+              "request_id": "33cc851f-df91-4338-88d8-9c89f783556d",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 63295
+          },
+          "progress": {
+            "attempt": 2,
+            "new_source_chars": 0,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 0,
+            "new_evidence": false,
+            "reasoning_progress": 1,
+            "workflow_phase": "candidate",
+            "workflow": {
+              "workflow_phase": "candidate",
+              "checkpoint_reason": "Structured candidate plan has current visible citations and original text.",
+              "active_hypothesis_id": "D2",
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": {
+                "changes": [
+                  {
+                    "path": "input/probe.txt",
+                    "kind": "edit",
+                    "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+                    "old_text": "before\n",
+                    "mechanism": "Rename the obsolete migration label from 'before' to the required 'after' as directed by log line 1."
+                  }
+                ],
+                "behavior_change": "The file provides label 'after' instead of the obsolete label 'before'.",
+                "expected_effect": "Satisfies the migration label requirement reported in log line 1; the error condition should no longer trigger.",
+                "risks": "Any other file or consumer still expecting the literal 'before' would need a matching change; not verified here since no build is performed.",
+                "unresolved": [
+                  "Whether other files reference the label 'before'.",
+                  "Target build was not run, so the fix is unverified."
+                ]
+              },
+              "candidate_state": "proposed",
+              "expected_next_actions": [
+                "apply_edits",
+                "targeted evidence",
+                "finish"
+              ],
+              "read_only_rounds": 1,
+              "consecutive_without_reasoning_progress": 0,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {},
+              "edit_failures": {},
+              "first_effective_diagnosis": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_candidate_plan": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_apply_attempt": null,
+              "first_applied": null,
+              "transitions": [
+                {
+                  "attempt": 2,
+                  "from": "locate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                }
+              ]
+            },
+            "consecutive_without_new_evidence": 0
+          },
+          "workflow_phase": "locate"
+        },
+        {
+          "attempt": 3,
+          "request": {
+            "sent": true,
+            "phase": "candidate",
+            "original_input_bytes": 36247,
+            "input_bytes": 29574,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 30086,
+            "max_output": 1024,
+            "reserved_tokens": 31110,
+            "remaining_tokens_before": 63295,
+            "known_actual_tokens_before": 16705,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "3fc09d0b054c96ac7b3c6c27e197f4522424b9568408022ac4ae7c6383cf3800",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 36247,
+                "input_estimate_tokens": 36759,
+                "max_output": 1024,
+                "reserved_tokens": 37783,
+                "code": null,
+                "compressed_groups": 0,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 1,
+                "input_bytes": 29574,
+                "input_estimate_tokens": 30086,
+                "max_output": 1024,
+                "reserved_tokens": 31110,
+                "code": null,
+                "compressed_groups": 2,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              }
+            ],
+            "adjustment_steps": 1,
+            "not_sent_reason": null,
+            "workflow_phase": "candidate",
+            "planned_followup_reservation": {
+              "estimated_tokens": 28910,
+              "estimated_calls": 1,
+              "stages": [
+                "finalize"
+              ],
+              "minimal_payload_bytes": 27373,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 2,
+            "retained_source_paths": [
+              "input/probe.txt"
+            ],
+            "level": 1,
+            "retained_complete_source_group": false,
+            "retained_recent_tool_group": false,
+            "model_visible_source_ranges": {
+              "input/probe.txt": [
+                [
+                  0,
+                  7
+                ]
+              ]
+            },
+            "attempt": 3,
+            "case_record_id": "1778052846eb41f18313e98b601aeb09",
+            "global_record_id": "36344b25a6cf4af3928769138fd75b89",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 9020,
+              "completion_tokens": 213,
+              "request_id": "edae4ac0-25ec-421c-8cf3-bc299d304076",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 54062
+          },
+          "progress": {
+            "attempt": 3,
+            "new_source_chars": 0,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 0,
+            "new_evidence": false,
+            "reasoning_progress": 0,
+            "workflow_phase": "candidate",
+            "workflow": {
+              "workflow_phase": "candidate",
+              "checkpoint_reason": "A version-bound proposal exists; apply it or state the specific blocking fact.",
+              "active_hypothesis_id": "D2",
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": {
+                "changes": [
+                  {
+                    "path": "input/probe.txt",
+                    "kind": "edit",
+                    "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+                    "old_text": "before\n",
+                    "mechanism": "Rename the obsolete migration label from 'before' to the required 'after' as directed by log line 1."
+                  }
+                ],
+                "behavior_change": "The file provides label 'after' instead of the obsolete label 'before'.",
+                "expected_effect": "Satisfies the migration label requirement reported in log line 1; the error condition should no longer trigger.",
+                "risks": "Any other file or consumer still expecting the literal 'before' would need a matching change; not verified here since no build is performed.",
+                "unresolved": [
+                  "Whether other files reference the label 'before'.",
+                  "Target build was not run, so the fix is unverified."
+                ]
+              },
+              "candidate_state": "proposed",
+              "expected_next_actions": [
+                "apply_edits",
+                "targeted evidence",
+                "finish"
+              ],
+              "read_only_rounds": 1,
+              "consecutive_without_reasoning_progress": 1,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {},
+              "edit_failures": {},
+              "first_effective_diagnosis": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_candidate_plan": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_apply_attempt": null,
+              "first_applied": null,
+              "transitions": [
+                {
+                  "attempt": 2,
+                  "from": "locate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                },
+                {
+                  "attempt": 3,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "A version-bound proposal exists; apply it or state the specific blocking fact."
+                }
+              ]
+            },
+            "consecutive_without_new_evidence": 1
+          },
+          "workflow_phase": "candidate"
+        },
+        {
+          "attempt": 4,
+          "request": {
+            "sent": true,
+            "phase": "candidate",
+            "original_input_bytes": 35658,
+            "input_bytes": 25617,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 26129,
+            "max_output": 1024,
+            "reserved_tokens": 27153,
+            "remaining_tokens_before": 54062,
+            "known_actual_tokens_before": 25938,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "99be6316ab893b711503d6d2a691925d000ee29f316eb90ade3ee6b1dd95e9d2",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 35658,
+                "input_estimate_tokens": 36170,
+                "max_output": 1024,
+                "reserved_tokens": 37194,
+                "code": null,
+                "compressed_groups": 1,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 1,
+                "input_bytes": 28247,
+                "input_estimate_tokens": 28759,
+                "max_output": 1024,
+                "reserved_tokens": 29783,
+                "code": null,
+                "compressed_groups": 3,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 2,
+                "input_bytes": 25617,
+                "input_estimate_tokens": 26129,
+                "max_output": 1024,
+                "reserved_tokens": 27153,
+                "code": null,
+                "compressed_groups": 3,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              }
+            ],
+            "adjustment_steps": 2,
+            "not_sent_reason": null,
+            "workflow_phase": "candidate",
+            "planned_followup_reservation": {
+              "estimated_tokens": 27586,
+              "estimated_calls": 1,
+              "stages": [
+                "finalize"
+              ],
+              "minimal_payload_bytes": 26049,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 3,
+            "retained_source_paths": [
+              "input/probe.txt"
+            ],
+            "level": 2,
+            "retained_complete_source_group": false,
+            "retained_recent_tool_group": false,
+            "model_visible_source_ranges": {
+              "input/probe.txt": [
+                [
+                  0,
+                  7
+                ]
+              ]
+            },
+            "attempt": 4,
+            "case_record_id": "e25e6fb4b1534edd90c59f0070c7f0dd",
+            "global_record_id": "b2c2a237414a467e8f19acf2f2275e1b",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 7971,
+              "completion_tokens": 206,
+              "request_id": "2f6136fe-de05-40d4-8caa-671d902e87de",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 45885
+          },
+          "progress": {
+            "attempt": 4,
+            "new_source_chars": 0,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 0,
+            "new_evidence": false,
+            "reasoning_progress": 0,
+            "workflow_phase": "candidate",
+            "workflow": {
+              "workflow_phase": "candidate",
+              "checkpoint_reason": "A version-bound proposal exists; apply it or state the specific blocking fact.",
+              "active_hypothesis_id": "D2",
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": {
+                "changes": [
+                  {
+                    "path": "input/probe.txt",
+                    "kind": "edit",
+                    "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+                    "old_text": "before\n",
+                    "mechanism": "Rename the obsolete migration label from 'before' to the required 'after' as directed by log line 1."
+                  }
+                ],
+                "behavior_change": "The file provides label 'after' instead of the obsolete label 'before'.",
+                "expected_effect": "Satisfies the migration label requirement reported in log line 1; the error condition should no longer trigger.",
+                "risks": "Any other file or consumer still expecting the literal 'before' would need a matching change; not verified here since no build is performed.",
+                "unresolved": [
+                  "Whether other files reference the label 'before'.",
+                  "Target build was not run, so the fix is unverified."
+                ]
+              },
+              "candidate_state": "proposed",
+              "expected_next_actions": [
+                "apply_edits",
+                "targeted evidence",
+                "finish"
+              ],
+              "read_only_rounds": 1,
+              "consecutive_without_reasoning_progress": 2,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {},
+              "edit_failures": {},
+              "first_effective_diagnosis": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_candidate_plan": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_apply_attempt": null,
+              "first_applied": null,
+              "transitions": [
+                {
+                  "attempt": 2,
+                  "from": "locate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                },
+                {
+                  "attempt": 3,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "A version-bound proposal exists; apply it or state the specific blocking fact."
+                }
+              ]
+            },
+            "consecutive_without_new_evidence": 2
+          },
+          "workflow_phase": "candidate"
+        },
+        {
+          "attempt": 5,
+          "request": {
+            "sent": true,
+            "phase": "candidate",
+            "original_input_bytes": 32891,
+            "input_bytes": 26184,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 26696,
+            "max_output": 1024,
+            "reserved_tokens": 27720,
+            "remaining_tokens_before": 45885,
+            "known_actual_tokens_before": 34115,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "3275a31dab80a1c2c62ee7fe6a6d63fac29b40318ea4f7d33eca883e12ea531f",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 32891,
+                "input_estimate_tokens": 33403,
+                "max_output": 1024,
+                "reserved_tokens": 34427,
+                "code": null,
+                "compressed_groups": 2,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 1,
+                "input_bytes": 28247,
+                "input_estimate_tokens": 28759,
+                "max_output": 1024,
+                "reserved_tokens": 29783,
+                "code": null,
+                "compressed_groups": 4,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              },
+              {
+                "level": 2,
+                "input_bytes": 26184,
+                "input_estimate_tokens": 26696,
+                "max_output": 1024,
+                "reserved_tokens": 27720,
+                "code": null,
+                "compressed_groups": 4,
+                "retained_source_paths": [
+                  "input/probe.txt"
+                ],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {
+                  "input/probe.txt": [
+                    [
+                      0,
+                      7
+                    ]
+                  ]
+                }
+              }
+            ],
+            "adjustment_steps": 2,
+            "not_sent_reason": null,
+            "workflow_phase": "candidate",
+            "planned_followup_reservation": {
+              "estimated_tokens": 27586,
+              "estimated_calls": 1,
+              "stages": [
+                "finalize"
+              ],
+              "minimal_payload_bytes": 26049,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 4,
+            "retained_source_paths": [
+              "input/probe.txt"
+            ],
+            "level": 2,
+            "retained_complete_source_group": false,
+            "retained_recent_tool_group": false,
+            "model_visible_source_ranges": {
+              "input/probe.txt": [
+                [
+                  0,
+                  7
+                ]
+              ]
+            },
+            "attempt": 5,
+            "case_record_id": "86ff1ab794f04ed3b4ea47cf06786da6",
+            "global_record_id": "268ca2cc7dc648e09ae745401d5cf911",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 8091,
+              "completion_tokens": 674,
+              "request_id": "7e354869-0d88-47ee-986c-0dfe25b4cba3",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 37120
+          },
+          "progress": {
+            "attempt": 5,
+            "new_source_chars": 0,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 1,
+            "new_evidence": true,
+            "reasoning_progress": 1,
+            "workflow_phase": "candidate",
+            "workflow": {
+              "workflow_phase": "candidate",
+              "checkpoint_reason": "Structured candidate plan has current visible citations and original text.",
+              "active_hypothesis_id": "D3",
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": {
+                "changes": [
+                  {
+                    "path": "input/probe.txt",
+                    "kind": "edit",
+                    "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+                    "old_text": "before\n",
+                    "mechanism": "Rename the obsolete migration label from 'before' to the required 'after' as directed by log line 1."
+                  }
+                ],
+                "behavior_change": "The file provides label 'after' instead of the obsolete label 'before'.",
+                "expected_effect": "Satisfies the migration label requirement reported in log line 1; the error condition should no longer trigger.",
+                "risks": "Any other file or consumer still expecting the literal 'before' would need a matching change; not verified here since no build is performed.",
+                "unresolved": [
+                  "Whether other files reference the label 'before'.",
+                  "Target build was not run, so the fix is unverified."
+                ]
+              },
+              "candidate_state": "unverified",
+              "expected_next_actions": [
+                "apply_edits",
+                "targeted evidence",
+                "finish"
+              ],
+              "read_only_rounds": 1,
+              "consecutive_without_reasoning_progress": 0,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {},
+              "edit_failures": {
+                "ecbcacaa7b341c7fbde0492e475612e45d87ea3d05d2d7944d2465121436b7d2": {
+                  "attempts": 1,
+                  "rejections": {},
+                  "error": null,
+                  "submissions": 1,
+                  "remaining_corrections": 3,
+                  "previous_rejection_removed": false
+                }
+              },
+              "first_effective_diagnosis": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_candidate_plan": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_apply_attempt": {
+                "attempt": 5,
+                "known_actual_tokens": 42880
+              },
+              "first_applied": {
+                "attempt": 5,
+                "known_actual_tokens": 42880
+              },
+              "transitions": [
+                {
+                  "attempt": 2,
+                  "from": "locate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                },
+                {
+                  "attempt": 3,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "A version-bound proposal exists; apply it or state the specific blocking fact."
+                },
+                {
+                  "attempt": 5,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                }
+              ]
+            },
+            "consecutive_without_new_evidence": 0
+          },
+          "workflow_phase": "candidate"
+        },
+        {
+          "attempt": 6,
+          "request": {
+            "sent": true,
+            "phase": "finalize",
+            "original_input_bytes": 33330,
+            "input_bytes": 25963,
+            "configured_output_cap": 4096,
+            "stage_output_cap": 4096,
+            "input_estimate_tokens": 26475,
+            "max_output": 1024,
+            "reserved_tokens": 27499,
+            "remaining_tokens_before": 37120,
+            "known_actual_tokens_before": 42880,
+            "unknown_reserved_tokens_before": 0,
+            "body_sha256": "744ad63ffa261ab91cd261458d934a5456f8581ac146c8b23bfa7a6803d30ded",
+            "adjustments": [
+              {
+                "level": 0,
+                "input_bytes": 33330,
+                "input_estimate_tokens": 33842,
+                "max_output": 1024,
+                "reserved_tokens": 34866,
+                "code": null,
+                "compressed_groups": 3,
+                "retained_source_paths": [],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {}
+              },
+              {
+                "level": 1,
+                "input_bytes": 27405,
+                "input_estimate_tokens": 27917,
+                "max_output": 1024,
+                "reserved_tokens": 28941,
+                "code": null,
+                "compressed_groups": 5,
+                "retained_source_paths": [],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {}
+              },
+              {
+                "level": 2,
+                "input_bytes": 25963,
+                "input_estimate_tokens": 26475,
+                "max_output": 1024,
+                "reserved_tokens": 27499,
+                "code": null,
+                "compressed_groups": 5,
+                "retained_source_paths": [],
+                "retained_complete_source_group": false,
+                "retained_recent_tool_group": false,
+                "model_visible_source_ranges": {}
+              }
+            ],
+            "adjustment_steps": 2,
+            "not_sent_reason": null,
+            "workflow_phase": "check",
+            "planned_followup_reservation": {
+              "estimated_tokens": 27365,
+              "estimated_calls": 1,
+              "stages": [
+                "finalize"
+              ],
+              "minimal_payload_bytes": 25828,
+              "basis": "actual current minimal payload; future evidence/usage unknown",
+              "soft_only": true,
+              "fits_remaining_tokens": true
+            },
+            "compressed_groups": 5,
+            "retained_source_paths": [],
+            "level": 2,
+            "retained_complete_source_group": false,
+            "retained_recent_tool_group": false,
+            "model_visible_source_ranges": {},
+            "attempt": 6,
+            "case_record_id": "9a60429fcdd84e7893603eb526e0da2f",
+            "global_record_id": "812011dc03a7422a952fec1b2c46fa9e",
+            "timeout_seconds": 60,
+            "usage": {
+              "prompt_tokens": 8233,
+              "completion_tokens": 194,
+              "request_id": "11ba5f52-33fc-4f8d-93c7-0332852aecba",
+              "model": "deepseek-flash"
+            },
+            "error": null,
+            "accounting": "known",
+            "remaining_tokens_after": 28693
+          },
+          "progress": {
+            "attempt": 6,
+            "new_source_chars": 6,
+            "new_log_lines": 0,
+            "new_search_results": 0,
+            "new_files": 0,
+            "new_knowledge_results": 0,
+            "candidate_changed": 0,
+            "new_evidence": true,
+            "reasoning_progress": 0,
+            "workflow_phase": "check",
+            "workflow": {
+              "workflow_phase": "check",
+              "checkpoint_reason": "Candidate applied; make only necessary consistency reads or finish unverified.",
+              "active_hypothesis_id": null,
+              "open_gap_ids": [],
+              "gaps": [],
+              "candidate_plan": {
+                "changes": [
+                  {
+                    "path": "input/probe.txt",
+                    "kind": "edit",
+                    "sha256": "9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb",
+                    "old_text": "before\n",
+                    "mechanism": "Rename the obsolete migration label from 'before' to the required 'after' as directed by log line 1."
+                  }
+                ],
+                "behavior_change": "The file provides label 'after' instead of the obsolete label 'before'.",
+                "expected_effect": "Satisfies the migration label requirement reported in log line 1; the error condition should no longer trigger.",
+                "risks": "Any other file or consumer still expecting the literal 'before' would need a matching change; not verified here since no build is performed.",
+                "unresolved": [
+                  "Whether other files reference the label 'before'.",
+                  "Target build was not run, so the fix is unverified."
+                ]
+              },
+              "candidate_state": "unverified",
+              "expected_next_actions": [
+                "read_file for consistency",
+                "apply_edits for related changes",
+                "finish"
+              ],
+              "read_only_rounds": 2,
+              "consecutive_without_reasoning_progress": 1,
+              "duplicate_reads": 1,
+              "rehydration_reads": 0,
+              "gap_observations": {
+                "probe-content": {
+                  "attempt": 6,
+                  "tool": "read_file",
+                  "path": "input/probe.txt",
+                  "sha256": "7b9a72466d3960eb2aacccfc848939453490db0678bd4725def3f789b891c919",
+                  "reason": "Need current model-visible text of probe.txt to confirm the applied edit and hash state before recording candidate diagnosis.",
+                  "log_range": [
+                    null,
+                    null
+                  ],
+                  "target": {
+                    "tool": "read_file",
+                    "path": "input/probe.txt",
+                    "offset": 0,
+                    "limit": 8192
+                  },
+                  "receipt_sha256": "378ca6d93b07c106f74abea56888cfbf9c3eec15ecc556d37e26c6e920211f27",
+                  "source_versions": {},
+                  "knowledge_sha256": null,
+                  "new_evidence": true
+                }
+              },
+              "edit_failures": {
+                "ecbcacaa7b341c7fbde0492e475612e45d87ea3d05d2d7944d2465121436b7d2": {
+                  "attempts": 1,
+                  "rejections": {},
+                  "error": null,
+                  "submissions": 1,
+                  "remaining_corrections": 3,
+                  "previous_rejection_removed": false
+                }
+              },
+              "first_effective_diagnosis": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_candidate_plan": {
+                "attempt": 2,
+                "known_actual_tokens": 16705
+              },
+              "first_apply_attempt": {
+                "attempt": 5,
+                "known_actual_tokens": 42880
+              },
+              "first_applied": {
+                "attempt": 5,
+                "known_actual_tokens": 42880
+              },
+              "transitions": [
+                {
+                  "attempt": 2,
+                  "from": "locate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                },
+                {
+                  "attempt": 3,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "A version-bound proposal exists; apply it or state the specific blocking fact."
+                },
+                {
+                  "attempt": 5,
+                  "from": "candidate",
+                  "to": "candidate",
+                  "reason": "Structured candidate plan has current visible citations and original text."
+                },
+                {
+                  "attempt": 6,
+                  "from": "candidate",
+                  "to": "check",
+                  "reason": "Candidate applied; make only necessary consistency reads or finish unverified."
+                }
+              ]
+            },
+            "consecutive_without_new_evidence": 1
+          },
+          "workflow_phase": "check"
+        }
+      ],
+      "unsent_preflight": null,
+      "legacy_A_workflow_metrics_available": true
+    }
+  },
+  "stop_condition": {
+    "code": "same_B_smoke_failed_and_preparation_http_exhausted",
+    "model_attempts_used": 6,
+    "model_http_cap": 6,
+    "original_full_controls_run": 0,
+    "candidate_full_builds_run": 0,
+    "production_case_ready": "not_run_missing_passed_smoke_and_two_controls",
+    "AB": "not_started",
+    "failure_evidence_sha256": "659000f03a1f25f6f0ccb2991408608c96cab8c41f5d907447c32c29ac41fbca",
+    "diagnosis_sha256": "3367ea2054dbeb3b3522e5bb3c556cec5b74ffc55830c94fd07251d01cbba921"
+  },
+  "production_case_ready_passed": false,
+  "local_case_tests_can_start": false,
+  "initial_failure_reproduced_twice": false,
+  "clock_reference_run": "20261010T164818",
+  "clock_reference_full_window_seconds": 300,
+  "clock_reference_max_steps": {
+    "windows": 0.012963092885911465,
+    "wsl": 0.02028324268758297,
+    "docker": 0.020283392630517483
+  },
+  "clock_limitation": "Prior finite300s proof retained; fresh controls score all their samples. Small periodic steps remain; no claim of permanent writer removal.",
+  "original_controls": [],
+  "real_AB_status": "not_run",
+  "real_candidate_verified": false,
+  "model_results": [],
+  "final_verdict": null,
+  "accounting": {
+    "preparation": {
+      "http_attempts": 6,
+      "known_tokens": 51307,
+      "input_tokens": 49327,
+      "output_tokens": 1980,
+      "conservative_cost_cny": "0.114494",
+      "unknown_usage_attempts": 0,
+      "full_build_calls": 0,
+      "effective_build_cap": 4,
+      "all_builds_cleaned": true
+    },
+    "AB": {
+      "http_attempts": 0,
+      "known_tokens": 0,
+      "conservative_cost_cny": "0.000000",
+      "unknown_usage_attempts": 0,
+      "full_build_calls": 0,
+      "all_builds_cleaned": true,
+      "status": "not_initialized"
+    },
+    "full_builds_combined": 0,
+    "directed_tests": 4,
+    "new_clock_setting_changes": 0,
+    "authorized_caps": {
+      "preparation_http": 6,
+      "preparation_cny": 3,
+      "AB_http": 30,
+      "AB_cny": 3,
+      "combined_full_builds": 4,
+      "original_controls": 2,
+      "candidate_builds": 2,
+      "directed_tests": 12
+    },
+    "remaining": {
+      "preparation_http": 0,
+      "AB_http": 30,
+      "combined_full_builds": 4
+    }
+  },
+  "history": {
+    "prior_http": 41,
+    "prior_full_builds": 7,
+    "prior_cost_cny": "0.771840",
+    "cumulative_http": 47,
+    "cumulative_full_builds": 7,
+    "cumulative_cost_cny": "0.886334",
+    "old_bound_hashes_unchanged": true,
+    "scope": "Linked formal experiment history only; other task known-patch diagnostics excluded."
+  },
+  "sensitive_scan_passed": true,
+  "official_ready": "not_checked_this_run",
+  "official_prior_ready_passed": false,
+  "evidence_roots": {
+    "preparation": "/mnt/d/竞赛/build-bench/测试结果/schema-cysignals-stability-20261010T191133",
+    "AB": null,
+    "clock_reference": "/mnt/d/竞赛/build-bench/测试结果/clock-writer-unblock-20261010T164818"
+  },
+  "production_host_limitations": [
+    "Supplemental closure rechecks raw clock/matrix hashes omitted by restored production branch.",
+    "AB BuildMeter capped2 through API plus2 original controls; combined4 enforced externally.",
+    "Extra final verdict requires candidate clock<=100ms and cleanup in addition to production verification."
+  ]
+}
