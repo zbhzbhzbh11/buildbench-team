@@ -1,5 +1,6 @@
 """Shared action contract. Only read actions may be batched in formal mode."""
 from __future__ import annotations
+from .diagnosis_contract import FAILURE_STAGES
 
 READ_ONLY = {'list_files', 'read_file', 'search_text', 'read_log_window', 'search_knowledge'}
 MUTATIONS = {'apply_edits'}
@@ -29,7 +30,7 @@ def diagnosis_schema():
         'old_text':{'type':'string','maxLength':65536},'mechanism':string},['path','mechanism'])},
         'behavior_change':string,'expected_effect':string,'risks':string,'unresolved':strings},
         ['changes','behavior_change','expected_effect','risks','unresolved'])
-    return obj({'stage':string,'log_lines':{'type':'array','items':{'type':'integer'},'maxItems':100},
+    return obj({'stage':{'type':'string','enum':list(FAILURE_STAGES)},'log_lines':{'type':'array','items':{'type':'integer'},'maxItems':100},
         'hypothesis':string,'supporting_evidence':strings,'opposing_evidence':strings,'missing_information':strings,
         'next_step':string,'source_evidence':{'type':'array','items':citation,'maxItems':50},
         'hypothesis_status':{'type':'string','enum':['suspected','supported','contradicted']},

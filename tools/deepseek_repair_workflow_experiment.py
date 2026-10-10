@@ -15,12 +15,45 @@ BUDGET={'max_cny':3,'total_http':30,'smoke':6,'A':12,'B':12,'case_tokens':80000,
         'max_output':4096,'max_builds':4,'build_seconds':1800,'build_concurrency':1}
 PREFLIGHT_BUDGET={k:v for k,v in BUDGET.items() if k not in ('A','B')}
 PREFLIGHT_BUDGET.update(total_http=6,smoke_attempts=2,directed_tests=8,repair_hypotheses=3)
+STABILITY_BUDGET={**PREFLIGHT_BUDGET,'directed_tests':12,'configuration_version':'schema-cysignals-stability.1'}
 
 
 def preflight_paths(root,home,run_id):
     paths=experiment_paths(root,home,run_id)
     return {key:pathlib.Path(str(value).replace('deepseek-repair-workflow-','cysignals-preflight-unblock-'))
             for key,value in paths.items()}
+
+
+def stability_paths(root,home,run_id):
+    return {key:pathlib.Path(str(value).replace('cysignals-preflight-unblock-','schema-cysignals-stability-'))
+            for key,value in preflight_paths(root,home,run_id).items()}
+
+
+def resolve_preflight_paths(root,home,run_id):
+    choices=[preflight_paths(root,home,run_id),stability_paths(root,home,run_id)]
+    existing=[p for p in choices if p['raw'].exists()]
+    if len(existing)!=1:raise ValueError('unique_preflight_run_required')
+    return existing[0]
+
+
+def preflight_budget(paths):
+    preparation=json.loads((paths['raw']/'preparation.json').read_text())
+    if preparation.get('budget_version')=='schema-cysignals-stability.1':return STABILITY_BUDGET
+    if preparation.get('budget_version'):raise ValueError('unsupported_preflight_budget_version')
+    return PREFLIGHT_BUDGET
+
+
+def require_prepared_case(phase,prepared_from):
+    if phase in ('prepare','freeze','A','B','validate') and not prepared_from:
+        raise ValueError('production_case_ready_required')
+
+
+def assert_timing_resolution(evidence,configuration):
+    if evidence.get('root_cause_status') in ('confirmed','restored_conditions_verified'):return
+    if (evidence.get('root_cause_status')!='bounded_mitigation_verified'
+            or evidence.get('configuration')!=configuration or not evidence.get('observation_control_passed')
+            or not evidence.get('planned_matrix_completed') or not re.fullmatch(r'[a-f0-9]{64}',evidence.get('mitigation_evidence_sha256',''))):
+        raise ValueError('doctest_preflight_unresolved')
 
 
 def check_preflight_accounting(paths):
@@ -47,20 +80,30 @@ def check_preflight_accounting(paths):
             previous=json.loads((paths['raw']/name).read_text())['global_budget']['records']
             if ledger['records'][:len(previous)]!=previous:
                 raise ValueError('preflight_ledger_history_changed')
+    if (paths['raw']/'preparation.json').exists() and preflight_budget(paths)==STABILITY_BUDGET:
+        for name,cap in (('directed-tests.json',12),('hypotheses.json',3)):
+            record=json.loads((paths['raw']/name).read_text())
+            if record.get('max_attempts')!=cap or type(record.get('attempts')) is not list or len(record['attempts'])>cap:
+                raise ValueError('stability_resource_budget_changed')
+        directed=json.loads((paths['raw']/'directed-tests.json').read_text())['attempts']
+        for evidence in paths['raw'].glob('directed-*.json'):
+            if not re.fullmatch(r'directed-[1-9][0-9]*\.json',evidence.name):continue
+            saved=json.loads(evidence.read_text());index=saved['attempt']-1
+            if index>=len(directed) or directed[index]!=saved:raise ValueError('directed_budget_history_changed')
 
 
-def interface_conditions(commit,agent_hashes,schema,knowledge,synthetic,environment,accounting):
+def interface_conditions(commit,agent_hashes,schema,knowledge,synthetic,environment,accounting,*,budget=None):
     return {'schema_version':'deepseek-interface-freeze.1','code_commit':commit,'agent_hashes':agent_hashes,
             'tool_schema_sha256':schema,'knowledge_sha256':knowledge,'synthetic_input_sha256':synthetic,
             'synthetic_environment_sha256':environment,'accounting_identity_sha256':accounting,
-            'model':MODEL,'budget':PREFLIGHT_BUDGET,'rag':True}
+            'model':MODEL,'budget':budget or PREFLIGHT_BUDGET,'rag':True}
 
 
 def assert_interface_conditions(freeze,current):
     keys=('schema_version','code_commit','agent_hashes','tool_schema_sha256','knowledge_sha256','synthetic_input_sha256',
           'synthetic_environment_sha256','accounting_identity_sha256','model','budget','rag')
     if (freeze.get('schema_version')!='deepseek-interface-freeze.1' or freeze.get('model')!=MODEL
-            or freeze.get('budget')!=PREFLIGHT_BUDGET or any(freeze.get(k)!=current.get(k) for k in keys)):
+            or freeze.get('budget') not in (PREFLIGHT_BUDGET,STABILITY_BUDGET) or any(freeze.get(k)!=current.get(k) for k in keys)):
         raise ValueError('interface_frozen_conditions_changed')
 
 
@@ -117,15 +160,21 @@ def current_interface(paths,freeze):
     work=Workspace.load(paths['native']/'synthetic-template',development=False)
     synthetic=tree_digest({'input':input_identity(work),'source':tree_digest(tree_state(work.repo)),
         'instruction_policy':'read actual probe and log; typed candidate; unique before-to-after; finish alone'})
-    accounting=tree_digest({'preparation_sha256':sha_file(paths['raw']/'preparation.json'),
-        'ledger':str(paths['ledger']),'meter':str(paths['meter']),'budget':PREFLIGHT_BUDGET})
+    accounting_facts={'preparation_sha256':sha_file(paths['raw']/'preparation.json'),
+        'ledger':str(paths['ledger']),'meter':str(paths['meter']),'budget':preflight_budget(paths)}
+    if preflight_budget(paths)==STABILITY_BUDGET:
+        from .formal_case_validation import normalize_configuration
+        build_freeze=paths['raw']/'build-freeze.json'
+        normalize_configuration(json.loads(build_freeze.read_text())['configuration'])
+        accounting_facts['build_freeze_sha256']=sha_file(build_freeze)
+    accounting=tree_digest(accounting_facts)
     return interface_conditions(freeze['code_commit'],{'B':helpers.fingerprint(pathlib.Path(freeze['agent_snapshots']['B']))},
         helpers.sha(json_bytes(specs())),sha_file(pathlib.Path(freeze['agent_snapshots']['B'])/'src/knowledge/entries.json'),
-        synthetic,helpers.sha(json_bytes(profile(work.metadata,work.repo/'input'))),accounting)
+        synthetic,helpers.sha(json_bytes(profile(work.metadata,work.repo/'input'))),accounting,budget=preflight_budget(paths))
 
 
 def ready_material(paths):
-    from .formal_case_validation import build_configuration,tree_digest,tree_state
+    from .formal_case_validation import normalize_configuration,tree_digest,tree_state
     check_preflight_accounting(paths)
     raw=paths['raw']
     interface=json.loads((raw/'interface-freeze.json').read_text())
@@ -136,6 +185,9 @@ def ready_material(paths):
     smoke=json.loads((raw/smoke_name).read_text())
     controls=[json.loads((raw/(name+'.json')).read_text()) for name in ('final-1','final-2')]
     assert_preflight_ready(controls,interface,smoke)
+    build_freeze=json.loads((raw/'build-freeze.json').read_text())
+    configuration=normalize_configuration(build_freeze['configuration'])
+    if build_freeze.get('host_hashes')!=interface['host_hashes']:raise ValueError('build_host_freeze_changed')
     from src.case_loader import Workspace
     from src.controller import input_identity
     from src.environment_profile import profile
@@ -147,14 +199,15 @@ def ready_material(paths):
         if (str(work.repo/'input')!=result['source_dir']
                 or tree_digest(tree_state(work.repo/'input'))!=result['source_tree_sha256']
                 or helpers.sha(json_bytes(profile(work.metadata,work.repo/'input')))!=result['environment_sha256']
-                or tree_digest(build_configuration())!=result['build_configuration_sha256']):
+                or tree_digest(configuration)!=result['build_configuration_sha256']):
             raise ValueError('control_source_or_configuration_changed')
         inputs.append(input_identity(work))
     if inputs[0]!=inputs[1]:
         raise ValueError('control_inputs_changed')
-    status=json.loads((raw/'root-cause-status.json').read_text())['root_cause_status']
-    if status not in ('confirmed','restored_conditions_verified'):
-        raise ValueError('doctest_preflight_unresolved')
+    timing=json.loads((raw/'root-cause-status.json').read_text())
+    assert_timing_resolution(timing,configuration)
+    if timing.get('root_cause_status')=='bounded_mitigation_verified':
+        if sha_file(raw/'timing-evidence.json')!=timing['mitigation_evidence_sha256']:raise ValueError('mitigation_evidence_changed')
     regression=json.loads((raw/'offline-verification.json').read_text())
     package=json.loads((raw/'package-verification.json').read_text())
     if (regression.get('host_hashes')!=interface['host_hashes'] or regression.get('failures')!=0
@@ -166,15 +219,16 @@ def ready_material(paths):
            'build-freeze.json','root-cause-status.json','offline-verification.json','package-verification.json']
     names += [name+suffix for name in ('final-1','final-2') for suffix in ('.json','.attempted')]
     names += ['validation/'+name+'/'+file for name in ('final-1','final-2') for file in ('validation.json','target-build.log')]
-    return {'schema_version':'cysignals-case-ready.1','local_case_tests_can_start':True,'real_AB_status':'not_run',
+    if timing.get('root_cause_status')=='bounded_mitigation_verified':names+=['timing-evidence.json','directed-tests.json','hypotheses.json']
+    return {'schema_version':'cysignals-case-ready.2','local_case_tests_can_start':True,'real_AB_status':'not_run',
         'permission':'prepared_only; future_model_and_candidate_build_budget_requires_user_authorization',
         'baseline_commit':BASELINE,'code_commit':interface['code_commit'],'agent_hashes':interface['agent_hashes'],
-        'interface':interface,'smoke':smoke,'original_controls':controls,'input_sha256':inputs[0],
+        'interface':interface,'smoke':smoke,'original_controls':controls,'input_sha256':inputs[0],'build_configuration':configuration,
         'evidence_hashes':{n:sha_file(raw/n) for n in names},'preflight_run_id':json.loads((raw/'preparation.json').read_text())['run_id']}
 
 
 def check_case_ready(root,home,run_id):
-    paths=preflight_paths(root,home,run_id)
+    paths=resolve_preflight_paths(root,home,run_id)
     ready=json.loads((paths['raw']/'case-ready.json').read_text())
     if ready!=ready_material(paths):
         raise ValueError('prepared_case_evidence_changed')
@@ -337,7 +391,8 @@ def validate_candidates(native,dest,freeze,meter,metadata):
                 source=source_roundtrip(work,output/'source-audit',replay['modified_paths'])
                 stage='target_build'
                 target=validate_target(pathlib.Path(replay['replay'])/'input',metadata,output/'target',meter,
-                    record['candidate']['candidate_sha256'],record['environment_sha256'],kind='candidate',environment=record['environment'])
+                    record['candidate']['candidate_sha256'],record['environment_sha256'],kind='candidate',environment=record['environment'],
+                    configuration=freeze.get('build_configuration'),resource_observation=True)
         except (ValueError,OSError,subprocess.SubprocessError) as exc:
             # Expected negative validation is a result for this candidate. Retain
             # partial evidence and move on without rerunning any paid/build action.
@@ -430,10 +485,12 @@ def main():
     parser.add_argument('phase',choices=('prepare','baseline','freeze','interface-freeze','case-ready','smoke','A','B','validate'))
     parser.add_argument('--run-id',required=True)
     parser.add_argument('--preflight',action='store_true',help='Independent six-HTTP synthetic interface budget; cannot run real A/B.')
+    parser.add_argument('--stability',action='store_true',help='Versioned twelve-directed-test preflight contract.')
     parser.add_argument('--prepared-from',help='Future A/B preparation consumes the immutable two-control preflight manifest; requires a separate user budget.')
     args=parser.parse_args()
     if args.preflight:
-        return preflight_interface(preflight_paths(ROOT,pathlib.Path.home(),args.run_id),args.phase)
+        paths=(stability_paths if args.stability else preflight_paths)(ROOT,pathlib.Path.home(),args.run_id)
+        return preflight_interface(paths,args.phase)
     if args.phase in ('interface-freeze','case-ready'):
         raise ValueError('interface_freeze_requires_preflight_mode')
     paths=experiment_paths(ROOT,pathlib.Path.home(),args.run_id)
@@ -441,6 +498,7 @@ def main():
     from .formal_case_validation import (prepare_case,tree_state,tree_digest,clean_replay,source_roundtrip,
         validate_target,BuildMeter)
     if args.phase=='prepare':
+        require_prepared_case(args.phase,args.prepared_from)
         if dest.exists() or native.exists():
             raise ValueError('new_run_directory_already_exists')
         ready,ready_paths=check_case_ready(ROOT,pathlib.Path.home(),args.prepared_from) if args.prepared_from else (None,None)
@@ -479,6 +537,7 @@ def main():
         print('new_fixed_run_prepared; paid_http=0; target_builds=0',flush=True)
         return
     preparation=json.loads((dest/'preparation.json').read_text())
+    require_prepared_case(args.phase,preparation.get('prepared_from'))
     check_history(preparation['history'])
     require_accounting(paths)
     ready=None
@@ -537,11 +596,13 @@ def main():
             'model':MODEL,'budget':BUDGET,'rag':True,'original_control':control,
             'prices':{'input_cny_per_m':2,'output_cny_per_m':8,'basis':'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ peak non-cache checked 2026-10-10; conservative estimate, not invoice'},
             'validation_mode':'initial_failure_log_only; host validation after exit','run_order':['smoke','A','B'],
-            'shared_model_ledger':str(paths['ledger']),'shared_build_meter':str(paths['meter'])})
+            'shared_model_ledger':str(paths['ledger']),'shared_build_meter':str(paths['meter']),
+            'build_configuration':ready['build_configuration'] if ready else None})
         print('frozen_B '+commit,flush=True)
         return
     freeze=json.loads((dest/'freeze.json').read_text())
-    if ready and (freeze['code_commit']!=ready['code_commit'] or freeze['agent_hashes']['B']!=ready['agent_hashes']['B']):
+    if ready and (freeze['code_commit']!=ready['code_commit'] or freeze['agent_hashes']['B']!=ready['agent_hashes']['B']
+                  or freeze.get('build_configuration')!=ready['build_configuration']):
         raise ValueError('prepared_AB_B_code_changed')
     check_history(freeze['history'])
     from src.case_loader import Workspace

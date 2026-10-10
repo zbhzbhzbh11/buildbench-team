@@ -3,6 +3,54 @@ from unittest.mock import patch
 
 
 class WorkflowExperimentTests(unittest.TestCase):
+    def test_stability_budget_version_preserves_historical_eight_and_caps_twelve(self):
+        m=self.module()
+        self.assertEqual(m.PREFLIGHT_BUDGET['directed_tests'],8)
+        self.assertEqual(m.STABILITY_BUDGET['directed_tests'],12)
+        self.assertEqual(m.STABILITY_BUDGET['total_http'],6)
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            paths=m.stability_paths(root,root/'home','20261010T122049')
+            paths['raw'].mkdir(parents=True)
+            m.save_new(paths['raw']/'preparation.json',{'budget_version':'schema-cysignals-stability.1'})
+            self.assertEqual(m.preflight_budget(paths),m.STABILITY_BUDGET)
+            self.assertEqual(m.resolve_preflight_paths(root,root/'home','20261010T122049'),paths)
+            old=m.preflight_paths(root,root/'home','20261010T113220')
+            old['raw'].mkdir(parents=True);m.save_new(old['raw']/'preparation.json',{'history':[]})
+            self.assertEqual(m.preflight_budget(old),m.PREFLIGHT_BUDGET)
+
+    def test_stability_accounting_distinguishes_meter_from_numbered_receipt(self):
+        m=self.module()
+        from agent.src.budget import Ledger
+        from tools.formal_case_validation import BuildMeter
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);paths=m.stability_paths(root,root/'home','20261010T122049')
+            paths['raw'].mkdir(parents=True)
+            m.save_new(paths['raw']/'preparation.json',{'budget_version':'schema-cysignals-stability.1'})
+            Ledger(paths['ledger'],max_cny=3,max_attempts=6,provider_limits={'deepseek':6})
+            BuildMeter(paths['meter'],max_build_calls=4)
+            for name,cap in (('directed-tests.json',12),('hypotheses.json',3)):
+                m.save_new(paths['raw']/name,{'max_attempts':cap,'attempts':[]})
+            m.save_new(paths['raw']/'directed-1-resources.json',{'samples':[]})
+            m.check_preflight_accounting(paths)
+            m.save_new(paths['raw']/'directed-1.json',{'attempt':1,'exit_code':0})
+            with self.assertRaises(ValueError):m.check_preflight_accounting(paths)
+
+    def test_local_mitigation_requires_evidence_and_matching_configuration(self):
+        m=self.module()
+        configuration={'cpus':'0'}
+        with self.assertRaises(ValueError):m.assert_timing_resolution({'root_cause_status':'unresolved'},configuration)
+        with self.assertRaises(ValueError):m.assert_timing_resolution({'root_cause_status':'bounded_mitigation_verified'},configuration)
+        evidence={'root_cause_status':'bounded_mitigation_verified','configuration':configuration,
+            'observation_control_passed':True,'planned_matrix_completed':True,'mitigation_evidence_sha256':'a'*64}
+        m.assert_timing_resolution(evidence,configuration)
+        with self.assertRaises(ValueError):m.assert_timing_resolution(evidence,{'cpus':'2'})
+
+    def test_production_AB_cannot_bypass_prepared_case_ready(self):
+        m=self.module()
+        for phase in ('prepare','freeze','A','B','validate'):
+            with self.subTest(phase=phase),self.assertRaises(ValueError):m.require_prepared_case(phase,None)
+            m.require_prepared_case(phase,'preflight-run')
     def test_interface_freeze_is_independent_but_cannot_authorize_case(self):
         m=self.module()
         freeze=m.interface_conditions('b',{'B':'snapshot'},'schema','knowledge','synthetic','environment','accounting')

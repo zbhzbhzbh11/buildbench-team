@@ -5,8 +5,9 @@ import re
 from copy import deepcopy
 
 from .common import AgentError
+from .diagnosis_contract import FAILURE_STAGES
 
-_STAGES = {"unknown", "environment", "dependency", "configure", "compile", "link", "test", "package"}
+_STAGES = frozenset(FAILURE_STAGES)
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -19,17 +20,23 @@ class Diagnosis:
         self.records: list[dict] = []
 
     def record(self, data: dict, source_versions: dict) -> dict:
+        record=self.validate(data,source_versions)
+        self.records.append(deepcopy(record))
+        return record
+
+    def validate(self, data: dict, source_versions: dict) -> dict:
+        """Validate a possible record without appending or claiming progress."""
         if not isinstance(data, dict) or not isinstance(source_versions, dict):
             raise AgentError("Diagnosis and current source versions must be objects")
         required = {"stage", "log_lines", "hypothesis", "supporting_evidence", "opposing_evidence",
                     "missing_information", "next_step"}
         if not required.issubset(data) or set(data) - required - {"source_evidence", "confidence", "hypothesis_status", "next_action", "gaps", "candidate_plan"}:
             raise AgentError("Diagnosis fields do not match the record schema")
+        if not isinstance(data["stage"], str) or data["stage"] not in _STAGES:
+            raise AgentError("Unknown diagnosis stage")
         if any(k in data for k in ('hypothesis_status','next_action','gaps','candidate_plan')):
             from .repair_workflow import validate_workflow
             validate_workflow(data)
-        if not isinstance(data["stage"], str) or data["stage"] not in _STAGES:
-            raise AgentError("Unknown diagnosis stage")
         for field in ("hypothesis", "next_step"):
             if not isinstance(data[field], str) or not data[field].strip() or len(data[field]) > 4000:
                 raise AgentError("Diagnosis requires bounded hypothesis and next step text")
@@ -89,5 +96,4 @@ class Diagnosis:
                   "environment": deepcopy(self.environment), "status": "hypothesis", "root_cause_confirmed": False}
         # Confidence is a reported model opinion, never a verification mechanism.
         record.pop("confidence", None)
-        self.records.append(deepcopy(record))
         return record

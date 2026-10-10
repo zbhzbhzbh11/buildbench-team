@@ -1,6 +1,8 @@
-# my-agent 0.4.4 — FullFile + EvidenT 取证、诊断与候选转换
+# my-agent 0.4.5 — FullFile + EvidenT 取证、诊断与候选转换
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
+
+0.4.5 统一八个故障 stage 的工具 schema 和运行时枚举。非法参数提供配对的字段纠错回执，压缩上下文仍保留提示。同补丁先做纯验证，再按实际拒绝原因限制重复；每补丁最多四次尝试，修改说明或 ID 不恢复额度。源码和诊断只在合法事务成功后记录应用，策略、版本和原文覆盖保护保持。
 
 0.4.4 增加 `repair_workflow.py`。流程阶段与故障阶段、目标验证状态分开。默认两轮成功只读取证后安排诊断检查点，35%已知Token用量或实际精简payload规划不足时提前收敛；这些参数是可调整的起点，不强制两轮后编辑。配置为 `BB_AGENT_CHECKPOINT_ROUNDS`（1～30，默认2）和 `BB_AGENT_CONVERGENCE_FRACTION`（0.1～0.8，默认0.35）。
 

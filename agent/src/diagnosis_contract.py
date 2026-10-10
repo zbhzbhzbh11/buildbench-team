@@ -1,0 +1,43 @@
+"""Shared failure-stage values and bounded, actionable refusal facts."""
+FAILURE_STAGES = ('unknown','environment','dependency','configure','compile','link','test','package')
+
+
+def refusal(code, field='diagnosis', *, allowed_values=None, required_fields=None, category='request'):
+    result={'error_code':code,'field':field,'retryable':True,'rejection_category':category,
+            'suggested_next_action':'Correct the indicated field using observed evidence, or finish with the limitation.'}
+    if allowed_values is not None:result['allowed_values']=list(allowed_values)
+    if required_fields is not None:result['required_fields']=list(required_fields)
+    return result
+
+
+def diagnosis_refusal(reason):
+    if reason in ('Unknown diagnosis stage','unknown_diagnosis_stage'):
+        return refusal('unknown_diagnosis_stage','diagnosis.stage',allowed_values=FAILURE_STAGES)
+    if reason=='candidate_plan_required':
+        return refusal(reason,'diagnosis.candidate_plan',required_fields=['candidate_plan'])
+    fields={'invalid_structured_diagnosis':'diagnosis','duplicate_gap_id':'diagnosis.gaps',
+        'gap_target_not_locatable':'diagnosis.gaps.target','gap_resolution_required':'diagnosis.gaps.resolution',
+        'fill_gap_requires_open_question':'diagnosis.gaps','candidate_mechanism_effect_and_risk_required':'diagnosis.candidate_plan',
+        'inline_edit_requires_candidate_decision':'diagnosis.next_action','edit_does_not_match_candidate_plan':'diagnosis.candidate_plan.changes',
+        'candidate_original_not_model_visible':'diagnosis.candidate_plan.changes.old_text',
+        'candidate_requires_failure_and_source_citations':'diagnosis.source_evidence',
+        'log_reference_not_model_visible':'diagnosis.log_lines'}
+    if reason in fields:return refusal(reason,fields[reason])
+    conditions={
+        'Source SHA-256 precondition is stale':('stale_source','edits.expected_sha256','precondition'),
+        'Source evidence is stale or was not observed':('stale_source_evidence','diagnosis.source_evidence','precondition'),
+        'Current model context omits edit source; read the exact current range again before editing':('edit_original_not_visible','edits.old_text','precondition'),
+        'Full replacement requires observation of the complete current source':('incomplete_source_coverage','edits.content','precondition'),
+        'Local edit requires one exact unique nonempty match':('nonunique_original','edits.old_text','precondition'),
+        'Local edit lacks observation of matching current source':('edit_original_not_observed','edits.old_text','precondition'),
+        'Potential build/test bypass rejected':('policy_rejected','edits','policy'),
+        'Protected path':('protected_path','edits.path','policy'),
+        'Metadata is read-only':('protected_path','edits.path','policy')}
+    if reason in conditions:
+        code,field,category=conditions[reason]
+        return refusal(code,field,category=category)
+    if any(reason.startswith(x) for x in ('Test assertions','Test discovery','Test assertion','Build/test override','Logs, archives','Edit is outside')):
+        return refusal('policy_rejected','edits',category='policy')
+    # Reasons generated inside the Agent are safe; use fixed schema fields,
+    # never model-provided values or raw transport exceptions in guidance.
+    return refusal('tool_precondition_rejected','edits',category='precondition')

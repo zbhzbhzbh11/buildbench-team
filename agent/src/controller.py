@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import time
+from copy import deepcopy
 from pathlib import Path
 from . import __version__
 from .common import AgentError, BudgetError, digest, json_bytes, write_json, strict_json
@@ -105,7 +106,37 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
          'budget':{'max_attempts':max_attempts,'max_output':max_output,'global':ledger.summary()},
          'stage':stage,'pricing_basis':pricing_basis,'validation_mode':'formal_no_build','recovery':recovery})
 
-    def action(decision):
+    def prepare_edit(decision):
+        # No diagnosis append, workflow progress, journal or source write here.
+        args={k:v for k,v in decision.items() if k!='action'}
+        if logger.secret and logger.secret in json.dumps(args,ensure_ascii=False):
+            raise AgentError('credential_in_candidate')
+        proposals=args['edits']
+        current=inventory(workspace.repo,workspace.prefix)
+        observed={p:h for p,h in source_versions.items() if current.get(p,{}).get('sha256')==h}
+        data=args.get('diagnosis') or {'stage':failure_stage,
+            'log_lines':[x['line'] for x in summary['candidates']],
+            'hypothesis':'Model-proposed repair: '+'; '.join(x.get('reason','') for x in proposals),
+            'supporting_evidence':[x['text'] for x in summary['candidates']],
+            'source_evidence':[{'path':x['path'],'sha256':observed[x['path']]} for x in proposals if x['path'] in observed],
+            'opposing_evidence':[], 'missing_information':['Actual target build and package artifacts have not been validated'],
+            'next_step':'Apply version-checked transaction and inspect the resulting candidate.'}
+        record=diagnosis.validate(data,observed)
+        context.require_visible_diagnosis(data)
+        context.require_visible_edit(proposals)
+        if args.get('diagnosis') and data.get('next_action')!='candidate':
+            raise AgentError('inline_edit_requires_candidate_decision')
+        plan=data.get('candidate_plan')
+        if plan:
+            for proposal in proposals:
+                matched=[x for x in plan['changes'] if x['path']==proposal['path']]
+                if not matched or (proposal['kind']!='create' and not any(x.get('sha256')==proposal.get('expected_sha256') and
+                    (proposal['kind']=='replace' or proposal.get('old_text') and proposal['old_text'] in x.get('old_text','')) for x in matched)):
+                    raise AgentError('edit_does_not_match_candidate_plan')
+        tools.validate_edits(proposals)
+        return record
+
+    def action(decision,prepared_record=None):
         name = decision['action']
         args = {k:v for k,v in decision.items() if k != 'action'}
         args.pop('evidence',None)
@@ -136,43 +167,14 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             knowledge_ids.extend(x['id'] for x in result['items'])
             return result
         if name == 'apply_edits':
-            # SourceTools enforces version, coverage, policy and transaction preconditions.
-            if logger.secret and logger.secret in json.dumps(args,ensure_ascii=False):
-                raise AgentError('credential_in_candidate')
             proposals = args['edits']
-            context.require_visible_edit(proposals)
-            if proposals:
-                observed = {p:h for p,h in source_versions.items()
-                    if inventory(workspace.repo,workspace.prefix).get(p,{}).get('sha256') == h}
-                data = args.get('diagnosis') or {'stage':failure_stage,
-                    'log_lines':[x['line'] for x in summary['candidates']],
-                    'hypothesis':'Model-proposed repair: '+'; '.join(x.get('reason','') for x in proposals),
-                    'supporting_evidence':[x['text'] for x in summary['candidates']],
-                    'source_evidence':[{'path':x['path'],'sha256':observed[x['path']]} for x in proposals if x['path'] in observed],
-                    'opposing_evidence':[], 'missing_information':['Actual target build and package artifacts have not been validated'],
-                    'next_step':'Apply version-checked transaction and inspect the resulting candidate.'}
-                context.require_visible_diagnosis(data)
-                if args.get('diagnosis') and data.get('next_action')!='candidate':
-                    raise AgentError('inline_edit_requires_candidate_decision')
-                plan=data.get('candidate_plan')
-                if plan:
-                    for proposal in proposals:
-                        matched=[x for x in plan['changes'] if x['path']==proposal['path']]
-                        if not matched or (proposal['kind']!='create' and not any(x.get('sha256')==proposal.get('expected_sha256') and
-                                  (proposal['kind']=='replace' or proposal.get('old_text') and proposal['old_text'] in x.get('old_text','')) for x in matched)):
-                            raise AgentError('edit_does_not_match_candidate_plan')
-                record = diagnosis.record(data,observed)
-                workflow.record(record,context)
-                record['proposal_status'] = 'pending'
-                diagnoses.append(record)
-            try:
-                result = tools.apply_edits(proposals)
-            except BaseException:
-                if proposals:
-                    record['proposal_status'] = 'rejected'
-                raise
-            if proposals:
-                record['proposal_status'] = 'applied_unverified'
+            result = tools.apply_edits(proposals)
+            # Commit the already validated judgment only after a real transaction.
+            record=prepared_record
+            record['proposal_status']='applied_unverified'
+            diagnosis.records.append(deepcopy(record))
+            diagnoses.append(record)
+            workflow.record(record,context)
             for p in result.get('modified_paths',[]):
                 source_versions.pop(p,None)
             return result
@@ -286,24 +288,50 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     if conflict:
                         receipt = {'ok':False,'error':'conflicting_tool_batch','failure_type':'precondition'}
                     elif call.error or call.decision is None:
-                        receipt = {'ok':False,'error':call.error or 'invalid_action','failure_type':'protocol'}
+                        receipt = {'ok':False,'error':call.error or 'invalid_action','failure_type':'protocol',
+                                   'reason':call.error or 'invalid_action',**(call.refusal or {})}
+                        if call.recovery_decision:
+                            receipt['rejection_identity']=workflow.rejection_key(receipt)
+                            try:
+                                workflow.guard(call.recovery_decision,context,receipt)
+                            except AgentError as exc:
+                                receipt.update(error_code=str(exc).split(':')[0],reason=str(exc),retryable=False)
                     else:
+                        prepared_record=None
+                        validation_failure=None
                         try:
+                            if call.name=='apply_edits':
+                                try:
+                                    prepared_record=prepare_edit(call.decision)
+                                except (AgentError,ValueError,OSError) as exc:
+                                    from .diagnosis_contract import diagnosis_refusal
+                                    reason=str(exc) if isinstance(exc,AgentError) else 'unsupported_or_unavailable'
+                                    validation_failure={'ok':False,'error':'tool_failure','reason':reason,'failure_type':'tool',
+                                        **diagnosis_refusal(reason),'condition_sha256':digest(reason.encode())}
+                                workflow.guard(call.decision,context,validation_failure)
+                                if validation_failure:
+                                    raise AgentError(validation_failure['reason'])
                             advice = workflow.guard(call.decision,context)
-                            receipt = {'ok':True,**action(call.decision)}
+                            receipt = {'ok':True,**action(call.decision,prepared_record)}
                             if advice:
                                 receipt['workflow_advice']=advice
                             if call.name == 'finish':
                                 finished = True
                         except (AgentError,ValueError,OSError) as exc:
+                            from .diagnosis_contract import diagnosis_refusal
                             receipt = {'ok':False,'error':'tool_failure','reason':str(exc) if isinstance(exc,AgentError) else 'unsupported_or_unavailable',
-                                       'failure_type':'tool'}
+                                       'failure_type':'tool',**diagnosis_refusal(str(exc) if isinstance(exc,AgentError) else '')}
+                            if validation_failure:
+                                receipt={**validation_failure,**receipt,'rejection_identity':workflow.rejection_key(validation_failure)}
+                            if str(exc).startswith(('edit_correction_limit','edit_recovery_budget_exhausted')):
+                                receipt.update(error_code=str(exc).split(':')[0],retryable=False)
                     receipts.append(receipt)
-                    logger.event(event='tool',tool=call.name,call_id=call.id,receipt=receipt)
                     displayed,new = context.observe(call.name,call.decision or {},receipt)
                     if displayed.get('cached') and call.name in READ_ONLY:
                         displayed['reasoning_advice']='Already-visible duplicate evidence is not convergence; update the judgment or identify a specific new discriminator.'
-                    workflow.observe(call.decision or {'action':call.name},displayed,new,attempts,case_budget.summary(),context)
+                    workflow.observe(call.decision or call.recovery_decision or {'action':call.name},displayed,new,attempts,case_budget.summary(),context)
+                    receipt.update({k:displayed[k] for k in ('remaining_corrections','recovery','retryable') if k in displayed})
+                    logger.event(event='tool',tool=call.name,call_id=call.id,receipt=receipt)
                     shown.append(displayed)
                     for key,value in new.items():
                         novelty[key] += value

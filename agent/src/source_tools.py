@@ -154,6 +154,15 @@ class SourceTools:
                 break
         return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated}
 
+    def validate_edits(self, edits):
+        """Pure preflight; transaction publication independently rechecks disk."""
+        from copy import deepcopy
+        cache,observed=deepcopy(self._cache),deepcopy(self._observed)
+        try:
+            self._prepare(edits)
+        finally:
+            self._cache,self._observed=cache,observed
+
     def _prepare(self, edits):
         if not isinstance(edits, list) or not edits or len(edits) > MAX_FILES:
             raise AgentError("Expected a nonempty list of source edits")

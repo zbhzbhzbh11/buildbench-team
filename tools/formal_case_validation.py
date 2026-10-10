@@ -321,7 +321,7 @@ gcc --version > /results/gcc-version.txt
 dpkg --version > /results/dpkg-version.txt
 printf build > /results/phase
 set +e
-PYTHONUNBUFFERED=1 DEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage -b -uc -us
+PYTHONUNBUFFERED=1 dpkg-buildpackage -b -uc -us
 build_exit=$?
 set -e
 if [ "$build_exit" -ne 0 ]; then exit "$build_exit"; fi
@@ -332,10 +332,87 @@ done
 '''
 
 
-def build_configuration():
-    return {'schema_version':'formal-build-configuration.1','build_script_sha256':digest(BUILD_SCRIPT.encode()),
-            'cpus':'2','memory':'4g','pids_limit':'1024','source_mount':'read_only',
-            'environment':{'DEBIAN_FRONTEND':'noninteractive','DEB_BUILD_OPTIONS':'parallel=2','PYTHONUNBUFFERED':'1'}}
+def build_configuration(*,cpus='2',cpuset_cpus=None,parallel=2):
+    if (not isinstance(cpus,str) or not re.fullmatch(r'(?:[0-7](?:\.[0-9]{1,3})?|8)',cpus)
+            or type(parallel) is not int or not 1<=parallel<=8
+            or (cpuset_cpus is not None and (not isinstance(cpuset_cpus,str) or not re.fullmatch(r'[0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*',cpuset_cpus)))):
+        raise ValueError('invalid_build_resources')
+    return {'schema_version':'formal-build-configuration.2','build_script_sha256':digest(BUILD_SCRIPT.encode()),
+            'cpus':cpus,'cpuset_cpus':cpuset_cpus,'memory':'4g','pids_limit':'1024','parallel':parallel,'source_mount':'read_only',
+            'test_command':'dpkg-buildpackage -b -uc -us; original Debian test targets',
+            'environment':{'DEBIAN_FRONTEND':'noninteractive','DEB_BUILD_OPTIONS':'parallel='+str(parallel),'PYTHONUNBUFFERED':'1'}}
+
+
+def normalize_configuration(configuration=None):
+    if configuration is None:return build_configuration()
+    if type(configuration) is not dict:raise ValueError('invalid_build_configuration')
+    expected=build_configuration(cpus=configuration.get('cpus'),cpuset_cpus=configuration.get('cpuset_cpus'),parallel=configuration.get('parallel'))
+    if configuration!=expected:raise ValueError('build_configuration_changed')
+    return expected
+
+
+RESOURCE_SCRIPT=r'''printf '__cpu_max__\n'; cat /sys/fs/cgroup/cpu.max
+printf '__cpu_stat__\n'; cat /sys/fs/cgroup/cpu.stat
+printf '__cpuset__\n'; cat /sys/fs/cgroup/cpuset.cpus.effective
+printf '__load__\n'; cat /proc/loadavg
+printf '__processes__\n'; ps -e -o pid,ppid,stat,time,comm'''
+
+
+def resource_snapshot(container):
+    """Container-external observation; no wrapped Python or signal interception."""
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):raise ValueError('invalid_container')
+    result=subprocess.run(['docker','exec',container,'sh','-c',RESOURCE_SCRIPT],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=10)
+    sections={};key=None
+    for line in result.stdout[:8192].splitlines():
+        if line in ('__cpu_max__','__cpu_stat__','__cpuset__','__load__','__processes__'):
+            key=line.strip('_');sections[key]=[]
+        elif key:sections[key].append(line)
+    stats={}
+    for line in sections.get('cpu_stat',[]):
+        fields=line.split()
+        if len(fields)==2 and fields[0] in ('usage_usec','user_usec','system_usec','nr_periods','nr_throttled','throttled_usec') and fields[1].isdigit():stats[fields[0]]=int(fields[1])
+    return {'exit_code':result.returncode,'monotonic':time.monotonic(),'cpu_max':' '.join(sections.get('cpu_max',[])),
+            'cpu_stat':stats,'cpuset_cpus_effective':' '.join(sections.get('cpuset',[])),
+            'container_loadavg':' '.join(sections.get('load',[])),'processes':sections.get('processes',[])[:80]}
+
+
+def resource_delta(before,after):
+    return {key:after['cpu_stat'][key]-value for key,value in before.get('cpu_stat',{}).items() if key in after.get('cpu_stat',{})}
+
+
+def run_observed_command(command,stream,timeout,container,evidence):
+    """Only the host observes; original child stdout and signal handling stay intact."""
+    started=time.monotonic();samples=[];clocks=[];last=-10;code=None
+    process=subprocess.Popen(command,stdout=stream,stderr=subprocess.STDOUT)
+    try:
+        while True:
+            code=process.poll()
+            if code is not None:return subprocess.CompletedProcess(command,code)
+            now=time.monotonic()
+            clocks.append({'monotonic':now,'wall_clock':time.time()})
+            if now-started>timeout:raise subprocess.TimeoutExpired(command,timeout)
+            if now-last>=5:
+                try:
+                    sample=resource_snapshot(container)
+                    load=Path('/proc/loadavg')
+                    sample['host_loadavg']=load.read_text()[:256].strip() if load.exists() else None
+                    samples.append(sample)
+                except (OSError,subprocess.SubprocessError):
+                    samples.append({'monotonic':now,'status':'unavailable'})
+                last=now
+            time.sleep(.25)
+    finally:
+        if code is None:
+            process.kill();process.wait(timeout=10)
+        usable=[x for x in samples if x.get('exit_code')==0 and x.get('cpu_stat')]
+        try:
+            write_json(evidence,{'schema_version':'external-resource-observation.1','samples':samples,
+                'clock_samples':clocks,'max_wall_monotonic_step_seconds':max((abs((b['wall_clock']-a['wall_clock'])-(b['monotonic']-a['monotonic'])) for a,b in zip(clocks,clocks[1:])),default=0),
+                'elapsed_seconds':time.monotonic()-started,
+                'sampled_cpu_delta':resource_delta(usable[0],usable[-1]) if len(usable)>1 else {},
+                'delta_scope':'first to last available live-container sample; excludes exited interval'})
+        except OSError:
+            pass  # Observation cannot replace the actual command result.
 
 
 def capture_test_diagnostics(container,output):
@@ -368,12 +445,14 @@ def capture_test_diagnostics(container,output):
     return {'status':'collected','files':files}
 
 
-def docker_command(source_dir,artifacts,case,container,timeout=1800):
+def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None):
     if type(timeout) is not int or not 1<=timeout<=1800 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):
         raise ValueError('invalid_build_timeout_or_container')
     profile=build_profile(case)
-    return ['docker','run','--name',container,'--platform',profile['platform'],'--cpus','2','--memory','4g','--pids-limit','1024',
-            '-e','DEBIAN_FRONTEND=noninteractive','-e','BB_SERIES='+profile['series'],
+    config=normalize_configuration(configuration)
+    return ['docker','run','--name',container,'--platform',profile['platform'],'--cpus',config['cpus'],'--memory',config['memory'],'--pids-limit',config['pids_limit'],
+            *(['--cpuset-cpus',config['cpuset_cpus']] if config['cpuset_cpus'] else []),
+            *[item for key,value in config['environment'].items() for item in ('-e',key+'='+value)],'-e','BB_SERIES='+profile['series'],
             '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(no_links(source_dir))+':/source:ro',
             '-v',str(no_links(artifacts))+':/results',profile['image'],'timeout',str(timeout),'sh','-c',BUILD_SCRIPT]
 
@@ -733,7 +812,7 @@ def to_build_feedback(validation,output):
     return feedback
 
 
-def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False):
+def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
     if output.exists() or output.is_relative_to(source) or source.is_relative_to(output):
@@ -742,9 +821,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         if not isinstance(value,str) or not re.fullmatch(r'[a-f0-9]{64}',value):
             raise ValueError('missing_candidate_or_environment_hash')
     profile=build_profile(case)
-    if type(diagnostics) is not bool:
+    if type(diagnostics) is not bool or type(resource_observation) is not bool:
         raise ValueError('invalid_diagnostics_option')
-    configuration=build_configuration()
+    configuration=normalize_configuration(configuration)
     source_inventory=tree_state(source)
     actual_candidate=tree_digest({'input/'+name:info for name,info in source_inventory.items()})
     if actual_candidate!=candidate_sha256:
@@ -759,7 +838,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     output.mkdir(parents=True)
     artifacts=output/'artifacts'
     artifacts.mkdir()
-    command=docker_command(source,artifacts,case,container,timeout)
+    command=docker_command(source,artifacts,case,container,timeout,configuration=configuration)
     attempt_id=meter.reserve(kind,json.dumps({'case_id':case.get('case_id'),'candidate_sha256':candidate_sha256,
                                              'environment_sha256':environment_sha256},sort_keys=True))
     meter.start(attempt_id)
@@ -774,13 +853,22 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     log=output/'target-build.log'
     try:
         with log.open('wb') as stream:
-            launched=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout+120)
+            launched=(run_observed_command(command,stream,timeout+120,container,output/'resources.json') if resource_observation
+                else subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout+120))
         inspected=subprocess.run(['docker','inspect',container],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
         if inspected.returncode:
             raise ValueError('docker_container_state_unavailable')
         container_state=json.loads(inspected.stdout)[0]
+        host=container_state.get('HostConfig',{})
+        result['actual_resources']={k:host.get(k) for k in ('NanoCpus','CpuQuota','CpuPeriod','CpusetCpus','Memory','PidsLimit')}
+        if (host.get('NanoCpus')!=int(float(configuration['cpus'])*1000000000)
+                or host.get('CpusetCpus')!=(configuration['cpuset_cpus'] or '')
+                or host.get('Memory')!=4294967296 or host.get('PidsLimit')!=1024):
+            raise ValueError('actual_build_resources_mismatch')
         state=container_state['State']
         result.update(exit_code=state['ExitCode'],image_sha256=container_state['Image'],oom_killed=state.get('OOMKilled',False))
+        if resource_observation:
+            result['resource_observation_sha256']=file_digest(output/'resources.json') if (output/'resources.json').exists() else None
         if state.get('Status')!='exited' or launched.returncode!=state['ExitCode'] or type(state['ExitCode']) is not int:
             raise ValueError('docker_exit_evidence_mismatch')
         image_command=['docker','image','inspect','--platform',profile['platform'],container_state['Image']]

@@ -40,6 +40,175 @@ class WorkflowRuntimeTests(unittest.TestCase):
         self.file=self.fixture.file
         self.run_script=self.fixture.run_script
 
+    def test_diagnosis_stage_schema_matches_runtime_enum(self):
+        from src.tool_registry import specs, diagnosis_schema
+        from src.diagnosis import Diagnosis
+        from src.providers import _validate
+        values={'unknown','environment','dependency','configure','compile','link','test','package'}
+        contract=diagnosis_schema()
+        self.assertEqual(set(contract['properties']['stage']['enum']),values)
+        for tool in specs():
+            if tool['name'] in ('record_diagnosis','apply_edits'):
+                self.assertEqual(tool['parameters']['properties']['diagnosis'],contract)
+        recorder=Diagnosis({'total_lines':2},{})
+        for stage in values:
+            data=diagnosis('finish');data['stage']=stage
+            _validate(data,contract)
+            self.assertEqual(recorder.record(data,{PATH:HASH})['stage'],stage)
+        data=diagnosis();data['stage']='locate'
+        with self.assertRaises(ValueError):_validate(data,contract)
+        from src.common import AgentError
+        with self.assertRaises(AgentError):recorder.record(data,{PATH:HASH})
+
+    def test_candidate_plan_requirement_is_action_specific(self):
+        from src.diagnosis import Diagnosis
+        from src.common import AgentError
+        recorder=Diagnosis({'total_lines':2},{})
+        data=diagnosis();data.pop('candidate_plan')
+        with self.assertRaisesRegex(AgentError,'candidate_plan_required'):
+            recorder.record(data,{PATH:HASH})
+        self.assertEqual(recorder.records,[])
+        for data in (diagnosis('fill_gap',[gap()]),diagnosis('finish')):
+            recorder.record(data,{PATH:HASH})
+        legacy=diagnosis('finish');legacy.pop('next_action');legacy.pop('hypothesis_status')
+        recorder.record(legacy,{PATH:HASH})
+        self.assertEqual(len(recorder.records),3)
+        self.assertEqual(self.file.read_bytes(),b'int value = 1;\n')
+
+    def test_provider_parameter_feedback_is_paired_and_survives_compression(self):
+        from src.context_manager import ContextManager
+        from unittest.mock import patch
+        invalid=diagnosis();invalid['stage']='locate'
+        original=ContextManager.rebuild
+        with patch.object(ContextManager,'rebuild',lambda c,level,b:original(c,2,b)):
+            report,provider,_=self.run_script([{'action':'record_diagnosis','diagnosis':invalid},{'action':'finish'}])
+        facts=json.loads(provider.histories[1][0]['content'])
+        receipt=facts['latest_tool_receipts'][0]
+        self.assertEqual(receipt['error_code'],'unknown_diagnosis_stage')
+        self.assertEqual(receipt['field'],'diagnosis.stage')
+        self.assertIn('compile',receipt['allowed_values'])
+        self.assertTrue(receipt['retryable'])
+        audit=json.loads((self.fixture.output/'history.json').read_text())
+        paired=[x for x in audit if x.get('type')=='function_call_output']
+        self.assertEqual(paired[0]['call_id'],'call1_0')
+        self.assertIn('unknown_diagnosis_stage',paired[0]['output'])
+
+    def test_corrected_inline_diagnosis_can_apply_same_edit(self):
+        from pathlib import Path
+        from copy import deepcopy
+        fixture=json.loads((Path(__file__).parent/'fixtures/diagnosis-rejection-chain.json').read_text())
+        self.file.unlink();self.file=self.file.parent/'probe.txt';self.file.write_bytes(fixture['source'].encode())
+        observed=[]
+        def revision(item):
+            def step(history):
+                observed.append(self.file.read_text())
+                data=diagnosis();data['stage']=item['stage']
+                data['source_evidence']=[{'path':fixture['path'],'sha256':digest(fixture['source'].encode())}]
+                data['candidate_plan']['changes']=[{'path':fixture['path'],'sha256':digest(fixture['source'].encode()),
+                    'old_text':'before','mechanism':'Use the observed required label'}]
+                if not item['candidate_plan']:data.pop('candidate_plan')
+                return {'action':'apply_edits','diagnosis':data,'edits':[{'kind':'edit','path':fixture['path'],
+                    'expected_sha256':digest(fixture['source'].encode()),'old_text':'before','new_text':'after','reason':'Observed required label'}]}
+            return step
+        report,provider,_=self.run_script([{'action':'read_file','path':fixture['path']}]+
+            [revision(x) for x in fixture['revisions']]+[{'action':'finish'}],max_attempts=6)
+        self.assertEqual(observed,['before\n']*3)
+        self.assertEqual(self.file.read_text(),'after\n')
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        self.assertEqual(report['workflow']['first_applied']['attempt'],4)
+        self.assertEqual(len(report['diagnosis']),2)
+        recovery=list(report['workflow']['edit_failures'].values())[0]
+        self.assertEqual(recovery['attempts'],3)
+        self.assertTrue(recovery['previous_rejection_removed'])
+        self.assertEqual(recovery['remaining_corrections'],1)
+
+    def test_same_unresolved_rejection_stays_bounded(self):
+        def invalid(history):
+            result=self.fixture.edit(history);result['diagnosis']=diagnosis();result['diagnosis']['stage']='locate'
+            return result
+        report,_,_=self.run_script([{'action':'read_file','path':PATH},invalid,invalid,invalid,{'action':'finish'}])
+        self.assertIn('edit_correction_limit',(self.fixture.output/'history.json').read_text())
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),0)
+        self.assertEqual(len(report['diagnosis']),1)
+
+    def test_prose_ids_and_json_order_cannot_reset_recovery_budget(self):
+        def invalid(n):
+            def step(history):
+                result=self.fixture.edit(history);result['edits'][0]['reason']='Changed prose '+str(n)
+                data=diagnosis();data['hypothesis']='Reworded '+str(n)
+                if n%2:data.pop('candidate_plan')
+                else:data['stage']='locate'
+                result['diagnosis']=dict(reversed(list(data.items())))
+                return dict(reversed(list(result.items())))
+            return step
+        report,_,_=self.run_script([{'action':'read_file','path':PATH}]+[invalid(n) for n in range(5)]+[{'action':'finish'}])
+        states=list(report['workflow']['edit_failures'].values())
+        self.assertEqual(len(states),1)
+        self.assertEqual(states[0]['attempts'],4)
+        self.assertEqual(states[0]['submissions'],5)
+        self.assertEqual(states[0]['remaining_corrections'],0)
+        self.assertIn('edit_recovery_budget_exhausted',(self.fixture.output/'history.json').read_text())
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(sum(x['reasoning_progress'] for x in report['progress']),0)
+
+    def test_valid_diagnosis_cannot_bypass_stale_source_or_policy(self):
+        def unsafe(history):
+            result=self.fixture.edit(history);result['diagnosis']=diagnosis()
+            result['edits'][0]['new_text']='value = 2; // skip_tests'
+            return result
+        report,_,_=self.run_script([{'action':'read_file','path':PATH},unsafe,{'action':'finish'}])
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(len(report['diagnosis']),1)
+        self.assertIsNone(report['workflow']['active_hypothesis_id'])
+
+    def test_pure_retry_validation_does_not_mutate_diagnosis_or_source(self):
+        from src.diagnosis import Diagnosis
+        from src.source_tools import SourceTools
+        from src.case_loader import Workspace
+        from copy import deepcopy
+        recorder=Diagnosis({'total_lines':2},{})
+        record=recorder.validate(diagnosis(),{PATH:HASH})
+        self.assertEqual(record['status'],'hypothesis')
+        self.assertEqual(recorder.records,[])
+        tools=SourceTools(Workspace.load(self.root,development=False),self.fixture.output/'pure')
+        tools.read_file(PATH)
+        before=(deepcopy(tools._observed),deepcopy(tools._cache),list(tools.output.rglob('*')))
+        edits=self.fixture.edit([{'content':'int value = 1;'}])['edits']
+        tools.validate_edits(edits)
+        self.assertEqual((tools._observed,tools._cache,list(tools.output.rglob('*'))),before)
+        self.assertEqual(self.file.read_bytes(),b'int value = 1;\n')
+
+    def test_valid_revision_after_four_attempts_cannot_execute(self):
+        from src.repair_workflow import RepairWorkflow
+        from src.common import AgentError
+        workflow=RepairWorkflow()
+        decision=self.fixture.edit([{'content':'int value = 1;'}])
+        for code in ('stage','plan','visibility','policy'):
+            rejection={'ok':False,'error_code':code,'field':'diagnosis','rejection_category':'request'}
+            workflow.guard(decision,None,rejection)
+            workflow.observe(decision,rejection,{},1,{'known_actual_tokens':0},None)
+        decision['diagnosis']=diagnosis()
+        decision['edits'][0]['reason']='new prose'
+        with self.assertRaisesRegex(AgentError,'edit_recovery_budget_exhausted'):
+            workflow.guard(decision,None)
+        self.assertEqual(len(workflow.edit_failures),1)
+
+    def test_stale_hash_and_protected_or_invisible_edits_remain_pure(self):
+        from src.source_tools import SourceTools
+        from src.case_loader import Workspace
+        from src.common import AgentError
+        from copy import deepcopy
+        tools=SourceTools(Workspace.load(self.root,development=False),self.fixture.output/'pure-negatives')
+        tools.read_file(PATH,limit=3)
+        valid=self.fixture.edit([{'content':'int value = 1;'}])['edits'][0]
+        stale=dict(valid,expected_sha256='0'*64)
+        protected=dict(valid,path='input/.git/config')
+        replacement={'kind':'replace','path':PATH,'expected_sha256':HASH,'content':'int value = 2;\n','reason':'observed intent'}
+        for edit in (stale,protected,valid,replacement):
+            with self.subTest(edit=edit['path']),self.assertRaises(AgentError):tools.validate_edits([edit])
+            self.assertEqual(self.file.read_bytes(),b'int value = 1;\n')
+
     def test_new_characters_do_not_avoid_diagnosis_checkpoint(self):
         self.file.write_text('int value = 1;\n'+'x'*3000)
         script=[{'action':'read_file','path':PATH,'offset':n*20,'limit':20} for n in range(9)]

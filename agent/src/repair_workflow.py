@@ -1,6 +1,7 @@
 """Bounded repair checkpoints; provenance and progress are not semantic proof."""
 from copy import deepcopy
 import fnmatch
+import json
 from .common import AgentError, digest, json_bytes
 from .tool_registry import READ_ONLY
 
@@ -92,10 +93,14 @@ class RepairWorkflow:
         context.workflow=self.state()
         return self.state()
 
-    def guard(self,decision,context):
+    def guard(self,decision,context,rejection=None):
         name=decision['action']
-        if name=='apply_edits' and self.edit_failures.get(self.edit_key(decision),{}).get('attempts',0)>=2:
-            raise AgentError('edit_correction_limit: repeated rejected problem; revise judgment or finish')
+        if name=='apply_edits':
+            state=self.edit_failures.get(self.edit_key(decision),{})
+            if state.get('attempts',0)>=4:
+                raise AgentError('edit_recovery_budget_exhausted')
+            if rejection and state.get('rejections',{}).get(self.rejection_key(rejection),0)>=2:
+                raise AgentError('edit_correction_limit: repeated rejected problem; revise judgment or finish')
         if name not in READ_ONLY or self.phase=='locate':
             return None
         if name=='read_file' and decision.get('path') in self.pending_recovery:
@@ -173,13 +178,27 @@ class RepairWorkflow:
         event={'attempt':attempt,'known_actual_tokens':budget['known_actual_tokens']}
         if name=='apply_edits' and self.first_apply_attempt is None:
             self.first_apply_attempt=deepcopy(event)
+        if name=='apply_edits' and decision.get('edits'):
+            key=self.edit_key(decision)
+            state=self.edit_failures.setdefault(key,{'attempts':0,'rejections':{},'error':None})
+            previous=state.get('last_rejection')
+            rejection=receipt.get('rejection_identity') or (self.rejection_key(receipt) if not receipt.get('ok') else None)
+            state['submissions']=state.get('submissions',0)+1
+            state['attempts']=min(4,state['attempts']+1)
+            state['remaining_corrections']=max(0,4-state['attempts'])
+            state['previous_rejection_removed']=bool(previous and previous!=rejection)
+            if rejection:
+                state['rejections'][rejection]=state['rejections'].get(rejection,0)+1
+                state['last_rejection']=rejection
+                state['error']=receipt.get('error_code',receipt.get('reason',receipt.get('error','unknown')))
+            receipt['remaining_corrections']=state['remaining_corrections']
+            receipt['recovery']={'previous_rejection':previous,'current_rejection':rejection,
+                'previous_rejection_removed':state['previous_rejection_removed']}
+            if state['remaining_corrections']==0:receipt['retryable']=False
         if not receipt.get('ok'):
             if name=='apply_edits':
                 self.candidate_state='rejected'
                 self.pending_recovery.update(x['path'] for x in decision.get('edits',[]))
-                key=self.edit_key(decision)
-                count=self.edit_failures.get(key,{}).get('attempts',0)
-                self.edit_failures[key]={'attempts':count+1,'error':receipt.get('reason',receipt.get('error','unknown'))}
             return
         if name=='record_diagnosis' or (name=='apply_edits' and self.active_diagnosis):
             if self.active_diagnosis and self.first_effective_diagnosis is None:
@@ -211,9 +230,14 @@ class RepairWorkflow:
                 # Receipt is evidence, not an automatically answered semantic question.
 
     @staticmethod
+    def rejection_key(receipt):
+        return digest(json_bytes({k:receipt.get(k) for k in ('error_code','field','rejection_category','condition_sha256')}))
+
+    @staticmethod
     def edit_key(decision):
-        return digest(json_bytes([{k:x.get(k) for k in ('kind','path','expected_sha256','old_text','new_text','content','executable')}
-                                  for x in decision.get('edits',[])]))
+        edits=[{k:x.get(k) for k in ('kind','path','expected_sha256','old_text','new_text','content','executable')}
+               for x in decision.get('edits',[])]
+        return digest(json_bytes(sorted(edits,key=lambda x:json.dumps(x,sort_keys=True))))
 
     def end_round(self,decisions,receipts,attempt):
         read_success=any(d['action'] in READ_ONLY and r.get('ok') for d,r in zip(decisions,receipts))

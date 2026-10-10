@@ -14,6 +14,61 @@ from unittest.mock import patch
 
 
 class FormalValidationTests(unittest.TestCase):
+    def test_resource_configuration_matches_actual_docker_command(self):
+        m=self.module()
+        case={'platform':{'distribution':'ubuntu','series':'focal','target_arch':'amd64'}}
+        with tempfile.TemporaryDirectory() as directory:
+            source=Path(directory)/'source';source.mkdir()
+            results=Path(directory)/'results';results.mkdir()
+            for cpus,parallel,cpuset in (('2',2,None),('0',2,None),('2',1,'0-1')):
+                configuration=m.build_configuration(cpus=cpus,parallel=parallel,cpuset_cpus=cpuset)
+                command=m.docker_command(source,results,case,'fixture',configuration=configuration)
+                self.assertEqual(command[command.index('--cpus')+1],cpus)
+                self.assertIn('DEB_BUILD_OPTIONS=parallel='+str(parallel),command)
+                if cpuset:self.assertEqual(command[command.index('--cpuset-cpus')+1],cpuset)
+                self.assertNotIn('DEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage',command[-1])
+                self.assertNotEqual(m.tree_digest(configuration),m.tree_digest(m.build_configuration(cpus='1',parallel=parallel,cpuset_cpus=cpuset)))
+            bad=dict(configuration,cpus='99')
+            with self.assertRaises(ValueError):m.docker_command(source,results,case,'fixture',configuration=bad)
+
+    def test_resource_observer_reads_only_fixed_external_facts(self):
+        m=self.module()
+        output='__cpu_max__\n200000 100000\n__cpu_stat__\nusage_usec 12\nnr_throttled 4\nthrottled_usec 7\n__cpuset__\n0-7\n__load__\n0.8 1.0 1.2 2/30 40\n'
+        with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],0,output,'')) as launch:
+            facts=m.resource_snapshot('fixture')
+        self.assertEqual(facts['cpu_max'],'200000 100000')
+        self.assertEqual(facts['cpu_stat']['nr_throttled'],4)
+        command=launch.call_args.args[0]
+        self.assertEqual(command[:4],['docker','exec','fixture','sh'])
+        self.assertNotIn('rundoctests',command[-1])
+        self.assertNotIn('signal',command[-1])
+        self.assertNotIn('environ',command[-1])
+        delta=m.resource_delta(facts,dict(facts,cpu_stat={'nr_throttled':6,'throttled_usec':57,'usage_usec':112}))
+        self.assertEqual(delta['nr_throttled'],2)
+        self.assertEqual(delta['throttled_usec'],50)
+
+    def test_external_observer_preserves_command_stdout_and_exit(self):
+        import io
+        m=self.module();stream=io.BytesIO()
+        process=unittest.mock.Mock()
+        process.poll.side_effect=[None,23]
+        def launch(command,**kwargs):
+            kwargs['stdout'].write(b'Expected True; actual 2.069\n')
+            return process
+        with tempfile.TemporaryDirectory() as directory,patch.object(m.subprocess,'Popen',side_effect=launch),patch.object(m,'resource_snapshot',return_value={'cpu_stat':{},'cpu_max':'200000 100000'}),patch.object(m.time,'sleep'):
+            result=m.run_observed_command(['docker','run','fixture'],stream,10,'fixture',Path(directory)/'resources.json')
+            self.assertEqual(result.returncode,23)
+            self.assertEqual(stream.getvalue(),b'Expected True; actual 2.069\n')
+            self.assertEqual(json.loads((Path(directory)/'resources.json').read_text())['samples'][0]['cpu_max'],'200000 100000')
+
+    def test_external_observer_records_wall_clock_discontinuity(self):
+        import io
+        m=self.module();process=unittest.mock.Mock();process.poll.side_effect=[None,None,0]
+        with tempfile.TemporaryDirectory() as directory,patch.object(m.subprocess,'Popen',return_value=process),patch.object(m,'resource_snapshot',return_value={'cpu_stat':{}}),patch.object(m.time,'sleep'),patch.object(m.time,'time',side_effect=[100,233]):
+            m.run_observed_command(['fixture'],io.BytesIO(),10,'fixture',Path(directory)/'resources.json')
+            result=json.loads((Path(directory)/'resources.json').read_text())
+            self.assertGreater(result['max_wall_monotonic_step_seconds'],132)
+            self.assertEqual(len(result['clock_samples']),2)
     def test_unbuffered_build_and_configuration_are_bound(self):
         m=self.module()
         self.assertIn('PYTHONUNBUFFERED=1',m.BUILD_SCRIPT)
@@ -306,7 +361,8 @@ class FormalValidationTests(unittest.TestCase):
                 kwargs['stdout'].write(b'build log fixture\n')
                 return subprocess.CompletedProcess(command,0 if success else 1)
             if command[:2]==['docker','inspect']:
-                return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'State':{'Status':'exited','ExitCode':0 if success else 1,'OOMKilled':False},'Image':'sha256:'+'a'*64}]))
+                return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'State':{'Status':'exited','ExitCode':0 if success else 1,'OOMKilled':False},'Image':'sha256:'+'a'*64,
+                    'HostConfig':{'NanoCpus':2000000000,'CpusetCpus':'','Memory':4294967296,'PidsLimit':1024,'CpuQuota':0,'CpuPeriod':0}}]))
             if command[:3]==['docker','image','inspect']:
                 return subprocess.CompletedProcess(command,0,stdout=json.dumps([{'Id':'sha256:'+'a'*64,'Architecture':'arm64','Os':'linux','RepoDigests':['ubuntu@sha256:'+'a'*64]}]))
             if command[:3]==['docker','rm','-f']:
@@ -444,7 +500,8 @@ class FormalValidationTests(unittest.TestCase):
                 command.write_text('#!/bin/sh\nprintf "%s\\n" "'+name+' $* ${DEB_BUILD_OPTIONS-}" >> "$FAKE_LOG"\n'+suffix)
                 command.chmod(0o755)
             script=module.BUILD_SCRIPT.replace('/results',str(results)).replace('/source',str(source)).replace('/build',str(root/'build')).replace('/etc/apt',str(apt))
-            environment={**os.environ,'PATH':str(fake)+os.pathsep+os.environ['PATH'],'FAKE_LOG':str(root/'commands.log'),'BB_SERIES':'mantic'}
+            environment={**os.environ,**module.build_configuration()['environment'],
+                'PATH':str(fake)+os.pathsep+os.environ['PATH'],'FAKE_LOG':str(root/'commands.log'),'BB_SERIES':'mantic'}
             proc=subprocess.run(['sh','-c',script],env=environment,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             self.assertEqual(proc.returncode,7,proc.stderr.decode())
             calls=(root/'commands.log').read_text().splitlines()
