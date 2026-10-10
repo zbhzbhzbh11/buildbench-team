@@ -1,0 +1,151 @@
+{
+  "schema_version": "agent-candidate-edit-stopped.1",
+  "run_id": "candidate-edit-threecase-20261010T161404Z",
+  "local_date": "2026-10-11",
+  "branch": "feature/fullfile-evident-success-first",
+  "agent_version": "0.4.10",
+  "formal_code_commit": "f2fd178a118db849fa7df075909f58ff85b5249a",
+  "formal_file_count": 55,
+  "formal_sha256": "98f06b02c6e84f5a01434e01d577ade69bb42f598cdc64e2c3b9d0f40b18a4ea",
+  "fullfile_sha256": "2bf001df1ad46f7eb45f9f943935aa3409df40a27561a7f8b078a7c9783fa533",
+  "bb_check_passed": true,
+  "bb_package_passed": true,
+  "bb_ready_run": false,
+  "bb_ready_passed": false,
+  "offline": {
+    "windows_agent": {
+      "tests": 346,
+      "skipped": 4,
+      "exit_code": 0
+    },
+    "windows_host": {
+      "tests": 58,
+      "skipped": 1,
+      "exit_code": 0
+    },
+    "linux311_agent": {
+      "tests": 346,
+      "skipped": 1,
+      "exit_code": 0
+    },
+    "linux311_host": {
+      "tests": 58,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "new_formal_tests": 28,
+    "external_host_pure_tests": 56,
+    "actual_test_head": "001d91aaa99f8f964b420cb843d5848cae5d25ae",
+    "tested_maps_bind_committed_bytes": true
+  },
+  "round_status": "stopped_before_smoke_model",
+  "primary_blocker": "WSL clock serializer overwrote raw samples list with sample count; strict reader refused missing actual samples",
+  "model_smoke_performed": false,
+  "model_smoke_passed": false,
+  "real_threecase_status": "not_started_due_to_round_stop",
+  "local_case_tests_can_start": false,
+  "cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "baseline": "not_started",
+      "B": "not_started",
+      "candidate_validation": "not_started",
+      "repair_verified": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "baseline": "not_started",
+      "B": "not_started",
+      "candidate_validation": "not_started",
+      "repair_verified": false
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "baseline": "not_started",
+      "B": "not_started",
+      "candidate_validation": "not_started",
+      "repair_verified": false
+    }
+  ],
+  "clock": {
+    "threshold_seconds": 0.1,
+    "clock_check_cli_exit": 0,
+    "clock_check_raw_samples_preserved": false,
+    "clock_check_evidence_replay_passed": false,
+    "smoke_cli_exit": 1,
+    "smoke_full_wsl_reported_max_step_seconds": 0.10041788313537836,
+    "smoke_full_wsl_reported_passed": false,
+    "smoke_full_wsl_raw_samples_preserved": false,
+    "smoke_full_wsl_independent_recomputation_possible": false,
+    "windows_smoke_actual_max_step_seconds": 0.0024835564025878915,
+    "docker_target_clock_observed": false,
+    "permanent_clock_fix_claimed": false
+  },
+  "limits": {
+    "preparation_http": 6,
+    "preparation_cny": 3,
+    "sample_http": 36,
+    "sample_cny": 3,
+    "case_http": 12,
+    "effective_case_cny": 1,
+    "case_tokens": 80000,
+    "case_seconds": 600,
+    "balance_transfer": false,
+    "full_builds": 6,
+    "originals": 3,
+    "candidates": 3,
+    "per_case_originals": 1,
+    "per_case_candidates": 1,
+    "build_seconds": 1800,
+    "build_concurrency": 1,
+    "max_output": 4096,
+    "prep_clock_seconds": 30,
+    "clock_threshold_seconds": 0.1
+  },
+  "new_accounting": {
+    "preparation_http": 0,
+    "sample_http": 0,
+    "full_builds": 0,
+    "conservative_cost_cny": "0",
+    "unknown_usage_attempts": 0,
+    "unsettled_attempts": 0
+  },
+  "historical_anchor": {
+    "http_attempts": 72,
+    "full_build_calls": 9,
+    "conservative_cost_cny": "1.361568"
+  },
+  "cumulative": {
+    "http_attempts": 72,
+    "full_build_calls": 9,
+    "conservative_cost_cny": "1.361568"
+  },
+  "evidence": {
+    "root": "D:/竞赛/build-bench/测试结果/candidate-edit-threecase-20261010T161404Z",
+    "index_sha256": "dca81040283869c2fddfe19674700ad60077da416460e0b3aadc5ee2b956752b",
+    "indexed_entries": 464,
+    "final_audit_sha256": "c5f7cba9d00f2bffb99c42d5846adf66f48587d793143b5a0531957d3b6d37c8",
+    "old_bound_file_count": 3091,
+    "serializer_review_path": "D:/竞赛/build-bench/tmp/candidate-edit-clock-record-review-20261010T163810Z/independent-review.json",
+    "serializer_review_sha256": "08eebf28056ea4e2fed57d885032fadf44cdfa85224a05992122a3b31f224c44",
+    "serializer_review_created_after_export": true
+  },
+  "stopped_actions": {
+    "retry": false,
+    "frozen_helpers_changed": false,
+    "historical_failures_or_ledgers_reset": false,
+    "case_swapping": false,
+    "balance_transferred": false,
+    "push": false,
+    "PR": false,
+    "merge_main": false,
+    "official_upload": false,
+    "expanded_to24_or200": false
+  },
+  "next_required_work": [
+    "new unfrozen host generation preserves samples and separate sample_count",
+    "actual WSL and Docker writer->JSON->strict-reader offline roundtrip regressions",
+    "repeat complete clock preparation in new generation with raw samples; diagnose >100ms before model smoke",
+    "new freeze and same-B smoke before fixed three cases"
+  ]
+}
