@@ -24,14 +24,12 @@ class RequestPlanner:
         self.previous_output = min(2048, self.cap)
 
     def output(self, context, remaining_tokens, remaining_calls):
-        phase = 'evidence'
+        phase = context.workflow.get('workflow_phase','locate')
         desired = min(2048, self.cap)
-        step = context.diagnosis.get('next_step', '').lower()
-        if any(word in step for word in ('edit', 'patch', 'repair', '修改', '补丁', '编辑')) and context.sources:
-            phase = 'candidate'
+        if phase == 'candidate' and context.sources:
             largest = max((len(x['content'].encode('utf-8')) for s in context.sources.values() for x in s['fragments']), default=0)
             desired = min(self.cap, max(1024, largest+512))
-        if context.candidate.get('modified_paths') or remaining_calls <= 2 or remaining_tokens < 12000:
+        if phase in ('check','finalize') or remaining_calls <= 1 or remaining_tokens < 12000:
             phase, desired = 'finalize', min(self.cap, 1024)
         if context.last_error == 'output_incomplete':
             phase = 'protocol_correction'
@@ -42,13 +40,27 @@ class RequestPlanner:
              output_price, pricing_basis, remaining_calls):
         summary = case_budget.summary()
         phase, output = self.output(context, summary['remaining_tokens'], remaining_calls)
-        recommendation = ('Inspect a concrete missing source/log range; preserve room for an edit and finish.' if phase == 'evidence' else
+        recommendation = ('Inspect a concrete missing source/log range; record judgment at the checkpoint.' if phase in ('locate','fill_gap') else
                           'Use observed exact current fragments for a justified local edit, or finish with missing evidence.' if phase == 'candidate' else
                           'Finish coherently or make a small justified candidate from existing current evidence; stop low-value exploration.')
         status = {'remaining_calls': remaining_calls, 'remaining_tokens': summary['remaining_tokens'],
                   'known_actual_tokens': summary['known_actual_tokens'], 'unknown_reserved_tokens': summary['unknown_reserved_tokens'],
                   'remaining_seconds': round(summary['remaining_seconds'], 1), 'phase': phase,
-                  'recommendation': recommendation, 'soft_edit_and_finish_space_tokens': 2048}
+                  'recommendation': recommendation, 'workflow_phase':context.workflow.get('workflow_phase','locate')}
+        # Future requests are soft planning estimates from the actual minimal
+        # payload; no hypothetical HTTP/usage records are reserved in either ledger.
+        minimum_history,_=context.rebuild(2,status)
+        minimum_bytes=len(provider.prepare(prompt,minimum_history,512))
+        followup_outputs=([min(self.cap,4096),min(self.cap,1024)] if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
+        planned_followup=sum(minimum_bytes+512+x for x in followup_outputs)
+        status['planned_followup_reservation']={'estimated_tokens':planned_followup,'estimated_calls':len(followup_outputs),
+            'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
+            'soft_only':True,'fits_remaining_tokens':planned_followup<=summary['remaining_tokens']}
+        if phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']:
+            context.workflow['workflow_phase']='diagnose'
+            context.workflow['checkpoint_reason']='Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.'
+            phase='diagnose'
+            status['workflow_phase']='diagnose'
         adjustments = []
         history, detail = context.rebuild(0, status)
         original = len(provider.prepare(prompt, history, output))
@@ -87,5 +99,6 @@ class RequestPlanner:
                    'known_actual_tokens_before': summary['known_actual_tokens'],
                    'unknown_reserved_tokens_before': summary['unknown_reserved_tokens'],
                    'body_sha256': digest(body), 'adjustments': adjustments, 'adjustment_steps': len(adjustments)-1,
-                   'not_sent_reason': code, **detail}
+                   'not_sent_reason': code,'workflow_phase':context.workflow.get('workflow_phase','locate'),
+                   'planned_followup_reservation':status['planned_followup_reservation'],**detail}
         return Plan(body if code is None else None, history, output, metrics, code)

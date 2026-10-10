@@ -233,7 +233,7 @@ class RuntimeTests(unittest.TestCase):
         script = [{'action':'read_file','path':'input/main.c'}]
         script += [{'action':'read_file','path':'input/long.c','offset':n*8192,'limit':8192} for n in range(4)]
         script += [self.edit, {'action':'finish','message':'candidate applied'}]
-        report, provider, ledger = self.run_script(script)
+        report, provider, ledger = self.run_script(script,checkpoint_rounds=30)
         self.assertEqual(self.file.read_bytes(), b'int value = 2;\n')
         self.assertEqual(report['termination']['kind'], 'model_finished')
         self.assertEqual(ledger.summary()['attempts'], 7)
@@ -249,7 +249,8 @@ class RuntimeTests(unittest.TestCase):
         # Huge schema remains in the real wire body even when history is small.
         definitions=specs()
         definitions[0]['description']='界'*3000
-        budget=CaseBudget(token_limit=19500)
+        # The expanded typed workflow schema is part of the measured payload.
+        budget=CaseBudget(token_limit=33900)
         report, provider, ledger=self.run_script([{'action':'finish','message':'missing evidence'}],
             provider_specs=definitions,case_budget_override=budget)
         self.assertEqual(report['termination']['kind'],'model_finished')
@@ -320,7 +321,7 @@ class RuntimeTests(unittest.TestCase):
         def tight(manager,level,budget):
             return original(manager,2 if len(manager.groups)>=4 else level,budget)
         with patch.object(ContextManager,'rebuild',tight):
-            report,provider,_=self.run_script(script)
+            report,provider,_=self.run_script(script,checkpoint_rounds=30)
         self.assertTrue(self.file.read_text().endswith('int tail = 2;\n'))
         self.assertEqual(report['progress'][5]['new_source_chars'],0)
         self.assertTrue(report['candidate']['modified_paths'])
@@ -392,7 +393,7 @@ class RuntimeTests(unittest.TestCase):
         script += [{'action':'read_file','path':'input/long.c','offset':n*8192,'limit':8192} for n in range(3)]
         script += [{'action':'read_file','path':'input/main.c','offset':0,'limit':16000},replace,
                    {'action':'finish','message':'done'}]
-        report,_,_=self.run_script(script)
+        report,_,_=self.run_script(script,checkpoint_rounds=30)
         self.assertEqual(self.file.read_bytes(),text.replace('value = 1','value = 2').encode())
         self.assertEqual(report['termination']['kind'],'model_finished')
 
@@ -480,7 +481,7 @@ class RuntimeTests(unittest.TestCase):
         def tight(manager,level,budget):
             return original(manager,2,budget)
         with patch.object(ContextManager,'rebuild',tight):
-            report,provider,_=self.run_script(script)
+            report,provider,_=self.run_script(script,checkpoint_rounds=30)
         self.assertTrue(b'int target = 2;' in target.read_bytes())
         self.assertEqual(report['termination']['kind'],'model_finished')
 

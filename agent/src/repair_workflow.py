@@ -1,0 +1,232 @@
+"""Bounded repair checkpoints; provenance and progress are not semantic proof."""
+from copy import deepcopy
+from .common import AgentError, digest, json_bytes
+from .tool_registry import READ_ONLY
+
+
+def validate_workflow(data):
+    """The same bounded schema is used by native tools and internal callers."""
+    from .providers import _validate
+    from .tool_registry import diagnosis_schema
+    try:
+        _validate(data, diagnosis_schema())
+    except ValueError:
+        raise AgentError('invalid_structured_diagnosis') from None
+    gaps=data.get('gaps',[])
+    if len({x['id'] for x in gaps})!=len(gaps):
+        raise AgentError('duplicate_gap_id')
+    for item in gaps:
+        target=item['target']
+        name=target['tool']
+        required={'read_file':'path','search_text':'query','read_log_window':'start','search_knowledge':'query'}[name]
+        if required not in target or (isinstance(target[required],str) and not target[required].strip()):
+            raise AgentError('gap_target_not_locatable')
+        if item['status'] in ('answered','contradicted','unavailable') and not item.get('resolution','').strip():
+            raise AgentError('gap_resolution_required')
+    if data.get('next_action')=='fill_gap' and not any(x['status'] in ('open','still_open') for x in gaps):
+        raise AgentError('fill_gap_requires_open_question')
+    if data.get('next_action')=='candidate' and not data.get('candidate_plan'):
+        raise AgentError('candidate_plan_required')
+    if data.get('candidate_plan'):
+        plan=data['candidate_plan']
+        if any(not plan[k].strip() for k in ('behavior_change','expected_effect','risks')):
+            raise AgentError('candidate_mechanism_effect_and_risk_required')
+
+
+class RepairWorkflow:
+    def __init__(self,checkpoint_rounds=2,convergence_fraction=.35):
+        if type(checkpoint_rounds) is not int or not 1<=checkpoint_rounds<=30 or not .1<=convergence_fraction<=.8:
+            raise AgentError('invalid_workflow_configuration')
+        self.checkpoint_rounds=checkpoint_rounds
+        self.convergence_fraction=convergence_fraction
+        self.phase='locate'
+        self.reason='Locate the stopping error and directly relevant current source.'
+        self.gaps=[]
+        self.plan=None
+        self.candidate_state='none'
+        self.active_diagnosis=None
+        self.read_rounds=0
+        self.reads_since_diagnosis=0
+        self.ignored_checkpoints=0
+        self.without_convergence=0
+        self.repeat_count=self.rehydration_count=0
+        self.signatures=set()
+        self.gap_observations={}
+        self.pending_recovery=set()
+        self.edit_failures={}
+        self.round_progress=0
+        self.transitions=[]
+        self.first_effective_diagnosis=self.first_candidate_plan=None
+        self.first_apply_attempt=self.first_applied=None
+
+    def transition(self,phase,reason,attempt=None):
+        if self.phase!=phase or self.reason!=reason:
+            self.transitions.append({'attempt':attempt,'from':self.phase,'to':phase,'reason':reason})
+        self.phase,self.reason=phase,reason
+
+    def before_request(self,context,budget,remaining_calls):
+        if self.active_diagnosis and context.diagnosis.get('status')=='stale_after_source_change':
+            self.active_diagnosis=None
+            if self.candidate_state not in ('applied','unverified'):
+                self.plan=None
+                self.candidate_state='rejected'
+        pressure=(budget['known_actual_tokens']>=budget['token_limit']*self.convergence_fraction or remaining_calls<=3)
+        if context.candidate.get('modified_paths'):
+            self.transition('check','Candidate applied; make only necessary consistency reads or finish unverified.')
+        elif self.plan and self.active_diagnosis:
+            self.transition('candidate','A version-bound proposal exists; apply it or state the specific blocking fact.')
+        elif self.active_diagnosis and any(g['status'] in ('open','still_open') for g in self.gaps) and self.reads_since_diagnosis<2:
+            self.transition('fill_gap','Answer an active discriminator and update the judgment before further exploration.')
+        elif self.read_rounds>=self.checkpoint_rounds or pressure:
+            self.transition('diagnose','Record current hypothesis, observed citations, specific gaps and next_action; no forced patch.')
+        context.workflow=self.state()
+        return self.state()
+
+    def guard(self,decision,context):
+        name=decision['action']
+        if name=='apply_edits' and self.edit_failures.get(self.edit_key(decision),{}).get('attempts',0)>=2:
+            raise AgentError('edit_correction_limit: repeated rejected problem; revise judgment or finish')
+        if name not in READ_ONLY or self.phase=='locate':
+            return None
+        if name=='read_file' and decision.get('path') in self.pending_recovery:
+            return 'Read only the current exact range needed to correct the rejected edit.'
+        if self.phase=='check' and name=='read_file' and decision.get('path') in context.candidate.get('modified_paths',[]):
+            return None
+        evidence=decision.get('evidence')
+        if evidence:
+            selected=next((g for g in self.gaps if g['id']==evidence['gap_id']),None)
+            if evidence.get('new_gap'):
+                selected=deepcopy(evidence['new_gap'])
+                if selected['id']!=evidence['gap_id']:
+                    raise AgentError('gap_id_mismatch')
+                # Validate a new question without claiming it has already been answered.
+                if selected['status']!='open':
+                    raise AgentError('new_gap_must_be_open')
+                validate_workflow({'stage':'unknown','log_lines':[],'hypothesis':'Explicit new evidence question',
+                    'supporting_evidence':[],'opposing_evidence':[],'missing_information':[],
+                    'next_step':'Answer the discriminator','next_action':'fill_gap','gaps':[selected]})
+                if len([g for g in self.gaps if g['status'] in ('open','still_open')])>=3:
+                    raise AgentError('active_gap_limit')
+            if not selected or selected['status'] not in ('open','still_open'):
+                raise AgentError('active_gap_required')
+            target=selected['target']
+            if target['tool']!=name or any(decision.get(k,{'offset':0,'limit':8192,'count':40,'pattern':'*'}.get(k))!=v
+                                           for k,v in target.items() if k!='tool'):
+                raise AgentError('evidence_action_does_not_match_gap_target')
+            if self.reads_since_diagnosis>=2 and self.active_diagnosis:
+                raise AgentError('gap_evidence_requires_judgment_update')
+            if evidence.get('new_gap'):
+                self.gaps=[g for g in self.gaps if g['status'] in ('open','still_open')]+[selected]
+            return None
+        if self.phase in ('diagnose','fill_gap','candidate'):
+            self.ignored_checkpoints+=1
+            if self.ignored_checkpoints>1:
+                raise AgentError('diagnosis_checkpoint_required: record_diagnosis or use evidence gap_id/reason with an exact target; finish remains available')
+            return 'Diagnosis checkpoint due: record current judgment next, or associate essential evidence with a specific gap.'
+        return None
+
+    def record(self,record,context):
+        effective=bool(record.get('log_lines') and record.get('source_versions'))
+        if not effective:
+            return
+        # Deliberately exclude hypothesis prose, confidence and arbitrary IDs.
+        # New cited versions, contrary observations, resolved questions and exact
+        # proposal mechanisms are observable changes; equivalent restatements are not.
+        signature={'sources':record['source_versions'],'logs':sorted(record['log_lines']),
+            'status':record.get('hypothesis_status','suspected'),
+            'source_ranges':[(x['path'],x.get('offset'),x.get('end_offset')) for x in record.get('source_evidence',[])],
+            'gaps':sorted([(g['target'],g['status']) for g in record.get('gaps',[])],key=lambda x:json_bytes(x)),
+            'plan':[(x['path'],x.get('sha256'),x.get('old_text')) for x in record.get('candidate_plan',{}).get('changes',[])]}
+        key=digest(json_bytes(signature))
+        if key not in self.signatures:
+            self.signatures.add(key)
+            self.round_progress+=1
+        self.active_diagnosis=record['id']
+        self.gaps=deepcopy(record.get('gaps',[]))
+        self.plan=deepcopy(record.get('candidate_plan'))
+        self.reads_since_diagnosis=0
+        self.ignored_checkpoints=0
+        if self.plan:
+            self.candidate_state='proposed'
+            self.transition('candidate','Structured candidate plan has current visible citations and original text.')
+        elif record.get('next_action')=='finish':
+            self.transition('finalize','The recorded decision is to finish with explicit limitations.')
+        elif self.gaps:
+            self.transition('fill_gap','A specific unresolved question needs targeted evidence.')
+        else:
+            self.transition('diagnose','Choose a typed next_action and specific gap or candidate plan.')
+
+    def observe(self,decision,receipt,novelty,attempt,budget):
+        name=decision['action']
+        event={'attempt':attempt,'known_actual_tokens':budget['known_actual_tokens']}
+        if name=='apply_edits' and self.first_apply_attempt is None:
+            self.first_apply_attempt=deepcopy(event)
+        if not receipt.get('ok'):
+            if name=='apply_edits':
+                self.candidate_state='rejected'
+                self.pending_recovery.update(x['path'] for x in decision.get('edits',[]))
+                key=self.edit_key(decision)
+                count=self.edit_failures.get(key,{}).get('attempts',0)
+                self.edit_failures[key]={'attempts':count+1,'error':receipt.get('reason',receipt.get('error','unknown'))}
+            return
+        if name=='record_diagnosis' or (name=='apply_edits' and self.active_diagnosis):
+            if self.active_diagnosis and self.first_effective_diagnosis is None:
+                self.first_effective_diagnosis=deepcopy(event)
+            if self.plan and self.first_candidate_plan is None:
+                self.first_candidate_plan=deepcopy(event)
+        if name=='apply_edits' and receipt.get('modified_paths'):
+            self.candidate_state='unverified'
+            self.pending_recovery.clear()
+            self.round_progress+=1
+            if self.first_applied is None:
+                self.first_applied=deepcopy(event)
+        if name in READ_ONLY:
+            if receipt.get('cached'):
+                self.repeat_count+=1
+            if receipt.get('rehydration'):
+                self.rehydration_count+=1
+            evidence=decision.get('evidence')
+            if evidence:
+                self.gap_observations[evidence['gap_id']]={'attempt':attempt,'tool':name,
+                    'path':receipt.get('path'),'sha256':receipt.get('sha256'),'reason':evidence['reason'],
+                    'log_range':[receipt.get('line_start'),receipt.get('line_end')],
+                    'new_evidence':any(novelty.values())}
+                # Receipt is evidence, not an automatically answered semantic question.
+
+    @staticmethod
+    def edit_key(decision):
+        return digest(json_bytes([{k:x.get(k) for k in ('kind','path','expected_sha256','old_text')}
+                                  for x in decision.get('edits',[])]))
+
+    def end_round(self,decisions,receipts,attempt):
+        read_success=any(d['action'] in READ_ONLY and r.get('ok') for d,r in zip(decisions,receipts))
+        if read_success:
+            self.read_rounds+=1
+            self.reads_since_diagnosis+=1
+        meaningful=self.round_progress
+        self.round_progress=0
+        if meaningful:
+            self.without_convergence=0
+        elif self.read_rounds>=self.checkpoint_rounds or not read_success:
+            self.without_convergence+=1
+        if self.transitions and self.transitions[-1]['attempt'] is None:
+            self.transitions[-1]['attempt']=attempt
+        return meaningful
+
+    def state(self):
+        expected={'locate':['read_log_window','read_file','search_text'],
+            'diagnose':['record_diagnosis','apply_edits with diagnosis','targeted evidence','finish'],
+            'fill_gap':['targeted evidence','record_diagnosis','finish'],
+            'candidate':['apply_edits','targeted evidence','finish'],
+            'check':['read_file for consistency','apply_edits for related changes','finish'],
+            'finalize':['finish']}[self.phase]
+        return deepcopy({'workflow_phase':self.phase,'checkpoint_reason':self.reason,
+            'active_hypothesis_id':self.active_diagnosis,'open_gap_ids':[g['id'] for g in self.gaps if g['status'] in ('open','still_open')],
+            'gaps':self.gaps,'candidate_plan':self.plan,'candidate_state':self.candidate_state,
+            'expected_next_actions':expected,'read_only_rounds':self.read_rounds,
+            'consecutive_without_reasoning_progress':self.without_convergence,
+            'duplicate_reads':self.repeat_count,'rehydration_reads':self.rehydration_count,
+            'gap_observations':self.gap_observations,'edit_failures':self.edit_failures,
+            'first_effective_diagnosis':self.first_effective_diagnosis,'first_candidate_plan':self.first_candidate_plan,
+            'first_apply_attempt':self.first_apply_attempt,'first_applied':self.first_applied,
+            'transitions':self.transitions[-30:]})

@@ -34,7 +34,8 @@ def main() -> int:
                    tool_specs=specs()) if config else None
         options = dict(max_output=config.max_output,max_attempts=config.max_attempts,
                        input_price=config.input_price,output_price=config.output_price,
-                       pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled) if config else {}
+                       pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled,
+                       checkpoint_rounds=config.checkpoint_rounds,convergence_fraction=config.convergence_fraction) if config else {}
         report = run(workspace,provider,ledger,case_budget,output,**options,
                      code_commit=os.environ.get('BB_AGENT_CODE_COMMIT','unknown'))
         if configuration_error:

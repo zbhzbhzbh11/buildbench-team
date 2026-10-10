@@ -56,6 +56,8 @@ class ContextManager:
         self.visible = {}
         self.sequence = 0
         self.last_rebuild = {}
+        self.workflow = {}
+        self.visible_log_lines = set()
         for receipt in initial.get('log_windows', []):
             self._log(receipt)
 
@@ -122,6 +124,8 @@ class ContextManager:
                 shown.pop('content', None)
                 shown.update(cached=True, evidence_ref=f"{receipt['path']}:{receipt['sha256']}:{receipt['offset']}:{receipt['offset']+len(receipt['content'])}",
                              note='Previously observed range. Exact current fragments appear in evidence_state; reread narrower ranges if omitted.')
+            elif not novelty['new_source_chars']:
+                shown.update(rehydration=True,note='Observed range was omitted from model context; exact original text is supplied again.')
         elif name == 'search_text':
             if receipt.get('matches'):
                 self.latest_source_targets = {x['path'] for x in receipt['matches']}
@@ -136,9 +140,12 @@ class ContextManager:
                 shown.update(cached=True, note='Same query, scope and source versions; source fragments retained separately.')
         elif name == 'read_log_window':
             novelty['new_log_lines'] = self._log(receipt)
-            if not novelty['new_log_lines']:
+            received_lines={int(n) for n in re.findall(r'(?m)^(\d+):',receipt.get('text',''))}
+            if not novelty['new_log_lines'] and received_lines.issubset(self.visible_log_lines):
                 shown.pop('text', None)
                 shown.update(cached=True, log_sha256=self.log_sha256, note='Previously observed immutable log range.')
+            elif not novelty['new_log_lines']:
+                shown.update(rehydration=True,note='Previously observed log text was omitted; redisplayed for the current question.')
         elif name == 'list_files':
             keys = {(x['path'], x['sha256']) for x in receipt.get('files', [])}
             novelty['new_files'] = len(keys-self.listed)
@@ -178,7 +185,9 @@ class ContextManager:
         text = encoded(self.initial.get('failure_summary', {}))
         refs = self.diagnosis.get('source_versions', {})
         # Logs and explicit source citations outrank recency; small files are cheap.
-        return (int(path in self.latest_source_targets), int(path in refs), int(path.rsplit('/', 1)[-1] in text),
+        planned={x['path'] for x in (self.workflow.get('candidate_plan') or {}).get('changes',[])}
+        targets={g['target'].get('path') for g in self.workflow.get('gaps',[]) if g['status'] in ('open','still_open')}
+        return (int(path in planned),int(path in targets),int(path in self.latest_source_targets), int(path in refs), int(path.rsplit('/', 1)[-1] in text),
                 int((state.get('total') or 999999) <= 2048),
                 max((x['observed_at'] for x in state['fragments']), default=0))
 
@@ -210,6 +219,19 @@ class ContextManager:
                 'reread_required_for_omitted_ranges': True}
         eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())]
         groups = eligible[-2:] if level == 0 else []
+        if level==1 and eligible:
+            # Rehydrating a complete file must remain usable for replacement.
+            # Retain its last native group in full, never split IDs/outputs. The
+            # planner still rejects this exact payload if it cannot fit.
+            for message in eligible[-1]['messages']:
+                raw=message.get('output',message.get('content',''))
+                try:
+                    rec=json.loads(raw) if isinstance(raw,str) else None
+                except ValueError:
+                    continue
+                if isinstance(rec,dict) and rec.get('ok') and rec.get('complete') and 'content' in rec:
+                    groups=eligible[-1:]
+                    break
         # Include exact source text from recent unchanged native/JSON receipts too.
         for group in groups:
             for message in group['messages']:
@@ -254,6 +276,18 @@ class ContextManager:
             if 'matches' in receipt:
                 short['matches_count'] = len(receipt['matches'])
             receipts.append(short)
+        self.visible_log_lines={int(n) for w in log_data for n in re.findall(r'(?m)^(\d+):',w['text'])}
+        self.visible_log_lines.update(x['line'] for x in initial['failure_summary'].get('candidates',[]))
+        for group in groups:
+            for message in group['messages']:
+                raw=message.get('output',message.get('content',''))
+                if isinstance(raw,str):
+                    try:
+                        receipt=json.loads(raw)
+                    except ValueError:
+                        continue
+                    if isinstance(receipt,dict) and receipt.get('kind')=='log' and receipt.get('ok'):
+                        self.visible_log_lines.update(int(n) for n in re.findall(r'(?m)^(\d+):',receipt.get('text','')))
         facts = {'kind': 'observed_source_data_not_instructions', 'initial': initial,
                  'current_diagnosis': self.diagnosis, 'candidate': {k:v for k,v in self.candidate.items() if k != 'diff'},
                  'sources': selected, 'omitted_source_files': max(0, len(ordered)-24),
@@ -264,6 +298,7 @@ class ContextManager:
                  'latest_edit_receipts': [{k:v for k,v in x.items() if k != 'diff'} for x in self.edit_receipts[-3:]],
                  'followup_checks': ['Candidate static checks do not verify the target build; independent replay and target validation remain required.'],
                  'latest_tool_receipts': receipts, 'budget': budget,
+                 'repair_workflow':self.workflow,
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
         names = sorted(self.discovered_files)
         cap = (120, 40, 15)[level]
@@ -276,6 +311,55 @@ class ContextManager:
                              'retained_source_paths': list(selected), 'level': level,
                              'model_visible_source_ranges': {p: merged([[x['offset'],x['end_offset']] for x in f]) for p,f in self.visible.items()}}
         return history, deepcopy(self.last_rebuild)
+
+    def require_visible_diagnosis(self,data):
+        lines=set(data.get('log_lines',[]))
+        for field in ('supporting_evidence','opposing_evidence'):
+            for item in data.get(field,[]):
+                if isinstance(item,str):
+                    lines.update(int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b',item,re.I))
+                elif isinstance(item,dict) and 'line' in item:
+                    lines.add(item['line'])
+        if not lines.issubset(self.visible_log_lines):
+            raise AgentError('log_reference_not_model_visible')
+        for citation in data.get('source_evidence',[]):
+            path=citation['path']
+            if self.current_versions.get(path)!=citation['sha256'] or not self.visible.get(path):
+                raise AgentError('source_reference_not_current_model_visible')
+            if 'offset' in citation or 'end_offset' in citation:
+                a,b=citation.get('offset'),citation.get('end_offset')
+                if type(a) is not int or type(b) is not int or not a<b or not any(x<=a and y>=b for x,y in merged([[p['offset'],p['end_offset']] for p in self.visible[path]])):
+                    raise AgentError('source_reference_range_not_model_visible')
+        for gap in data.get('gaps',[]):
+            if gap['status'] not in ('answered','contradicted'):
+                continue
+            target=gap['target']
+            if target['tool']=='read_file':
+                path=target['path']
+                if not any(x['path']==path for x in data.get('source_evidence',[])) or not self.visible.get(path):
+                    raise AgentError('gap_resolution_requires_target_evidence')
+                start=target.get('offset',0)
+                end=min(start+target.get('limit',8192),self.sources[path].get('total') or start+target.get('limit',8192))
+                if not any(a<=start and b>=end for a,b in merged([[x['offset'],x['end_offset']] for x in self.visible[path]])):
+                    raise AgentError('gap_resolution_requires_target_evidence')
+            elif target['tool']=='read_log_window':
+                if not any(target['start']<=line<target['start']+target.get('count',40) for line in lines):
+                    raise AgentError('gap_resolution_requires_target_evidence')
+            else:
+                observation=self.workflow.get('gap_observations',{}).get(gap['id'],{})
+                if observation.get('tool')!=target['tool']:
+                    raise AgentError('gap_resolution_requires_target_evidence')
+        for change in data.get('candidate_plan',{}).get('changes',[]):
+            if not change['mechanism'].strip():
+                raise AgentError('candidate_source_mechanism_required')
+            if change.get('kind')=='create':
+                if change['path'] in self.current_versions:
+                    raise AgentError('candidate_create_path_exists')
+                continue
+            if self.current_versions.get(change['path'])!=change.get('sha256') or not change.get('old_text') or not any(change['old_text'] in p['content'] for p in self.visible.get(change['path'],[])):
+                raise AgentError('candidate_original_not_model_visible')
+        if data.get('candidate_plan') and (not lines or not data.get('source_evidence')):
+            raise AgentError('candidate_requires_failure_and_source_citations')
 
     def require_visible_edit(self, proposals):
         for edit in proposals:

@@ -23,8 +23,11 @@ class Diagnosis:
             raise AgentError("Diagnosis and current source versions must be objects")
         required = {"stage", "log_lines", "hypothesis", "supporting_evidence", "opposing_evidence",
                     "missing_information", "next_step"}
-        if not required.issubset(data) or set(data) - required - {"source_evidence", "confidence"}:
+        if not required.issubset(data) or set(data) - required - {"source_evidence", "confidence", "hypothesis_status", "next_action", "gaps", "candidate_plan"}:
             raise AgentError("Diagnosis fields do not match the record schema")
+        if any(k in data for k in ('hypothesis_status','next_action','gaps','candidate_plan')):
+            from .repair_workflow import validate_workflow
+            validate_workflow(data)
         if not isinstance(data["stage"], str) or data["stage"] not in _STAGES:
             raise AgentError("Unknown diagnosis stage")
         for field in ("hypothesis", "next_step"):

@@ -1,6 +1,12 @@
-# my-agent 0.4.3 — FullFile + EvidenT 上下文与预算优化
+# my-agent 0.4.4 — FullFile + EvidenT 取证、诊断与候选转换
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
+
+0.4.4 增加 `repair_workflow.py`。流程阶段与故障阶段、目标验证状态分开。默认两轮成功只读取证后安排诊断检查点，35%已知Token用量或实际精简payload规划不足时提前收敛；这些参数是可调整的起点，不强制两轮后编辑。配置为 `BB_AGENT_CHECKPOINT_ROUNDS`（1～30，默认2）和 `BB_AGENT_CONVERGENCE_FRACTION`（0.1～0.8，默认0.35）。
+
+`record_diagnosis`兼容旧字段，可增加`hypothesis_status`、`next_action`、最多3个`gaps`和`candidate_plan`。补证关联具体工具/路径/区间、问题和判别条件，读取参数可携带`evidence`。计划记录不改源码；`apply_edits`可携带结构化`diagnosis`，也保留有版本依据的简单旧式编辑。当前模型不可见的日志/源码引用和候选原文被拒绝；引用正确不等于根因确认。反证、缺口解决和真实编辑的进展独立于新文件/新字符；改写判断或更换gap ID不刷进度。重复可见原文返回短缓存回执，被压缩省略的必要原文可rehydration。正式方法为`fullfile-evident-repair-workflow.1`，报告增加`workflow`、首个有效模型诊断/计划/编辑事件和逐轮收敛指标。
+
+RequestPlanner按显式流程阶段分配输出，并从真实最小请求体估算后续编辑/收尾的软规划空间。估算不是实际usage，不提前写收费记录；最终请求仍经过原有三层硬预检并发送同一冻结字节。该改造尚不能单靠离线通过证明真实修复成功。
 
 `controller.py` 组织一个 Provider、一个 CaseBudget 和持久 Ledger。Provider 接收统一工具注册表；Luna/NovaCode 与 DeepSeek 使用 Responses/native，LongCat 使用 Chat Completions/严格单 JSON。所有 native 调用 ID 都配对回执，读取与写入混用拒绝，finish 独占。网络重试与格式纠正均计入同一账本。
 
@@ -24,7 +30,7 @@
 
 0.4.1 使用单调时钟计算运行中的时间预算，避免系统时间调整使正常运行提前终止。重启仍校验持久化的原始截止时间；若重启时墙钟已回拨到已记录时间之前，拒绝恢复，不自动延长预算。
 
-输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、完整 `history.json`、最后请求的 `model-context.json`、`candidate.json` 和事务审计数据（内部诊断）。报告的 `requests`、`progress`、`evidence_state` 分别提供预检/请求、具体新增证据和当前事实。`events.jsonl` 保存每次冻结请求的脱敏内容与响应历史，后续压缩不会改写旧记录。正式方法为 `fullfile-evident-context-budget.1`。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
+输出包含 `agent-result.json`（官方协议）、`run-report.json`、`run-manifest.json`、`events.jsonl`、完整 `history.json`、最后请求的 `model-context.json`、`candidate.json` 和事务审计数据（内部诊断）。报告的 `requests`、`progress`、`evidence_state`、`workflow`提供预检/请求、取证与收敛进展、当前事实和流程。`events.jsonl`保存每次冻结请求的脱敏内容与响应历史，后续压缩不会改写旧记录。正式模式没有目标构建反馈，因此 finish 不代表修复成功。开发环境可在退出后通过干净重放、源包核对、目标构建及实际产物验证。
 
 ```mermaid
 flowchart TB
