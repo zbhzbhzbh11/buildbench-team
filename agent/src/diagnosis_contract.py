@@ -16,6 +16,13 @@ def schema_correction(result, schema, location):
         return result
     correction={'action':'record_diagnosis','submit_alone':True,'field':location,
                 'rejected_gaps_registered':False}
+    expected_type=schema.get('type')
+    if expected_type is not None:
+        correction['expected_type']=expected_type
+    constraints={key:schema[key] for key in ('minLength','maxLength','minItems','maxItems','minimum','maximum')
+                 if key in schema}
+    if constraints:
+        correction['constraints']=constraints
     missing=result.get('required_fields')
     if missing:
         correction['required_fields']=list(missing)
@@ -24,7 +31,7 @@ def schema_correction(result, schema, location):
         if enums:
             correction['allowed_values']=enums
     result['schema_correction']=correction
-    result['suggested_next_action']='Resubmit record_diagnosis alone with the indicated fields and observed evidence, or finish. No rejected gaps were registered; reading with their IDs cannot correct this schema error.'
+    result['suggested_next_action']='Resubmit record_diagnosis alone with the indicated field type and observed evidence, or finish. Reuse current source fragments and numbered log lines already displayed; reread only an omitted or changed range, or evidence for a registered/new independent gap. No rejected gaps were registered; reading with their IDs cannot correct this schema error.'
     return result
 
 

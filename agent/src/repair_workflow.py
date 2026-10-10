@@ -122,9 +122,9 @@ class RepairWorkflow:
             advice='Use a registered open gap_id and its exact target from evidence_recovery. After two targeted read rounds send record_diagnosis alone with observed citations, or finish.'
         else:
             advice='Send record_diagnosis alone with observed citations and the essential question, or declare a matching essential evidence.new_gap within the existing read window; finish remains available.'
-        if code=='first_source_evidence_required':
+        if code in ('first_source_evidence_required','candidate_edit_or_finish_required'):
             facts.update(error_code=code,field='action',rejection_category='precondition')
-            if self.phase=='locate':
+            if code=='first_source_evidence_required' and self.phase=='locate':
                 advice='Read directly relevant current source from the observed path hints within the existing locate window, or record the specific missing fact or finish.'
         if read_targets:
             advice+=' Known read targets are observed path hints, not registered gaps or source evidence; after the locate checkpoint use a matching registered gap or essential evidence.new_gap within the existing read window.'
@@ -151,6 +151,71 @@ class RepairWorkflow:
         logs='\n'.join(x.get('text','') for x in getattr(context,'initial',{}).get('failure_summary',{}).get('candidates',[]))
         paths.sort(key=lambda path:(path not in registered,path.rsplit('/',1)[-1] not in logs,path))
         return [{'tool':'read_file','path':path,'offset':0,'limit':8192} for path in paths[:8]]
+
+    def request_action_scope(self,context):
+        """Select the next request's tools from current facts; never authorize a write.
+
+        The planner calls this again after rebuilding the exact model context.
+        Omitted evidence, a new question or recovery keeps evidence tools available.
+        The edit transaction still validates actual disk bytes and replacement text.
+        """
+        record=getattr(context,'diagnosis',{})
+        if (self.phase!='candidate' or not self.plan or not self.active_diagnosis_effective
+                or record.get('id')!=self.active_diagnosis
+                or record.get('status')=='stale_after_source_change'
+                or record.get('candidate_plan')!=self.plan
+                or self.pending_recovery or context.candidate.get('modified_paths')
+                or any(g['status'] in ('open','still_open') for g in self.gaps)):
+            return None
+        if any(context.current_versions.get(path)!=version
+               for path,version in record.get('source_versions',{}).items()):
+            return None
+        from .policy_guard import editable
+        try:
+            context.require_visible_diagnosis(record)
+            replacements=[]
+            for change in self.plan['changes']:
+                path,kind=change['path'],change.get('kind','edit')
+                editable(path,context.initial.get('allowed_prefix',''))
+                if kind=='create':
+                    if path in context.current_versions:
+                        return None
+                else:
+                    if context.current_versions.get(path)!=change.get('sha256'):
+                        return None
+                    replacements.append({'kind':kind,'path':path,
+                        'expected_sha256':change['sha256'],'old_text':change.get('old_text')})
+            context.require_visible_edit(replacements)
+        except AgentError:
+            return None
+        return ('apply_edits','record_diagnosis','finish')
+
+    def redundant_candidate_read(self,decision,context):
+        """Recognize only already observed, currently visible exact read ranges."""
+        target=canonical_target(decision)
+        if target['tool']=='read_file':
+            start,limit=target['offset'],target['limit']
+            source=context.sources.get(target['path'],{})
+            total=source.get('total')
+            if (type(start) is not int or type(limit) is not int or start<0
+                    or not 1<=limit<=65536 or type(total) is not int
+                    or context.current_versions.get(target['path'])!=source.get('sha256')):
+                return False
+            end=min(start+limit,total)
+            from .context_manager import merged
+            visible=merged([[x['offset'],x['end_offset']]
+                for x in context.visible.get(target['path'],[])])
+            return (start<end and any(a<=start and b>=end for a,b in source.get('observed_ranges',[]))
+                and any(a<=start and b>=end for a,b in visible))
+        if target['tool']=='read_log_window':
+            start,count=target['start'],target['count']
+            total=context.initial.get('failure_summary',{}).get('total_lines')
+            if type(start) is not int or type(count) is not int or start<1 or not 1<=count<=100:
+                return False
+            end=min(start+count,total+1) if type(total) is int else start+count
+            return (start<end and set(range(start,end)).issubset(context.visible_log_lines)
+                and any(a<=start and b>=end for a,b in context.log_ranges))
+        return False
 
     def redundant_first_source_location(self,decision,context):
         if not self.known_first_source_targets(context):
@@ -226,6 +291,8 @@ class RepairWorkflow:
             if evidence.get('new_gap'):
                 self.gaps=[g for g in self.gaps if g['status'] in ('open','still_open')]+[selected]
             return None
+        if self.request_action_scope(context) and self.redundant_candidate_read(decision,context):
+            self.reject_evidence('candidate_edit_or_finish_required',decision,context)
         if self.redundant_first_source_location(decision,context):
             self.reject_evidence('first_source_evidence_required',decision,context)
         if self.phase in ('diagnose','fill_gap','candidate'):
@@ -409,7 +476,7 @@ class RepairWorkflow:
             'finalize':['finish']}[self.phase]
         if self.phase=='candidate' and not any(g['status'] in ('open','still_open') for g in self.gaps):
             expected=['apply_edits','finish']
-        return deepcopy({'workflow_phase':self.phase,'checkpoint_reason':self.reason,
+        state={'workflow_phase':self.phase,'checkpoint_reason':self.reason,
             'active_hypothesis_id':self.active_diagnosis,'open_gap_ids':[g['id'] for g in self.gaps if g['status'] in ('open','still_open')],
             'gaps':self.gaps,'candidate_plan':self.plan,'candidate_state':self.candidate_state,
             'expected_next_actions':expected,'read_only_rounds':self.read_rounds,
@@ -419,4 +486,16 @@ class RepairWorkflow:
             'evidence_failures':self.evidence_failures,
             'first_effective_diagnosis':self.first_effective_diagnosis,'first_candidate_plan':self.first_candidate_plan,
             'first_apply_attempt':self.first_apply_attempt,'first_applied':self.first_applied,
-            'transitions':self.transitions[-30:]})
+            'transitions':self.transitions[-30:]}
+        if self.phase=='candidate' and self.plan and self.active_diagnosis_effective:
+            changes=self.plan['changes']
+            state['candidate_execution']={'action':'apply_edits','submit_alone':True,
+                'alternative_actions':['record_diagnosis','finish'],
+                'field_mapping':{'path':'path','sha256':'expected_sha256',
+                    'old_text':'old_text','mechanism':'reason'},
+                'changes':[{'kind':x.get('kind','edit'),'path':x['path']} for x in changes[:8]],
+                'omitted_changes':max(0,len(changes)-8),
+                'model_must_supply':{'edit':['new_text'],'replace':['content'],'create':['content']},
+                'rule':'Read bindings from candidate_plan; model supplies justified replacement text. '
+                    'A plan never edits source. Current visibility, disk version and policy checks still apply.'}
+        return deepcopy(state)

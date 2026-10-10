@@ -6,7 +6,7 @@ from copy import deepcopy
 import json
 
 from .common import digest
-from .context_manager import encoded
+from .context_manager import encoded, merged
 
 
 @dataclass
@@ -27,6 +27,34 @@ class RequestPlanner:
         self.cap = min(max_output,4096)
         self.previous_output = min(2048, self.cap)
 
+    @staticmethod
+    def correction_scope(context, workflow=None):
+        """Narrow a schema retry only when all observed facts remain visible.
+
+        The refused diagnosis is not used as a candidate or evidence. A new
+        essential question can still be registered by a legal diagnosis; the
+        next request then restores its read tools.
+        """
+        pending = context.workflow.get('schema_correction')
+        if (not isinstance(pending, dict) or pending.get('action') != 'record_diagnosis'
+                or not context.sources or context.last_error == 'output_incomplete'
+                or context.workflow.get('workflow_phase') in ('check', 'finalize')
+                or context.diagnosis.get('status') == 'stale_after_source_change'
+                or workflow is not None and workflow.pending_recovery
+                or any(g.get('status') in ('open', 'still_open') for g in context.workflow.get('gaps', []))):
+            return None
+        for path, state in context.sources.items():
+            if context.current_versions.get(path) != state['sha256']:
+                return None
+            visible = merged([[p['offset'], p['end_offset']] for p in context.visible.get(path, [])])
+            if any(not any(a <= start and b >= end for a, b in visible)
+                    for start, end in state['observed_ranges']):
+                return None
+        if any(not set(range(start, end)).issubset(context.visible_log_lines)
+                for start, end in context.log_ranges):
+            return None
+        return ('record_diagnosis', 'apply_edits', 'finish')
+
     def output(self, context, remaining_tokens, remaining_calls):
         phase = context.workflow.get('workflow_phase','locate')
         desired = min(2048, self.cap)
@@ -46,7 +74,7 @@ class RequestPlanner:
             pricing_basis=pricing_basis, remaining_calls=remaining_calls)
         normal = self._plan(provider, prompt, context, case_budget, ledger,
             **options, workflow=workflow)
-        if normal.allowed_tools or normal.code not in (None, 'next_request_reservation_insufficient',
+        if normal.metrics['finalize_reason'] or normal.code not in (None, 'next_request_reservation_insufficient',
                 'next_request_cost_reservation_insufficient'):
             return normal
         # This is an actual serialized finish request from today's evidence,
@@ -118,7 +146,7 @@ class RequestPlanner:
         phase, output = self.output(context, summary['remaining_tokens'], remaining_calls)
         finalize_reason = finalize_reason or ('last_call' if remaining_calls == 1 else None)
         allowed_tools = ('finish',) if finalize_reason else None
-        if allowed_tools:
+        if finalize_reason:
             phase, output = 'finalize', min(self.cap, 1024)
             reason = ('Last remaining model request: finish alone with explicit limitations.'
                 if finalize_reason == 'last_call' else
@@ -127,17 +155,47 @@ class RequestPlanner:
         recommendation = ('Inspect a concrete missing source/log range; record judgment at the checkpoint.' if phase in ('locate','fill_gap') else
                           'Use observed exact current fragments for a justified local edit, or finish with missing evidence.' if phase == 'candidate' else
                           'Finish coherently or make a small justified candidate from existing current evidence; stop low-value exploration.')
-        if allowed_tools:
+        if finalize_reason:
             recommendation = 'Call finish alone now; summarize the current candidate or missing evidence, with explicit unverified limitations.'
         status = {'remaining_calls': remaining_calls, 'remaining_tokens': summary['remaining_tokens'],
                   'known_actual_tokens': summary['known_actual_tokens'], 'unknown_reserved_tokens': summary['unknown_reserved_tokens'],
                   'remaining_seconds': round(summary['remaining_seconds'], 1), 'phase': phase,
                   'recommendation': recommendation,
-                  'workflow_phase':'finalize' if allowed_tools else context.workflow.get('workflow_phase','locate')}
-        if allowed_tools:
+                  'workflow_phase':'finalize' if finalize_reason else context.workflow.get('workflow_phase','locate')}
+        if finalize_reason:
             status['allowed_tools'] = list(allowed_tools)
             status['finalize_reason'] = finalize_reason
         def prepare(history, cap):
+            nonlocal allowed_tools
+            if not finalize_reason:
+                # Recompute after this precise rebuild, never from a receipt or
+                # a previous request's visible coverage. Compression can reopen
+                # necessary reads; version-bound candidates protect originals.
+                scope = self.correction_scope(context, workflow)
+                reason = 'diagnosis_schema_correction' if scope else None
+                if (scope is None and workflow is not None and context.last_error != 'output_incomplete'
+                        and not context.workflow.get('schema_correction')):
+                    scope = workflow.request_action_scope(context)
+                    reason = 'candidate_execution' if scope else None
+                allowed_tools = scope
+                status.pop('allowed_tools', None)
+                status.pop('request_scope_reason', None)
+                if scope:
+                    status.update(allowed_tools=list(scope), request_scope_reason=reason)
+                if history:
+                    facts = json.loads(history[0]['content'])
+                    for key in ('allowed_tools', 'request_scope_reason'):
+                        facts['budget'].pop(key, None)
+                    facts['initial']['available_tools'] = list(scope) if scope else list(provider.specs)
+                    if scope:
+                        advice = ('Correct the indicated field using its local schema type and resubmit record_diagnosis alone from current visible evidence. '
+                            if reason == 'diagnosis_schema_correction' else
+                            'Use the accepted candidate plan and current exact source for apply_edits alone. ')
+                        advice += ('Only record_diagnosis, apply_edits and finish are available in this request. '
+                            'If a new essential fact blocks editing, submit a revised diagnosis with its precise open gap; its next request can read. '
+                            'The model must supply new_text/content; nothing is applied automatically. Finish remains unverified.')
+                        facts['budget'].update(allowed_tools=list(scope), request_scope_reason=reason, recommendation=advice)
+                    history[0]['content'] = encoded(facts)
             options = {'allowed_tools': allowed_tools} if allowed_tools else {}
             return provider.prepare(prompt, history, cap, **options)
         def combined_preview(body, cap):
@@ -177,7 +235,7 @@ class RequestPlanner:
         # A simple candidate may carry its diagnosis in apply_edits. Estimate
         # that supported combined request plus finish, without mandating an
         # extra paid diagnosis-only turn.
-        followup_outputs=([] if allowed_tools else [min(self.cap,4096),min(self.cap,1024)]
+        followup_outputs=([] if finalize_reason else [min(self.cap,4096),min(self.cap,1024)]
             if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
         available_followups = max(0,remaining_calls-1)
         followup_outputs = followup_outputs[-available_followups:] if available_followups else []
@@ -253,8 +311,9 @@ class RequestPlanner:
                    'known_actual_tokens_before': summary['known_actual_tokens'],
                    'unknown_reserved_tokens_before': summary['unknown_reserved_tokens'],
                    'body_sha256': digest(body), 'adjustments': adjustments, 'adjustment_steps': len(adjustments)-1,
-                   'not_sent_reason': code,'workflow_phase':'finalize' if allowed_tools else context.workflow.get('workflow_phase','locate'),
+                   'not_sent_reason': code,'workflow_phase':'finalize' if finalize_reason else context.workflow.get('workflow_phase','locate'),
                    'allowed_tools':list(allowed_tools) if allowed_tools else None,
+                   'request_scope_reason':status.get('request_scope_reason'),
                    'finalize_reason':finalize_reason,
                    'planned_followup_reservation':status['planned_followup_reservation'],**detail}
         return Plan(body if code is None else None, history, output, metrics, code, allowed_tools)

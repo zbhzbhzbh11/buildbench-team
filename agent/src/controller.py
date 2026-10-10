@@ -16,7 +16,7 @@ SYSTEM = '''You are a Build-Bench package migration repair Agent. Trace the fina
 Tool paths are relative to the source tree: use initial.allowed_prefix, for example input/file.c. Do not prepend work/repo or source. list_files with omitted prefix finds legal names; use its returned paths. Only independent readonly calls may share a batch. record_diagnosis, apply_edits and finish must each be alone. Writes require source receipts from a previous response.
 At a repair_workflow checkpoint record a revisable diagnosis: model-visible log_lines, hypothesis_status suspected/supported/contradicted, supporting/opposing evidence, specific missing_information and typed next_action. The automatic initial placeholder is not a model judgment. Citations and confidence never confirm a root cause.
 For next_action=fill_gap give <=3 gaps with id, question, exact target, expected_discriminator and status open. Targets can be list_files prefix/offset/limit, read_file path/offset/limit, read_log_window start/count, search_text query/pattern or search_knowledge query/stage/limit. If source is not yet found, cite observed log lines and leave source_evidence empty; this opens only one bounded discovery window and is not an effective source diagnosis. Targeted calls use evidence {gap_id,reason}, matching the target exactly; evidence.new_gap may declare a new essential question. After at most two read rounds update the judgment with observed citations and resolved/still-open gaps, or finish. Changing IDs, prose or planned targets is not progress. Retrieve knowledge only for a concrete gap; empty results are valid.
-For next_action=candidate cite current source_evidence and supply candidate_plan: changes [{path,sha256,old_text,mechanism}], behavior_change, expected_effect, risks, unresolved independent build questions. Exact old_text must be currently model-visible. Propose from reasonable evidence; certainty and target build success are not prerequisites. apply_edits alone can carry this diagnosis and perform the edit in one response. Legacy edits still need current original text and specific reasons. Plans do not change source. With a current candidate and no registered open gaps, apply_edits alone or finish; do not invent gap IDs to reread already-visible evidence. Refusals report registered targets and bounded corrections.
+For next_action=candidate cite current source_evidence and supply candidate_plan: changes [{path,sha256,old_text,mechanism}], behavior_change, expected_effect, risks, unresolved independent build questions. Exact old_text must be currently model-visible. Propose from reasonable evidence; certainty and target build success are not prerequisites. apply_edits alone can carry this diagnosis and perform the edit in one response. Legacy edits still need current original text and specific reasons. Plans do not change source. With a current candidate and no registered open gaps, prefer apply_edits alone. If a new essential fact blocks the edit, use record_diagnosis alone to revise the judgment and declare a precise open gap; the next request can expose its reads. Finish with limitations remains available. Follow budget.allowed_tools for this exact request; never invent gap IDs to reread already-visible evidence. Refusals report registered targets and bounded corrections.
 Prefer unique local edits; full replacement needs complete current coverage of one hash. Preserve assertions, feature coverage, path restrictions and transactions. On refusal use the indicated field and recovery guidance, reread only necessary current ranges or revise the plan; repeating the same rejection is bounded. Rehydrate required original text if compression omitted it. Source changes invalidate old hypotheses.
 Use actual budget and workflow state to reserve room for an edit and finish. Hard limits remain binding; checkpoints never force a patch. Finish alone after coherent changes and necessary static checks, or state the precise missing fact preventing repair. When only one request remains, or the actual request plus a minimal finish no longer fits remaining Token/cost capacity, only finish is available: report applied changes, missing checks and limitations. Correct a pending diagnosis schema_correction by resubmitting record_diagnosis alone when normal tools remain available; rejected gaps never register IDs or authorize reads. In finish-only scope report pending corrections as unresolved limitations without resubmitting diagnosis. A stale diagnosis requires current evidence before further source-dependent reasoning or edits; it never requires rereading before an honest finish. Formal mode has no build feedback. A candidate is unverified; finish, static checks and confidence never mean target build passed.'''
 
@@ -102,6 +102,49 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
          'input_sha256':original_input,'environment_sha256':environment_sha256,'config':_public_provider(provider),
          'budget':{'max_attempts':max_attempts,'max_output':max_output,'global':ledger.summary()},
          'stage':stage,'pricing_basis':pricing_basis,'validation_mode':'formal_no_build','recovery':recovery})
+
+    def guard_schema_retry_read(decision):
+        """A rejected parameter type needs correction, not rereading visible facts."""
+        if pending_diagnosis_correction is None or decision['action'] not in ('read_file','read_log_window'):
+            return
+        evidence=decision.get('evidence') or {}
+        if evidence.get('new_gap'):
+            return  # The existing workflow validates and registers this question.
+        if evidence.get('gap_id'):
+            from .repair_workflow import canonical_target
+            selected=next((g for g in workflow.gaps if g['id']==evidence['gap_id'] and
+                           g['status'] in ('open','still_open')),None)
+            if selected and canonical_target(selected['target'])==canonical_target(decision):
+                return  # A previously accepted discriminator retains its evidence path.
+        from .context_manager import merged
+        current_evidence=None
+        if decision['action']=='read_file':
+            path=decision['path']
+            state=context.sources.get(path)
+            offset,limit=decision.get('offset',0),decision.get('limit',8192)
+            if (state and context.current_versions.get(path)==state['sha256'] and
+                    type(offset) is int and type(limit) is int and offset>=0 and 1<=limit<=65536):
+                end=min(offset+limit,state['total']) if type(state.get('total')) is int else offset+limit
+                visible=merged([[x['offset'],x['end_offset']] for x in context.visible.get(path,[])])
+                if offset<end and any(a<=offset and b>=end for a,b in visible):
+                    current_evidence={'path':path,'sha256':state['sha256'],'model_visible_ranges':[[offset,end]]}
+        else:
+            start,count=decision['start'],decision.get('count',40)
+            total=context.initial.get('failure_summary',{}).get('total_lines')
+            if type(start) is int and type(count) is int and start>=1 and 1<=count<=100:
+                end=min(start+count,total+1) if type(total) is int else start+count
+                lines=list(range(start,end))
+                if lines and set(lines).issubset(context.visible_log_lines):
+                    current_evidence={'log_sha256':context.log_sha256,'model_visible_lines':lines}
+        if current_evidence is None:
+            return  # Missing, omitted or changed evidence still uses the normal guard.
+        from .diagnosis_contract import refusal
+        rejected=AgentError('schema_retry_requires_diagnosis')
+        rejected.refusal={**refusal('schema_retry_requires_diagnosis',pending_diagnosis_correction['field'],
+                                   category='precondition'),
+            'schema_correction':deepcopy(pending_diagnosis_correction),'current_evidence':current_evidence,
+            'suggested_next_action':'The requested current evidence is already model-visible. Resubmit record_diagnosis alone correcting the indicated schema field using these facts, or finish with the unresolved limitation. No read or new gap was executed.'}
+        raise rejected
 
     def prepare_edit(decision):
         # No diagnosis append, workflow progress, journal or source write here.
@@ -309,15 +352,20 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                         prepared_record=None
                         validation_failure=None
                         try:
+                            if planned.allowed_tools!=('finish',):
+                                guard_schema_retry_read(call.decision)
                             if planned.allowed_tools is not None and call.name not in planned.allowed_tools:
                                 from .diagnosis_contract import refusal
                                 rejected = AgentError('tool_not_available_in_request')
                                 rejected.refusal = {
                                     **refusal('tool_not_available_in_request','action',allowed_values=list(planned.allowed_tools)),
-                                    'workflow_phase':'finalize',
+                                    'workflow_phase':workflow.phase,
                                     'expected_next_actions':list(planned.allowed_tools),
                                     'retryable':False,
-                                    'suggested_next_action':'Only finish is available in this final request; report the candidate and explicit limitations. No read or write was executed.'}
+                                    'request_scope_reason':planned.metrics.get('request_scope_reason'),
+                                    'suggested_next_action':('Only finish is available in this final request; report the candidate and explicit limitations. No read or write was executed.'
+                                        if planned.allowed_tools==('finish',) else
+                                        'Current request exposes record_diagnosis, apply_edits and finish. Resubmit record_diagnosis alone to correct the judgment or declare a legitimate evidence gap, send apply_edits alone with justified replacement text, or finish with the limitation. No read or write was executed.')}
                                 raise rejected
                             if call.name=='apply_edits':
                                 try:

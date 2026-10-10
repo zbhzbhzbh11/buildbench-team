@@ -1,0 +1,157 @@
+"""Current evidence narrows the actual wire while preserving correction/finish."""
+from copy import deepcopy
+import json
+import unittest
+
+from src.budget import CaseBudget
+from src.common import digest
+from src.controller import SYSTEM
+from src.diagnosis import Diagnosis
+from src.repair_workflow import RepairWorkflow
+from src.tests import test_early_finish_capacity as capacity_fixture
+from src.tests import test_runtime as runtime_fixture
+from src.tests.test_repair_workflow import diagnosis, gap, PATH, HASH
+
+
+class ActionScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = capacity_fixture.EarlyFinishCapacityTests(methodName='runTest')
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.context = self.fixture.context
+        self.context.initial['failure_summary']['total_lines'] = 1
+        self.context.sync({PATH: HASH})
+        self.context.observe('read_file', {}, {'ok': True, 'path': PATH, 'sha256': HASH,
+            'offset': 0, 'content': 'int value = 1;\n', 'total': 15})
+        self.workflow = RepairWorkflow()
+        self.context.rebuild(0, {'remaining_calls': 6})
+
+    def candidate(self, data=None):
+        record = Diagnosis({'total_lines': 1}, {}).record(data or diagnosis(), {PATH: HASH})
+        self.workflow.record(record, self.context)
+        self.context.diagnosis = record
+        self.context.workflow = self.workflow.state()
+
+    def correction(self):
+        self.context.workflow['schema_correction'] = {'action': 'record_diagnosis',
+            'field': 'diagnosis.candidate_plan.risks', 'expected_type': 'string',
+            'submit_alone': True, 'rejected_gaps_registered': False}
+
+    def plan(self, **options):
+        return self.fixture.plan(CaseBudget(token_limit=options.pop('tokens', 80000)),
+            workflow=self.workflow, **options)
+
+    def wire_names(self, plan):
+        return [tool['function']['name'] for tool in json.loads(plan.body)['tools']]
+
+    def test_ready_candidate_wire_omits_reads_without_executing_or_finalizing(self):
+        self.candidate()
+        before = deepcopy(self.context.audit)
+        plan = self.plan()
+        self.assertIsNone(plan.code)
+        self.assertEqual(self.wire_names(plan), ['record_diagnosis', 'apply_edits', 'finish'])
+        self.assertEqual(set(plan.allowed_tools), {'record_diagnosis', 'apply_edits', 'finish'})
+        self.assertEqual(plan.metrics['workflow_phase'], 'candidate')
+        self.assertIsNone(plan.metrics['finalize_reason'])
+        self.assertIn('finish_capacity', plan.metrics)
+        self.assertTrue(plan.metrics['finish_capacity']['normal_and_finish_fit_tokens'])
+        facts = json.loads(plan.history[0]['content'])
+        self.assertNotIn('final_call', facts)
+        self.assertEqual(set(facts['budget']['allowed_tools']), {'record_diagnosis', 'apply_edits', 'finish'})
+        self.assertEqual(self.context.audit, before)
+        self.assertEqual(self.fixture.ledger.summary()['attempts'], 0)
+        self.assertEqual(plan.metrics['reserved_tokens'], len(plan.body) + 512 + plan.max_output)
+        self.assertEqual(plan.body, self.fixture.provider.prepare(SYSTEM, plan.history,
+            plan.max_output, allowed_tools=plan.allowed_tools))
+
+    def test_pending_field_correction_omits_known_reads_but_keeps_legacy_edit_and_finish(self):
+        self.correction()
+        plan = self.plan()
+        self.assertIsNone(plan.code)
+        self.assertEqual(self.wire_names(plan), ['record_diagnosis', 'apply_edits', 'finish'])
+        self.assertNotEqual(plan.metrics['workflow_phase'], 'finalize')
+        facts = json.loads(plan.history[0]['content'])
+        self.assertNotIn('final_call', facts)
+        self.assertEqual(facts['repair_workflow']['schema_correction']['expected_type'], 'string')
+        self.assertIn('finish_capacity', plan.metrics)
+
+    def test_open_gap_restores_read_tools_even_with_existing_candidate(self):
+        self.candidate(diagnosis('candidate', [gap()]))
+        plan = self.plan()
+        self.assertIn('read_file', self.wire_names(plan))
+        self.assertIn('read_log_window', self.wire_names(plan))
+        self.assertIsNone(plan.allowed_tools)
+
+    def test_changed_source_keeps_read_available_and_never_reuses_candidate_scope(self):
+        self.candidate()
+        self.context.sync({PATH: digest(b'changed source\n')})
+        self.workflow.before_request(self.context, CaseBudget().summary(), 6)
+        plan = self.plan()
+        self.assertIn('read_file', self.wire_names(plan))
+        self.assertIsNone(plan.allowed_tools)
+
+    def test_pending_correction_with_omitted_source_keeps_read_tools(self):
+        # 30k supplemental data is not protected by an accepted candidate;
+        # the last exact source page cannot all fit level-2 source quota.
+        text = 'x' * 30000
+        version = digest(text.encode())
+        self.context.sync({PATH: version})
+        self.context.observe('read_file', {}, {'ok': True, 'path': PATH, 'sha256': version,
+            'offset': 0, 'content': text, 'total': len(text)})
+        self.correction()
+        plan = self.plan(tokens=47000)
+        self.assertIsNone(plan.code)
+        self.assertIn('read_file', self.wire_names(plan))
+        self.assertIsNone(plan.allowed_tools)
+
+    def test_last_call_overrides_candidate_and_pending_correction_scope(self):
+        self.candidate()
+        self.correction()
+        plan = self.plan(remaining_calls=1)
+        self.assertEqual(self.wire_names(plan), ['finish'])
+        self.assertEqual(plan.allowed_tools, ('finish',))
+        facts = json.loads(plan.history[0]['content'])
+        self.assertTrue(facts['repair_workflow']['schema_correction']['deferred_until_resumed'])
+        self.assertEqual(facts['final_call']['reason'], 'last_call')
+
+    def test_capacity_still_selects_real_finish_before_candidate_can_exhaust_room(self):
+        self.candidate()
+        plan = self.plan(tokens=17000)
+        self.assertEqual(self.wire_names(plan), ['finish'])
+        self.assertEqual(plan.metrics['finalize_reason'], 'token_capacity')
+        self.assertIn('finish_capacity', plan.metrics)
+        self.assertEqual(self.fixture.ledger.summary()['attempts'], 0)
+
+
+class ActionScopeRuntimeTests(unittest.TestCase):
+    def test_candidate_can_revise_judgment_register_gap_and_then_read_without_extra_budget(self):
+        fixture = runtime_fixture.RuntimeTests(methodName='runTest')
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        observed_gap = gap(path=PATH)
+
+        def revise(history):
+            facts = json.loads(history[0]['content'])
+            self.assertEqual(set(facts['budget'].get('allowed_tools', [])),
+                {'record_diagnosis', 'apply_edits', 'finish'})
+            return {'action': 'record_diagnosis', 'diagnosis': diagnosis('fill_gap', [observed_gap])}
+
+        report, provider, ledger = fixture.run_script([
+            {'action': 'read_file', 'path': PATH},
+            {'action': 'record_diagnosis', 'diagnosis': diagnosis()}, revise,
+            {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 100,
+             'evidence': {'gap_id': 'G1', 'reason': 'Check the newly registered discriminator'}},
+            {'action': 'finish', 'message': 'No applied candidate; target unverified.'}], max_attempts=6)
+        wire = json.loads(provider.bodies[3])
+        self.assertIn('read_file', [tool['name'] for tool in wire['tools']])
+        audit = json.loads((fixture.output / 'history.json').read_text())
+        receipts = [json.loads(item['output']) for item in audit if item.get('type') == 'function_call_output']
+        self.assertTrue(receipts[3]['ok'])
+        self.assertEqual(ledger.summary()['attempts'], 5)
+        self.assertEqual(fixture.file.read_bytes(), b'int value = 1;\n')
+        self.assertEqual(report['termination']['kind'], 'model_finished')
+        self.assertFalse(report['candidate']['modified_paths'])
+
+
+if __name__ == '__main__':
+    unittest.main()

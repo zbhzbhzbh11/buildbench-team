@@ -273,7 +273,10 @@ class FinishRuntimeTests(unittest.TestCase):
         def refusal_seen(history):
             facts=json.loads(history[0]['content'])
             receipt=facts['latest_tool_receipts'][0]
-            self.assertEqual(receipt.get('expected_next_actions'),['apply_edits','finish'])
+            self.assertEqual(set(receipt.get('expected_next_actions',[])),{'apply_edits','record_diagnosis','finish'})
+            self.assertEqual(receipt.get('error_code'),'tool_not_available_in_request')
+            self.assertEqual(receipt.get('workflow_phase'),'candidate')
+            self.assertEqual(receipt.get('request_scope_reason'),'candidate_execution')
             self.assertIn('apply_edits alone',receipt.get('suggested_next_action',''))
             return [{'action':'read_file','path':PATH,'evidence':{'gap_id':'changed-id','reason':'Changed prose'}},
                 {'action':'read_log_window','start':1,'count':1,'evidence':{'gap_id':'changed-log-id','reason':'Changed log prose'}}]
@@ -298,8 +301,15 @@ class FinishRuntimeTests(unittest.TestCase):
         self.assertEqual(report['requests'][-1]['workflow_phase'],'finalize')
         self.assertEqual(report['candidate']['verification_status'],'unverified')
         self.assertEqual(self.fixture.file.read_bytes(),b'int value = 2;\n')
-        refusals=[x for x in self.receipts() if x.get('error_code')=='active_gap_required']
+        refusals=[x for x in self.receipts() if x.get('error_code')=='tool_not_available_in_request']
         self.assertEqual(len(refusals),4)
+        audit=json.loads((self.fixture.output/'history.json').read_text())
+        calls=[x for x in audit if x.get('type')=='function_call']
+        outputs={x['call_id']:json.loads(x['output']) for x in audit if x.get('type')=='function_call_output'}
+        self.assertEqual(len(calls),len(outputs))
+        self.assertEqual({x['call_id'] for x in calls},set(outputs))
+        for tool in ('read_file','read_log_window'):
+            self.assertEqual(sum(outputs[x['call_id']].get('ok',False) for x in calls if x['name']==tool),1)
         self.assertFalse(any(x.get('root_cause_confirmed') for x in report['diagnosis']))
 
     def test_no_candidate_finish_reports_limitations_without_writes(self):
