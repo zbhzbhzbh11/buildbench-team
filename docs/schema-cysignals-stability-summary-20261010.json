@@ -1,0 +1,146 @@
+{
+  "schema_version": "schema-cysignals-stability-delivery.1",
+  "run_id": "20261010T122049",
+  "branch": "feature/fullfile-evident-success-first",
+  "start_commit": "be625ca11e96d172ba1f9ea9fa7481f08a52398e",
+  "tested_B_commit": "7f2d44cc9ccfdec62408e7fcc68aa2210a0c5b3d",
+  "code_commits": [
+    "47db3c103845fbbbb578864f006e079fe8f8a240",
+    "7f2d44cc9ccfdec62408e7fcc68aa2210a0c5b3d"
+  ],
+  "agent_version": "0.4.5",
+  "formal_contract_regression_passed": true,
+  "bounded_correction_regression_passed": true,
+  "timing_root_cause_status": "unresolved",
+  "clock_instability_confirmed": true,
+  "deepseek_synthetic_smoke_passed": true,
+  "initial_failure_reproduced_twice": false,
+  "local_case_tests_can_start": false,
+  "real_AB_status": "not_run",
+  "real_candidate_verified": false,
+  "official_ready": "not_checked_this_run",
+  "official_prior_ready_passed": false,
+  "smoke": {
+    "http_attempts": 3,
+    "input_tokens": 24759,
+    "output_tokens": 1158,
+    "known_tokens": 25917,
+    "cost_cny_conservative": "0.058782",
+    "unknown_usage": 0,
+    "elapsed_seconds": 6.783,
+    "actual_actions": [
+      "read_file",
+      "read_log_window",
+      "apply_edits",
+      "finish"
+    ],
+    "all_call_ids_paired": true,
+    "actual_transaction_committed": true,
+    "independent_finish": true,
+    "remaining_case_tokens": 54083,
+    "candidate_validation": "unverified"
+  },
+  "history": [
+    {
+      "run_id": "20261009T221525",
+      "http_attempts": 16,
+      "build_calls": 1,
+      "cost_cny": "0.250018",
+      "all_associated_evidence_hashes_unchanged": true
+    },
+    {
+      "run_id": "20261010T100514",
+      "http_attempts": 0,
+      "build_calls": 1,
+      "cost_cny": "0",
+      "all_associated_evidence_hashes_unchanged": true
+    },
+    {
+      "run_id": "20261010T113220",
+      "http_attempts": 6,
+      "build_calls": 3,
+      "cost_cny": "0.125228",
+      "all_associated_evidence_hashes_unchanged": true
+    }
+  ],
+  "cumulative": {
+    "associated_http_attempts": 25,
+    "associated_build_calls": 5,
+    "associated_cost_cny_conservative": "0.434028"
+  },
+  "this_run_budget": {
+    "http_used": 3,
+    "http_limit": 6,
+    "cny_estimated_used": "0.058782",
+    "cny_limit": 3,
+    "full_builds_used": 0,
+    "full_builds_limit": 4,
+    "directed_used": 9,
+    "directed_limit": 12,
+    "timing_fix_schemes_used": 0,
+    "timing_fix_schemes_limit": 3,
+    "smoke_attempts_used": 1,
+    "smoke_attempts_limit": 2,
+    "http_remaining": 3,
+    "cny_estimated_remaining": "2.941218",
+    "full_builds_remaining": 4,
+    "directed_remaining": 3,
+    "schemes_remaining": 3,
+    "stop_precedes_unused_budget": true
+  },
+  "configuration_sha256": "727a8706bf96bbb959aa0dfbaa1c1ed5d4be322b37968c6934a041c91156a5a4",
+  "root_cause": {
+    "root_cause_status": "unresolved",
+    "clock_instability_confirmed": true,
+    "timing_evidence_sha256": "01b9c59a33ac4adc26e0bd9c4ed30a2b6466396a77afd043a834c30be7ce6077",
+    "mitigation_verified": false,
+    "shared_host_intervention_required": true,
+    "local_case_tests_can_start": false
+  },
+  "gate": {
+    "production_case_ready_exit_code": 1,
+    "production_log": "case-ready-gate.log",
+    "actual_report": "host_harness_failure FileNotFoundError",
+    "missing_final_controls": [
+      "final-1.json",
+      "final-2.json"
+    ],
+    "independent_timing_gate_reason": "doctest_preflight_unresolved",
+    "case_ready_file_exists": false,
+    "shared_host_stop_condition": true,
+    "local_case_tests_can_start": false
+  },
+  "credential_scan": {
+    "passed": true,
+    "scanned_files": 397,
+    "package_entries": 43,
+    "scope": [
+      "new raw evidence",
+      "new native task tree",
+      "current formal Agent",
+      "expanded package bytes"
+    ],
+    "method": "exact controlled credential bytes, memory only; no credential, digest or length saved"
+  },
+  "review": {
+    "fresh_reviewers": 1,
+    "important": 3,
+    "minor": 1,
+    "fixed": 4,
+    "fix_passes": 1,
+    "deferred": [],
+    "declined": []
+  },
+  "minimal_next_decision": "Authorize shared WSL/host clock maintenance in an agreed window; after stable-clock evidence, budget two independent original controls. No current A/B permission.",
+  "evidence_root": "D:/竞赛/build-bench/测试结果/schema-cysignals-stability-20261010T122049",
+  "package": {
+    "sha256": "95f2f5c870026ddec2f03e129e95d9bec02e3169c390d638f9a720b0ec2664ad",
+    "bytes": 133638,
+    "files": 43,
+    "check_passed": true,
+    "byte_match": true,
+    "sensitive_scan_passed": true
+  },
+  "evidence_index_sha256": "91a1598a749f5c95ae2bbe05488159e3d5a7249fb81446d8e80e749ad9242ebc",
+  "raw_summary_sha256": "ff287614da9bf622ad2384d67595a8fd77be0fba74978226976e0f4dc01069df"
+}
