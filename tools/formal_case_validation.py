@@ -321,7 +321,7 @@ gcc --version > /results/gcc-version.txt
 dpkg --version > /results/dpkg-version.txt
 printf build > /results/phase
 set +e
-DEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage -b -uc -us
+PYTHONUNBUFFERED=1 DEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage -b -uc -us
 build_exit=$?
 set -e
 if [ "$build_exit" -ne 0 ]; then exit "$build_exit"; fi
@@ -330,6 +330,42 @@ for file in /build/*.changes /build/*.deb /build/*.ddeb /build/*.buildinfo; do
   if [ -f "$file" ]; then cp "$file" /results/; fi
 done
 '''
+
+
+def build_configuration():
+    return {'schema_version':'formal-build-configuration.1','build_script_sha256':digest(BUILD_SCRIPT.encode()),
+            'cpus':'2','memory':'4g','pids_limit':'1024','source_mount':'read_only',
+            'environment':{'DEBIAN_FRONTEND':'noninteractive','DEB_BUILD_OPTIONS':'parallel=2','PYTHONUNBUFFERED':'1'}}
+
+
+def capture_test_diagnostics(container,output):
+    """Only fixed test/build files, collected before cleanup; never change build status."""
+    output=no_links(output)
+    output.mkdir()
+    names=('rundoctests.py','debian/rules','debian/adhoc/tests/check-doctest',
+           'build/dh-test-auto_build-bare.sh','build/dh-test-auto_build-pari.sh',
+           'src/cysignals/alarm.pyx','src/cysignals/pselect.pyx','src/cysignals/pysignals.pyx','src/cysignals/signals.pyx')
+    files=[]
+    for name in names:
+        destination=output/name
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        # Stream the archive under a fixed cap instead of buffering arbitrary
+        # container output. Archives are retained as evidence, never extracted.
+        archive=destination.with_name(destination.name+'.tar')
+        with tempfile.TemporaryFile() as stream:
+            proc=subprocess.run(['docker','cp',container+':/build/repo/'+name,'-'],stdout=stream,stderr=subprocess.DEVNULL,timeout=30)
+            stream.seek(0)
+            data=stream.read(2*1024*1024+1)
+            code=proc.returncode
+        if len(data)>2*1024*1024:
+            files.append({'name':name,'status':'size_limit'})
+            continue
+        if code==0:
+            archive.write_bytes(data)
+            files.append({'name':name,'status':'collected','bytes':len(data),'sha256':digest(data)})
+        else:
+            files.append({'name':name,'status':'unavailable','exit_code':code})
+    return {'status':'collected','files':files}
 
 
 def docker_command(source_dir,artifacts,case,container,timeout=1800):
@@ -697,7 +733,7 @@ def to_build_feedback(validation,output):
     return feedback
 
 
-def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None):
+def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
     if output.exists() or output.is_relative_to(source) or source.is_relative_to(output):
@@ -706,6 +742,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         if not isinstance(value,str) or not re.fullmatch(r'[a-f0-9]{64}',value):
             raise ValueError('missing_candidate_or_environment_hash')
     profile=build_profile(case)
+    if type(diagnostics) is not bool:
+        raise ValueError('invalid_diagnostics_option')
+    configuration=build_configuration()
     source_inventory=tree_state(source)
     actual_candidate=tree_digest({'input/'+name:info for name,info in source_inventory.items()})
     if actual_candidate!=candidate_sha256:
@@ -725,8 +764,10 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
                                              'environment_sha256':environment_sha256},sort_keys=True))
     meter.start(attempt_id)
     result={'schema_version':'formal-target-validation.1','case_id':case.get('case_id'),'attempt_id':attempt_id,
+            'source_dir':str(source),
             'candidate_sha256':candidate_sha256,'environment_sha256':environment_sha256,'source_tree_sha256':tree_digest(source_inventory),
             'profile':profile,'container':container,'timeout_seconds':timeout,'command':command,
+            'build_configuration':configuration,'build_configuration_sha256':tree_digest(configuration),
             'status':'environment_error','verification_status':'unverified'}
     write_json(output/'launch.json',result)
     started,executable_missing,cleanup_ok=time.monotonic(),False,False
@@ -757,7 +798,8 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
             if ordinary(artifacts/'target-architecture.txt').read_text().strip()!=profile['architecture']:
                 raise ValueError('target_toolchain_architecture_mismatch')
             result['toolchain']={name:file_digest(ordinary(artifacts/name)) for name in toolchain_names}
-            result['validation_environment_sha256']=tree_digest({'profile':profile,'image':result['image'],'toolchain':result['toolchain']})
+            result['validation_environment_sha256']=tree_digest({'profile':profile,'image':result['image'],'toolchain':result['toolchain'],
+                                                                'build_configuration':configuration})
         if state['ExitCode']!=0:
             environment=state['ExitCode'] in {124,137} or phase in {'starting','repositories','dependencies','copy'}
             result.update(status='environment_error' if environment else 'build_failed',reason='target_build_exit_'+str(state['ExitCode']))
@@ -783,6 +825,11 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         result.update(status='invalid_artifacts' if result.get('exit_code')==0 else 'environment_error',
                       reason=type(exc).__name__+':'+str(exc)[:300])
     finally:
+        if diagnostics:
+            try:
+                result['diagnostics']=capture_test_diagnostics(container,output/'test-diagnostics')
+            except (OSError,ValueError,subprocess.SubprocessError):
+                result['diagnostics']={'status':'collection_failed'}
         try:
             removed=subprocess.run(['docker','rm','-f',container],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30)
             cleanup_ok=removed.returncode==0

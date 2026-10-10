@@ -3,6 +3,90 @@ from unittest.mock import patch
 
 
 class WorkflowExperimentTests(unittest.TestCase):
+    def test_interface_freeze_is_independent_but_cannot_authorize_case(self):
+        m=self.module()
+        freeze=m.interface_conditions('b',{'B':'snapshot'},'schema','knowledge','synthetic','environment','accounting')
+        m.assert_interface_conditions(freeze,copy.deepcopy(freeze))
+        self.assertNotIn('original_control',freeze)
+        with self.assertRaises(ValueError):m.assert_conditions(freeze,freeze)
+        for key in ('code_commit','agent_hashes','tool_schema_sha256','knowledge_sha256','synthetic_input_sha256',
+                    'synthetic_environment_sha256','accounting_identity_sha256','model','budget'):
+            changed=copy.deepcopy(freeze);changed[key]='changed'
+            with self.subTest(key=key),self.assertRaises(ValueError):m.assert_interface_conditions(freeze,changed)
+
+    def test_preflight_caps_and_missing_ledger_fail_closed(self):
+        m=self.module()
+        self.assertEqual(m.PREFLIGHT_BUDGET['total_http'],6)
+        self.assertEqual(m.PREFLIGHT_BUDGET['smoke_attempts'],2)
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            paths=m.preflight_paths(root,root,'20261010T113220')
+            with self.assertRaises(ValueError):m.check_preflight_accounting(paths)
+            self.assertFalse(paths['ledger'].exists())
+
+    def test_case_readiness_requires_two_causal_controls_and_same_B_smoke(self):
+        m=self.module()
+        result={'status':'build_failed','phase':'build','source_tree_sha256':'source','candidate_sha256':'candidate',
+                'environment_sha256':'formal','validation_environment_sha256':'actual','build_configuration_sha256':'config',
+                'profile':{'platform':'linux/amd64'},'cleanup_confirmed':True,'attempt_id':'1','source_dir':'/original-1'}
+        controls=[{'result':copy.deepcopy(result),'failure_reproduced':True,'shared_error_signatures':["help2man: can't get `--help' info"]} for _ in range(2)]
+        controls[1]['result'].update(attempt_id='2',source_dir='/original-2')
+        interface={'code_commit':'B','agent_hashes':{'B':'snapshot'}}
+        smoke={'interface_passed':True,'code_commit':'B','agent_hashes':{'B':'snapshot'}}
+        m.assert_preflight_ready(controls,interface,smoke)
+        for bad in (controls[:1], [controls[0],controls[0]], [controls[0],dict(controls[1],failure_reproduced=False)],
+                    [controls[0],dict(controls[1],result=dict(result,validation_environment_sha256='other'))],
+                    [dict(c,shared_error_signatures=['make: *** Error 2']) for c in controls]):
+            with self.assertRaises(ValueError):m.assert_preflight_ready(bad,interface,smoke)
+        with self.assertRaises(ValueError):m.assert_preflight_ready(controls,interface,dict(smoke,code_commit='old'))
+
+    def test_completed_build_evidence_rejects_reset_meter(self):
+        m=self.module()
+        from agent.src.budget import Ledger
+        from tools.formal_case_validation import BuildMeter
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);paths=m.preflight_paths(root,root/'home','20261010T113220')
+            paths['raw'].mkdir(parents=True)
+            Ledger(paths['ledger'],max_cny=3,max_attempts=6,provider_limits={'deepseek':6})
+            BuildMeter(paths['meter'],max_build_calls=4)
+            m.save_new(paths['raw']/'diagnostic-1.json',{'result':{'attempt_id':'spent','status':'build_failed','cleanup_confirmed':True}})
+            with self.assertRaises(ValueError):m.check_preflight_accounting(paths)
+
+    def test_prepared_AB_requires_production_ready_evidence(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises((ValueError,FileNotFoundError)):
+                m.check_case_ready(pathlib.Path(directory),pathlib.Path(directory),'20261010T113220')
+
+    def test_generic_make_exit_is_not_a_causal_signature(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            path=pathlib.Path(directory)/'build.log'
+            path.write_text('make[1]: *** [check-doctest] Error 1\nmake: *** [binary] Error 2\n')
+            self.assertEqual(m.helpers.failure_signatures(path),set())
+
+    def test_preflight_smoke_enters_without_case_freeze_or_control(self):
+        m=self.module()
+        from agent.src.budget import Ledger
+        from tools.formal_case_validation import BuildMeter
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);paths=m.preflight_paths(root,root/'home','20261010T113220')
+            paths['raw'].mkdir(parents=True);paths['native'].mkdir(parents=True)
+            m.save_new(paths['raw']/'preparation.json',{'history':[]})
+            Ledger(paths['ledger'],max_cny=3,max_attempts=6,provider_limits={'deepseek':6})
+            BuildMeter(paths['meter'],max_build_calls=4)
+            host=root/'repo';(host/'tools').mkdir(parents=True)
+            names=('formal_case_validation.py','deepseek_repair_workflow_experiment.py')
+            for name in names:(host/'tools'/name).write_text('fixture')
+            freeze=m.interface_conditions('B',{'B':'snapshot'},'schema','knowledge','input','env','accounting')
+            freeze['host_hashes']={n:m.sha_file(host/'tools'/n) for n in names}
+            m.save_new(paths['raw']/'interface-freeze.json',freeze)
+            with patch.object(m,'REPO',host),patch.object(m,'current_interface',return_value=freeze),patch.object(m,'execute_model_phase') as execute:
+                m.preflight_interface(paths,'smoke')
+                execute.assert_called_once_with(paths,freeze,'smoke',attempt_name='smoke-1',ledger_cap=6)
+                with self.assertRaises(ValueError):m.preflight_interface(paths,'A')
+            self.assertFalse((paths['raw']/'freeze.json').exists())
+            self.assertFalse((paths['raw']/'original-control.json').exists())
     def test_verified_repair_uses_roundtrip_helper_status_and_bound_environment(self):
         m=self.module()
         replay={'modified_paths':['input/main.c']}

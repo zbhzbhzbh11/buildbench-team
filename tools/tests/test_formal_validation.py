@@ -14,6 +14,48 @@ from unittest.mock import patch
 
 
 class FormalValidationTests(unittest.TestCase):
+    def test_unbuffered_build_and_configuration_are_bound(self):
+        m=self.module()
+        self.assertIn('PYTHONUNBUFFERED=1',m.BUILD_SCRIPT)
+        config=m.build_configuration()
+        self.assertEqual(config['build_script_sha256'],hashlib.sha256(m.BUILD_SCRIPT.encode()).hexdigest())
+        self.assertEqual(config['environment']['PYTHONUNBUFFERED'],'1')
+
+    def test_unbuffered_child_failure_keeps_expected_actual_and_exit(self):
+        import sys
+        script="import os; print('Failed example: expected True; actual False'); os._exit(23)"
+        captured=[]
+        for value in ('0','1'):
+            result=subprocess.run([sys.executable,'-c',script],env={**os.environ,'PYTHONUNBUFFERED':value},
+                                  stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20)
+            self.assertEqual(result.returncode,23)
+            captured.append(result.stdout)
+        self.assertEqual(captured[0],b'')
+        self.assertIn(b'expected True; actual False',captured[1])
+
+    def test_diagnostic_collection_precedes_cleanup_and_cannot_verify_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            m,source,case,output,commands=self.validation_fixture(root,success=False)
+            meter=m.BuildMeter(root/'meter.json')
+            candidate=m.tree_digest({'input/'+p:v for p,v in m.tree_state(source).items()})
+            env={'target_arch':'aarch64'}
+            env_hash=hashlib.sha256((json.dumps(env,ensure_ascii=False,indent=2)+'\n').encode()).hexdigest()
+            order=[]
+            def collect(*args):
+                order.append('collect')
+                raise OSError('diagnostic collection failed')
+            def command(cmd,**kwargs):
+                if cmd[:3]==['docker','rm','-f']:order.append('cleanup')
+                return commands(cmd,**kwargs)
+            with patch.object(m,'capture_test_diagnostics',side_effect=collect),patch.object(m.subprocess,'run',side_effect=command):
+                result=m.validate_target(source,case,output,meter,candidate,env_hash,environment=env,diagnostics=True)
+            self.assertEqual(order,['collect','cleanup'])
+            self.assertEqual(result['exit_code'],1)
+            self.assertEqual(result['status'],'build_failed')
+            self.assertEqual(result['verification_status'],'unverified')
+            self.assertEqual(result['diagnostics']['status'],'collection_failed')
+            self.assertEqual(result['build_configuration_sha256'],m.tree_digest(m.build_configuration()))
     def module(self):
         self.assertIsNotNone(importlib.util.find_spec('tools.formal_case_validation'), 'host validation backend missing')
         from tools import formal_case_validation
