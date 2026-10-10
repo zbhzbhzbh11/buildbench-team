@@ -74,12 +74,9 @@ class RepairEvidenceTests(unittest.TestCase):
         original.write_text("old failure", encoding="utf-8")
         latest.write_text("new failure", encoding="utf-8")
         server.server_state["latest_logs"]["failed_demo"] = str(latest)
-        with patch.object(server, "RunAnomalyDetection") as detector:
-            detector.return_value.run_anomaly_detection.return_value = ["new failure"]
-            result = server.log_anomaly_detection_tool(str(self.source), str(latest))
-
-        self.assertEqual(result, ["new failure"])
-        self.assertEqual(Path(detector.call_args.kwargs["log_path"]), latest)
+        result = server.log_anomaly_detection_tool(str(self.source), str(latest))
+        self.assertEqual(Path(result['log_path']), latest)
+        self.assertEqual(result['log_sha256'], hashlib.sha256(latest.read_bytes()).hexdigest())
 
     def test_old_log_is_rejected_after_new_build_log_exists(self):
         original = self.source / "obs_log_original.txt"

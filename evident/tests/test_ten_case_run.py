@@ -267,6 +267,36 @@ class TenCaseRunTests(unittest.TestCase):
             self.assertEqual(len(commands), 10)
             self.assertTrue(result["cases"][selection["cases"][0]["directory"]]["model_environment_error"])
 
+    def test_transient_connection_error_does_not_skip_other_model_cases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            manifest,_=_fixture(Path(temp),count=2)
+            selection=load_selection(manifest)
+            run_dir=Path(temp)/'run';run_dir.mkdir()
+            config_path=Path(temp)/'config.json';config_path.write_text('{}',encoding='utf-8')
+            commands=[]
+            def fake_run(command,**kwargs):
+                commands.append(command)
+                name=command[command.index('--package')+1]
+                case_dir=Path(command[command.index('--output-dir')+1]);case_dir.mkdir(parents=True)
+                (case_dir/'report.json').write_text(json.dumps({'packages':{name:{'repair':{'status':'environment_error','reason':'APIConnectionError'}}},'summary':{'repair_attempted':1}}),encoding='utf-8')
+                return subprocess.CompletedProcess(command,0)
+            with patch('tools.validation.ten_case_run._run_case_process',side_effect=fake_run):
+                result=run_selection(selection,run_dir,config_path)
+            self.assertTrue(all('--repair' in c for c in commands))
+            self.assertTrue(all(v['model_environment_error'] for v in result['cases'].values()))
+
+    def test_baseline_only_api_skip_reports_api_cause_instead_of_build_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            manifest,_=_fixture(Path(temp),count=1);selection=load_selection(manifest)
+            run_dir=Path(temp)/'run';case=selection['cases'][0];name=case['directory']
+            case_dir=run_dir/'cases'/name;case_dir.mkdir(parents=True)
+            entry={'input':{'status':'ready'},'baseline':{'status':'match'},'build':{'reason':'rpmbuild failed'}}
+            (case_dir/'report.json').write_text(json.dumps({'packages':{name:entry}}),encoding='utf-8')
+            reason='Earlier API authentication failure; run baseline only'
+            (run_dir/'run.json').write_text(json.dumps({'cases':{name:{'status':'completed','model_environment_error':True,'reason':reason}}}),encoding='utf-8')
+            result=audit_selection(selection,run_dir)
+            self.assertEqual(result['cases'][name]['reason'],reason)
+
     def test_audit_rejects_missing_source_rpm_and_counts_all_cases(self):
         with tempfile.TemporaryDirectory() as temp:
             manifest, _ = _fixture(Path(temp))

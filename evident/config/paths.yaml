@@ -53,3 +53,10 @@ osc:
   repository:
   architecture: "riscv64"
   timeout_seconds: 3600
+
+# Trusted definitions outside candidate input. Empty registry produces functional pending.
+functional_review:
+  registry_path:
+  check_timeout_seconds: 120
+  candidate_timeout_seconds: 300
+  approved_test_migrations: []

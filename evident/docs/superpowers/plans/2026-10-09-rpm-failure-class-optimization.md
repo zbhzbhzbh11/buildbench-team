@@ -12,7 +12,7 @@
 
 **Related plan:** 2026-10-09-rpm-functional-regression-lean.md
 
-**Status:** 仅计划。合并后统一修改和测试，本次不执行、不启动模型请求。
+**Status:** 2026-10-09 已合并到 [统一实施计划](2026-10-09-rpm-repair-quality-merged.md)。本文件保留作背景，不再独立执行；不表示已经修改代码或启动模型请求。
 
 ## Global Constraints
 

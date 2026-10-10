@@ -10,7 +10,7 @@
 
 **Spec:** ../specs/2026-10-09-rpm-functional-regression-lean-design.md
 
-**Status:** 只制定计划。等待与十例失败优化计划合并，统一修改和测试；尚未实现或启动模型补测。
+**Status:** 2026-10-09 已合并到 [统一实施计划](2026-10-09-rpm-repair-quality-merged.md)。本文件保留作背景，不再独立执行；尚未实现或启动模型补测。
 
 ## Global Constraints
 

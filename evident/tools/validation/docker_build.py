@@ -2,6 +2,7 @@ import os
 import json
 import re
 import uuid
+import base64
 import shlex
 import subprocess
 from pathlib import Path
@@ -132,9 +133,25 @@ def _container_script(
     rpmbuild_defines: Optional[list[str]],
     target_python: Optional[str] = None,
     target_python_version: str = '3.13',
+    original_spec: str | None = None,
+    operation: str = 'build',
+    functional_checks: list | None = None,
 ) -> str:
+    nodeps_flag = "--nodeps" if rpmbuild_nodeps else ""
+    define_flags = ""
+    rpmbuild_defines = list(rpmbuild_defines or [])
+    if target_python:
+        rpmbuild_defines.extend([f'__python3 {target_python}', f'__python {target_python}',
+                                 '__cmake /tmp/evident-toolchain/cmake'])
+    if rpmbuild_defines:
+        define_flags = " \\\n  ".join(
+            f"--define {shlex.quote(str(item))}" for item in rpmbuild_defines
+        )
+        define_flags = f" \\\n  {define_flags}"
+
     quoted_spec = shlex.quote(spec_name)
     dependency_setup = ""
+    encoded_original = base64.b64encode((original_spec or "").encode("utf-8")).decode("ascii")
 
     if install_buildrequires:
         repo_setup = _repo_setup_script(repo_mirror, platform)
@@ -180,15 +197,36 @@ for macro_pkg in \\
   zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install -- "$macro_pkg" || true
 done
 
-if ! rpmspec -q --buildrequires /tmp/evident-normalized.spec > /tmp/buildrequires.txt; then
+if ! rpmspec -q --buildrequires{define_flags} /tmp/evident-normalized.spec > /tmp/buildrequires.txt; then
   echo "Build dependency parsing failed."
   exit 87
 fi
 
+printf '%s' '{encoded_original}' | base64 -d > /tmp/evident-original.spec
+if test -s /tmp/evident-original.spec; then
+  rpmspec -q --buildrequires{define_flags} /tmp/evident-original.spec > /tmp/original-requires.txt || rm -f /tmp/original-requires.txt
+fi
 while IFS= read -r req; do
   test -n "$req" || continue
   if ! zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install --dry-run -- "$req"; then
     echo "Build dependency unavailable: $req"
+    provider_rc=0
+    zypper --xmlout --non-interactive {zypper_gpg_flag} --no-refresh what-provides -- "$req" > /tmp/provider.xml || provider_rc=$?
+    # zypper uses 104 for a successful search with no matching capability.
+    if test "$provider_rc" = 0 || test "$provider_rc" = 104; then
+      test "$provider_rc" != 104 || provider_rc=104
+      python3 - "$req" '{str(bool(refresh_repositories)).lower()}' <<'PYDEP'
+import json,sys,xml.etree.ElementTree as ET
+from pathlib import Path
+try:
+    tree=ET.parse('/tmp/provider.xml')
+    missing=not bool(tree.findall('.//solvable')) and not bool(tree.findall('.//message[@type="error"]'))
+    original=Path('/tmp/original-requires.txt').read_text().splitlines()
+    print('EVIDENT_DEPENDENCY='+json.dumps(dict(requirement=sys.argv[1],repository_healthy=sys.argv[2]=='true',provider_missing=missing,original_requirements=original)))
+except Exception:
+    pass
+PYDEP
+    fi
     exit 88
   fi
   if ! zypper --non-interactive {zypper_gpg_flag} {zypper_refresh_flag} install -- "$req"; then
@@ -198,20 +236,20 @@ while IFS= read -r req; do
 done < /tmp/buildrequires.txt
 """
 
-    nodeps_flag = "--nodeps" if rpmbuild_nodeps else ""
-    define_flags = ""
-    rpmbuild_defines = list(rpmbuild_defines or [])
-    if target_python:
-        rpmbuild_defines.extend([f'__python3 {target_python}', f'__python {target_python}',
-                                 '__cmake /tmp/evident-toolchain/cmake'])
-    if rpmbuild_defines:
-        define_flags = " \\\n  ".join(
-            f"--define {shlex.quote(str(item))}" for item in rpmbuild_defines
-        )
-        define_flags = f" \\\n  {define_flags}"
-
+    from tools.validation.build_facts import facts_script
+    captured_facts = facts_script(rpmbuild_defines)
+    from tools.validation.functional_review import container_checks_script
+    quality_script = 'set +e\n'+container_checks_script(functional_checks or [])+'\nset -e'
+    operation_flag = '-bp' if operation == 'prepare' else '-ba'
+    after_prepare = "tar -cf /output/prepared.tar -C /tmp/rpmbuild BUILD\nexit 0" if operation == 'prepare' else ''
+    query_operation = ''
+    if operation.startswith('query:'):
+        from tools.validation.build_facts import query_script
+        _,kind,query=operation.split(':',2)
+        query_operation=query_script(kind,query,target_python or '/usr/bin/python3.13')+'\nexit 0'
     return f"""
 set -eo pipefail
+echo EVIDENT_STAGE=dependencies
 export LANG=C.UTF-8
 cd /workspace
 sed 's/\\r$//' {quoted_spec} > /tmp/evident-normalized.spec
@@ -219,6 +257,8 @@ sed 's/\\r$//' {quoted_spec} > /tmp/evident-normalized.spec
 {dependency_setup}
 
 {_environment_setup_script(target_python, target_python_version, install_buildrequires)}
+{captured_facts}
+{query_operation}
 
 if test -f /workspace/_constraints; then
   echo "Note: Docker validator does not enforce OBS _constraints."
@@ -231,7 +271,7 @@ mkdir -p /tmp/rpmbuild/BUILD /tmp/rpmbuild/BUILDROOT /tmp/rpmbuild/RPMS \\
 find /workspace -maxdepth 1 -type f ! -name '*.spec' ! -name 'obs_log_*' ! -name 'log_failed.txt' ! -name '*.log' -exec cp -a {{}} /tmp/rpmbuild/SOURCES/ \\;
 cp -a /tmp/evident-normalized.spec /tmp/rpmbuild/SPECS/{quoted_spec}
 
-rpmbuild -ba \\
+rpmbuild {operation_flag} \\
   {nodeps_flag} \\
   --define '_topdir /tmp/rpmbuild' \\
   --define '_sourcedir /tmp/rpmbuild/SOURCES' \\
@@ -241,6 +281,7 @@ rpmbuild -ba \\
   --define '_srcrpmdir /tmp/rpmbuild/SRPMS'{define_flags} \\
   /tmp/rpmbuild/SPECS/{quoted_spec}
 
+{after_prepare}
 mkdir -p /output/artifacts
 : > /output/artifacts.tsv
 find /tmp/rpmbuild/RPMS /tmp/rpmbuild/SRPMS -type f -name '*.rpm' -print0 |
@@ -250,6 +291,8 @@ while IFS= read -r -d '' built_rpm; do
   metadata="$(rpm -qp --qf '%{{NAME}}\t%{{ARCH}}\t%{{SOURCEPACKAGE}}\n' "$built_rpm")"
   printf '%s\t%s\n' "$relative" "$metadata" >> /output/artifacts.tsv
 done
+{quality_script}
+{captured_facts}
 """
 
 
@@ -363,6 +406,9 @@ def run_docker_build_result(
         _cfg(config, "rpmbuild_defines", None) or [],
         _cfg(config, 'target_python', None),
         str(_cfg(config, 'target_python_version', '3.13')),
+        _cfg(config, 'original_spec_text', None),
+        str(_cfg(config, 'operation', 'build')),
+        _cfg(config, 'functional_checks', []) or [],
     )
     run_id = uuid.uuid4().hex
     container_name = 'evident-build-' + run_id
@@ -391,6 +437,14 @@ def run_docker_build_result(
         result.update(status="environment_error",
                       reason=f"Docker exited with code {proc.returncode} and produced no output; build stage unknown")
         return result
+    facts_path=output_dir/'environment-facts.json'
+    if facts_path.is_file():
+        from tools.validation.build_facts import collect_build_facts
+        try:
+            facts=collect_build_facts({**json.loads(facts_path.read_text(encoding='utf-8')),'candidate_sha256':result['source_sha256'],'image_id':result['image_id']})
+            result['environment_facts']=facts
+            result['environment_fingerprint']=facts['fingerprint']
+        except (ValueError,OSError): pass
     if proc.returncode != 0:
         lower = log.lower()
         infrastructure = any(term in lower for term in (
@@ -402,12 +456,26 @@ def run_docker_build_result(
         )) or ("/usr/bin/tar:" in lower and "function not implemented" in lower) or proc.returncode in {87, 88, 125, 126, 127}
         result.update(status="environment_error" if infrastructure else "failed",
                       reason="Build environment failed" if infrastructure else "rpmbuild failed")
+        if 'EVIDENT_DEPENDENCY=' in log:
+            from tools.validation.failure_evidence import classify_dependency_failure
+            result.update(classify_dependency_failure(log))
+        from tools.validation.failure_evidence import summarize_failure
+        result['failure_evidence'] = summarize_failure(log_path, result['source_sha256'], proc.returncode)
+        return result
+    operation=str(_cfg(config,'operation','build'))
+    if operation != 'build':
+        result.update(status='succeeded',reason='Diagnostic operation completed',artifacts_checked=False,operation=operation)
         return result
     artifacts, issue = checked_artifacts(output_dir, _target_arch(config))
     result["artifacts"] = artifacts
     result["artifacts_checked"] = issue is None
     result["status"] = "succeeded" if issue is None else "failed"
     result["reason"] = "RPM/SRPM artifacts checked" if issue is None else issue
+    check_path=output_dir/'functional-checks.json'
+    if check_path.is_file():
+        try:
+            result['functional_checks']={**json.loads(check_path.read_text(encoding='utf-8')),'candidate_sha256':result['source_sha256'],'environment_fingerprint':result.get('environment_fingerprint')}
+        except (OSError,ValueError):result['functional_checks']={}
     return result
 
 

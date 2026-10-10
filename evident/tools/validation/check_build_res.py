@@ -1,4 +1,7 @@
 import os
+from contextvars import ContextVar
+
+LOCAL_BUILD_CONTEXT = ContextVar("evident_local_build_context", default=None)
 import requests
 from requests.auth import HTTPBasicAuth
 from xml.etree import ElementTree
@@ -173,7 +176,7 @@ def check_main(temp_dir: str, package_name: str):
 
 def check_main_result(input_dir: Path, package_name: str, output_dir: Path) -> dict:
     """Return a structured result for a local RPM backend."""
-    config = load_config()
+    config = LOCAL_BUILD_CONTEXT.get() or load_config()
     backend = (config.get("validator", {}) or {}).get("backend", "docker").lower()
     if backend == "docker":
         return run_docker_build_result(input_dir, package_name, config, output_dir)

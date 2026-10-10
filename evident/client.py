@@ -93,6 +93,15 @@ def is_verified_build_success(result: Optional[Dict]) -> bool:
                          and result.get("obs_candidate_checked") is True)))
 
 
+
+def build_stop_action(result: Optional[Dict]) -> str:
+    if not is_verified_build_success(result): return 'continue'
+    review=(result or {}).get('functional_review') or {}
+    if review.get('status')=='regression_found' or review.get('needs_intent') is True:
+        return 'continue'
+    return 'finish'  # pending without available evidence is a terminal build fact, not effective repair
+
+
 class AutoRepairClient:
     """
     Lightweight Client:
@@ -664,7 +673,7 @@ class AutoRepairClient:
                 # If it's a build verification, parse the result immediately
                 if tool_name == "check_build_result":
                     feedback = self._record_build_feedback(tool_ret)
-                    if is_verified_build_success(feedback):
+                    if build_stop_action(feedback) == "finish":
                         return latest_text, True
                     if feedback and feedback["status"] in {"environment_error", "timeout"}:
                         return latest_text, False
@@ -732,7 +741,7 @@ class AutoRepairClient:
                 )
 
                 feedback = self._record_build_feedback(chk_txt)
-                if is_verified_build_success(feedback):
+                if build_stop_action(feedback) == "finish":
                     return latest_text, True
             except asyncio.TimeoutError:
                 feedback = self._record_build_feedback(json.dumps({"status": "timeout", "build_executed": False,
