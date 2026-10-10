@@ -1,0 +1,43 @@
+{
+  "formal": {
+    "count": 218,
+    "windows": {
+      "passed": 214,
+      "skipped": 4,
+      "python": "3.11.7"
+    },
+    "linux": {
+      "passed": 217,
+      "skipped": 1,
+      "python": "3.11.9",
+      "image": "python:3.11.9-slim-bookworm"
+    }
+  },
+  "host": {
+    "count": 39,
+    "windows": {
+      "passed": 38,
+      "skipped": 1
+    },
+    "linux": {
+      "passed": 39,
+      "skipped": 0
+    }
+  },
+  "commands": [
+    "PYTHONPATH=agent python -B -m unittest discover -s agent/src/tests -v",
+    "python -B -m unittest discover -s tools/tests -v",
+    "docker run --rm --network none -e PYTHONDONTWRITEBYTECODE=1 -v snapshot:/agent:ro -w /agent python:3.11.9-slim-bookworm python -m unittest discover -s src/tests -v"
+  ],
+  "raw_formal": [
+    "review-formal-windows-capped.txt",
+    "review-formal-linux311-capped.txt"
+  ],
+  "raw_host": [
+    "review-host-windows.txt",
+    "review-host-linux.txt"
+  ],
+  "skips": "Windows formal: three symlink privilege cases and one POSIX executable mode case. Linux formal: Windows junction. Host Windows: behavioral shell-script fixture; all are covered on the other platform.",
+  "failed_attempts_preserved": true,
+  "important_review_findings_fixed": 6
+}

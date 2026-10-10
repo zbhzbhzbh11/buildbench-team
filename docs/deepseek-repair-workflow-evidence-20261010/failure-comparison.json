@@ -1,0 +1,101 @@
+{
+  "original_reproduced": false,
+  "shared_causal_error_signatures": [],
+  "initial_stopping_step": "override_dh_prep-indep help2man --help extraction",
+  "fresh_stopping_step": "override_dh_auto_test-arch doctest",
+  "excerpts": {
+    "initial": [
+      {
+        "line": 1998,
+        "text": "Doctesting 4 files."
+      },
+      {
+        "line": 1999,
+        "text": "src/cysignals/alarm.pyx"
+      },
+      {
+        "line": 2000,
+        "text": "src/cysignals/pselect.pyx"
+      },
+      {
+        "line": 2001,
+        "text": "src/cysignals/pysignals.pyx"
+      },
+      {
+        "line": 2002,
+        "text": "src/cysignals/signals.pyx"
+      },
+      {
+        "line": 2020,
+        "text": "Doctesting 4 files."
+      },
+      {
+        "line": 2021,
+        "text": "src/cysignals/alarm.pyx"
+      },
+      {
+        "line": 2022,
+        "text": "src/cysignals/pselect.pyx"
+      },
+      {
+        "line": 2023,
+        "text": "src/cysignals/pysignals.pyx"
+      },
+      {
+        "line": 2024,
+        "text": "src/cysignals/signals.pyx"
+      },
+      {
+        "line": 2056,
+        "text": "help2man: can't get `--help' info from /<<BUILDDIR>>/cysignals-1.10.2+ds/debian/adhoc/wrappers/cysignals-CSI"
+      },
+      {
+        "line": 2058,
+        "text": "make[1]: *** [debian/rules:43: override_dh_prep-indep] Error 255"
+      },
+      {
+        "line": 2060,
+        "text": "make: *** [debian/rules:19: binary] Error 2"
+      },
+      {
+        "line": 2061,
+        "text": "dpkg-buildpackage: error: fakeroot debian/rules binary subprocess returned exit status 2"
+      }
+    ],
+    "fresh_control": [
+      {
+        "line": 2076,
+        "text": "Doctesting 4 files."
+      },
+      {
+        "line": 2077,
+        "text": "src/cysignals/alarm.pyx"
+      },
+      {
+        "line": 2078,
+        "text": "src/cysignals/pselect.pyx"
+      },
+      {
+        "line": 2079,
+        "text": "src/cysignals/pysignals.pyx"
+      },
+      {
+        "line": 2080,
+        "text": "src/cysignals/signals.pyx"
+      },
+      {
+        "line": 2082,
+        "text": "make[1]: *** [debian/rules:36: override_dh_auto_test-arch] Error 1"
+      },
+      {
+        "line": 2083,
+        "text": "make: *** [debian/rules:19: build] Error 2"
+      },
+      {
+        "line": 2084,
+        "text": "dpkg-buildpackage: error: debian/rules build subprocess returned exit status 2"
+      }
+    ]
+  },
+  "inference": "Dependency/validation environment differs; exact cause of doctest exit not proven. No modified candidate exists."
+}

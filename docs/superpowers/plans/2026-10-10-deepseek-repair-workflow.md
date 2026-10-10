@@ -52,8 +52,8 @@
 
 - [x] Fresh reviewer checks the complete delta, spec and Review Focus; fix Important findings with RED→GREEN/full suite before new freeze.
 - [ ] Freeze B and same conditions; run smoke, original control and once A/B within limits; if smoke fails, stop dependent real runs and preserve failure. Validate all nonempty candidates with clean replay/source roundtrip/target build/artifacts. Expected: honest results, including failure/no_candidate.
-- [ ] Execute actual bb check/package and verify all frozen Git blobs, package SHA, resources and secrets. Preserve ready=false while known runner blockage remains.
-- [ ] Report first effective diagnosis/plan/apply events, gap/phase/rehydration/progress per round and full cumulative ledger. Update local progress, commit explicit paths, normally push and verify remote SHA/clean status. Expected: complete auditable delivery; no invented success.
+- [x] Execute actual bb check/package and verify all frozen Git blobs, package SHA, resources and secrets. Preserve ready=false while known runner blockage remains.
+- [x] Report first effective diagnosis/plan/apply events, gap/phase/rehydration/progress per round and full cumulative ledger. Update local progress, commit explicit paths, normally push and verify remote SHA/clean status. Expected: complete auditable delivery; no invented success. Real events explicitly not_run because experiment gate is blocked; push receipt is retained outside Git.
 
 ## 执行记录
 
@@ -62,3 +62,5 @@
 - Task 2：宿主37项，Windows36通过/1跳过，Linux37通过。六项新增冻结/历史关联/阶段顺序/指标测试先RED再GREEN。DeepSeek官方价格页核对，采用峰值非缓存2/8元每百万Token作为保守估算，非账单。
 - 最终独立审查：5项Important均用离线RED→GREEN修复。阶段预算显示不一致虽标Minor，但违反明确的阶段预算要求，提升为Important并修复。正式218项Windows214通过/4跳过、官方Python3.11 Linux217通过/1跳过；宿主39项Windows38通过/1跳过、Linux39通过。
 - 裁决：观察接口增加context参数，以绑定实际搜索的源码版本。软预算按支持的inline诊断+候选请求及finish估算，避免强制额外诊断HTTP；硬80000Token上限不放宽。审查者未判断真实转换效果，后续限定实验负责给出证据。
+- Task 3实测受阻：新原树控制1次，停在doctest，未复现初始help2man错误，因果签名交集为空。实验freeze前置条件不成立；没有smoke/A/B付费请求，没有候选。保留失败，不改初始日志，不关闭测试，不覆盖阶段或换Case。
+- 仅交付冻结0688516。实际bb check/package退出0；41文件与冻结快照及Git blob一致，127224字节，ZIP SHA33712e8ba01374541912490596d3fc0678014e4042d1a5af3ce2f2948e0db5ec。正式仍未ready。真实转换效果保持未完成，不能勾选实测步骤。

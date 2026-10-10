@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "kind": "http_ledger",
+  "limits": {
+    "max_cny": "3",
+    "max_attempts": 30,
+    "provider_limits": {
+      "deepseek": 30
+    }
+  },
+  "provider_pricing": {},
+  "records": []
+}

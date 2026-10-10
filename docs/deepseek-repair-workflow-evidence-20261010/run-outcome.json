@@ -1,0 +1,33 @@
+{
+  "run_id": "20261010T100514",
+  "new_verified_repairs": 0,
+  "paid_http": 0,
+  "estimated_cny": 0,
+  "complete_target_builds": 1,
+  "unknown_usage_attempts": 0,
+  "stages": {
+    "smoke": {
+      "status": "not_run",
+      "reason": "original_failure_not_reproduced; host experiment freeze precondition failed"
+    },
+    "A": {
+      "status": "not_run",
+      "reason": "original_failure_not_reproduced; host experiment freeze precondition failed"
+    },
+    "B": {
+      "status": "not_run",
+      "reason": "original_failure_not_reproduced; host experiment freeze precondition failed"
+    },
+    "candidate_validation": {
+      "status": "not_run",
+      "reason": "original_failure_not_reproduced; host experiment freeze precondition failed"
+    }
+  },
+  "first_effective_diagnosis": null,
+  "first_candidate_plan": null,
+  "first_apply_attempt": null,
+  "first_applied": null,
+  "per_round_metrics": [],
+  "delivery_freeze": "delivery-freeze.json",
+  "experiment_freeze_created": false
+}

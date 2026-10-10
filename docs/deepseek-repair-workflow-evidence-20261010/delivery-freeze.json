@@ -1,0 +1,154 @@
+{
+  "schema_version": "deepseek-repair-workflow-delivery-freeze.1",
+  "run_id": "20261010T100514",
+  "created_utc": "2026-10-10T02:23:07.783961+00:00",
+  "code_commit": "06885164171b0022315c4ac6535e6da69f46f73d",
+  "baseline_commit": "bc0d9a326ef73df7581ff671f811becded196d73",
+  "agent_snapshots": {
+    "A": "/home/han/deepseek-repair-workflow-20261010T100514/agents/A",
+    "B": "/home/han/deepseek-repair-workflow-20261010T100514/agents/B"
+  },
+  "agent_hashes": {
+    "A": "1619170db37a33d89b080726a9270c22102db84b06e0b9136319736adc3af0ee",
+    "B": "74845db43605708b217c51c013c4e32022d332d50506016802e542abb9c935ff"
+  },
+  "knowledge_sha256": "2968629a175b10c50fa382213ef1642a304e0ae94604bb46990a184cb0c371e5",
+  "budget": {
+    "max_cny": 3,
+    "total_http": 30,
+    "smoke": 6,
+    "A": 12,
+    "B": 12,
+    "case_tokens": 80000,
+    "case_seconds": 600,
+    "max_output": 4096,
+    "max_builds": 4,
+    "build_seconds": 1800,
+    "build_concurrency": 1
+  },
+  "model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com",
+    "protocol": "responses",
+    "mode": "native",
+    "parameters": {
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "stream": false
+  },
+  "history": {
+    "run_id": "20261009T221525",
+    "root": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525",
+    "scope": "New explicitly authorized 3CNY/30HTTP experiment; historical ledgers remain separate and immutable.",
+    "files": {
+      "model-ledger.json": "b0d2d6b12cf758bbdf77ca82da4222fa43b016ad10a30be56cbb699e5d0d5f21",
+      "build-meter.json": "7eb15adc63e3a16e947d11a552c2cf2858dd1c588da6a8c30e5eda1325ba04c7",
+      "freeze.json": "1f39171a61e1c5460770943293aa5a3e99f1172fd66f70bb0429d205107ae5f8",
+      "smoke.json": "63de778d0843421973b3f54d3d3b18bb5410e18570c45fb63faeb1e4c7740866",
+      "compatibility-followup/freeze.json": "5391d31a688838deb11474e350d0e6d517711a315b9d570270d23a799f187eff",
+      "compatibility-followup/smoke.json": "ae6fd4e6d9d583031c4c37361751c79f7626882cb1e8e5cbc40e6795eafb52f1",
+      "compatibility-followup/A.json": "644a535fbd4356b1a7ad8abcfcd96f53abb16b9e0d8024c7137a1ec1256efb70",
+      "compatibility-followup/B.json": "ad997d10998dfd57674c880d77c198716d28566730da19a84b6b1b0735d92711"
+    }
+  },
+  "original_control": {
+    "result": {
+      "schema_version": "formal-target-validation.1",
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "attempt_id": "f86efc1f0df94ae6aa6a42f20ffb3072",
+      "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
+      "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
+      "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
+      "profile": {
+        "image": "ubuntu:20.04",
+        "platform": "linux/amd64",
+        "series": "focal",
+        "architecture": "amd64",
+        "binary_build": "all_packages_with_tests",
+        "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
+      },
+      "container": "bb-formal-a5fd892f251b479eae0e59229f7b9fa2",
+      "timeout_seconds": 1800,
+      "command": [
+        "docker",
+        "run",
+        "--name",
+        "bb-formal-a5fd892f251b479eae0e59229f7b9fa2",
+        "--platform",
+        "linux/amd64",
+        "--cpus",
+        "2",
+        "--memory",
+        "4g",
+        "--pids-limit",
+        "1024",
+        "-e",
+        "DEBIAN_FRONTEND=noninteractive",
+        "-e",
+        "BB_SERIES=focal",
+        "-v",
+        "/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro",
+        "-v",
+        "/home/han/deepseek-repair-workflow-20261010T100514/original/work/repo/input:/source:ro",
+        "-v",
+        "/home/han/deepseek-repair-workflow-20261010T100514/validation/original/artifacts:/results",
+        "ubuntu:20.04",
+        "timeout",
+        "1800",
+        "sh",
+        "-c",
+        "set -eu\nprintf repositories > /results/phase\nopts='-o Acquire::https::CaInfo=/host-ca.crt -o Acquire::Retries=2'\nfind /etc/apt -maxdepth 2 -type f \\( -name '*.sources' -o -name '*.list' \\) -exec sed -i 's@http://@https://@g' {} +\nif ! apt-get $opts update; then\n  rm -f /etc/apt/sources.list.d/ubuntu.sources\n  printf 'deb https://old-releases.ubuntu.com/ubuntu/ %s main universe multiverse restricted\\ndeb https://old-releases.ubuntu.com/ubuntu/ %s-updates main universe multiverse restricted\\n' \"$BB_SERIES\" \"$BB_SERIES\" > /etc/apt/sources.list\n  apt-get $opts update || exit 11\nfi\nprintf dependencies > /results/phase\napt-get $opts install -y --no-install-recommends build-essential dpkg-dev devscripts equivs fakeroot ca-certificates || exit 12\nprintf copy > /results/phase\nmkdir /build\ncp -a /source /build/repo\ncd /build/repo\nprintf dependencies > /results/phase\nmk-build-deps --install --remove --tool \"apt-get $opts -y --no-install-recommends -o Debug::pkgProblemResolver=yes\" debian/control || exit 12\ndpkg-checkbuilddeps || exit 13\ndpkg-query -W > /results/installed-packages.txt\ndpkg-architecture -qDEB_HOST_ARCH > /results/target-architecture.txt\nuname -m > /results/kernel-architecture.txt\ngcc --version > /results/gcc-version.txt\ndpkg --version > /results/dpkg-version.txt\nprintf build > /results/phase\nset +e\nDEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage -b -uc -us\nbuild_exit=$?\nset -e\nif [ \"$build_exit\" -ne 0 ]; then exit \"$build_exit\"; fi\nprintf artifacts > /results/phase\nfor file in /build/*.changes /build/*.deb /build/*.ddeb /build/*.buildinfo; do\n  if [ -f \"$file\" ]; then cp \"$file\" /results/; fi\ndone\n"
+      ],
+      "status": "build_failed",
+      "verification_status": "unverified",
+      "exit_code": 2,
+      "image_sha256": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+      "oom_killed": false,
+      "image_inspection": {
+        "command": [
+          "docker",
+          "image",
+          "inspect",
+          "--platform",
+          "linux/amd64",
+          "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
+        ],
+        "platform": "linux/amd64",
+        "reference": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
+      },
+      "image": {
+        "Id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+        "Os": "linux",
+        "Architecture": "amd64",
+        "RepoDigests": [
+          "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
+        ]
+      },
+      "phase": "build",
+      "toolchain": {
+        "installed-packages.txt": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
+        "gcc-version.txt": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea",
+        "dpkg-version.txt": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69",
+        "kernel-architecture.txt": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
+      },
+      "validation_environment_sha256": "3bbb2fd65801494c84506537f2b5ffb019895ebbe50c7dc66de9aff6f25d1ca1",
+      "reason": "target_build_exit_2",
+      "cleanup_confirmed": true,
+      "elapsed_seconds": 93.349,
+      "build_log_sha256": "22e43324f3332e963e6ecd57b7803494df60729ef8ec5b4819ae70c75306b617"
+    },
+    "result_sha256": "67c38824318b0b7a4fb3e88cfc828ed1d4b06f6118459612d0474bf5b17bf7b7",
+    "build_log_sha256": "22e43324f3332e963e6ecd57b7803494df60729ef8ec5b4819ae70c75306b617",
+    "shared_error_signatures": [],
+    "failure_reproduced": false
+  },
+  "purpose": "Packaging/static delivery only; no experiment freeze or paid execution authorized by this manifest",
+  "comparison_ready": false,
+  "smoke_executed": false,
+  "A_executed": false,
+  "B_executed": false,
+  "blocked_reason": "Fresh original control stops at doctest; initial help2man failure is not reproduced. Existing host freeze guard stops dependent requests."
+}

@@ -1,0 +1,199 @@
+{
+  "raw_absolute_root": "D:/竞赛/build-bench/测试结果/deepseek-repair-workflow-20261010T100514",
+  "native_root": "/home/han/deepseek-repair-workflow-20261010T100514",
+  "files": {
+    "测试结果/deepseek-repair-workflow-20261010T100514/baseline-host.txt": {
+      "sha256": "04f16bf9c74f58cd793fb70631c14b38b200c30de351ac1d62f8df4a39908b08",
+      "bytes": 48
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/baseline.attempted": {
+      "sha256": "04fedfd572b42e938834893b13310c5c19c2290af5ff49d77519fbba2e2e4ee4",
+      "bytes": 29
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/build-meter.json": {
+      "sha256": "197b6b6152c814572643fd3710cf563acf5d4cc7731e2ba491ffa72e66adabeb",
+      "bytes": 644
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/delivery-freeze.json": {
+      "sha256": "414ed8a473db111682d97527ef41a644b1f137222d439940ef20166c59306fdc",
+      "bytes": 7968
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/failure-comparison.json": {
+      "sha256": "b965a368df0cda4e3cdfa1705def59af0b675c0fe8b0ac9506d142a8c358037c",
+      "bytes": 2543
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/fullfile-evident-0.4.4-deepseek-repair-workflow-20261010T100514.zip": {
+      "sha256": "33712e8ba01374541912490596d3fc0678014e4042d1a5af3ce2f2948e0db5ec",
+      "bytes": 127224
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/independent-review.md": {
+      "sha256": "d368e81e93d6fa913c7c167244e7f4bb4d27e741e08e4cd9033c4c2ccc7574bb",
+      "bytes": 1801
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/model-ledger.json": {
+      "sha256": "bb8c20e3cf2425e913ca1456174e2d9ac7c7bd38dd79640f976b2a7628ec2a3c",
+      "bytes": 211
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/official-access-evidence.json": {
+      "sha256": "8a84a27c21934389e8484b73b02e71863ea28edf0816a6a9d730521ce4f87820",
+      "bytes": 2119
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/official-check.txt": {
+      "sha256": "b1ca070ae387794f10be555f47496db1ec0141df0bb5f7c79a5b3e9c62e80e7a",
+      "bytes": 107
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/official-package.txt": {
+      "sha256": "1c24b5156c9180c7d9240efa7f87510dec95d8619debe721e0ddc7eb184407ae",
+      "bytes": 269
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/old-mechanism-audit-corrected.json": {
+      "sha256": "68ca60dc8c48635378c883b348e097f9ecd2b4bc65d7ef878e69b497ee5f07dc",
+      "bytes": 2280
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/old-mechanism-audit.json": {
+      "sha256": "a6411f99b3dc568c7365cc61c0a4cd3da5d5fdd468cbe5b195fed5529cb118d3",
+      "bytes": 2049
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/original-control.json": {
+      "sha256": "88923fddd44ab991ff892aaa826dd3678d4fedb22b55eb8e0b866995821d53cb",
+      "bytes": 5059
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/package-verification.json": {
+      "sha256": "a3b45a93a4154c5d1d2579cf87fd56223049028062baafeb27253419342e6195",
+      "bytes": 5147
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/preparation.json": {
+      "sha256": "776e8c9862bba62a5743993cf568039a8d0a8f3b26b49d08e0568b046830d79c",
+      "bytes": 3178
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/run-outcome.json": {
+      "sha256": "3b5fb058c40a86bcce6b98e86cdc4d013f97365d18e2536c6ce93b6ed7317458",
+      "bytes": 997
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/secret-audit.json": {
+      "sha256": "9eff628cfbcba40ec658e5ad401e1a9d910401189674860f06eda45fc0da19ec",
+      "bytes": 222
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/dpkg-version.txt": {
+      "sha256": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69",
+      "bytes": 188
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/gcc-version.txt": {
+      "sha256": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea",
+      "bytes": 244
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/installed-packages.txt": {
+      "sha256": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
+      "bytes": 10923
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/kernel-architecture.txt": {
+      "sha256": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62",
+      "bytes": 7
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/phase": {
+      "sha256": "44575cf5b28512d75644bf54a517dcef304ff809fd511747621b4d64f19aac66",
+      "bytes": 5
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/artifacts/target-architecture.txt": {
+      "sha256": "d54d20eadbec9c9cc5ac6e0e371abc96d64a0d724d1cf45297fab6098026a69d",
+      "bytes": 6
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/build-feedback.json": {
+      "sha256": "6f89dac72389704676988a2977e6124e16eacc3e8b94c574614a90cfbe2fa7b6",
+      "bytes": 4743
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/launch.json": {
+      "sha256": "d5d04ff7a0507d67cc70e7592745a7f46e6ad2b98d339c1b6ca9cd179ba61f8d",
+      "bytes": 3189
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/target-build.log": {
+      "sha256": "22e43324f3332e963e6ecd57b7803494df60729ef8ec5b4819ae70c75306b617",
+      "bytes": 140417
+    },
+    "测试结果/deepseek-repair-workflow-20261010T100514/validation/original/validation.json": {
+      "sha256": "67c38824318b0b7a4fb3e88cfc828ed1d4b06f6118459612d0474bf5b17bf7b7",
+      "bytes": 4634
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/first-green.txt": {
+      "sha256": "db10749f7fbe8185e7ef8a7e1e05963371ff6589325a61989dd277f53e9d6ecc",
+      "bytes": 13210
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/formal-linux311.txt": {
+      "sha256": "0e034ffe7d63839701ed63023ac327e04dd92afd0a969b6757eef7ee2de7421b",
+      "bytes": 31901
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/formal-red.txt": {
+      "sha256": "aa60bfdc557840d2bb3c141f67ae6976c0534326c4417d1bf08471caa144e0f3",
+      "bytes": 25863
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/formal-windows.txt": {
+      "sha256": "561b3e182f123789fbe70670f58114fd762f64569fa7c7203dc1e9cff66c0933",
+      "bytes": 34455
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/host-linux.txt": {
+      "sha256": "47e63fb8658085a00efe9f2d429dec2ffe25b5ab0684ff8d754e3bbe3c2a69f8",
+      "bytes": 7150
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/host-red.txt": {
+      "sha256": "545b7fb1c9b33513aa8eae3ef2fd22f80f8ffe44a8a438988141b58ecfb49cea",
+      "bytes": 6503
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/host-windows.txt": {
+      "sha256": "5ad3151bf75460eef4bf5d1711ddd55b6d89ad69e578c86bd782cdb2bf2c3112",
+      "bytes": 7257
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-linux311-capped.txt": {
+      "sha256": "07f006f786bfe629bc85f3941339f7df0ced560e50ecc83730fd98f5c83d740f",
+      "bytes": 32720
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-linux311-final.txt": {
+      "sha256": "10be7b28416cb9d90d29d85ebec3d68e292c061a89ce2163492b25cabeb17921",
+      "bytes": 37049
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-linux311.txt": {
+      "sha256": "7851380952e6380b991f6610bd7611ebf2e5918d2f39b8515c9b55c8c5b1712e",
+      "bytes": 36656
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-windows-capped.txt": {
+      "sha256": "7746a8d1b5cdf82a14fe93c70ea9c9d74c586ddd77979f8eef13c5ecdde4695e",
+      "bytes": 33149
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-windows-final.txt": {
+      "sha256": "288718469f070db231dc9cc14529fa8231450e9acc7fa3d46f0a63b7539954f7",
+      "bytes": 37963
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-formal-windows.txt": {
+      "sha256": "fb20e0fc6c78c67768e426ff4272321e7df639f04371c46326f75c256d844183",
+      "bytes": 37570
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-green.txt": {
+      "sha256": "da2aeb9df909211bd98ebc0c5dcf2f31b359702a1b212dc6d19e413909ee7302",
+      "bytes": 5512
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-host-linux.txt": {
+      "sha256": "107f738d2d8a193b05c6743201e134240785c91e493861c3f515fa85f97b1124",
+      "bytes": 7276
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-host-windows.txt": {
+      "sha256": "8c94de78ab14fada6cf007a9025f46faf043f74af30626df6a9782f63431281f",
+      "bytes": 7389
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/review-red.txt": {
+      "sha256": "d2aaf8e010d297b99b9ceab133c0c84fa08abba348c43e5cb1c562ba176cb0fb",
+      "bytes": 32209
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/second-green.txt": {
+      "sha256": "75318eb5fb6a16956d931b2e9ef41396dde4cb4688777db5d0254699fe4ddb99",
+      "bytes": 11212
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/supplement-red.txt": {
+      "sha256": "3ac6a1d23c333fe834ecfae11383c57cfb3e7e1327e6127afb63fd17efeaab25",
+      "bytes": 11874
+    },
+    "测试结果/deepseek-repair-workflow-20261010-implementation/third-green.txt": {
+      "sha256": "232774f440b854b7cf8e602bab17536763b10c1eb57fc2b8b56b2b5fccac6afe",
+      "bytes": 8748
+    }
+  },
+  "policy": "Git contains metadata only; raw builds/logs/ZIP/source archives stay outside Git; no paid requests occurred."
+}

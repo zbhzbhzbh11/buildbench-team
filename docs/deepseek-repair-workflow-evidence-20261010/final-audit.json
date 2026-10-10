@@ -1,0 +1,14 @@
+{
+  "history_unchanged": true,
+  "agent_and_tools_equal_frozen_commit": true,
+  "zip_equal_and_sha_verified": true,
+  "model_http": 0,
+  "complete_target_builds": 1,
+  "experiment_stages_not_run": true,
+  "not_ready": true,
+  "exact_secret_matches": 0,
+  "files_scanned": 187,
+  "zip_members_scanned": 41,
+  "code_commit": "06885164171b0022315c4ac6535e6da69f46f73d",
+  "package_sha256": "33712e8ba01374541912490596d3fc0678014e4042d1a5af3ce2f2948e0db5ec"
+}

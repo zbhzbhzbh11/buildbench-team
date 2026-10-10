@@ -1,0 +1,64 @@
+{
+  "starter_version": "0.1.0-rc.3",
+  "help_exit_code": 0,
+  "runner_sha256": "665a99457e7d26c5c689bb1be1b8513a0e71078b7199b216e641a96ae9c4785c",
+  "network_none_lines": [
+    119
+  ],
+  "injected_env_lines": [
+    [
+      69,
+      "-e HOME=/tmp \\"
+    ],
+    [
+      127,
+      "-e HOME=/tmp \\"
+    ],
+    [
+      128,
+      "-e PYTHONDONTWRITEBYTECODE=1 \\"
+    ],
+    [
+      129,
+      "-e BB_WORKSPACE=/workspace \\"
+    ],
+    [
+      130,
+      "-e PYTHONPATH=/agent \\"
+    ]
+  ],
+  "formal_external_model_path": "No supported profile/key/network injection in current local runner. Public rules4.2.4 reserves organizer-managed credentials for separate documentation.",
+  "public_sources": [
+    {
+      "url": "https://aiops-lab-nku.github.io/BuildBench/rules.html",
+      "checked_utc": "2026-10-09T14:10:00Z",
+      "finding": "No embeddedAPIkeys; separate organizer credential mechanism not specified."
+    },
+    {
+      "url": "https://aiops-lab-nku.github.io/BuildBench/submission.html",
+      "checked_utc": "2026-10-09T14:10:00Z",
+      "finding": "rc.3 runtime completion contract; hosted build feedback planned later, no current interface."
+    },
+    {
+      "url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "checked_utc": "2026-10-09T14:15:00Z",
+      "finding": {
+        "model": "deepseek-flash",
+        "responses_supported": true,
+        "input_no_cache_peak_cny_per_m": 2,
+        "output_peak_cny_per_m": 8,
+        "pricing": "conservative peak, cache ignored, not invoice"
+      }
+    }
+  ],
+  "ready_this_round": "not_run_unchanged_runner_no_key_injection_and_network_none",
+  "historical_ready_exit": 5,
+  "historical_status": "packaged_not_ready",
+  "new_build_calls": 0,
+  "new_model_calls": 0,
+  "checked_utc": "2026-10-10T02:18:54.230747+00:00",
+  "retained_evidence_file": "/mnt/d/竞赛/build-bench/测试结果/deepseek-context-budget-20261009T221525/official-access-evidence.json",
+  "retained_evidence_sha256": "6decf9614b7a1f6f3282ef93dd4e194ba80e96c9401352aa0f00eff91df642b3",
+  "runner_unchanged": true,
+  "public_sources_are_historical": true
+}
