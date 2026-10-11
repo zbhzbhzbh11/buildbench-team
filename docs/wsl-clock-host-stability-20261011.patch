@@ -1,0 +1,2121 @@
+diff --git a/external-threecase-host/clock_stability_proof.py b/external-threecase-host/clock_stability_proof.py
+new file mode 100644
+--- /dev/null
++++ b/external-threecase-host/clock_stability_proof.py
+@@ -0,0 +1,301 @@
++"""Read-only, prebound three-window clock proof. No model/build or clock writes.
++
++All phase closure receipts are checked before any raw capture is read. The proof
++is a reproducible seal over one environment generation, never a permanent claim.
++"""
++from __future__ import annotations
++import argparse
++import hashlib
++import importlib.util
++import json
++import math
++import pathlib
++import re
++import sys
++import time
++
++HERE=pathlib.Path(__file__).resolve().parent
++PHASES={'post-fix-idle':300,'post-fix-load':300,'post-fix-fresh':180}
++HELPERS=('post_observer','baseline_helpers','diagnostic','controlled_load','target_sampler','target_arm_sampler','trace','coordinator')
++SAMPLE_HELPERS=HELPERS[:6]
++
++def local_path(value):
++    value=str(value)
++    if sys.platform!='win32' and re.match(r'^[A-Za-z]:[\\/]',value):
++        value='/mnt/'+value[0].lower()+value[2:].replace('\\','/')
++    elif sys.platform=='win32' and re.match(r'^/mnt/[a-z]/',value):
++        value=value[5].upper()+':/'+value[7:]
++    return pathlib.Path(value)
++
++def sha_file(path):
++    path=local_path(path)
++    if not path.is_file() or path.is_symlink():raise ValueError('Ordinary closed evidence file required: '+str(path))
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++def read(path):
++    try:
++        sha_file(path)
++        value=json.loads(local_path(path).read_text(encoding='utf-8'),parse_constant=lambda x:(_ for _ in ()).throw(ValueError('Nonfinite JSON constant')))
++        if type(value) is not dict:raise ValueError('JSON object required')
++        return value
++    except (OSError,ValueError,TypeError) as error:raise ValueError('Closed evidence missing/invalid: '+str(path)) from error
++
++def save_new(path,value):
++    with local_path(path).open('x',encoding='utf-8') as stream:
++        json.dump(value,stream,ensure_ascii=False,indent=2,allow_nan=False);stream.write('\n')
++
++def finite(value):return type(value) in (int,float) and math.isfinite(value)
++def demand(value,message):
++    if not value:raise ValueError(message)
++
++def no_paid(record):
++    for key in ('model_HTTP','target_builds'):
++        demand(type(record.get(key)) is int and record[key]==0,'Clock evidence must bind zero HTTP/builds')
++
++def load_module(name,path):
++    spec=importlib.util.spec_from_file_location(name,local_path(path))
++    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
++
++def service_status(path):
++    record=read(path);command=record.get('command',[])
++    demand(command[:3]==['systemctl','show','systemd-timesyncd.service'],'Readonly systemctl show required; no DBus activation query')
++    demand(all(x=='-p' or x in ('ActiveState','SubState','UnitFileState','MainPID','NRestarts','FragmentPath') for x in command[3:]),'Unexpected service query arguments')
++    demand(type(record.get('exit_code')) is int and record['exit_code']==0 and record.get('execution_status')=='completed'
++        and record.get('execution_error') is None and record.get('evidence_errors')==[],'Actual service query did not complete')
++    source=local_path(path)
++    for stream in ('stdout','stderr'):
++        raw=source.with_suffix('.'+stream+'.log')
++        demand(sha_file(raw)==record.get(stream+'_sha256'),'Service raw '+stream+' changed')
++        demand(raw.read_text(encoding='utf-8')==record.get(stream+'_text'),'Service receipt differs from actual '+stream)
++    state=dict(line.split('=',1) for line in record['stdout_text'].splitlines() if '=' in line)
++    demand(state.get('ActiveState')=='inactive' and state.get('SubState')=='dead'
++        and state.get('UnitFileState')=='masked' and state.get('MainPID')=='0','Actual service is not masked/inactive/MainPID0')
++    return state
++
++def verify_configuration(path):
++    config=read(path)
++    demand(config.get('schema_version')=='clock-stability-generation.1' and config.get('prebound') is True,'Explicit prebound generation required')
++    demand(isinstance(config.get('generation_id'),str) and bool(config['generation_id']),'Generation identity missing')
++    demand(config.get('phases')==PHASES and config.get('threshold_seconds')==.1
++        and config.get('sample_interval_seconds')==.05,'Fixed three-window definition changed')
++    demand(finite(config.get('prebound_wall')) and config['prebound_wall']>0,'Actual prebinding wall sample missing')
++    no_paid(config)
++    demand(set(config.get('helper_files',{}))==set(HELPERS) and set(config.get('helper_sha256',{}))==set(HELPERS),'Exact eight helper identities required')
++    for key,path_ in config['helper_files'].items():
++        demand(sha_file(path_)==config['helper_sha256'][key],'Prebound helper changed: '+key)
++    demand(type(config.get('fix_receipts')) is dict and bool(config['fix_receipts']),'Explicit closed environment fix receipts required')
++    for path_,digest in config['fix_receipts'].items():
++        demand(sha_file(path_)==digest,'Environment fix receipt changed')
++        fix=read(path_)
++        demand(fix.get('passed') is True and fix.get('errors',[])==[] and fix.get('failures',[])==[]
++            and (fix.get('receipt_saved') is True or fix.get('result_file_saved') is True),'Environment fix receipt not closed/passed')
++        no_paid(fix)
++    demand(type(config.get('prior_failures')) is dict and bool(config['prior_failures']),'Prior clock failures must remain bound')
++    for path_,digest in config['prior_failures'].items():
++        demand(sha_file(path_)==digest,'Prior failed receipt changed or disappeared')
++        old=read(path_)
++        demand(old.get('passed') is False and (old.get('verdict_saved') is True or old.get('receipt_saved') is True),'Bound prior failure must remain an actual closed failure')
++        no_paid(old)
++    demand(sha_file(config['service_after_receipt'])==config['service_after_sha256'],'Bound masked-service evidence changed')
++    service_status(config['service_after_receipt'])
++    return config
++
++def bind_generation(output,root,generation_id,helper_files,fix_receipts,service_after_receipt,prior_failures):
++    root=local_path(root)
++    demand(root.is_dir(),'Investigation generation directory required')
++    for phase in PHASES:
++        demand(not (root/phase/'window.attempted.json').exists(),'Generation must bind before first phase attempt')
++    config={'schema_version':'clock-stability-generation.1','generation_id':generation_id,'investigation_root':str(root),
++        'prebound_wall':time.time(),'threshold_seconds':.1,'sample_interval_seconds':.05,'phases':PHASES,
++        'helper_files':{key:str(path) for key,path in helper_files.items()},
++        'helper_sha256':{key:sha_file(path) for key,path in helper_files.items()},
++        'fix_receipts':{str(path):sha_file(path) for path in fix_receipts},
++        'prior_failures':{str(path):sha_file(path) for path in prior_failures},
++        'service_after_receipt':str(service_after_receipt),'service_after_sha256':sha_file(service_after_receipt),
++        'prebound':True,'model_HTTP':0,'target_builds':0}
++    save_new(output,config)
++    verify_configuration(output)
++    return config
++
++def process_cleanup(record,keys,coordinator=False):
++    demand(record.get('passed') is True and record.get('errors')==[] and set(record.get('processes',{}))==set(keys),'Exact process cleanup failed')
++    demand(set(record.get('exit_codes',{}))==set(keys) and all(type(code) is int and code==0 for code in record['exit_codes'].values()),'Actual process exit codes must all be zero')
++    for state in record['processes'].values():
++        demand(state.get('windows_proxy_exit_confirmed') is True and state.get('linux_exit_confirmed') is True,'Positive process exit confirmations required')
++        waits=state.get('wait_timeouts_seconds')
++        demand(type(waits) is list and bool(waits) and len(waits)<=3 and all(type(value) is int and value==5 for value in waits),'Bounded actual process waits required')
++        if coordinator:
++            demand(state.get('alive_after') is False and state.get('errors')==[] and state.get('interrupted') is False
++                and state.get('terminate_attempted') is False and state.get('kill_attempted') is False
++                and type(state.get('poll_after')) is int and state['poll_after']==0,'Coordinator process cleanup/liveness unresolved')
++        else:
++            # The actual baseline helper has no per-child alive_after/errors.
++            # Its explicit positive exit confirmations, parent errors and actual
++            # zero exit code certify a natural exit; missing fields never pass.
++            demand(state.get('terminated') is False and state.get('killed') is False,'Window proxy interruption prevents certified natural exit')
++
++def windows_clock_info(info):
++    demand(info.get('selected')=='perf_counter' and info.get('read_order')=='time.time then time.perf_counter','Actual Windows QPC sampler required')
++    actual=info.get('perf_counter',{})
++    demand(isinstance(actual.get('implementation'),str) and 'QueryPerformanceCounter' in actual['implementation']
++        and actual.get('monotonic') is True and actual.get('adjustable') is False
++        and finite(actual.get('resolution')) and 0<actual['resolution']<.001,'Actual Windows clock implementation/resolution invalid')
++
++def verify_trace(root,raw,config):
++    idle=root/'post-fix-idle';launch=read(idle/'kernel-trace-launch.json');ready=read(idle/'kernel-trace.ready');result=read(idle/'kernel-trace-result.json')
++    demand(launch.get('phase')=='post-fix-idle' and launch.get('duration_seconds')==310 and launch.get('maximum_sleeps')==622
++        and launch.get('clock')=='mono' and launch.get('clock_changed') is False,'Idle trace fixed definition changed')
++    expected_events={direction+name for name in ('clock_settime','clock_adjtime','adjtimex','settimeofday') for direction in ('sys_enter_','sys_exit_')}
++    demand(set(launch.get('events',[]))==expected_events and ready.get('instance')==launch.get('instance'),'Idle trace event/instance identity changed')
++    demand(all(result.get(key) is True for key in ('passed','coverage_sufficient','cleanup_confirmed','global_unchanged','result_file_saved'))
++        and result.get('errors')==[],'Idle trace coverage/export/cleanup failed')
++    demand(result.get('global_after')==launch.get('global_before') and set(launch.get('global_before',{}))=={'current_tracer','tracing_on','trace_clock','set_event','set_ftrace_filter'},'Global trace configuration changed/missing')
++    window=result.get('clock_window',{})
++    demand(window.get('duration_seconds')==310 and window.get('interval_seconds')==.5 and window.get('maximum_sleeps')==622
++        and type(window.get('sleep_count')) is int and 0<=window['sleep_count']<=622
++        and window.get('coverage_sufficient') is True and window.get('monotonic_nondecreasing') is True
++        and finite(window.get('elapsed_seconds')) and window['elapsed_seconds']>=310,'Actual bounded idle trace window insufficient')
++    demand(finite(ready.get('start_mono')),'Trace start CLOCK_MONOTONIC missing')
++    for rows in raw.values():
++        bounds=[]
++        for row in rows:
++            bounds.append(row['legacy']['mono'])
++            # RAW/BOOTTIME values are references, never substitutes for MONO.
++            # Their MONOTONIC brackets are part of the actual sampled span.
++            pairs=[row[key] for key in ('vdso','syscall')]+list(row['references'].values())
++            for pair in pairs:
++                bounds.extend((pair['mono_before_ns']/1e9,pair['mono_after_ns']/1e9))
++        demand(ready['start_mono']<=min(bounds) and ready['start_mono']+window['elapsed_seconds']>=max(bounds),'Trace does not cover full actual legacy and bracket MONOTONIC span')
++    stats=result.get('per_cpu_statistics',{})
++    demand(type(stats) is dict and bool(stats),'Per-CPU trace loss evidence missing')
++    total_entries=0
++    for cpu,text in stats.items():
++        demand(re.fullmatch(r'cpu\d+',cpu) is not None and isinstance(text,str),'Actual per-CPU trace statistics invalid')
++        entries=re.findall(r'^entries:\s*(\d+)\s*$',text,re.M)
++        demand(len(entries)==1,'Actual per-CPU trace entry count missing');total_entries+=int(entries[0])
++        for key in ('overrun','commit overrun','dropped events'):
++            match=re.findall(r'^'+re.escape(key)+r':\s*(\d+)\s*$',text,re.M)
++            demand(match==['0'],'Trace data loss/missing count: '+cpu+'/'+key)
++    trace=idle/'kernel-clock-writers.trace'
++    demand(sha_file(trace)==result.get('trace_sha256'),'Actual trace file changed')
++    text=trace.read_text(encoding='utf-8')
++    demand('LOST EVENTS' not in text and 'CPU:' not in text,'Trace reports missing events')
++    header=re.findall(r'^# entries-in-buffer/entries-written:\s*(\d+)/(\d+)\s+#P:(\d+)\s*$',text,re.M)
++    demand(len(header)==1 and re.search(r'^# tracer: (?:function|nop)\s*$',text,re.M),'Actual trace export header missing')
++    buffered,written,cpu_count=map(int,header[0])
++    demand(cpu_count>0 and len(stats)==cpu_count and set(stats)=={'cpu'+str(index) for index in range(cpu_count)},'Incomplete per-CPU trace statistics')
++    actual_lines=sum(bool(line.strip()) and not line.startswith('#') for line in text.splitlines())
++    demand(buffered==written==total_entries==actual_lines,'Trace header/raw/per-CPU entry counts differ or export lost events')
++    attempted=read(root/'post-fix-idle.launch.attempted.json');closed=read(root/'post-fix-idle.launch-result.json')
++    expected={'run_posttraced_window.py':config['helper_sha256']['coordinator'],'kernel_trace.py':config['helper_sha256']['trace'],'observe_postfix.py':config['helper_sha256']['post_observer']}
++    demand(attempted.get('phase')=='post-fix-idle' and attempted.get('helper_sha256')==expected,'Idle coordinator helper binding differs')
++    demand(closed.get('phase')=='post-fix-idle' and closed.get('passed') is True and closed.get('receipt_saved') is True
++        and closed.get('cleanup_confirmed') is True and closed.get('errors')==[] and closed.get('exit_codes')=={'trace':0,'window':0},'Idle launch receipt not closed/passed')
++    process_cleanup({'passed':True,'errors':closed['errors'],'processes':closed['processes'],'exit_codes':closed['exit_codes']},('trace','window'),coordinator=True)
++    demand(len(closed.get('logs',[]))==4 and all(item.get('closed') is True for item in closed['logs']),'Idle launch logs not closed')
++    no_paid(attempted);no_paid(closed)
++    return {'passed':True,'window':window,'trace_sha256':result['trace_sha256'],'zero_loss':True,'cleanup_confirmed':True,'global_unchanged':True}
++
++def build_proof(configuration):
++    config=verify_configuration(configuration);root=local_path(config['investigation_root'])
++    # Read closure receipts for ALL planned windows first; never inspect in-flight raw.
++    verdicts={phase:read(root/phase/'window-verdict.json') for phase in PHASES}
++    for phase,verdict in verdicts.items():
++        demand(verdict.get('passed') is True and verdict.get('verdict_saved') is True and verdict.get('errors')==[]
++            and verdict.get('timed_out') is False,'Planned window not closed/passed: '+phase)
++    post=load_module('stability_post_reader',config['helper_files']['post_observer'])
++    diagnostic=load_module('stability_actual_diagnostic',config['helper_files']['diagnostic'])
++    expected_helpers={key:config['helper_sha256'][key] for key in SAMPLE_HELPERS}
++    windows={};evidence={};all_raw={}
++    evidence['generation-config.json']=sha_file(configuration)
++    for phase,seconds in PHASES.items():
++        directory=root/phase;verdict=verdicts[phase];marker=read(directory/'window.attempted.json')
++        demand(marker.get('phase')==phase and marker.get('seconds')==seconds and marker.get('threshold_seconds')==.1
++            and marker.get('sample_interval_seconds')==.05 and marker.get('no_settling_exclusion') is True,'Window definition differs: '+phase)
++        for item in (marker,verdict):no_paid(item)
++        demand(marker.get('helper_sha256')==expected_helpers and verdict.get('helper_sha256_before')==expected_helpers
++            and verdict.get('helper_sha256_after')==expected_helpers,'Window helper bytes differ: '+phase)
++        commands=post.commands_for(phase,marker['container_owner'])
++        demand(marker.get('commands')==commands,'Exact cached image/platform/resource/clock commands changed: '+phase)
++        demand(verdict.get('phase')==phase and verdict.get('seconds')==seconds and set(verdict.get('exit_codes',{}))==set(commands)
++            and all(type(value) is int and value==0 for value in verdict['exit_codes'].values()),'Window commands not completed successfully')
++        cleanup=verdict.get('cleanup',{})
++        demand(cleanup.get('passed') is True,'Window cleanup failed')
++        process_cleanup(cleanup.get('processes',{}),commands)
++        containers={key for key in commands if key not in ('load','wsl')}
++        demand(set(cleanup.get('containers',{}))==containers and verdict.get('actual_started_clock_containers')==len(containers)
++            and marker.get('planned_clock_containers')==len(containers),'Exact owned container cleanup set incomplete')
++        for state in cleanup['containers'].values():demand(state.get('passed') is True and state.get('absent') is True and state.get('errors')==[],'Owned container cleanup unresolved')
++        win=read(directory/'windows-clock.json');windows_clock_info(win.get('windows_clock_info',{}))
++        demand(win.get('helper_sha256')==expected_helpers and win.get('phase')==phase and win.get('threshold_seconds')==.1
++            and win.get('sample_interval_seconds')==.05,'Actual Windows record identity differs')
++        score=post.base.windows_score(win['samples'])
++        demand(score['passed'] and score['span_seconds']>=seconds and score==win.get('assessment') and score==verdict.get('windows'),'All actual Windows intervals/complete span did not pass')
++        demand(win['samples'][0]['wall']>=config['prebound_wall'],'Window predates prebound environment generation')
++        demand(win['windows_clock_info']==verdict.get('windows_clock_info')==marker.get('windows_clock_info'),'Actual Windows clock metadata changed')
++        raw={};linux={}
++        for key in ('wsl','docker'):
++            capture=diagnostic.read_capture(directory/(key+'-clock.json'));actual=capture['assessment']
++            demand(capture.get('threshold_seconds')==.1 and capture.get('sample_interval_seconds')==.05 and capture.get('requested_duration_seconds')==seconds
++                and actual['stable'] is True and actual['valid'] is True and actual['legacy']['actual_span_seconds']>=seconds,'Full actual Linux legacy/brackets/span failed: '+phase+'/'+key)
++            raw[key]=capture['samples'];linux[key]=actual
++        fresh={};load=None
++        if phase=='post-fix-load':
++            load=post.validate_load(read(directory/'load.ready.json'),read(directory/'load-result.json'),raw)
++            demand(load['passed'] is True and load==verdict.get('controlled_load'),'Actual bounded load does not cover both main captures')
++        if phase=='post-fix-fresh':
++            for index in (1,2,3):
++                key='target-'+str(index);fresh[key]=post.read_target_capture(directory/(key+'-clock.json'),require_arm=index==3)
++                demand(fresh[key]['passed'],'Actual fresh target failed: '+key)
++            demand(fresh==verdict.get('fresh'),'Actual fresh scores differ from closure receipt')
++        for relative,digest in verdict.get('evidence_sha256',{}).items():
++            target=directory/relative
++            demand(target.resolve().is_relative_to(directory.resolve()) and sha_file(target)==digest,'Window raw evidence changed/missing')
++        required={'window.attempted.json','windows-clock.json','wsl-clock.json','docker-clock.json'}
++        if phase=='post-fix-load':required|={'load.ready.json','load-result.json'}
++        if phase=='post-fix-fresh':required|={f'target-{i}-clock.json' for i in (1,2,3)}
++        demand(required.issubset(verdict.get('evidence_sha256',{})),'Required actual window raw hashes missing')
++        for path in directory.rglob('*'):
++            if path.is_file():evidence[phase+'/'+path.relative_to(directory).as_posix()]=sha_file(path)
++        windows[phase]={'passed':True,'seconds':seconds,'windows':score,'linux':linux,'fresh':fresh,'controlled_load':load}
++        all_raw[phase]=raw
++    trace=verify_trace(root,all_raw['post-fix-idle'],config)
++    for name in ('post-fix-idle.launch.attempted.json','post-fix-idle.launch-result.json'):evidence[name]=sha_file(root/name)
++    # Recheck all helper/fix bytes after reading potentially large raw arrays.
++    demand(verify_configuration(configuration)==config,'Generation configuration changed during proof')
++    return {'schema_version':'verified-clock-stability.1','passed':True,'generation_id':config['generation_id'],
++        'configuration_path':str(configuration),'configuration_sha256':sha_file(configuration),
++        'helper_sha256':config['helper_sha256'],'fix_receipts':config['fix_receipts'],'service_after_sha256':config['service_after_sha256'],
++        'prior_failures':config['prior_failures'],
++        'windows':windows,'idle_trace':trace,'evidence_sha256':evidence,'model_HTTP':0,'target_builds':0,
++        'scope':'One prebound environment generation, all first-to-last legacy MONOTONIC intervals at 100ms; no permanent repair claim'}
++
++def write_proof(output,proof):save_new(output,proof)
++
++def verify_stability_proof(path=HERE/'clock-stability-proof.json',expected_helper_hashes=None):
++    saved=read(path)
++    demand(saved.get('schema_version')=='verified-clock-stability.1' and saved.get('passed') is True,'Actual three-window stability proof missing/failed')
++    actual=build_proof(saved['configuration_path'])
++    demand(actual==saved,'Stability proof or bound actual evidence changed')
++    if expected_helper_hashes is not None:demand(actual['helper_sha256']==expected_helper_hashes,'Expected stability helper bytes differ')
++    return saved
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='mode',required=True)
++    bind=sub.add_parser('bind');bind.add_argument('--output',required=True);bind.add_argument('--root',required=True);bind.add_argument('--generation-id',required=True)
++    bind.add_argument('--helper',action='append',required=True);bind.add_argument('--fix-receipt',action='append',required=True);bind.add_argument('--service-after-receipt',required=True)
++    bind.add_argument('--prior-failure',action='append',required=True)
++    prove=sub.add_parser('prove');prove.add_argument('--configuration',required=True);prove.add_argument('--output',required=True)
++    verify=sub.add_parser('verify');verify.add_argument('--proof',required=True)
++    args=parser.parse_args(argv)
++    if args.mode=='bind':
++        helpers={}
++        for item in args.helper:
++            key,separator,value=item.partition('=');demand(separator and key not in helpers,'Unique name=path helper required');helpers[key]=value
++        result=bind_generation(args.output,args.root,args.generation_id,helpers,args.fix_receipt,args.service_after_receipt,args.prior_failure)
++    elif args.mode=='prove':result=build_proof(args.configuration);write_proof(args.output,result)
++    else:result=verify_stability_proof(args.proof)
++    print(json.dumps({'mode':args.mode,'passed':result.get('passed'),'generation_id':result['generation_id'],'model_HTTP':0,'target_builds':0}),flush=True)
++    return 0
++
++if __name__=='__main__':sys.exit(main())
+diff --git a/external-threecase-host/history_binding.py b/external-threecase-host/history_binding.py
+--- a/external-threecase-host/history_binding.py
++++ b/external-threecase-host/history_binding.py
+@@ -3,12 +3,25 @@
+ import hashlib
+ import json
+ import pathlib
++import copy
+ 
+ ROOT=pathlib.Path('/mnt/d/竞赛/build-bench')
+-PRIOR_ID='candidate-edit-threecase-20261010T161404Z'
+-PRIOR_INDEX_SHA='dca81040283869c2fddfe19674700ad60077da416460e0b3aadc5ee2b956752b'
+-PRIOR_INDEX_ENTRIES=464
+-PREVIOUS_HISTORY_FILE_COUNT=3091
++PRIOR_ID='clock-samples-threecase-20261010T171734Z-prefreeze-failed'
++OUTSIDE_ID='clock-samples-threecase-20261010T171734Z'
++PRIOR_INDEX_SHA='846cbfe9a704fcd970b666baff2373f7996539e5c7565b0b3879053d7d69ffa9'
++PRIOR_INDEX_ENTRIES=70
++PRIOR_AUDIT_SHA='d4b9b4ac88d28d501d13474ef3996caf355cf0e29d33a6a9a8ec028faacd1592'
++INHERITED_BINDING_SHA='19849c939724d23032855e1afb3d341d63bcb1a59df43cb3871d594b59bce996'
++PREVIOUS_HISTORY_FILE_COUNT=3967
++PREVIOUS_HISTORY_DIRECTORY_COUNT=6
++OUTSIDE_ENTRIES=39
++HISTORY_REVIEW_ID='wsl-clock-history-review-20261011T035229Z'
++SOURCE_PLAN_SHA='37ca3c4d6c32510a26c97b80c6c0795eaed2e87f15ea7296c6289febacc60b46'
++HISTORY_REVIEW_SHA='03feda9c548f16d7ce8ddee2c27d35f914ebe83681a925729429a6497cfc4a1e'
++REQUIRED_HISTORY_FILES=4107
++REQUIRED_HISTORY_DIRECTORIES=13
++RECOMMENDED_HISTORY_FILES=4187
++RECOMMENDED_HISTORY_DIRECTORIES=18
+ HISTORY_ANCHOR={'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'}
+ 
+ def read(path):return json.loads(pathlib.Path(path).read_text(encoding='utf-8-sig'))
+@@ -41,36 +54,112 @@
+ 
+ def validate_history_binding(binding):
+     if binding.get('anchor')!=HISTORY_ANCHOR:raise ValueError('historical_anchor_changed')
++    for path,expected in binding.get('history_source_proofs',{}).items():
++        if sha_file(path)!=expected:raise ValueError('history_source_proof_changed')
+     for path,expected in binding['files'].items():
+         if sha_file(path)!=expected:raise ValueError('historical_evidence_changed')
+     for path,expected in binding['directories'].items():
+         if closed_file_map(path)!=expected:raise ValueError('historical_source_map_changed')
+     return binding
+ 
+-def bind_history():
++def merge_maps(files,directories,added):
++    """Merge explicitly supplied exact maps; never replace an inherited hash."""
++    if type(added) is not dict:raise ValueError('explicit_closed_directory_maps_required')
++    for directory,inventory in added.items():
++        root=pathlib.Path(directory)
++        if not root.is_absolute() or type(inventory) is not dict:raise ValueError('absolute_closed_directory_map_required')
++        if directory in directories and directories[directory]!=inventory:raise ValueError('historical_directory_map_conflict')
++        for name,info in inventory.items():
++            relative=pathlib.Path(name)
++            if relative.is_absolute() or '..' in relative.parts or not name:raise ValueError('historical_relative_path_invalid')
++            if info.get('kind')=='file':
++                digest=info.get('sha256')
++                if (type(info.get('bytes')) is not int or info['bytes']<0 or type(digest) is not str
++                        or len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest)):
++                    raise ValueError('historical_file_map_invalid')
++                path=str(root/name)
++                if path in files and files[path]!=digest:raise ValueError('historical_file_hash_conflict')
++                files[path]=digest
++            elif info.get('kind')!='symlink':raise ValueError('historical_entry_kind_invalid')
++        if closed_file_map(root)!=inventory:raise ValueError('explicit_closed_source_map_changed')
++        directories[directory]=copy.deepcopy(inventory)
++
++def extend_closed_history(binding, directory_maps):
++    """Attach caller-finalized sources. No discovery, snapshot, state or ledger write."""
++    validate_history_binding(binding)
++    for directory in directory_maps:
++        if pathlib.Path(__file__).resolve().parent.is_relative_to(pathlib.Path(directory).resolve()):
++            raise ValueError('active_helper_directory_cannot_be_history_map')
++    result=copy.deepcopy(binding)
++    merge_maps(result['files'],result['directories'],directory_maps)
++    extra=result.setdefault('additional_closed_directory_maps',{})
++    for directory,inventory in directory_maps.items():
++        if directory in extra and extra[directory]!=inventory:raise ValueError('additional_closed_map_conflict')
++        extra[directory]=copy.deepcopy(inventory)
++    return validate_history_binding(result)
++
++def bind_history(*, include_recommended_reviews=True, additional_closed_directory_maps=None):
+     prior=ROOT/'测试结果'/PRIOR_ID
+-    outside=ROOT/'tmp'/PRIOR_ID
+-    native=pathlib.Path.home()/PRIOR_ID
++    outside=ROOT/'tmp'/OUTSIDE_ID
+     sealed=verify_sealed_index(prior,PRIOR_INDEX_SHA,PRIOR_INDEX_ENTRIES)
+-    audit=read(prior/'final-audit.json');old=read(prior/'experiment/evidence/freeze.json')['history']
+-    if audit.get('cumulative')!=HISTORY_ANCHOR or audit.get('historical_anchor')!=old['anchor']:
++    if sha_file(prior/'failure-audit.json')!=PRIOR_AUDIT_SHA or sha_file(prior/'historical-binding.json')!=INHERITED_BINDING_SHA:
++        raise ValueError('latest_failure_proof_changed')
++    audit=read(prior/'failure-audit.json');old=read(prior/'historical-binding.json')
++    if (audit.get('cumulative')!=HISTORY_ANCHOR or audit.get('historical_anchor')!=old['anchor']
++            or audit.get('outcome')!='pre_freeze_gate_failed' or audit.get('model_http')!=0
++            or audit.get('full_target_builds')!=0 or str(audit.get('new_conservative_cost_cny'))!='0'
++            or audit.get('originals_untouched') is not True or audit.get('production_RAW_absent') is not True
++            or audit.get('production_NATIVE_absent') is not True or audit.get('source_root')!=str(outside)
++            or audit.get('destination')!=str(prior)):
+         raise ValueError('previous_closed_accounting_anchor_changed')
+-    if len(old['files'])!=PREVIOUS_HISTORY_FILE_COUNT:raise ValueError('inherited_round_history_incomplete')
++    if len(old['files'])!=PREVIOUS_HISTORY_FILE_COUNT or len(old['directories'])!=PREVIOUS_HISTORY_DIRECTORY_COUNT:
++        raise ValueError('inherited_round_history_incomplete')
+     validate_history_binding(old)
+-    directories={**old['directories'],str(prior):sealed}
+-    for path,key in ((outside,'experiment'),(native,'native_materials')):
+-        expected=audit['export_source_maps'][key]
+-        if closed_file_map(path)!=expected:raise ValueError('previous_raw_source_map_changed')
+-        directories[str(path)]=expected
+-    files=dict(old['files'])
+-    for directory,inventory in directories.items():
+-        for name,info in inventory.items():
+-            if info['kind']=='file':files[str(pathlib.Path(directory)/name)]=info['sha256']
+-    binding={'schema_version':'immutable-cumulative-history.3','anchor':dict(HISTORY_ANCHOR),
++    proof_root=ROOT/'tmp'/HISTORY_REVIEW_ID
++    plan_path=proof_root/'inheritance-source-list.json';review_path=proof_root/'history-review.json'
++    if sha_file(plan_path)!=SOURCE_PLAN_SHA or sha_file(review_path)!=HISTORY_REVIEW_SHA:
++        raise ValueError('history_source_plan_or_review_changed')
++    plan=read(plan_path);review=read(review_path)
++    if (plan.get('anchor')!=HISTORY_ANCHOR or plan.get('production_authorization') is not False
++            or plan['inherited_binding']!={'path':str(prior/'historical-binding.json'),'sha256':INHERITED_BINDING_SHA,
++                'files':PREVIOUS_HISTORY_FILE_COUNT,'directories':PREVIOUS_HISTORY_DIRECTORY_COUNT}
++            or review.get('passed') is not True or review.get('failures')!=[]
++            or review.get('inheritance_source_list_sha256')!=SOURCE_PLAN_SHA):
++        raise ValueError('history_source_review_binding_invalid')
++    required=plan['required_added_directory_maps'];recommended=plan['optional_review_added_directory_maps']
++    if required.get(str(prior))!=sealed or required.get(str(outside))!=audit['source_maps']['experiment']:
++        raise ValueError('latest_failure_source_maps_differ')
++    supplemental=audit['source_maps']['supplemental']
++    if len(audit['source_maps']['experiment'])!=OUTSIDE_ENTRIES or len(supplemental)!=5 or len(required)!=7:
++        raise ValueError('latest_failure_original_source_count_changed')
++    for index,row in enumerate(supplemental,1):
++        if required.get(row['source'])!=row['map'] or closed_file_map(prior/'supplemental'/str(index))!=row['map']:
++            raise ValueError('latest_failure_supplemental_source_differ')
++    files=copy.deepcopy(old['files']);directories=copy.deepcopy(old['directories'])
++    merge_maps(files,directories,required)
++    if (len(files)!=REQUIRED_HISTORY_FILES or len(directories)!=REQUIRED_HISTORY_DIRECTORIES
++            or plan['required_union_file_count']!=REQUIRED_HISTORY_FILES
++            or plan['required_union_directory_count']!=REQUIRED_HISTORY_DIRECTORIES):
++        raise ValueError('required_history_union_incomplete')
++    if include_recommended_reviews:
++        merge_maps(files,directories,recommended)
++        if (len(files)!=RECOMMENDED_HISTORY_FILES or len(directories)!=RECOMMENDED_HISTORY_DIRECTORIES
++                or plan['all_recommended_union_file_count']!=RECOMMENDED_HISTORY_FILES
++                or plan['all_recommended_union_directory_count']!=RECOMMENDED_HISTORY_DIRECTORIES
++                or {k:v for k,v in files.items() if k not in old['files']}!=plan['all_recommended_new_files']):
++            raise ValueError('recommended_history_union_incomplete')
++    binding={'schema_version':'immutable-cumulative-history.4','anchor':dict(HISTORY_ANCHOR),
+         'previous_anchor':old['anchor'],'previous_history_files':len(old['files']),
+         'previous_final_root':str(prior),'previous_index_sha256':PRIOR_INDEX_SHA,'previous_index_entries':PRIOR_INDEX_ENTRIES,
+-        'previous_preparation_native_ids':audit['preparation']['native_ids'],
+-        'previous_native_preparation_records':audit['preparation']['records'],
+-        'previous_sample_native_records':audit['sample']['per_case'],'files':files,'directories':directories,
+-        'scope':'All original 72-call history and the latest zero-spend clock failure, sealed prior rounds and exact original raw/native maps remain immutable; no budget reset/refund'}
+-    return validate_history_binding(binding)
++        'previous_preparation_native_ids':copy.deepcopy(old['previous_preparation_native_ids']),
++        'previous_native_preparation_records':copy.deepcopy(old['previous_native_preparation_records']),
++        'previous_sample_native_records':copy.deepcopy(old['previous_sample_native_records']),
++        'inherited_binding_metadata':{k:copy.deepcopy(v) for k,v in old.items() if k not in ('files','directories')},
++        'history_source_proofs':{str(plan_path):SOURCE_PLAN_SHA,str(review_path):HISTORY_REVIEW_SHA},
++        'include_recommended_reviews':include_recommended_reviews,'base_history_file_count':len(files),
++        'base_history_directory_count':len(directories),'additional_closed_directory_maps':{},
++        'files':files,'directories':directories,
++        'scope':'Original paid history, latest zero-spend failed gate and exact original sources remain immutable; explicit closed additions only; no budget reset/refund or production state'}
++    validate_history_binding(binding)
++    if additional_closed_directory_maps is not None:return extend_closed_history(binding,additional_closed_directory_maps)
++    return binding
+diff --git a/external-threecase-host/pre_freeze_clock_probe.py b/external-threecase-host/pre_freeze_clock_probe.py
+--- a/external-threecase-host/pre_freeze_clock_probe.py
++++ b/external-threecase-host/pre_freeze_clock_probe.py
+@@ -10,7 +10,7 @@
+ import threecase_host as host
+ 
+ HERE=pathlib.Path(__file__).resolve().parent
+-HELPERS=('threecase_host.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1')
++HELPERS=('threecase_host.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1','clock_stability_proof.py')
+ PROBE_SECONDS=30
+ THRESHOLD_SECONDS=.1
+ SAMPLE_INTERVAL_SECONDS=.05
+@@ -18,6 +18,7 @@
+ def helper_hashes(root=HERE):return {name:host.sha_file(pathlib.Path(root)/name) for name in HELPERS}
+ 
+ def verify_probe_ready(directory,expected_helpers):
++    stability=host.verify_stable_environment()
+     directory=pathlib.Path(directory)
+     attempted=host.read(directory/'probe.attempted')
+     windows_attempt=host.read(directory/'windows-probe.attempted')
+@@ -25,6 +26,8 @@
+     windows=host.read(directory/'windows-probe.json')
+     for record in (attempted,windows_attempt,verdict,windows):
+         if record.get('helper_sha256')!=expected_helpers:raise ValueError('pre_freeze_probe_helpers_changed')
++        if record.get('clock_stability_proof_sha256')!=host.sha_file(HERE/'clock-stability-proof.json'):
++            raise ValueError('pre_freeze_stability_proof_binding_changed')
+     if (attempted.get('once') is not True or windows_attempt.get('once') is not True
+             or attempted.get('seconds')!=PROBE_SECONDS or verdict.get('seconds')!=PROBE_SECONDS
+             or attempted.get('threshold_seconds')!=THRESHOLD_SECONDS or verdict.get('threshold_seconds')!=THRESHOLD_SECONDS
+@@ -51,10 +54,13 @@
+     return {'schema_version':'verified-pre-freeze-clock.1','passed':True,'seconds':PROBE_SECONDS,
+         'threshold_seconds':THRESHOLD_SECONDS,'sample_interval_seconds':SAMPLE_INTERVAL_SECONDS,
+         'helper_sha256':expected_helpers,'actual_scores':scores,
++        'clock_stability_configuration_sha256':stability['configuration_sha256'],
++        'clock_stability_proof_sha256':host.sha_file(HERE/'clock-stability-proof.json'),
+         'evidence_root':str(directory),'evidence_sha256':evidence,
+         'scope':'All actual initial-to-final Windows/WSL intervals; no settling-window exclusion; no HTTP or target build'}
+ 
+ def probe_once():
++    stability=host.verify_stable_environment()
+     directory=HERE/'pre-freeze'
+     # Full handler begins before once-marker checks and file work. Windows
+     # additionally observes interpreter startup and final verdict serialization.
+@@ -66,6 +72,7 @@
+         host.save_new(directory/'probe.attempted',{'schema_version':'pre-freeze-readonly-probe-attempt.1',
+             'once':True,'seconds':PROBE_SECONDS,'threshold_seconds':THRESHOLD_SECONDS,
+             'sample_interval_seconds':SAMPLE_INTERVAL_SECONDS,'helper_sha256':hashes,
++            'clock_stability_proof_sha256':host.sha_file(HERE/'clock-stability-proof.json'),
+             'actual_started_utc':datetime.now(timezone.utc).isoformat(),'model_HTTP':0,'target_builds':0})
+         with host.ClockObservation(directory/'wsl-inner-clock.json') as inner:time.sleep(PROBE_SECONDS)
+     inner_score=host.clock_record_score(host.read(directory/'wsl-inner-clock.json'))
+@@ -74,6 +81,7 @@
+     host.save_new(directory/'probe-verdict.json',{'schema_version':'pre-freeze-readonly-probe-verdict.1',
+         'passed':passed,'seconds':PROBE_SECONDS,'threshold_seconds':THRESHOLD_SECONDS,
+         'sample_interval_seconds':SAMPLE_INTERVAL_SECONDS,'helper_sha256':hashes,
++        'clock_stability_proof_sha256':host.sha_file(HERE/'clock-stability-proof.json'),
+         'wsl_inner_actual_score':inner_score,'wsl_full_actual_score':full_score,
+         'wsl_evidence_sha256':{name:host.sha_file(directory/name) for name in ('wsl-inner-clock.json','wsl-full-clock.json')},
+         'model_HTTP':0,'target_builds':0,'no_settling_window':True})
+diff --git a/external-threecase-host/run_observed.ps1 b/external-threecase-host/run_observed.ps1
+--- a/external-threecase-host/run_observed.ps1
++++ b/external-threecase-host/run_observed.ps1
+@@ -1,67 +1,158 @@
+-param(
+-    [Parameter(Mandatory=$true)]
+-    [ValidateSet('clock-check','smoke','baseline','B','validate')][string]$Phase,
+-    [ValidateRange(0,3)][int]$Case = 0
+-)
+-$ErrorActionPreference = 'Stop'
+-$taskDirectory = $PSScriptRoot
+-$taskRaw = Join-Path $taskDirectory 'evidence'
+-if (-not (Test-Path -LiteralPath (Join-Path $taskRaw 'freeze.json'))) { throw 'Freeze must exist before launching an observed phase.' }
+-if ($Phase -in @('baseline','B','validate') -and $Case -eq 0) { throw 'This phase requires -Case 1, 2, or 3.' }
+-if ($Phase -in @('clock-check','smoke') -and $Case -ne 0) { throw 'Preparation phases do not accept -Case.' }
+-$taskSuffix = if ($Case -eq 0) { '' } else { '-case'+$Case }
+-$taskRecord = Join-Path $taskRaw ('windows-'+$Phase+$taskSuffix+'.json')
+-$taskOutput = Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.log')
+-$taskError = Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.stderr.log')
+-if ((Test-Path -LiteralPath $taskRecord) -or (Test-Path -LiteralPath $taskOutput)) { throw 'Fixed observed phase already launched; no rerun.' }
+-$taskHelper = '/mnt/d/竞赛/build-bench/tmp/clock-samples-threecase-20261010T171734Z/threecase_host.py'
+-$taskProcessInfo = [System.Diagnostics.ProcessStartInfo]::new()
+-$taskProcessInfo.FileName = 'wsl.exe'
+-$taskProcessInfo.UseShellExecute = $false
+-$taskProcessInfo.CreateNoWindow = $true
+-$taskProcessInfo.RedirectStandardOutput = $true
+-$taskProcessInfo.RedirectStandardError = $true
+-$taskProcessInfo.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+-$taskProcessInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+-foreach ($taskArgument in @('-d','Ubuntu-24.04','-u','han','--','python3','-B',$taskHelper,$Phase)) { $taskProcessInfo.ArgumentList.Add($taskArgument) }
+-if ($Case -ne 0) { $taskProcessInfo.ArgumentList.Add('--case'); $taskProcessInfo.ArgumentList.Add([string]$Case) }
+-$taskLogStream = [System.IO.File]::Open($taskOutput,[System.IO.FileMode]::CreateNew)
+-$taskLogStream.Dispose()
+-$taskSamples = [System.Collections.Generic.List[object]]::new()
+-$taskTimer = [System.Diagnostics.Stopwatch]::StartNew()
+-$taskProcess = [System.Diagnostics.Process]::new()
+-$taskProcess.StartInfo = $taskProcessInfo
+-$taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-$taskProcess.Start() | Out-Null
+-$taskStdout = $taskProcess.StandardOutput.ReadToEndAsync()
+-$taskStderr = $taskProcess.StandardError.ReadToEndAsync()
+-while (-not $taskProcess.HasExited) {
+-    $taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-    Start-Sleep -Milliseconds 50
++param([Parameter(Mandatory=$true)][ValidateSet('clock-check','smoke','baseline','B','validate')][string]$Phase,[ValidateRange(0,3)][int]$Case=0)
++$ErrorActionPreference='Stop'
++
++function Get-ActualWindowsClockInfo {
++    return @{selected='Stopwatch.GetTimestamp';implementation='QueryPerformanceCounter via System.Diagnostics.Stopwatch';
++        read_order='DateTimeOffset.UtcNow then Stopwatch.GetTimestamp';is_high_resolution=[System.Diagnostics.Stopwatch]::IsHighResolution;
++        frequency=[System.Diagnostics.Stopwatch]::Frequency;resolution=1.0/[System.Diagnostics.Stopwatch]::Frequency;monotonic=$true;adjustable=$false}
+ }
+-$taskProcess.WaitForExit()
+-$taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-$taskExit = $taskProcess.ExitCode
+-[System.IO.File]::WriteAllText($taskOutput,$taskStdout.GetAwaiter().GetResult(),[System.Text.UTF8Encoding]::new($false))
+-[System.IO.File]::WriteAllText($taskError,$taskStderr.GetAwaiter().GetResult(),[System.Text.UTF8Encoding]::new($false))
+-$taskMaximum = 0.0
+-for ($taskIndex = 1; $taskIndex -lt $taskSamples.Count; $taskIndex++) {
+-    $taskBefore = $taskSamples[$taskIndex-1]; $taskAfter = $taskSamples[$taskIndex]
+-    $taskStep = [Math]::Abs(($taskAfter.wall-$taskBefore.wall)-($taskAfter.mono-$taskBefore.mono))
+-    if ($taskStep -gt $taskMaximum) { $taskMaximum = $taskStep }
++function Get-WindowsClockSample {
++    $taskWall=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0
++    $taskMono=[System.Diagnostics.Stopwatch]::GetTimestamp()/[double][System.Diagnostics.Stopwatch]::Frequency
++    return @{wall=$taskWall;mono=$taskMono}
+ }
+-$taskPassed = $taskSamples.Count -ge 2 -and $taskMaximum -le 0.1
+-$taskData = @{ schema_version='windows-phase-clock.1'; phase=$Phase; case_index=$(if($Case -eq 0){$null}else{$Case}); exit_code=$taskExit; passed=$taskPassed; max_wall_monotonic_step_seconds=$taskMaximum; threshold_seconds=0.1; samples=$taskSamples.ToArray(); scope='Entire phase including initial interval; no settling-window exclusion'; command=@($taskProcessInfo.ArgumentList) }
+-$taskJsonStream = [System.IO.File]::Open($taskRecord,[System.IO.FileMode]::CreateNew)
+-try {
+-    $taskBytes = [System.Text.Encoding]::UTF8.GetBytes(($taskData|ConvertTo-Json -Depth 8)+[Environment]::NewLine)
+-    $taskJsonStream.Write($taskBytes); $taskJsonStream.Flush($true)
+-} finally { $taskJsonStream.Dispose() }
+-Get-Content -LiteralPath $taskOutput
+-Write-Output ('Windows all-phase clock passed='+$taskPassed+' max_step='+$taskMaximum+' exit='+$taskExit)
+-if ($taskExit -ne 0) { exit $taskExit }
++function Write-ClockJsonExclusive {
++    param([string]$Path,[object]$Value)
++    $taskStream=[System.IO.File]::Open($Path,[System.IO.FileMode]::CreateNew)
++    try {$taskBytes=[System.Text.Encoding]::UTF8.GetBytes(($Value|ConvertTo-Json -Depth 14)+[Environment]::NewLine);$taskStream.Write($taskBytes);$taskStream.Flush($true)}
++    finally {$taskStream.Dispose()}
++}
++function Invoke-ReadonlyClockProof {
++    param([string]$Directory)
++    $taskProof=Join-Path $Directory 'clock-stability-proof.json'
++    if (-not (Test-Path -LiteralPath $taskProof)) {throw 'Closed three-window stability proof required before launching.'}
++    $taskInfo=[System.Diagnostics.ProcessStartInfo]::new()
++    $taskInfo.FileName=(Get-Command python -ErrorAction Stop).Source;$taskInfo.UseShellExecute=$false;$taskInfo.CreateNoWindow=$true
++    $taskInfo.RedirectStandardOutput=$true;$taskInfo.RedirectStandardError=$true
++    foreach ($taskArgument in @('-B',(Join-Path $Directory 'clock_stability_proof.py'),'verify','--proof',$taskProof)) {$taskInfo.ArgumentList.Add($taskArgument)}
++    $taskCheck=[System.Diagnostics.Process]::new();$taskCheck.StartInfo=$taskInfo;$taskStarted=$false;$taskInterrupted=$false;$taskError=$null
++    try {
++        $taskCheck.Start()|Out-Null;$taskStarted=$true
++        $taskOut=$taskCheck.StandardOutput.ReadToEndAsync();$taskErr=$taskCheck.StandardError.ReadToEndAsync()
++        if (-not $taskCheck.WaitForExit(180000)) {$taskInterrupted=$true;throw 'Readonly stability proof verification timed out.'}
++        if (-not $taskOut.Wait(5000) -or -not $taskErr.Wait(5000)) {throw 'Readonly proof output closure unresolved.'}
++        if ($taskCheck.ExitCode -ne 0) {throw ('Three-window proof failed: '+$taskErr.Result)}
++    } catch {$taskError=$_.Exception.Message}
++    finally {
++        if ($taskStarted) {
++            try {
++                if (-not $taskCheck.HasExited) {$taskInterrupted=$true;$taskCheck.Kill($true)}
++                if (-not $taskCheck.WaitForExit(5000)) {$taskError='Proof Windows proxy exit unresolved.'}
++            } catch {$taskError='Proof cleanup unresolved: '+$_.Exception.Message}
++        }
++        $taskCheck.Dispose()
++    }
++    if ($taskError -or $taskInterrupted) {throw ($taskError+' No retry or model/build launch.')}
++    return (Get-FileHash -LiteralPath $taskProof -Algorithm SHA256).Hash.ToLowerInvariant()
++}
++function Invoke-BoundedClockChild {
++    param([System.Diagnostics.ProcessStartInfo]$ProcessInfo,[double]$DeadlineSeconds,[string]$RecordPath,[string]$OutputPath,[string]$ErrorPath,[hashtable]$RecordBase)
++    if ([double]::IsNaN($DeadlineSeconds) -or [double]::IsInfinity($DeadlineSeconds) -or $DeadlineSeconds -le 0) {throw 'Finite positive external deadline required.'}
++    $taskErrors=[System.Collections.Generic.List[string]]::new();$taskSamples=[System.Collections.Generic.List[object]]::new()
++    $taskClockInfo=Get-ActualWindowsClockInfo;$taskTimer=[System.Diagnostics.Stopwatch]::StartNew()
++    $taskProcess=[System.Diagnostics.Process]::new();$taskProcess.StartInfo=$ProcessInfo
++    $taskStarted=$false;$taskInterrupted=$false;$taskTimedOut=$false;$taskExit=$null;$taskConfirmed=$false;$taskOut=$null;$taskErr=$null;$taskLogs=@{};$taskOwnedLogs=@{}
++    $taskSamples.Add((Get-WindowsClockSample))
++    try {
++        if (-not $taskClockInfo.is_high_resolution) {throw 'Actual Windows QPC unavailable.'}
++        foreach ($taskPath in @($OutputPath,$ErrorPath)) {$taskStream=[System.IO.File]::Open($taskPath,[System.IO.FileMode]::CreateNew);$taskOwnedLogs[$taskPath]=$true;$taskStream.Dispose()}
++        $taskProcess.Start()|Out-Null;$taskStarted=$true
++        $taskOut=$taskProcess.StandardOutput.ReadToEndAsync();$taskErr=$taskProcess.StandardError.ReadToEndAsync()
++        $taskFinished=$false;$taskLimit=[Math]::Ceiling($DeadlineSeconds/.05)+2
++        for ($taskIteration=0;$taskIteration -lt $taskLimit;$taskIteration++) {
++            $taskSamples.Add((Get-WindowsClockSample))
++            if ($taskProcess.HasExited) {$taskFinished=$true;break}
++            if ($taskTimer.Elapsed.TotalSeconds -ge $DeadlineSeconds) {$taskTimedOut=$true;throw 'Fixed finite outer phase deadline exceeded.'}
++            Start-Sleep -Milliseconds 50
++        }
++        if (-not $taskFinished) {$taskTimedOut=$true;throw 'Finite phase sampling loop exhausted.'}
++    } catch {$taskErrors.Add($_.Exception.Message)}
++    finally {
++        if ($taskStarted) {
++            try {
++                if (-not $taskProcess.HasExited) {$taskInterrupted=$true;$taskProcess.Kill($true)}
++                $taskConfirmed=$taskProcess.WaitForExit(5000)
++                if ($taskConfirmed) {$taskExit=$taskProcess.ExitCode}else{$taskErrors.Add('Windows proxy exit unresolved after bounded wait.')}
++            } catch {$taskErrors.Add('Windows proxy cleanup failed: '+$_.Exception.Message)}
++        }
++        foreach ($taskSpec in @(@{name='stdout';task=$taskOut;path=$OutputPath},@{name='stderr';task=$taskErr;path=$ErrorPath})) {
++            $taskText=''
++            try {
++                if ($taskOwnedLogs[$taskSpec.path] -ne $true) {throw 'Log was not created by this invocation; existing evidence retained.'}
++                if ($null -ne $taskSpec.task) {
++                    if (-not $taskSpec.task.Wait(5000)) {throw 'Redirected output did not close in bounded wait.'}
++                    $taskText=$taskSpec.task.Result
++                }
++                [System.IO.File]::WriteAllText($taskSpec.path,$taskText,[System.Text.UTF8Encoding]::new($false))
++                $taskLogs[$taskSpec.name]=@{saved=$true;sha256=(Get-FileHash -LiteralPath $taskSpec.path -Algorithm SHA256).Hash.ToLowerInvariant()}
++            } catch {$taskLogs[$taskSpec.name]=@{saved=$false;error=$_.Exception.Message};$taskErrors.Add($taskSpec.name+' save/closure failed: '+$_.Exception.Message)}
++        }
++        try {$taskSamples.Add((Get-WindowsClockSample))}catch{$taskErrors.Add('Final actual sample missing: '+$_.Exception.Message)}
++        $taskProcess.Dispose()
++    }
++    $taskMaximum=0.0;$taskClockPassed=$taskSamples.Count -ge 2
++    for ($taskIndex=1;$taskIndex -lt $taskSamples.Count;$taskIndex++) {
++        $taskBefore=$taskSamples[$taskIndex-1];$taskAfter=$taskSamples[$taskIndex]
++        foreach ($taskValue in @($taskBefore.wall,$taskBefore.mono,$taskAfter.wall,$taskAfter.mono)) {
++            if ([double]::IsNaN($taskValue) -or [double]::IsInfinity($taskValue)) {$taskClockPassed=$false}
++        }
++        if ($taskAfter.mono -le $taskBefore.mono) {$taskClockPassed=$false}
++        $taskStep=[Math]::Abs(($taskAfter.wall-$taskBefore.wall)-($taskAfter.mono-$taskBefore.mono))
++        if ($taskStep -gt $taskMaximum) {$taskMaximum=$taskStep}
++    }
++    if ($taskMaximum -gt .1) {$taskClockPassed=$false}
++    if (-not $taskClockPassed) {$taskErrors.Add('Actual all-interval Windows clock failed, including first interval.')}
++    $taskRecord=@{};foreach ($taskPair in $RecordBase.GetEnumerator()) {$taskRecord[$taskPair.Key]=$taskPair.Value}
++    $taskRecord.exit_code=$taskExit;$taskRecord.timed_out=$taskTimedOut;$taskRecord.elapsed_seconds=$taskTimer.Elapsed.TotalSeconds
++    $taskRecord.threshold_seconds=.1;$taskRecord.max_wall_monotonic_step_seconds=$taskMaximum;$taskRecord.sample_count=$taskSamples.Count
++    $taskRecord.samples=$taskSamples.ToArray();$taskRecord.clock_info=$taskClockInfo;$taskRecord.errors=$taskErrors.ToArray()
++    $taskRecord.logs=$taskLogs;$taskRecord.command=@($ProcessInfo.ArgumentList);$taskRecord.deadline_seconds=$DeadlineSeconds;$taskRecord.verdict_saved=$true
++    $taskRecord.cleanup=@{windows_proxy_exit_confirmed=$taskConfirmed;interrupted=$taskInterrupted;linux_cleanup_confirmed=$false;docker_cleanup_confirmed=$false;
++        scope='Windows proxy only; actual Linux/Docker cleanup requires independent host/build evidence.'}
++    $taskRecord.scope='Actual child lifecycle through startup, bounded cleanup and log saving; all first intervals retained.'
++    $taskRecord.passed=$taskClockPassed -and $taskErrors.Count -eq 0 -and $taskStarted -and $taskConfirmed -and -not $taskInterrupted -and -not $taskTimedOut -and $taskExit -eq 0
++    try {Write-ClockJsonExclusive -Path $RecordPath -Value $taskRecord}
++    catch {
++        $taskRecord.passed=$false;$taskRecord.verdict_saved=$false;$taskRecord.errors=@($taskRecord.errors)+@('Exclusive receipt save failed: '+$_.Exception.Message)
++        [Console]::Out.WriteLine(($taskRecord|ConvertTo-Json -Depth 14 -Compress))
++    }
++    return $taskRecord
++}
++
++$taskDirectory=$PSScriptRoot
++$taskStableProofSHA=Invoke-ReadonlyClockProof -Directory $taskDirectory
++$taskRaw=Join-Path $taskDirectory 'evidence'
++if (-not (Test-Path -LiteralPath (Join-Path $taskRaw 'freeze.json'))) {throw 'Freeze required before observed phase.'}
++if ($Phase -in @('baseline','B','validate') -and $Case -eq 0) {throw 'Fixed Case1,2,3 required.'}
++if ($Phase -in @('clock-check','smoke') -and $Case -ne 0) {throw 'Preparation phase does not accept Case.'}
++$taskSuffix=if ($Case -eq 0) {''}else{'-case'+$Case}
++$taskRecord=Join-Path $taskRaw ('windows-'+$Phase+$taskSuffix+'.json')
++$taskOutput=Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.log');$taskError=Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.stderr.log')
++foreach ($taskPath in @($taskRecord,$taskOutput,$taskError)) {if (Test-Path -LiteralPath $taskPath) {throw 'Fixed phase already launched; no retry.'}}
++$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z/threecase_host.py'
++$taskProcessInfo=[System.Diagnostics.ProcessStartInfo]::new()
++$taskProcessInfo.FileName='wsl.exe';$taskProcessInfo.UseShellExecute=$false;$taskProcessInfo.CreateNoWindow=$true
++$taskProcessInfo.RedirectStandardOutput=$true;$taskProcessInfo.RedirectStandardError=$true
++$taskProcessInfo.StandardOutputEncoding=[System.Text.Encoding]::UTF8;$taskProcessInfo.StandardErrorEncoding=[System.Text.Encoding]::UTF8
++foreach ($taskArgument in @('-d','Ubuntu-24.04','-u','han','--exec','python3','-B',$taskHelper,$Phase)) {$taskProcessInfo.ArgumentList.Add($taskArgument)}
++if ($Case -ne 0) {$taskProcessInfo.ArgumentList.Add('--case');$taskProcessInfo.ArgumentList.Add([string]$Case)}
++$taskDeadline=switch ($Phase) {'clock-check' {480};'smoke' {1080};'B' {1080};default {2280}}
++$taskData=Invoke-BoundedClockChild -ProcessInfo $taskProcessInfo -DeadlineSeconds $taskDeadline -RecordPath $taskRecord -OutputPath $taskOutput -ErrorPath $taskError -RecordBase @{
++    schema_version='windows-phase-clock.1';phase=$Phase;case_index=$(if($Case -eq 0){$null}else{$Case});clock_stability_proof_sha256=$taskStableProofSHA;
++    deadline_scope='Outer hang guard includes historical hash/audit/cleanup; formal model600s/build1800s unchanged.'}
++[Console]::Out.WriteLine(($taskData|ConvertTo-Json -Depth 14 -Compress))
++if (-not $taskData.passed) {exit 2}
+ if ($Phase -eq 'validate') {
+-    & wsl.exe -d Ubuntu-24.04 -u han -- python3 -B $taskHelper close-case --case $Case
+-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
++    Write-ClockJsonExclusive -Path (Join-Path $taskRaw ('windows-close-case-'+$Case+'.attempted.json')) -Value @{
++        schema_version='windows-case-closure-attempt.1';phase='close-case';case_index=$Case;once=$true;
++        clock_stability_proof_sha256=$taskStableProofSHA;model_HTTP=0;target_builds=0}
++    $taskCloseInfo=[System.Diagnostics.ProcessStartInfo]::new()
++    $taskCloseInfo.FileName='wsl.exe';$taskCloseInfo.UseShellExecute=$false;$taskCloseInfo.CreateNoWindow=$true
++    $taskCloseInfo.RedirectStandardOutput=$true;$taskCloseInfo.RedirectStandardError=$true
++    foreach ($taskArgument in @('-d','Ubuntu-24.04','-u','han','--exec','python3','-B',$taskHelper,'close-case','--case',[string]$Case)) {$taskCloseInfo.ArgumentList.Add($taskArgument)}
++    $taskClosed=Invoke-BoundedClockChild -ProcessInfo $taskCloseInfo -DeadlineSeconds 480 -RecordPath (Join-Path $taskRaw ('windows-close-case-'+$Case+'.json')) -OutputPath (Join-Path $taskRaw ('launch-close-case-'+$Case+'.log')) -ErrorPath (Join-Path $taskRaw ('launch-close-case-'+$Case+'.stderr.log')) -RecordBase @{
++        schema_version='windows-pure-case-closure.1';phase='close-case';case_index=$Case;model_HTTP=0;target_builds=0;clock_stability_proof_sha256=$taskStableProofSHA}
++    [Console]::Out.WriteLine(($taskClosed|ConvertTo-Json -Depth 14 -Compress))
++    if (-not $taskClosed.passed) {exit 2}
+ }
+-if (-not $taskPassed) { exit 2 }
++exit 0
+diff --git a/external-threecase-host/run_pre_freeze_clock_probe.ps1 b/external-threecase-host/run_pre_freeze_clock_probe.ps1
+--- a/external-threecase-host/run_pre_freeze_clock_probe.ps1
++++ b/external-threecase-host/run_pre_freeze_clock_probe.ps1
+@@ -1,71 +1,145 @@
+-$ErrorActionPreference = 'Stop'
+-$taskDirectory = $PSScriptRoot
+-$taskProbe = Join-Path $taskDirectory 'pre-freeze'
+-$taskRecord = Join-Path $taskProbe 'windows-probe.json'
+-$taskMarker = Join-Path $taskProbe 'windows-probe.attempted'
+-$taskOutput = Join-Path $taskProbe 'launch-probe.log'
+-$taskError = Join-Path $taskProbe 'launch-probe.stderr.log'
+-foreach ($taskPath in @($taskRecord,$taskMarker,$taskOutput,$taskError)) {
+-    if (Test-Path -LiteralPath $taskPath) { throw 'Pre-freeze probe already launched; no retry.' }
++$ErrorActionPreference='Stop'
++
++function Get-ActualWindowsClockInfo {
++    return @{selected='Stopwatch.GetTimestamp';implementation='QueryPerformanceCounter via System.Diagnostics.Stopwatch';
++        read_order='DateTimeOffset.UtcNow then Stopwatch.GetTimestamp';is_high_resolution=[System.Diagnostics.Stopwatch]::IsHighResolution;
++        frequency=[System.Diagnostics.Stopwatch]::Frequency;resolution=1.0/[System.Diagnostics.Stopwatch]::Frequency;monotonic=$true;adjustable=$false}
+ }
+-if (-not (Test-Path -LiteralPath $taskProbe)) { New-Item -ItemType Directory -Path $taskProbe | Out-Null }
+-$taskHelpers = [ordered]@{}
+-foreach ($taskName in @('threecase_host.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1')) {
+-    $taskHelpers[$taskName] = (Get-FileHash -LiteralPath (Join-Path $taskDirectory $taskName) -Algorithm SHA256).Hash.ToLowerInvariant()
++function Get-WindowsClockSample {
++    $taskWall=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0
++    $taskMono=[System.Diagnostics.Stopwatch]::GetTimestamp()/[double][System.Diagnostics.Stopwatch]::Frequency
++    return @{wall=$taskWall;mono=$taskMono}
+ }
+-$taskMarkerData = @{ schema_version='pre-freeze-windows-attempt.1'; once=$true; helper_sha256=$taskHelpers; model_HTTP=0; target_builds=0 }
+-$taskMarkerStream = [System.IO.File]::Open($taskMarker,[System.IO.FileMode]::CreateNew)
+-try {
+-    $taskMarkerBytes = [System.Text.Encoding]::UTF8.GetBytes(($taskMarkerData|ConvertTo-Json -Depth 5)+[Environment]::NewLine)
+-    $taskMarkerStream.Write($taskMarkerBytes);$taskMarkerStream.Flush($true)
+-} finally { $taskMarkerStream.Dispose() }
+-$taskHelper = '/mnt/d/竞赛/build-bench/tmp/clock-samples-threecase-20261010T171734Z/pre_freeze_clock_probe.py'
+-$taskProcessInfo = [System.Diagnostics.ProcessStartInfo]::new()
+-$taskProcessInfo.FileName = 'wsl.exe'
+-$taskProcessInfo.UseShellExecute = $false
+-$taskProcessInfo.CreateNoWindow = $true
+-$taskProcessInfo.RedirectStandardOutput = $true
+-$taskProcessInfo.RedirectStandardError = $true
+-$taskProcessInfo.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+-$taskProcessInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+-foreach ($taskArgument in @('-d','Ubuntu-24.04','-u','han','--','python3','-B',$taskHelper)) { $taskProcessInfo.ArgumentList.Add($taskArgument) }
+-$taskLogStream = [System.IO.File]::Open($taskOutput,[System.IO.FileMode]::CreateNew)
+-$taskLogStream.Dispose()
+-$taskSamples = [System.Collections.Generic.List[object]]::new()
+-$taskTimer = [System.Diagnostics.Stopwatch]::StartNew()
+-$taskProcess = [System.Diagnostics.Process]::new()
+-$taskProcess.StartInfo = $taskProcessInfo
+-$taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-$taskProcess.Start() | Out-Null
+-$taskStdout = $taskProcess.StandardOutput.ReadToEndAsync()
+-$taskStderr = $taskProcess.StandardError.ReadToEndAsync()
+-while (-not $taskProcess.HasExited) {
+-    $taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-    Start-Sleep -Milliseconds 50
++function Write-ClockJsonExclusive {
++    param([string]$Path,[object]$Value)
++    $taskStream=[System.IO.File]::Open($Path,[System.IO.FileMode]::CreateNew)
++    try {$taskBytes=[System.Text.Encoding]::UTF8.GetBytes(($Value|ConvertTo-Json -Depth 14)+[Environment]::NewLine);$taskStream.Write($taskBytes);$taskStream.Flush($true)}
++    finally {$taskStream.Dispose()}
+ }
+-$taskProcess.WaitForExit()
+-$taskSamples.Add(@{ wall = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000.0; mono = $taskTimer.Elapsed.TotalSeconds })
+-$taskExit = $taskProcess.ExitCode
+-[System.IO.File]::WriteAllText($taskOutput,$taskStdout.GetAwaiter().GetResult(),[System.Text.UTF8Encoding]::new($false))
+-[System.IO.File]::WriteAllText($taskError,$taskStderr.GetAwaiter().GetResult(),[System.Text.UTF8Encoding]::new($false))
+-$taskMaximum = 0.0
+-for ($taskIndex = 1; $taskIndex -lt $taskSamples.Count; $taskIndex++) {
+-    $taskBefore = $taskSamples[$taskIndex-1];$taskAfter = $taskSamples[$taskIndex]
+-    $taskStep = [Math]::Abs(($taskAfter.wall-$taskBefore.wall)-($taskAfter.mono-$taskBefore.mono))
+-    if ($taskStep -gt $taskMaximum) { $taskMaximum = $taskStep }
++function Invoke-ReadonlyClockProof {
++    param([string]$Directory)
++    $taskProof=Join-Path $Directory 'clock-stability-proof.json'
++    if (-not (Test-Path -LiteralPath $taskProof)) {throw 'Closed three-window stability proof required before launching.'}
++    $taskInfo=[System.Diagnostics.ProcessStartInfo]::new()
++    $taskInfo.FileName=(Get-Command python -ErrorAction Stop).Source;$taskInfo.UseShellExecute=$false;$taskInfo.CreateNoWindow=$true
++    $taskInfo.RedirectStandardOutput=$true;$taskInfo.RedirectStandardError=$true
++    foreach ($taskArgument in @('-B',(Join-Path $Directory 'clock_stability_proof.py'),'verify','--proof',$taskProof)) {$taskInfo.ArgumentList.Add($taskArgument)}
++    $taskCheck=[System.Diagnostics.Process]::new();$taskCheck.StartInfo=$taskInfo;$taskStarted=$false;$taskInterrupted=$false;$taskError=$null
++    try {
++        $taskCheck.Start()|Out-Null;$taskStarted=$true
++        $taskOut=$taskCheck.StandardOutput.ReadToEndAsync();$taskErr=$taskCheck.StandardError.ReadToEndAsync()
++        if (-not $taskCheck.WaitForExit(180000)) {$taskInterrupted=$true;throw 'Readonly stability proof verification timed out.'}
++        if (-not $taskOut.Wait(5000) -or -not $taskErr.Wait(5000)) {throw 'Readonly proof output closure unresolved.'}
++        if ($taskCheck.ExitCode -ne 0) {throw ('Three-window proof failed: '+$taskErr.Result)}
++    } catch {$taskError=$_.Exception.Message}
++    finally {
++        if ($taskStarted) {
++            try {
++                if (-not $taskCheck.HasExited) {$taskInterrupted=$true;$taskCheck.Kill($true)}
++                if (-not $taskCheck.WaitForExit(5000)) {$taskError='Proof Windows proxy exit unresolved.'}
++            } catch {$taskError='Proof cleanup unresolved: '+$_.Exception.Message}
++        }
++        $taskCheck.Dispose()
++    }
++    if ($taskError -or $taskInterrupted) {throw ($taskError+' No retry or model/build launch.')}
++    return (Get-FileHash -LiteralPath $taskProof -Algorithm SHA256).Hash.ToLowerInvariant()
+ }
+-$taskPassed = $taskSamples.Count -ge 2 -and $taskMaximum -le 0.1
+-$taskData = @{ schema_version='pre-freeze-windows-clock.1'; phase='pre-freeze-clock-probe'; case_index=$null; exit_code=$taskExit;
+-    passed=$taskPassed; max_wall_monotonic_step_seconds=$taskMaximum; threshold_seconds=0.1;
+-    sample_count=$taskSamples.Count; samples=$taskSamples.ToArray(); helper_sha256=$taskHelpers;
+-    scope='Entire WSL process including initial interval; no settling-window exclusion'; command=@($taskProcessInfo.ArgumentList);
+-    model_HTTP=0; target_builds=0 }
+-$taskJsonStream = [System.IO.File]::Open($taskRecord,[System.IO.FileMode]::CreateNew)
+-try {
+-    $taskBytes = [System.Text.Encoding]::UTF8.GetBytes(($taskData|ConvertTo-Json -Depth 8)+[Environment]::NewLine)
+-    $taskJsonStream.Write($taskBytes);$taskJsonStream.Flush($true)
+-} finally { $taskJsonStream.Dispose() }
+-Get-Content -LiteralPath $taskOutput
+-Write-Output ('Pre-freeze Windows clock passed='+$taskPassed+' max_step='+$taskMaximum+' WSL_exit='+$taskExit)
+-if ($taskExit -ne 0) { exit $taskExit }
+-if (-not $taskPassed) { exit 2 }
++function Invoke-BoundedClockChild {
++    param([System.Diagnostics.ProcessStartInfo]$ProcessInfo,[double]$DeadlineSeconds,[string]$RecordPath,[string]$OutputPath,[string]$ErrorPath,[hashtable]$RecordBase)
++    if ([double]::IsNaN($DeadlineSeconds) -or [double]::IsInfinity($DeadlineSeconds) -or $DeadlineSeconds -le 0) {throw 'Finite positive external deadline required.'}
++    $taskErrors=[System.Collections.Generic.List[string]]::new();$taskSamples=[System.Collections.Generic.List[object]]::new()
++    $taskClockInfo=Get-ActualWindowsClockInfo;$taskTimer=[System.Diagnostics.Stopwatch]::StartNew()
++    $taskProcess=[System.Diagnostics.Process]::new();$taskProcess.StartInfo=$ProcessInfo
++    $taskStarted=$false;$taskInterrupted=$false;$taskTimedOut=$false;$taskExit=$null;$taskConfirmed=$false;$taskOut=$null;$taskErr=$null;$taskLogs=@{};$taskOwnedLogs=@{}
++    $taskSamples.Add((Get-WindowsClockSample))
++    try {
++        if (-not $taskClockInfo.is_high_resolution) {throw 'Actual Windows QPC unavailable.'}
++        foreach ($taskPath in @($OutputPath,$ErrorPath)) {$taskStream=[System.IO.File]::Open($taskPath,[System.IO.FileMode]::CreateNew);$taskOwnedLogs[$taskPath]=$true;$taskStream.Dispose()}
++        $taskProcess.Start()|Out-Null;$taskStarted=$true
++        $taskOut=$taskProcess.StandardOutput.ReadToEndAsync();$taskErr=$taskProcess.StandardError.ReadToEndAsync()
++        $taskFinished=$false;$taskLimit=[Math]::Ceiling($DeadlineSeconds/.05)+2
++        for ($taskIteration=0;$taskIteration -lt $taskLimit;$taskIteration++) {
++            $taskSamples.Add((Get-WindowsClockSample))
++            if ($taskProcess.HasExited) {$taskFinished=$true;break}
++            if ($taskTimer.Elapsed.TotalSeconds -ge $DeadlineSeconds) {$taskTimedOut=$true;throw 'Fixed finite outer phase deadline exceeded.'}
++            Start-Sleep -Milliseconds 50
++        }
++        if (-not $taskFinished) {$taskTimedOut=$true;throw 'Finite phase sampling loop exhausted.'}
++    } catch {$taskErrors.Add($_.Exception.Message)}
++    finally {
++        if ($taskStarted) {
++            try {
++                if (-not $taskProcess.HasExited) {$taskInterrupted=$true;$taskProcess.Kill($true)}
++                $taskConfirmed=$taskProcess.WaitForExit(5000)
++                if ($taskConfirmed) {$taskExit=$taskProcess.ExitCode}else{$taskErrors.Add('Windows proxy exit unresolved after bounded wait.')}
++            } catch {$taskErrors.Add('Windows proxy cleanup failed: '+$_.Exception.Message)}
++        }
++        foreach ($taskSpec in @(@{name='stdout';task=$taskOut;path=$OutputPath},@{name='stderr';task=$taskErr;path=$ErrorPath})) {
++            $taskText=''
++            try {
++                if ($taskOwnedLogs[$taskSpec.path] -ne $true) {throw 'Log was not created by this invocation; existing evidence retained.'}
++                if ($null -ne $taskSpec.task) {
++                    if (-not $taskSpec.task.Wait(5000)) {throw 'Redirected output did not close in bounded wait.'}
++                    $taskText=$taskSpec.task.Result
++                }
++                [System.IO.File]::WriteAllText($taskSpec.path,$taskText,[System.Text.UTF8Encoding]::new($false))
++                $taskLogs[$taskSpec.name]=@{saved=$true;sha256=(Get-FileHash -LiteralPath $taskSpec.path -Algorithm SHA256).Hash.ToLowerInvariant()}
++            } catch {$taskLogs[$taskSpec.name]=@{saved=$false;error=$_.Exception.Message};$taskErrors.Add($taskSpec.name+' save/closure failed: '+$_.Exception.Message)}
++        }
++        try {$taskSamples.Add((Get-WindowsClockSample))}catch{$taskErrors.Add('Final actual sample missing: '+$_.Exception.Message)}
++        $taskProcess.Dispose()
++    }
++    $taskMaximum=0.0;$taskClockPassed=$taskSamples.Count -ge 2
++    for ($taskIndex=1;$taskIndex -lt $taskSamples.Count;$taskIndex++) {
++        $taskBefore=$taskSamples[$taskIndex-1];$taskAfter=$taskSamples[$taskIndex]
++        foreach ($taskValue in @($taskBefore.wall,$taskBefore.mono,$taskAfter.wall,$taskAfter.mono)) {
++            if ([double]::IsNaN($taskValue) -or [double]::IsInfinity($taskValue)) {$taskClockPassed=$false}
++        }
++        if ($taskAfter.mono -le $taskBefore.mono) {$taskClockPassed=$false}
++        $taskStep=[Math]::Abs(($taskAfter.wall-$taskBefore.wall)-($taskAfter.mono-$taskBefore.mono))
++        if ($taskStep -gt $taskMaximum) {$taskMaximum=$taskStep}
++    }
++    if ($taskMaximum -gt .1) {$taskClockPassed=$false}
++    if (-not $taskClockPassed) {$taskErrors.Add('Actual all-interval Windows clock failed, including first interval.')}
++    $taskRecord=@{};foreach ($taskPair in $RecordBase.GetEnumerator()) {$taskRecord[$taskPair.Key]=$taskPair.Value}
++    $taskRecord.exit_code=$taskExit;$taskRecord.timed_out=$taskTimedOut;$taskRecord.elapsed_seconds=$taskTimer.Elapsed.TotalSeconds
++    $taskRecord.threshold_seconds=.1;$taskRecord.max_wall_monotonic_step_seconds=$taskMaximum;$taskRecord.sample_count=$taskSamples.Count
++    $taskRecord.samples=$taskSamples.ToArray();$taskRecord.clock_info=$taskClockInfo;$taskRecord.errors=$taskErrors.ToArray()
++    $taskRecord.logs=$taskLogs;$taskRecord.command=@($ProcessInfo.ArgumentList);$taskRecord.deadline_seconds=$DeadlineSeconds;$taskRecord.verdict_saved=$true
++    $taskRecord.cleanup=@{windows_proxy_exit_confirmed=$taskConfirmed;interrupted=$taskInterrupted;linux_cleanup_confirmed=$false;docker_cleanup_confirmed=$false;
++        scope='Windows proxy only; actual Linux/Docker cleanup requires independent host/build evidence.'}
++    $taskRecord.scope='Actual child lifecycle through startup, bounded cleanup and log saving; all first intervals retained.'
++    $taskRecord.passed=$taskClockPassed -and $taskErrors.Count -eq 0 -and $taskStarted -and $taskConfirmed -and -not $taskInterrupted -and -not $taskTimedOut -and $taskExit -eq 0
++    try {Write-ClockJsonExclusive -Path $RecordPath -Value $taskRecord}
++    catch {
++        $taskRecord.passed=$false;$taskRecord.verdict_saved=$false;$taskRecord.errors=@($taskRecord.errors)+@('Exclusive receipt save failed: '+$_.Exception.Message)
++        [Console]::Out.WriteLine(($taskRecord|ConvertTo-Json -Depth 14 -Compress))
++    }
++    return $taskRecord
++}
++
++$taskDirectory=$PSScriptRoot
++$taskStableProofSHA=Invoke-ReadonlyClockProof -Directory $taskDirectory
++$taskProbe=Join-Path $taskDirectory 'pre-freeze'
++$taskRecord=Join-Path $taskProbe 'windows-probe.json';$taskMarker=Join-Path $taskProbe 'windows-probe.attempted'
++$taskOutput=Join-Path $taskProbe 'launch-probe.log';$taskError=Join-Path $taskProbe 'launch-probe.stderr.log'
++foreach ($taskPath in @($taskRecord,$taskMarker,$taskOutput,$taskError)) {if (Test-Path -LiteralPath $taskPath) {throw 'Fixed pre-freeze probe already launched; no retry.'}}
++if (-not (Test-Path -LiteralPath $taskProbe)) {New-Item -ItemType Directory -Path $taskProbe|Out-Null}
++$taskHelpers=[ordered]@{}
++foreach ($taskName in @('threecase_host.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1','clock_stability_proof.py')) {
++    $taskHelpers[$taskName]=(Get-FileHash -LiteralPath (Join-Path $taskDirectory $taskName) -Algorithm SHA256).Hash.ToLowerInvariant()
++}
++Write-ClockJsonExclusive -Path $taskMarker -Value @{schema_version='pre-freeze-windows-attempt.1';once=$true;helper_sha256=$taskHelpers;
++    clock_stability_proof_sha256=$taskStableProofSHA;model_HTTP=0;target_builds=0}
++$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z/pre_freeze_clock_probe.py'
++$taskProcessInfo=[System.Diagnostics.ProcessStartInfo]::new()
++$taskProcessInfo.FileName='wsl.exe';$taskProcessInfo.UseShellExecute=$false;$taskProcessInfo.CreateNoWindow=$true
++$taskProcessInfo.RedirectStandardOutput=$true;$taskProcessInfo.RedirectStandardError=$true
++$taskProcessInfo.StandardOutputEncoding=[System.Text.Encoding]::UTF8;$taskProcessInfo.StandardErrorEncoding=[System.Text.Encoding]::UTF8
++foreach ($taskArgument in @('-d','Ubuntu-24.04','-u','han','--exec','python3','-B',$taskHelper)) {$taskProcessInfo.ArgumentList.Add($taskArgument)}
++$taskData=Invoke-BoundedClockChild -ProcessInfo $taskProcessInfo -DeadlineSeconds 300 -RecordPath $taskRecord -OutputPath $taskOutput -ErrorPath $taskError -RecordBase @{
++    schema_version='pre-freeze-windows-clock.1';phase='pre-freeze-clock-probe';case_index=$null;helper_sha256=$taskHelpers;
++    clock_stability_proof_sha256=$taskStableProofSHA;model_HTTP=0;target_builds=0;deadline_scope='Readonly30s plus finite startup/verification/cleanup allowance.'}
++[Console]::Out.WriteLine(($taskData|ConvertTo-Json -Depth 14 -Compress))
++if (-not $taskData.passed) {exit 2}
++exit 0
+diff --git a/external-threecase-host/test_bounded_ps_launchers.py b/external-threecase-host/test_bounded_ps_launchers.py
+new file mode 100644
+--- /dev/null
++++ b/external-threecase-host/test_bounded_ps_launchers.py
+@@ -0,0 +1,115 @@
++"""Run actual launcher functions against private fake Windows children only."""
++import json
++import importlib.util
++import pathlib
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest import mock
++
++HERE=pathlib.Path(__file__).resolve().parent
++
++HARNESS=r'''
++param([string]$Source,[string]$Executable,[string]$Child,[string]$Directory,[double]$Deadline)
++$ErrorActionPreference='Stop'
++$tokens=$null;$errors=$null
++$ast=[System.Management.Automation.Language.Parser]::ParseFile($Source,[ref]$tokens,[ref]$errors)
++if ($errors.Count -gt 0) { throw 'Production launcher syntax error.' }
++foreach ($definition in $ast.FindAll({param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst]},$true)) {
++    . ([scriptblock]::Create($definition.Extent.Text))
++}
++$info=[System.Diagnostics.ProcessStartInfo]::new()
++$info.FileName=$Executable;$info.UseShellExecute=$false;$info.CreateNoWindow=$true
++$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++$info.StandardOutputEncoding=[System.Text.Encoding]::UTF8;$info.StandardErrorEncoding=[System.Text.Encoding]::UTF8
++$info.ArgumentList.Add('-B');$info.ArgumentList.Add($Child)
++$record=Invoke-BoundedClockChild -ProcessInfo $info -DeadlineSeconds $Deadline -RecordPath (Join-Path $Directory 'clock.json') -OutputPath (Join-Path $Directory 'stdout.log') -ErrorPath (Join-Path $Directory 'stderr.log') -RecordBase @{phase='offline-fake-child';case_index=$null;model_HTTP=0;target_builds=0}
++[Console]::Out.WriteLine(($record|ConvertTo-Json -Depth 14 -Compress))
++'''
++
++class BoundedLaunchersTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        if sys.platform!='win32':raise unittest.SkipTest('Actual Windows fake-child process tests')
++        cls.shell=shutil.which('pwsh')
++        if not cls.shell:raise unittest.SkipTest('PowerShell7 runtime unavailable')
++
++    def execute(self,name,child_text='import time; time.sleep(.05); print("actual private child")',deadline=2.,missing=False,record_exists=False,log_exists=False):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);harness=root/'harness.ps1';harness.write_text(HARNESS,encoding='utf-8')
++            child=root/'child.py';child.write_text(child_text,encoding='utf-8')
++            if record_exists:(root/'clock.json').write_bytes(b'original immutable receipt')
++            if log_exists:(root/'stdout.log').write_bytes(b'original immutable stdout')
++            executable=str(root/'missing.exe') if missing else sys.executable
++            result=subprocess.run([self.shell,'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(harness),
++                '-Source',str(HERE/name),'-Executable',executable,'-Child',str(child),'-Directory',str(root),'-Deadline',str(deadline)],
++                stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
++            self.assertEqual(result.returncode,0,result.stderr.decode(errors='replace'))
++            actual=json.loads(result.stdout.decode('utf-8').splitlines()[-1])
++            if record_exists:
++                self.assertEqual((root/'clock.json').read_bytes(),b'original immutable receipt')
++            else:self.assertEqual(json.loads((root/'clock.json').read_text()),actual)
++            if log_exists:self.assertEqual((root/'stdout.log').read_bytes(),b'original immutable stdout')
++            return actual, (root/'stdout.log').read_text() if (root/'stdout.log').exists() else None
++
++    def test_natural_child_both_launchers_keep_actual_QPC_all_samples_and_logs(self):
++        for name in ('run_pre_freeze_clock_probe.ps1','run_observed.ps1'):
++            with self.subTest(name=name):
++                record,stdout=self.execute(name)
++                self.assertTrue(record['passed']);self.assertTrue(record['verdict_saved']);self.assertEqual(record['exit_code'],0)
++                self.assertGreaterEqual(len(record['samples']),2);self.assertEqual(record['clock_info']['selected'],'Stopwatch.GetTimestamp')
++                self.assertTrue(record['cleanup']['windows_proxy_exit_confirmed'])
++                self.assertFalse(record['cleanup']['linux_cleanup_confirmed']);self.assertFalse(record['cleanup']['docker_cleanup_confirmed'])
++                self.assertIn('actual private child',stdout)
++
++    def test_hanging_child_has_finite_deadline_failed_receipt_and_uncertain_Linux(self):
++        for name in ('run_pre_freeze_clock_probe.ps1','run_observed.ps1'):
++            with self.subTest(name=name):
++                record,_=self.execute(name,'import time; time.sleep(60)',deadline=.2)
++                self.assertFalse(record['passed']);self.assertTrue(record['timed_out']);self.assertTrue(record['verdict_saved'])
++                self.assertTrue(record['cleanup']['interrupted']);self.assertFalse(record['cleanup']['linux_cleanup_confirmed'])
++                self.assertTrue(record['errors']);self.assertLess(record['elapsed_seconds'],10)
++
++    def test_spawn_failure_still_saves_actual_samples_and_failed_receipt(self):
++        for name in ('run_pre_freeze_clock_probe.ps1','run_observed.ps1'):
++            with self.subTest(name=name):
++                record,_=self.execute(name,missing=True)
++                self.assertFalse(record['passed']);self.assertTrue(record['verdict_saved']);self.assertIsNone(record['exit_code'])
++                self.assertFalse(record['cleanup']['windows_proxy_exit_confirmed']);self.assertTrue(record['errors'])
++                self.assertGreaterEqual(len(record['samples']),2)
++
++    def test_exclusive_receipt_write_failure_retains_stdout_failed_fallback_and_original(self):
++        for name in ('run_pre_freeze_clock_probe.ps1','run_observed.ps1'):
++            with self.subTest(name=name):
++                record,_=self.execute(name,record_exists=True)
++                self.assertFalse(record['passed']);self.assertFalse(record['verdict_saved']);self.assertTrue(record['errors'])
++
++    def test_existing_log_is_never_overwritten_on_failed_exclusive_open(self):
++        for name in ('run_pre_freeze_clock_probe.ps1','run_observed.ps1'):
++            with self.subTest(name=name):
++                record,_=self.execute(name,log_exists=True)
++                self.assertFalse(record['passed']);self.assertTrue(record['verdict_saved']);self.assertTrue(record['errors'])
++
++class HostClosureTests(unittest.TestCase):
++    def host(self):
++        spec=importlib.util.spec_from_file_location('offline_closure_host',HERE/'threecase_host.py')
++        value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
++
++    def test_failed_close_case_windows_record_stops_next_case_even_after_final_json(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);host.save_new(root/'windows-close-case-1.json',{'phase':'close-case','case_index':1,'exit_code':0,
++                'passed':False,'samples':[{'wall':0.,'mono':0.},{'wall':1.2,'mono':1.}]})
++            host.save_new(root/'cases/1/final.json',{'outcome':'repair_verified'})
++            with mock.patch.object(host,'RAW',root),mock.patch.object(host,'NATIVE',root/'native'):
++                with self.assertRaises(ValueError):host.assert_round_not_stopped()
++
++    def test_equal_or_backward_monotonic_samples_cannot_be_ready(self):
++        host=self.host()
++        for last in (0.,-1.):
++            with self.subTest(last=last):
++                self.assertFalse(host.clock_score([{'wall':0.,'mono':0.},{'wall':last,'mono':last}])['passed'])
++
++if __name__=='__main__':unittest.main()
+diff --git a/external-threecase-host/test_clock_sample_persistence.py b/external-threecase-host/test_clock_sample_persistence.py
+--- a/external-threecase-host/test_clock_sample_persistence.py
++++ b/external-threecase-host/test_clock_sample_persistence.py
+@@ -16,7 +16,7 @@
+ 
+ class ActualWriterTests(unittest.TestCase):
+     def write_wsl(self,path,wall=(0.,1.),mono=(0.,1.),middle=()):
+-        with mock.patch.object(host.threading,'Thread',NoThread),mock.patch.object(host.time,'time',side_effect=wall),mock.patch.object(host.time,'monotonic',side_effect=mono):
++        with mock.patch.object(host.threading,'Thread',NoThread),mock.patch.object(host.sys,'platform','linux'),mock.patch.object(host.time,'time',side_effect=wall),mock.patch.object(host.time,'monotonic',side_effect=mono):
+             observation=host.ClockObservation(path)
+             with observation:observation.samples.extend(middle)
+         return json.loads(path.read_text()),observation.samples
+@@ -64,7 +64,7 @@
+         for delta,passed in ((.1,True),(.100001,False)):
+             with self.subTest(delta=delta),tempfile.TemporaryDirectory() as temporary:
+                 path=pathlib.Path(temporary)/'clock.json'
+-                record,samples=self.write_wsl(path,wall=(0.,delta),mono=(0.,0.))
++                record,samples=self.write_wsl(path,wall=(0.,.125+delta),mono=(0.,.125))
+                 self.assertEqual(record['samples'],samples)
+                 self.assertEqual(record['passed'],passed)
+                 if passed:self.assertTrue(host.ready_clock(path)['passed'])
+@@ -75,7 +75,7 @@
+         for delta,passed in ((.1,True),(.100001,False)):
+             with self.subTest(delta=delta),tempfile.TemporaryDirectory() as temporary:
+                 path=pathlib.Path(temporary)/'docker-clock.json'
+-                record,samples=self.write_docker(path,[{'wall':0.,'mono':0.},{'wall':delta,'mono':0.}])
++                record,samples=self.write_docker(path,[{'wall':0.,'mono':0.},{'wall':.125+delta,'mono':.125}])
+                 self.assertEqual(record['samples'],samples)
+                 self.assertEqual(record['passed'],passed)
+                 if passed:self.assertTrue(host.ready_clock(path)['passed'])
+diff --git a/external-threecase-host/test_clock_stability_proof.py b/external-threecase-host/test_clock_stability_proof.py
+new file mode 100644
+--- /dev/null
++++ b/external-threecase-host/test_clock_stability_proof.py
+@@ -0,0 +1,314 @@
++"""Offline real JSON writer/reader regressions; never run a clock or container job."""
++import copy
++import importlib.util
++import json
++import pathlib
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest import mock
++
++HERE=pathlib.Path(__file__).resolve().parent
++OLD=HERE.parent/'wsl-clock-investigation-20261011T035229Z'
++REPO=HERE.parent.parent/'buildbench-team'
++
++def module(name,path):
++    spec=importlib.util.spec_from_file_location(name,path)
++    value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
++
++def save(path,value):
++    path.parent.mkdir(parents=True,exist_ok=True)
++    with path.open('x',encoding='utf-8') as stream:json.dump(value,stream,allow_nan=False)
++
++class StabilityTests(unittest.TestCase):
++    def implementation(self):
++        self.assertTrue((HERE/'clock_stability_proof.py').exists(),'Strict three-window proof is missing')
++        return module('offline_stability',HERE/'clock_stability_proof.py')
++
++    def fixture(self,root):
++        proof=self.implementation()
++        diag=module('offline_diag',REPO/'tools/wsl_clock_diagnostics.py')
++        post=module('offline_post_reader',OLD/'observe_postfix.py')
++        helpers={'post_observer':OLD/'observe_postfix.py','baseline_helpers':OLD/'observe_windows.py',
++                 'diagnostic':REPO/'tools/wsl_clock_diagnostics.py','controlled_load':OLD/'controlled_load.py',
++                 'target_sampler':OLD/'target_legacy_clock.pl','target_arm_sampler':OLD/'target_arm_clock.pl',
++                 'trace':OLD/'kernel_trace.py','coordinator':OLD/'run_posttraced_window.py'}
++        helper_sha={key:proof.sha_file(path) for key,path in helpers.items()}
++        fix=root/'fix.json';save(fix,{'passed':True,'receipt_saved':True,'errors':[],'model_HTTP':0,'target_builds':0})
++        old_failure=root/'prior-clock-failure.json';save(old_failure,{'passed':False,'verdict_saved':True,'errors':[],'model_HTTP':0,'target_builds':0})
++        status=root/'service.json'
++        stdout=b'MainPID=0\nActiveState=inactive\nSubState=dead\nUnitFileState=masked\n'
++        (root/'service.stdout.log').write_bytes(stdout);(root/'service.stderr.log').write_bytes(b'')
++        save(status,{'command':['systemctl','show','systemd-timesyncd.service','-p','ActiveState','-p','SubState','-p','UnitFileState','-p','MainPID'],
++             'exit_code':0,'execution_status':'completed','execution_error':None,'evidence_errors':[],
++             'stdout_sha256':proof.sha_file(root/'service.stdout.log'),'stderr_sha256':proof.sha_file(root/'service.stderr.log'),
++             'stdout_text':stdout.decode(),'stderr_text':''})
++        config={'schema_version':'clock-stability-generation.1','generation_id':'fixed-offline-generation',
++             'investigation_root':str(root),'prebound_wall':1000.,'threshold_seconds':.1,'sample_interval_seconds':.05,
++             'phases':{'post-fix-idle':300,'post-fix-load':300,'post-fix-fresh':180},
++             'helper_files':{key:str(path) for key,path in helpers.items()},'helper_sha256':helper_sha,
++             'fix_receipts':{str(fix):proof.sha_file(fix)},'service_after_receipt':str(status),
++             'prior_failures':{str(old_failure):proof.sha_file(old_failure)},
++             'service_after_sha256':proof.sha_file(status),'model_HTTP':0,'target_builds':0,'prebound':True}
++        save(root/'generation-config.json',config)
++        sample_helpers={key:helper_sha[key] for key in ('post_observer','baseline_helpers','diagnostic','controlled_load','target_sampler','target_arm_sampler')}
++        for offset,(phase,seconds) in enumerate(config['phases'].items()):
++            directory=root/phase;directory.mkdir()
++            start=100.+offset*400
++            windows_rows=[{'wall':1010.+offset*400+t,'mono':10.+offset*400+t} for t in (0.,.05,float(seconds)+1)]
++            info={'selected':'perf_counter','read_order':'time.time then time.perf_counter',
++                'perf_counter':{'implementation':'QueryPerformanceCounter()','resolution':1e-7,'monotonic':True,'adjustable':False}}
++            owner='fixed-owned-'+phase
++            commands=post.commands_for(phase,owner)
++            marker={'phase':phase,'seconds':seconds,'sample_interval_seconds':.05,'threshold_seconds':.1,
++                    'no_settling_exclusion':True,'helper_sha256':sample_helpers,'commands':commands,'container_owner':owner,
++                    'windows_clock_info':info,'model_HTTP':0,'target_builds':0,'planned_clock_containers':4 if phase=='post-fix-fresh' else 1}
++            save(directory/'window.attempted.json',marker)
++            win_score=post.base.windows_score(windows_rows)
++            save(directory/'windows-clock.json',{'samples':windows_rows,'assessment':win_score,'windows_clock_info':info,
++                   'helper_sha256':sample_helpers,'phase':phase,'threshold_seconds':.1,'sample_interval_seconds':.05})
++            captures={}
++            for name in ('wsl','docker'):
++                rows=[]
++                for delta in (0.,.05,float(seconds)):
++                    mono=int((start+delta)*1e9);wall=int((2000+start+delta)*1e9)
++                    pair={'mono_before_ns':mono,'wall_ns':wall,'mono_after_ns':mono+1000,'pair_width_ns':1000}
++                    rows.append({'legacy':{'mono':mono/1e9,'wall':wall/1e9},'vdso':dict(pair),'syscall':dict(pair),
++                       'references':{key:{'mono_before_ns':mono,'clock_ns':mono,'mono_after_ns':mono+1000,'pair_width_ns':1000} for key in ('monotonic_raw','boottime')}})
++                record={'schema_version':'wsl-clock-diagnostics.1','threshold_seconds':.1,'sample_interval_seconds':.05,
++                    'requested_duration_seconds':seconds,'platform':{'system':'Linux','machine':'x86_64',
++                    'direct_syscall':{'status':'available','number':228,'process_abi':{'pointer_bytes':8,'long_bytes':8}}},'samples':rows}
++                diag.write_capture(directory/(name+'-clock.json'),record);captures[name]=rows
++            fresh={};load=None
++            if phase=='post-fix-load':
++                ready={'seconds':330,'max_io_bytes':734003200,'cpu_threads':1,'io_threads':1,'model_HTTP':0,'target_builds':0,
++                       'start_mono':start-1.,'start_wall':2000+start-1.,'work':'/tmp/bb-clock-load-20261011t035229'}
++                result={'elapsed':331.,'load_window_seconds':330.,'passed':True,'coverage_sufficient':True,'result_saved':True,
++                        'errors':[],'cleanup_confirmed':True,'model_HTTP':0,'target_builds':0,'cpu_hashes':1,'io_bytes':1048576,
++                        'threads':[{'index':i,'role':role,'daemon':True,'join_returned':True,'is_alive':False} for i,role in enumerate(('cpu','io'))]}
++                save(directory/'load.ready.json',ready);save(directory/'load-result.json',result)
++                load=post.validate_load(ready,result,captures)
++            if phase=='post-fix-fresh':
++                for index in (1,2,3):
++                    target={'schema':'target-image-legacy-clock.1','requested_duration_seconds':60,'sample_interval_seconds':.05,
++                            'threshold_seconds':.1,'model_HTTP':0,'target_builds':0,'samples':[]}
++                    for delta in (0.,.05,60.):
++                        mono=int((start+(index-1)*61+delta)*1e9);wall=mono+2000_000_000_000
++                        row={'wall':wall/1e9,'mono':mono/1e9}
++                        if index==3:row.update(wall_ns=wall,mono_ns=mono,direct_bracket={'mono_before_ns':mono,'wall_ns':wall,'mono_after_ns':mono+1000,'pair_width_ns':1000})
++                        target['samples'].append(row)
++                    if index==3:target.update(clock_source='core-perl-direct-clock_gettime',syscall_number=113,process_abi={'pointer_bytes':8,'long_bytes':8,'iv_bytes':8,'archname':'aarch64-linux-gnu'})
++                    path=directory/(f'target-{index}-clock.json');save(path,target)
++                    fresh[f'target-{index}']=post.read_target_capture(path,require_arm=index==3)
++            processes={name:{'windows_proxy_exit_confirmed':True,'linux_exit_confirmed':True,
++                       'terminated':False,'killed':False,'wait_timeouts_seconds':[5]} for name in commands}
++            cleanup={'passed':True,'processes':{'passed':True,'exit_codes':{name:0 for name in commands},'errors':[], 'processes':processes},
++                     'containers':{name:{'passed':True,'absent':True,'errors':[]} for name in commands if name not in ('load','wsl')}}
++            evidence={p.name:proof.sha_file(p) for p in directory.iterdir() if p.is_file()}
++            save(directory/'window-verdict.json',{'phase':phase,'seconds':seconds,'passed':True,'timed_out':False,'exit_codes':{name:0 for name in commands},
++               'errors':[],'windows':win_score,'windows_clock_info':info,'fresh':fresh,'controlled_load':load,'cleanup':cleanup,
++               'helper_sha256_before':sample_helpers,'helper_sha256_after':sample_helpers,'evidence_sha256':evidence,
++               'model_HTTP':0,'target_builds':0,'verdict_saved':True,'actual_started_clock_containers':4 if phase=='post-fix-fresh' else 1})
++        idle=root/'post-fix-idle';globals_={'current_tracer':'nop\n','tracing_on':'1\n','trace_clock':'[local] mono\n','set_event':'','set_ftrace_filter':'all\n'}
++        trace=idle/'kernel-clock-writers.trace';trace.write_text('# tracer: function\n# entries-in-buffer/entries-written: 0/0   #P:1\n')
++        save(idle/'kernel-trace.ready',{'start_mono':99.,'start_wall':1009.,'instance':'/sys/kernel/tracing/instances/fixed'})
++        save(idle/'kernel-trace-launch.json',{'phase':'post-fix-idle','duration_seconds':310,'maximum_sleeps':622,'clock':'mono',
++             'clock_changed':False,'instance':'/sys/kernel/tracing/instances/fixed','global_before':globals_,
++             'events':[direction+name for name in ('clock_settime','clock_adjtime','adjtimex','settimeofday') for direction in ('sys_enter_','sys_exit_')]})
++        save(idle/'kernel-trace-result.json',{'elapsed_seconds':311.,'clock_window':{'duration_seconds':310,'interval_seconds':.5,
++             'maximum_sleeps':622,'sleep_count':620,'elapsed_seconds':310.,'monotonic_nondecreasing':True,'coverage_sufficient':True},
++             'coverage_sufficient':True,'cleanup_confirmed':True,'global_unchanged':True,'global_after':globals_,
++             'per_cpu_statistics':{'cpu0':'entries: 0\noverrun: 0\ncommit overrun: 0\ndropped events: 0\n'},
++             'trace_sha256':proof.sha_file(trace),'errors':[],'result_file_saved':True,'passed':True})
++        save(root/'post-fix-idle.launch.attempted.json',{'phase':'post-fix-idle','helper_sha256':{'run_posttraced_window.py':helper_sha['coordinator'],
++             'kernel_trace.py':helper_sha['trace'],'observe_postfix.py':helper_sha['post_observer']},'model_HTTP':0,'target_builds':0})
++        save(root/'post-fix-idle.launch-result.json',{'phase':'post-fix-idle','exit_codes':{'trace':0,'window':0},
++             'processes':{key:{'alive_after':False,'windows_proxy_exit_confirmed':True,'linux_exit_confirmed':True,'errors':[],
++                              'interrupted':False,'terminate_attempted':False,'kill_attempted':False,'wait_timeouts_seconds':[5],'poll_after':0} for key in ('trace','window')},
++             'logs':[{'index':i,'closed':True} for i in range(4)],'cleanup_confirmed':True,'receipt_saved':True,'passed':True,
++             'errors':[],'model_HTTP':0,'target_builds':0})
++        return proof,root/'generation-config.json'
++
++    def replace(self,path,change):
++        value=json.loads(path.read_text());change(value);path.write_text(json.dumps(value));return value
++
++    def rehash_in_receipt(self,proof,path):
++        self.replace(path.parent/'window-verdict.json',lambda x:x['evidence_sha256'].update({path.name:proof.sha_file(path)}))
++
++    def test_three_actual_windows_write_then_strict_read_and_seal(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            result=proof.build_proof(config)
++            self.assertTrue(result['passed']);self.assertEqual(set(result['windows']),{'post-fix-idle','post-fix-load','post-fix-fresh'})
++            output=root/'proof.json';proof.write_proof(output,result)
++            self.assertEqual(proof.verify_stability_proof(output),result)
++            with self.assertRaises(FileExistsError):proof.write_proof(output,result)
++
++    def test_first_step_failure_not_cleared_by_passed_receipt(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            self.replace(root/'post-fix-idle/windows-clock.json',lambda x:x['samples'][1].update(wall=x['samples'][1]['wall']+.2))
++            self.rehash_in_receipt(proof,root/'post-fix-idle/windows-clock.json')
++            with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_missing_window_not_ready_and_never_reads_partial_raw(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            (root/'post-fix-load/window-verdict.json').unlink();(root/'post-fix-load/wsl-clock.json').write_text('{')
++            with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_trace_loss_short_coverage_cleanup_or_global_change_rejected(self):
++        for change in (lambda x:x.update(per_cpu_statistics={'cpu0':'overrun: 1\ncommit overrun: 0\ndropped events: 0\n'}),
++                lambda x:x['clock_window'].update(elapsed_seconds=299.),lambda x:x.update(cleanup_confirmed=False),
++                lambda x:x['global_after'].update(tracing_on='0\n')):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);proof,config=self.fixture(root)
++                self.replace(root/'post-fix-idle/kernel-trace-result.json',change)
++                with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_load_cleanup_elapsed_cannot_cover_inactive_window(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            self.replace(root/'post-fix-load/load-result.json',lambda x:x.update(elapsed=340.,load_window_seconds=329.))
++            self.rehash_in_receipt(proof,root/'post-fix-load/load-result.json')
++            with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_fresh_failure_missing_arm_or_wrong_platform_blocks_main_pass(self):
++        for change in (lambda x:x.update(samples=[]),lambda x:x.update(requested_duration_seconds=30),
++                       lambda x:x['process_abi'].update(long_bytes=4)):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);proof,config=self.fixture(root)
++                self.replace(root/'post-fix-fresh/target-3-clock.json',change)
++                self.rehash_in_receipt(proof,root/'post-fix-fresh/target-3-clock.json')
++                with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_service_requires_actual_readonly_masked_inactive_stdout(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            status=root/'service.json';self.replace(status,lambda x:x.update(stdout_text='ActiveState=active\nUnitFileState=enabled\n'))
++            self.replace(config,lambda x:x.update(service_after_sha256=proof.sha_file(status)))
++            with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_generation_prebind_helper_and_receipt_mutations_reject(self):
++        for change in (lambda x:x.update(prebound_wall=2000.),lambda x:x['helper_sha256'].update(trace='a'*64),
++                       lambda x:x.update(phases={'post-fix-idle':30}),lambda x:x.update(prebound=False)):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);proof,config=self.fixture(root);self.replace(config,change)
++                with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_old_failure_is_retained_and_cannot_be_cleared_by_generation(self):
++        for change in (lambda x:x.update(prior_failures={}),lambda x:x.update(prior_failures={'missing.json':'a'*64})):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);proof,config=self.fixture(root);self.replace(config,change)
++                with self.assertRaises(ValueError):proof.build_proof(config)
++
++    def test_missing_proof_blocks_prepare_before_host_module_or_model_import(self):
++        host=module('offline_gated_host',HERE/'threecase_host.py')
++        with tempfile.TemporaryDirectory() as temp,mock.patch.object(host,'HERE',pathlib.Path(temp)),mock.patch.object(host,'host_modules',side_effect=AssertionError('must gate before model/build modules')):
++            with self.assertRaises((ValueError,FileNotFoundError)):host.prepare()
++
++    def test_missing_proof_blocks_probe_before_any_capture_or_attempt(self):
++        probe=module('offline_gated_probe',HERE/'pre_freeze_clock_probe.py')
++        with tempfile.TemporaryDirectory() as temp,mock.patch.object(probe,'HERE',pathlib.Path(temp)),mock.patch.object(probe.host,'HERE',pathlib.Path(temp)),mock.patch.object(probe.host,'ClockObservation',side_effect=AssertionError('must gate before capture')):
++            with self.assertRaises((ValueError,FileNotFoundError)):probe.probe_once()
++
++    def test_windows_actual_writer_uses_QPC_even_coarse_monotonic_duplicates(self):
++        host=module('offline_qpc_host',HERE/'threecase_host.py')
++        class NoThread:
++            def __init__(self,**kwargs):pass
++            def start(self):pass
++            def join(self,timeout):pass
++        with tempfile.TemporaryDirectory() as temp,mock.patch.object(host.threading,'Thread',NoThread),mock.patch.object(host.sys,'platform','win32'),mock.patch.object(host.time,'monotonic',return_value=0.),mock.patch.object(host.time,'perf_counter',side_effect=(0.,.05)),mock.patch.object(host.time,'time',side_effect=(0.,.05)):
++            path=pathlib.Path(temp)/'clock.json'
++            with host.ClockObservation(path):pass
++            record=json.loads(path.read_text())
++            self.assertEqual(record['samples'],[{'wall':0.,'mono':0.},{'wall':.05,'mono':.05}])
++            self.assertEqual(record['clock_info']['selected'],'perf_counter')
++
++    def test_actual_binder_writes_once_and_refuses_any_existing_phase_attempt(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,old_config=self.fixture(root)
++            config=json.loads(old_config.read_text());new_root=root/'new-generation';new_root.mkdir()
++            output=new_root/'generation-config.json'
++            arguments=(output,new_root,'new-fixed-generation',config['helper_files'],list(config['fix_receipts']),config['service_after_receipt'],list(config['prior_failures']))
++            bound=proof.bind_generation(*arguments)
++            self.assertEqual(proof.verify_configuration(output),bound)
++            self.assertGreater(bound['prebound_wall'],1000.)
++            with self.assertRaises(FileExistsError):proof.bind_generation(*arguments)
++            attempted=new_root/'post-fix-load/window.attempted.json';save(attempted,{'phase':'post-fix-load'})
++            with self.assertRaises(ValueError):proof.bind_generation(new_root/'other-config.json',*arguments[1:])
++            self.assertFalse((new_root/'other-config.json').exists())
++
++    def test_actual_failed_window_receipt_cleanup_schema_can_validate_only_offline_exit0(self):
++        proof=self.implementation();path=OLD/'post-fix-idle/window-verdict.json'
++        original=path.read_bytes();actual=json.loads(original)
++        self.assertFalse(actual['passed']);self.assertEqual(actual['exit_codes'],{'wsl':1,'docker':1})
++        fixture=copy.deepcopy(actual['cleanup']['processes'])
++        # This isolates the schema contract; no real clock/phase failure is changed
++        # and this in-memory offline fixture is never serialized as a proof.
++        fixture['exit_codes']={'wsl':0,'docker':0}
++        try:proof.process_cleanup(fixture,('wsl','docker'))
++        except ValueError as error:self.fail('Actual natural window cleanup schema was rejected: '+str(error))
++        self.assertEqual(path.read_bytes(),original)
++        with self.assertRaises(ValueError):proof.process_cleanup(actual['cleanup']['processes'],('wsl','docker'))
++        for key in ('windows_proxy_exit_confirmed','linux_exit_confirmed'):
++            bad=copy.deepcopy(fixture);del bad['processes']['wsl'][key]
++            with self.assertRaises(ValueError):proof.process_cleanup(bad,('wsl','docker'))
++
++    def test_empty_or_incomplete_trace_export_cannot_prove_zero_loss(self):
++        for text in ('','# tracer: function\n# entries-in-buffer/entries-written: 0/0 #P:2\n',
++                     '# tracer: function\n# entries-in-buffer/entries-written: 1/1 #P:1\n'):
++            with self.subTest(text=text),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);proof,config=self.fixture(root)
++                trace=root/'post-fix-idle/kernel-clock-writers.trace';trace.write_text(text)
++                self.replace(trace.parent/'kernel-trace-result.json',lambda x:x.update(trace_sha256=proof.sha_file(trace)))
++                actual_config=json.loads(config.read_text())
++                diag=module('trace_fixture_reader',REPO/'tools/wsl_clock_diagnostics.py')
++                raw={key:diag.read_capture(root/'post-fix-idle'/(key+'-clock.json'))['samples'] for key in ('wsl','docker')}
++                with self.assertRaises(ValueError):proof.verify_trace(root,raw,actual_config)
++
++    def test_trace_must_cover_final_monotonic_bracket_not_only_legacy_pair(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);proof,config=self.fixture(root)
++            idle=root/'post-fix-idle';self.replace(idle/'kernel-trace.ready',lambda x:x.update(start_mono=90.))
++            diag=module('trace_last_bracket_fixture',REPO/'tools/wsl_clock_diagnostics.py')
++            raw={key:diag.read_capture(idle/(key+'-clock.json'))['samples'] for key in ('wsl','docker')}
++            with self.assertRaises(ValueError):proof.verify_trace(root,raw,json.loads(config.read_text()))
++
++    def test_missing_closed_additions_manifest_blocks_prepare_before_any_modules_or_directories(self):
++        host=module('offline_manifest_host',HERE/'threecase_host.py')
++        with tempfile.TemporaryDirectory() as temp,mock.patch.object(host,'HERE',pathlib.Path(temp)),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('model/build modules must remain unopened')):
++            try:host.prepare()
++            except (ValueError,FileNotFoundError):pass
++            except AssertionError as error:self.fail(str(error))
++            else:self.fail('Missing closed additions manifest was accepted')
++            self.assertEqual(list(pathlib.Path(temp).iterdir()),[])
++
++    def test_tampered_closed_additions_map_blocks_prepare_before_any_mutation(self):
++        host=module('offline_tampered_manifest_host',HERE/'threecase_host.py')
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);closed=root/'closed';closed.mkdir();(closed/'actual.log').write_text('actual closed evidence')
++            save(root/'history-closed-additions.json',{str(closed):{'actual.log':'a'*64}})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('model/build modules must remain unopened')):
++                try:host.prepare()
++                except ValueError:pass
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('Tampered closed map was accepted')
++            self.assertEqual(set(path.name for path in root.iterdir()),{'closed','history-closed-additions.json'})
++
++    def test_actual_ps_launchers_with_missing_proof_never_create_or_start_phase(self):
++        if sys.platform!='win32':self.skipTest('Actual Windows PowerShell gate only; Python gates tested on both platforms')
++        shell=shutil.which('pwsh') or shutil.which('powershell')
++        if not shell:self.skipTest('PowerShell unavailable')
++        for name,args in (('run_pre_freeze_clock_probe.ps1',[]),('run_observed.ps1',['-Phase','smoke'])):
++            with self.subTest(name=name),tempfile.TemporaryDirectory() as temp:
++                root=pathlib.Path(temp);script=root/name;script.write_bytes((HERE/name).read_bytes())
++                result=subprocess.run([shell,'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',str(script)]+args,
++                    stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
++                self.assertNotEqual(result.returncode,0)
++                self.assertIn(b'Closed three-window stability proof required',result.stderr)
++                self.assertEqual(list(root.iterdir()),[script])
++
++if __name__=='__main__':unittest.main()
+diff --git a/external-threecase-host/test_closed_history_additions.py b/external-threecase-host/test_closed_history_additions.py
+new file mode 100644
+--- /dev/null
++++ b/external-threecase-host/test_closed_history_additions.py
+@@ -0,0 +1,63 @@
++"""Actual closed directory inventories and gates before snapshot/ledger imports."""
++import importlib.util
++import json
++import pathlib
++import tempfile
++import unittest
++from unittest import mock
++
++HERE=pathlib.Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location('closed_additions_host',HERE/'threecase_host.py')
++host=importlib.util.module_from_spec(spec);spec.loader.exec_module(host)
++
++class ClosedAdditionsTests(unittest.TestCase):
++    def fixture(self,root):
++        closed=root/'closed';closed.mkdir();(closed/'receipt.log').write_bytes(b'actual fully closed evidence')
++        expected={str(closed):{'receipt.log':host.sha_file(closed/'receipt.log')}}
++        manifest=root/'history-closed-additions.json';host.save_new(manifest,expected)
++        return expected,manifest
++
++    def test_actual_exact_map_reads_without_modification_and_added_removed_file_rejects(self):
++        with tempfile.TemporaryDirectory() as temp,mock.patch.object(host,'HERE',pathlib.Path(temp)):
++            root=pathlib.Path(temp);expected,manifest=self.fixture(root);before=manifest.read_bytes()
++            normalized={str(root/'closed'):{'receipt.log':{'kind':'file','bytes':28,'sha256':expected[str(root/'closed')]['receipt.log']}}}
++            self.assertEqual(host.closed_history_additions(),normalized)
++            self.assertEqual(manifest.read_bytes(),before)
++            (root/'closed/new.log').write_bytes(b'extra')
++            with self.assertRaises(ValueError):host.closed_history_additions()
++            (root/'closed/new.log').unlink();(root/'closed/receipt.log').unlink()
++            with self.assertRaises(ValueError):host.closed_history_additions()
++
++    def test_prepare_passes_verified_explicit_maps_before_host_module_or_directory_mutations(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);expected,_=self.fixture(root);events=[]
++            def binder(**kwargs):events.append(kwargs);return {'history':'offline fixture'}
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'bind_history',side_effect=binder),mock.patch.object(host,'host_modules',side_effect=RuntimeError('stop at external module boundary')):
++                with self.assertRaisesRegex(RuntimeError,'external module boundary'):host.prepare()
++            normalized={str(root/'closed'):{'receipt.log':{'kind':'file','bytes':28,'sha256':expected[str(root/'closed')]['receipt.log']}}}
++            self.assertEqual(events,[{'additional_closed_directory_maps':normalized}])
++            self.assertEqual(set(path.name for path in root.iterdir()),{'closed','history-closed-additions.json'})
++
++    def test_freeze_manifest_sha_rewrite_stops_before_package_snapshot_or_ledger_modules(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);_,manifest=self.fixture(root);raw=root/'evidence';raw.mkdir()
++            host.save_new(raw/'selection.json',{'history_closed_additions_sha256':'a'*64})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'verify_pre_freeze_clock',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import package/build/ledger modules')):
++                try:host.freeze('not-a-real-commit','no-package')
++                except ValueError as error:self.assertIn('closed_history_additions_changed',str(error))
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('Changed manifest passed freeze')
++            self.assertEqual(set(path.name for path in raw.iterdir()),{'selection.json'})
++
++    def test_guard_manifest_sha_rewrite_stops_before_model_or_build_modules(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);_,manifest=self.fixture(root);raw=root/'evidence';raw.mkdir()
++            host.save_new(raw/'freeze.json',{'history_closed_additions_sha256':'a'*64})
++            host.save_new(raw/'freeze-seal.json',{'freeze_sha256':host.sha_file(raw/'freeze.json')})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import model/build modules')):
++                try:host.guard()
++                except ValueError as error:self.assertIn('closed_history_additions_manifest_changed',str(error))
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('Changed manifest passed guard')
++
++if __name__=='__main__':unittest.main()
+diff --git a/external-threecase-host/test_latest_history.py b/external-threecase-host/test_latest_history.py
+--- a/external-threecase-host/test_latest_history.py
++++ b/external-threecase-host/test_latest_history.py
+@@ -1,5 +1,5 @@
++"""Latest sealed failure fixtures preserve paid native records and original sources."""
+ import importlib.util
+-import json
+ import pathlib
+ import tempfile
+ import unittest
+@@ -9,89 +9,52 @@
+ spec = importlib.util.spec_from_file_location('latest_history_under_test', HERE/'history_binding.py')
+ history = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(history)
++fixture_spec = importlib.util.spec_from_file_location('latest_history_fixture', HERE/'test_latest_prefreeze_history.py')
++fixtures = importlib.util.module_from_spec(fixture_spec)
++fixture_spec.loader.exec_module(fixtures)
+ 
+ 
+ class LatestHistoryTests(unittest.TestCase):
+-    def make_previous(self, root):
+-        old = root/'older-native'
+-        old.mkdir()
+-        (old/'known.log').write_bytes(b'old native IDs and unknown reservations remain unchanged')
+-        old_map = history.closed_file_map(old)
+-        inherited = {'anchor': dict(history.HISTORY_ANCHOR),
+-                     'files': {str(old/'known.log'): old_map['known.log']['sha256']},
+-                     'directories': {str(old): old_map}}
+-        name = 'latest-actual-failed-round'
+-        outside = root/'tmp'/name
+-        outside.mkdir(parents=True)
+-        (outside/'clock-failed.json').write_text(json.dumps({'passed': False, 'samples': 459}))
+-        (outside/'ledger.json').write_text(json.dumps({'records': []}))
+-        home = root/'native-home'
+-        native = home/name
+-        native.mkdir(parents=True)
+-        (native/'original.txt').write_bytes(b'unchanged trusted original source')
+-        prior = root/'测试结果'/name
+-        (prior/'experiment/evidence').mkdir(parents=True)
+-        (prior/'experiment/evidence/freeze.json').write_text(json.dumps({'history': inherited}))
+-        audit = {'cumulative': dict(history.HISTORY_ANCHOR),
+-                 'historical_anchor': dict(history.HISTORY_ANCHOR),
+-                 'preparation': {'native_ids': [], 'records': [], 'http_attempts': 0},
+-                 'sample': {'per_case': [], 'http_attempts': 0},
+-                 'export_source_maps': {'experiment': history.closed_file_map(outside),
+-                                        'native_materials': history.closed_file_map(native)}}
+-        (prior/'final-audit.json').write_text(json.dumps(audit))
+-        index = prior/'evidence-index.json'
+-        files = history.closed_file_map(prior)
+-        index.write_text(json.dumps({'files': files}))
+-        digest = history.sha_file(index)
+-        (prior/'index-seal.json').write_text(json.dumps({'evidence_index_sha256': digest}))
+-        overrides = dict(ROOT=root, PRIOR_ID=name, PRIOR_INDEX_SHA=digest,
+-                         PRIOR_INDEX_ENTRIES=len(files), PREVIOUS_HISTORY_FILE_COUNT=1)
+-        return old, outside, native, prior, home, overrides
+-
+     def binding(self, root):
+-        fixture = self.make_previous(root)
+-        with mock.patch.multiple(history, **fixture[-1], create=True), mock.patch.object(pathlib.Path, 'home', return_value=fixture[-2]):
+-            try:
+-                result = history.bind_history()
+-            except ValueError as error:
+-                self.fail('A valid latest sealed zero-spend generation must bind: ' + str(error))
++        fixture = fixtures.make_generation(history, root)
++        with mock.patch.multiple(history, **fixture['overrides']):
++            result = history.bind_history()
+         return fixture, result
+ 
+     def test_actual_latest_sealed_round_binds_all_files_and_inherited_directory_maps(self):
+         with tempfile.TemporaryDirectory() as temporary:
+             fixture, result = self.binding(pathlib.Path(temporary))
+-            old, outside, native, prior, home, overrides = fixture
+             self.assertEqual(result['anchor'], {'http_attempts': 72, 'full_build_calls': 9, 'conservative_cost_cny': '1.361568'})
+-            self.assertEqual(result['previous_final_root'], str(prior))
+-            self.assertEqual(result['previous_index_entries'], 2)
++            self.assertEqual(result['previous_final_root'], str(fixture['prior']))
++            self.assertEqual(result['previous_index_entries'], fixture['overrides']['PRIOR_INDEX_ENTRIES'])
+             self.assertEqual(result['previous_history_files'], 1)
+-            self.assertEqual(len(result['files']), 8)
+-            self.assertEqual(set(result['directories']), {str(old), str(outside), str(native), str(prior)})
+-            self.assertEqual(result['previous_preparation_native_ids'], [])
+-            self.assertIn(str(old/'known.log'), result['files'])
+-            self.assertIn(str(outside/'clock-failed.json'), result['files'])
++            self.assertEqual(len(result['files']), fixture['plan']['all_recommended_union_file_count'])
++            self.assertEqual(len(result['directories']), 9)
++            self.assertEqual(result['previous_preparation_native_ids'], ['original-paid-native-id'])
++            self.assertIn(str(fixture['old']/'known.log'), result['files'])
++            self.assertIn(str(fixture['outside']/'clock-failed.json'), result['files'])
+             self.assertIs(history.validate_history_binding(result), result)
+ 
+     def test_inherited_directory_addition_cannot_be_hidden_by_unchanged_existing_hashes(self):
+         with tempfile.TemporaryDirectory() as temporary:
+             fixture, result = self.binding(pathlib.Path(temporary))
+-            (fixture[0]/'extra-native-ledger.json').write_bytes(b'addition must fail')
++            (fixture['old']/'extra-native-ledger.json').write_bytes(b'addition must fail')
+             with self.assertRaises(ValueError):
+                 history.validate_history_binding(result)
+ 
+-    def test_latest_original_native_source_drift_rejected_before_binding(self):
++    def test_latest_original_supplemental_source_drift_rejected_before_binding(self):
+         with tempfile.TemporaryDirectory() as temporary:
+-            fixture = self.make_previous(pathlib.Path(temporary))
+-            (fixture[2]/'original.txt').write_bytes(b'changed')
+-            with mock.patch.multiple(history, **fixture[-1], create=True), mock.patch.object(pathlib.Path, 'home', return_value=fixture[-2]):
++            fixture = fixtures.make_generation(history, pathlib.Path(temporary))
++            (pathlib.Path(fixture['supplements'][0]['source'])/'proof.log').write_bytes(b'changed')
++            with mock.patch.multiple(history, **fixture['overrides']):
+                 with self.assertRaises(ValueError):
+                     history.bind_history()
+ 
+     def test_latest_zero_spend_failure_evidence_addition_is_rejected(self):
+         with tempfile.TemporaryDirectory() as temporary:
+-            fixture = self.make_previous(pathlib.Path(temporary))
+-            (fixture[3]/'invented-success.json').write_bytes(b'addition')
+-            with mock.patch.multiple(history, **fixture[-1], create=True), mock.patch.object(pathlib.Path, 'home', return_value=fixture[-2]):
++            fixture = fixtures.make_generation(history, pathlib.Path(temporary))
++            (fixture['prior']/'invented-success.json').write_bytes(b'addition')
++            with mock.patch.multiple(history, **fixture['overrides']):
+                 with self.assertRaises(ValueError):
+                     history.bind_history()
+ 
+@@ -104,4 +67,4 @@
+ 
+ 
+ if __name__ == '__main__':
+-    unittest.main()
++    unittest.main()
+diff --git a/external-threecase-host/test_latest_prefreeze_history.py b/external-threecase-host/test_latest_prefreeze_history.py
+new file mode 100644
+--- /dev/null
++++ b/external-threecase-host/test_latest_prefreeze_history.py
+@@ -0,0 +1,161 @@
++"""Pure latest-failure inheritance fixtures; no production state or external calls."""
++import copy
++import importlib.util
++import json
++import pathlib
++import tempfile
++import unittest
++from unittest import mock
++
++HERE=pathlib.Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location('latest_prefreeze_history',HERE/'history_binding.py')
++history=importlib.util.module_from_spec(spec);spec.loader.exec_module(history)
++
++def write(path,value):
++    path.parent.mkdir(parents=True,exist_ok=True)
++    path.write_text(json.dumps(value),encoding='utf-8')
++
++def make_generation(module,root):
++    old=root/'older-native';old.mkdir();(old/'known.log').write_bytes(b'old IDs, usage and reservations')
++    inherited={'schema_version':'old-generation','anchor':dict(module.HISTORY_ANCHOR),
++        'previous_anchor':{'http_attempts':66,'full_build_calls':9,'conservative_cost_cny':'1.247970'},
++        'previous_preparation_native_ids':['original-paid-native-id'],
++        'previous_native_preparation_records':[{'id':'original-paid-native-id','http_attempts':6}],
++        'previous_sample_native_records':[{'case_id':'old-case','status':'not_started'}],
++        'files':{str(old/'known.log'):module.sha_file(old/'known.log')},
++        'directories':{str(old):module.closed_file_map(old)}}
++    outside=root/'tmp'/'latest-clock-round';outside.mkdir(parents=True)
++    (outside/'clock-failed.json').write_bytes(b'{"passed":false}')
++    (outside/'original-helper.py').write_bytes(b'original helper retained')
++    supplements=[]
++    for index in range(5):
++        directory=root/'tmp'/('supplemental-'+str(index));directory.mkdir()
++        (directory/'proof.log').write_bytes(('proof-'+str(index)).encode())
++        supplements.append({'source':str(directory),'map':module.closed_file_map(directory)})
++    prior=root/'测试结果'/'latest-prefreeze-failed'
++    write(prior/'historical-binding.json',inherited)
++    (prior/'experiment').mkdir();(prior/'experiment'/'original-helper.py').write_bytes(b'original helper retained')
++    for index,row in enumerate(supplements,1):
++        destination=prior/'supplemental'/str(index);destination.mkdir(parents=True)
++        (destination/'proof.log').write_bytes((pathlib.Path(row['source'])/'proof.log').read_bytes())
++    audit={'schema_version':'pure-pre-freeze-failure-export.1','outcome':'pre_freeze_gate_failed',
++        'historical_anchor':dict(module.HISTORY_ANCHOR),'cumulative':dict(module.HISTORY_ANCHOR),
++        'model_http':0,'full_target_builds':0,'new_conservative_cost_cny':'0','originals_untouched':True,
++        'production_RAW_absent':True,'production_NATIVE_absent':True,'source_root':str(outside),
++        'destination':str(prior),'source_maps':{'experiment':module.closed_file_map(outside),'supplemental':supplements}}
++    write(prior/'failure-audit.json',audit)
++    indexed=module.closed_file_map(prior);write(prior/'evidence-index.json',{'files':indexed})
++    index_sha=module.sha_file(prior/'evidence-index.json')
++    write(prior/'index-seal.json',{'evidence_index_sha256':index_sha})
++    required={str(prior):module.closed_file_map(prior),str(outside):module.closed_file_map(outside)}
++    required.update({row['source']:row['map'] for row in supplements})
++    review=root/'tmp'/'completed-review';review.mkdir();(review/'proof.json').write_bytes(b'{"passed":true}')
++    optional={str(review):module.closed_file_map(review)}
++    def union(maps):
++        files=dict(inherited['files'])
++        for directory,inventory in maps.items():
++            for name,info in inventory.items():
++                if info['kind']=='file':files[str(pathlib.Path(directory)/name)]=info['sha256']
++        return files
++    plan={'schema_version':'readonly-next-history-source-plan.1','production_authorization':False,
++        'anchor':dict(module.HISTORY_ANCHOR),
++        'inherited_binding':{'path':str(prior/'historical-binding.json'),'sha256':module.sha_file(prior/'historical-binding.json'),'files':1,'directories':1},
++        'required_added_directory_maps':required,'optional_review_added_directory_maps':optional,
++        'required_union_file_count':len(union(required)),'required_union_directory_count':8,
++        'all_recommended_union_file_count':len(union({**required,**optional})),'all_recommended_union_directory_count':9,
++        'all_recommended_new_files':{k:v for k,v in union({**required,**optional}).items() if k not in inherited['files']}}
++    proof=root/'tmp'/'history-proof';write(proof/'inheritance-source-list.json',plan)
++    report={'schema_version':'independent-wsl-clock-history-review.1','passed':True,'failures':[],
++        'inheritance_source_list_sha256':module.sha_file(proof/'inheritance-source-list.json'),
++        'inherited_history':{'files_verified':1,'exact_directory_maps_verified':1,'anchor':dict(module.HISTORY_ANCHOR)},
++        'sealed_failure':{'index_sha256':index_sha,'index_entries':len(indexed),'exact_inventory_count':len(indexed)+2},
++        'required_next_history':{'files':plan['required_union_file_count'],'directories':8},
++        'recommended_next_history_including_reviews':{'files':plan['all_recommended_union_file_count'],'directories':9}}
++    write(proof/'history-review.json',report)
++    overrides={'ROOT':root,'PRIOR_ID':prior.name,'OUTSIDE_ID':outside.name,'PRIOR_INDEX_SHA':index_sha,
++        'PRIOR_INDEX_ENTRIES':len(indexed),'PRIOR_AUDIT_SHA':module.sha_file(prior/'failure-audit.json'),
++        'INHERITED_BINDING_SHA':module.sha_file(prior/'historical-binding.json'),
++        'PREVIOUS_HISTORY_FILE_COUNT':1,'PREVIOUS_HISTORY_DIRECTORY_COUNT':1,'OUTSIDE_ENTRIES':2,
++        'HISTORY_REVIEW_ID':proof.name,'SOURCE_PLAN_SHA':module.sha_file(proof/'inheritance-source-list.json'),
++        'HISTORY_REVIEW_SHA':module.sha_file(proof/'history-review.json'),
++        'REQUIRED_HISTORY_FILES':plan['required_union_file_count'],'REQUIRED_HISTORY_DIRECTORIES':8,
++        'RECOMMENDED_HISTORY_FILES':plan['all_recommended_union_file_count'],'RECOMMENDED_HISTORY_DIRECTORIES':9}
++    return {'old':old,'outside':outside,'prior':prior,'supplements':supplements,'review':review,
++            'inherited':inherited,'plan':plan,'proof':proof,'overrides':overrides}
++
++class LatestPrefreezeHistoryTests(unittest.TestCase):
++    def binding(self,root,**kwargs):
++        fixture=make_generation(history,root)
++        with mock.patch.multiple(history,**fixture['overrides'],create=True):
++            binding=history.bind_history(**kwargs)
++        return fixture,binding
++
++    def test_latest_failed_round_is_the_default_generation(self):
++        self.assertEqual(history.PRIOR_ID,'clock-samples-threecase-20261010T171734Z-prefreeze-failed')
++        self.assertEqual(history.PREVIOUS_HISTORY_FILE_COUNT,3967)
++        self.assertEqual(getattr(history,'PREVIOUS_HISTORY_DIRECTORY_COUNT',None),6)
++
++    def test_latest_failure_and_original_sources_and_reviews_all_bind(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            fixture,binding=self.binding(pathlib.Path(temporary))
++            self.assertEqual(binding['previous_final_root'],str(fixture['prior']))
++            self.assertEqual(len(binding['files']),fixture['plan']['all_recommended_union_file_count'])
++            self.assertEqual(len(binding['directories']),9)
++            self.assertEqual(binding['previous_preparation_native_ids'],['original-paid-native-id'])
++            self.assertEqual(binding['previous_native_preparation_records'],fixture['inherited']['previous_native_preparation_records'])
++            self.assertEqual(binding['previous_sample_native_records'],fixture['inherited']['previous_sample_native_records'])
++            self.assertEqual(binding['inherited_binding_metadata']['previous_anchor'],fixture['inherited']['previous_anchor'])
++            self.assertEqual(binding['anchor'],history.HISTORY_ANCHOR)
++            self.assertIs(history.validate_history_binding(binding),binding)
++
++    def test_every_original_source_addition_mutation_or_removal_fails_closed(self):
++        for group in ('old','outside','review','supplemental','sealed'):
++            for action in ('add','change','remove'):
++                with self.subTest(group=group,action=action),tempfile.TemporaryDirectory() as temporary:
++                    fixture,binding=self.binding(pathlib.Path(temporary))
++                    directory=fixture['supplements'][0]['source'] if group=='supplemental' else fixture['prior'] if group=='sealed' else fixture[group]
++                    directory=pathlib.Path(directory);original=next(p for p in directory.rglob('*') if p.is_file())
++                    if action=='add':(directory/'new-evidence.log').write_bytes(b'addition')
++                    elif action=='change':original.write_bytes(b'mutation')
++                    else:original.unlink()
++                    with self.assertRaises((ValueError,FileNotFoundError)):history.validate_history_binding(binding)
++
++    def test_additional_closed_maps_are_explicit_and_immutable(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            root=pathlib.Path(temporary);fixture,binding=self.binding(root)
++            extra=root/'closed-new-diagnostic-failure';extra.mkdir();(extra/'failed.json').write_bytes(b'{"passed":false}')
++            explicit={str(extra):history.closed_file_map(extra)}
++            extended=history.extend_closed_history(binding,explicit)
++            self.assertNotIn(str(extra),binding['directories'])
++            self.assertIn(str(extra/'failed.json'),extended['files'])
++            self.assertEqual(extended['anchor'],history.HISTORY_ANCHOR)
++            (extra/'later.log').write_bytes(b'later must fail')
++            with self.assertRaises(ValueError):history.validate_history_binding(extended)
++            with self.assertRaises(ValueError):history.extend_closed_history(binding,explicit)
++
++    def test_source_proof_hashes_are_rechecked_without_ledger_writes(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            fixture,binding=self.binding(pathlib.Path(temporary))
++            (fixture['proof']/'history-review.json').write_bytes(b'rewritten proof')
++            with self.assertRaises(ValueError):history.validate_history_binding(binding)
++
++    def test_additional_map_conflict_and_anchor_reset_are_rejected(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            fixture,binding=self.binding(pathlib.Path(temporary))
++            bad=copy.deepcopy(binding);bad['anchor']['http_attempts']=0
++            with self.assertRaises(ValueError):history.extend_closed_history(bad,{})
++            replacement=copy.deepcopy(binding['directories'][str(fixture['old'])])
++            replacement['known.log']['sha256']='f'*64
++            with self.assertRaises(ValueError):history.extend_closed_history(binding,{str(fixture['old']):replacement})
++
++    def test_required_mode_and_explicit_extra_interface_work(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            root=pathlib.Path(temporary);fixture=make_generation(history,root)
++            extra=root/'closed-failure';extra.mkdir();(extra/'receipt.json').write_bytes(b'{"passed":false}')
++            with mock.patch.multiple(history,**fixture['overrides'],create=True):
++                binding=history.bind_history(include_recommended_reviews=False,additional_closed_directory_maps={str(extra):history.closed_file_map(extra)})
++            self.assertEqual(len(binding['directories']),9)
++            self.assertNotIn(str(fixture['review']),binding['directories'])
++            self.assertIn(str(extra/'receipt.json'),binding['files'])
++
++if __name__=='__main__':unittest.main()
+diff --git a/external-threecase-host/test_new_round.py b/external-threecase-host/test_new_round.py
+--- a/external-threecase-host/test_new_round.py
++++ b/external-threecase-host/test_new_round.py
+@@ -18,14 +18,14 @@
+         self.assertEqual(anchor,{'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'})
+ 
+     def test_preparation_binds_history_before_source_extraction(self):
+-        source=(HERE/'threecase_host.py').read_text()
++        source=(HERE/'threecase_host.py').read_text(encoding='utf-8-sig')
+         start=source.index('def prepare():');end=source.index('\ndef freeze_history()',start)
+         body=source[start:end]
+         self.assertIn("save_new(RAW/'prior-history.json',history)",body)
+-        self.assertLess(body.index('history=bind_history()'),body.index('v.prepare_case('))
++        self.assertLess(body.index('history=bind_history(additional_closed_directory_maps=additions)'),body.index('v.prepare_case('))
+ 
+     def test_freeze_requires_own_official_package_proof_before_snapshot(self):
+-        source=(HERE/'threecase_host.py').read_text()
++        source=(HERE/'threecase_host.py').read_text(encoding='utf-8-sig')
+         start=source.index('def freeze(commit, fullfile):');end=source.index('\ndef guard()',start)
+         body=source[start:end]
+         self.assertIn('verify_package_evidence(',body)
+@@ -39,26 +39,26 @@
+                 with self.assertRaises((FileNotFoundError,ValueError)):ready(1)
+ 
+     def test_case_B_checks_production_ready_record_before_reading_key(self):
+-        source=(HERE/'threecase_host.py').read_text()
++        source=(HERE/'threecase_host.py').read_text(encoding='utf-8-sig')
+         start=source.index('def model_phase(');end=source.index('\ndef target_clock(',start)
+         body=source[start:end]
+         self.assertIn('verify_case_ready(index)',body)
+         self.assertLess(body.index('verify_case_ready(index)'),body.index('helpers.credentials()'))
+ 
+     def test_package_cli_cannot_default_to_previous_round_suites(self):
+-        source=(HERE/'check_package.py').read_text()
++        source=(HERE/'check_package.py').read_text(encoding='utf-8-sig')
+         self.assertNotIn('DEFAULT_OFFLINE=',source)
+         self.assertIn("parser.add_argument('--offline-dir',type=pathlib.Path,required=True)",source)
+ 
+     def test_export_cumulative_uses_frozen_history_anchor(self):
+-        source=(HERE/'export_evidence.py').read_text()
++        source=(HERE/'export_evidence.py').read_text(encoding='utf-8-sig')
+         self.assertNotIn("'http_attempts':66+",source)
+         self.assertNotIn("Decimal('1.247970')",source)
+         self.assertIn("freeze['history']['anchor']",source)
+ 
+     def test_launcher_targets_only_this_new_round(self):
+-        source=(HERE/'run_observed.ps1').read_text()
+-        self.assertIn('clock-samples-threecase-20261010T171734Z/threecase_host.py',source)
++        source=(HERE/'run_observed.ps1').read_text(encoding='utf-8-sig')
++        self.assertIn('wsl-clock-stability-threecase-20261011T035229Z/threecase_host.py',source)
+         self.assertNotIn('source-schema-finish-threecase-20261010T135936Z/threecase_host.py',source)
+ 
+     def make_previous_index(self,root):
+@@ -145,3 +145,4 @@
+             with self.subTest(key=key),self.assertRaises(ValueError):verify({**result,key:value},row,frozen)
+ 
+ if __name__=='__main__':unittest.main()
++
+diff --git a/external-threecase-host/test_pre_freeze_probe.py b/external-threecase-host/test_pre_freeze_probe.py
+--- a/external-threecase-host/test_pre_freeze_probe.py
++++ b/external-threecase-host/test_pre_freeze_probe.py
+@@ -17,6 +17,11 @@
+ 
+ class PreFreezeProbeTests(unittest.TestCase):
+     def fixture(self,root):
++        from test_clock_stability_proof import StabilityTests
++        stable_root=root/'stability';stable_root.mkdir()
++        proof,config=StabilityTests().fixture(stable_root)
++        proof.write_proof(root/'clock-stability-proof.json',proof.build_proof(config))
++        stable_sha=host.sha_file(root/'clock-stability-proof.json')
+         expected={name:'a'*64 for name in probe.HELPERS}
+         save(root/'probe.attempted',{'once':True,'seconds':30,'threshold_seconds':.1,'sample_interval_seconds':.05,
+             'helper_sha256':expected,'model_HTTP':0,'target_builds':0})
+@@ -30,12 +35,19 @@
+             'wsl_full_actual_score':host.ready_clock(root/'wsl-full-clock.json'),
+             'wsl_evidence_sha256':{name:host.sha_file(root/name) for name in ('wsl-inner-clock.json','wsl-full-clock.json')},
+             'model_HTTP':0,'target_builds':0})
++        for name in ('probe.attempted','windows-probe.attempted','probe-verdict.json','windows-probe.json'):
++            path=root/name;record=json.loads(path.read_text());record['clock_stability_proof_sha256']=stable_sha
++            path.write_text(json.dumps(record))
+         return expected
++
++    def verify(self,root,expected):
++        with mock.patch.object(probe,'HERE',root),mock.patch.object(host,'HERE',root):
++            return probe.verify_probe_ready(root,expected)
+ 
+     def test_exact_actual_raw_WSL_and_Windows_proof_is_bound_without_execution(self):
+         with tempfile.TemporaryDirectory() as temporary:
+             root=pathlib.Path(temporary);expected=self.fixture(root)
+-            verified=probe.verify_probe_ready(root,expected)
++            verified=self.verify(root,expected)
+             self.assertTrue(verified['passed'])
+             self.assertEqual(len(verified['evidence_sha256']),8)
+             self.assertEqual(verified['helper_sha256'],expected)
+@@ -47,7 +59,7 @@
+             with self.subTest(name=name,change=change),tempfile.TemporaryDirectory() as temporary:
+                 root=pathlib.Path(temporary);expected=self.fixture(root);record=json.loads((root/name).read_text())
+                 save(root/name,{**record,**change})
+-                with self.assertRaises(ValueError):probe.verify_probe_ready(root,expected)
++                with self.assertRaises(ValueError):self.verify(root,expected)
+ 
+     def test_probe_rejects_helper_change_and_marker_or_definition_rewrite(self):
+         for name,key,value in (('probe.attempted','once',False),('probe-verdict.json','seconds',1),
+@@ -56,13 +68,13 @@
+             with self.subTest(name=name,key=key),tempfile.TemporaryDirectory() as temporary:
+                 root=pathlib.Path(temporary);expected=self.fixture(root);record=json.loads((root/name).read_text())
+                 save(root/name,{**record,key:value})
+-                with self.assertRaises(ValueError):probe.verify_probe_ready(root,expected)
++                with self.assertRaises(ValueError):self.verify(root,expected)
+ 
+     def test_both_probe_launchers_keep_initial_anchor_and_50ms_cadence(self):
+         source=(HERE/'run_pre_freeze_clock_probe.ps1').read_text()
+         self.assertLess(source.index('$taskSamples.Add('),source.index('$taskProcess.Start()'))
+         self.assertIn('Start-Sleep -Milliseconds 50',source)
+-        self.assertIn('$taskMaximum -le 0.1',source)
++        self.assertIn('if ($taskMaximum -gt .1) {$taskClockPassed=$false}',source)
+         core=(HERE/'threecase_host.py').read_text()
+         self.assertIn('self.stop.wait(.05)',core)
+         self.assertNotIn('settling-window exclusion=True',core)
+diff --git a/external-threecase-host/test_threecase_host.py b/external-threecase-host/test_threecase_host.py
+--- a/external-threecase-host/test_threecase_host.py
++++ b/external-threecase-host/test_threecase_host.py
+@@ -47,7 +47,7 @@
+ 
+     def test_real_production_ledgers_keep_native_ids_and_refuse_thirteenth_call(self):
+         import sys
+-        sys.path.insert(0, '/mnt/d/竞赛/build-bench/buildbench-team/agent')
++        sys.path.insert(0, str(HERE.parent.parent/'buildbench-team/agent'))
+         from src.budget import Ledger
+         from src.common import BudgetError
+         with tempfile.TemporaryDirectory() as temporary:
+diff --git a/external-threecase-host/threecase_host.py b/external-threecase-host/threecase_host.py
+--- a/external-threecase-host/threecase_host.py
++++ b/external-threecase-host/threecase_host.py
+@@ -73,9 +73,15 @@
+             'causal_lines':[{'line':i+1,'text':x} for i,x in enumerate(rows) if max(0,end-100)<=i<=end and re.search(patterns[0],x)]}
+ 
+ def clock_score(samples):
+-    steps = [abs((b['wall']-a['wall'])-(b['mono']-a['mono'])) for a,b in zip(samples,samples[1:])]
++    valid=isinstance(samples,list) and len(samples)>=2
++    if valid:
++        try:
++            valid=all(type(row[key]) in (int,float) and math.isfinite(row[key]) for row in samples for key in ('wall','mono'))
++            valid=valid and all(b['mono']>a['mono'] for a,b in zip(samples,samples[1:]))
++        except (KeyError,TypeError):valid=False
++    steps = [abs((b['wall']-a['wall'])-(b['mono']-a['mono'])) for a,b in zip(samples,samples[1:])] if valid else []
+     maximum = max(steps,default=0)
+-    return {'passed':len(samples)>=2 and maximum<=.1,'sample_count':len(samples),
++    return {'passed':valid and maximum<=.1,'sample_count':len(samples) if isinstance(samples,list) else 0,
+             'max_wall_monotonic_step_seconds':maximum,'threshold_seconds':.1,
+             'scope':'all intervals including first; no settling-window exclusion'}
+ 
+@@ -120,14 +126,47 @@
+ def case_raw(index): return RAW / 'cases' / str(index)
+ def case_run(index): return NATIVE / 'cases' / str(index) / 'B'
+ 
++def closed_history_additions():
++    from clock_stability_proof import local_path
++    manifest=read(HERE/'history-closed-additions.json')
++    if type(manifest) is not dict or not manifest:raise ValueError('explicit_closed_history_additions_required')
++    verified={}
++    for directory,expected in manifest.items():
++        root=local_path(directory)
++        if (not root.is_absolute() or not root.is_dir() or root.is_symlink()
++                or HERE.resolve().is_relative_to(root.resolve())):
++            raise ValueError('closed_additions_must_exclude_active_generation_and_ancestors')
++        if type(expected) is not dict or not expected:
++            raise ValueError('closed_directory_exact_inventory_required')
++        expected_sha={}
++        for name,info in expected.items():
++            if not isinstance(name,str):raise ValueError('closed_directory_relative_file_name_required')
++            digest=info if isinstance(info,str) else info.get('sha256') if type(info) is dict else None
++            if not isinstance(digest,str) or not re.fullmatch(r'[a-f0-9]{64}',digest):raise ValueError('closed_directory_actual_SHA_required')
++            if type(info) is dict and (set(info)!={'kind','bytes','sha256'} or info['kind']!='file' or type(info['bytes']) is not int or info['bytes']<0):
++                raise ValueError('closed_directory_full_inventory_invalid')
++            expected_sha[name]=digest
++        actual={}
++        for path in root.rglob('*'):
++            if path.is_symlink():raise ValueError('closed_history_symlink_not_allowed')
++            if path.is_file():actual[path.relative_to(root).as_posix()]={'kind':'file','bytes':path.stat().st_size,'sha256':sha_file(path)}
++        if {name:info['sha256'] for name,info in actual.items()}!=expected_sha:
++            raise ValueError('closed_history_additions_actual_inventory_changed')
++        for name,info in expected.items():
++            if type(info) is dict and info!=actual[name]:raise ValueError('closed_history_additions_actual_bytes_changed')
++        verified[directory]=actual
++    return verified
++
+ def prepare():
++    verify_stable_environment()
++    additions=closed_history_additions()
++    history=bind_history(additional_closed_directory_maps=additions)
+     v, helpers = host_modules()
+     if RAW.exists() or NATIVE.exists(): raise ValueError('new_external_run_directory_required')
+     suite = read(REPO/'regression/suite.json'); full = read(REPO/'regression/full_cases.json')
+     archive = ROOT/'数据集/buildbench-development-cases-v0.1.zip'
+     if suite['archive_sha256']!=ARCHIVE_SHA or full['archive_sha256']!=ARCHIVE_SHA or sha_file(archive)!=ARCHIVE_SHA:
+         raise ValueError('trusted_archive_changed')
+-    history=bind_history()
+     RAW.mkdir(); NATIVE.mkdir(mode=0o700)
+     save_new(RAW/'prior-history.json',history)
+     cases = []
+@@ -147,7 +186,8 @@
+     save_new(RAW/'selection.json',{'schema_version':'fixed-threecase-selection.1','cases':cases,'archive_sha256':ARCHIVE_SHA,
+         'suite_sha256':sha_file(REPO/'regression/suite.json'),'full_cases_sha256':sha_file(REPO/'regression/full_cases.json'),
+         'selection_policy':'daily24 initial stopping logs only; no historical repair outcomes or patches used',
+-        'budget':budget_partition(),'ordering':[x['case_id'] for x in SELECTED]})
++        'budget':budget_partition(),'ordering':[x['case_id'] for x in SELECTED],
++        'history_closed_additions_sha256':sha_file(HERE/'history-closed-additions.json')})
+     print('prepared three trusted fresh originals; HTTP=0; full_builds=0',flush=True)
+ 
+ def freeze_history():
+@@ -164,9 +204,19 @@
+     from pre_freeze_clock_probe import verify_probe_ready,HELPERS
+     return verify_probe_ready(HERE/'pre-freeze',{name:sha_file(HERE/name) for name in HELPERS})
+ 
++def verify_stable_environment():
++    from clock_stability_proof import verify_stability_proof
++    return verify_stability_proof(HERE/'clock-stability-proof.json')
++
+ def freeze(commit, fullfile):
++    clock_stability=verify_stable_environment()
++    closed_history_additions()
+     pre_freeze_clock=verify_pre_freeze_clock()
+-    v, helpers = host_modules(); selection = read(RAW/'selection.json')
++    selection = read(RAW/'selection.json')
++    closed_additions_sha=sha_file(HERE/'history-closed-additions.json')
++    if closed_additions_sha!=selection.get('history_closed_additions_sha256'):
++        raise ValueError('closed_history_additions_changed_after_prepare')
++    v, helpers = host_modules()
+     assert_selected_rows(selection['cases'])
+     if (RAW/'freeze.json').exists(): raise ValueError('freeze_already_exists')
+     if subprocess.check_output(['git','status','--porcelain'],cwd=REPO,text=True).strip():
+@@ -217,7 +267,10 @@
+               'helper_sha256':sha_file(HERE/'threecase_host.py'),'windows_launcher_sha256':sha_file(HERE/'run_observed.ps1'),
+               'history':history,'prior_history_sha256':sha_file(RAW/'prior-history.json'),
+               'package_verification_sha256':sha_file(package.parent/'package-verification.json'),
+-              'delivery_helper_hashes':{name:sha_file(HERE/name) for name in ('history_binding.py','check_package.py','export_evidence.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1')},
++              'delivery_helper_hashes':{name:sha_file(HERE/name) for name in ('history_binding.py','check_package.py','export_evidence.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1','clock_stability_proof.py')},
++              'clock_stability':clock_stability,
++              'clock_stability_proof_sha256':sha_file(HERE/'clock-stability-proof.json'),
++              'history_closed_additions_sha256':closed_additions_sha,
+               'pre_freeze_clock':pre_freeze_clock,
+               'pricing':{'input_cny_per_m':2,'output_cny_per_m':8,'basis':'previously verified DeepSeek peak non-cache conservative ceiling 2026-10-10; estimate, not invoice'},
+               'equivalence':'production snapshot controller/SourceTools/specs/Provider; real cases have instruction=None; no host feedback to model',
+@@ -228,9 +281,16 @@
+     print('frozen production B and fullfile '+commit+'; no HTTP or full build',flush=True)
+ 
+ def guard():
++    clock_stability=verify_stable_environment()
++    closed_history_additions()
+     if sha_file(RAW/'freeze.json')!=read(RAW/'freeze-seal.json')['freeze_sha256']:
+         raise ValueError('freeze_seal_mismatch')
+-    frozen = read(RAW/'freeze.json'); v, helpers = host_modules()
++    frozen = read(RAW/'freeze.json')
++    if sha_file(HERE/'history-closed-additions.json')!=frozen.get('history_closed_additions_sha256'):
++        raise ValueError('frozen_closed_history_additions_manifest_changed')
++    v, helpers = host_modules()
++    if (clock_stability!=frozen.get('clock_stability') or sha_file(HERE/'clock-stability-proof.json')!=frozen.get('clock_stability_proof_sha256')):
++        raise ValueError('frozen_clock_stability_proof_changed')
+     if sha_file(HERE/'threecase_host.py')!=frozen['helper_sha256'] or sha_file(RAW/'selection.json')!=frozen['selection_sha256']:
+         raise ValueError('frozen_helper_or_selection_changed')
+     if sha_file(HERE/'run_observed.ps1')!=frozen['windows_launcher_sha256']:
+@@ -281,20 +341,34 @@
+         raise ValueError('prep_ledger_reset_after_wire_attempt')
+     return frozen
+ 
++def host_clock_info():
++    selected='perf_counter' if sys.platform=='win32' else 'monotonic'
++    facts={'selected':selected,'read_order':'time.time then time.'+selected}
++    for name in ('time','monotonic','perf_counter'):
++        info=time.get_clock_info(name)
++        facts[name]={key:getattr(info,key) for key in ('implementation','resolution','monotonic','adjustable')}
++    return facts
++
++def host_clock_sample():
++    wall=time.time()
++    mono=time.perf_counter() if sys.platform=='win32' else time.monotonic()
++    return {'wall':wall,'mono':mono}
++
+ class ClockObservation:
+     def __init__(self, path): self.path=path; self.samples=[]; self.stop=threading.Event()
+     def __enter__(self):
+         # Anchor synchronously, before observer thread startup can hide a jump.
+-        self.samples.append({'wall':time.time(),'mono':time.monotonic()})
++        self.clock_info=host_clock_info()
++        self.samples.append(host_clock_sample())
+         def observe():
+             while not self.stop.is_set():
+-                self.samples.append({'wall':time.time(),'mono':time.monotonic()}); self.stop.wait(.05)
++                self.samples.append(host_clock_sample()); self.stop.wait(.05)
+         self.thread=threading.Thread(target=observe,daemon=True); self.thread.start(); return self
+     def __exit__(self, *args):
+         self.stop.set(); self.thread.join(timeout=5)
+-        self.samples.append({'wall':time.time(),'mono':time.monotonic()})
++        self.samples.append(host_clock_sample())
+         self.score=clock_score(self.samples)
+-        save_new(self.path,{'schema_version':'external-host-clock.1','samples':self.samples,**self.score})
++        save_new(self.path,{'schema_version':'external-host-clock.1','samples':self.samples,'clock_info':self.clock_info,**self.score})
+ 
+ class DockerClockObservation:
+     """Observe actual target via readonly date/uptime; never wrap build children."""
+@@ -375,6 +449,16 @@
+             ('smoke',None,RAW/'smoke.json',['smoke-clock.json'])]
+     for index in (1,2,3):
+         dest=case_raw(index)
++        closure=RAW/('windows-close-case-'+str(index)+'.json')
++        closure_attempt=RAW/('windows-close-case-'+str(index)+'.attempted.json')
++        if closure_attempt.exists() and not closure.exists():
++            raise ValueError('round_stopped_by_unresolved_windows_case_closure')
++        if closure.exists():
++            closed=read(closure)
++            if (closed.get('phase')!='close-case' or closed.get('case_index')!=index
++                    or type(closed.get('exit_code')) is not int or closed['exit_code']!=0):
++                raise ValueError('round_stopped_by_failed_windows_case_closure')
++            ready_clock(closure)
+         if (dest/'final.json').exists():
+             final=read(dest/'final.json')
+             if final.get('outcome')=='baseline_clock_failed' or final.get('windows_validation_clock_passed') is False:
