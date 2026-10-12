@@ -1,0 +1,156 @@
+{
+  "schema_version": "wsl-host-resume-threecase-stop-report.1",
+  "branch": "feature/fullfile-evident-success-first",
+  "frozen_commit": "f78a944338004c3d492a6c133fb6a149aceb7fe3",
+  "formal_agent_version": "0.4.10",
+  "formal_agent_files": 55,
+  "formal_agent_sha256": "98f06b02c6e84f5a01434e01d577ade69bb42f598cdc64e2c3b9d0f40b18a4ea",
+  "formal_agent_changed_this_round": false,
+  "run_status": "stopped_or_partial",
+  "stop_reasons": [
+    "new_same_B_smoke_interface_failed",
+    "preparation_HTTP_cap_exhausted"
+  ],
+  "offline": {
+    "windows": {
+      "tests": 162,
+      "skipped": 1,
+      "exit_code": 0
+    },
+    "wsl": {
+      "tests": 157,
+      "skipped": 2,
+      "exit_code": 0
+    },
+    "host_source_files": 27,
+    "source_SHA_unchanged": true,
+    "four_formal_suites_rerun_this_round": false
+  },
+  "completed_stages": [
+    "new_host_deployment",
+    "prefreeze_full_clock_gate",
+    "prepare_with_explicit_carried_baseline",
+    "official_check_and_package",
+    "same_B_freeze",
+    "postfreeze_full_clock_gate",
+    "unique_new_DeepSeek_smoke",
+    "closed_accounting_summary",
+    "pure_stop_export",
+    "source_and_export_byte_verification"
+  ],
+  "freeze_sha256": "0bf0f66532c3d3e54cd63e10cc49f240e0ac117ba8fe1c81d12534de90a6ecf5",
+  "fullfile_sha256": "2bf001df1ad46f7eb45f9f943935aa3409df40a27561a7f8b078a7c9783fa533",
+  "smoke": {
+    "interface_passed": false,
+    "typed_diagnosis_observed": false,
+    "disk_check": false,
+    "termination_kind": "model_finished",
+    "has_net_candidate": false,
+    "target_validation": "not_run",
+    "actual_tokens": 48787,
+    "remaining_tokens": 31213,
+    "model_elapsed_seconds": 19.39,
+    "finish_only_reason": "last_call",
+    "protocol_invalid_type_rejected": "diagnosis.candidate_plan.risks: array; expected string",
+    "after_rejection_reads_denied": 6,
+    "actual_requests_3_to_5_tool_count": 8
+  },
+  "clock": {
+    "threshold_milliseconds": 100,
+    "all_first_last_intervals_retained": true,
+    "smoke_raw_records": {
+      "smoke-clock.json": {
+        "sample_count": 390,
+        "max_milliseconds": 1.0341559536755085,
+        "all_first_last_intervals": true
+      },
+      "smoke-full-host-clock.json": {
+        "sample_count": 2717,
+        "max_milliseconds": 1.4121979475021362,
+        "all_first_last_intervals": true
+      },
+      "windows-smoke.json": {
+        "sample_count": 2182,
+        "max_milliseconds": 1.4847391285002232,
+        "all_first_last_intervals": true
+      }
+    },
+    "scope": "Observed complete windows passed; no permanent-fix claim"
+  },
+  "root_cause": "Failed inline apply_edits diagnosis with no source write incorrectly sets pending_recovery; planner skips diagnosis correction scope and exposes reads that execution then refuses.",
+  "offline_replay": {
+    "actual_RED_reproduced": true,
+    "synthetic_provider_calls": 6,
+    "real_model_HTTP": 0,
+    "target_builds": 0,
+    "production_source_changed": false
+  },
+  "limits": {
+    "new_preparation_HTTP": 6,
+    "new_preparation_CNY": 3,
+    "fixed_threecase_HTTP": 36,
+    "fixed_threecase_CNY": 3,
+    "per_case_HTTP": 12,
+    "per_case_CNY": 1,
+    "per_case_tokens": 80000,
+    "per_case_seconds": 600,
+    "full_builds_including_carried": 6,
+    "build_seconds": 1800,
+    "serial": true,
+    "case_retries": 0,
+    "budget_transfer": false,
+    "case24_authorized": false
+  },
+  "new_preparation": {
+    "http_attempts": 6,
+    "conservative_cost_cny": "0.110258",
+    "unknown_usage_attempts": 0,
+    "unsettled_attempts": 0
+  },
+  "fixed_threecase": {
+    "http_attempts": 0,
+    "conservative_cost_cny": "0",
+    "outcomes": {
+      "1": "not_finished",
+      "2": "not_finished",
+      "3": "not_finished"
+    },
+    "B_or_case_ready_started": false,
+    "new_full_builds": 0
+  },
+  "carried_full_builds": 1,
+  "remaining_full_build_slots": 5,
+  "closed_preparation": {
+    "http_attempts": 6,
+    "conservative_cost_cny": "0.114992"
+  },
+  "historical_anchor": {
+    "http_attempts": 72,
+    "full_build_calls": 9,
+    "conservative_cost_cny": "1.361568"
+  },
+  "current_generation_increment": {
+    "http_attempts": 6,
+    "full_build_calls": 0,
+    "conservative_cost_cny": "0.110258"
+  },
+  "cumulative": {
+    "http_attempts": 84,
+    "full_build_calls": 10,
+    "conservative_cost_cny": "1.586818"
+  },
+  "evidence": {
+    "directory": "D:\\竞赛\\build-bench\\测试结果\\wsl-host-resume-threecase-20261012T071230Z",
+    "index_sha256": "0579e9eb49c072af9092af1078d20c0869143d99209f6ff0916867c34e75c046",
+    "index_entries": 690,
+    "total_files": 692,
+    "source_copy_pairs": 8,
+    "supplemental_directories": 6,
+    "source_copy_SHA_equal": true,
+    "old_stop_index_sha256": "8552542f873f6f5b7c3459a74e0089d72dab61a6de492d35fa0f34a173e6aa11",
+    "old_failures_and_native_IDs_preserved": true
+  },
+  "official_ready": "previously_failed; not_run_this_round",
+  "pushed": false,
+  "next": "Fix only the inline diagnosis/refusal recovery-state classification with captured offline regression; require a new freeze and newly authorized same_B smoke before fixed3. Fixed3 budget unchanged;24 requires separate authorization."
+}
