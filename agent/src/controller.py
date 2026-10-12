@@ -146,6 +146,22 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             'suggested_next_action':'The requested current evidence is already model-visible. Resubmit record_diagnosis alone correcting the indicated schema field using these facts, or finish with the unresolved limitation. No read or new gap was executed.'}
         raise rejected
 
+    def reject_edit_diagnosis(exc):
+        """Tag a judgment refusal that establishes no source-recovery need.
+
+        Only the explicit parameter/plan checks below use this boundary.
+        Version, visibility, disk and transaction errors retain normal recovery.
+        """
+        from .diagnosis_contract import diagnosis_refusal
+        facts=diagnosis_refusal(str(exc))
+        correction={'action':'record_diagnosis','submit_alone':True,'field':facts['field'],
+                    'rejected_gaps_registered':False}
+        for key in ('allowed_values','required_fields'):
+            if key in facts:
+                correction[key]=deepcopy(facts[key])
+        exc.refusal={**facts,'source_recovery_required':False,'schema_correction':correction}
+        return exc
+
     def prepare_edit(decision):
         # No diagnosis append, workflow progress, journal or source write here.
         args={k:v for k,v in decision.items() if k!='action'}
@@ -161,18 +177,29 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             'source_evidence':[{'path':x['path'],'sha256':observed[x['path']]} for x in proposals if x['path'] in observed],
             'opposing_evidence':[], 'missing_information':['Actual target build and package artifacts have not been validated'],
             'next_step':'Apply version-checked transaction and inspect the resulting candidate.'}
+        if args.get('diagnosis') and any(k in data for k in ('hypothesis_status','next_action','gaps','candidate_plan')):
+            # Workflow validation checks only judgment parameters. Keep this
+            # separate from Diagnosis.validate's current-source citation checks.
+            from .repair_workflow import validate_workflow
+            try:
+                validate_workflow(data)
+            except AgentError as exc:
+                raise reject_edit_diagnosis(exc)
         record=diagnosis.validate(data,observed)
         context.require_visible_diagnosis(data)
         context.require_visible_edit(proposals)
         if args.get('diagnosis') and data.get('next_action')!='candidate':
-            raise AgentError('inline_edit_requires_candidate_decision')
+            raise reject_edit_diagnosis(AgentError('inline_edit_requires_candidate_decision'))
         plan=data.get('candidate_plan')
         if plan:
             for proposal in proposals:
                 matched=[x for x in plan['changes'] if x['path']==proposal['path']]
                 if not matched or (proposal['kind']!='create' and not any(x.get('sha256')==proposal.get('expected_sha256') and
                     (proposal['kind']=='replace' or proposal.get('old_text') and proposal['old_text'] in x.get('old_text','')) for x in matched)):
-                    raise AgentError('edit_does_not_match_candidate_plan')
+                    # A disagreement can also contain a real stale hash or
+                    # original-text failure. Establish that first without a write.
+                    tools.validate_edits(proposals)
+                    raise reject_edit_diagnosis(AgentError('edit_does_not_match_candidate_plan'))
         tools.validate_edits(proposals)
         return record
 
@@ -402,6 +429,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                                     state=workflow.edit_failures.get(workflow.edit_key(call.decision),{})
                                     if state.get('transaction_rejection'):
                                         receipt.update(rejection_category='transaction',rejection_identity=state['transaction_rejection'])
+                    if call.name in ('record_diagnosis','apply_edits') and receipt.get('schema_correction'):
+                        pending_diagnosis_correction=deepcopy(receipt['schema_correction'])
                     receipts.append(receipt)
                     displayed,new = context.observe(call.name,call.decision or {},receipt)
                     if displayed.get('cached') and call.name in READ_ONLY:

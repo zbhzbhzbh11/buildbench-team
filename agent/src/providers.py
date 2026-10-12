@@ -166,6 +166,13 @@ def _parameter_refusal(value,schema,path='arguments',location=None):
                 except ValueError:return _parameter_refusal(value[key],child,
                     key if path=='arguments' else path+'.'+key,
                     key if location=='arguments' else location+'.'+key)
+        plan=schema.get('properties',{}).get('diagnosis',{}).get('properties',{}).get('candidate_plan')
+        if (path=='arguments' and 'candidate_plan' in value and plan
+                and 'candidate_plan' not in schema.get('properties',{})
+                and schema.get('additionalProperties',False) is False):
+            # Report the schema location; never move or accept the rejected value.
+            return schema_correction(refusal('invalid_tool_parameters','candidate_plan'),
+                plan,'diagnosis.candidate_plan',misplaced_field='candidate_plan')
     if type(value) is list and 'items' in schema:
         for index,item in enumerate(value):
             try:_validate(item,schema['items'])

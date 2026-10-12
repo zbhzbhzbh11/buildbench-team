@@ -1,0 +1,12 @@
+{
+  "source": "independent-deepseek-smoke-20261012T131108Z/experiment/evidence/runtime/events.jsonl",
+  "source_sha256": "51e9e35eb4858a66e0940883240ee76514879b3bec85c9c76d376e8398e6b2f2",
+  "attempt": 5,
+  "native_call": {
+    "type": "function_call",
+    "id": "4bd9cbd4-cfd8-4c58-8718-b2809b98e945",
+    "call_id": "call_00_ouwZEihim6JaJO9Kxavj9316",
+    "name": "record_diagnosis",
+    "arguments": "{\"diagnosis\": {\"hypothesis\": \"Synthetic communication-only string repair: input/probe.txt contains exactly 'before\\\\n' (sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb) and log line 1 reports the migration label 'before' is obsolete and 'after' must be used; the unique repair is replacing 'before' with 'after'.\", \"hypothesis_status\": \"supported\", \"log_lines\": [1], \"missing_information\": [\"Target build/validation result (target_validation: not_run; explicitly out of scope for this synthetic case).\"], \"next_action\": \"candidate\", \"next_step\": \"Apply the unique before->after replacement in input/probe.txt, then finish with unverified-build limitation.\", \"opposing_evidence\": [], \"source_evidence\": [{\"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"offset\": 0, \"end_offset\": 7}], \"stage\": \"unknown\", \"supporting_evidence\": [\"Log line 1: 'probe.txt:1: error: migration label before is obsolete; use after. Synthetic communication only, no build.'\", \"input/probe.txt observed as 'before\\\\n' (7 bytes, offsets 0..7) with sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.\"]}, \"candidate_plan\": {\"behavior_change\": \"input/probe.txt no longer contains the obsolete label 'before'; it contains 'after'.\", \"changes\": [{\"kind\": \"edit\", \"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"old_text\": \"before\", \"mechanism\": \"Replace the obsolete migration label 'before' with the required 'after' as stated in log line 1.\"}], \"expected_effect\": \"Removes the reported obsolete-label condition; no target build is run per the synthetic case.\", \"risks\": \"Synthetic case only; no independent source context beyond the single 7-char file.\", \"unresolved\": [\"Target build/validation was not run (target_validation: not_run) and is out of scope for this synthetic case.\"]}}"
+  }
+}

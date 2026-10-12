@@ -1,0 +1,163 @@
+[
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "message",
+          "id": "cac6fb56-b732-47e7-b149-52c7fb272847",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [],
+              "logprobs": [],
+              "text": "I'll start by reading the probe file and the log line, as the test requires."
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "id": "063ea71a-1545-4a15-9fdd-d868326d76ca",
+          "call_id": "call_00_heGoF9iQVJkwqJUgq68T5064",
+          "name": "read_file",
+          "arguments": "{\"path\": \"input/probe.txt\"}"
+        },
+        {
+          "type": "function_call",
+          "id": "d8f0d978-1dcf-4c88-bc77-136953a6877d",
+          "call_id": "call_01_XPW8rQUzDJlWY6nRyGda9424",
+          "name": "read_log_window",
+          "arguments": "{\"start\": 1, \"count\": 2}"
+        }
+      ]
+    }
+  },
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "message",
+          "id": "94c69125-7766-43bb-bfb9-33eee8d00ef0",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [],
+              "logprobs": [],
+              "text": "Now I'll record the typed candidate diagnosis, citing log line 1 and the observed source/hash, then apply the edit."
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "id": "80fc84a6-7e51-459b-b382-e2f5a81ce2e7",
+          "call_id": "call_00_ctHBescdUDsKL7G1rhLh6702",
+          "name": "record_diagnosis",
+          "arguments": "{\"diagnosis\": {\"stage\": \"unknown\", \"log_lines\": [1], \"hypothesis\": \"Synthetic communication-only case: the error is that the obsolete migration label \\\"before\\\" must be replaced with \\\"after\\\". input/probe.txt currently contains exactly \\\"before\\\\n\\\" (7 chars, sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb), so the unique repair is replacing \\\"before\\\" with \\\"after\\\".\", \"supporting_evidence\": [\"Log line 1: 'probe.txt:1: error: migration label before is obsolete; use after. Synthetic communication only, no build.'\", \"input/probe.txt observed content is 'before\\\\n' at offset 0..7 with sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.\"], \"opposing_evidence\": [], \"missing_information\": [\"Target build result (explicitly out of scope; target_validation is not_run)\"], \"next_step\": \"Apply the unique edit replacing 'before' with 'after' in input/probe.txt, then finish.\", \"source_evidence\": [{\"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"offset\": 0, \"end_offset\": 7}], \"hypothesis_status\": \"supported\", \"next_action\": \"candidate\", \"candidate_plan\": {\"changes\": [{\"kind\": \"edit\", \"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"old_text\": \"before\", \"mechanism\": \"Replace the obsolete migration label 'before' with the required 'after' as stated in log line 1.\"}], \"behavior_change\": \"input/probe.txt no longer contains the obsolete label 'before'; it contains 'after'.\", \"expected_effect\": \"Removes the reported obsolete-label condition; no target build is run per the synthetic case.\", \"risks\": \"Synthetic case only; no independent source context beyond the single 7-char file.\", \"unresolved\": [\"Target build/validation was not run (target_validation: not_run) and is out of scope for this synthetic case.\"]}}}"
+        }
+      ]
+    }
+  },
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "message",
+          "id": "75e49738-1d96-4283-81f9-a8548afd2a0a",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [],
+              "logprobs": [],
+              "text": "Diagnosis recorded. Now applying the single unique edit."
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "id": "009e92b0-fe21-4b83-a8ff-f1bdb1ab4a33",
+          "call_id": "call_00_MmwCQbg3onpGHKlH2VNC7001",
+          "name": "apply_edits",
+          "arguments": "{\"diagnosis\": {\"hypothesis\": \"Synthetic communication-only case: obsolete migration label 'before' in input/probe.txt must be replaced with 'after' per log line 1.\", \"hypothesis_status\": \"supported\", \"log_lines\": [1], \"missing_information\": [\"Target build result (target_validation: not_run, out of scope).\"], \"next_action\": \"finish\", \"next_step\": \"Apply the edit and finish.\", \"opposing_evidence\": [], \"source_evidence\": [{\"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"offset\": 0, \"end_offset\": 7}], \"stage\": \"unknown\", \"supporting_evidence\": [\"Log line 1: 'probe.txt:1: error: migration label before is obsolete; use after.'\", \"input/probe.txt is 'before\\\\n', sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.\"]}, \"edits\": [{\"kind\": \"edit\", \"path\": \"input/probe.txt\", \"expected_sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"old_text\": \"before\", \"new_text\": \"after\", \"reason\": \"Log line 1 reports 'migration label before is obsolete; use after'; replacing the unique obsolete label 'before' with 'after' resolves it.\"}]}"
+        }
+      ]
+    }
+  },
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "id": "8c47c843-ecbb-46da-b451-c861462c9301",
+          "call_id": "call_00_a71GYco7158eAaVpchu90424",
+          "name": "read_file",
+          "arguments": "{\"path\": \"input/probe.txt\"}"
+        },
+        {
+          "type": "function_call",
+          "id": "b389e534-b535-42df-8b4c-ba6d34167603",
+          "call_id": "call_01_JhxGI1CIdfnaFspJG7NS0381",
+          "name": "read_log_window",
+          "arguments": "{\"start\": 1, \"count\": 2}"
+        }
+      ]
+    }
+  },
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "id": "4bd9cbd4-cfd8-4c58-8718-b2809b98e945",
+          "call_id": "call_00_ouwZEihim6JaJO9Kxavj9316",
+          "name": "record_diagnosis",
+          "arguments": "{\"diagnosis\": {\"hypothesis\": \"Synthetic communication-only string repair: input/probe.txt contains exactly 'before\\\\n' (sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb) and log line 1 reports the migration label 'before' is obsolete and 'after' must be used; the unique repair is replacing 'before' with 'after'.\", \"hypothesis_status\": \"supported\", \"log_lines\": [1], \"missing_information\": [\"Target build/validation result (target_validation: not_run; explicitly out of scope for this synthetic case).\"], \"next_action\": \"candidate\", \"next_step\": \"Apply the unique before->after replacement in input/probe.txt, then finish with unverified-build limitation.\", \"opposing_evidence\": [], \"source_evidence\": [{\"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"offset\": 0, \"end_offset\": 7}], \"stage\": \"unknown\", \"supporting_evidence\": [\"Log line 1: 'probe.txt:1: error: migration label before is obsolete; use after. Synthetic communication only, no build.'\", \"input/probe.txt observed as 'before\\\\n' (7 bytes, offsets 0..7) with sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.\"]}, \"candidate_plan\": {\"behavior_change\": \"input/probe.txt no longer contains the obsolete label 'before'; it contains 'after'.\", \"changes\": [{\"kind\": \"edit\", \"path\": \"input/probe.txt\", \"sha256\": \"9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb\", \"old_text\": \"before\", \"mechanism\": \"Replace the obsolete migration label 'before' with the required 'after' as stated in log line 1.\"}], \"expected_effect\": \"Removes the reported obsolete-label condition; no target build is run per the synthetic case.\", \"risks\": \"Synthetic case only; no independent source context beyond the single 7-char file.\", \"unresolved\": [\"Target build/validation was not run (target_validation: not_run) and is out of scope for this synthetic case.\"]}}"
+        }
+      ]
+    }
+  },
+  {
+    "raw_envelope": {
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30,
+        "output_tokens": 20
+      },
+      "output": [
+        {
+          "type": "function_call",
+          "id": "8520675b-47f2-449f-b773-7a7096b99493",
+          "call_id": "call_00_LCkiuJ7La7mbuP803D2a0024",
+          "name": "finish",
+          "arguments": "{\"message\": \"Finish (last-call, finalize phase). No candidate was applied to source; input/probe.txt remains \\\"before\\\\n\\\" (7 bytes, sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb).\\n\\nObserved evidence:\\n- Log line 1: \\\"probe.txt:1: error: migration label before is obsolete; use after. Synthetic communication only, no build.\\\" (log sha256 13cde690de8740d19d036ac8e315df62ccd8c67fd33911f4e16a2aeec1153cd7, lines 1..2).\\n- input/probe.txt: complete 7-byte range [0,7), content \\\"before\\\\n\\\", sha256 9160d4be34c8695bd172a76c7c7966587ea5a4d991ad22c87b2b91af54aa9ebb.\\n\\nIntended (unapplied) repair: unique in-place edit replacing old_text \\\"before\\\" with \\\"after\\\" in input/probe.txt, per the reported obsolete-label message.\\n\\nBlocked/tooling: the candidate request was rejected with invalid_tool_parameters (\\\"arguments\\\", protocol, retryable) and an earlier edit attempt was refused with inline_edit_requires_candidate_decision; no apply_edits/record_diagnosis capability remained in this final request scope (allowed_tools=[\\\"finish\\\"]), so the /candidate diagnosis could not be resubmitted.\\n\\nLimitations:\\n- target_build_unverified (target_validation: not_run); no build or static check was executed.\\n- no_applied_candidate: source is unchanged; sha256 above is the unchanged baseline.\\n- Root cause is a supported hypothesis only from a single synthetic log line; confidence is not confirmation.\"}"
+        }
+      ]
+    }
+  }
+]

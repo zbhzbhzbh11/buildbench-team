@@ -10,7 +10,7 @@ def refusal(code, field='diagnosis', *, allowed_values=None, required_fields=Non
     return result
 
 
-def schema_correction(result, schema, location):
+def schema_correction(result, schema, location, *, misplaced_field=None):
     """Describe how to resubmit a rejected diagnosis, never supply new values."""
     if not location.startswith('diagnosis'):
         return result
@@ -32,6 +32,9 @@ def schema_correction(result, schema, location):
             correction['allowed_values']=enums
     result['schema_correction']=correction
     result['suggested_next_action']='Resubmit record_diagnosis alone with the indicated field type and observed evidence, or finish. Reuse current source fragments and numbered log lines already displayed; reread only an omitted or changed range, or evidence for a registered/new independent gap. No rejected gaps were registered; reading with their IDs cannot correct this schema error.'
+    if misplaced_field is not None:
+        correction['misplaced_field']=misplaced_field
+        result['suggested_next_action']=f'{misplaced_field} belongs inside {location}; remove the top-level field. '+result['suggested_next_action']
     return result
 
 
@@ -50,10 +53,12 @@ def diagnosis_refusal(reason):
         return refusal('unknown_diagnosis_stage','diagnosis.stage',allowed_values=FAILURE_STAGES)
     if reason=='candidate_plan_required':
         return refusal(reason,'diagnosis.candidate_plan',required_fields=['candidate_plan'])
+    if reason=='inline_edit_requires_candidate_decision':
+        return refusal(reason,'diagnosis.next_action',allowed_values=['candidate'])
     fields={'invalid_structured_diagnosis':'diagnosis','duplicate_gap_id':'diagnosis.gaps',
         'gap_target_not_locatable':'diagnosis.gaps.target','gap_resolution_required':'diagnosis.gaps.resolution',
         'fill_gap_requires_open_question':'diagnosis.gaps','candidate_mechanism_effect_and_risk_required':'diagnosis.candidate_plan',
-        'inline_edit_requires_candidate_decision':'diagnosis.next_action','edit_does_not_match_candidate_plan':'diagnosis.candidate_plan.changes',
+        'edit_does_not_match_candidate_plan':'diagnosis.candidate_plan.changes',
         'candidate_original_not_model_visible':'diagnosis.candidate_plan.changes.old_text',
         'candidate_requires_failure_and_source_citations':'diagnosis.source_evidence',
         'log_reference_not_model_visible':'diagnosis.log_lines'}

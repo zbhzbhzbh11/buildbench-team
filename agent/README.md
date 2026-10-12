@@ -1,6 +1,8 @@
-# my-agent 0.4.11 — FullFile + EvidenT 取证、诊断与候选转换
+# my-agent 0.4.12 — FullFile + EvidenT 取证、诊断与候选转换
 
 正式入口为 `python -m src.main`。使用 Python 3.11 标准库；知识资源随 `src/knowledge/` 打包。正式输出采用比赛 v0.1，修复实际写入 `BB_WORKSPACE/work/repo/input/`。正常结束、静态检查、候选净修改和目标构建状态分别记录。未构建候选为 `unverified`。
+
+0.4.12 区分源码检查之前的纯诊断语义拒绝与真正源码恢复。内嵌编辑诊断的 `next_action` 必须为 `candidate`；错误判断不新增恢复路径，但保留已有路径、失败计数和事务锁存。旧 hash、不可见原文或真实事务失败仍按原规则补证。顶层错置的 `candidate_plan` 继续严格拒绝，并给出应位于 `diagnosis.candidate_plan` 的结构化提示，不自动移动或接受值。纠错仍提供三工具，最后一次及容量不足时 finish-only 优先。本版本的真实冒烟和固定三例启动验收以新世代报告为准，不能仅据离线通过宣称可实测。
 
 0.4.11 修复内嵌诊断参数被原生 Provider 拒绝后错误新增源码恢复路径的问题。解析拒绝尚未进入源码检查或事务，只保留结构化纠错及失败计数，不新增恢复路径；此前真实存在的恢复集合、事务锁存和重试上限不清除。证据完整可见且无真实恢复需求时，实际请求及上下文行动提示均保持 `record_diagnosis`、`apply_edits`、`finish` 三工具；合法内嵌诊断重试仍可直接编辑。必要补读与 finish-only 优先级不变。
 
