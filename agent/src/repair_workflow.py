@@ -400,7 +400,11 @@ class RepairWorkflow:
         if not receipt.get('ok'):
             if name=='apply_edits':
                 self.candidate_state='rejected'
-                self.pending_recovery.update(x['path'] for x in decision.get('edits',[]))
+                # Provider refusals never reached source checks or a transaction.
+                # Their recovery_decision is a counting identity, not evidence
+                # that source must be read again. Keep any earlier recovery.
+                if receipt.get('failure_type')!='protocol':
+                    self.pending_recovery.update(x['path'] for x in decision.get('edits',[]))
             return
         if name=='record_diagnosis' or (name=='apply_edits' and self.active_diagnosis):
             if self.active_diagnosis_effective and self.first_effective_diagnosis is None:

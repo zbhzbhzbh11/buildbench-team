@@ -1,0 +1,231 @@
+{
+  "schema_version": "inline-diagnosis-state-offline-acceptance.1",
+  "branch": "feature/fullfile-evident-success-first",
+  "start_commit": "e14d668b0f265e83b7fd60851beeefdcf7521c18",
+  "formal_version": "0.4.11",
+  "offline_acceptance_passed": true,
+  "real_smoke_passed": false,
+  "production_case_ready": false,
+  "case_repairs_verified": false,
+  "official_ready_run": false,
+  "historical_cumulative": {
+    "http_attempts": 84,
+    "full_build_calls": 10,
+    "conservative_cost_cny": "1.586818"
+  },
+  "new_real_model_HTTP": 0,
+  "new_target_full_builds": 0,
+  "original_red": {
+    "tests": 12,
+    "failures": 5,
+    "errors": 0,
+    "exit_code": 1,
+    "source": "D:\\竞赛\\build-bench\\tmp\\inline-schema-recovery-red-20261012T115756Z"
+  },
+  "partial_fix_red": {
+    "tests": 12,
+    "failures": 4,
+    "errors": 0,
+    "exit_code": 1,
+    "cause": "wire scope corrected; request workflow action hints still broad"
+  },
+  "green_and_final_suites": {
+    "green-target-win": {
+      "command": [
+        "C:\\Users\\hxy\\AppData\\Local\\anaconda3\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "src.tests.test_inline_schema_recovery",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench\\buildbench-team\\agent",
+      "exit_code": 0,
+      "tests": 12,
+      "skip_lines": [],
+      "elapsed_seconds": 2.8617761000059545
+    },
+    "final-agent-win": {
+      "command": [
+        "C:\\Users\\hxy\\AppData\\Local\\anaconda3\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/tests",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench\\buildbench-team\\agent",
+      "exit_code": 0,
+      "tests": 358,
+      "skip_lines": [
+        "test_symlink_and_hardlink_rejected (test_agent.TempCase.test_symlink_and_hardlink_rejected) ... skipped 'Windows symlink privilege unavailable; covered separately on Linux'",
+        "test_created_executable_mode_survives_replay (test_source_tools.SourceToolTests.test_created_executable_mode_survives_replay) ... skipped 'POSIX executable modes require Linux; covered in WSL'",
+        "test_recovery_refuses_changed_symlink_and_can_retry (test_source_tools.SourceToolTests.test_recovery_refuses_changed_symlink_and_can_retry) ... skipped 'Windows lacks symlink privilege (WinError 1314); covered in WSL'",
+        "test_symlink_read_is_rejected (test_source_tools.SourceToolTests.test_symlink_read_is_rejected) ... skipped 'Windows lacks symlink privilege (WinError 1314); covered in WSL'"
+      ],
+      "elapsed_seconds": 39.919379100203514
+    },
+    "final-agent-linux311": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-24.04",
+        "-u",
+        "han",
+        "--exec",
+        "docker",
+        "run",
+        "--rm",
+        "--pull=never",
+        "--network=none",
+        "--volume",
+        "/mnt/d/竞赛/build-bench/buildbench-team:/workspace:ro",
+        "--workdir",
+        "/workspace/agent",
+        "python:3.11.9-slim-bookworm",
+        "python",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/tests",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench",
+      "exit_code": 0,
+      "tests": 358,
+      "skip_lines": [
+        "test_windows_junction_read_and_creation_are_rejected (test_source_tools.SourceToolTests.test_windows_junction_read_and_creation_are_rejected) ... skipped 'Windows junction behavior; symlink equivalent covered on Linux'"
+      ],
+      "elapsed_seconds": 26.224135800264776
+    },
+    "final-agent-wsl312": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-24.04",
+        "-u",
+        "han",
+        "--cd",
+        "/mnt/d/竞赛/build-bench/buildbench-team/agent",
+        "--exec",
+        "python3",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/tests",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench",
+      "exit_code": 0,
+      "tests": 358,
+      "skip_lines": [
+        "test_windows_junction_read_and_creation_are_rejected (test_source_tools.SourceToolTests.test_windows_junction_read_and_creation_are_rejected) ... skipped 'Windows junction behavior; symlink equivalent covered on Linux'"
+      ],
+      "elapsed_seconds": 26.480109800118953
+    },
+    "final-host-win": {
+      "command": [
+        "C:\\Users\\hxy\\AppData\\Local\\anaconda3\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench\\buildbench-team",
+      "exit_code": 0,
+      "tests": 82,
+      "skip_lines": [
+        "test_build_script_checks_dependencies_and_propagates_binary_failure (test_formal_validation.FormalValidationTests.test_build_script_checks_dependencies_and_propagates_binary_failure) ... skipped 'Behavioral shell-script fixture runs on Linux'",
+        "test_short_real_linux_capture_roundtrips_all_read_paths (test_wsl_clock_diagnostics.ClockDiagnosticTests.test_short_real_linux_capture_roundtrips_all_read_paths) ... skipped 'Linux clock sampling is explicitly unsupported here'",
+        "test_stalled_clock_collection_has_a_finite_sample_limit (test_wsl_clock_diagnostics.ClockDiagnosticTests.test_stalled_clock_collection_has_a_finite_sample_limit) ... skipped 'Linux sampling runtime required'"
+      ],
+      "elapsed_seconds": 2.2802363000810146
+    },
+    "final-host-wsl312": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-24.04",
+        "-u",
+        "han",
+        "--cd",
+        "/mnt/d/竞赛/build-bench/buildbench-team",
+        "--exec",
+        "python3",
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-v"
+      ],
+      "cwd": "D:\\竞赛\\build-bench",
+      "exit_code": 0,
+      "tests": 82,
+      "skip_lines": [],
+      "elapsed_seconds": 0.9411470000632107
+    }
+  },
+  "extra_environment_failure": {
+    "tag": "host-full-linux311",
+    "tests": 82,
+    "errors": 2,
+    "exit_code": 1,
+    "names": [
+      "test_clean_replay_checks_full_source_and_file_creation",
+      "test_replay_preserves_executable_mode_and_refuses_links"
+    ],
+    "cause": "Agent managed image has no git executable; host replay requires actual host Git. Correct host environment WSL suite passed; image/Validator not changed; original logs retained."
+  },
+  "source_files": 57,
+  "package_SHA256": "6d799e6ad4c552b19ae3887010ea92b8e41a9bcc675c1da4a074e6191188ec9f",
+  "exact_package_tested_code_match": true,
+  "versions_match": true,
+  "no_runtime_history_or_secret_in_package": true,
+  "protected_history_unchanged": true,
+  "implementation_files": [
+    "agent/src/repair_workflow.py",
+    "agent/src/request_planner.py"
+  ],
+  "test_files": [
+    "agent/src/tests/test_inline_schema_recovery.py",
+    "agent/src/tests/fixtures/inline-schema-rejection-actions.json"
+  ],
+  "metadata_files": [
+    "agent/src/__init__.py",
+    "agent/agent.yaml",
+    "agent/README.md"
+  ],
+  "root_cause": "Provider schema refusal creates counting recovery_decision; controller records protocol stage; observe previously treated it as source/transaction failure; pending_recovery then disabled correction scope.",
+  "behavior": "Protocol parse refusals keep structured correction and per-patch counters without adding source recovery paths. Earlier recovery/transaction latch stays. Request-specific action hints match three wire tools; legal inline retry and necessary evidence/final-only rules remain.",
+  "not_yet_verified": [
+    "real DeepSeek smoke with 0.4.11",
+    "new generation and freeze with full clock gates",
+    "production fixed3 case-ready and target candidate builds",
+    "competition readiness",
+    "baseline carry revalidation"
+  ],
+  "next_real_smoke_authorization": "允许新增一次独立 DeepSeek 冒烟，最多 6 HTTP、3 元；须新冻结并通过计时门禁，失败即停止，三例预算不增加。"
+}

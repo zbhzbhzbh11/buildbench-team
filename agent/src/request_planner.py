@@ -188,6 +188,9 @@ class RequestPlanner:
                         facts['budget'].pop(key, None)
                     facts['initial']['available_tools'] = list(scope) if scope else list(provider.specs)
                     if scope:
+                        # Request-specific guidance must match its wire tools,
+                        # not the workflow's broader checkpoint suggestions.
+                        facts['repair_workflow']['expected_next_actions'] = list(scope)
                         advice = ('Correct the indicated field using its local schema type and resubmit record_diagnosis alone from current visible evidence. '
                             if reason == 'diagnosis_schema_correction' else
                             'Use the accepted candidate plan and current exact source for apply_edits alone. ')
