@@ -53,6 +53,7 @@ class EvaluationContracts(unittest.TestCase):
 
     def receipt(self, phase, index=0, passed=True):
         stem = h.phase_stem(phase, index)
+        h.save_new(self.root/(stem+'.attempted.json'),{'once':True,'phase':phase,'case_index':index})
         h.save_new(self.root / (stem + '.json'), {'phase': phase, 'case_index': index, 'passed': passed,'result':{}})
         logs={}
         for kind,suffix in (('stdout','.log'),('stderr','.stderr.log')):

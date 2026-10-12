@@ -33,6 +33,7 @@ HOST_FILES = ('formal_threecase_evaluation.py','threecase_evaluation_runtime.py'
     'threecase_evaluation_validation.py','run_formal_threecase_phase.ps1',
     'formal_case_validation.py','deepseek_context_experiment.py','loop_budget.py')
 AUTHORIZED_EXPERIMENT = ROOT/'tmp/formal-threecase-eval-20261013-6bbfc5d0'
+PHASES = ('prepare','pre-freeze','freeze','post-freeze','startup','smoke','deps','model','candidate','close','report')
 
 def read(path):
     def pairs(items):
@@ -100,6 +101,10 @@ def completed_phase(root, phase, index=0):
                 or record.get('phase')!=phase or windows.get('phase')!=phase
                 or (record.get('case_index') or 0)!=index or (windows.get('case_index') or 0)!=index):
             raise ValueError('phase_identity_or_exit_failed')
+        native=read(root/(stem+'.attempted.json'))
+        if (native.get('once') is not True or native.get('phase')!=phase or (native.get('case_index') or 0)!=index
+                or (root/(stem+'.failure.json')).exists()):
+            raise ValueError('native_phase_identity_or_failure')
         marker=read(root/('windows-'+stem+'.attempted.json'))
         expected=['-d','Ubuntu-24.04','-u','han','--exec','python3','-B',wsl_path(REPO/'tools/formal_threecase_evaluation.py'),
             '--experiment',wsl_path(root.parent),phase]+(['--case',str(index)] if index else [])
@@ -119,6 +124,11 @@ def completed_phase(root, phase, index=0):
             log=windows.get('logs',{}).get(kind,{})
             if log.get('saved') is not True or sha(root/('launch-'+stem+suffix))!=log.get('sha256'):
                 raise ValueError('windows_actual_log_changed')
+        if phase=='freeze':
+            contract=read(root/'freeze.json');seal=read(root/'freeze-seal.json');digest=sha(root/'freeze.json')
+            if (record.get('result',{}).get('freeze_sha256')!=digest or seal.get('sha256')!=digest
+                    or record['result'].get('host_commit')!=contract.get('host_commit')):
+                raise ValueError('freeze_phase_contract_binding_changed')
         return record
     except OSError as exc: raise ValueError('phase_not_closed:'+stem) from exc
 def require_case_order(root, index):
@@ -133,6 +143,32 @@ def require_case_order(root, index):
         if (case.get('closed') is not True or case.get('case_index')!=prior or case.get('case_id')!=CASE_IDS[prior-1]
                 or closure['result'].get('case_result_sha256')!=sha(path)):
             raise ValueError('prior_case_not_closed')
+
+def require_prior_phase_closure(root,active):
+    """No new operation follows a failed or interrupted parent/native phase."""
+    root=pathlib.Path(root)
+    if (root.parent/'hard-stop.json').exists() or list(root.glob('*.failure.json')):
+        raise ValueError('evaluation_already_hard_stopped')
+    if (root/('windows-'+active+'.json')).exists():
+        raise ValueError('windows_phase_already_ended_no_retry')
+    phases={}
+    for path in root.glob('*.attempted.json'):
+        if path.name in (active+'.attempted.json','windows-'+active+'.attempted.json'):continue
+        record=read(path);phase=record.get('phase');index=record.get('case_index') or 0
+        if phase not in PHASES or type(index) is not int or index not in (0,1,2,3) or record.get('once') is not True:
+            raise ValueError('prior_attempt_identity_untrusted')
+        stem=phase_stem(phase,index)
+        if path.name not in (stem+'.attempted.json','windows-'+stem+'.attempted.json'):
+            raise ValueError('prior_attempt_filename_identity_changed')
+        phases[stem]=(phase,index)
+    for path in root.glob('windows-*.json'):
+        if path.name.endswith('.attempted.json'):continue
+        verdict=read(path)
+        if verdict.get('passed') is not True or verdict.get('exit_code')!=0:
+            raise ValueError('prior_windows_phase_failed')
+        stem=phase_stem(verdict.get('phase'),verdict.get('case_index') or 0)
+        if stem not in phases:raise ValueError('prior_windows_attempt_missing')
+    for phase,index in phases.values():completed_phase(root,phase,index)
 def grade_case(model, candidate):
     model_status=model.get('termination',{}).get('kind','missing_model_report')
     verified=candidate.get('candidate_verified') is True
@@ -473,32 +509,41 @@ class Evaluation:
         save_new(self.raw/'evaluation-result.json',result);return result
     def run(self,phase,index=0):
         self.raw.mkdir(parents=True,exist_ok=True);self.active=phase_stem(phase,index)
-        if phase!='report' and list(self.raw.glob('*.failure.json')): raise ValueError('evaluation_already_hard_stopped')
+        if phase!='report':require_prior_phase_closure(self.raw,self.active)
         save_new(self.raw/(self.active+'.attempted.json'),{'once':True,'phase':phase,'case_index':index})
-        failure=None;result=None
-        with prior_host().ClockObservation(self.raw/(self.active+'-full-host-clock.json')):
-            try:
-                if phase=='prepare': result=self.prepare()
-                elif phase in ('pre-freeze','post-freeze'):
-                    if phase=='post-freeze': self.guard();completed_phase(self.raw,'freeze')
-                    else: completed_phase(self.raw,'prepare')
-                    result=self.clock_probe()
-                elif phase in ('freeze','startup','smoke','report'): result=getattr(self,phase)()
-                else: result=getattr(self,phase)(index)
-            except BaseException as exc:
-                failure={'phase':phase,'case_index':index,'type':type(exc).__name__,'reason':str(exc)}
-        try: check_clock(read(self.raw/(self.active+'-full-host-clock.json')))
-        except ValueError as exc: failure={'phase':phase,'case_index':index,'type':'ClockGateError','reason':str(exc),'prior_failure':failure}
+        failure=None;result=None;stage='clock_entry'
+        try:
+            with prior_host().ClockObservation(self.raw/(self.active+'-full-host-clock.json')):
+                stage='operation'
+                try:
+                    if phase=='prepare': result=self.prepare()
+                    elif phase in ('pre-freeze','post-freeze'):
+                        if phase=='post-freeze': self.guard();completed_phase(self.raw,'freeze')
+                        else: completed_phase(self.raw,'prepare')
+                        result=self.clock_probe()
+                    elif phase in ('freeze','startup','smoke','report'): result=getattr(self,phase)()
+                    else: result=getattr(self,phase)(index)
+                except BaseException as exc:
+                    failure={'phase':phase,'case_index':index,'stage':stage,'type':type(exc).__name__,'reason':str(exc)}
+                stage='clock_exit'
+            stage='clock_verification'
+            check_clock(read(self.raw/(self.active+'-full-host-clock.json')))
+            if failure is None:
+                receipt={'phase':phase,'case_index':index,'passed':True,'result':result}
+                stage='phase_receipt'
+                save_new(self.raw/phase_receipt_name(phase,index),receipt)
+                stage='phase_output'
+                print(json.dumps({'phase':phase,'case_index':index,'passed':True},ensure_ascii=False),flush=True)
+        except BaseException as exc:
+            failure={'phase':phase,'case_index':index,'stage':stage,'type':type(exc).__name__,
+                'reason':str(exc),'prior_failure':failure}
         if failure:
             save_new(self.raw/(self.active+'.failure.json'),failure);raise ValueError(json.dumps(failure,ensure_ascii=False))
-        receipt={'phase':phase,'case_index':index,'passed':True,'result':result}
-        save_new(self.raw/phase_receipt_name(phase,index),receipt)
-        print(json.dumps({'phase':phase,'case_index':index,'passed':True},ensure_ascii=False),flush=True)
         return receipt
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--experiment',required=True)
-    parser.add_argument('phase',choices=('prepare','pre-freeze','freeze','post-freeze','startup','smoke','deps','model','candidate','close','report'))
+    parser.add_argument('phase',choices=PHASES)
     parser.add_argument('--case',dest='index',type=int,default=0)
     args=parser.parse_args()
     if (args.phase in ('deps','model','candidate','close'))!=(args.index in (1,2,3)): parser.error('phase/case mismatch')
