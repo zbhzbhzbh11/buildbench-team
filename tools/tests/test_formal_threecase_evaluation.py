@@ -6,6 +6,7 @@ import pathlib
 import tempfile
 import unittest
 import zipfile
+from types import SimpleNamespace
 from unittest import mock
 
 SOURCE = pathlib.Path(__file__).parents[1] / 'formal_threecase_evaluation.py'
@@ -169,6 +170,22 @@ class EvaluationContracts(unittest.TestCase):
         h.save_new(self.root / 'model-case1.attempted.json', {'case_index': 1})
         with self.assertRaises(FileExistsError):
             h.save_new(self.root / 'model-case1.attempted.json', {'case_index': 1})
+
+    def test_freeze_contract_and_actual_phase_receipt_do_not_collide(self):
+        root=self.root/'experiment'
+        class Clock:
+            def __init__(self,path):self.path=path
+            def __enter__(self):return self
+            def __exit__(self,*args):h.save_new(self.path,{'passed':True,'samples':[{'wall':1,'mono':1},{'wall':2,'mono':2}]})
+        with mock.patch.object(h,'AUTHORIZED_EXPERIMENT',root), mock.patch.object(h,'prior_host',return_value=SimpleNamespace(ClockObservation=Clock)):
+            evaluation=h.Evaluation(root)
+            def freeze():
+                h.save_new(evaluation.raw/'freeze.json',{'schema_version':'immutable-freeze-fixture','agent_commit':h.COMMIT})
+                return {'freeze_sha256':h.sha(evaluation.raw/'freeze.json')}
+            with mock.patch.object(evaluation,'freeze',side_effect=freeze):receipt=evaluation.run('freeze')
+        self.assertTrue(receipt['passed'])
+        self.assertEqual(h.read(evaluation.raw/'freeze.json')['schema_version'],'immutable-freeze-fixture')
+        self.assertEqual(h.read(evaluation.raw/'freeze-phase.json'),receipt)
 
     def test_runtime_provider_identity_is_frozen_model_not_key_digest(self):
         model={'provider':'deepseek','model':'deepseek-flash','base_url':'https://api.deepseek.com','protocol':'responses',

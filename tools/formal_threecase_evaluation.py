@@ -55,6 +55,9 @@ def file_map(root):
         if p.is_file(): result[p.relative_to(root).as_posix()] = sha(p)
     return result
 def phase_stem(phase, index=0): return phase + ('-case' + str(index) if index else '')
+def phase_receipt_name(phase,index=0):
+    # freeze.json is the immutable contract, never the lifecycle receipt.
+    return 'freeze-phase.json' if phase=='freeze' else phase_stem(phase,index)+'.json'
 def wsl_path(path):
     value=str(pathlib.Path(path)).replace('\\','/')
     if len(value)>2 and value[1:3]==':/': return '/mnt/'+value[0].lower()+value[2:]
@@ -91,7 +94,7 @@ def check_clock(record):
 def completed_phase(root, phase, index=0):
     root=pathlib.Path(root); stem=phase_stem(phase,index)
     try:
-        record=read(root/(stem+'.json')); windows=read(root/('windows-'+stem+'.json'))
+        record=read(root/phase_receipt_name(phase,index)); windows=read(root/('windows-'+stem+'.json'))
         check_clock(windows);check_clock(read(root/(stem+'-full-host-clock.json')))
         if (record.get('passed') is not True or windows.get('exit_code')!=0
                 or record.get('phase')!=phase or windows.get('phase')!=phase
@@ -489,7 +492,7 @@ class Evaluation:
         if failure:
             save_new(self.raw/(self.active+'.failure.json'),failure);raise ValueError(json.dumps(failure,ensure_ascii=False))
         receipt={'phase':phase,'case_index':index,'passed':True,'result':result}
-        save_new(self.raw/(self.active+'.json'),receipt)
+        save_new(self.raw/phase_receipt_name(phase,index),receipt)
         print(json.dumps({'phase':phase,'case_index':index,'passed':True},ensure_ascii=False),flush=True)
         return receipt
 

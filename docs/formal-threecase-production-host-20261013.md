@@ -28,6 +28,12 @@ Python与PowerShell均固定实验目录 `tmp/formal-threecase-eval-20261013-6bb
 
 ## 离线回归
 
-本轮正式Agent Windows/WSL各379项通过，跳过4/1。宿主Windows/WSL各180项通过，跳过3/16；WSL的16项为无pwsh而跳过的Windows原生包装器fixtures，Windows已实际执行这些项。新增runtime24、validation22、parent18、wrapper18。实际bb check/package退出0，新打包61文件与固定包文件逐字节一致。完整RED/GREEN和真实命令存新实验目录。
+本轮正式Agent Windows/WSL各379项通过，跳过4/1。冻结前宿主Windows/WSL各180项通过，跳过3/16；修正冻结回执后各181项通过，跳过3/16。WSL的16项为无pwsh而跳过的Windows原生包装器fixtures，Windows已实际执行这些项。新增runtime24、validation22、parent19、wrapper18。实际bb check/package退出0，新打包61文件与固定包文件逐字节一致。完整RED/GREEN和真实命令存新实验目录。
 
 首次WSL整套宿主调用继承Docker目录别名，旧证据位置解析失败；日志保留，明确 `--cd /mnt/d/竞赛/build-bench/buildbench-team` 后重跑通过。首次只读旧Windows继承日志检查定位旧日志属于原command目录；修正并补回归。上述阶段未发真实HTTP、未做目标构建。真实准备和Case结果另行记录，不能把离线通过写成Case修复成功或官方ready。
+
+## 本轮真实执行停止状态
+
+prepare与冻结前完整30秒门禁通过；freeze阶段因宿主将冻结合同与阶段回执同写freeze.json而退出失败。100ms数值计时通过，阶段生命周期没有闭合。按用户生产宿主缺陷硬停止规则结束，未执行post-freeze、startup、smoke、三例或候选。冻结回执最小改为freeze-phase.json，实际run('freeze')离线RED19项1ERROR→GREEN19；没有原地改旧冻结或真实重试。
+
+三个Case均not_run_due_to_stop，完成0/3，经验证成功0/3，不能算正式成功率。expansion_decision=blocked。新HTTP0、Token0、费用0、目标构建0；历史94HTTP/797917Token/1.769378元/12构建和原3/6构建前缀保持。结果及全部证据见仓库外 `测试结果/formal-threecase-evaluation-20261013-6bbfc5d0/report.md`。恢复须新指示、新宿主世代及重新冻结/门禁，明确继承现有canonical零账本，不增加预算或自动开24例。
