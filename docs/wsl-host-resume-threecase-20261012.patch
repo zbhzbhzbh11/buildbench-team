@@ -1,0 +1,1342 @@
+diff --git a/clock_stability_proof.py b/clock_stability_proof.py
+--- a/clock_stability_proof.py
++++ b/clock_stability_proof.py
+@@ -53,8 +53,16 @@
+         demand(type(record.get(key)) is int and record[key]==0,'Clock evidence must bind zero HTTP/builds')
+ 
+ def load_module(name,path):
+-    spec=importlib.util.spec_from_file_location(name,local_path(path))
+-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
++    path=local_path(path)
++    spec=importlib.util.spec_from_file_location(name,path)
++    module=importlib.util.module_from_spec(spec)
++    # Execute the checked source bytes, and keep nested imports from writing
++    # bytecode into immutable evidence directories. Restore the caller policy.
++    previous=sys.dont_write_bytecode
++    sys.dont_write_bytecode=True
++    try:exec(compile(path.read_bytes(),str(path),'exec'),module.__dict__)
++    finally:sys.dont_write_bytecode=previous
++    return module
+ 
+ def service_status(path):
+     record=read(path);command=record.get('command',[])
+diff --git a/export_evidence.py b/export_evidence.py
+--- a/export_evidence.py
++++ b/export_evidence.py
+@@ -83,6 +83,16 @@
+     return {'http_attempts':len(identities),'conservative_cost_cny':str(cost),'unknown_usage_attempts':unknown,
+             'unsettled_attempts':unsettled,'native_ids':[row['id'] for row in state['records']],'records':state['records']}
+ 
++def resumed_accounting(lineage,preparation,sample,builds):
++    """Export native records unchanged; use the shared lineage totals once."""
++    from round_lineage import accounting_totals
++    totals=accounting_totals(lineage,preparation['http_attempts'],preparation['conservative_cost_cny'],
++        sample['http_attempts'],sample['conservative_cost_cny'],builds['full_build_calls'])
++    return {'preparation':preparation,'sample':sample,'builds':builds,
++        'historical_anchor':lineage['historical_anchor'],'closed_preparation':lineage['closed_preparation'],
++        'carried_builds':lineage['carried_builds'],**totals,
++        'remaining_full_build_slots':6-builds['full_build_calls']}
++
+ def verify_builds(meter,running):
+     if running or meter.get('max_build_calls')!=6 or len(meter.get('attempts',[]))>6:
+         raise ValueError('target_build_active_or_cap_changed')
+@@ -116,8 +126,14 @@
+     from check_package import scan_tree,verify_four_suites,file_map
+     from history_binding import validate_history_binding
+     from threecase_host import verify_pre_freeze_clock
++    from round_lineage import verify_lineage,validate_live_state
+     freeze=read(RAW/'freeze.json')
+     if sha_file(RAW/'freeze.json')!=read(RAW/'freeze-seal.json')['freeze_sha256']:raise ValueError('freeze_seal_changed')
++    lineage=verify_lineage()
++    if (sha_file(HERE/'resume-lineage.json')!=freeze.get('round_lineage_sha256')
++            or lineage!=freeze.get('round_lineage') or lineage['historical_anchor']!=freeze['history']['anchor']):
++        raise ValueError('frozen_round_lineage_changed')
++    lineage_state=validate_live_state(lineage,RAW)
+     if verify_pre_freeze_clock()!=freeze['pre_freeze_clock']:raise ValueError('pre_freeze_clock_proof_changed')
+     if sha_file(HERE/'threecase_host.py')!=freeze['helper_sha256'] or sha_file(HERE/'run_observed.ps1')!=freeze['windows_launcher_sha256']:
+         raise ValueError('frozen_experiment_helpers_changed')
+@@ -187,6 +203,7 @@
+         raise ValueError('preparation_wire_attempt_missing_from_native_ledger')
+     if attempts>36 or sample>3:raise ValueError('shared_sample_cap_exceeded')
+     builds=verify_builds(read(RAW/'build-meter.json'),(RAW/'build-meter.json.running').exists())
++    accounted=resumed_accounting(lineage,prep,{'http_attempts':attempts,'conservative_cost_cny':str(sample),'per_case':accounts},builds)
+     accounting_locks=verify_accounting_locks(RAW,NATIVE)
+     key=credentials().encode()
+     try:
+@@ -195,11 +212,8 @@
+     finally:del key
+     return {'schema_version':'threecase-final-export-audit.1','code_commit':freeze['code_commit'],'cases':case_states,
+         'run_status':'three_fixed_cases_closed' if all(x['outcome']!='not_finished' for x in case_states.values()) else 'stopped_or_partial',
+-        'preparation':prep,'sample':{'http_attempts':attempts,'conservative_cost_cny':str(sample),'per_case':accounts},'builds':builds,
+-        'historical_anchor':freeze['history']['anchor'],
+-        'cumulative':{'http_attempts':freeze['history']['anchor']['http_attempts']+prep['http_attempts']+attempts,
+-            'full_build_calls':freeze['history']['anchor']['full_build_calls']+builds['full_build_calls'],
+-            'conservative_cost_cny':str(Decimal(freeze['history']['anchor']['conservative_cost_cny'])+Decimal(prep['conservative_cost_cny'])+sample)},
++        **accounted,'round_lineage':lineage,'round_lineage_sha256':sha_file(HERE/'resume-lineage.json'),
++        'round_lineage_live_state':lineage_state,
+         'sensitive_scans':scans,'accounting_locks':accounting_locks,'formal_ready':'not_checked_this_run','official_prior_ready_passed':False,
+         'freeze_sha256':sha_file(RAW/'freeze.json'),'helper_sha256':sha_file(HERE/'export_evidence.py')}
+ 
+diff --git a/round_lineage.py b/round_lineage.py
+new file mode 100644
+--- /dev/null
++++ b/round_lineage.py
+@@ -0,0 +1,193 @@
++"""Pure fixed-round lineage. Imports never launch or modify an external service."""
++from __future__ import annotations
++import hashlib
++import json
++import pathlib
++import re
++import shutil
++from decimal import Decimal,InvalidOperation
++
++HERE=pathlib.Path(__file__).resolve().parent
++STOP_INDEX_SHA='8552542f873f6f5b7c3459a74e0089d72dab61a6de492d35fa0f34a173e6aa11'
++ANCHOR={'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'}
++
++def local_path(value):
++    text=str(value)
++    if pathlib.Path('/mnt/d').exists() and re.match(r'^[A-Za-z]:[/\\]',text):
++        text='/mnt/'+text[0].lower()+'/'+text[3:].replace('\\','/')
++    return pathlib.Path(text)
++
++def read(path):return json.loads(local_path(path).read_text(encoding='utf-8-sig'))
++def recorded_path(value):
++    if not isinstance(value,str):raise ValueError('absolute_recorded_native_path_required')
++    if value.startswith('/'):return pathlib.PurePosixPath(value)
++    if re.match(r'^[A-Za-z]:[/\\]',value):return pathlib.PureWindowsPath(value)
++    raise ValueError('absolute_recorded_native_path_required')
++def sha(path):
++    path=local_path(path)
++    if not path.is_file() or path.is_symlink():raise ValueError('ordinary_lineage_file_required')
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++def inventory(root):
++    root=local_path(root);result={}
++    for path in sorted(root.rglob('*')):
++        name=path.relative_to(root).as_posix()
++        if path.is_symlink():
++            target=path.readlink()
++            if target.is_absolute() or not path.resolve().is_relative_to(root.resolve()):raise ValueError('lineage_symlink_escapes')
++            result[name]={'kind':'symlink','target':str(target)}
++        elif path.is_file():result[name]={'kind':'file','bytes':path.stat().st_size,'sha256':sha(path)}
++    return result
++
++def verify_export(root,expected_index_sha256):
++    root=local_path(root)
++    if sha(root/'evidence-index.json')!=expected_index_sha256 or read(root/'index-seal.json').get('evidence_index_sha256')!=expected_index_sha256:
++        raise ValueError('stopped_export_index_pin_changed')
++    index=read(root/'evidence-index.json')
++    if index.get('schema_version')!='immutable-final-evidence-index.1':raise ValueError('stopped_export_schema_changed')
++    actual=inventory(root)
++    for name in ('evidence-index.json','index-seal.json'):actual.pop(name,None)
++    if actual!=index.get('files'):raise ValueError('stopped_export_members_changed_or_added')
++    return index['files']
++
++def bind_lineage(export_root,generation_root,*,expected_index_sha256=STOP_INDEX_SHA,verify_native=True):
++    files=verify_export(export_root,expected_index_sha256);root=local_path(export_root);base=root/'experiment/evidence'
++    old=read(base/'freeze.json');control=read(base/'cases/1/baseline.json');result=control['result']
++    prep=read(base/'preparation-ledger.json');meter=read(base/'build-meter.json');rows=prep.get('records',[])
++    if (read(root/'final-audit.json').get('historical_anchor')!=ANCHOR or old.get('history',{}).get('anchor')!=ANCHOR
++            or prep.get('limits')!={'max_cny':'3','max_attempts':6,'provider_limits':{'deepseek':6}}
++            or len(rows)!=6 or any(row.get('settled') is not True or row.get('provider')!='deepseek' for row in rows)):
++        raise ValueError('closed_preparation_or_anchor_not_preserved')
++    ids=[row.get('id') for row in rows]
++    cost=sum((Decimal(row['charged_cny']) for row in rows),Decimal(0))
++    if any(not isinstance(value,str) or not value for value in ids) or len(set(ids))!=6 or not cost.is_finite() or cost!=Decimal('0.114992'):
++        raise ValueError('closed_native_preparation_ids_or_cost_changed')
++    attempts=meter.get('attempts',[])
++    if (meter.get('max_build_calls')!=6 or len(attempts)!=1 or attempts[0].get('kind')!='baseline'
++            or attempts[0].get('id')!='e3fdb04bd2274d38a2d020e534fb3306'
++            or attempts[0].get('status')!='build_failed' or attempts[0].get('cleanup_confirmed') is not True
++            or result.get('attempt_id')!=attempts[0]['id']
++            or json.loads(attempts[0]['identity'])!={key:result[key] for key in ('case_id','candidate_sha256','environment_sha256')}):
++        raise ValueError('unique_original_build_not_exactly_carried')
++    from threecase_host import ready_result_binding,ready_clock,classify_initial_failure
++    ready_result_binding(result,old['cases'][0],old)
++    if any(control.get(key) is not True for key in ('failure_reproduced','clock_window_passed','prior_original_targets_passed')):
++        raise ValueError('carried_original_failure_not_ready')
++    native=recorded_path(old['snapshot']).parents[1]
++    source=recorded_path(result['source_dir']);output=recorded_path(control['output'])
++    if not source.is_relative_to(native) or not output.is_relative_to(native):raise ValueError('old_native_mapping_escapes')
++    prefixes=[source.relative_to(native).as_posix()+'/',output.relative_to(native).as_posix()+'/']
++    native_pairs={str(native/name.removeprefix('native-materials/')):name for name in files
++        if name.startswith('native-materials/') and any(name.removeprefix('native-materials/').startswith(prefix) for prefix in prefixes)}
++    if not native_pairs or not any(name.endswith('/target-build.log') for name in native_pairs.values()):
++        raise ValueError('closed_original_native_source_or_output_missing')
++    for relative,key in (('validation.json','result_sha256'),('resources.json','resources_sha256'),('target-build.log','build_log_sha256')):
++        static=root/'native-materials'/output.relative_to(native)/relative
++        if sha(static)!=control[key] or sha(base/'cases/1/validation/baseline'/relative)!=control[key]:
++            raise ValueError('original_native_validation_evidence_changed')
++    if read(root/'native-materials'/output.relative_to(native)/'validation.json')!=result:
++        raise ValueError('original_result_bytes_or_object_changed')
++    if not classify_initial_failure(1,(root/'native-materials'/output.relative_to(native)/'target-build.log').read_text(encoding='utf-8',errors='replace'))['matched']:
++        raise ValueError('carried_initial_fault_drift')
++    clock_names=['cases/1/baseline-host-clock.json','baseline-full-host-clock-case1.json','windows-baseline-case1.json',
++        'cases/1/validation/baseline/docker-clock.json','cases/1/validation/baseline/resources.json']
++    for name in clock_names:ready_clock(base/name,resources=name.endswith('resources.json'))
++    states={str(index):read(base/'cases'/str(index)/'model-ledger.json') for index in (1,2,3)}
++    if any(state.get('limits')!={'max_cny':'1','max_attempts':12,'provider_limits':{'deepseek':12}} or state.get('records')!=[] for state in states.values()):
++        raise ValueError('fixed_case_budget_or_zero_native_prefix_changed')
++    copied={}
++    for name,info in files.items():
++        prefix='experiment/evidence/'
++        if not name.startswith(prefix):continue
++        relative=name[len(prefix):]
++        if (relative.startswith('cases/1/validation/baseline/') or relative in clock_names
++                or relative in ('cases/1/baseline.json','cases/1/baseline.attempted','build-meter.json')
++                or relative in ['cases/'+str(index)+'/model-ledger.json' for index in (1,2,3)]):copied[relative]={'source':name,'info':info}
++    copied['carry/preparation-ledger.json']={'source':'experiment/evidence/preparation-ledger.json','info':files['experiment/evidence/preparation-ledger.json']}
++    identity_keys=('agent_sha256','tool_schema_sha256','knowledge_sha256','host_hashes','build_configuration','build_configuration_sha256')
++    receipt={'schema_version':'explicit-fixed-threecase-resume-lineage.1','generation_root':str(generation_root),
++        'stop_export':{'root':str(export_root),'index_sha256':expected_index_sha256},'historical_anchor':dict(ANCHOR),
++        'closed_preparation':{'http_attempts':6,'conservative_cost_cny':str(cost),'native_ids':ids,'records':rows},
++        'carried_builds':{'count':1,'baseline_case_index':1,'attempts':attempts},'case_ledger_states':states,
++        'original_native_root':str(native),'native_pairs':native_pairs,
++        'native_scopes':{str(source):'native-materials/'+prefixes[0],str(output):'native-materials/'+prefixes[1]},'carry_files':copied,
++        'source_freeze_sha256':sha(base/'freeze.json'),'source_frozen_identity':{key:old[key] for key in identity_keys},
++        'source_cases':old['cases'],'all_clock_sha256':{name:sha(base/name) for name in clock_names},
++        'old_smoke_authorizes_new_host':False,'same_original_may_be_rebuilt':False}
++    if verify_native:verify_native_pairs(receipt,files)
++    return receipt
++
++def verify_native_pairs(lineage,files=None):
++    if files is None:files=read(local_path(lineage['stop_export']['root'])/'evidence-index.json')['files']
++    for actual,prefix in lineage['native_scopes'].items():
++        path=local_path(actual)
++        expected={name[len(prefix):]:info for name,info in files.items() if name.startswith(prefix)}
++        if not path.is_dir() or path.is_symlink() or not expected or inventory(path)!=expected:
++            raise ValueError('readonly_old_native_scope_missing_changed_or_added')
++    for actual,relative in lineage['native_pairs'].items():
++        path=local_path(actual);expected=files[relative]
++        if expected['kind']=='file':
++            if not path.is_file() or path.is_symlink() or path.stat().st_size!=expected['bytes'] or sha(path)!=expected['sha256']:
++                raise ValueError('readonly_old_native_source_or_output_changed')
++        elif not path.is_symlink() or str(path.readlink())!=expected['target']:raise ValueError('readonly_old_native_symlink_changed')
++
++def verify_lineage(path=HERE/'resume-lineage.json',*,expected_index_sha256=STOP_INDEX_SHA):
++    lineage=read(path)
++    if lineage.get('stop_export',{}).get('index_sha256')!=expected_index_sha256:raise ValueError('fixed_stop_index_not_bound')
++    actual=bind_lineage(lineage['stop_export']['root'],lineage['generation_root'],expected_index_sha256=expected_index_sha256)
++    if actual!=lineage:raise ValueError('explicit_resume_lineage_changed')
++    return actual
++
++def install_carry(lineage,raw):
++    raw=local_path(raw);source=local_path(lineage['stop_export']['root'])
++    for relative,binding in lineage['carry_files'].items():
++        target=raw/relative
++        if target.exists() or target.is_symlink():raise ValueError('carried_state_already_installed_no_overwrite')
++        target.parent.mkdir(parents=True,exist_ok=True)
++        if binding['info']['kind']!='file':raise ValueError('ordinary_carried_state_required')
++        with target.open('xb') as output:output.write((source/binding['source']).read_bytes())
++
++def validate_live_state(lineage,raw):
++    raw=local_path(raw);meter=read(raw/'build-meter.json')
++    if meter.get('max_build_calls')!=6 or not 1<=len(meter.get('attempts',[]))<=6 or meter['attempts'][:1]!=lineage['carried_builds']['attempts']:
++        raise ValueError('carried_build_native_prefix_or_total_cap_changed')
++    for relative,binding in lineage['carry_files'].items():
++        if relative=='build-meter.json' or relative.endswith('model-ledger.json'):continue
++        if sha(raw/relative)!=binding['info']['sha256']:raise ValueError('carried_baseline_or_clock_bytes_changed')
++    ids=set(lineage['closed_preparation']['native_ids'])
++    for index in (1,2,3,None):
++        state=read(raw/('preparation-ledger.json' if index is None else 'cases/'+str(index)+'/model-ledger.json'))
++        expected={'max_cny':'3','max_attempts':6,'provider_limits':{'deepseek':6}} if index is None else {'max_cny':'1','max_attempts':12,'provider_limits':{'deepseek':12}}
++        if state.get('limits')!=expected or len(state.get('records',[]))>expected['max_attempts']:
++            raise ValueError('new_preparation_or_existing_case_cap_changed')
++        for row in state['records']:
++            if not isinstance(row.get('id'),str) or row['id'] in ids:raise ValueError('retired_or_duplicate_native_HTTP_id_reused')
++            ids.add(row['id'])
++    return {'passed':True,'carried_original_builds':1,'remaining_total_build_slots':6-len(meter['attempts'])}
++
++def validate_frozen_identity(lineage,frozen):
++    if any(frozen.get(key)!=value for key,value in lineage['source_frozen_identity'].items()):
++        raise ValueError('carried_formal_agent_tool_or_build_configuration_changed')
++    if len(frozen.get('cases',[]))!=3:raise ValueError('fixed_cases_changed')
++    keys=('case_id','input_identity_sha256','candidate_sha256','environment_sha256','environment','build_profile','local_image_id','input_sha256','initial_log_sha256')
++    for old,new in zip(lineage['source_cases'],frozen['cases']):
++        if any(old.get(key)!=new.get(key) for key in keys) or old['prepared']['source_tree_sha256']!=new['prepared']['source_tree_sha256']:
++            raise ValueError('carried_original_source_environment_platform_or_image_changed')
++    return {'passed':True,'carried_attempt_id':lineage['carried_builds']['attempts'][0]['id'],'new_target_builds_added':0}
++
++def accounting_totals(lineage,new_prep_count,new_prep_cost,sample_count,sample_cost,meter_count):
++    if (lineage.get('historical_anchor')!=ANCHOR or lineage.get('closed_preparation',{}).get('http_attempts')!=6
++            or lineage['closed_preparation'].get('conservative_cost_cny')!='0.114992'
++            or lineage.get('carried_builds',{}).get('count')!=1):
++        raise ValueError('fixed_closed_round_anchor_or_carry_changed')
++    if (type(new_prep_count) is not int or not 0<=new_prep_count<=6 or type(sample_count) is not int
++            or not 0<=sample_count<=36 or type(meter_count) is not int or not 1<=meter_count<=6):
++        raise ValueError('resume_count_cap_or_carried_build_changed')
++    try:prep=Decimal(new_prep_cost);sample=Decimal(sample_cost)
++    except (InvalidOperation,ValueError,TypeError):raise ValueError('finite_conservative_cost_required') from None
++    if not prep.is_finite() or not sample.is_finite() or not 0<=prep<=3 or not 0<=sample<=3:
++        raise ValueError('resume_cost_cap_changed')
++    return {'cumulative':{'http_attempts':72+6+new_prep_count+sample_count,'full_build_calls':9+meter_count,
++                'conservative_cost_cny':str(Decimal('1.361568')+Decimal('0.114992')+prep+sample)},
++            'current_generation_increment':{'http_attempts':new_prep_count+sample_count,'full_build_calls':meter_count-1,
++                'conservative_cost_cny':str(prep+sample)}}
+diff --git a/run_observed.ps1 b/run_observed.ps1
+--- a/run_observed.ps1
++++ b/run_observed.ps1
+@@ -129,7 +129,7 @@
+ $taskRecord=Join-Path $taskRaw ('windows-'+$Phase+$taskSuffix+'.json')
+ $taskOutput=Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.log');$taskError=Join-Path $taskRaw ('launch-'+$Phase+$taskSuffix+'.stderr.log')
+ foreach ($taskPath in @($taskRecord,$taskOutput,$taskError)) {if (Test-Path -LiteralPath $taskPath) {throw 'Fixed phase already launched; no retry.'}}
+-$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z/threecase_host.py'
++$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-host-resume-threecase-20261012T071230Z/threecase_host.py'
+ $taskProcessInfo=[System.Diagnostics.ProcessStartInfo]::new()
+ $taskProcessInfo.FileName='wsl.exe';$taskProcessInfo.UseShellExecute=$false;$taskProcessInfo.CreateNoWindow=$true
+ $taskProcessInfo.RedirectStandardOutput=$true;$taskProcessInfo.RedirectStandardError=$true
+diff --git a/run_pre_freeze_clock_probe.ps1 b/run_pre_freeze_clock_probe.ps1
+--- a/run_pre_freeze_clock_probe.ps1
++++ b/run_pre_freeze_clock_probe.ps1
+@@ -131,7 +131,7 @@
+ }
+ Write-ClockJsonExclusive -Path $taskMarker -Value @{schema_version='pre-freeze-windows-attempt.1';once=$true;helper_sha256=$taskHelpers;
+     clock_stability_proof_sha256=$taskStableProofSHA;model_HTTP=0;target_builds=0}
+-$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z/pre_freeze_clock_probe.py'
++$taskHelper='/mnt/d/竞赛/build-bench/tmp/wsl-host-resume-threecase-20261012T071230Z/pre_freeze_clock_probe.py'
+ $taskProcessInfo=[System.Diagnostics.ProcessStartInfo]::new()
+ $taskProcessInfo.FileName='wsl.exe';$taskProcessInfo.UseShellExecute=$false;$taskProcessInfo.CreateNoWindow=$true
+ $taskProcessInfo.RedirectStandardOutput=$true;$taskProcessInfo.RedirectStandardError=$true
+diff --git a/test_clock_stability_proof.py b/test_clock_stability_proof.py
+--- a/test_clock_stability_proof.py
++++ b/test_clock_stability_proof.py
+@@ -291,7 +291,7 @@
+         with tempfile.TemporaryDirectory() as temp:
+             root=pathlib.Path(temp);closed=root/'closed';closed.mkdir();(closed/'actual.log').write_text('actual closed evidence')
+             save(root/'history-closed-additions.json',{str(closed):{'actual.log':'a'*64}})
+-            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('model/build modules must remain unopened')):
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'load_resume_lineage',return_value={}),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('model/build modules must remain unopened')):
+                 try:host.prepare()
+                 except ValueError:pass
+                 except AssertionError as error:self.fail(str(error))
+diff --git a/test_closed_history_additions.py b/test_closed_history_additions.py
+--- a/test_closed_history_additions.py
++++ b/test_closed_history_additions.py
+@@ -32,7 +32,7 @@
+         with tempfile.TemporaryDirectory() as temp:
+             root=pathlib.Path(temp);expected,_=self.fixture(root);events=[]
+             def binder(**kwargs):events.append(kwargs);return {'history':'offline fixture'}
+-            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'bind_history',side_effect=binder),mock.patch.object(host,'host_modules',side_effect=RuntimeError('stop at external module boundary')):
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'load_resume_lineage',return_value={}),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'bind_history',side_effect=binder),mock.patch.object(host,'host_modules',side_effect=RuntimeError('stop at external module boundary')):
+                 with self.assertRaisesRegex(RuntimeError,'external module boundary'):host.prepare()
+             normalized={str(root/'closed'):{'receipt.log':{'kind':'file','bytes':28,'sha256':expected[str(root/'closed')]['receipt.log']}}}
+             self.assertEqual(events,[{'additional_closed_directory_maps':normalized}])
+@@ -42,7 +42,7 @@
+         with tempfile.TemporaryDirectory() as temp:
+             root=pathlib.Path(temp);_,manifest=self.fixture(root);raw=root/'evidence';raw.mkdir()
+             host.save_new(raw/'selection.json',{'history_closed_additions_sha256':'a'*64})
+-            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'verify_pre_freeze_clock',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import package/build/ledger modules')):
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'load_resume_lineage',return_value={}),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'verify_pre_freeze_clock',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import package/build/ledger modules')):
+                 try:host.freeze('not-a-real-commit','no-package')
+                 except ValueError as error:self.assertIn('closed_history_additions_changed',str(error))
+                 except AssertionError as error:self.fail(str(error))
+@@ -52,9 +52,10 @@
+     def test_guard_manifest_sha_rewrite_stops_before_model_or_build_modules(self):
+         with tempfile.TemporaryDirectory() as temp:
+             root=pathlib.Path(temp);_,manifest=self.fixture(root);raw=root/'evidence';raw.mkdir()
+-            host.save_new(raw/'freeze.json',{'history_closed_additions_sha256':'a'*64})
++            host.save_new(root/'resume-lineage.json',{})
++            host.save_new(raw/'freeze.json',{'history_closed_additions_sha256':'a'*64,'round_lineage':{},'round_lineage_sha256':host.sha_file(root/'resume-lineage.json')})
+             host.save_new(raw/'freeze-seal.json',{'freeze_sha256':host.sha_file(raw/'freeze.json')})
+-            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import model/build modules')):
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'load_resume_lineage',return_value={}),mock.patch.object(host,'verify_stable_environment',return_value={'passed':True}),mock.patch.object(host,'host_modules',side_effect=AssertionError('must not import model/build modules')):
+                 try:host.guard()
+                 except ValueError as error:self.assertIn('closed_history_additions_manifest_changed',str(error))
+                 except AssertionError as error:self.fail(str(error))
+diff --git a/test_image_result_binding.py b/test_image_result_binding.py
+new file mode 100644
+--- /dev/null
++++ b/test_image_result_binding.py
+@@ -0,0 +1,139 @@
++"""Pure actual-metadata regressions; never launch Docker or write case-ready."""
++import copy
++import hashlib
++import importlib.util
++import json
++import pathlib
++import unittest
++
++HERE = pathlib.Path(__file__).resolve().parent
++spec = importlib.util.spec_from_file_location('offline_image_host', HERE / 'threecase_host.py')
++host = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(host)
++
++
++class ImageResultBindingTests(unittest.TestCase):
++    def fixture(self, direct=False):
++        data = json.loads((HERE / 'actual-image-metadata-fixture.json').read_text(encoding='utf-8'))
++        result, row, frozen = data['result'], data['row'], data['frozen']
++        if direct:
++            # Model a Docker engine reporting the platform config as Container.Image.
++            # The actual saved metadata fixture remains byte-for-byte unchanged.
++            ref = row['local_image_id']
++            result['image_sha256'] = ref
++            result['image_inspection']['reference'] = ref
++            result['image_inspection']['command'][-1] = ref
++        return result, row, frozen
++
++    def reject(self, change, direct=True):
++        result, row, frozen = self.fixture(direct)
++        change(result, row, frozen)
++        try:
++            host.ready_result_binding(result, row, frozen)
++        except ValueError:
++            return
++        except Exception as error:
++            self.fail('Malformed metadata must fail closed as ValueError: ' + repr(error))
++        self.fail('Malformed or mismatched image metadata was accepted')
++
++    def test_closed_actual_manifest_resolves_to_frozen_platform_config(self):
++        result, row, frozen = self.fixture()
++        self.assertEqual(result['image_sha256'], 'sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214')
++        self.assertEqual(result['image']['Id'], 'sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a')
++        try:
++            self.assertIsNone(host.ready_result_binding(result, row, frozen))
++        except ValueError as error:
++            self.fail('Actual platform config resolves correctly but was rejected: ' + str(error))
++
++    def test_direct_config_reference_remains_supported(self):
++        self.assertIsNone(host.ready_result_binding(*self.fixture(direct=True)))
++
++    def test_wrong_platform_config_cannot_hide_behind_equal_container_digest(self):
++        self.reject(lambda result, row, frozen: result['image'].update(Id='sha256:' + 'd' * 64))
++
++    def test_wrong_architecture_or_os_is_rejected(self):
++        for field, value in (('Architecture', 'arm64'), ('Architecture', ''), ('Os', 'windows'), ('Os', '')):
++            with self.subTest(field=field, value=value):
++                self.reject(lambda result, row, frozen: result['image'].update({field: value}))
++
++    def test_profile_and_frozen_image_platform_must_agree(self):
++        for field, value in (('image', 'ubuntu:22.04'), ('platform', 'linux/arm64'), ('architecture', 'arm64')):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result['profile'].update({field: value}))
++        self.reject(lambda result, row, frozen: row['build_profile'].update(platform='linux/arm64'))
++
++    def test_inspection_platform_reference_and_literal_command_must_agree(self):
++        for change in (
++            lambda result, row, frozen: result['image_inspection'].update(platform='linux/arm64'),
++            lambda result, row, frozen: result['image_inspection'].update(reference='sha256:' + 'd' * 64),
++            lambda result, row, frozen: result['image_inspection'].update(command=['docker', 'image', 'inspect', result['image_sha256']]),
++            lambda result, row, frozen: result['image_inspection']['command'].__setitem__(-1, 'sha256:' + 'd' * 64),
++        ):
++            with self.subTest(change=change):
++                self.reject(change)
++
++    def test_manifest_must_be_present_in_matching_repository_digest(self):
++        for digests in ([], ['ubuntu@sha256:' + 'd' * 64], ['unrelated@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214']):
++            with self.subTest(digests=digests):
++                self.reject(lambda result, row, frozen: result['image'].update(RepoDigests=digests), direct=False)
++
++    def test_incomplete_or_wrongly_typed_image_evidence_is_rejected(self):
++        for field in ('image', 'image_inspection', 'image_sha256', 'profile'):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result.pop(field))
++        for field in ('Id', 'Os', 'Architecture', 'RepoDigests'):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result['image'].pop(field))
++        for value in (None, 'ubuntu@sha256:' + 'd' * 64, [None], [123], ['bad-digest']):
++            with self.subTest(value=value):
++                self.reject(lambda result, row, frozen: result['image'].update(RepoDigests=value))
++
++    def test_invalid_digest_and_missing_frozen_identity_are_rejected(self):
++        self.reject(lambda result, row, frozen: row.update(local_image_id='sha256:short'))
++        self.reject(lambda result, row, frozen: row.pop('local_image_id'))
++        self.reject(lambda result, row, frozen: result['image'].update(Id=None))
++
++    def test_nonfinite_timeout_elapsed_and_cpu_parameters_are_rejected(self):
++        for field in ('timeout_seconds', 'elapsed_seconds'):
++            for value in (float('nan'), float('inf'), -float('inf'), True, -1):
++                with self.subTest(field=field, value=value):
++                    self.reject(lambda result, row, frozen: result.update({field: value}))
++        for value in ('NaN', 'Infinity', '-Infinity', 2.0, True):
++            with self.subTest(cpu=value):
++                def change(result, row, frozen):
++                    config = copy.deepcopy(frozen['build_configuration'])
++                    config['cpus'] = value
++                    digest = hashlib.sha256(json.dumps(config, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
++                    frozen.update(build_configuration=config, build_configuration_sha256=digest)
++                    result.update(build_configuration=copy.deepcopy(config), build_configuration_sha256=digest)
++                self.reject(change)
++
++    def test_configuration_contents_cannot_change_behind_an_unchanged_hash(self):
++        self.reject(lambda result, row, frozen: result['build_configuration'].update(cpus='4'))
++        self.reject(lambda result, row, frozen: frozen['build_configuration'].update(cpus='4'))
++
++    def test_original_failure_and_case_hash_gates_are_preserved(self):
++        for field, value in (('status', 'success'), ('phase', 'dependencies'), ('cleanup_confirmed', False), ('cleanup_confirmed', 'true'),
++                             ('exit_code', 0), ('exit_code', True), ('case_id', 'other'), ('candidate_sha256', 'a' * 64),
++                             ('environment_sha256', 'a' * 64), ('validation_environment_sha256', ''), ('build_configuration_sha256', 'a' * 64)):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result.update({field: value}))
++
++    def test_inputs_and_old_frozen_sources_remain_unmodified(self):
++        result, row, frozen = self.fixture()
++        before = copy.deepcopy((result, row, frozen))
++        try:
++            host.ready_result_binding(result, row, frozen)
++        except ValueError:
++            pass
++        self.assertEqual((result, row, frozen), before)
++        source_map = json.loads((HERE / 'image-original-source-map.json').read_text(encoding='utf-8'))
++        old = pathlib.Path(source_map['old_root'])
++        if not old.exists():
++            old = pathlib.Path('/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z')
++        for name, digest in source_map['old_source_sha256'].items():
++            self.assertEqual(hashlib.sha256((old / name).read_bytes()).hexdigest(), digest, name)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/test_new_round.py b/test_new_round.py
+--- a/test_new_round.py
++++ b/test_new_round.py
+@@ -58,7 +58,7 @@
+ 
+     def test_launcher_targets_only_this_new_round(self):
+         source=(HERE/'run_observed.ps1').read_text(encoding='utf-8-sig')
+-        self.assertIn('wsl-clock-stability-threecase-20261011T035229Z/threecase_host.py',source)
++        self.assertIn(HERE.name+'/threecase_host.py',source)
+         self.assertNotIn('source-schema-finish-threecase-20261010T135936Z/threecase_host.py',source)
+ 
+     def make_previous_index(self,root):
+@@ -132,11 +132,8 @@
+                 self.assertEqual((raw/'cases/1/case-ready.json').read_bytes(),original)
+ 
+     def test_ready_result_binding_rejects_success_drift_and_changed_configuration(self):
+-        row={'case_id':'fixed-case','candidate_sha256':'a'*64,'environment_sha256':'b'*64,'local_image_id':'sha256:'+'c'*64}
+-        frozen={'build_configuration_sha256':'d'*64}
+-        result={'status':'build_failed','phase':'build','cleanup_confirmed':True,'case_id':'fixed-case',
+-            'candidate_sha256':'a'*64,'environment_sha256':'b'*64,'image_sha256':'sha256:'+'c'*64,
+-            'build_configuration_sha256':'d'*64,'validation_environment_sha256':'e'*64,'exit_code':2}
++        fixture=json.loads((HERE/'actual-image-metadata-fixture.json').read_text(encoding='utf-8'))
++        row=fixture['row'];frozen=fixture['frozen'];result=fixture['result']
+         verify=getattr(host,'ready_result_binding',lambda result,row,frozen:None)
+         verify(result,row,frozen)
+         for key,value in (('status','success'),('candidate_sha256','f'*64),('environment_sha256','f'*64),
+diff --git a/test_readonly_loader.py b/test_readonly_loader.py
+new file mode 100644
+--- /dev/null
++++ b/test_readonly_loader.py
+@@ -0,0 +1,81 @@
++import hashlib
++import os
++from pathlib import Path
++import py_compile
++import sys
++import tempfile
++import unittest
++
++from clock_stability_proof import load_module
++
++
++class ReadonlyLoaderTests(unittest.TestCase):
++    def test_nested_dynamic_import_preserves_full_directory_inventory(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            child = root/'child.py'
++            child.write_text('value = 29\n', encoding='utf-8')
++            source = root/'observer.py'
++            source.write_text(
++                'import importlib.util\nfrom pathlib import Path\n'
++                "spec = importlib.util.spec_from_file_location('nested_observer', Path(__file__).with_name('child.py'))\n"
++                'child = importlib.util.module_from_spec(spec)\n'
++                'spec.loader.exec_module(child)\nvalue = child.value\n', encoding='utf-8')
++            before = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                      for p in root.rglob('*') if p.is_file()}
++            original = sys.dont_write_bytecode
++            sys.dont_write_bytecode = False
++            try:
++                self.assertEqual(load_module('readonly_observer', source).value, 29)
++                after = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                         for p in root.rglob('*') if p.is_file()}
++                self.assertEqual(after, before)
++                self.assertFalse(sys.dont_write_bytecode)
++            finally:
++                sys.dont_write_bytecode = original
++
++    def test_read_source_without_creating_cache(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = Path(directory)/'observer.py'
++            source.write_text('value = 19\n', encoding='utf-8')
++            previous = sys.dont_write_bytecode
++            sys.dont_write_bytecode = False
++            try:
++                module = load_module('readonly_observer', source)
++                self.assertEqual(module.value, 19)
++                self.assertEqual(Path(module.__file__), source)
++                self.assertEqual(list(Path(directory).rglob('*')), [source])
++                self.assertFalse(sys.dont_write_bytecode)
++            finally:
++                sys.dont_write_bytecode = previous
++
++    def test_execute_hashed_source_not_matching_stale_cache(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = Path(directory)/'observer.py'
++            source.write_text('value = 17\n', encoding='utf-8')
++            cache = Path(py_compile.compile(str(source), doraise=True))
++            original_stat = source.stat()
++            source.write_text('value = 19\n', encoding='utf-8')
++            os.utime(source, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
++            cached_sha = hashlib.sha256(cache.read_bytes()).hexdigest()
++            self.assertEqual(load_module('readonly_observer', source).value, 19)
++            self.assertEqual(hashlib.sha256(cache.read_bytes()).hexdigest(), cached_sha)
++
++    def test_preserve_bytecode_policy_on_success_and_exception(self):
++        for previous in (False, True):
++            with self.subTest(previous=previous), tempfile.TemporaryDirectory() as directory:
++                source = Path(directory)/'observer.py'
++                source.write_text("raise RuntimeError('fixture')\n", encoding='utf-8')
++                original = sys.dont_write_bytecode
++                sys.dont_write_bytecode = previous
++                try:
++                    with self.assertRaisesRegex(RuntimeError, 'fixture'):
++                        load_module('readonly_observer', source)
++                    self.assertIs(sys.dont_write_bytecode, previous)
++                    self.assertEqual(list(Path(directory).rglob('*')), [source])
++                finally:
++                    sys.dont_write_bytecode = original
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/test_resumed_export_accounting.py b/test_resumed_export_accounting.py
+new file mode 100644
+--- /dev/null
++++ b/test_resumed_export_accounting.py
+@@ -0,0 +1,83 @@
++"""Pure resumed export accounting regressions; no model/build/probe/credential APIs."""
++import copy,importlib.util,json,pathlib,unittest
++
++HERE=pathlib.Path(__file__).resolve().parent
++OLD=HERE.parent/'wsl-clock-stability-threecase-20261011T035229Z'
++EXPORT=HERE.parent.parent/'测试结果/wsl-clock-stability-stop-20261012T065051Z'
++spec=importlib.util.spec_from_file_location('offline_resumed_export',HERE/'export_evidence.py')
++export=importlib.util.module_from_spec(spec);spec.loader.exec_module(export)
++def read(path):return json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
++
++class ResumedExportAccounting(unittest.TestCase):
++    def fixture(self):
++        audit=read(EXPORT/'final-audit.json');meter=read(OLD/'evidence/build-meter.json')
++        closed=copy.deepcopy(audit['preparation'])
++        lineage={'historical_anchor':copy.deepcopy(audit['historical_anchor']),
++            'closed_preparation':closed,
++            'carried_builds':{'count':1,'attempts':copy.deepcopy(meter['attempts']),'baseline_case_index':1}}
++        prep={'http_attempts':0,'conservative_cost_cny':'0','unknown_usage_attempts':0,'unsettled_attempts':0,'native_ids':[],'records':[]}
++        sample={'http_attempts':0,'conservative_cost_cny':'0','per_case':copy.deepcopy(audit['sample']['per_case'])}
++        builds={'full_build_calls':1,'all_cleaned':True,'attempts':copy.deepcopy(meter['attempts'])}
++        return lineage,prep,sample,builds
++    def account(self,*args):
++        function=getattr(export,'resumed_accounting',None)
++        self.assertTrue(callable(function),'Resumed export has no accounting boundary; old totals omit closed preparation and lack generation delta')
++        return function(*args)
++
++    def test_initial_carry_counts_existing_build_once_and_retains_five_slots(self):
++        lineage,prep,sample,builds=self.fixture();result=self.account(lineage,prep,sample,builds)
++        self.assertEqual(result['cumulative'],{'http_attempts':78,'full_build_calls':10,'conservative_cost_cny':'1.476560'})
++        self.assertEqual(result['current_generation_increment'],{'http_attempts':0,'full_build_calls':0,'conservative_cost_cny':'0'})
++        self.assertEqual(result['remaining_full_build_slots'],5)
++
++    def test_new_generation_increment_excludes_old_preparation_and_carried_build(self):
++        lineage,prep,sample,builds=self.fixture()
++        prep.update(http_attempts=3,conservative_cost_cny='0.4');sample.update(http_attempts=7,conservative_cost_cny='0.2');builds['full_build_calls']=2
++        result=self.account(lineage,prep,sample,builds)
++        self.assertEqual(result['cumulative'],{'http_attempts':88,'full_build_calls':11,'conservative_cost_cny':'2.076560'})
++        self.assertEqual(result['current_generation_increment'],{'http_attempts':10,'full_build_calls':1,'conservative_cost_cny':'0.6'})
++        self.assertEqual(result['remaining_full_build_slots'],4)
++
++    def test_authorized_caps_cannot_create_seven_builds_or_renew_case_HTTP(self):
++        lineage,prep,sample,builds=self.fixture()
++        prep.update(http_attempts=6,conservative_cost_cny='3');sample.update(http_attempts=36,conservative_cost_cny='3');builds['full_build_calls']=6
++        result=self.account(lineage,prep,sample,builds)
++        self.assertEqual(result['cumulative'],{'http_attempts':120,'full_build_calls':15,'conservative_cost_cny':'7.476560'})
++        self.assertEqual(result['current_generation_increment'],{'http_attempts':42,'full_build_calls':5,'conservative_cost_cny':'6'})
++        self.assertEqual(result['remaining_full_build_slots'],0)
++        for item,key,value in ((prep,'http_attempts',7),(sample,'http_attempts',37),(builds,'full_build_calls',7)):
++            with self.subTest(key=key):
++                old=item[key];item[key]=value
++                with self.assertRaises(ValueError):self.account(lineage,prep,sample,builds)
++                item[key]=old
++
++    def test_export_keeps_all_original_native_IDs_records_and_attempt_without_mutation(self):
++        args=self.fixture();before=copy.deepcopy(args);result=self.account(*args)
++        self.assertEqual(result['closed_preparation'],args[0]['closed_preparation'])
++        self.assertEqual(result['closed_preparation']['native_ids'],[
++            'a5860b64d17a46ff8696587bfc43f6b6','a486d394ac9047869d05dd042889bb20','245e25ebe332438f8763ed65938e498d',
++            'b32f074abc8b44f18415f851f9079d66','7047f6f64a894989b37fa85df98b405f','a4113d6a32bb4c629b75587bb45d4cb4'])
++        self.assertEqual(result['carried_builds']['attempts'][0]['id'],'e3fdb04bd2274d38a2d020e534fb3306')
++        self.assertEqual(result['historical_anchor'],{'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'})
++        self.assertEqual(args,before)
++
++    def test_unknown_new_HTTP_reservation_and_record_survive_final_accounting(self):
++        lineage,unused,sample,builds=self.fixture();state=read(OLD/'evidence/preparation-ledger.json')
++        row=copy.deepcopy(state['records'][0]);row.update(id='synthetic-new-unknown',accounting='unknown',usage=None,charged_cny='0.25',reserved_cny='0.25',settled=True)
++        state['records']=[row];prep=export.ledger_accounting(state);result=self.account(lineage,prep,sample,builds)
++        self.assertEqual(result['preparation']['unknown_usage_attempts'],1)
++        self.assertEqual(result['preparation']['native_ids'],['synthetic-new-unknown'])
++        self.assertEqual(result['preparation']['records'],[row])
++        self.assertEqual(result['cumulative'],{'http_attempts':79,'full_build_calls':10,'conservative_cost_cny':'1.726560'})
++        self.assertEqual(result['current_generation_increment'],{'http_attempts':1,'full_build_calls':0,'conservative_cost_cny':'0.25'})
++        state['records'][0]['charged_cny']='0'
++        with self.assertRaises(ValueError):export.ledger_accounting(state)
++
++    def test_nonfinite_cost_cannot_enter_the_export(self):
++        lineage,prep,sample,builds=self.fixture()
++        for cost in ('NaN','Infinity','-Infinity','-1'):
++            with self.subTest(cost=cost):
++                prep['conservative_cost_cny']=cost
++                with self.assertRaises(ValueError):self.account(lineage,prep,sample,builds)
++
++if __name__=='__main__':unittest.main()
+diff --git a/test_resume_host_gates.py b/test_resume_host_gates.py
+new file mode 100644
+--- /dev/null
++++ b/test_resume_host_gates.py
+@@ -0,0 +1,70 @@
++"""Host carry/authorization gates before external modules and paid actions."""
++import hashlib
++import importlib.util
++import json
++import pathlib
++import tempfile
++import unittest
++from unittest import mock
++
++HERE=pathlib.Path(__file__).resolve().parent
++
++class ResumeHostGateTests(unittest.TestCase):
++    def host(self):
++        spec=importlib.util.spec_from_file_location('offline_resume_host',HERE/'threecase_host.py')
++        host=importlib.util.module_from_spec(spec);spec.loader.exec_module(host);return host
++
++    def test_carried_original_cannot_reach_guard_or_docker_again(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            raw=pathlib.Path(temp)/'evidence';(raw/'cases/1').mkdir(parents=True)
++            (raw/'cases/1/baseline.attempted').write_bytes(b'original once marker')
++            with mock.patch.object(host,'RAW',raw),mock.patch.object(host,'guard',side_effect=AssertionError('external guard must not be reached')):
++                try:host.baseline(1)
++                except ValueError:pass
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('same original build accepted a second invocation')
++
++    def test_legacy_smoke_cannot_authorize_new_host(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);raw=root/'evidence';raw.mkdir()
++            host.save_new(raw/'clock-check.json',{'passed':True})
++            host.save_new(raw/'smoke.json',{'interface_passed':True})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'assert_round_not_stopped'),mock.patch.object(host,'windows_gate',return_value={'passed':True}):
++                with self.assertRaises(ValueError):host.require_ready({'round_lineage_sha256':'a'*64},1)
++
++    def test_smoke_must_bind_the_same_frozen_agent_commit(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);raw=root/'evidence';raw.mkdir()
++            host.save_new(raw/'clock-check.json',{'passed':True})
++            host.save_new(raw/'smoke.json',{'interface_passed':True,'host_generation':root.name,'round_lineage_sha256':'a'*64,'code_commit':'wrong'})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'assert_round_not_stopped'),mock.patch.object(host,'windows_gate',return_value={'passed':True}):
++                with self.assertRaises(ValueError):host.require_ready({'round_lineage_sha256':'a'*64,'code_commit':'fixed'},1)
++
++    def test_missing_lineage_stops_prepare_before_modules_or_raw_native_creation(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);raw=root/'evidence';native=root/'native'
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'NATIVE',native),mock.patch.object(host,'verify_stable_environment',return_value={}),mock.patch.object(host,'closed_history_additions',return_value={}),mock.patch.object(host,'bind_history',return_value={}),mock.patch.object(host,'host_modules',side_effect=AssertionError('external module reached before lineage')):
++                try:host.prepare()
++                except (ValueError,FileNotFoundError):pass
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('missing lineage accepted')
++            self.assertFalse(raw.exists());self.assertFalse(native.exists())
++
++    def test_missing_lineage_stops_guard_before_external_module(self):
++        host=self.host()
++        with tempfile.TemporaryDirectory() as temp:
++            root=pathlib.Path(temp);raw=root/'evidence';raw.mkdir()
++            host.save_new(root/'history-closed-additions.json',{})
++            host.save_new(raw/'freeze.json',{'history_closed_additions_sha256':host.sha_file(root/'history-closed-additions.json')})
++            host.save_new(raw/'freeze-seal.json',{'freeze_sha256':host.sha_file(raw/'freeze.json')})
++            with mock.patch.object(host,'HERE',root),mock.patch.object(host,'RAW',raw),mock.patch.object(host,'verify_stable_environment',return_value={}),mock.patch.object(host,'closed_history_additions',return_value={}),mock.patch.object(host,'host_modules',side_effect=AssertionError('external module reached before lineage')):
++                try:host.guard()
++                except (ValueError,FileNotFoundError):pass
++                except AssertionError as error:self.fail(str(error))
++                else:self.fail('missing lineage accepted')
++
++if __name__=='__main__':unittest.main()
+diff --git a/test_round_lineage.py b/test_round_lineage.py
+new file mode 100644
+--- /dev/null
++++ b/test_round_lineage.py
+@@ -0,0 +1,179 @@
++"""Offline lineage/accounting tests; no model, Docker, or target build."""
++import copy
++import hashlib
++import importlib.util
++import json
++import pathlib
++import shutil
++import tempfile
++import unittest
++
++HERE=pathlib.Path(__file__).resolve().parent
++
++class LineageAccountingTests(unittest.TestCase):
++    def api(self):
++        path=HERE/'round_lineage.py'
++        self.assertTrue(path.exists(),'round_lineage implementation absent')
++        spec=importlib.util.spec_from_file_location('offline_round_lineage',path)
++        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++        return module
++
++    def lineage(self):
++        return {'historical_anchor':{'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'},
++            'closed_preparation':{'http_attempts':6,'conservative_cost_cny':'0.114992','native_ids':[str(x) for x in range(6)]},
++            'carried_builds':{'count':1,'baseline_case_index':1,'attempts':[{'id':'e3fdb04bd2274d38a2d020e534fb3306'}]}}
++
++    def test_initial_counters_do_not_double_count_carried_baseline_or_old_prep(self):
++        actual=self.api().accounting_totals(self.lineage(),0,'0',0,'0',1)
++        self.assertEqual(actual,{'cumulative':{'http_attempts':78,'full_build_calls':10,'conservative_cost_cny':'1.476560'},
++            'current_generation_increment':{'http_attempts':0,'full_build_calls':0,'conservative_cost_cny':'0'}})
++
++    def test_new_preparation_and_cases_add_once_without_raising_build_cap(self):
++        actual=self.api().accounting_totals(self.lineage(),6,'3',36,'3',6)
++        self.assertEqual(actual['cumulative'],{'http_attempts':120,'full_build_calls':15,'conservative_cost_cny':'7.476560'})
++        self.assertEqual(actual['current_generation_increment'],{'http_attempts':42,'full_build_calls':5,'conservative_cost_cny':'6'})
++
++    def test_nonfinite_or_out_of_cap_inputs_fail_closed(self):
++        api=self.api()
++        for values in ((7,'0',0,'0',1),(0,'3.01',0,'0',1),(0,'0',37,'0',1),(0,'0',0,'3.01',1),
++                       (0,'0',0,'0',0),(0,'0',0,'0',7),(True,'0',0,'0',1),(0,'NaN',0,'0',1),(0,'0',0,'Infinity',1)):
++            with self.subTest(values=values),self.assertRaises(ValueError):api.accounting_totals(self.lineage(),*values)
++
++    def test_historical_anchor_or_carried_count_change_is_rejected(self):
++        api=self.api()
++        for change in (lambda x:x['historical_anchor'].update(http_attempts=78),lambda x:x['carried_builds'].update(count=0),
++                       lambda x:x['closed_preparation'].update(http_attempts=0)):
++            value=copy.deepcopy(self.lineage());change(value)
++            with self.assertRaises(ValueError):api.accounting_totals(value,0,'0',0,'0',1)
++
++    def test_recorded_linux_native_paths_keep_posix_identity_on_windows(self):
++        api=self.api();self.assertTrue(hasattr(api,'recorded_path'),'recorded native path parser absent')
++        path=api.recorded_path('/home/han/fixed-native/agent/B')
++        self.assertEqual(str(path.parents[1]),'/home/han/fixed-native')
++        self.assertEqual(str(pathlib.PurePosixPath('/home/han/fixed-native')/pathlib.PurePosixPath('validation/1/baseline')),
++            '/home/han/fixed-native/validation/1/baseline')
++
++class LineageCarryTests(unittest.TestCase):
++    api=LineageAccountingTests.api
++
++    def save(self,path,value):
++        path.parent.mkdir(parents=True,exist_ok=True)
++        path.write_text(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf-8')
++
++    def fixture(self,root):
++        # Small isolated metadata fixture. It has its own explicitly supplied
++        # index digest; production verify defaults to the fixed actual 8552 pin.
++        source=pathlib.Path('D:/竞赛/build-bench/测试结果/wsl-clock-stability-stop-20261012T065051Z')
++        if not source.exists():source=pathlib.Path('/mnt/d/竞赛/build-bench/测试结果/wsl-clock-stability-stop-20261012T065051Z')
++        export=root/'closed-export';native=root/'old-native';generation=root/'new-generation';generation.mkdir()
++        original=source/'experiment/evidence'
++        frozen=json.loads((original/'freeze.json').read_text(encoding='utf-8'))
++        control=json.loads((original/'cases/1/baseline.json').read_text(encoding='utf-8'))
++        result=control['result'];result['source_dir']=str(native/'cases/1/original/work/repo/input')
++        frozen['snapshot']=str(native/'agent/B');control['output']=str(native/'validation/1/baseline')
++        output=native/'validation/1/baseline';output.mkdir(parents=True)
++        (native/'cases/1/original/work/repo/input').mkdir(parents=True)
++        (native/'cases/1/original/work/repo/input/source.c').write_bytes(b'unchanged original\n')
++        log=output/'target-build.log';log.write_bytes(b"help2man: can't get `--help' info from /build/repo/debian/adhoc/wrappers/cysignals-CSI\nmake: *** [debian/rules:43: override_dh_prep-indep] Error 255\ndpkg-buildpackage: error: binary subprocess returned exit status 2\n")
++        clock={'passed':True,'samples':[{'wall':0.,'mono':0.},{'wall':1.,'mono':1.}]}
++        resources={'clock_samples':[{'wall_clock':0.,'monotonic':0.},{'wall_clock':1.,'monotonic':1.}]}
++        self.save(output/'resources.json',resources);self.save(output/'docker-clock.json',clock)
++        control['resources_sha256']=hashlib.sha256((output/'resources.json').read_bytes()).hexdigest()
++        control['build_log_sha256']=hashlib.sha256(log.read_bytes()).hexdigest()
++        result['resource_observation_sha256']=control['resources_sha256'];result['build_log_sha256']=control['build_log_sha256']
++        self.save(output/'validation.json',result)
++        control['result_sha256']=hashlib.sha256((output/'validation.json').read_bytes()).hexdigest()
++        self.save(export/'experiment/evidence/freeze.json',frozen)
++        self.save(export/'experiment/evidence/cases/1/baseline.json',control)
++        self.save(export/'experiment/evidence/cases/1/baseline.attempted',{'once':True,'kind':'baseline','case_index':1})
++        self.save(export/'experiment/evidence/cases/1/baseline-host-clock.json',clock)
++        self.save(export/'experiment/evidence/baseline-full-host-clock-case1.json',clock)
++        self.save(export/'experiment/evidence/windows-baseline-case1.json',{**clock,'phase':'baseline','case_index':1,'exit_code':0})
++        for name in ('build-meter.json','preparation-ledger.json'):
++            self.save(export/'experiment/evidence'/name,json.loads((original/name).read_text(encoding='utf-8')))
++        for index in (1,2,3):
++            self.save(export/'experiment/evidence/cases'/str(index)/'model-ledger.json',json.loads((original/'cases'/str(index)/'model-ledger.json').read_text(encoding='utf-8')))
++        shutil.copytree(output,export/'experiment/evidence/cases/1/validation/baseline')
++        shutil.copytree(native,export/'native-materials')
++        self.save(export/'final-audit.json',{'historical_anchor':{'http_attempts':72,'full_build_calls':9,'conservative_cost_cny':'1.361568'}})
++        inventory={p.relative_to(export).as_posix():{'kind':'file','bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()}
++            for p in export.rglob('*') if p.is_file()}
++        self.save(export/'evidence-index.json',{'schema_version':'immutable-final-evidence-index.1','files':inventory})
++        digest=hashlib.sha256((export/'evidence-index.json').read_bytes()).hexdigest()
++        self.save(export/'index-seal.json',{'evidence_index_sha256':digest})
++        return export,generation,digest
++
++    def bound(self,root):
++        api=self.api();self.assertTrue(hasattr(api,'bind_lineage'),'lineage binding absent')
++        export,generation,digest=self.fixture(root)
++        receipt=api.bind_lineage(export,generation,expected_index_sha256=digest)
++        path=generation/'resume-lineage.json';self.save(path,receipt)
++        return api,export,generation,digest,receipt,path
++
++    def test_binding_retains_native_ids_original_build_and_exact_index(self):
++        with tempfile.TemporaryDirectory() as temp:
++            api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++            actual=api.verify_lineage(path,expected_index_sha256=digest)
++            self.assertEqual(actual,receipt);self.assertEqual(actual['stop_export']['index_sha256'],digest)
++            self.assertEqual(actual['closed_preparation']['http_attempts'],6)
++            self.assertEqual(actual['carried_builds']['attempts'][0]['id'],'e3fdb04bd2274d38a2d020e534fb3306')
++            self.assertEqual(actual['carried_builds']['count'],1)
++
++    def test_extra_or_changed_export_and_wrong_pin_fail_closed(self):
++        for change in ('extra','changed','wrong-pin'):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++                if change=='extra':(export/'unexpected.txt').write_bytes(b'extra')
++                if change=='changed':(export/'experiment/evidence/build-meter.json').write_bytes(b'{}')
++                with self.assertRaises(ValueError):api.verify_lineage(path,expected_index_sha256='a'*64 if change=='wrong-pin' else digest)
++
++    def test_actual_old_native_is_readonly_and_must_match_static_export(self):
++        with tempfile.TemporaryDirectory() as temp:
++            api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++            native=pathlib.Path(receipt['original_native_root'])/'validation/1/baseline/target-build.log'
++            native.write_bytes(b'drift')
++            with self.assertRaises(ValueError):api.verify_lineage(path,expected_index_sha256=digest)
++
++    def test_extra_actual_source_or_output_file_is_not_silently_ignored(self):
++        for relative in ('cases/1/original/work/repo/input/unindexed.c','validation/1/baseline/unindexed.log'):
++            with self.subTest(relative=relative),tempfile.TemporaryDirectory() as temp:
++                api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++                (pathlib.Path(receipt['original_native_root'])/relative).write_bytes(b'new actual file')
++                with self.assertRaises(ValueError):api.verify_lineage(path,expected_index_sha256=digest)
++
++    def test_install_carry_preserves_baseline_bytes_and_never_copies_old_smoke(self):
++        with tempfile.TemporaryDirectory() as temp:
++            api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++            raw=generation/'evidence';raw.mkdir()
++            api.install_carry(receipt,raw)
++            self.assertEqual((raw/'cases/1/baseline.json').read_bytes(),(export/'experiment/evidence/cases/1/baseline.json').read_bytes())
++            self.assertEqual(json.loads((raw/'build-meter.json').read_text())['attempts'],receipt['carried_builds']['attempts'])
++            self.assertFalse((raw/'smoke.json').exists());self.assertFalse((raw/'preparation-ledger.json').exists())
++            self.save(raw/'preparation-ledger.json',{'limits':{'max_cny':'3','max_attempts':6,'provider_limits':{'deepseek':6}},'records':[]})
++            self.assertTrue(api.validate_live_state(receipt,raw)['passed'])
++
++    def test_deleted_carried_attempt_or_case_cap_raise_before_paid_work(self):
++        for change in ('reset-meter','case-cap','old-prep-ids'):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++                raw=generation/'evidence';raw.mkdir();api.install_carry(receipt,raw)
++                state={'limits':{'max_cny':'3','max_attempts':6,'provider_limits':{'deepseek':6}},'records':[]}
++                if change=='old-prep-ids':state['records']=receipt['closed_preparation']['records']
++                self.save(raw/'preparation-ledger.json',state)
++                if change=='reset-meter':self.save(raw/'build-meter.json',{'max_build_calls':6,'attempts':[]})
++                if change=='case-cap':self.save(raw/'cases/1/model-ledger.json',{'limits':{'max_cny':'2','max_attempts':12,'provider_limits':{'deepseek':12}},'records':[]})
++                with self.assertRaises(ValueError):api.validate_live_state(receipt,raw)
++
++    def test_frozen_identity_bridge_rejects_source_environment_platform_or_tool_drift(self):
++        with tempfile.TemporaryDirectory() as temp:
++            api,export,generation,digest,receipt,path=self.bound(pathlib.Path(temp))
++            old=json.loads((export/'experiment/evidence/freeze.json').read_text())
++            self.assertTrue(api.validate_frozen_identity(receipt,old)['passed'])
++            for field in ('candidate_sha256','environment_sha256','local_image_id'):
++                changed=copy.deepcopy(old);changed['cases'][0][field]='bad'
++                with self.subTest(field=field),self.assertRaises(ValueError):api.validate_frozen_identity(receipt,changed)
++            for field in ('agent_sha256','build_configuration_sha256','host_hashes'):
++                changed=copy.deepcopy(old);changed[field]='bad'
++                with self.subTest(field=field),self.assertRaises(ValueError):api.validate_frozen_identity(receipt,changed)
++
++if __name__=='__main__':unittest.main()
+diff --git a/threecase_host.py b/threecase_host.py
+--- a/threecase_host.py
++++ b/threecase_host.py
+@@ -158,6 +158,7 @@
+     return verified
+ 
+ def prepare():
++    lineage=load_resume_lineage()
+     verify_stable_environment()
+     additions=closed_history_additions()
+     history=bind_history(additional_closed_directory_maps=additions)
+@@ -187,8 +188,11 @@
+         'suite_sha256':sha_file(REPO/'regression/suite.json'),'full_cases_sha256':sha_file(REPO/'regression/full_cases.json'),
+         'selection_policy':'daily24 initial stopping logs only; no historical repair outcomes or patches used',
+         'budget':budget_partition(),'ordering':[x['case_id'] for x in SELECTED],
+-        'history_closed_additions_sha256':sha_file(HERE/'history-closed-additions.json')})
+-    print('prepared three trusted fresh originals; HTTP=0; full_builds=0',flush=True)
++        'history_closed_additions_sha256':sha_file(HERE/'history-closed-additions.json'),
++        'round_lineage_sha256':sha_file(HERE/'resume-lineage.json')})
++    from round_lineage import install_carry
++    install_carry(lineage,RAW)
++    print('prepared three trusted fresh originals; explicitly carried one counted original; new HTTP=0; new full_builds=0',flush=True)
+ 
+ def freeze_history():
+     return validate_history_binding(read(RAW/'prior-history.json'))
+@@ -208,7 +212,14 @@
+     from clock_stability_proof import verify_stability_proof
+     return verify_stability_proof(HERE/'clock-stability-proof.json')
+ 
++def load_resume_lineage():
++    from round_lineage import verify_lineage,local_path
++    lineage=verify_lineage(HERE/'resume-lineage.json')
++    if local_path(lineage['generation_root']).resolve()!=HERE.resolve():raise ValueError('resume_lineage_generation_changed')
++    return lineage
++
+ def freeze(commit, fullfile):
++    lineage=load_resume_lineage()
+     clock_stability=verify_stable_environment()
+     closed_history_additions()
+     pre_freeze_clock=verify_pre_freeze_clock()
+@@ -216,6 +227,8 @@
+     closed_additions_sha=sha_file(HERE/'history-closed-additions.json')
+     if closed_additions_sha!=selection.get('history_closed_additions_sha256'):
+         raise ValueError('closed_history_additions_changed_after_prepare')
++    if sha_file(HERE/'resume-lineage.json')!=selection.get('round_lineage_sha256'):
++        raise ValueError('round_lineage_changed_after_prepare')
+     v, helpers = host_modules()
+     assert_selected_rows(selection['cases'])
+     if (RAW/'freeze.json').exists(): raise ValueError('freeze_already_exists')
+@@ -267,7 +280,8 @@
+               'helper_sha256':sha_file(HERE/'threecase_host.py'),'windows_launcher_sha256':sha_file(HERE/'run_observed.ps1'),
+               'history':history,'prior_history_sha256':sha_file(RAW/'prior-history.json'),
+               'package_verification_sha256':sha_file(package.parent/'package-verification.json'),
+-              'delivery_helper_hashes':{name:sha_file(HERE/name) for name in ('history_binding.py','check_package.py','export_evidence.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1','clock_stability_proof.py')},
++              'delivery_helper_hashes':{name:sha_file(HERE/name) for name in ('history_binding.py','check_package.py','export_evidence.py','pre_freeze_clock_probe.py','run_pre_freeze_clock_probe.ps1','clock_stability_proof.py','round_lineage.py')},
++              'round_lineage':lineage,'round_lineage_sha256':sha_file(HERE/'resume-lineage.json'),
+               'clock_stability':clock_stability,
+               'clock_stability_proof_sha256':sha_file(HERE/'clock-stability-proof.json'),
+               'history_closed_additions_sha256':closed_additions_sha,
+@@ -275,17 +289,22 @@
+               'pricing':{'input_cny_per_m':2,'output_cny_per_m':8,'basis':'previously verified DeepSeek peak non-cache conservative ceiling 2026-10-10; estimate, not invoice'},
+               'equivalence':'production snapshot controller/SourceTools/specs/Provider; real cases have instruction=None; no host feedback to model',
+               'partition':'3 genuine production Ledgers each12HTTP/1CNY, fixed once-only case1 stage; totals<=36HTTP/3CNY; no balance transfer',
+-              'run_order':['finite_clock_check','same_B_synthetic_smoke','case1_baseline_B_validate','case2_baseline_B_validate','case3_baseline_B_validate']}
++              'run_order':['finite_clock_check','new_same_B_synthetic_smoke','case1_carried_original_case_ready_B_validate','case2_baseline_B_validate','case3_baseline_B_validate']}
++    from round_lineage import validate_frozen_identity,validate_live_state
++    validate_frozen_identity(lineage,record);validate_live_state(lineage,RAW)
+     save_new(RAW/'freeze.json',record)
+     save_new(RAW/'freeze-seal.json',{'freeze_sha256':sha_file(RAW/'freeze.json')})
+     print('frozen production B and fullfile '+commit+'; no HTTP or full build',flush=True)
+ 
+ def guard():
++    lineage=load_resume_lineage()
+     clock_stability=verify_stable_environment()
+     closed_history_additions()
+     if sha_file(RAW/'freeze.json')!=read(RAW/'freeze-seal.json')['freeze_sha256']:
+         raise ValueError('freeze_seal_mismatch')
+     frozen = read(RAW/'freeze.json')
++    if frozen.get('round_lineage')!=lineage or sha_file(HERE/'resume-lineage.json')!=frozen.get('round_lineage_sha256'):
++        raise ValueError('frozen_round_lineage_changed')
+     if sha_file(HERE/'history-closed-additions.json')!=frozen.get('history_closed_additions_sha256'):
+         raise ValueError('frozen_closed_history_additions_manifest_changed')
+     v, helpers = host_modules()
+@@ -339,6 +358,8 @@
+         raise ValueError('prep_http_history_changed')
+     if len(list((NATIVE/'smoke/output/runtime-state').glob('request-*.json')))>len(prep['records']):
+         raise ValueError('prep_ledger_reset_after_wire_attempt')
++    from round_lineage import validate_frozen_identity,validate_live_state
++    validate_frozen_identity(lineage,frozen);validate_live_state(lineage,RAW)
+     return frozen
+ 
+ def host_clock_info():
+@@ -415,7 +436,11 @@
+     if not read(RAW/'clock-check.json')['passed']: raise ValueError('finite_preparation_clock_not_passed')
+     windows_gate('clock-check')
+     if index is not None:
+-        if not read(RAW/'smoke.json').get('interface_passed'): raise ValueError('same_B_interface_smoke_not_passed')
++        smoke=read(RAW/'smoke.json')
++        if (not smoke.get('interface_passed') or smoke.get('host_generation')!=HERE.name
++                or not isinstance(smoke.get('code_commit'),str) or smoke.get('code_commit')!=frozen.get('code_commit')
++                or smoke.get('round_lineage_sha256')!=frozen.get('round_lineage_sha256')):
++            raise ValueError('new_host_same_B_interface_smoke_not_passed')
+         windows_gate('smoke')
+         state={str(i):read(case_raw(i)/'final.json') for i in (1,2,3) if (case_raw(i)/'final.json').exists()}
+         if not next_case_permitted(state,index): raise ValueError('previous_fixed_case_not_finalized')
+@@ -494,14 +519,59 @@
+             'scope':'Round stop persists across fixed Case terminal states; pure audit/closure remain available'}
+ 
+ def ready_result_binding(result,row,frozen):
+-    if (result.get('status')!='build_failed' or result.get('phase')!='build' or not result.get('cleanup_confirmed')
++    if not all(type(value) is dict for value in (result,row,frozen)):
++        raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    hashes=('candidate_sha256','environment_sha256')
++    if (not isinstance(row.get('case_id'),str) or not row['case_id']
++            or any(not isinstance(row.get(key),str) or not re.fullmatch(r'[a-f0-9]{64}',row[key]) for key in hashes)
++            or not isinstance(frozen.get('build_configuration_sha256'),str)
++            or not re.fullmatch(r'[a-f0-9]{64}',frozen['build_configuration_sha256'])):
++        raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    if (result.get('status')!='build_failed' or result.get('phase')!='build' or result.get('cleanup_confirmed') is not True
+             or type(result.get('exit_code')) is not int or result['exit_code']==0
+-            or not re.fullmatch(r'[a-f0-9]{64}',result.get('validation_environment_sha256') or '')
++            or not isinstance(result.get('validation_environment_sha256'),str)
++            or not re.fullmatch(r'[a-f0-9]{64}',result['validation_environment_sha256'])
+             or result.get('case_id')!=row['case_id'] or result.get('candidate_sha256')!=row['candidate_sha256']
+             or result.get('environment_sha256')!=row['environment_sha256']
+-            or result.get('image_sha256')!=row['local_image_id']
+             or result.get('build_configuration_sha256')!=frozen['build_configuration_sha256']):
+         raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    profile=row.get('build_profile');image=result.get('image');inspection=result.get('image_inspection')
++    config=frozen.get('build_configuration');reference=result.get('image_sha256')
++    if not all(type(value) is dict for value in (profile,image,inspection,config)):
++        raise ValueError('production_original_image_evidence_incomplete')
++    architecture=profile.get('architecture');platform=profile.get('platform')
++    if (architecture not in ('amd64','arm64') or platform!='linux/'+architecture
++            or not isinstance(profile.get('image'),str) or not profile['image']
++            or row.get('image')!=profile['image'] or row.get('arch')!=architecture
++            or result.get('profile')!=profile or image.get('Os')!='linux' or image.get('Architecture')!=architecture
++            or not isinstance(row.get('local_image_id'),str) or not re.fullmatch(r'sha256:[a-f0-9]{64}',row['local_image_id'])
++            or image.get('Id')!=row['local_image_id']
++            or not isinstance(reference,str) or not re.fullmatch(r'sha256:[a-f0-9]{64}',reference)
++            or inspection.get('platform')!=platform or inspection.get('reference')!=reference
++            or inspection.get('command')!=['docker','image','inspect','--platform',platform,reference]):
++        raise ValueError('production_original_image_not_bound_to_frozen_platform_config')
++    digests=image.get('RepoDigests')
++    if (type(digests) is not list or any(not isinstance(value,str)
++            or not re.fullmatch(r'[^@\s]+@sha256:[a-f0-9]{64}',value) for value in digests)):
++        raise ValueError('production_original_image_repository_digests_incomplete')
++    repository=profile['image'].split('@',1)[0]
++    if ':' in repository.rsplit('/',1)[-1]:repository=repository.rsplit(':',1)[0]
++    # Container.Image may name the manifest/index. Its platform-selected Id is
++    # the frozen config Id; the recorded literal platform inspect binds both.
++    if reference!=image['Id'] and repository+'@'+reference not in digests:
++        raise ValueError('production_original_image_reference_not_in_frozen_repository')
++    timeout=result.get('timeout_seconds');elapsed=result.get('elapsed_seconds')
++    if (type(timeout) is not int or not 1<=timeout<=1800 or type(elapsed) not in (int,float)
++            or not math.isfinite(elapsed) or elapsed<0 or result.get('build_configuration')!=config
++            or not isinstance(config.get('cpus'),str) or not re.fullmatch(r'(?:[0-7](?:\.[0-9]{1,3})?|8)',config['cpus'])
++            or type(config.get('parallel')) is not int or not 1<=config['parallel']<=8):
++        raise ValueError('production_original_result_parameters_not_finite_or_frozen')
++    try:
++        actual_config_hash=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
++    except (ValueError,TypeError) as exc:
++        raise ValueError('production_original_result_parameters_not_finite_or_frozen') from exc
++    if actual_config_hash!=frozen['build_configuration_sha256']:
++        raise ValueError('production_original_build_configuration_contents_changed')
+ 
+ def case_ready_record(index):
+     frozen=guard();require_ready(frozen,index);dest=case_raw(index);control=read(dest/'baseline.json')
+@@ -614,7 +684,8 @@
+             max_output=4096,instruction=instruction,code_commit=frozen['code_commit'],rag_enabled=True)
+     save_new(output/'wire.json',wire)
+     record={k:report[k] for k in ('code_commit','termination','candidate','environment','elapsed_seconds','http_attempts','case_budget','requests','progress','workflow','global_budget')}
+-    record.update(wire=wire,clock_window_passed=clock.score['passed'],target_validation='not_run',production_instruction_override=smoke)
++    record.update(wire=wire,clock_window_passed=clock.score['passed'],target_validation='not_run',production_instruction_override=smoke,
++        host_generation=HERE.name,round_lineage_sha256=frozen['round_lineage_sha256'])
+     if smoke:
+         typed=any(d.get('next_action')=='candidate' and d.get('candidate_plan') for d in report['diagnosis'])
+         disk=(work/'work/repo/input/probe.txt').read_bytes()==b'after\n'
+@@ -629,6 +700,7 @@
+     return clock_score(samples)
+ 
+ def baseline(index):
++    if (case_raw(index)/'baseline.attempted').exists():raise ValueError('same_original_full_build_already_counted_no_repeat')
+     frozen=guard();require_ready(frozen,index);v,_=host_modules()
+     from src.case_loader import Workspace
+     work=Workspace.load(original(index),development=False);row=clean_case_binding(frozen,index,work)
+@@ -719,12 +791,13 @@
+     prep_cost=sum((Decimal(entry['charged_cny']) for entry in prep['records']),Decimal(0))
+     if sum(x['attempts'] for x in ledgers)>36 or sample_cost>3 or len(meter['attempts'])>6:raise ValueError('aggregate_authorization_exceeded')
+     cases={str(i):read(case_raw(i)/'final.json') if (case_raw(i)/'final.json').exists() else {'outcome':'not_finished'} for i in (1,2,3)}
++    from round_lineage import accounting_totals
++    totals=accounting_totals(frozen['round_lineage'],prep['attempts'],prep_cost,sum(x['attempts'] for x in ledgers),sample_cost,meter['build_calls'])
+     result={'schema_version':'fixed-threecase-audit.1','cases':cases,'sample':{'http_attempts':sum(x['attempts'] for x in ledgers),'conservative_cost_cny':str(sample_cost),
+             'per_case_ledgers':ledgers,'limits':{'http':36,'cny':3},'effective_per_case_cny':1,'balance_transfer':False},
+             'preparation':prep,'builds':meter,'historical_anchor':frozen['history']['anchor'],
+-            'cumulative':{'http_attempts':frozen['history']['anchor']['http_attempts']+prep['attempts']+sum(x['attempts'] for x in ledgers),
+-                          'full_build_calls':frozen['history']['anchor']['full_build_calls']+meter['build_calls'],
+-                          'conservative_cost_cny':str(Decimal(frozen['history']['anchor']['conservative_cost_cny'])+prep_cost+sample_cost)},
++            **totals,'closed_preparation':frozen['round_lineage']['closed_preparation'],
++            'carried_builds':frozen['round_lineage']['carried_builds'],'round_lineage_sha256':frozen['round_lineage_sha256'],
+             'formal_ready':'not_checked_by_this_host_helper; no readiness claim'}
+     # Audits are immutable snapshots; suffix is the closed actual counter tuple.
+     name='audit-'+str(prep['attempts'])+'-'+str(result['sample']['http_attempts'])+'-'+str(meter['build_calls'])+'.json'
+diff --git a/actual-image-metadata-fixture.json b/actual-image-metadata-fixture.json
+new file mode 100644
+--- /dev/null
++++ b/actual-image-metadata-fixture.json
+@@ -0,0 +1,159 @@
++{
++  "scope": "Closed actual metadata only; never a case-ready record or proof of a repaired build",
++  "result": {
++    "schema_version": "formal-target-validation.1",
++    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
++    "attempt_id": "e3fdb04bd2274d38a2d020e534fb3306",
++    "source_dir": "/home/han/wsl-clock-stability-threecase-20261011T035229Z/cases/1/original/work/repo/input",
++    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
++    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
++    "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
++    "profile": {
++      "image": "ubuntu:20.04",
++      "platform": "linux/amd64",
++      "series": "focal",
++      "architecture": "amd64",
++      "binary_build": "all_packages_with_tests",
++      "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
++    },
++    "container": "bb-formal-944f4900a74f4f08997bcba710a184fb",
++    "timeout_seconds": 1800,
++    "command": [
++      "docker",
++      "run",
++      "--name",
++      "bb-formal-944f4900a74f4f08997bcba710a184fb",
++      "--platform",
++      "linux/amd64",
++      "--cpus",
++      "2",
++      "--memory",
++      "4g",
++      "--pids-limit",
++      "1024",
++      "-e",
++      "DEBIAN_FRONTEND=noninteractive",
++      "-e",
++      "DEB_BUILD_OPTIONS=parallel=2",
++      "-e",
++      "PYTHONUNBUFFERED=1",
++      "-e",
++      "BB_SERIES=focal",
++      "-v",
++      "/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro",
++      "-v",
++      "/home/han/wsl-clock-stability-threecase-20261011T035229Z/cases/1/original/work/repo/input:/source:ro",
++      "-v",
++      "/home/han/wsl-clock-stability-threecase-20261011T035229Z/validation/1/baseline/artifacts:/results",
++      "ubuntu:20.04",
++      "timeout",
++      "1800",
++      "sh",
++      "-c",
++      "set -eu\nprintf repositories > /results/phase\nopts='-o Acquire::https::CaInfo=/host-ca.crt -o Acquire::Retries=2'\nfind /etc/apt -maxdepth 2 -type f \\( -name '*.sources' -o -name '*.list' \\) -exec sed -i 's@http://@https://@g' {} +\nif ! apt-get $opts update; then\n  rm -f /etc/apt/sources.list.d/ubuntu.sources\n  printf 'deb https://old-releases.ubuntu.com/ubuntu/ %s main universe multiverse restricted\\ndeb https://old-releases.ubuntu.com/ubuntu/ %s-updates main universe multiverse restricted\\n' \"$BB_SERIES\" \"$BB_SERIES\" > /etc/apt/sources.list\n  apt-get $opts update || exit 11\nfi\nprintf dependencies > /results/phase\napt-get $opts install -y --no-install-recommends build-essential dpkg-dev devscripts equivs fakeroot ca-certificates || exit 12\nprintf copy > /results/phase\nmkdir /build\ncp -a /source /build/repo\ncd /build/repo\nprintf dependencies > /results/phase\nmk-build-deps --install --remove --tool \"apt-get $opts -y --no-install-recommends -o Debug::pkgProblemResolver=yes\" debian/control || exit 12\ndpkg-checkbuilddeps || exit 13\ndpkg-query -W > /results/installed-packages.txt\ndpkg-architecture -qDEB_HOST_ARCH > /results/target-architecture.txt\nuname -m > /results/kernel-architecture.txt\ngcc --version > /results/gcc-version.txt\ndpkg --version > /results/dpkg-version.txt\nprintf build > /results/phase\nset +e\nPYTHONUNBUFFERED=1 dpkg-buildpackage -b -uc -us\nbuild_exit=$?\nset -e\nif [ \"$build_exit\" -ne 0 ]; then exit \"$build_exit\"; fi\nprintf artifacts > /results/phase\nfor file in /build/*.changes /build/*.deb /build/*.ddeb /build/*.buildinfo; do\n  if [ -f \"$file\" ]; then cp \"$file\" /results/; fi\ndone\n"
++    ],
++    "build_configuration": {
++      "schema_version": "formal-build-configuration.2",
++      "build_script_sha256": "c82dcb438db9f20adc576e759e45d891f109b1069ed3a516138f64092e9683b5",
++      "cpus": "2",
++      "cpuset_cpus": null,
++      "memory": "4g",
++      "pids_limit": "1024",
++      "parallel": 2,
++      "source_mount": "read_only",
++      "test_command": "dpkg-buildpackage -b -uc -us; original Debian test targets",
++      "environment": {
++        "DEBIAN_FRONTEND": "noninteractive",
++        "DEB_BUILD_OPTIONS": "parallel=2",
++        "PYTHONUNBUFFERED": "1"
++      }
++    },
++    "build_configuration_sha256": "727a8706bf96bbb959aa0dfbaa1c1ed5d4be322b37968c6934a041c91156a5a4",
++    "status": "build_failed",
++    "verification_status": "unverified",
++    "actual_resources": {
++      "NanoCpus": 2000000000,
++      "CpuQuota": 0,
++      "CpuPeriod": 0,
++      "CpusetCpus": "",
++      "Memory": 4294967296,
++      "PidsLimit": 1024
++    },
++    "exit_code": 2,
++    "image_sha256": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
++    "oom_killed": false,
++    "resource_observation_sha256": "4029833242811ef9330932d2b75b834bbad75fada7e95ab7ba179e43513aa7bb",
++    "image_inspection": {
++      "command": [
++        "docker",
++        "image",
++        "inspect",
++        "--platform",
++        "linux/amd64",
++        "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++      ],
++      "platform": "linux/amd64",
++      "reference": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++    },
++    "image": {
++      "Id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++      "Os": "linux",
++      "Architecture": "amd64",
++      "RepoDigests": [
++        "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++      ]
++    },
++    "phase": "build",
++    "toolchain": {
++      "installed-packages.txt": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
++      "gcc-version.txt": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea",
++      "dpkg-version.txt": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69",
++      "kernel-architecture.txt": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
++    },
++    "validation_environment_sha256": "e05b214c36fba37b2730173ca95fd3e6943df3f46b28ff30edd2b36b5c17ed60",
++    "reason": "target_build_exit_2",
++    "cleanup_confirmed": true,
++    "elapsed_seconds": 128.386,
++    "build_log_sha256": "1ef75f74eea045ea6e383db676c4361d15771a1f1cacf1cf557fcf6182424949"
++  },
++  "row": {
++    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
++    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
++    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
++    "build_profile": {
++      "image": "ubuntu:20.04",
++      "platform": "linux/amd64",
++      "series": "focal",
++      "architecture": "amd64",
++      "binary_build": "all_packages_with_tests",
++      "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
++    },
++    "local_image_id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++    "image": "ubuntu:20.04",
++    "arch": "amd64"
++  },
++  "frozen": {
++    "build_configuration": {
++      "schema_version": "formal-build-configuration.2",
++      "build_script_sha256": "c82dcb438db9f20adc576e759e45d891f109b1069ed3a516138f64092e9683b5",
++      "cpus": "2",
++      "cpuset_cpus": null,
++      "memory": "4g",
++      "pids_limit": "1024",
++      "parallel": 2,
++      "source_mount": "read_only",
++      "test_command": "dpkg-buildpackage -b -uc -us; original Debian test targets",
++      "environment": {
++        "DEBIAN_FRONTEND": "noninteractive",
++        "DEB_BUILD_OPTIONS": "parallel=2",
++        "PYTHONUNBUFFERED": "1"
++      }
++    },
++    "build_configuration_sha256": "727a8706bf96bbb959aa0dfbaa1c1ed5d4be322b37968c6934a041c91156a5a4",
++    "local_images": {
++      "1": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++      "2": "sha256:281c5745f657873d78e5531fc5ba8575f46ab7769b94550ac99543f122679986",
++      "3": "sha256:72c9c923b9807a752ba9c8ba41432e62bb88312de9d15b536caeaf3ea5965ad5"
++    }
++  }
++}
+diff --git a/image-original-source-map.json b/image-original-source-map.json
+new file mode 100644
+--- /dev/null
++++ b/image-original-source-map.json
+@@ -0,0 +1,20 @@
++{
++  "scope": "Readonly image-binding investigation; frozen evidence untouched",
++  "old_root": "D:\\竞赛\\build-bench\\tmp\\wsl-clock-stability-threecase-20261011T035229Z",
++  "old_source_sha256": {
++    "threecase_host.py": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "history_binding.py": "8dcb4efdd0e42b0719b1c3efdcee1ec0ef44b7751596757ad680e9de7d6240ec",
++    "evidence/freeze.json": "cc6e7aca5cf3ec3653c60fbd3978de873d9541af4523d9417d4aa6378debb004",
++    "evidence/cases/1/baseline.json": "c0e2b04deac2b87713412689e43222f9a1ef077a4306c06feabc8d9fff0aeb99",
++    "evidence/cases/1/validation/baseline/validation.json": "d56c33357c007a38da84286e328853b4c66aec4b5f65888e70c1e6a2c63a936a",
++    "evidence/cases/1/validation/baseline/launch.json": "52a60fa89cfd3e8897059f781f9ea648f8cc69c79e9a4c6c0ee1f5a3665e0ebb"
++  },
++  "clone_sha256": {
++    "threecase_host.py": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "threecase_host.original.txt": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "history_binding.py": "8dcb4efdd0e42b0719b1c3efdcee1ec0ef44b7751596757ad680e9de7d6240ec",
++    "actual-image-metadata-fixture.json": "05e7bc703c6629328ef5eb0671c014c6155e5a5159df4ba449da47bbfb245210"
++  },
++  "model_HTTP": 0,
++  "target_builds": 0
++}
