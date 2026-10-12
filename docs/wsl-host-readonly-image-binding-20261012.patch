@@ -1,0 +1,507 @@
+diff --git a/clock_stability_proof.py b/clock_stability_proof.py
+--- a/clock_stability_proof.py
++++ b/clock_stability_proof.py
+@@ -53,8 +53,16 @@
+         demand(type(record.get(key)) is int and record[key]==0,'Clock evidence must bind zero HTTP/builds')
+ 
+ def load_module(name,path):
+-    spec=importlib.util.spec_from_file_location(name,local_path(path))
+-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
++    path=local_path(path)
++    spec=importlib.util.spec_from_file_location(name,path)
++    module=importlib.util.module_from_spec(spec)
++    # Execute the checked source bytes, and keep nested imports from writing
++    # bytecode into immutable evidence directories. Restore the caller policy.
++    previous=sys.dont_write_bytecode
++    sys.dont_write_bytecode=True
++    try:exec(compile(path.read_bytes(),str(path),'exec'),module.__dict__)
++    finally:sys.dont_write_bytecode=previous
++    return module
+ 
+ def service_status(path):
+     record=read(path);command=record.get('command',[])
+diff --git a/threecase_host.py b/threecase_host.py
+--- a/threecase_host.py
++++ b/threecase_host.py
+@@ -494,14 +494,59 @@
+             'scope':'Round stop persists across fixed Case terminal states; pure audit/closure remain available'}
+ 
+ def ready_result_binding(result,row,frozen):
+-    if (result.get('status')!='build_failed' or result.get('phase')!='build' or not result.get('cleanup_confirmed')
++    if not all(type(value) is dict for value in (result,row,frozen)):
++        raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    hashes=('candidate_sha256','environment_sha256')
++    if (not isinstance(row.get('case_id'),str) or not row['case_id']
++            or any(not isinstance(row.get(key),str) or not re.fullmatch(r'[a-f0-9]{64}',row[key]) for key in hashes)
++            or not isinstance(frozen.get('build_configuration_sha256'),str)
++            or not re.fullmatch(r'[a-f0-9]{64}',frozen['build_configuration_sha256'])):
++        raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    if (result.get('status')!='build_failed' or result.get('phase')!='build' or result.get('cleanup_confirmed') is not True
+             or type(result.get('exit_code')) is not int or result['exit_code']==0
+-            or not re.fullmatch(r'[a-f0-9]{64}',result.get('validation_environment_sha256') or '')
++            or not isinstance(result.get('validation_environment_sha256'),str)
++            or not re.fullmatch(r'[a-f0-9]{64}',result['validation_environment_sha256'])
+             or result.get('case_id')!=row['case_id'] or result.get('candidate_sha256')!=row['candidate_sha256']
+             or result.get('environment_sha256')!=row['environment_sha256']
+-            or result.get('image_sha256')!=row['local_image_id']
+             or result.get('build_configuration_sha256')!=frozen['build_configuration_sha256']):
+         raise ValueError('production_original_result_not_bound_to_frozen_case_environment')
++    profile=row.get('build_profile');image=result.get('image');inspection=result.get('image_inspection')
++    config=frozen.get('build_configuration');reference=result.get('image_sha256')
++    if not all(type(value) is dict for value in (profile,image,inspection,config)):
++        raise ValueError('production_original_image_evidence_incomplete')
++    architecture=profile.get('architecture');platform=profile.get('platform')
++    if (architecture not in ('amd64','arm64') or platform!='linux/'+architecture
++            or not isinstance(profile.get('image'),str) or not profile['image']
++            or row.get('image')!=profile['image'] or row.get('arch')!=architecture
++            or result.get('profile')!=profile or image.get('Os')!='linux' or image.get('Architecture')!=architecture
++            or not isinstance(row.get('local_image_id'),str) or not re.fullmatch(r'sha256:[a-f0-9]{64}',row['local_image_id'])
++            or image.get('Id')!=row['local_image_id']
++            or not isinstance(reference,str) or not re.fullmatch(r'sha256:[a-f0-9]{64}',reference)
++            or inspection.get('platform')!=platform or inspection.get('reference')!=reference
++            or inspection.get('command')!=['docker','image','inspect','--platform',platform,reference]):
++        raise ValueError('production_original_image_not_bound_to_frozen_platform_config')
++    digests=image.get('RepoDigests')
++    if (type(digests) is not list or any(not isinstance(value,str)
++            or not re.fullmatch(r'[^@\s]+@sha256:[a-f0-9]{64}',value) for value in digests)):
++        raise ValueError('production_original_image_repository_digests_incomplete')
++    repository=profile['image'].split('@',1)[0]
++    if ':' in repository.rsplit('/',1)[-1]:repository=repository.rsplit(':',1)[0]
++    # Container.Image may name the manifest/index. Its platform-selected Id is
++    # the frozen config Id; the recorded literal platform inspect binds both.
++    if reference!=image['Id'] and repository+'@'+reference not in digests:
++        raise ValueError('production_original_image_reference_not_in_frozen_repository')
++    timeout=result.get('timeout_seconds');elapsed=result.get('elapsed_seconds')
++    if (type(timeout) is not int or not 1<=timeout<=1800 or type(elapsed) not in (int,float)
++            or not math.isfinite(elapsed) or elapsed<0 or result.get('build_configuration')!=config
++            or not isinstance(config.get('cpus'),str) or not re.fullmatch(r'(?:[0-7](?:\.[0-9]{1,3})?|8)',config['cpus'])
++            or type(config.get('parallel')) is not int or not 1<=config['parallel']<=8):
++        raise ValueError('production_original_result_parameters_not_finite_or_frozen')
++    try:
++        actual_config_hash=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
++    except (ValueError,TypeError) as exc:
++        raise ValueError('production_original_result_parameters_not_finite_or_frozen') from exc
++    if actual_config_hash!=frozen['build_configuration_sha256']:
++        raise ValueError('production_original_build_configuration_contents_changed')
+ 
+ def case_ready_record(index):
+     frozen=guard();require_ready(frozen,index);dest=case_raw(index);control=read(dest/'baseline.json')
+diff --git a/test_readonly_loader.py b/test_readonly_loader.py
+new file mode 100644
+--- /dev/null
++++ b/test_readonly_loader.py
+@@ -0,0 +1,81 @@
++import hashlib
++import os
++from pathlib import Path
++import py_compile
++import sys
++import tempfile
++import unittest
++
++from clock_stability_proof import load_module
++
++
++class ReadonlyLoaderTests(unittest.TestCase):
++    def test_nested_dynamic_import_preserves_full_directory_inventory(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            child = root/'child.py'
++            child.write_text('value = 29\n', encoding='utf-8')
++            source = root/'observer.py'
++            source.write_text(
++                'import importlib.util\nfrom pathlib import Path\n'
++                "spec = importlib.util.spec_from_file_location('nested_observer', Path(__file__).with_name('child.py'))\n"
++                'child = importlib.util.module_from_spec(spec)\n'
++                'spec.loader.exec_module(child)\nvalue = child.value\n', encoding='utf-8')
++            before = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                      for p in root.rglob('*') if p.is_file()}
++            original = sys.dont_write_bytecode
++            sys.dont_write_bytecode = False
++            try:
++                self.assertEqual(load_module('readonly_observer', source).value, 29)
++                after = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
++                         for p in root.rglob('*') if p.is_file()}
++                self.assertEqual(after, before)
++                self.assertFalse(sys.dont_write_bytecode)
++            finally:
++                sys.dont_write_bytecode = original
++
++    def test_read_source_without_creating_cache(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = Path(directory)/'observer.py'
++            source.write_text('value = 19\n', encoding='utf-8')
++            previous = sys.dont_write_bytecode
++            sys.dont_write_bytecode = False
++            try:
++                module = load_module('readonly_observer', source)
++                self.assertEqual(module.value, 19)
++                self.assertEqual(Path(module.__file__), source)
++                self.assertEqual(list(Path(directory).rglob('*')), [source])
++                self.assertFalse(sys.dont_write_bytecode)
++            finally:
++                sys.dont_write_bytecode = previous
++
++    def test_execute_hashed_source_not_matching_stale_cache(self):
++        with tempfile.TemporaryDirectory() as directory:
++            source = Path(directory)/'observer.py'
++            source.write_text('value = 17\n', encoding='utf-8')
++            cache = Path(py_compile.compile(str(source), doraise=True))
++            original_stat = source.stat()
++            source.write_text('value = 19\n', encoding='utf-8')
++            os.utime(source, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
++            cached_sha = hashlib.sha256(cache.read_bytes()).hexdigest()
++            self.assertEqual(load_module('readonly_observer', source).value, 19)
++            self.assertEqual(hashlib.sha256(cache.read_bytes()).hexdigest(), cached_sha)
++
++    def test_preserve_bytecode_policy_on_success_and_exception(self):
++        for previous in (False, True):
++            with self.subTest(previous=previous), tempfile.TemporaryDirectory() as directory:
++                source = Path(directory)/'observer.py'
++                source.write_text("raise RuntimeError('fixture')\n", encoding='utf-8')
++                original = sys.dont_write_bytecode
++                sys.dont_write_bytecode = previous
++                try:
++                    with self.assertRaisesRegex(RuntimeError, 'fixture'):
++                        load_module('readonly_observer', source)
++                    self.assertIs(sys.dont_write_bytecode, previous)
++                    self.assertEqual(list(Path(directory).rglob('*')), [source])
++                finally:
++                    sys.dont_write_bytecode = original
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/test_image_result_binding.py b/test_image_result_binding.py
+new file mode 100644
+--- /dev/null
++++ b/test_image_result_binding.py
+@@ -0,0 +1,139 @@
++"""Pure actual-metadata regressions; never launch Docker or write case-ready."""
++import copy
++import hashlib
++import importlib.util
++import json
++import pathlib
++import unittest
++
++HERE = pathlib.Path(__file__).resolve().parent
++spec = importlib.util.spec_from_file_location('offline_image_host', HERE / 'threecase_host.py')
++host = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(host)
++
++
++class ImageResultBindingTests(unittest.TestCase):
++    def fixture(self, direct=False):
++        data = json.loads((HERE / 'actual-image-metadata-fixture.json').read_text(encoding='utf-8'))
++        result, row, frozen = data['result'], data['row'], data['frozen']
++        if direct:
++            # Model a Docker engine reporting the platform config as Container.Image.
++            # The actual saved metadata fixture remains byte-for-byte unchanged.
++            ref = row['local_image_id']
++            result['image_sha256'] = ref
++            result['image_inspection']['reference'] = ref
++            result['image_inspection']['command'][-1] = ref
++        return result, row, frozen
++
++    def reject(self, change, direct=True):
++        result, row, frozen = self.fixture(direct)
++        change(result, row, frozen)
++        try:
++            host.ready_result_binding(result, row, frozen)
++        except ValueError:
++            return
++        except Exception as error:
++            self.fail('Malformed metadata must fail closed as ValueError: ' + repr(error))
++        self.fail('Malformed or mismatched image metadata was accepted')
++
++    def test_closed_actual_manifest_resolves_to_frozen_platform_config(self):
++        result, row, frozen = self.fixture()
++        self.assertEqual(result['image_sha256'], 'sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214')
++        self.assertEqual(result['image']['Id'], 'sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a')
++        try:
++            self.assertIsNone(host.ready_result_binding(result, row, frozen))
++        except ValueError as error:
++            self.fail('Actual platform config resolves correctly but was rejected: ' + str(error))
++
++    def test_direct_config_reference_remains_supported(self):
++        self.assertIsNone(host.ready_result_binding(*self.fixture(direct=True)))
++
++    def test_wrong_platform_config_cannot_hide_behind_equal_container_digest(self):
++        self.reject(lambda result, row, frozen: result['image'].update(Id='sha256:' + 'd' * 64))
++
++    def test_wrong_architecture_or_os_is_rejected(self):
++        for field, value in (('Architecture', 'arm64'), ('Architecture', ''), ('Os', 'windows'), ('Os', '')):
++            with self.subTest(field=field, value=value):
++                self.reject(lambda result, row, frozen: result['image'].update({field: value}))
++
++    def test_profile_and_frozen_image_platform_must_agree(self):
++        for field, value in (('image', 'ubuntu:22.04'), ('platform', 'linux/arm64'), ('architecture', 'arm64')):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result['profile'].update({field: value}))
++        self.reject(lambda result, row, frozen: row['build_profile'].update(platform='linux/arm64'))
++
++    def test_inspection_platform_reference_and_literal_command_must_agree(self):
++        for change in (
++            lambda result, row, frozen: result['image_inspection'].update(platform='linux/arm64'),
++            lambda result, row, frozen: result['image_inspection'].update(reference='sha256:' + 'd' * 64),
++            lambda result, row, frozen: result['image_inspection'].update(command=['docker', 'image', 'inspect', result['image_sha256']]),
++            lambda result, row, frozen: result['image_inspection']['command'].__setitem__(-1, 'sha256:' + 'd' * 64),
++        ):
++            with self.subTest(change=change):
++                self.reject(change)
++
++    def test_manifest_must_be_present_in_matching_repository_digest(self):
++        for digests in ([], ['ubuntu@sha256:' + 'd' * 64], ['unrelated@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214']):
++            with self.subTest(digests=digests):
++                self.reject(lambda result, row, frozen: result['image'].update(RepoDigests=digests), direct=False)
++
++    def test_incomplete_or_wrongly_typed_image_evidence_is_rejected(self):
++        for field in ('image', 'image_inspection', 'image_sha256', 'profile'):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result.pop(field))
++        for field in ('Id', 'Os', 'Architecture', 'RepoDigests'):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result['image'].pop(field))
++        for value in (None, 'ubuntu@sha256:' + 'd' * 64, [None], [123], ['bad-digest']):
++            with self.subTest(value=value):
++                self.reject(lambda result, row, frozen: result['image'].update(RepoDigests=value))
++
++    def test_invalid_digest_and_missing_frozen_identity_are_rejected(self):
++        self.reject(lambda result, row, frozen: row.update(local_image_id='sha256:short'))
++        self.reject(lambda result, row, frozen: row.pop('local_image_id'))
++        self.reject(lambda result, row, frozen: result['image'].update(Id=None))
++
++    def test_nonfinite_timeout_elapsed_and_cpu_parameters_are_rejected(self):
++        for field in ('timeout_seconds', 'elapsed_seconds'):
++            for value in (float('nan'), float('inf'), -float('inf'), True, -1):
++                with self.subTest(field=field, value=value):
++                    self.reject(lambda result, row, frozen: result.update({field: value}))
++        for value in ('NaN', 'Infinity', '-Infinity', 2.0, True):
++            with self.subTest(cpu=value):
++                def change(result, row, frozen):
++                    config = copy.deepcopy(frozen['build_configuration'])
++                    config['cpus'] = value
++                    digest = hashlib.sha256(json.dumps(config, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
++                    frozen.update(build_configuration=config, build_configuration_sha256=digest)
++                    result.update(build_configuration=copy.deepcopy(config), build_configuration_sha256=digest)
++                self.reject(change)
++
++    def test_configuration_contents_cannot_change_behind_an_unchanged_hash(self):
++        self.reject(lambda result, row, frozen: result['build_configuration'].update(cpus='4'))
++        self.reject(lambda result, row, frozen: frozen['build_configuration'].update(cpus='4'))
++
++    def test_original_failure_and_case_hash_gates_are_preserved(self):
++        for field, value in (('status', 'success'), ('phase', 'dependencies'), ('cleanup_confirmed', False), ('cleanup_confirmed', 'true'),
++                             ('exit_code', 0), ('exit_code', True), ('case_id', 'other'), ('candidate_sha256', 'a' * 64),
++                             ('environment_sha256', 'a' * 64), ('validation_environment_sha256', ''), ('build_configuration_sha256', 'a' * 64)):
++            with self.subTest(field=field):
++                self.reject(lambda result, row, frozen: result.update({field: value}))
++
++    def test_inputs_and_old_frozen_sources_remain_unmodified(self):
++        result, row, frozen = self.fixture()
++        before = copy.deepcopy((result, row, frozen))
++        try:
++            host.ready_result_binding(result, row, frozen)
++        except ValueError:
++            pass
++        self.assertEqual((result, row, frozen), before)
++        source_map = json.loads((HERE / 'image-original-source-map.json').read_text(encoding='utf-8'))
++        old = pathlib.Path(source_map['old_root'])
++        if not old.exists():
++            old = pathlib.Path('/mnt/d/竞赛/build-bench/tmp/wsl-clock-stability-threecase-20261011T035229Z')
++        for name, digest in source_map['old_source_sha256'].items():
++            self.assertEqual(hashlib.sha256((old / name).read_bytes()).hexdigest(), digest, name)
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/actual-image-metadata-fixture.json b/actual-image-metadata-fixture.json
+new file mode 100644
+--- /dev/null
++++ b/actual-image-metadata-fixture.json
+@@ -0,0 +1,159 @@
++{
++  "scope": "Closed actual metadata only; never a case-ready record or proof of a repaired build",
++  "result": {
++    "schema_version": "formal-target-validation.1",
++    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
++    "attempt_id": "e3fdb04bd2274d38a2d020e534fb3306",
++    "source_dir": "/home/han/wsl-clock-stability-threecase-20261011T035229Z/cases/1/original/work/repo/input",
++    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
++    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
++    "source_tree_sha256": "2e32ca27b43bac9aba1e46e021be70d0b84aec7da84986b335a50c173f4c564a",
++    "profile": {
++      "image": "ubuntu:20.04",
++      "platform": "linux/amd64",
++      "series": "focal",
++      "architecture": "amd64",
++      "binary_build": "all_packages_with_tests",
++      "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
++    },
++    "container": "bb-formal-944f4900a74f4f08997bcba710a184fb",
++    "timeout_seconds": 1800,
++    "command": [
++      "docker",
++      "run",
++      "--name",
++      "bb-formal-944f4900a74f4f08997bcba710a184fb",
++      "--platform",
++      "linux/amd64",
++      "--cpus",
++      "2",
++      "--memory",
++      "4g",
++      "--pids-limit",
++      "1024",
++      "-e",
++      "DEBIAN_FRONTEND=noninteractive",
++      "-e",
++      "DEB_BUILD_OPTIONS=parallel=2",
++      "-e",
++      "PYTHONUNBUFFERED=1",
++      "-e",
++      "BB_SERIES=focal",
++      "-v",
++      "/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro",
++      "-v",
++      "/home/han/wsl-clock-stability-threecase-20261011T035229Z/cases/1/original/work/repo/input:/source:ro",
++      "-v",
++      "/home/han/wsl-clock-stability-threecase-20261011T035229Z/validation/1/baseline/artifacts:/results",
++      "ubuntu:20.04",
++      "timeout",
++      "1800",
++      "sh",
++      "-c",
++      "set -eu\nprintf repositories > /results/phase\nopts='-o Acquire::https::CaInfo=/host-ca.crt -o Acquire::Retries=2'\nfind /etc/apt -maxdepth 2 -type f \\( -name '*.sources' -o -name '*.list' \\) -exec sed -i 's@http://@https://@g' {} +\nif ! apt-get $opts update; then\n  rm -f /etc/apt/sources.list.d/ubuntu.sources\n  printf 'deb https://old-releases.ubuntu.com/ubuntu/ %s main universe multiverse restricted\\ndeb https://old-releases.ubuntu.com/ubuntu/ %s-updates main universe multiverse restricted\\n' \"$BB_SERIES\" \"$BB_SERIES\" > /etc/apt/sources.list\n  apt-get $opts update || exit 11\nfi\nprintf dependencies > /results/phase\napt-get $opts install -y --no-install-recommends build-essential dpkg-dev devscripts equivs fakeroot ca-certificates || exit 12\nprintf copy > /results/phase\nmkdir /build\ncp -a /source /build/repo\ncd /build/repo\nprintf dependencies > /results/phase\nmk-build-deps --install --remove --tool \"apt-get $opts -y --no-install-recommends -o Debug::pkgProblemResolver=yes\" debian/control || exit 12\ndpkg-checkbuilddeps || exit 13\ndpkg-query -W > /results/installed-packages.txt\ndpkg-architecture -qDEB_HOST_ARCH > /results/target-architecture.txt\nuname -m > /results/kernel-architecture.txt\ngcc --version > /results/gcc-version.txt\ndpkg --version > /results/dpkg-version.txt\nprintf build > /results/phase\nset +e\nPYTHONUNBUFFERED=1 dpkg-buildpackage -b -uc -us\nbuild_exit=$?\nset -e\nif [ \"$build_exit\" -ne 0 ]; then exit \"$build_exit\"; fi\nprintf artifacts > /results/phase\nfor file in /build/*.changes /build/*.deb /build/*.ddeb /build/*.buildinfo; do\n  if [ -f \"$file\" ]; then cp \"$file\" /results/; fi\ndone\n"
++    ],
++    "build_configuration": {
++      "schema_version": "formal-build-configuration.2",
++      "build_script_sha256": "c82dcb438db9f20adc576e759e45d891f109b1069ed3a516138f64092e9683b5",
++      "cpus": "2",
++      "cpuset_cpus": null,
++      "memory": "4g",
++      "pids_limit": "1024",
++      "parallel": 2,
++      "source_mount": "read_only",
++      "test_command": "dpkg-buildpackage -b -uc -us; original Debian test targets",
++      "environment": {
++        "DEBIAN_FRONTEND": "noninteractive",
++        "DEB_BUILD_OPTIONS": "parallel=2",
++        "PYTHONUNBUFFERED": "1"
++      }
++    },
++    "build_configuration_sha256": "727a8706bf96bbb959aa0dfbaa1c1ed5d4be322b37968c6934a041c91156a5a4",
++    "status": "build_failed",
++    "verification_status": "unverified",
++    "actual_resources": {
++      "NanoCpus": 2000000000,
++      "CpuQuota": 0,
++      "CpuPeriod": 0,
++      "CpusetCpus": "",
++      "Memory": 4294967296,
++      "PidsLimit": 1024
++    },
++    "exit_code": 2,
++    "image_sha256": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
++    "oom_killed": false,
++    "resource_observation_sha256": "4029833242811ef9330932d2b75b834bbad75fada7e95ab7ba179e43513aa7bb",
++    "image_inspection": {
++      "command": [
++        "docker",
++        "image",
++        "inspect",
++        "--platform",
++        "linux/amd64",
++        "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++      ],
++      "platform": "linux/amd64",
++      "reference": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++    },
++    "image": {
++      "Id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++      "Os": "linux",
++      "Architecture": "amd64",
++      "RepoDigests": [
++        "ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214"
++      ]
++    },
++    "phase": "build",
++    "toolchain": {
++      "installed-packages.txt": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
++      "gcc-version.txt": "991c86f8d9b66254b3a1d9424592c40c367ae86dd7700c54bdaa80203b40b2ea",
++      "dpkg-version.txt": "f648c32593e1e58ebabb211dcc2e797380439c18c8cdf6af78e62a7e71c87a69",
++      "kernel-architecture.txt": "aaf631698ae5160ceb04a97681a14887fdcab47cd6e0f163c87485b3b1340b62"
++    },
++    "validation_environment_sha256": "e05b214c36fba37b2730173ca95fd3e6943df3f46b28ff30edd2b36b5c17ed60",
++    "reason": "target_build_exit_2",
++    "cleanup_confirmed": true,
++    "elapsed_seconds": 128.386,
++    "build_log_sha256": "1ef75f74eea045ea6e383db676c4361d15771a1f1cacf1cf557fcf6182424949"
++  },
++  "row": {
++    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
++    "candidate_sha256": "d3116caebeeeaed31f898411842ce09fcb0449c06769b834c41e0053771ece59",
++    "environment_sha256": "6921a5b79997419e854ada5096e79f2bab3d27a4532df99dc0a83b79c510fe50",
++    "build_profile": {
++      "image": "ubuntu:20.04",
++      "platform": "linux/amd64",
++      "series": "focal",
++      "architecture": "amd64",
++      "binary_build": "all_packages_with_tests",
++      "source_commit": "57e04d777027c3a5f41d933211bdfa0cf2b49152"
++    },
++    "local_image_id": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++    "image": "ubuntu:20.04",
++    "arch": "amd64"
++  },
++  "frozen": {
++    "build_configuration": {
++      "schema_version": "formal-build-configuration.2",
++      "build_script_sha256": "c82dcb438db9f20adc576e759e45d891f109b1069ed3a516138f64092e9683b5",
++      "cpus": "2",
++      "cpuset_cpus": null,
++      "memory": "4g",
++      "pids_limit": "1024",
++      "parallel": 2,
++      "source_mount": "read_only",
++      "test_command": "dpkg-buildpackage -b -uc -us; original Debian test targets",
++      "environment": {
++        "DEBIAN_FRONTEND": "noninteractive",
++        "DEB_BUILD_OPTIONS": "parallel=2",
++        "PYTHONUNBUFFERED": "1"
++      }
++    },
++    "build_configuration_sha256": "727a8706bf96bbb959aa0dfbaa1c1ed5d4be322b37968c6934a041c91156a5a4",
++    "local_images": {
++      "1": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
++      "2": "sha256:281c5745f657873d78e5531fc5ba8575f46ab7769b94550ac99543f122679986",
++      "3": "sha256:72c9c923b9807a752ba9c8ba41432e62bb88312de9d15b536caeaf3ea5965ad5"
++    }
++  }
++}
+diff --git a/image-original-source-map.json b/image-original-source-map.json
+new file mode 100644
+--- /dev/null
++++ b/image-original-source-map.json
+@@ -0,0 +1,20 @@
++{
++  "scope": "Readonly image-binding investigation; frozen evidence untouched",
++  "old_root": "D:\\竞赛\\build-bench\\tmp\\wsl-clock-stability-threecase-20261011T035229Z",
++  "old_source_sha256": {
++    "threecase_host.py": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "history_binding.py": "8dcb4efdd0e42b0719b1c3efdcee1ec0ef44b7751596757ad680e9de7d6240ec",
++    "evidence/freeze.json": "cc6e7aca5cf3ec3653c60fbd3978de873d9541af4523d9417d4aa6378debb004",
++    "evidence/cases/1/baseline.json": "c0e2b04deac2b87713412689e43222f9a1ef077a4306c06feabc8d9fff0aeb99",
++    "evidence/cases/1/validation/baseline/validation.json": "d56c33357c007a38da84286e328853b4c66aec4b5f65888e70c1e6a2c63a936a",
++    "evidence/cases/1/validation/baseline/launch.json": "52a60fa89cfd3e8897059f781f9ea648f8cc69c79e9a4c6c0ee1f5a3665e0ebb"
++  },
++  "clone_sha256": {
++    "threecase_host.py": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "threecase_host.original.txt": "42b3dd3fc69a2dee63b4ae29a1797f818ea81fcb0c7f517d94811f19bf2d42ca",
++    "history_binding.py": "8dcb4efdd0e42b0719b1c3efdcee1ec0ef44b7751596757ad680e9de7d6240ec",
++    "actual-image-metadata-fixture.json": "05e7bc703c6629328ef5eb0671c014c6155e5a5159df4ba449da47bbfb245210"
++  },
++  "model_HTTP": 0,
++  "target_builds": 0
++}

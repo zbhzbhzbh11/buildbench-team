@@ -1,0 +1,65 @@
+{
+  "schema_version": "wsl-clock-round-stop.1",
+  "recorded_at_utc": "2026-10-12T06:49:51.035704+00:00",
+  "branch": "feature/fullfile-evident-success-first",
+  "frozen_commit": "9a098678199e93d70cf42696452ee95ea49cf965",
+  "formal_agent_version": "0.4.10",
+  "formal_agent_sha256": "98f06b02c6e84f5a01434e01d577ade69bb42f598cdc64e2c3b9d0f40b18a4ea",
+  "clock_stable_in_observed_conditions": true,
+  "permanent_clock_fix_claim": false,
+  "old_frozen_deepseek_smoke_passed": true,
+  "changed_host_refrozen_or_resmoked": false,
+  "fixed_cases_finished": 0,
+  "production_B_started": false,
+  "local_case_tests_can_start": false,
+  "actual_case_ready_first_error": "closed_history_additions_actual_inventory_changed",
+  "new": {
+    "http_attempts": 6,
+    "full_build_calls": 1,
+    "conservative_cost_cny": "0.114992"
+  },
+  "cumulative": {
+    "http_attempts": 78,
+    "full_build_calls": 10,
+    "conservative_cost_cny": "1.476560"
+  },
+  "preparation_remaining_http": 0,
+  "case_unused_http": 36,
+  "build_unused_slots": 5,
+  "host_patch_sha256": "50ecc24cc04e39ee09a0105805e34f475ae21a32c85de43a1ea50e7ea6ce1366",
+  "combined_offline_regression": {
+    "windows": {
+      "ran": 50,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "wsl": {
+      "ran": 50,
+      "skipped": 1,
+      "exit_code": 0
+    }
+  },
+  "closed_supplemental_directories": [
+    "D:\\竞赛\\build-bench\\tmp\\wsl-clock-readonly-loader-fix-20261012T062800Z",
+    "D:\\竞赛\\build-bench\\tmp\\wsl-image-binding-fix-20261012",
+    "D:\\竞赛\\build-bench\\tmp\\wsl-clock-combined-patch-verification-20261012T065500Z",
+    "D:\\竞赛\\build-bench\\tmp\\wsl-clock-readonly-loader-review-20261012T063657Z",
+    "D:\\竞赛\\build-bench\\tmp\\wsl-image-binding-independent-review-20261012T064500Z",
+    "D:\\竞赛\\build-bench\\tmp\\image-ready-freeze-independent-review-20261012T0630",
+    "D:\\竞赛\\build-bench\\tmp\\image-binding-independent-review-20261012T0650",
+    "D:\\竞赛\\build-bench\\tmp\\wsl-clock-case1-baseline-review-20261011T052937Z",
+    "D:\\竞赛\\build-bench\\tmp\\frozen-threecase-independent-review-9a098678",
+    "D:\\竞赛\\build-bench\\tmp\\production-B-candidate-independent-review-9a098678"
+  ],
+  "stop_reason": "Changed host requires new freeze and smoke under explicit execution-document lines 76/159/169/210/212; preparation HTTP consumed.",
+  "official_ready_passed": false,
+  "push_performed": false,
+  "final_export": {
+    "directory": "D:/竞赛/build-bench/测试结果/wsl-clock-stability-stop-20261012T065051Z",
+    "index_sha256": "8552542f873f6f5b7c3459a74e0089d72dab61a6de492d35fa0f34a173e6aa11",
+    "indexed_members": 1358,
+    "total_files": 1360,
+    "run_status": "stopped_or_partial",
+    "exit_code": 0
+  }
+}
