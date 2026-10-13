@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$ExperimentRoot,
     [Parameter(Mandatory=$true)][ValidateSet('prepare','pre-freeze','freeze','post-freeze','startup','smoke','deps','model','candidate','close','report')][string]$Phase,
-    [ValidateRange(0,3)][int]$Case=0
+    [ValidateRange(0,3)][int]$Case=0,
+    [string]$RoundContractPath
 )
 $ErrorActionPreference='Stop'
 
@@ -9,6 +10,8 @@ $ErrorActionPreference='Stop'
 $TaskWorkspaceRoot='D:/竞赛/build-bench'
 $TaskAuthorizedExperimentRoot='D:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01'
 $TaskHelper='D:/竞赛/build-bench/buildbench-team/tools/formal_threecase_evaluation.py'
+$TaskDevelopmentLoopRoot='D:/竞赛/build-bench/tmp/agent-development-loop-20261013-01'
+$TaskRoundContractNative=$null
 $TaskProofDirectory='D:/竞赛/build-bench/tmp/fullfile-startup-loop-20261012T134244Z/case-preflight'
 $TaskProofSHA='bd86e104b72401f2d8d0747175a9f6bb85cdb41b350b97a12111ac70f2cc9c74'
 $TaskProofHelperSHA='8b45702f1ceed4b27da70a8a9b10ba1c18a1e5ed4264b8fe983afaa23145c6a5'
@@ -36,6 +39,56 @@ function ConvertTo-WSLExperimentPath {
         -not $taskFull.Equals($taskAuthorized,[StringComparison]::OrdinalIgnoreCase)) {throw 'Experiment path is outside the authorized task.'}
     Assert-NoReparseAncestor $taskFull
     return '/mnt/d'+$taskFull.Substring(2).Replace('\','/')
+}
+
+function Bind-DevelopmentRound {
+    param([string]$ContractPath,[string]$ExperimentPath)
+    $taskLoop=[IO.Path]::GetFullPath($TaskDevelopmentLoopRoot).TrimEnd([char[]]'\/')
+    $taskContract=[IO.Path]::GetFullPath($ContractPath)
+    $taskExperiment=[IO.Path]::GetFullPath($ExperimentPath).TrimEnd([char[]]'\/')
+    foreach($taskPath in @($taskLoop,$taskContract,$taskExperiment)){Assert-NoReparseAncestor $taskPath}
+    $taskData=Get-Content -LiteralPath $taskContract -Raw -Encoding UTF8|ConvertFrom-Json
+    if($taskData.schema_version -ne 'agent-development-round.1' -or $taskData.round_id -notmatch '^round-[0-9]{4}$'){
+        throw 'Explicit authorized development round is required.'
+    }
+    $taskExpected=Join-Path (Join-Path $taskLoop 'rounds') $taskData.round_id
+    if(-not $taskExperiment.Equals($taskExpected,[StringComparison]::OrdinalIgnoreCase) -or
+        -not $taskContract.Equals((Join-Path $taskExpected 'contract.json'),[StringComparison]::OrdinalIgnoreCase)){
+        throw 'Development round path cannot move or select another task.'
+    }
+    $taskNativeLoop='/mnt/d'+$taskLoop.Substring(2).Replace('\','/')
+    $taskNativeRoot=$taskNativeLoop+'/rounds/'+$taskData.round_id
+    $taskAuthorityPath=Join-Path $taskLoop 'authorization.json'
+    Assert-NoReparseAncestor $taskAuthorityPath
+    $taskAuthority=Get-Content -LiteralPath $taskAuthorityPath -Raw -Encoding UTF8|ConvertFrom-Json
+    $taskAuthoritySHA=(Get-FileHash -LiteralPath $taskAuthorityPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $taskRoundLimits=@{smoke_http=6;smoke_cny='3';case_http=36;case_cny='3';per_case_http=12;per_case_cny='1';
+        token_limit=80000;seconds=600;max_output=4096}
+    foreach($taskLimits in @($taskAuthority.round_limits,$taskData.round_limits)){
+        if($null -eq $taskLimits -or @($taskLimits.PSObject.Properties).Count -ne $taskRoundLimits.Count){throw 'Exact round limits required.'}
+        foreach($taskKey in $taskRoundLimits.Keys){
+            $taskActual=$taskLimits.$taskKey;$taskExpectedLimit=$taskRoundLimits[$taskKey]
+            if($taskExpectedLimit -is [string]){
+                if($taskActual -isnot [string] -or $taskActual -cne $taskExpectedLimit){throw 'Round cost limit changed.'}
+            }elseif(($taskActual -isnot [int] -and $taskActual -isnot [long]) -or $taskActual -ne $taskExpectedLimit){throw 'Round numeric limit changed.'}
+        }
+    }
+    if($taskData.root -cne $taskNativeRoot -or $taskData.result_path -cne ($taskNativeRoot+'/round-result.json') -or
+        $taskData.loop_authority_path -cne ($taskNativeLoop+'/authorization.json') -or
+        $taskData.loop_authority_sha256 -cne $taskAuthoritySHA -or
+        $taskAuthority.schema_version -ne 'agent-development-loop-authority.1' -or
+        $taskAuthority.loop_id -cne 'agent-development-loop-20261013-01' -or $taskAuthority.loop_root -cne $taskNativeLoop -or
+        $taskAuthority.limits.max_http -ne 60 -or $taskAuthority.limits.max_cny -cne '30' -or
+        $taskAuthority.limits.max_candidate_builds -ne 6 -or
+        $taskAuthority.success_gate.completed_cases -ne 3 -or $taskAuthority.success_gate.minimum_verified_fixes -ne 2){
+        throw 'Development authority or immutable round binding changed.'
+    }
+    # The native loader verifies the complete schema, all evidence references,
+    # canonical partitions, source/package identity and the durable total ledger.
+    $script:TaskAuthorizedExperimentRoot=$taskExperiment
+    $script:TaskRoundContractNative=$taskNativeRoot+'/contract.json'
+    return @{path=$script:TaskRoundContractNative;sha256=(Get-FileHash -LiteralPath $taskContract -Algorithm SHA256).Hash.ToLowerInvariant();
+        round_id=$taskData.round_id;authority_sha256=$taskAuthoritySHA}
 }
 
 function Assert-PhaseCase {
@@ -71,6 +124,7 @@ function Get-ThreeCaseProcessInfo {
         $taskInfo.ArgumentList.Add($taskArgument)
     }
     if($Case -ne 0){$taskInfo.ArgumentList.Add('--case');$taskInfo.ArgumentList.Add([string]$Case)}
+    if($TaskRoundContractNative){$taskInfo.ArgumentList.Add('--round-contract');$taskInfo.ArgumentList.Add($TaskRoundContractNative)}
     return $taskInfo
 }
 
@@ -280,13 +334,14 @@ function Invoke-BoundedClockChild {
 
 $taskFirstSample=Get-WindowsClockSample
 Assert-PhaseCase $Phase $Case
+$taskRoundBinding=if($RoundContractPath){Bind-DevelopmentRound $RoundContractPath $ExperimentRoot}else{$null}
 $taskNativeExperiment=ConvertTo-WSLExperimentPath $ExperimentRoot
 Assert-NoReparseAncestor $TaskHelper
 if(-not (Test-Path -LiteralPath $TaskHelper -PathType Leaf)){throw 'Real production host CLI is missing.'}
 $taskPaths=Reserve-PhaseFiles (Join-Path $ExperimentRoot 'evidence') $Phase $Case @{
     experiment=$taskNativeExperiment;wrapper_sha256=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant();
     host_sha256=(Get-FileHash -LiteralPath $TaskHelper -Algorithm SHA256).Hash.ToLowerInvariant();
-    proof_sha256=$TaskProofSHA;proof_reader_sha256=$TaskProofHelperSHA}
+    proof_sha256=$TaskProofSHA;proof_reader_sha256=$TaskProofHelperSHA;round_contract=$taskRoundBinding}
 $taskProcessInfo=Get-ThreeCaseProcessInfo $taskNativeExperiment $Phase $Case
 $taskData=Invoke-BoundedClockChild $taskProcessInfo (Get-PhaseDeadlineSeconds $Phase) $taskPaths @{
     schema_version='formal-threecase-windows-clock.1';phase=$Phase;case_index=$Case;experiment=$taskNativeExperiment;

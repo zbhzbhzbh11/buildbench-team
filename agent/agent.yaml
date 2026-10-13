@@ -1,7 +1,7 @@
 schema_version: "0.1"
 agent:
   name: "my-agent"
-  version: "0.4.12"
+  version: "0.4.13"
 runtime:
   type: "managed"
   profile: "python-3.11"

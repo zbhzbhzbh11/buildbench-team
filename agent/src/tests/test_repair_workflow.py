@@ -390,18 +390,33 @@ class WorkflowRuntimeTests(unittest.TestCase):
         report,provider,ledger=self.run_script([{'action':'finish','message':'insufficient editing room'}],
                                          case_budget_override=CaseBudget(token_limit=35000))
         request=report['requests'][0]
-        self.assertEqual(request['workflow_phase'],'finalize')
-        self.assertEqual(request['allowed_tools'],['finish'])
-        self.assertEqual(request['finalize_reason'],'token_capacity')
+        self.assertEqual(request['workflow_phase'],'diagnose')
+        self.assertIsNone(request['allowed_tools'])
+        self.assertIsNone(request['finalize_reason'])
         self.assertTrue(request['planned_followup_reservation']['soft_only'])
-        self.assertEqual(request['planned_followup_reservation']['estimated_calls'],0)
-        self.assertGreater(request['finish_capacity']['normal_and_finish_reserved_tokens'],35000)
+        self.assertFalse(request['planned_followup_reservation']['fits_remaining_tokens'])
+        self.assertEqual(request['planned_followup_reservation']['estimated_calls'],2)
+        self.assertGreater(request['planned_followup_reservation']['estimated_tokens'],35000)
+        # Soft edit/finalization pressure cannot reject a legal normal request.
+        # Its actual compact finish must still fit both the Token and cost limits.
+        capacity=request['finish_capacity']
+        probe=capacity['finish_probe_adjustments'][0]
+        self.assertEqual(probe['level'],2)
+        self.assertTrue(capacity['normal_and_finish_fit_tokens'])
+        self.assertTrue(capacity['normal_and_finish_fit_cost'])
+        self.assertEqual(capacity['normal_and_finish_reserved_tokens'],
+            len(provider.bodies[0])+probe['input_bytes']+2*512+request['max_output']+probe['max_output'])
+        self.assertEqual(capacity['normal_and_finish_reserved_cny'],
+            ((len(provider.bodies[0])+probe['input_bytes']+2*512)*2+(request['max_output']+probe['max_output'])*10)/1000000)
+        self.assertLessEqual(capacity['normal_and_finish_reserved_tokens'],35000)
+        self.assertEqual(request['reserved_tokens'],len(provider.bodies[0])+512+request['max_output'])
         self.assertLessEqual(request['reserved_tokens'],35000)
         self.assertEqual(ledger.summary()['attempts'],1)
         self.assertEqual(report['http_attempts'],1)
         facts=json.loads(provider.histories[0][0]['content'])
         self.assertEqual(facts['budget']['phase'],facts['repair_workflow']['workflow_phase'])
-        self.assertEqual(facts['repair_workflow']['expected_next_actions'],['finish'])
+        self.assertIn('record_diagnosis',facts['repair_workflow']['expected_next_actions'])
+        self.assertIn('finish',facts['repair_workflow']['expected_next_actions'])
         self.assertNotIn('Inspect a concrete missing',facts['budget']['recommendation'])
 
     def test_unread_gap_parameter_changes_do_not_refresh_progress(self):

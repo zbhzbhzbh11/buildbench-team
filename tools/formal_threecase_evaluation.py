@@ -93,7 +93,7 @@ def check_clock(record):
         raise ValueError('complete_clock_failed:actual_interval')
     return {'passed':True,'max_interval_drift_seconds':maximum,'samples':len(pairs),
         'seconds':converted[-1][1]-converted[0][1]}
-def completed_phase(root, phase, index=0):
+def completed_phase(root, phase, index=0, *, round_contract=None):
     root=pathlib.Path(root); stem=phase_stem(phase,index)
     try:
         record=read(root/phase_receipt_name(phase,index)); windows=read(root/('windows-'+stem+'.json'))
@@ -109,6 +109,8 @@ def completed_phase(root, phase, index=0):
         marker=read(root/('windows-'+stem+'.attempted.json'))
         expected=['-d','Ubuntu-24.04','-u','han','--exec','python3','-B',wsl_path(REPO/'tools/formal_threecase_evaluation.py'),
             '--experiment',wsl_path(root.parent),phase]+(['--case',str(index)] if index else [])
+        if round_contract is not None:
+            expected += ['--round-contract',wsl_path(round_contract)]
         command=windows.get('command',[])
         cleanup=windows.get('cleanup',{})
         if (windows.get('schema_version')!='formal-threecase-windows-clock.1' or windows.get('verdict_saved') is not True
@@ -121,6 +123,13 @@ def completed_phase(root, phase, index=0):
         if (binding.get('experiment')!=wsl_path(root.parent) or binding.get('host_sha256')!=sha(REPO/'tools/formal_threecase_evaluation.py')
                 or binding.get('wrapper_sha256')!=sha(REPO/'tools/run_formal_threecase_phase.ps1')):
             raise ValueError('windows_attempt_host_identity_changed')
+        if round_contract is not None:
+            from tools.development_round_contract import load_contract
+            contract=load_contract(round_contract)
+            reference={'path':wsl_path(round_contract),'sha256':sha(round_contract),'round_id':contract['round_id'],
+                'authority_sha256':contract['loop_authority_sha256']}
+            if binding.get('round_contract')!=reference or native.get('round_contract')!=reference:
+                raise ValueError('round_contract_phase_binding_changed')
         for kind,suffix in (('stdout','.log'),('stderr','.stderr.log')):
             log=windows.get('logs',{}).get(kind,{})
             if log.get('saved') is not True or sha(root/('launch-'+stem+suffix))!=log.get('sha256'):
@@ -132,20 +141,20 @@ def completed_phase(root, phase, index=0):
                 raise ValueError('freeze_phase_contract_binding_changed')
         return record
     except OSError as exc: raise ValueError('phase_not_closed:'+stem) from exc
-def require_case_order(root, index):
+def require_case_order(root, index, *, case_ids=CASE_IDS, round_contract=None):
     if index not in (1,2,3): raise ValueError('invalid_case_index')
     for prior in range(1,index):
-        try: completed_phase(root,'close',prior)
+        try: completed_phase(root,'close',prior,round_contract=round_contract)
         except ValueError as exc:
             if 'clock' in str(exc): raise
             raise ValueError('prior_case_not_closed') from exc
         path=pathlib.Path(root)/('case-'+str(prior)+'-result.json');case=read(path)
         closure=read(pathlib.Path(root)/(phase_stem('close',prior)+'.json'))
-        if (case.get('closed') is not True or case.get('case_index')!=prior or case.get('case_id')!=CASE_IDS[prior-1]
+        if (case.get('closed') is not True or case.get('case_index')!=prior or case.get('case_id')!=case_ids[prior-1]
                 or closure['result'].get('case_result_sha256')!=sha(path)):
             raise ValueError('prior_case_not_closed')
 
-def require_prior_phase_closure(root,active):
+def require_prior_phase_closure(root,active,*,round_contract=None):
     """No new operation follows a failed or interrupted parent/native phase."""
     root=pathlib.Path(root)
     if (root.parent/'hard-stop.json').exists() or list(root.glob('*.failure.json')):
@@ -169,7 +178,7 @@ def require_prior_phase_closure(root,active):
             raise ValueError('prior_windows_phase_failed')
         stem=phase_stem(verdict.get('phase'),verdict.get('case_index') or 0)
         if stem not in phases:raise ValueError('prior_windows_attempt_missing')
-    for phase,index in phases.values():completed_phase(root,phase,index)
+    for phase,index in phases.values():completed_phase(root,phase,index,round_contract=round_contract)
 def grade_case(model, candidate):
     model_status=model.get('termination',{}).get('kind','missing_model_report')
     verified=candidate.get('candidate_verified') is True
@@ -296,17 +305,27 @@ def historical_windows(path):
     return record
 
 class Evaluation:
+    case_ids=CASE_IDS
     def __init__(self, experiment):
         self.root=pathlib.Path(experiment).resolve()
         if self.root!=AUTHORIZED_EXPERIMENT.resolve(): raise ValueError('unauthorized_experiment_root')
         self.raw=self.root/'evidence'
         self.native=pathlib.Path.home()/self.root.name
         self.agent=self.native/'agent'; self.registry=self.raw/'model-registry.json'
+    def completed(self,phase,index=0):return completed_phase(self.raw,phase,index)
+    def prior_closure(self,active):return require_prior_phase_closure(self.raw,active)
+    def phase_binding(self):return {}
+    def environment(self):return runtime_env()
+    def runtime_options(self,index):return {}
+    def ensure_build_meter(self):
+        if not (self.raw/'build-meter.json').is_file():raise ValueError('registered_build_meter_missing')
+    def build_meter(self,index):
+        return modules()[2].BuildMeter(self.raw/'build-meter.json',max_build_calls=6)
     def prepared(self): return read(self.raw/'prepared.json')
     def case_workspace(self,index):
         if index not in (1,2,3):raise ValueError('invalid_case_index')
         state=read(self.registry);cases=state.get('cases',[])
-        if len(cases)!=3 or tuple(row.get('case_id') for row in cases)!=CASE_IDS:
+        if len(cases)!=3 or tuple(row.get('case_id') for row in cases)!=self.case_ids:
             raise ValueError('inherited_case_identity_changed')
         item=cases[index-1]
         if item.get('index')!=index:raise ValueError('inherited_case_order_changed')
@@ -415,11 +434,11 @@ class Evaluation:
         save_new(self.raw/'freeze.json',frozen);save_new(self.raw/'freeze-seal.json',{'sha256':sha(self.raw/'freeze.json')})
         self.guard();return {'freeze_sha256':sha(self.raw/'freeze.json'),'host_commit':frozen['host_commit']}
     def startup(self):
-        self.guard();completed_phase(self.raw,'post-freeze')
+        self.guard();self.completed('post-freeze')
         r,_,_=modules();checks={}
         for i in (1,2,3):
             checks[str(i)]=r.run_official(self.case_workspace(i),self.agent,self.native/'startup'/str(i),
-                environment=runtime_env(),registry_path=self.registry,case_index=i,mode='preflight')
+                environment=self.environment(),registry_path=self.registry,case_index=i,mode='preflight',**self.runtime_options(i))
             if checks[str(i)]['actual_http']!=0 or not checks[str(i)]['accounting_closed']: raise ValueError('preflight_not_no_send')
         return {'HTTP':0,'checks':checks}
     def smoke(self):
@@ -437,39 +456,40 @@ class Evaluation:
         if result['passed'] is not True: raise ValueError('fresh_preparation_smoke_acceptance_failed')
         return result
     def case_gate(self,index):
-        self.guard();completed_phase(self.raw,'smoke');require_case_order(self.raw,index)
+        self.guard();self.completed('smoke');require_case_order(self.raw,index,case_ids=self.case_ids,
+            round_contract=getattr(self,'contract_path',None))
         if read(self.raw/'smoke.json')['result'].get('passed') is not True: raise ValueError('fresh_smoke_acceptance_not_passed')
     def deps(self,index):
         self.case_gate(index);_,val,_=modules();p=self.prepared()
         return val.probe_dependencies(p['cases'][index-1],p['controls'][index-1],p['build_configuration'],
             self.native/'dependencies'/str(index),prior_host().ClockObservation,val.contracts().DockerClockObservation)
     def model(self,index):
-        self.case_gate(index);completed_phase(self.raw,'deps',index);r,_,_=modules()
+        self.case_gate(index);self.completed('deps',index);r,_,_=modules()
         result=r.run_official(self.case_workspace(index),self.agent,self.native/'runtime'/str(index),
-            environment=runtime_env(),registry_path=self.registry,case_index=index)
+            environment=self.environment(),registry_path=self.registry,case_index=index,**self.runtime_options(index))
         work=self.case_workspace(index)
         verify_workspace(work,self.prepared()['production_workspace_bindings'][str(index)],source_must_be_original=False)
         _,_,v=modules();result['post_model_repo_tree_sha256']=v.tree_digest(v.tree_state(work/'work/repo'))
         return result
     def candidate(self,index):
-        self.case_gate(index);completed_phase(self.raw,'model',index);_,val,v=modules();p=self.prepared()
-        if not (self.raw/'build-meter.json').is_file(): raise ValueError('registered_build_meter_missing')
+        self.case_gate(index);self.completed('model',index);_,val,v=modules();p=self.prepared()
+        self.ensure_build_meter()
         expected=read(self.raw/(phase_stem('model',index)+'.json'))['result']['post_model_repo_tree_sha256']
         if v.tree_digest(v.tree_state(self.case_workspace(index)/'work/repo'))!=expected:
             raise ValueError('candidate_source_changed_after_model')
         return val.validate_candidate(pathlib.Path(p['cases'][index-1]['prepared']['workspace']),
             self.case_workspace(index),p['cases'][index-1],p['controls'][index-1],p['build_configuration'],
-            self.native/'candidate'/str(index),v.BuildMeter(self.raw/'build-meter.json',max_build_calls=6),
+            self.native/'candidate'/str(index),self.build_meter(index),
             prior_host().ClockObservation,val.contracts().DockerClockObservation)
     def close(self,index):
-        self.case_gate(index);completed_phase(self.raw,'candidate',index)
+        self.case_gate(index);self.completed('candidate',index)
         workspace=self.case_workspace(index)
         report_path=workspace/'output/runtime-state/run-report.json'
         candidate=read(self.native/'candidate'/str(index)/'result.json')
         accounting=read(self.native/'runtime'/str(index)/'runtime-receipt.json')
         report=effective_model_report(read(report_path) if report_path.exists() else None,accounting)
         grade=grade_case(report,candidate)
-        result={'closed':True,'case_index':index,'case_id':CASE_IDS[index-1],**grade,
+        result={'closed':True,'case_index':index,'case_id':self.case_ids[index-1],**grade,
             'model':report,'candidate':candidate,'accounting':accounting,'workspace':str(workspace)}
         path=self.raw/('case-'+str(index)+'-result.json');save_new(path,result)
         return {**grade,'case_result_sha256':sha(path)}
@@ -500,8 +520,8 @@ class Evaluation:
         save_new(self.raw/'evaluation-result.json',result);return result
     def run(self,phase,index=0):
         self.raw.mkdir(parents=True,exist_ok=True);self.active=phase_stem(phase,index)
-        if phase!='report':require_prior_phase_closure(self.raw,self.active)
-        save_new(self.raw/(self.active+'.attempted.json'),{'once':True,'phase':phase,'case_index':index})
+        if phase!='report':self.prior_closure(self.active)
+        save_new(self.raw/(self.active+'.attempted.json'),{'once':True,'phase':phase,'case_index':index,**self.phase_binding()})
         failure=None;result=None;stage='clock_entry'
         try:
             with prior_host().ClockObservation(self.raw/(self.active+'-full-host-clock.json')):
@@ -509,8 +529,8 @@ class Evaluation:
                 try:
                     if phase=='prepare': result=self.prepare()
                     elif phase in ('pre-freeze','post-freeze'):
-                        if phase=='post-freeze': self.guard();completed_phase(self.raw,'freeze')
-                        else: completed_phase(self.raw,'prepare')
+                        if phase=='post-freeze': self.guard();self.completed('freeze')
+                        else: self.completed('prepare')
                         result=self.clock_probe()
                     elif phase in ('freeze','startup','smoke','report'): result=getattr(self,phase)()
                     else: result=getattr(self,phase)(index)
@@ -520,7 +540,7 @@ class Evaluation:
             stage='clock_verification'
             check_clock(read(self.raw/(self.active+'-full-host-clock.json')))
             if failure is None:
-                receipt={'phase':phase,'case_index':index,'passed':True,'result':result}
+                receipt={'phase':phase,'case_index':index,'passed':True,'result':result,**self.phase_binding()}
                 stage='phase_receipt'
                 save_new(self.raw/phase_receipt_name(phase,index),receipt)
                 stage='phase_output'
@@ -534,10 +554,16 @@ class Evaluation:
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--experiment',required=True)
+    parser.add_argument('--round-contract')
     parser.add_argument('phase',choices=PHASES)
     parser.add_argument('--case',dest='index',type=int,default=0)
     args=parser.parse_args()
     if (args.phase in ('deps','model','candidate','close'))!=(args.index in (1,2,3)): parser.error('phase/case mismatch')
-    Evaluation(args.experiment).run(args.phase,args.index)
+    if args.round_contract:
+        if str(REPO) not in sys.path:sys.path.insert(0,str(REPO))
+        from tools.development_threecase_round import DevelopmentEvaluation
+        evaluation=DevelopmentEvaluation(args.experiment,args.round_contract)
+    else:evaluation=Evaluation(args.experiment)
+    evaluation.run(args.phase,args.index)
 
 if __name__=='__main__': main()

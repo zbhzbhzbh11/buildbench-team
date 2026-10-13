@@ -258,7 +258,15 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(budget.calls,1)
         self.assertLess(provider.output_limits[0],2048)
         request=report['requests'][0]
-        self.assertGreater(request['original_input_bytes'],9000)
+        # A compact finish may legally omit the huge unused read schema. Verify
+        # the actual wire subset and the full-schema counterfactual instead of
+        # requiring the selected request to carry that removed schema.
+        from src.controller import SYSTEM
+        full_schema_body=provider.prepare(SYSTEM,provider.histories[0],provider.output_limits[0])
+        self.assertGreater(len(full_schema_body),request['input_bytes'])
+        self.assertEqual(request['allowed_tools'],['finish'])
+        self.assertEqual([tool['name'] for tool in json.loads(provider.bodies[0])['tools']],['finish'])
+        self.assertLessEqual(request['reserved_tokens'],budget.summary()['token_limit'])
         self.assertEqual(request['input_bytes'],len(provider.bodies[0]))
         self.assertEqual(request['reserved_tokens'],len(provider.bodies[0])+512+provider.output_limits[0])
 
@@ -274,7 +282,10 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(ledger.summary()['attempts'],0)
         self.assertEqual(budget.calls,0)
         self.assertEqual(report['termination']['code'],'next_request_reservation_insufficient')
-        self.assertEqual(len(report['requests'][0]['adjustments']),3)
+        # Selected finish is already level2; retrying larger levels0/1 does not
+        # improve an oversized mandatory finish schema.
+        self.assertEqual([step['level'] for step in report['requests'][0]['adjustments']],[2])
+        self.assertGreater(report['requests'][0]['reserved_tokens'],80000)
         self.assertFalse(report['requests'][0]['sent'])
 
     def test_overlapping_reads_count_new_coverage_and_duplicate_has_zero_progress(self):

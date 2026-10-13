@@ -356,14 +356,19 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     break
             else:
                 names = [x.name for x in batch.calls]
-                conflict = len(names)>1 and not all(n in READ_ONLY for n in names)
+                first_source_request = planned.metrics.get('request_scope_reason') == 'first_source_execution'
+                conflict = len(names)>1 and (first_source_request or not all(n in READ_ONLY for n in names))
                 finished = False
                 for call in batch.calls:
                     if conflict:
                         receipt = {'ok':False,'error':'conflicting_tool_batch','failure_type':'precondition',
                             'error_code':'conflicting_tool_batch','field':'tool_batch','retryable':True,
                             'rejection_category':'precondition',
-                            'suggested_next_action':'Send record_diagnosis, apply_edits or finish alone in a response. Only independent read-only calls may share a batch; retry the refused actions in separate responses.'}
+                            'suggested_next_action':('This first-source request requires one call alone. No call in this batch was executed. '
+                                'Send read_file alone with one exact first_source_execution target and omit evidence, '
+                                'record_diagnosis alone with a legitimate gap, or finish alone with the limitation.'
+                                if first_source_request else
+                                'Send record_diagnosis, apply_edits or finish alone in a response. Only independent read-only calls may share a batch; retry the refused actions in separate responses.')}
                     elif call.error or call.decision is None:
                         receipt = {'ok':False,'error':call.error or 'invalid_action','failure_type':'protocol',
                                    'reason':call.error or 'invalid_action',**(call.refusal or {})}
@@ -392,6 +397,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                                     'request_scope_reason':planned.metrics.get('request_scope_reason'),
                                     'suggested_next_action':('Only finish is available in this final request; report the candidate and explicit limitations. No read or write was executed.'
                                         if planned.allowed_tools==('finish',) else
+                                        'Use read_file alone with an exact first_source_execution target and omit evidence, record_diagnosis alone with a legitimate gap, or finish with the limitation. No read or write was executed.'
+                                        if planned.metrics.get('request_scope_reason')=='first_source_execution' else
                                         'Current request exposes record_diagnosis, apply_edits and finish. Resubmit record_diagnosis alone to correct the judgment or declare a legitimate evidence gap, send apply_edits alone with justified replacement text, or finish with the limitation. No read or write was executed.')}
                                 raise rejected
                             if call.name=='apply_edits':

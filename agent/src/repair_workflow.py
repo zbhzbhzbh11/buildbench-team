@@ -69,6 +69,8 @@ class RepairWorkflow:
         self.pending_recovery=set()
         self.edit_failures={}
         self.evidence_failures={}
+        self.first_source_observed=False
+        self.first_source_hint=None
         self.round_progress=0
         self.transitions=[]
         self.first_effective_diagnosis=self.first_candidate_plan=None
@@ -97,6 +99,7 @@ class RepairWorkflow:
             self.transition('fill_gap','Answer an active discriminator and update the judgment before further exploration.')
         elif self.read_rounds>=self.checkpoint_rounds or pressure:
             self.transition('diagnose','Record current hypothesis, observed citations, specific gaps and next_action; no forced patch.')
+        self.first_source_hint=self.first_source_execution(context)
         context.workflow=self.state()
         return self.state()
 
@@ -112,6 +115,7 @@ class RepairWorkflow:
         registered=[{'gap_id':g['id'],'target':canonical_target(g['target'])}
                     for g in self.gaps if g['status'] in ('open','still_open')]
         read_targets=self.known_first_source_targets(context)
+        first_source=self.first_source_execution(context)
         if self.phase=='finalize':
             advice='Send finish alone with the current candidate state and explicit limitations; target validation remains unverified.'
         elif getattr(context,'candidate',{}).get('modified_paths'):
@@ -126,7 +130,10 @@ class RepairWorkflow:
             facts.update(error_code=code,field='action',rejection_category='precondition')
             if code=='first_source_evidence_required' and self.phase=='locate':
                 advice='Read directly relevant current source from the observed path hints within the existing locate window, or record the specific missing fact or finish.'
-        if read_targets:
+        if first_source:
+            advice='Send read_file alone with one exact target from evidence_recovery.first_source_execution, omitting evidence entirely. These are current discovered paths, not registered gap IDs. Then record a diagnosis with the observed source, or finish with the limitation.'
+            state['expected_next_actions']=['read_file','record_diagnosis','finish']
+        elif read_targets:
             advice+=' Known read targets are observed path hints, not registered gaps or source evidence; after the locate checkpoint use a matching registered gap or essential evidence.new_gap within the existing read window.'
         if attempts>=3:
             advice='The same evidence target/problem exhausted its corrections. '+advice
@@ -135,11 +142,15 @@ class RepairWorkflow:
             evidence_recovery={'registered_open_gaps':registered,'problem_code':code,
                 'problem_attempts':attempts,'remaining_corrections':max(0,2-attempts),
                 'known_read_targets':read_targets})
+        if first_source:
+            facts['evidence_recovery']['first_source_execution']=first_source
         error=AgentError(code)
         error.refusal=facts
         raise error
 
     def known_first_source_targets(self,context):
+        if self.first_source_observed:
+            return []  # Source version changes do not reopen first discovery.
         versions=getattr(context,'current_versions',{})
         if any(versions.get(path)==source.get('sha256')
                for path,source in getattr(context,'sources',{}).items()):
@@ -149,8 +160,32 @@ class RepairWorkflow:
         registered={g['target'].get('path') for g in self.gaps
                     if g['status'] in ('open','still_open') and g['target']['tool']=='read_file'}
         logs='\n'.join(x.get('text','') for x in getattr(context,'initial',{}).get('failure_summary',{}).get('candidates',[]))
-        paths.sort(key=lambda path:(path not in registered,path.rsplit('/',1)[-1] not in logs,path))
+        ranking=getattr(context,'ranked_discovered_paths',None)
+        if ranking:
+            order={path:index for index,path in enumerate(ranking())}
+            paths.sort(key=lambda path:order.get(path,len(order)))
+        else:
+            paths.sort(key=lambda path:(path not in registered,path.rsplit('/',1)[-1] not in logs,path))
         return [{'tool':'read_file','path':path,'offset':0,'limit':8192} for path in paths[:8]]
+
+    def first_source_execution(self,context):
+        """One exact current discovery read, without inventing a semantic gap.
+
+        A successful source observation consumes this entry for the entire run.
+        Accepted diagnoses and actual edit recovery retain their original windows.
+        """
+        if (self.phase not in ('locate','diagnose') or self.active_diagnosis or self.plan
+                or self.pending_recovery or self.gaps
+                or getattr(context,'candidate',{}).get('modified_paths')
+                or getattr(context,'diagnosis',{}).get('status')=='stale_after_source_change'):
+            return None
+        targets=self.known_first_source_targets(context)
+        if not targets:
+            return None
+        return {'action':'read_file','submit_alone':True,'targets':targets,
+            'source_versions':{target['path']:context.current_versions[target['path']] for target in targets},
+            'evidence_required':False,
+            'rule':'Use one exact target without evidence. Discovered paths are not registered gap IDs or source citations. After this first source receipt record the current diagnosis or finish; existing evidence and recovery limits still apply.'}
 
     def request_action_scope(self,context):
         """Select the next request's tools from current facts; never authorize a write.
@@ -159,6 +194,8 @@ class RepairWorkflow:
         Omitted evidence, a new question or recovery keeps evidence tools available.
         The edit transaction still validates actual disk bytes and replacement text.
         """
+        if self.phase=='diagnose' and self.first_source_execution(context):
+            return ('read_file','record_diagnosis','finish')
         record=getattr(context,'diagnosis',{})
         if (self.phase!='candidate' or not self.plan or not self.active_diagnosis_effective
                 or record.get('id')!=self.active_diagnosis
@@ -291,6 +328,11 @@ class RepairWorkflow:
             if evidence.get('new_gap'):
                 self.gaps=[g for g in self.gaps if g['status'] in ('open','still_open')]+[selected]
             return None
+        first_source=self.first_source_execution(context)
+        if first_source and name=='read_file':
+            if canonical_target(decision) in first_source['targets']:
+                return None
+            self.reject_evidence('first_source_evidence_required',decision,context)
         if self.request_action_scope(context) and self.redundant_candidate_read(decision,context):
             self.reject_evidence('candidate_edit_or_finish_required',decision,context)
         if self.redundant_first_source_location(decision,context):
@@ -349,6 +391,7 @@ class RepairWorkflow:
             self.signatures.add(key)
             self.round_progress+=1
         self.active_diagnosis=record['id']
+        self.first_source_hint=None
         self.active_diagnosis_effective=effective
         self.gaps=deepcopy(record.get('gaps',[]))
         self.gap_observations={g['id']:self.gap_observations[g['id']] for g in self.gaps
@@ -419,6 +462,11 @@ class RepairWorkflow:
             if self.first_applied is None:
                 self.first_applied=deepcopy(event)
         if name in READ_ONLY:
+            if name in ('read_file','search_text') and any(
+                    context.current_versions.get(path)==source.get('sha256')
+                    for path,source in context.sources.items()):
+                self.first_source_observed=True
+                self.first_source_hint=None
             if receipt.get('cached'):
                 self.repeat_count+=1
             if receipt.get('rehydration'):
@@ -492,6 +540,10 @@ class RepairWorkflow:
             'first_effective_diagnosis':self.first_effective_diagnosis,'first_candidate_plan':self.first_candidate_plan,
             'first_apply_attempt':self.first_apply_attempt,'first_applied':self.first_applied,
             'transitions':self.transitions[-30:]}
+        if self.first_source_hint and self.phase in ('locate','diagnose'):
+            state['first_source_execution']=self.first_source_hint
+            if self.phase=='diagnose':
+                state['expected_next_actions']=['read_file','record_diagnosis','finish']
         if self.phase=='candidate' and self.plan and self.active_diagnosis_effective:
             changes=self.plan['changes']
             state['candidate_execution']={'action':'apply_edits','submit_alone':True,

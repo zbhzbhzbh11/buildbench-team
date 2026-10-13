@@ -181,13 +181,52 @@ class ContextManager:
         self.last_actions = [x.name for x in batch.calls]
         self.last_error = batch.error
 
+    @staticmethod
+    def _path_mention(path, text):
+        """Match observed path suffixes, never package names or guessed locations."""
+        parts = path.split('/')
+        for length in range(len(parts), 0, -1):
+            suffix = '/'.join(parts[-length:])
+            if re.search(r'(?<![\w.-])' + re.escape(suffix) + r'(?![\w./-])', text):
+                # An archived copy sharing a basename is not the live reference.
+                if '.pc' in parts and '.pc' not in parts[-length:]:
+                    continue
+                return length
+        return 0
+
+    def _failure_evidence_text(self):
+        return encoded(self.initial.get('failure_summary', {})) + '\n' + '\n'.join(
+            window.get('text', '') for window in self.log_windows.values())
+
+    def _path_rank(self, path, text=None):
+        if text is None:
+            text = self._failure_evidence_text()
+        plans = [self.diagnosis.get('candidate_plan') or {}, self.workflow.get('candidate_plan') or {}]
+        planned = {change['path'] for plan in plans for change in plan.get('changes', [])}
+        gaps = self.diagnosis.get('gaps', []) + self.workflow.get('gaps', [])
+        targets = {gap.get('target', {}).get('path') for gap in gaps
+                   if gap.get('status') in ('open', 'still_open')}
+        refs = set(self.diagnosis.get('source_versions', {})) | {
+            item.get('path') for item in self.diagnosis.get('source_evidence', [])}
+        mention = self._path_mention(path, text)
+        return (int(path in planned), int(path in targets), int(path in refs),
+                int(path in self.latest_source_targets), int(bool(mention)),
+                int('.pc' not in path.split('/')), mention)
+
+    def ranked_discovered_paths(self):
+        """Order actual discovered paths for compression and first source hints."""
+        # The lexical tie break makes receipt order irrelevant.
+        text = self._failure_evidence_text()
+        return sorted(sorted(self.discovered_files), key=lambda path: self._path_rank(path, text), reverse=True)
+
+    def _relevant_discovered_paths(self):
+        text = self._failure_evidence_text()
+        ranks = {path: self._path_rank(path, text) for path in sorted(self.discovered_files)}
+        return [path for path in sorted(ranks, key=ranks.get, reverse=True) if any(ranks[path][:5])]
+
     def _rank(self, path, state):
-        text = encoded(self.initial.get('failure_summary', {}))
-        refs = self.diagnosis.get('source_versions', {})
-        # Logs and explicit source citations outrank recency; small files are cheap.
-        planned={x['path'] for x in (self.workflow.get('candidate_plan') or {}).get('changes',[])}
-        targets={g['target'].get('path') for g in self.workflow.get('gaps',[]) if g['status'] in ('open','still_open')}
-        return (int(path in planned),int(path in targets),int(path in self.latest_source_targets), int(path in refs), int(path.rsplit('/', 1)[-1] in text),
+        # Logs and accepted typed references outrank supplemental source recency.
+        return (*self._path_rank(path),
                 int((state.get('total') or 999999) <= 2048),
                 max((x['observed_at'] for x in state['fragments']), default=0))
 
@@ -203,7 +242,7 @@ class ContextManager:
                 pieces.append({k:fragment[k] for k in ('offset','end_offset','content')})
         ranges = []
         total = state.get('total')
-        if (type(total) is int and total <= 2048 and path.rsplit('/',1)[-1] in encoded(self.initial.get('failure_summary',{}))):
+        if (type(total) is int and total <= 2048 and self._path_mention(path, self._failure_evidence_text())):
             ranges.append([0,total])
         if path in self.latest_source_targets:
             latest = max(state['fragments'],key=lambda x:x['observed_at'],default=None)
@@ -256,6 +295,40 @@ class ContextManager:
                     lines.add(item['line'])
         return lines
 
+    def _essential_log_lines(self):
+        """Retain complete causal lines from the latest observed window."""
+        cited = self._cited_log_lines()
+        required = {line for window in self.log_windows.values()
+                    for line in window.get('text', '').splitlines(keepends=True)
+                    if (match := re.match(r'^(\d+):', line)) and int(match[1]) in cited}
+        latest = self.log_windows.get(self.latest_log_window, {})
+        lines = latest.get('text', '').splitlines(keepends=True)
+        paths = self._relevant_discovered_paths()
+        def rank(line):
+            failure = bool(re.search(r'\b(error|fatal|failed|failure|undefined reference|cannot|not found)\b', line, re.I))
+            reference = any(self._path_mention(path, line) for path in paths)
+            difference = bool(re.match(r'^\d+:\s*[+-]', line))
+            return (failure or reference, reference, failure, difference)
+        room = 1500
+        for line in sorted(lines, key=rank, reverse=True):
+            if not any(rank(line)):
+                continue
+            size = len(line.encode('utf-8'))
+            if size <= room or not required:
+                required.add(line)
+                room = max(0, room - size)
+        # A window without a diagnostic marker still supplies actual latest text.
+        if not any(line in required for line in lines):
+            required.update(lines[:2])
+        return required
+
+    @staticmethod
+    def _summary_log_lines(summary):
+        # A line number/range alone does not expose its original log text.
+        return {item['line'] for item in summary.get('candidates', [])
+                if type(item.get('line')) is int and isinstance(item.get('text'), str)
+                and item['text'].strip()}
+
     def _compact_facts(self, facts, byte_limit):
         """Drop duplicate/audit metadata before any current evidence is omitted."""
         initial = facts['initial']
@@ -303,10 +376,14 @@ class ContextManager:
                 if name == 'latest_tool_receipts':
                     # Exact failure feedback remains available for correction.
                     keep = [x for x in values if not x.get('ok')]
+                elif name == 'discovered_file_paths':
+                    relevant = set(self._relevant_discovered_paths())
+                    keep = [path for path in values if path in relevant]
                 else:
                     keep = []
                 facts[name] = keep
-                facts['omitted_'+name] = len(values)-len(keep)
+                facts['omitted_'+name] = (len(self.discovered_files)-len(keep)
+                    if name == 'discovered_file_paths' else len(values)-len(keep))
             if size() > byte_limit:
                 # Supplemental source prefixes may shrink, but known candidate
                 # originals and explicit citation ranges must remain complete.
@@ -326,15 +403,12 @@ class ContextManager:
                 # Preserve original causal lines; broad surrounding log text can
                 # be requested again. Keep a short latest excerpt for a new
                 # question without representing omitted lines as visible.
-                cited = self._cited_log_lines()
-                latest = self.log_windows.get(self.latest_log_window,{})
-                recent = set(latest.get('text','').splitlines(keepends=True)[:2])
+                essential = self._essential_log_lines()
                 for window in initial['log_windows']:
                     original = window['text']
                     kept = []
                     for line in original.splitlines(keepends=True):
-                        match = re.match(r'^(\d+):',line)
-                        if line in recent or match and int(match[1]) in cited:
+                        if line in essential:
                             kept.append(line)
                     window['text'] = ''.join(kept)
                     window['text_clipped'] = window.get('text_clipped',False) or window['text'] != original
@@ -356,7 +430,7 @@ class ContextManager:
                     initial['case']['package'] = {k:v for k,v in package.items() if k in ('name','version')}
         self.visible_log_lines = {int(n) for window in initial['log_windows']
             for n in re.findall(r'(?m)^(\d+):',window['text'])}
-        self.visible_log_lines.update(x['line'] for x in initial['failure_summary'].get('candidates',[]))
+        self.visible_log_lines.update(self._summary_log_lines(initial['failure_summary']))
 
     def rebuild(self, level, budget):
         quotas = (24000, 8000, 2000)
@@ -441,6 +515,7 @@ class ContextManager:
         limit = 12000 if level == 0 else 4000 if level == 1 else 1500
         log_data = []
         seen_log_lines = set()
+        essential = self._essential_log_lines()
         per_window = max(1,limit//max(1,len(key_windows)))
         for w in key_windows:
             raw = w.get('text','')
@@ -449,7 +524,7 @@ class ContextManager:
             # line from the immutable log. Keep the full observed line.
             for line in raw.splitlines(keepends=True):
                 match = re.match(r'^(\d+):',line)
-                if match and int(match[1]) in cited and line not in text:
+                if (match and int(match[1]) in cited or line in essential) and line not in text:
                     text += line
             if level == 2:
                 # Deduplicate overlapping immutable windows, keeping original
@@ -482,7 +557,7 @@ class ContextManager:
                 short['matches_count'] = len(receipt['matches'])
             receipts.append(short)
         self.visible_log_lines={int(n) for w in log_data for n in re.findall(r'(?m)^(\d+):',w['text'])}
-        self.visible_log_lines.update(x['line'] for x in initial['failure_summary'].get('candidates',[]))
+        self.visible_log_lines.update(self._summary_log_lines(initial['failure_summary']))
         for group in groups:
             for message in group['messages']:
                 raw=message.get('output',message.get('content',''))
@@ -538,19 +613,61 @@ class ContextManager:
             facts['budget'].update(phase='finalize',workflow_phase='finalize',allowed_tools=['finish'],recommendation=instruction)
             facts['context_rule'] = ('Finish alone from the current candidate and observed evidence. '
                 'Source summaries do not authorize further diagnosis or editing; preserve stale and unverified limitations.')
-        names = sorted(self.discovered_files)
+        names = self.ranked_discovered_paths()
         cap = (120, 40, 15)[level]
-        facts['discovered_file_paths'] = names[:cap]
-        facts['omitted_discovered_file_paths'] = max(0,len(names)-cap)
+        relevant = set(self._relevant_discovered_paths())
+        facts['discovered_file_paths'] = [path for index,path in enumerate(names)
+                                        if index < cap or path in relevant]
+        facts['omitted_discovered_file_paths'] = len(names)-len(facts['discovered_file_paths'])
         if level == 2:
             self._compact_facts(facts,budget.get('context_history_byte_limit'))
         history = [{'role': 'user', 'content': encoded(facts)}]
+        retained_failure = False
+        if level == 2 and eligible:
+            recent = eligible[-1]['messages']
+            native = any(message.get('type') == 'function_call' or message.get('tool_calls') for message in recent)
+            failed = False
+            for message in recent:
+                raw = message.get('output') if message.get('type') == 'function_call_output' else message.get('content') if message.get('role') == 'tool' else None
+                try:
+                    receipt = json.loads(raw) if isinstance(raw, str) else None
+                except ValueError:
+                    continue
+                if isinstance(receipt, dict) and receipt.get('ok') is False:
+                    failed = True
+            limit = budget.get('context_history_byte_limit')
+            # Protect source/log facts first. A bounded native failure is an
+            # optional complete group; never trim calls away from their outputs.
+            if (native and failed and len(encoded(recent).encode('utf-8')) <= 2048
+                    and (type(limit) is not int or len(encoded(history + recent).encode('utf-8')) <= limit)):
+                groups = eligible[-1:]
+                retained_failure = True
+                # Mixed read-only batches may contain current source/log text
+                # alongside a failure. Only the retained exact outputs supply it.
+                for message in recent:
+                    raw = message.get('output') if message.get('type') == 'function_call_output' else message.get('content') if message.get('role') == 'tool' else None
+                    try:
+                        receipt = json.loads(raw) if isinstance(raw, str) else None
+                    except ValueError:
+                        continue
+                    if not isinstance(receipt, dict) or not receipt.get('ok'):
+                        continue
+                    if receipt.get('kind') == 'log':
+                        self.visible_log_lines.update(int(n) for n in re.findall(r'(?m)^(\d+):', receipt.get('text', '')))
+                    items = [receipt] if 'path' in receipt and 'content' in receipt else receipt.get('matches', [])
+                    for item in items:
+                        if self.current_versions.get(item.get('path')) != item.get('sha256'):
+                            continue
+                        content = item.get('content', item.get('text', ''))
+                        self.visible.setdefault(item['path'], []).append({'offset': item['offset'],
+                            'end_offset': item['offset'] + len(content), 'content': content})
         for group in groups:
             history.extend(deepcopy(group['messages']))
         self.last_rebuild = {'compressed_groups': len(self.groups)-len(groups),
                              'retained_source_paths': list(selected), 'level': level,
                              'retained_complete_source_group': complete_group,
                              'retained_recent_tool_group': bool(level==1 and groups),
+                             'retained_recent_failure_group': retained_failure,
                              'model_visible_source_ranges': {p: merged([[x['offset'],x['end_offset']] for x in f]) for p,f in self.visible.items()}}
         return history, deepcopy(self.last_rebuild)
 

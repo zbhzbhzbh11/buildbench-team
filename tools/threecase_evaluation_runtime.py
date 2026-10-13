@@ -179,13 +179,14 @@ def _public_env(environment):
     return {k: v for k, v in environment.items() if k != 'DEEPSEEK_API_KEY'}
 
 
-def _environment(environment, workspace):
+def _environment(environment, workspace, *, development=None):
+    agent_commit = _development_contract(development)[1]['agent']['commit'] if development is not None else None
     required = {'BB_AGENT_ALLOW_NETWORK': '1', 'BB_AGENT_PROVIDER': 'deepseek',
         'BB_AGENT_MAX_ATTEMPTS': '12', 'BB_AGENT_MAX_SECONDS': '600',
         'BB_AGENT_TOKEN_LIMIT': '80000', 'BB_AGENT_MAX_OUTPUT': '4096',
         'BB_AGENT_MAX_CNY': '1', 'BB_AGENT_RAG': '1',
         'BB_AGENT_INPUT_CNY_PER_M': '2', 'BB_AGENT_OUTPUT_CNY_PER_M': '8',
-        'BB_AGENT_CODE_COMMIT': '572af2c9e216b8c53479d2d823f92e991368ceca'}
+        'BB_AGENT_CODE_COMMIT': agent_commit or '572af2c9e216b8c53479d2d823f92e991368ceca'}
     allowed = set(required) | {'BB_AGENT_PRICING_BASIS', 'DEEPSEEK_API_KEY',
         'BB_AGENT_BASE_URL', 'BB_AGENT_MODEL', 'BB_AGENT_CHECKPOINT_ROUNDS', 'BB_AGENT_CONVERGENCE_FRACTION'}
     if set(environment) - allowed or any(str(environment.get(k)) != v for k, v in required.items()):
@@ -201,15 +202,99 @@ def _environment(environment, workspace):
     return result
 
 
+def _development_contract(development):
+    """Commit overrides exist only inside the authenticated round contract."""
+    from tools.development_round_contract import load_contract
+    fields = {'authority_path', 'round_id', 'contract_path', 'contract_sha256', 'partition_id', 'agent_commit'}
+    if type(development) is not dict or set(development) != fields:
+        raise RuntimeBindingError('development_configuration_invalid')
+    dev = deepcopy(development)
+    for name in ('authority_path', 'contract_path'):
+        dev[name] = _no_links(dev[name])
+    if file_sha(dev['contract_path']) != dev['contract_sha256']:
+        raise RuntimeBindingError('development_contract_sha_mismatch')
+    try:
+        contract = load_contract(dev['contract_path'])
+    except ValueError:
+        raise RuntimeBindingError('development_contract_invalid') from None
+    if (contract['round_id'] != dev['round_id']
+            or _no_links(contract['loop_authority_path']) != dev['authority_path']
+            or file_sha(dev['authority_path']) != contract['loop_authority_sha256']
+            or contract['agent']['commit'] != dev['agent_commit']):
+        raise RuntimeBindingError('development_round_or_authority_changed')
+    return dev, contract
+
+
+def _development_binding(development, snapshot, workspace, *, case_index=None, case_id=None, kind='case'):
+    """Require a validated round and its exact native execution partition."""
+    dev, contract = _development_contract(development)
+    native = Path(_no_links(contract['native_root']))
+    entry = contract['partitions'].get(dev['partition_id'])
+    expected_key = dev['round_id'] + (':smoke' if kind == 'smoke' else ':case' + str(case_index))
+    expected_workspace = native / ('smoke' if kind == 'smoke' else f'cases/{case_index}/workspace')
+    if (dev['partition_id'] != expected_key or not isinstance(entry, dict)
+            or entry['round_id'] != dev['round_id'] or entry['kind'] != kind
+            or entry['case_index'] != (0 if kind == 'smoke' else case_index)
+            or entry['case_id'] != case_id
+            or _no_links(workspace) != str(expected_workspace)
+            or _no_links(snapshot) != str(native / 'agent')
+            or entry['local_path'] != str(expected_workspace / 'output/runtime-state/budget-ledger.json')
+            or entry['max_http'] != (6 if kind == 'smoke' else 12)
+            or Decimal(entry['max_cny']) != (3 if kind == 'smoke' else 1)):
+        raise RuntimeBindingError('development_partition_binding_mismatch')
+    if kind == 'case' and (contract['case_ids'][case_index-1] != case_id
+            or _json(expected_workspace / 'input/task.json').get('case_id') != case_id):
+        raise RuntimeBindingError('development_case_identity_changed')
+    files = {p.relative_to(snapshot).as_posix(): file_sha(p) for p in Path(snapshot).rglob('*') if p.is_file()}
+    if files != contract['agent']['files']:
+        raise RuntimeBindingError('development_agent_snapshot_changed')
+    return dev, contract, entry
+
+
+def _development_adapter(config, formal_ledger=None):
+    """Open the already registered local partition without reseeding its caps."""
+    from src.budget import Ledger, _Store
+    from tools.development_loop_budget import DevelopmentLoopBudget, DevelopmentLedgerAdapter
+    formal = formal_ledger or Ledger
+    kind = 'smoke' if config['mode'] == 'smoke' else 'case'
+    dev, contract, entry = _development_binding(config['development'], config['agent_snapshot'],
+        config.get('canonical_workspace', config['workspace']), case_index=config.get('case_index'),
+        case_id=config.get('case_id'), kind=kind)
+    authority = _json(dev['authority_path'])
+    shared = DevelopmentLoopBudget(Path(authority['loop_root']) / 'total-budget.json',
+        authority_path=dev['authority_path'], create=False)
+    partition = shared.summary()['partitions'].get(dev['partition_id'])
+    if not partition or any(partition.get(key) != value for key,value in entry.items()):
+        raise RuntimeBindingError('development_total_partition_changed')
+    state = formal._validate(_json(entry['local_path']))
+    if state['limits'] != {'max_attempts': entry['max_http'], 'max_cny': entry['max_cny'],
+                           'provider_limits': {'deepseek': entry['max_http']}}:
+        raise RuntimeBindingError('development_local_limits_changed')
+    # Ledger.__init__ rewrites limits even when equal. Preflight must only read
+    # the canonical seed; main's default provider cap must not tighten this case.
+    local = object.__new__(formal)
+    local.store = _Store(entry['local_path'])
+    return DevelopmentLedgerAdapter(shared, local, dev['partition_id'])
+
+
 def prepare_official(workspace, agent_snapshot, evidence, *, environment,
-                     registry_path, case_index, mode='case', deadline=600):
+                     registry_path, case_index, mode='case', deadline=600, development=None):
     """One-time launch binding. Preflight gets an isolated no-send output home."""
     if mode not in ('case', 'preflight') or deadline != 600 or case_index not in (1, 2, 3):
         raise RuntimeBindingError('invalid_fixed_case_run')
     state = _registry(registry_path); item = state['cases'][case_index-1]
     if _no_links(workspace) != item['workspace']: raise RuntimeBindingError('workspace_moved')
+    if development is not None:
+        development, contract, entry = _development_binding(development, agent_snapshot, workspace,
+            case_index=case_index, case_id=item['case_id'])
+        if entry['local_path'] != item['ledger_path']:
+            raise RuntimeBindingError('development_canonical_ledger_changed')
+        if state.get('development') not in (None, {key:value for key,value in development.items() if key != 'partition_id'}):
+            raise RuntimeBindingError('development_registry_round_changed')
+        _development_adapter(dict(mode=mode, development=development, agent_snapshot=str(agent_snapshot),
+            workspace=str(workspace), case_index=case_index, case_id=item['case_id']), None)
     sha = agent_identity(agent_snapshot)
-    normalized_environment = _environment(environment, workspace)
+    normalized_environment = _environment(environment, workspace, development=development)
     public = _public_env(normalized_environment)
     public.pop('BB_WORKSPACE')
     runtime_sha = _sha(json.dumps(public, sort_keys=True, separators=(',', ':')).encode())
@@ -225,6 +310,11 @@ def prepare_official(workspace, agent_snapshot, evidence, *, environment,
         case_id=item['case_id'], workspace=item['workspace'], agent_snapshot=_no_links(agent_snapshot),
         agent_sha256=sha, evidence=str(evidence), ledger_path=item['ledger_path'],
         case_budget_path=item['case_budget_path'], deadline_seconds=600)
+    if development is not None:
+        config['development'] = development
+        config['canonical_ledger_path'] = item['ledger_path']
+        config['canonical_workspace'] = item['workspace']
+        state['development'] = {key:value for key,value in development.items() if key != 'partition_id'}
     if mode == 'preflight':
         scratch = evidence / 'preflight-workspace'
         shutil.copytree(workspace, scratch, ignore=shutil.ignore_patterns('output', '__pycache__', '*.pyc'))
@@ -239,7 +329,7 @@ def prepare_official(workspace, agent_snapshot, evidence, *, environment,
     item['agent_sha256'] = sha
     state.update(agent_sha256=sha, runtime_environment_sha256=runtime_sha)
     _atomic(registry_path, state)
-    config['environment'] = _environment(environment, config['workspace'])
+    config['environment'] = _environment(environment, config['workspace'], development=development)
     public = {k: deepcopy(v) for k, v in config.items() if k != 'environment'}
     public['environment'] = _public_env(config['environment'])
     save_new(evidence / 'entry-binding.json', public)
@@ -347,9 +437,24 @@ def install_hooks(config):
     old_build = urllib.request.build_opener
     from src.request_planner import RequestPlanner
     old_plan = RequestPlanner.plan
+    from src import budget as budget_module
+    old_ledger = budget_module.Ledger
+    main_module = sys.modules.get('src.main')
+    old_main_ledger = getattr(main_module, 'Ledger', None)
+    adapter = _development_adapter(config, old_ledger) if config.get('development') else None
+    if adapter is not None:
+        class BoundLedger(old_ledger):
+            def __new__(cls, path, *args, **kwargs):
+                if _no_links(path) != _no_links(config['ledger_path']):
+                    raise RuntimeBindingError('development_main_ledger_path_changed')
+                return adapter
+        budget_module.Ledger = BoundLedger
+        if main_module is not None:
+            main_module.Ledger = BoundLedger
     def build(*args, **kwargs):
         opener = old_build(*args, **kwargs)
-        recorder = TransportRecorder(config, opener.open)
+        recorder = TransportRecorder(config, opener.open,
+            mark_sent=adapter.mark_sent if adapter is not None else None)
         class Wrapper:
             def open(self, *args, **kwargs): return recorder.open(*args, **kwargs)
             def __getattr__(self, name): return getattr(opener, name)
@@ -377,6 +482,9 @@ def install_hooks(config):
         RequestPlanner.plan = plan
     def undo():
         urllib.request.build_opener = old_build; RequestPlanner.plan = old_plan
+        budget_module.Ledger = old_ledger
+        if main_module is not None:
+            main_module.Ledger = old_main_ledger
     return undo
 
 
@@ -387,7 +495,8 @@ def _settle_postmortem(config):
     pending_ledger = [r for r in ledger_state['records'] if not r['settled']]
     pending_case = [r for r in case_state['records'] if not r['settled']]
     if pending_ledger or pending_case:
-        ledger = Ledger(config['ledger_path'], 1, 12, {'deepseek': 12})
+        ledger = (_development_adapter(config, Ledger) if config.get('development')
+                  else Ledger(config['ledger_path'], 1, 12, {'deepseek': 12}))
         budget = CaseBudget(state_path=config['case_budget_path'], max_calls=12)
         for r in pending_ledger: ledger.settle(r['id'], error='request_failed')
         for r in pending_case: budget.settle(r['id'], error='request_failed')
@@ -403,6 +512,8 @@ def close_official(config, returncode, *, timed_out=False):
         if type(returncode) is not int or returncode != 0 or timed_out:
             raise RuntimeBindingError('preflight_official_process_failed')
         _registry(config['registry_path'])
+        if config.get('development'):
+            _development_adapter(config)
         preflight = _json(evidence / 'preflight.json')
         result = dict(actual_http=0, accounting_closed=True, returncode=returncode,
             preflight=preflight, mode='preflight', command=[sys.executable, '-B', '-m', 'src.main'])
@@ -464,6 +575,9 @@ def close_official(config, returncode, *, timed_out=False):
     state = _registry(config['registry_path']); item = state['cases'][config['case_index']-1]
     if item['status'] != 'running' or item['attempt'] != config['nonce']:
         raise RuntimeBindingError('case_attempt_registry_mismatch')
+    if config.get('development'):
+        result['development'] = deepcopy(config['development'])
+        result['development_budget'] = _development_adapter(config, Ledger).summary()
     save_new(evidence / 'runtime-receipt.json', result)
     item.update(status='closed', checkpoint_ledger_sha256=file_sha(config['ledger_path']),
         checkpoint_case_budget_sha256=file_sha(config['case_budget_path']), actual_http=len(sent),
@@ -474,10 +588,11 @@ def close_official(config, returncode, *, timed_out=False):
 
 
 def run_official(workspace, agent_snapshot, evidence, *, environment, registry_path,
-                 case_index, mode='case', shared_loop=None, deadline=600):
+                 case_index, mode='case', shared_loop=None, deadline=600, development=None):
     if shared_loop is not None: raise RuntimeBindingError('production_cannot_borrow_smoke_budget')
     config = prepare_official(workspace, agent_snapshot, evidence, environment=environment,
-        registry_path=registry_path, case_index=case_index, mode=mode, deadline=deadline)
+        registry_path=registry_path, case_index=case_index, mode=mode, deadline=deadline,
+        development=development)
     evidence = Path(config['evidence'])
     hook = evidence / 'host-hook'; hook.mkdir()
     # Site customization failure otherwise prints a warning and main continues.
@@ -548,26 +663,50 @@ def run_smoke(snapshot, workspace, evidence, shared_config, generation, environm
     from tools.loop_budget import SharedLoopBudget, SmokeLedgerAdapter
     _assert_loaded_source(snapshot)
     sha = agent_identity(snapshot)
-    shared = SharedLoopBudget(shared_config['path'], create=False, **shared_config['authority'])
+    development = None
+    if shared_config.get('dev') is True:
+        from tools.development_round_contract import load_contract
+        contract = load_contract(shared_config['contract_path'])
+        development = {name: shared_config[name] for name in ('authority_path', 'contract_path', 'contract_sha256')}
+        development.update(round_id=contract['round_id'], agent_commit=contract['agent']['commit'],
+            partition_id=shared_config.get('partition_id', generation))
+        development, contract, entry = _development_binding(development, snapshot, workspace, kind='smoke')
+        if generation != development['partition_id']:
+            raise RuntimeBindingError('development_smoke_partition_changed')
+        authority = _json(development['authority_path'])
+        if _no_links(shared_config['path']) != str(Path(authority['loop_root']) / 'total-budget.json'):
+            raise RuntimeBindingError('development_smoke_total_path_changed')
+        smoke_config = dict(mode='smoke', development=development, agent_snapshot=_no_links(snapshot),
+            workspace=_no_links(workspace), ledger_path=entry['local_path'])
+        ledger = _development_adapter(smoke_config, Ledger)
+        shared = ledger.shared
+    else:
+        shared = SharedLoopBudget(shared_config['path'], create=False, **shared_config['authority'])
     before = shared.summary()
-    calls = min(6, before['limits']['max_attempts']-before['attempts'])
-    if calls < 3: raise RuntimeBindingError('shared_remaining_cannot_fit_read_edit_finish')
+    available = min(6, before['limits']['max_attempts']-before['attempts'])
+    if available < 3: raise RuntimeBindingError('shared_remaining_cannot_fit_read_edit_finish')
+    calls = 6 if development else available
     evidence = Path(_no_links(evidence)); evidence.mkdir(parents=True, exist_ok=True)
     save_new(evidence / 'smoke-attempt.json', dict(generation=generation,
         snapshot_sha256=sha, shared_identity=before['identity'], before_actual_http=before['actual_http'],
         workspace=_no_links(workspace), max_http=calls, max_cny='3', once=True))
     workspace = Path(_no_links(workspace)); output = workspace / 'output/runtime-state'
     output.mkdir(parents=True, exist_ok=True)
-    local_path = evidence / 'preparation-ledger.json'
+    local_path = Path(entry['local_path']) if development else evidence / 'preparation-ledger.json'
     if local_path.exists() and _json(local_path)['records']:
         raise RuntimeBindingError('preparation_ledger_already_used')
-    local = Ledger(local_path, 3, calls, {'deepseek': calls})
-    ledger = SmokeLedgerAdapter(shared, local, generation)
+    if development:
+        local = ledger.local
+    else:
+        local = Ledger(local_path, 3, calls, {'deepseek': calls})
+        ledger = SmokeLedgerAdapter(shared, local, generation)
     config = dict(mode='smoke', evidence=str(evidence), ledger_path=str(local_path), max_calls=calls,
         case_budget_path=str(output / 'case-budget.json'), nonce=uuid.uuid4().hex)
+    if development:
+        config.update(development=development, agent_snapshot=_no_links(snapshot), workspace=str(workspace))
     budget = CaseBudget(seconds=600, token_limit=80000, max_calls=calls,
         state_path=config['case_budget_path'])
-    env = _environment(environment, workspace)
+    env = _environment(environment, workspace, development=development)
     old_env = os.environ.copy()
     try:
         os.environ.update(env)
@@ -606,5 +745,7 @@ def run_smoke(snapshot, workspace, evidence, shared_config, generation, environm
         disk_check=disk, interface_passed=typed and disk and report['termination']['kind']=='model_finished',
         production_instruction_override=True, snapshot_sha256=sha, accounting_closed=True,
         instruction_sha256=_sha((SYSTEM+SMOKE_SUFFIX).encode()))
+    if development:
+        result['development'] = deepcopy(development)
     save_new(evidence / 'smoke-runtime-receipt.json', result)
     return result

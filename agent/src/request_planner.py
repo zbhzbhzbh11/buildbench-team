@@ -147,7 +147,7 @@ class RequestPlanner:
         finalize_reason = finalize_reason or ('last_call' if remaining_calls == 1 else None)
         allowed_tools = ('finish',) if finalize_reason else None
         if finalize_reason:
-            phase, output = 'finalize', min(self.cap, 1024)
+            phase, output = 'finalize', 512
             reason = ('Last remaining model request: finish alone with explicit limitations.'
                 if finalize_reason == 'last_call' else
                 'Current request capacity approaches the remaining Token or cost budget: finish alone with explicit limitations.')
@@ -176,7 +176,8 @@ class RequestPlanner:
                 if (scope is None and workflow is not None and context.last_error != 'output_incomplete'
                         and not context.workflow.get('schema_correction')):
                     scope = workflow.request_action_scope(context)
-                    reason = 'candidate_execution' if scope else None
+                    reason = ('first_source_execution' if scope == ('read_file', 'record_diagnosis', 'finish')
+                        else 'candidate_execution' if scope else None)
                 allowed_tools = scope
                 status.pop('allowed_tools', None)
                 status.pop('request_scope_reason', None)
@@ -191,12 +192,17 @@ class RequestPlanner:
                         # Request-specific guidance must match its wire tools,
                         # not the workflow's broader checkpoint suggestions.
                         facts['repair_workflow']['expected_next_actions'] = list(scope)
-                        advice = ('Correct the indicated field using its local schema type and resubmit record_diagnosis alone from current visible evidence. '
-                            if reason == 'diagnosis_schema_correction' else
-                            'Use the accepted candidate plan and current exact source for apply_edits alone. ')
-                        advice += ('Only record_diagnosis, apply_edits and finish are available in this request. '
-                            'If a new essential fact blocks editing, submit a revised diagnosis with its precise open gap; its next request can read. '
-                            'The model must supply new_text/content; nothing is applied automatically. Finish remains unverified.')
+                        if reason == 'first_source_execution':
+                            advice = ('Read one directly relevant current source from first_source_execution.targets; '
+                                'omit evidence for this first read. Path hints are observed names, not registered gap IDs. '
+                                'Or record_diagnosis alone with a legitimate essential gap, or finish with limitations.')
+                        else:
+                            advice = ('Correct the indicated schema field and resubmit record_diagnosis alone from visible evidence. '
+                                if reason == 'diagnosis_schema_correction' else
+                                'Use the accepted plan and exact current source for apply_edits alone. ')
+                            advice += ('For a new essential fact, revise diagnosis with its precise open gap; the next request can read. '
+                                'Supply new_text/content; nothing is applied automatically. Finish remains unverified.')
+                        advice += ' Available tools: ' + ', '.join(scope) + '.'
                         facts['budget'].update(allowed_tools=list(scope), request_scope_reason=reason, recommendation=advice)
                     history[0]['content'] = encoded(facts)
             options = {'allowed_tools': allowed_tools} if allowed_tools else {}
@@ -260,7 +266,10 @@ class RequestPlanner:
         body = b''
         code = None
         # Build actual payload every time; never reserve the rejected candidates.
-        for level in range(3):
+        # The finish probe is compact. Rebuilding the selected finish at level
+        # zero used to expand it again and spend nearly the remaining balance.
+        # Keep exactly the same compact policy for probe and selected bytes.
+        for level in ((2,) if finalize_reason else range(3)):
             if level:
                 if level == 2:
                     # Context receives the actual history bytes left after fixed

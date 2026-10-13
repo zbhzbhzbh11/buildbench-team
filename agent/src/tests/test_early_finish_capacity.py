@@ -107,9 +107,10 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         self.assertTrue(capacity['normal_and_finish_fit_tokens'])
         self.assertLessEqual(capacity['normal_and_finish_reserved_tokens'], 40000)
         probes = capacity['finish_probe_adjustments']
-        self.assertGreater(len(probes), 1)
-        self.assertGreater(probes[0]['reserved_tokens'] + plan.metrics['reserved_tokens'], 40000)
-        self.assertLess(probes[-1]['reserved_tokens'], probes[0]['reserved_tokens'])
+        self.assertEqual(probes[0]['level'], 2)
+        self.assertEqual(probes[0]['max_output'], 512)
+        self.assertEqual(probes[0]['reserved_tokens'], probes[0]['input_bytes'] + 512 + 512)
+        self.assertLessEqual(probes[0]['reserved_tokens'] + len(plan.body) + 512 + plan.max_output, 40000)
         self.assertEqual(self.context.audit, before)
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
         self.assertEqual(plan.body, self.provider.prepare(SYSTEM, plan.history, plan.max_output))
@@ -128,7 +129,12 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         capacity = plan.metrics['finish_capacity']
         self.assertTrue(capacity['normal_and_finish_fit_cost'])
         self.assertLessEqual(capacity['normal_and_finish_reserved_cny'], .093)
-        self.assertGreater(len(capacity['finish_probe_adjustments']), 1)
+        probe = capacity['finish_probe_adjustments'][0]
+        self.assertEqual(probe['level'], 2)
+        self.assertEqual(probe['reserved_tokens'], probe['input_bytes'] + 512 + 512)
+        expected_cost = ((len(plan.body) + probe['input_bytes'] + 2*512)*2
+            + (plan.max_output + probe['max_output'])*8) / 1000000
+        self.assertEqual(capacity['normal_and_finish_reserved_cny'], expected_cost)
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
 
     def test_finish_keeps_an_applied_candidate_stale_and_unverified(self):
@@ -164,6 +170,22 @@ class EarlyFinishCapacityTests(unittest.TestCase):
     def test_real_cost_capacity_can_select_finish_without_token_pressure(self):
         self.ledger = Ledger(self.root / 'tight-cost.json', max_cny=.08)
         budget = CaseBudget(token_limit=80000)
+        plan = self.plan(budget)
+        # The compact native finish now leaves a normal request plus finish
+        # affordable at .08. Count both actual frozen payloads and outputs.
+        self.assertIsNone(plan.allowed_tools)
+        self.assertIsNone(plan.code)
+        self.assertTrue(plan.metrics['finish_capacity']['normal_request_fits'])
+        self.assertTrue(plan.metrics['finish_capacity']['normal_and_finish_fit_tokens'])
+        self.assertTrue(plan.metrics['finish_capacity']['normal_and_finish_fit_cost'])
+        probe = plan.metrics['finish_capacity']['finish_probe_adjustments'][0]
+        actual_cost = ((len(plan.body) + probe['input_bytes'] + 2*512)*2
+            + (plan.max_output + probe['max_output'])*8) / 1000000
+        self.assertEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_cny'], actual_cost)
+        self.assertLessEqual(actual_cost, .08)
+        # A lower real monetary limit still preserves finish and rejects the
+        # unaffordable combination without increasing either budget.
+        self.ledger = Ledger(self.root / 'finish-cost.json', max_cny=.07)
         plan = self.plan(budget)
         self.assert_real_finish(plan, budget, 'cost_capacity')
         self.assertTrue(plan.metrics['finish_capacity']['normal_request_fits'])

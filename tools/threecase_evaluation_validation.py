@@ -230,6 +230,23 @@ def probe_dependencies(row, control, configuration, output, host_clock, docker_c
 
 def candidate_meter_check(meter, case_id):
     state=meter.summary(); attempts=state['attempts']
+    if state.get('development') is True:
+        try:
+            projection=[item for item in attempts if item['round_id']==state['round_id']]
+            keys=[(item['round_id'],item['case_id']) for item in attempts]
+            if (state.get('schema_version')!='agent-development-build-meter.1'
+                    or state['max_build_calls']!=6 or state['max_concurrency']!=1
+                    or state['case_id']!=case_id or state['active_or_uncertain']
+                    or state['build_calls']!=len(attempts) or len(attempts)>6
+                    or state['round_attempts']!=projection or len(keys)!=len(set(keys))
+                    or any(item['kind']!='candidate' or item.get('cleanup_confirmed') is not True
+                           or item['status'] in ('reserved','running')
+                           or json.loads(item['identity'])['case_id']!=item['case_id'] for item in attempts)
+                    or any(item['case_id']==case_id for item in projection)):
+                raise ValueError('development_candidate_meter_invalid')
+        except (KeyError,TypeError,ValueError) as exc:
+            raise ValidationHardStop('development_candidate_meter_cap_binding_or_cleanup_invalid') from exc
+        return state
     if state['max_build_calls']!=6 or state['active_or_uncertain'] or len(attempts)<3:
         raise ValidationHardStop('candidate_meter_cap_or_running_slot_invalid')
     if any(item['kind']!='baseline' or item.get('cleanup_confirmed') is not True or item['status']!='build_failed' for item in attempts[:3]):
