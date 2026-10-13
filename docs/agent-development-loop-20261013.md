@@ -43,4 +43,6 @@ RED/GREEN、四份完整回归、打包失败及通过日志、历史审计、�
 
 首个round-0001合同在prepare前的身份核对发现宿主误拒绝：核验器扫描manifest全部version字段，把Agent的0.4.13与protocol的0.1混合比较。完整manifest离线RED复现，最小改为限定Agent映射并规范CRLF读取；受影响宿主Windows/Linux各287项重新通过，实际65文件包与Agent受测提交`d3beb016959a4a41ed5702d1c99ca47e5e113cb2`再次一致。正式Agent及包不变，旧合同和失败保留。该世代无生产请求、无账本round注册、无完整构建。接下来建立round-0002，宿主修复提交与Agent受测提交分别记录，不改COMMIT常量绕过旧限制。
 
+round-0002的prepare因宿主只读`input/task.json`而失败；可信正式原树使用`input/case.json`。新增原生main、host.prepare、case覆盖task以及冻结输入SHA负面RED/GREEN，不给参测Case造文件；host/runtime共用正式`Workspace.load(development=False)`的元数据行为。正式Agent和包不变。完整宿主双平台各294项重跑退出0（Windows跳过3、Linux跳过23）。旧阶段、原树和失败目录保留；该次新增真实HTTP=0、候选构建=0、总账本未注册round。原始全部相邻时钟记录最大偏差Windows4.7668ms、WSL0.0022ms，阶段因输入检查失败，尚不代表冻结30秒门禁通过。新建round-0003重新推进冻结，不重试旧phase。
+
 本地提交后核对Git archive、当前源码和包，创建唯一round合同，执行冻结前后完整100ms门禁、新真实DeepSeek冒烟和固定三例。任何超100ms、身份或账本不可信等硬停止按授权报告blocked，不将离线通过写成真实修复成功。

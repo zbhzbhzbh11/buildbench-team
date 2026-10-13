@@ -225,6 +225,12 @@ def _development_contract(development):
     return dev, contract
 
 
+def workspace_case_id(workspace):
+    """Bind the same merged Case metadata used by the official main entry."""
+    from src.case_loader import Workspace
+    return Workspace.load(Path(workspace), development=False).metadata.get('case_id')
+
+
 def _development_binding(development, snapshot, workspace, *, case_index=None, case_id=None, kind='case'):
     """Require a validated round and its exact native execution partition."""
     dev, contract = _development_contract(development)
@@ -243,7 +249,7 @@ def _development_binding(development, snapshot, workspace, *, case_index=None, c
             or Decimal(entry['max_cny']) != (3 if kind == 'smoke' else 1)):
         raise RuntimeBindingError('development_partition_binding_mismatch')
     if kind == 'case' and (contract['case_ids'][case_index-1] != case_id
-            or _json(expected_workspace / 'input/task.json').get('case_id') != case_id):
+            or workspace_case_id(expected_workspace) != case_id):
         raise RuntimeBindingError('development_case_identity_changed')
     files = {p.relative_to(snapshot).as_posix(): file_sha(p) for p in Path(snapshot).rglob('*') if p.is_file()}
     if files != contract['agent']['files']:

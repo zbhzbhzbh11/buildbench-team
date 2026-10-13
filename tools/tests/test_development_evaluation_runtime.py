@@ -116,6 +116,35 @@ class DevelopmentRuntimeTests(unittest.TestCase):
         self.assertFalse(Path(self.fixture.bindings[0]['ledger_path']).parent.joinpath('production-attempt.json').exists())
 
     def test_actual_main_charges_local_partition_and_total_before_transport(self):
+        self.execute_official_main()
+
+    def test_case_only_metadata_runs_the_actual_official_main(self):
+        home = Path(self.fixture.bindings[0]['workspace']) / 'input'
+        (home / 'task.json').rename(home / 'case.json')
+        self.assertFalse((home / 'task.json').exists())
+        try:
+            self.execute_official_main()
+        except runtime.RuntimeBindingError as exc:
+            self.fail('Official case-only metadata was refused: ' + str(exc))
+        self.assertFalse((home / 'task.json').exists())
+
+    def test_case_metadata_wins_over_conflicting_valid_task_in_actual_main(self):
+        home = Path(self.fixture.bindings[0]['workspace']) / 'input'
+        (home / 'case.json').write_text('{"case_id":"case-1"}', encoding='utf-8')
+        (home / 'task.json').write_text('{"case_id":"conflicting-task","extra":"task data"}', encoding='utf-8')
+        try:
+            self.execute_official_main()
+        except runtime.RuntimeBindingError as exc:
+            self.fail('Official case metadata precedence was refused: ' + str(exc))
+
+    def test_wrong_case_metadata_cannot_be_overridden_by_matching_task(self):
+        home = Path(self.fixture.bindings[0]['workspace']) / 'input'
+        (home / 'case.json').write_text('{"case_id":"different-case"}', encoding='utf-8')
+        with self.assertRaisesRegex(runtime.RuntimeBindingError, 'development_case_identity_changed'):
+            self.prepare()
+        self.assertFalse(Path(self.fixture.bindings[0]['ledger_path']).parent.joinpath('production-attempt.json').exists())
+
+    def execute_official_main(self):
         config = self.prepare()
         seen = []
         class Response(io.BytesIO):
@@ -140,6 +169,7 @@ class DevelopmentRuntimeTests(unittest.TestCase):
         self.assertEqual(closed['development_budget']['known_actual_tokens'], 110)
         report = runtime._json(Path(config['workspace']) / 'output/runtime-state/run-report.json')
         self.assertEqual(report['code_commit'], 'c' * 40)
+        self.assertEqual(report['case']['case_id'], 'case-1')
         local = runtime._json(config['ledger_path'])
         self.assertEqual(local['limits'], {'max_cny': '1', 'max_attempts': 12,
                                          'provider_limits': {'deepseek': 12}})

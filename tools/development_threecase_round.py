@@ -124,7 +124,7 @@ class DevelopmentEvaluation(host.Evaluation):
             bound=host.workspace_binding(original)
             host.verify_workspace(target,bound,source_must_be_original=True)
             workspace_bindings[str(index)]=bound
-            if host.read(target/'input/task.json').get('case_id')!=self.case_ids[index-1]:
+            if runtime.workspace_case_id(target)!=self.case_ids[index-1]:
                 raise ValueError('development_cloned_case_identity_changed')
             seed=self.raw/'seeds'/str(index)/'budget-ledger.json'
             Ledger(seed,1,12,{'deepseek':12})

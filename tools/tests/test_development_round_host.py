@@ -110,6 +110,43 @@ class DevelopmentRoundHostTests(unittest.TestCase):
             self.host.clone_original_workspace(original, target)
 
     def test_prepare_creates_new_canonical_zero_ledgers_from_original_workspaces(self):
+        self.prepare_original_workspace_fixture()
+
+    def test_case_only_originals_prepare_without_manufacturing_task_metadata(self):
+        try:
+            self.prepare_original_workspace_fixture(metadata='case.json')
+        except FileNotFoundError as exc:
+            self.fail('Official case-only input caused a fabricated task-path requirement: ' + str(exc))
+
+    def test_prepare_uses_case_metadata_when_valid_task_disagrees(self):
+        self.prepare_original_workspace_fixture(metadata='case.json', conflicting_task=True)
+
+    def test_prepare_refuses_wrong_case_even_when_task_matches_the_contract(self):
+        with self.assertRaisesRegex(ValueError, 'development_cloned_case_identity_changed'):
+            self.prepare_original_workspace_fixture(metadata='case.json', wrong_case=True)
+
+    def test_case_metadata_precedence_does_not_relax_frozen_input_hashes(self):
+        from tools import threecase_evaluation_runtime as runtime
+        original = self.fixture.root / 'metadata-original'
+        (original / 'input').mkdir(parents=True)
+        (original / 'work/repo/input').mkdir(parents=True)
+        (original / 'work/repo/input/source.c').write_bytes(b'int value = 1;\n')
+        (original / 'input/initial-build.log').write_bytes(b'source.c: error: original failure\n')
+        (original / 'input/case.json').write_text('{"case_id":"bound-case"}', encoding='utf-8')
+        task = original / 'input/task.json'
+        task.write_text('{"case_id":"lower-priority-task"}', encoding='utf-8')
+        binding = legacy.workspace_binding(original)
+        target = self.fixture.root / 'metadata-copy'
+        self.host.clone_original_workspace(original, target)
+        legacy.verify_workspace(target, binding, source_must_be_original=True)
+        self.assertEqual(runtime.workspace_case_id(target), 'bound-case')
+        (target / 'input/task.json').write_text('{"case_id":"changed-task"}', encoding='utf-8')
+        self.assertEqual(runtime.workspace_case_id(target), 'bound-case')
+        with self.assertRaisesRegex(ValueError, 'production_immutable_input_changed'):
+            legacy.verify_workspace(target, binding, source_must_be_original=True)
+        self.assertEqual(task.read_text(encoding='utf-8'), '{"case_id":"lower-priority-task"}')
+
+    def prepare_original_workspace_fixture(self, *, metadata='task.json', conflicting_task=False, wrong_case=False):
         fixture = budget_fixture.DevelopmentLoopBudgetTests(methodName='runTest')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -124,7 +161,11 @@ class DevelopmentRoundHostTests(unittest.TestCase):
             (original/'input').mkdir(parents=True)
             (original/'work/repo/input').mkdir(parents=True)
             (original/'output/runtime-state').mkdir(parents=True)
-            (original/'input/task.json').write_text(json.dumps({'case_id':case_id}),encoding='utf-8')
+            selected_id='wrong-case' if wrong_case and index==1 else case_id
+            (original/'input'/metadata).write_text(json.dumps({'case_id':selected_id}),encoding='utf-8')
+            if conflicting_task or wrong_case:
+                (original/'input/task.json').write_text(json.dumps({'case_id':case_id if wrong_case else 'task-conflict'}),encoding='utf-8')
+            (original/'input/initial-build.log').write_text('source.c:1: error: original failure\n',encoding='utf-8')
             (original/'work/repo/input/source.c').write_bytes(b'int original = 1;\n')
             (original/'output/runtime-state/closed.json').write_bytes(b'old closed runtime')
             rows.append({'case_id':case_id,'prepared':{'workspace':str(original)}})
@@ -169,6 +210,10 @@ class DevelopmentRoundHostTests(unittest.TestCase):
             self.assertEqual(state['records'],[])
             self.assertEqual(state['limits'],{'max_attempts':12,'max_cny':'1','provider_limits':{'deepseek':12}})
             self.assertFalse((home/'output/runtime-state/closed.json').exists())
+            self.assertEqual((home/'input'/metadata).read_bytes(),
+                (fixture.root/'original'/str(index)/'input'/metadata).read_bytes())
+            if metadata=='case.json' and not conflicting_task:
+                self.assertFalse((home/'input/task.json').exists())
             self.assertEqual((fixture.root/'original'/str(index)/'output/runtime-state/closed.json').read_bytes(),b'old closed runtime')
         total=subject.shared().summary()
         self.assertEqual(total['actual_http'],0)
