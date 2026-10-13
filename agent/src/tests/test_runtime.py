@@ -290,11 +290,13 @@ class RuntimeTests(unittest.TestCase):
 
     def test_overlapping_reads_count_new_coverage_and_duplicate_has_zero_progress(self):
         (self.file.parent/'long.c').write_text('abcdef'*2000,encoding='utf-8')
+        # Exercise read-cache semantics inside the legal locate window. The
+        # diagnosis checkpoint's rejection of redundant reads has its own tests.
         report,provider,_=self.run_script([
             {'action':'read_file','path':'input/long.c','offset':0,'limit':1000},
             {'action':'read_file','path':'input/long.c','offset':500,'limit':1000},
             {'action':'read_file','path':'input/long.c','offset':500,'limit':1000},
-            {'action':'finish','message':'missing evidence'}])
+            {'action':'finish','message':'missing evidence'}],checkpoint_rounds=4)
         self.assertEqual([r['new_source_chars'] for r in report.get('progress',[])[:3]],[1000,500,0])
         latest=provider.histories[3]
         outputs=[json.loads(x['output']) for x in latest if x.get('type')=='function_call_output']

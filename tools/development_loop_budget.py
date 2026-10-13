@@ -6,6 +6,7 @@ for writing. Exclusive intent and immutable round bindings prevent reseeding.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from decimal import Decimal
 import json
@@ -614,6 +615,43 @@ class DevelopmentLoopBudget(SharedLoopBudget):
             raise BudgetError('development_round_result_invalid') from None
 
 
+class _PlanningStore:
+    """An in-memory copy for the unchanged formal Ledger.preview formula."""
+    def __init__(self, state):
+        self._state = deepcopy(state)
+
+    def lock(self):
+        return nullcontext()
+
+    def read(self):
+        return deepcopy(self._state)
+
+
+class _DevelopmentPlanningView:
+    """A temporary estimate; it has no reservation or settlement interface."""
+    def __init__(self, shared, state, partition_id, local_state):
+        self._shared = shared
+        self._state = deepcopy(state)
+        self._partition_id = partition_id
+        self._local = object.__new__(Ledger)
+        self._local.store = _PlanningStore(local_state)
+        self._active = True
+
+    def preview(self, *args):
+        if not self._active:
+            raise BudgetError('development_planning_view_expired')
+        _, _, estimated = self._shared._args(*args)
+        entry = self._state['generations'][self._partition_id]
+        if args[1] != ('smoke' if entry['kind'] == 'smoke' else 'case1'):
+            raise BudgetError('development_partition_stage_changed')
+        outer = self._shared._preview_partition(self._state, self._partition_id, estimated)
+        local = self._local.preview(*args[:4], 2, 8, args[6])
+        outer['remaining_cny'] = min(outer['remaining_cny'], local['remaining_cny'])
+        if outer['fits'] and not local['fits']:
+            outer.update(fits=False, code=local['code'])
+        return outer
+
+
 class DevelopmentLedgerAdapter(SmokeLedgerAdapter):
     def __init__(self, shared, local, partition_id):
         if not isinstance(shared, DevelopmentLoopBudget) or not isinstance(local, Ledger):
@@ -624,6 +662,23 @@ class DevelopmentLedgerAdapter(SmokeLedgerAdapter):
         if str(_absolute(local.store.path)) != entry['local_path']:
             raise BudgetError('development_partition_path_changed')
         # get_partition already reconciles all local bytes; binding is read only.
+
+    @contextmanager
+    def planning_view(self):
+        """Read once for one unsent plan; real accounting always reads afresh.
+
+        Release both locks before yielding. Concurrent consumption may make the
+        estimate stale; reserve/mark_sent/settle retain their authoritative checks.
+        """
+        with self.shared.store.lock():
+            state = self.shared._read()
+            with self.local.store.lock():
+                local = self.local._validate(self.local.store.read() or {})
+                view = _DevelopmentPlanningView(self.shared, state, self.partition_id, local)
+        try:
+            yield view
+        finally:
+            view._active = False
 
     def preview(self, *args):
         _, _, estimated = self.shared._args(*args)

@@ -182,7 +182,10 @@ class ContextManager:
         self.groups.append({'messages': deepcopy(model), 'source_versions': refs})
         if batch_targets:
             self.latest_source_targets = batch_targets
-        self.last_receipts = deepcopy(shown)
+        # Compact views can omit native call/output pairs. Keep each receipt's
+        # actual tool owner so a later diagnosis refusal is not an edit failure.
+        self.last_receipts = [{**deepcopy(receipt), 'tool':call.name}
+            for call,receipt in zip(batch.calls,shown)]
         self.last_actions = [x.name for x in batch.calls]
         self.last_error = batch.error
 
@@ -250,6 +253,41 @@ class ContextManager:
                 pieces.append({k:fragment[k] for k in ('offset','end_offset','content')})
         return pieces
 
+    def _failure_source_ranges(self, path, state):
+        """Keep bounded originals around source lines named in the real log.
+
+        Line numbers are usable only in an observed prefix starting at zero.
+        A log reference beyond that prefix never manufactures source text.
+        """
+        if '.pc' in path.split('/') and not self._path_mention(path, self._failure_evidence_text()):
+            return []
+        prefix = next((piece for piece in self._observed_pieces(state) if piece['offset'] == 0), None)
+        if not prefix:
+            return []
+        parts = path.split('/')
+        aliases = '|'.join(re.escape('/'.join(parts[-length:])) for length in range(len(parts),0,-1))
+        text = self._failure_evidence_text()
+        referenced = {int(line) for line in re.findall(
+            r'(?<![\w.-])(?:' + aliases + r'):(\d+)(?::\d+)?\b', text)}
+        referenced.update(int(line) for line in re.findall(
+            r'File\s+[\"\'](?:[^\"\']*/)?(?:' + aliases + r')[\"\'],\s*line\s+(\d+)', text))
+        # Compiler/traceback locations use physical source lines. Unicode line
+        # separators inside a comment/string must not shift those line numbers.
+        lines = re.findall(r'[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$',prefix['content'])
+        offsets = [0]
+        for line in lines:
+            offsets.append(offsets[-1]+len(line))
+        ranges = []
+        for number in sorted(referenced):
+            if not 1 <= number <= len(lines):
+                continue
+            start, end = offsets[max(0,number-4)], offsets[min(len(lines),number+3)]
+            if end-start > 2048:
+                start = max(start,offsets[number-1]-512)
+                end = min(end,start+2048)
+            ranges.append([start,end])
+        return ranges
+
     def _deduplicate_group_sources(self, selected, groups):
         ranges = {}
         for group in groups:
@@ -286,7 +324,7 @@ class ContextManager:
     def _required_source_pieces(self, path, state):
         """Retain observed originals required by the current typed judgment."""
         pieces = self._observed_pieces(state)
-        ranges = []
+        ranges = self._failure_source_ranges(path,state)
         total = state.get('total')
         if (type(total) is int and total <= 2048 and self._path_mention(path, self._failure_evidence_text())):
             ranges.append([0,total])
@@ -404,9 +442,9 @@ class ContextManager:
         for index, receipt in enumerate(facts['latest_tool_receipts']):
             if (receipt.get('ok') is True and diagnosis.get('id')
                     and receipt.get('id') == diagnosis['id']
-                    and {k:v for k,v in receipt.items() if k != 'ok'} == {k:v for k,v in diagnosis.items() if k != 'ok'}):
+                    and {k:v for k,v in receipt.items() if k not in ('ok','tool')} == {k:v for k,v in diagnosis.items() if k != 'ok'}):
                 facts['latest_tool_receipts'][index] = {'ok': True, 'id': diagnosis['id'],
-                    'diagnosis_ref': 'current_diagnosis'}
+                    'tool':receipt.get('tool','record_diagnosis'), 'diagnosis_ref': 'current_diagnosis'}
 
     def _finish_facts(self, facts):
         """Closing needs candidate status and unresolved state, not read/edit context."""
@@ -442,6 +480,12 @@ class ContextManager:
         facts['candidate'] = {k:v for k,v in facts['candidate'].items() if k in (
             'baseline_sha256','candidate_sha256','modified_paths','verification_status',
             'input_sha256','environment_sha256','target_arch')}
+        committed = next((receipt for receipt in reversed(self.edit_receipts)
+            if receipt.get('ok') is True and receipt.get('status') == 'committed'
+            and receipt.get('candidate_sha256') == self.candidate.get('candidate_sha256')), None)
+        if committed:
+            facts['candidate']['committed_transaction'] = {key:deepcopy(committed[key]) for key in (
+                'transaction_id','status','candidate_sha256','modified_paths')}
         facts['latest_tool_receipts'] = [receipt for receipt in facts['latest_tool_receipts'] if not receipt.get('ok')]
         self.visible = {}
         self.visible_log_lines = set()
@@ -551,7 +595,7 @@ class ContextManager:
                     window['text_clipped'] = window.get('text_clipped',False) or window['text'] != original
                 initial['log_windows'] = [window for window in initial['log_windows'] if window['text']]
                 facts['candidate'] = {k:v for k,v in facts['candidate'].items()
-                    if k in ('baseline_sha256','candidate_sha256','modified_paths','verification_status')}
+                    if k in ('baseline_sha256','candidate_sha256','modified_paths','verification_status','committed_transaction')}
                 if facts['budget'].get('workflow_phase') == facts['budget'].get('phase'):
                     facts['budget'].pop('workflow_phase',None)
                 if 'recommendation' in facts['budget']:

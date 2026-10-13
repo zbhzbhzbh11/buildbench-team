@@ -199,6 +199,13 @@ class RepairWorkflow:
             return gap_scope
         if self.phase=='diagnose' and self.first_source_execution(context):
             return ('read_file','record_diagnosis','finish')
+        checkpoint = self._diagnosis_checkpoint_scope(context)
+        if checkpoint:
+            return checkpoint
+        if (self.phase=='check' and context.candidate.get('modified_paths')
+                and not self.pending_recovery and not self.plan
+                and not any(g['status'] in ('open','still_open') for g in self.gaps)):
+            return ('read_file','record_diagnosis','apply_edits','finish')
         record=getattr(context,'diagnosis',{})
         if (self.phase!='candidate' or not self.plan or not self.active_diagnosis_effective
                 or record.get('id')!=self.active_diagnosis
@@ -230,6 +237,30 @@ class RepairWorkflow:
             return None
         return ('apply_edits','record_diagnosis','finish')
 
+    def _diagnosis_checkpoint_scope(self,context):
+        """An observed checkpoint asks for judgment, not unrelated exploration."""
+        if (self.phase!='diagnose' or not context.sources or self.pending_recovery
+                or self.plan or context.candidate.get('modified_paths')
+                or context.diagnosis.get('status')=='stale_after_source_change'
+                or any(g['status'] in ('open','still_open') for g in self.gaps)
+                or not context._cited_log_lines().issubset(context.visible_log_lines)):
+            return None
+        from .context_manager import merged
+        needs_source = False
+        for path,state in context.sources.items():
+            if context.current_versions.get(path)!=state['sha256']:
+                return None
+            visible=merged([[part['offset'],part['end_offset']] for part in context.visible.get(path,[])])
+            observed=state['observed_ranges']
+            if any(not any(a<=start and b>=end for a,b in visible) for start,end in observed):
+                needs_source=True
+            total=state.get('total')
+            if type(total) is not int or not any(a==0 and b==total for a,b in merged(observed)):
+                needs_source=True
+        if needs_source:
+            return ('read_file','record_diagnosis','apply_edits','finish')
+        return ('record_diagnosis','apply_edits','finish')
+
     def _gap_action_scope(self,context):
         """Expose accepted discriminator tools without authorizing their targets.
 
@@ -259,7 +290,34 @@ class RepairWorkflow:
             return 'gap_evidence'
         if self.phase=='diagnose' and self.first_source_execution(context):
             return 'first_source_execution'
+        checkpoint=self._diagnosis_checkpoint_scope(context)
+        if checkpoint:
+            return 'source_completion' if 'read_file' in checkpoint else 'diagnosis_checkpoint'
+        if self.phase=='check' and self.request_action_scope(context):
+            return 'candidate_check'
         return 'candidate_execution' if self.request_action_scope(context) else None
+
+    def omitted_observed_source_read(self,decision,context):
+        """One current observed range may need rehydration after compression.
+
+        A never-read tail, a changed hash, or a supplied illegal gap ID cannot
+        use this route. Existing pending recovery and gap rules remain separate.
+        """
+        if (decision.get('action')!='read_file' or decision.get('evidence')
+                or any(g['status'] in ('open','still_open') for g in self.gaps)):
+            return False
+        target=canonical_target(decision)
+        source=context.sources.get(target['path'],{})
+        start,limit,total=target['offset'],target['limit'],source.get('total')
+        if (type(start) is not int or type(limit) is not int or start<0 or not 1<=limit<=65536
+                or context.current_versions.get(target['path'])!=source.get('sha256')):
+            return False
+        end=min(start+limit,total) if type(total) is int else start+limit
+        if start>=end or not any(a<=start and b>=end for a,b in source.get('observed_ranges',[])):
+            return False
+        from .context_manager import merged
+        visible=merged([[part['offset'],part['end_offset']] for part in context.visible.get(target['path'],[])])
+        return not any(a<=start and b>=end for a,b in visible)
 
     def redundant_candidate_read(self,decision,context):
         """Recognize only already observed, currently visible exact read ranges."""
@@ -333,6 +391,8 @@ class RepairWorkflow:
             return 'Read only the current exact range needed to correct the rejected edit.'
         if self.phase=='check' and name=='read_file' and decision.get('path') in context.candidate.get('modified_paths',[]):
             return None
+        if self.omitted_observed_source_read(decision,context):
+            return 'Restore only this exact previously observed current range omitted by compression.'
         evidence=decision.get('evidence')
         if not evidence and self._gap_action_scope(context):
             self.reject_evidence('active_gap_required',decision,context)
@@ -494,6 +554,14 @@ class RepairWorkflow:
         if name=='apply_edits' and receipt.get('modified_paths'):
             self.candidate_state='unverified'
             self.pending_recovery.clear()
+            if self.plan and all(any(
+                    edit['path']==change['path'] and edit['kind']==change.get('kind','edit')
+                    and (edit['kind']=='create' or edit.get('expected_sha256')==change.get('sha256'))
+                    and (edit['kind']!='edit' or edit.get('old_text')==change.get('old_text'))
+                    for edit in decision.get('edits',[])) for change in self.plan['changes']):
+                # Only exact fully submitted plans retire. Partial or narrower
+                # edits leave the remaining plan and its recovery routes intact.
+                self.plan=None
             self.round_progress+=1
             if self.first_applied is None:
                 self.first_applied=deepcopy(event)

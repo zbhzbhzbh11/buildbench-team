@@ -23,7 +23,8 @@ def gap_schema():
     text={'type':'string','minLength':1,'maxLength':1200}
     target=obj({'tool':choices(['list_files','read_file','read_log_window','search_text','search_knowledge']),
         'prefix':{'type':'string','maxLength':1200},'path':text,'query':text,'pattern':text,'stage':text,
-        **{k:{'type':'integer','minimum':0 if k=='offset' else 1,'maximum':10000000} for k in ('offset','limit','start','count')}},['tool'])
+        **{k:{'type':'integer','minimum':0 if k=='offset' else 1,
+              'maximum':100 if k=='count' else 10000000} for k in ('offset','limit','start','count')}},['tool'])
     return obj({'id':{'type':'string','minLength':1,'maxLength':40},'question':text,'target':target,
         'expected_discriminator':text,'status':choices(['open','answered','contradicted','still_open','unavailable']),
         'resolution':{'type':'string','maxLength':1200}},['id','question','target','expected_discriminator','status'])
@@ -61,12 +62,13 @@ def specs():
     definitions = [
         ('list_files', "List input/... by lexical prefix (omit/''=all); offset paths, limit<=200.",
              obj({'prefix':string,'offset':integer,'limit':integer,'evidence':evidence})),
-        ('read_file', 'Canonical UTF-8 input/... by Unicode offset; limit<=65536 (default8192). Replace needs all pages at one sha256.',
+        ('read_file', 'UTF-8 input/... by Unicode offset; limit<=65536 (default8192). Replace needs all pages at one sha256.',
              obj({'path':string,'offset':integer,'limit':integer,'evidence':evidence},['path'])),
         ('search_text', 'Literal UTF-8 query. pattern: glob/exact file/known directory[/] recursively. matched_files/searched_files(partial)/skipped_files counts. No full coverage.',
              obj({'query':string,'pattern':string,'evidence':evidence},['query'])),
         ('read_log_window', 'Immutable initial log by physical line; count<=100.',
-             obj({'start':integer,'count':integer,'evidence':evidence},['start'])),
+             obj({'start':{'type':'integer','minimum':1},
+                  'count':{'type':'integer','minimum':1,'maximum':100},'evidence':evidence},['start'])),
         ('record_diagnosis', 'ALONE: cited unverified judgment. fill_gap<=3 exact targets/discriminators; candidate: current old_text/mechanism/effect/risk/build questions. Legacy accepted.',
              obj({'diagnosis':diagnosis},['diagnosis'])),
         ('search_knowledge', 'Concrete gap after current evidence; untrusted references or no matches.',

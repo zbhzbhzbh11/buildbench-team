@@ -73,6 +73,19 @@ class RequestPlanner:
     def plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
              output_price, pricing_basis, remaining_calls, workflow=None):
         options = dict(stage=stage, input_price=input_price, output_price=output_price,
+            pricing_basis=pricing_basis, remaining_calls=remaining_calls, workflow=workflow)
+        planning_view = getattr(ledger, 'planning_view', None)
+        if callable(planning_view):
+            # All variants are unsent estimates of one request. The original
+            # ledger remains responsible for fresh reserve/send/settle checks.
+            # A view expires when this plan returns, including on failure.
+            with planning_view() as preview:
+                return self._plan_requests(provider, prompt, context, case_budget, preview, **options)
+        return self._plan_requests(provider, prompt, context, case_budget, ledger, **options)
+
+    def _plan_requests(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
+                       output_price, pricing_basis, remaining_calls, workflow=None):
+        options = dict(stage=stage, input_price=input_price, output_price=output_price,
             pricing_basis=pricing_basis, remaining_calls=remaining_calls)
         normal = self._plan(provider, prompt, context, case_budget, ledger,
             **options, workflow=workflow)
@@ -218,6 +231,19 @@ class RequestPlanner:
                                 'include an explicit reason. Discovered path hints are not gap IDs. '
                                 'Then record_diagnosis alone with the observed discriminator, or finish with limitations. '
                                 'Existing read, version and recovery limits still apply.')
+                        elif reason == 'diagnosis_checkpoint':
+                            advice = ('Record an evidence-bound diagnosis alone, apply_edits alone with a strictly legal inline diagnosis, '
+                                'or finish. Current source originals are visible. For a new essential fact, register its precise open gap '
+                                'in a lawful diagnosis; the following request can expose that evidence tool.')
+                        elif reason == 'source_completion':
+                            advice = ('Prefer an evidence-bound diagnosis or local candidate from current visible originals. '
+                                'An omitted previously observed current range can be rehydrated with read_file without evidence. '
+                                'For a never-read range or independent fact, record a precise legitimate open gap first; '
+                                'do not invent gap IDs. Existing source, read-window and transaction limits still apply.')
+                        elif reason == 'candidate_check':
+                            advice = ('The candidate has an actual committed edit and is unverified. Read only necessary current-source '
+                                'consistency ranges, propose a justified related change through the existing guards, '
+                                'or finish with the actual committed state and independent build limitations.')
                         else:
                             advice = ('Correct the indicated schema field and resubmit record_diagnosis alone from visible evidence. '
                                 if reason == 'diagnosis_schema_correction' else

@@ -185,7 +185,13 @@ class SemanticDiagnosisRecoveryTests(unittest.TestCase):
         self.assert_prior_recovery('mismatch')
 
     def test_candidate_original_invisible_remains_real_source_recovery(self):
-        source = SOURCE + b'/* filler */\n' * 800
+        # The real failure names line1. Its protected causal window must not be
+        # mistaken for an omitted edit original. Place this observed original
+        # beyond that window so the missing-original guard is actually exercised.
+        prefix = b'/* unrelated prefix */\n' * 200
+        source = prefix + SOURCE + b'\n' + b'/* filler */\n' * 800
+        self.assertGreater(len(prefix),2048)
+        self.assertLess(len(prefix)+len(SOURCE),8192)
         self.harness.fixture.file.write_bytes(source)
         action = self.valid_inline()
         action['edits'][0]['expected_sha256'] = digest(source)
