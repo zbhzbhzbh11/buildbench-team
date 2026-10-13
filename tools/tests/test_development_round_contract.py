@@ -58,6 +58,16 @@ class DevelopmentContractTests(unittest.TestCase):
         self.assertFalse((self.root / 'total-budget.json').exists())
         self.assertFalse((self.root / 'native').exists())
 
+    def test_environment_resume_is_never_an_unvalidated_contract_extension(self):
+        for value in (True, {}, {'path':str(self.root/'missing.json'), 'sha256':'a'*64},
+                      {'path':'relative.json', 'sha256':'a'*64}):
+            with self.subTest(value=value):
+                data = deepcopy(self.contract)
+                data['environment_resume'] = value
+                self.write(self.path, data)
+                with self.assertRaises(ValueError):
+                    self.c.load_contract(self.path)
+
     def test_namespace_cache_and_rebound_partition_fail(self):
         for field, change in (
             ('files', lambda d: d['agent']['files'].update({'agent/src/main.py': 'e' * 64})),

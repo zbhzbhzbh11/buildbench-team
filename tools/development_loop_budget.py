@@ -306,6 +306,11 @@ class DevelopmentLoopBudget(SharedLoopBudget):
         if authority_sha != self.authority_sha256 or intent != self.intent or history_sha != self.identity['history_sha256']:
             raise BudgetError('development_authority_or_intent_changed')
         for round_id, entry in state['rounds'].items():
+            if entry.get('environment_resume') is not None:
+                contract, _ = _document(entry['contract_path'])
+                if contract.get('environment_resume') != entry['environment_resume']:
+                    raise BudgetError('development_environment_resume_binding_changed')
+                self._assert_environment_resume(state, contract)
             if round_id == skip_round:
                 continue
             contract, contract_sha = _document(entry['contract_path'])
@@ -315,6 +320,8 @@ class DevelopmentLoopBudget(SharedLoopBudget):
                 raise BudgetError('development_round_contract_changed')
             if contract.get('http_amendment') != entry.get('http_amendment'):
                 raise BudgetError('development_http_amendment_binding_changed')
+            if contract.get('environment_resume') != entry.get('environment_resume'):
+                raise BudgetError('development_environment_resume_binding_changed')
             for key, definition in contract['partitions'].items():
                 expected = {**definition, 'local_path': str(_absolute(definition['local_path'])),
                     'max_attempts': definition['max_http']}
@@ -322,6 +329,67 @@ class DevelopmentLoopBudget(SharedLoopBudget):
                     raise BudgetError('development_partition_binding_changed')
             if entry['status'] == 'closed':
                 self._check_result(state, round_id, entry['result_status'], entry['result_sha256'])
+
+    def _assert_environment_resume(self, state, contract, *, registering=False):
+        """Allow an unchanged Agent only after a proved preproduction stop.
+
+        Evidence remains immutable on every read. Available money and global
+        inactivity are admission checks; later legitimate requests consume them.
+        """
+        try:
+            try:
+                from .development_environment_resume import validate_environment_resume
+            except ImportError:
+                from development_environment_resume import validate_environment_resume
+            proof = validate_environment_resume(contract)
+            round_id = contract['round_id']
+            prior_id = contract['prior_round_id']
+            preceding = [key for key in state['rounds'] if key < round_id]
+            prior = state['rounds'][prior_id]
+            refs = proof['references']
+            binding, binding_sha = _document(refs['recovery_binding']['path'])
+            snapshot = binding['budget_before']
+            if (type(snapshot) is not dict
+                    or any(type(snapshot.get(key)) is not dict for key in ('identity', 'rounds', 'partitions'))
+                    or any(type(snapshot.get(key)) is not list for key in ('records', 'build_attempts'))
+                    or set(snapshot['rounds']) != set(preceding)
+                    or set(snapshot['partitions']) != {key for ident in preceding
+                        for key in state['rounds'][ident]['partition_ids']}):
+                raise ValueError()
+            old_records, old_builds = snapshot['records'], snapshot['build_attempts']
+            if (not preceding or preceding[-1] != prior_id
+                    or proof['round_id'] != round_id or proof['prior_round_id'] != prior_id
+                    or proof['budget_nonce'] != self.identity['nonce']
+                    or prior['status'] != 'closed' or prior['result_status'] != 'blocked'
+                    or contract['agent'] != prior['agent']
+                    or refs['prior_contract'] != {'path': prior['contract_path'], 'sha256': prior['contract_sha256']}
+                    or refs['prior_result'] != {'path': prior['result_path'], 'sha256': prior['result_sha256']}
+                    or binding_sha != refs['recovery_binding']['sha256']
+                    or snapshot['identity'] != self.identity
+                    or type(old_records) is not list or type(old_builds) is not list
+                    or state['records'][:len(old_records)] != old_records
+                    or state['builds'][:len(old_builds)] != old_builds
+                    or any(state['rounds'].get(key) != value for key, value in snapshot['rounds'].items())
+                    or any(state['generations'].get(key) != value for key, value in snapshot['partitions'].items())
+                    or any(record['generation'] in prior['partition_ids']
+                           and state['generations'][record['generation']]['kind'] == 'case'
+                           for record in state['records'])
+                    or any(build['round_id'] == prior_id for build in state['builds'])):
+                raise ValueError()
+            self._check_result(state, prior_id, 'blocked', prior['result_sha256'])
+        except (ImportError, OSError, KeyError, TypeError, ValueError):
+            raise BudgetError('development_environment_resume_invalid') from None
+        if registering:
+            if state['records'] != old_records or state['builds'] != old_builds:
+                raise BudgetError('development_environment_resume_snapshot_changed')
+            if (any(not record['settled'] for record in state['records'])
+                    or self._active_builds(state)
+                    or any(entry['status'] != 'closed' for key, entry in state['rounds'].items()
+                           if key != contract['round_id'])):
+                raise BudgetError('development_active_operation')
+            spent = sum((_decimal(record['charged_cny']) for record in state['records']), Decimal(0))
+            if Decimal(30) - spent < Decimal(6) or 6 - len(state['builds']) < 3:
+                raise BudgetError('development_environment_resume_capacity_insufficient')
 
     def _read(self, skip_round=None):
         state = self._validate(self.store.read() or {})
@@ -460,15 +528,22 @@ class DevelopmentLoopBudget(SharedLoopBudget):
                 'partition_ids': list(entries), 'status': 'open', 'result_sha256': None}
             if contract.get('http_amendment'):
                 definition['http_amendment'] = deepcopy(contract['http_amendment'])
+            if contract.get('environment_resume') is not None:
+                definition['environment_resume'] = deepcopy(contract['environment_resume'])
             preceding = [(key, value) for key, value in state['rounds'].items() if key != round_id]
             if preceding:
                 last_id, last = preceding[-1]
-                if (contract['prior_round_id'] != last_id or round_id <= last_id or last['status'] != 'closed'
-                        or last['agent']['version'] == contract['agent']['version']
+                if (contract['prior_round_id'] != last_id or round_id <= last_id or last['status'] != 'closed'):
+                    raise BudgetError('development_new_round_not_closed_or_changed')
+                if contract.get('environment_resume') is not None:
+                    self._assert_environment_resume(state, contract, registering=previous is None)
+                elif (last['agent']['version'] == contract['agent']['version']
                         or last['agent']['commit'] == contract['agent']['commit']):
                     raise BudgetError('development_new_round_not_closed_or_changed')
             elif contract['prior_round_id'] is not None:
                 raise BudgetError('development_prior_round_changed')
+            elif contract.get('environment_resume') is not None:
+                raise BudgetError('development_environment_resume_invalid')
             if previous:
                 if previous == definition:
                     return deepcopy(previous)
@@ -476,6 +551,7 @@ class DevelopmentLoopBudget(SharedLoopBudget):
                 used |= any(b['round_id'] == round_id for b in state['builds'])
                 if (used or previous['status'] != 'open'
                         or any(not r['settled'] for r in state['records'])
+                        or previous.get('environment_resume') != definition.get('environment_resume')
                         or any(state['generations'][key] != entry for key, entry in entries.items())
                         or any(previous[key] != definition[key] for key in ('root', 'native_root', 'contract_path', 'result_path'))):
                     raise BudgetError('development_round_rebind_refused')

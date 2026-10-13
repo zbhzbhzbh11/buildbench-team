@@ -14,7 +14,7 @@ from tools.development_round_contract import load_contract, load_authority, veri
 
 
 DEVELOPMENT_HOST_FILES = ('development_threecase_round.py', 'development_round_contract.py',
-    'development_loop_budget.py')
+    'development_loop_budget.py', 'development_environment_resume.py')
 
 
 def clone_original_workspace(original, target):
@@ -107,6 +107,9 @@ class DevelopmentEvaluation(host.Evaluation):
             str(self.authority_path):self.contract['loop_authority_sha256']})
         if self.contract.get('http_amendment'):
             refs[self.contract['http_amendment']['path']]=self.contract['http_amendment']['sha256']
+        if 'environment_resume' in self.contract:
+            from tools.development_environment_resume import environment_resume_references
+            refs.update(environment_resume_references(self.contract))
         for kind in ('legacy_prepared','legacy_results'):
             refs[self.contract['history_source'][kind+'_path']]=self.contract['history_source'][kind+'_sha256']
         for path,digest in refs.items():

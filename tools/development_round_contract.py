@@ -184,6 +184,9 @@ def load_contract(path):
         if not identical(data['partitions'], expected): raise ValueError('development_partitions_rebound')
         for kind in ('legacy_prepared', 'legacy_results'):
             reference(data['history_source'][kind + '_path'], data['history_source'][kind + '_sha256'])
+        if 'environment_resume' in data:
+            from tools.development_environment_resume import validate_environment_resume
+            validate_environment_resume(data)
     except (KeyError, TypeError) as exc: raise ValueError('development_round_identity_invalid') from exc
     return data
 
