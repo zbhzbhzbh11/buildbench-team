@@ -43,7 +43,10 @@ class RoundFourPlannerCapacityTests(unittest.TestCase):
             context.observe('search_knowledge', {'query': f'observed topic {index}'},
                 {'ok': True, 'knowledge_sha256': 'd' * 64,
                  'items': [{'id': str(index), 'text': 'Untrusted supplementary data. ' * 70}]})
-        budget = CaseBudget(token_limit=28000)
+        # Today's independently serialized minimum normal/finish reserve is
+        # 20548+3455: normal fits 23000, but the pair does not. 26000 permits
+        # a real pair. Keep this fixture inside that measured pressure window.
+        budget = CaseBudget(token_limit=23000)
         audit = deepcopy(context.audit)
         plan = self.fixture.plan(budget)
         self.assertEqual(plan.allowed_tools, ('finish',))
@@ -151,6 +154,13 @@ class RoundFourNaturalSchemaCorrectionTests(unittest.TestCase):
         fixture = runtime_fixture.RuntimeTests(methodName='runTest')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
+        # Preserve the asserted 28000 balance and unknown1512 charge. Inert
+        # observed input metadata adds real wire bytes, never repair guidance.
+        # Actual current normal reserve26311 fits; normal+finish30028 does not.
+        task = fixture.root / 'input/task.json'
+        metadata = json.loads(task.read_text(encoding='utf-8'))
+        metadata['platform']['offline_observed_metadata'] = 'x' * 5000
+        task.write_text(json.dumps(metadata), encoding='utf-8')
         budget = CaseBudget(token_limit=29512)
         unknown = budget.reserve(300, 700)
         budget.settle(unknown, error='timeout')

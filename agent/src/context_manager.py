@@ -80,10 +80,14 @@ class ContextManager:
             self.visible.pop(path, None)
         refs = self.diagnosis.get('source_versions', {})
         if any(versions.get(p) != h for p, h in refs.items()):
+            missing = deepcopy(self.diagnosis.get('missing_information',[]))
+            refresh = 'Read current edited source before further source-dependent decisions.'
+            if refresh not in missing:
+                missing.append(refresh)
             self.diagnosis = {'stage': self.diagnosis.get('stage', 'unknown'),
                 'status': 'stale_after_source_change', 'hypothesis': 'Previous source-dependent hypothesis requires rechecking.',
                 'supporting_evidence': [], 'opposing_evidence': [],
-                'missing_information': ['Read current edited source before further source-dependent decisions.'],
+                'missing_information': missing,
                 'next_step': 'Read affected current source.', 'source_versions': {}}
 
     def _source(self, path, version, start, text, total=None):
@@ -383,6 +387,14 @@ class ContextManager:
                     lines.update(int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b',item,re.I))
                 elif isinstance(item,dict) and 'line' in item:
                     lines.add(item['line'])
+        correction=self.workflow.get('diagnosis_correction',{})
+        if correction.get('action')=='record_diagnosis':
+            # These numbered originals passed visibility before a source-only
+            # refusal. Retain the actual log body without accepting that judgment.
+            observed={int(n) for window in self.log_windows.values()
+                for n in re.findall(r'(?m)^(\d+):',window.get('text',''))}
+            lines.update(number for number in correction.get('required_log_lines',[])[:100]
+                if type(number) is int and number in observed)
         return lines
 
     def _essential_log_lines(self):
@@ -446,6 +458,39 @@ class ContextManager:
                 facts['latest_tool_receipts'][index] = {'ok': True, 'id': diagnosis['id'],
                     'tool':receipt.get('tool','record_diagnosis'), 'diagnosis_ref': 'current_diagnosis'}
 
+    @staticmethod
+    def _project_diagnosis_prose(diagnosis):
+        """Bound public explanation only; typed evidence and internal judgment stay intact."""
+        # Legacy unresolved limitations need not have a typed gap counterpart.
+        # Retain that entire array rather than hiding its later independent items.
+        limits = {'hypothesis':128, 'supporting_evidence':64, 'opposing_evidence':64, 'next_step':64}
+        original = {key:deepcopy(diagnosis[key]) for key in limits if key in diagnosis}
+        omitted = {}
+        for key,value in original.items():
+            limit = limits[key]
+            if isinstance(value,str):
+                excerpt = value.encode('utf-8')[:limit].decode('utf-8', errors='ignore')
+                removed = len(value)-len(excerpt)
+            elif isinstance(value,list) and all(isinstance(item,str) for item in value):
+                excerpt = []
+                room = limit
+                for item in value:
+                    if room <= 0:
+                        break
+                    piece = item.encode('utf-8')[:room].decode('utf-8', errors='ignore')
+                    excerpt.append(piece)
+                    room -= len(piece.encode('utf-8'))
+                removed = sum(map(len,value))-sum(map(len,excerpt))
+            else:
+                continue
+            if removed:
+                diagnosis[key] = excerpt
+                omitted[key] = removed
+        if omitted:
+            diagnosis['prose_projection'] = {
+                'excerpts_not_evidence':True, 'omitted_characters':omitted,
+                'original_prose_sha256':digest(json_bytes(original))}
+
     def _finish_facts(self, facts):
         """Closing needs candidate status and unresolved state, not read/edit context."""
         # Keep only existing observed version metadata for affected/active paths.
@@ -463,16 +508,24 @@ class ContextManager:
         # source/log evidence. Version-bound references retain their real hashes.
         diagnosis = facts['current_diagnosis']
         facts['current_diagnosis'] = {k:v for k,v in diagnosis.items() if k in (
-            'id','stage','status','hypothesis','hypothesis_status','log_lines','source_evidence',
+            'id','stage','status','hypothesis_status','log_lines','source_evidence',
             'missing_information','next_action','next_step')}
+        facts['current_diagnosis']['summary_not_evidence'] = True
+        facts['current_diagnosis']['next_step'] = 'Call finish alone; report candidate and limitations.'
+        initial = facts['initial']
+        initial['case'] = {key:value for key,value in initial.get('case',{}).items() if key == 'case_id'}
+        initial['environment'] = {key:value for key,value in initial.get('environment',{}).items()
+            if key in ('source_arch','target_arch','direction')}
+        for source in facts['sources'].values():
+            source.pop('reread_required_for_omitted_ranges',None)
         workflow = facts['repair_workflow']
         gaps = workflow.get('gaps', diagnosis.get('gaps', []))
         workflow.pop('gaps_ref', None)
         workflow['gaps'] = [gap for gap in gaps if gap.get('status') in ('open','still_open')]
         for name in ('candidate_plan','candidate_plan_ref','candidate_execution','first_source_execution',
-                     'gap_observations','transitions','first_effective_diagnosis','first_candidate_plan',
+                     'transitions','first_effective_diagnosis','first_candidate_plan',
                      'first_apply_attempt','first_applied','duplicate_reads','rehydration_reads','read_only_rounds',
-                     'consecutive_without_reasoning_progress'):
+                     'consecutive_without_reasoning_progress','checkpoint_reason'):
             workflow.pop(name, None)
         for name in ('knowledge_results','discovered_file_paths','omitted_discovered_file_paths',
                      'log_window_index','observed_log_ranges','omitted_source_files','latest_edit_receipts'):
@@ -487,6 +540,10 @@ class ContextManager:
             facts['candidate']['committed_transaction'] = {key:deepcopy(committed[key]) for key in (
                 'transaction_id','status','candidate_sha256','modified_paths')}
         facts['latest_tool_receipts'] = [receipt for receipt in facts['latest_tool_receipts'] if not receipt.get('ok')]
+        # Fixed finish rules already state the validation limit. These repeated
+        # explanations are not additional evidence, recovery state or authority.
+        facts.pop('context_rule',None)
+        facts.pop('followup_checks',None)
         self.visible = {}
         self.visible_log_lines = set()
 
@@ -512,24 +569,45 @@ class ContextManager:
         active = {g['id'] for g in workflow.get('gaps',diagnosis.get('gaps',[]))}
         observations = workflow.get('gap_observations',{})
         workflow['gap_observations'] = {k:{name:value for name,value in v.items()
-            if name in ('attempt','target','receipt_sha256','source_versions','knowledge_sha256','new_evidence')}
+            if name in ('attempt','target','target_ref','receipt_sha256','source_versions','knowledge_sha256','new_evidence')}
             for k,v in observations.items() if k in active}
-        workflow['omitted_gap_observations'] = len(observations)-len(workflow['gap_observations'])
+        workflow['omitted_gap_observations'] = (workflow.get('omitted_gap_observations',0)
+            + len(observations)-len(workflow['gap_observations']))
         transitions = workflow.pop('transitions',[])
-        workflow['omitted_transitions'] = len(transitions)
+        workflow['omitted_transitions'] = workflow.get('omitted_transitions',0)+len(transitions)
+        for name in ('omitted_gap_observations','omitted_transitions'):
+            if workflow[name] == 0:
+                workflow.pop(name)
         for name in ('first_effective_diagnosis','first_candidate_plan','first_apply_attempt','first_applied'):
             workflow.pop(name,None)  # Complete events remain in the controller report/audit.
+        # These cumulative counters do not grant an action or reset a read window.
+        # The actual scope, failure counts, observations and recovery locks stay.
+        for name in ('read_only_rounds','consecutive_without_reasoning_progress','duplicate_reads','rehydration_reads'):
+            workflow.pop(name,None)
+        gaps = workflow.get('gaps',diagnosis.get('gaps',[]))
+        collection = 'repair_workflow.gaps' if 'gaps' in workflow else 'current_diagnosis.gaps'
+        for gap_id,observation in workflow['gap_observations'].items():
+            gap = next((gap for gap in gaps if gap['id'] == gap_id),None)
+            reference = collection + ':' + gap_id
+            if gap and observation.get('target') == gap['target']:
+                observation.pop('target')
+                observation['target_ref'] = reference
+            elif (not gap or observation.get('target_ref') != reference
+                    or self.workflow.get('gap_observations',{}).get(gap_id,{}).get('target') != gap['target']):
+                # Reentrant compression may reuse only the exact pointer we
+                # generated from a real private observation, never a guessed
+                # target or an unbound public reference.
+                observation.pop('target_ref',None)
+            for name in ('source_versions','knowledge_sha256'):
+                if not observation.get(name):
+                    observation.pop(name,None)
         if workflow.get('candidate_plan') == diagnosis.get('candidate_plan') and workflow.get('candidate_plan'):
             workflow.pop('candidate_plan')
             workflow['candidate_plan_ref'] = 'current_diagnosis.candidate_plan'
         elif workflow.get('candidate_plan') is None:
             workflow.pop('candidate_plan',None)
         facts.pop('log_window_index',None)
-        future = facts['budget'].get('planned_followup_reservation')
-        if future:
-            facts['budget']['planned_followup_reservation'] = {k:v for k,v in future.items()
-                if k in ('estimated_tokens','estimated_calls','soft_only','fits_remaining_tokens',
-                    'current_request_estimated_tokens','total_estimated_tokens','total_estimated_calls','fits_remaining_calls')}
+        facts['budget'].pop('planned_followup_reservation',None)
         facts['budget'].pop('context_history_byte_limit',None)
         # Each removal is optional model context, never an audit mutation. Exact
         # source fragments and cited log lines are protected even if they alone
@@ -537,6 +615,37 @@ class ContextManager:
         if type(byte_limit) is int:
             def size():
                 return len(encoded([{'role':'user','content':encoded(facts)}]).encode('utf-8'))
+            if size() > byte_limit:
+                self._project_diagnosis_prose(diagnosis)
+                diagnosis.pop('ok',None)
+                if diagnosis.get('root_cause_confirmed') is False:
+                    diagnosis.pop('root_cause_confirmed')
+                diagnosis.pop('environment_ref',None)
+                versions = {ref.get('path'):ref.get('sha256') for ref in diagnosis.get('source_evidence',[])}
+                if diagnosis.get('source_versions') and diagnosis['source_versions'] == versions:
+                    diagnosis.pop('source_versions')
+                # The full soft forecast stays in request metrics. Real remaining
+                # capacity and the selected wire/finish reservations are unchanged.
+                facts['budget'].pop('planned_followup_reservation',None)
+                lines = {int(match[1]):line for window in initial['log_windows']
+                    for line in window['text'].splitlines(keepends=True)
+                    if (match := re.match(r'^(\d+):',line))}
+                for item in initial['failure_summary'].get('candidates',[]):
+                    line = lines.get(item.get('line'))
+                    if line and re.sub(r'^\d+:\s*','',line).rstrip('\r\n') == item.get('text'):
+                        item.pop('text')
+                        item['text_ref'] = 'log:' + str(item['line'])
+                        item.pop('score',None)
+                platform = initial.get('case',{}).get('platform')
+                if isinstance(platform,dict):
+                    environment = initial.get('environment',{})
+                    for name in ('source_arch','target_arch','direction'):
+                        if platform.get(name) == environment.get(name):
+                            platform.pop(name,None)
+                for source in facts['sources'].values():
+                    visible = source['model_visible_ranges']
+                    if all(any(a<=start and b>=end for a,b in visible) for start,end in source['observed_ranges']):
+                        source.pop('reread_required_for_omitted_ranges',None)
             for name in ('knowledge_results','latest_edit_receipts','discovered_file_paths','latest_tool_receipts'):
                 if size() <= byte_limit:
                     break
@@ -551,7 +660,29 @@ class ContextManager:
                     keep = []
                 facts[name] = keep
                 facts['omitted_'+name] = (len(self.discovered_files)-len(keep)
-                    if name == 'discovered_file_paths' else len(values)-len(keep))
+                    if name == 'discovered_file_paths' else
+                    facts.get('omitted_'+name,0)+len(values)-len(keep))
+            paths = facts.get('discovered_file_paths')
+            from .repair_workflow import canonical_target
+            def observed_gap_read(gap):
+                path = gap['target'].get('path')
+                actual = self.workflow.get('gap_observations',{}).get(gap['id'],{})
+                receipt_hash = actual.get('receipt_sha256')
+                return (actual.get('tool')=='read_file' and actual.get('path')==path
+                    and actual.get('target')==canonical_target(gap['target'])
+                    and actual.get('sha256')==self.current_versions.get(path)
+                    and self.sources.get(path,{}).get('sha256')==actual.get('sha256')
+                    and isinstance(receipt_hash,str) and len(receipt_hash)==64
+                    and all(char in '0123456789abcdef' for char in receipt_hash))
+            first_gap_paths = {gap['target'].get('path') for gap in gaps
+                if gap.get('status') in ('open','still_open') and gap['target']['tool']=='read_file'
+                and not observed_gap_read(gap)}
+            if (size() > byte_limit and paths and all(path in facts['sources'] for path in paths)
+                    and not first_gap_paths.intersection(paths)):
+                # Each exact path and current hash is already a source key. The
+                # positive count of other omitted discoveries remains honest.
+                # Preserve explicit discovery hints for a gap's first read.
+                facts.pop('discovered_file_paths')
             if size() > byte_limit:
                 # Before clipping relevant current source, remove surrounding
                 # log chatter. Complete cited and causal originals survive.
@@ -609,6 +740,11 @@ class ContextManager:
                 package = initial.get('case',{}).get('package')
                 if isinstance(package,dict):
                     initial['case']['package'] = {k:v for k,v in package.items() if k in ('name','version')}
+        for name in list(facts):
+            if name.startswith('omitted_') and facts[name] == 0:
+                facts.pop(name)
+        if not facts.get('latest_tool_receipts'):
+            facts.pop('latest_tool_receipts',None)
         self.visible_log_lines = {int(n) for window in initial['log_windows']
             for n in re.findall(r'(?m)^(\d+):',window['text'])}
         self.visible_log_lines.update(self._summary_log_lines(initial['failure_summary']))
@@ -779,8 +915,10 @@ class ContextManager:
             limitations = ['target_build_unverified']
             if self.diagnosis.get('status') == 'stale_after_source_change':
                 limitations.append('stale_diagnosis')
-                facts['current_diagnosis']['missing_information'] = [
-                    'Current edited source was not rechecked; refresh before any further source-dependent diagnosis or edit.']
+                missing = facts['current_diagnosis'].setdefault('missing_information',[])
+                refresh = 'Read current edited source before further source-dependent decisions.'
+                if refresh not in missing:
+                    missing.append(refresh)
             if not candidate_available:
                 limitations.append('no_applied_candidate')
             instruction = ('Call finish alone now. Summarize the current candidate and unresolved limitations; '
@@ -791,6 +929,10 @@ class ContextManager:
                 pending['deferred_until_resumed'] = True
                 limitations.append('unresolved_diagnosis_schema')
                 instruction += ' The unresolved diagnosis schema correction is deferred; do not resubmit diagnosis in this finish-only request.'
+            source_correction = facts['repair_workflow'].get('diagnosis_correction')
+            if isinstance(source_correction,dict) and source_correction:
+                source_correction['deferred_until_resumed'] = True
+                limitations.append('unresolved_diagnosis_source')
             reason = budget.get('finalize_reason', 'last_call')
             facts['final_call'] = {'required_action':'finish', 'alone':True, 'reason':reason,
                 'candidate_available':candidate_available, 'verification_status':'unverified',
@@ -908,14 +1050,27 @@ class ContextManager:
             rejected = AgentError('log_reference_not_model_visible')
             rejected.refusal = log_visibility_refusal(data, self.visible_log_lines)
             raise rejected
-        for citation in data.get('source_evidence',[]):
+        for index,citation in enumerate(data.get('source_evidence',[])):
             path=citation['path']
             if self.current_versions.get(path)!=citation['sha256'] or not self.visible.get(path):
-                raise AgentError('source_reference_not_current_model_visible')
+                from .diagnosis_contract import source_visibility_refusal
+                code='source_reference_not_current_model_visible'
+                kind,member=('source_path','path') if path not in self.current_versions else (
+                    ('source_version','sha256') if self.current_versions.get(path)!=citation['sha256']
+                    else ('source_original','path'))
+                rejected=AgentError(code)
+                rejected.refusal=source_visibility_refusal(data,index,code,kind,member,
+                    self.sources,self.current_versions,self.visible,self.visible_log_lines)
+                raise rejected
             if 'offset' in citation or 'end_offset' in citation:
                 a,b=citation.get('offset'),citation.get('end_offset')
                 if type(a) is not int or type(b) is not int or not a<b or not any(x<=a and y>=b for x,y in merged([[p['offset'],p['end_offset']] for p in self.visible[path]])):
-                    raise AgentError('source_reference_range_not_model_visible')
+                    from .diagnosis_contract import source_visibility_refusal
+                    code='source_reference_range_not_model_visible'
+                    rejected=AgentError(code)
+                    rejected.refusal=source_visibility_refusal(data,index,code,'source_range','offset',
+                        self.sources,self.current_versions,self.visible,self.visible_log_lines)
+                    raise rejected
         for gap in data.get('gaps',[]):
             if gap['status'] not in ('answered','contradicted'):
                 continue

@@ -44,6 +44,31 @@ class EarlyFinishCapacityTests(unittest.TestCase):
             stage='case1', input_price=2, output_price=8, pricing_basis='synthetic conservative',
             remaining_calls=remaining_calls, **options)
 
+    def capacity_probe(self, *, max_output=512, workflow=None):
+        # Measure today's actual wire on a copy. No request, reservation or
+        # visibility/state update belongs to the fixture under test.
+        return RequestPlanner(max_output).plan(self.provider, SYSTEM, deepcopy(self.context),
+            CaseBudget(token_limit=80000), self.ledger, stage='case1', input_price=2,
+            output_price=8, pricing_basis='synthetic conservative', remaining_calls=6,
+            workflow=deepcopy(workflow))
+
+    def finish_capacity_budget(self, *, consumed_tokens=0, workflow=None):
+        capacity = self.capacity_probe(workflow=workflow).metrics['finish_capacity']
+        # Inside the measured interval: the minimum legal normal request fits,
+        # but that request plus an independent native finish cannot both fit.
+        normal = capacity['normal_request_reserved_tokens']
+        combined = capacity['normal_and_finish_reserved_tokens']
+        return CaseBudget(token_limit=(normal + combined) // 2 + consumed_tokens)
+
+    def soft_diagnose_budget(self, workflow):
+        minimum = self.capacity_probe(workflow=workflow).metrics['finish_capacity']
+        ample = self.capacity_probe(max_output=4096, workflow=workflow)
+        # Keep a real normal+finish pair affordable while the full soft
+        # candidate/finalization forecast exceeds the remaining capacity.
+        combined = minimum['normal_and_finish_reserved_tokens']
+        followup = ample.metrics['planned_followup_reservation']['estimated_tokens']
+        return CaseBudget(token_limit=(combined + followup) // 2)
+
     def assert_real_finish(self, plan, budget, reason):
         self.assertIsNone(plan.code)
         self.assertEqual(plan.allowed_tools, ('finish',))
@@ -73,9 +98,9 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
 
     def test_normal_request_does_not_consume_the_remaining_real_finish_capacity(self):
-        # 26,581 is the observed B stopping balance: a normal current request
-        # fits this smaller fixture, but normal plus an actual finish does not.
-        budget = CaseBudget(token_limit=28093)
+        # Preserve the unknown 1512-token charge inside the actual current
+        # normal-fits/normal-plus-finish-does-not-fit interval.
+        budget = self.finish_capacity_budget(consumed_tokens=1512)
         unknown = budget.reserve(300, 700)
         budget.settle(unknown, error='timeout')
         global_unknown = self.ledger.reserve('deepseek', 'case1', 300, 700, 2, 8,
@@ -142,7 +167,7 @@ class EarlyFinishCapacityTests(unittest.TestCase):
             next_step='Read the current edited source before more reasoning')
         self.context.candidate['modified_paths'] = ['input/main.c']
         before = deepcopy(self.context.diagnosis)
-        budget = CaseBudget(token_limit=26581)
+        budget = self.finish_capacity_budget()
         plan = self.plan(budget)
         self.assert_real_finish(plan, budget, 'token_capacity')
         facts = json.loads(plan.history[0]['content'])
@@ -226,7 +251,7 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         workflow.transition('fill_gap', 'Answer a missing source question')
         pending = {'pending': True, 'field_path': 'diagnosis.gaps.0.status'}
         self.context.workflow = {**workflow.state(), 'schema_correction': pending}
-        plan = self.plan(CaseBudget(token_limit=26581), workflow=workflow)
+        plan = self.plan(self.finish_capacity_budget(workflow=workflow), workflow=workflow)
         facts = json.loads(plan.history[0]['content'])
         self.assertEqual(workflow.phase, 'finalize')
         self.assertEqual(workflow.state()['expected_next_actions'], ['finish'])
@@ -241,7 +266,7 @@ class EarlyFinishCapacityTests(unittest.TestCase):
             'field': 'diagnosis.gaps[2]', 'required_fields': ['expected_discriminator', 'status'],
             'rejected_gaps_registered': False}
         self.context.workflow['schema_correction'] = deepcopy(correction)
-        budget = CaseBudget(token_limit=26581)
+        budget = self.finish_capacity_budget()
         plan = self.plan(budget)
         facts = json.loads(plan.history[0]['content'])
         shown = facts['repair_workflow']['schema_correction']
@@ -261,7 +286,7 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         workflow = RepairWorkflow()
         workflow.transition('fill_gap', 'Answer a missing source question')
         self.context.workflow = workflow.state()
-        plan = self.plan(CaseBudget(token_limit=50000), workflow=workflow)
+        plan = self.plan(self.soft_diagnose_budget(workflow), workflow=workflow)
         self.assertIsNone(plan.allowed_tools)
         self.assertEqual(plan.metrics['workflow_phase'], 'diagnose')
         facts = json.loads(plan.history[0]['content'])
@@ -286,7 +311,7 @@ class EarlyFinishRuntimeTests(unittest.TestCase):
             self.assertEqual(facts['final_call']['reason'], 'token_capacity')
             return {'action': 'finish', 'message': 'Insufficient source evidence; no candidate; target unverified.'}
         report, provider, ledger = self.fixture.run_script([finish], protocol_profile='deepseek',
-            native_chat=True, max_attempts=6, case_budget_override=CaseBudget(token_limit=26581))
+            native_chat=True, max_attempts=6, case_budget_override=CaseBudget(token_limit=21000))
         self.assertEqual(report['termination']['kind'], 'model_finished')
         self.assertEqual(report['workflow']['workflow_phase'], 'finalize')
         self.assertEqual(report['workflow']['expected_next_actions'], ['finish'])
@@ -300,7 +325,7 @@ class EarlyFinishRuntimeTests(unittest.TestCase):
         report, provider, ledger = self.fixture.run_script([
             {'action': 'read_file', 'path': 'input/main.c'}, {'action': 'finish', 'message': 'No candidate.'}],
             protocol_profile='deepseek', native_chat=True, max_attempts=6,
-            case_budget_override=CaseBudget(token_limit=26581))
+            case_budget_override=CaseBudget(token_limit=21000))
         self.assertEqual(report['termination']['kind'], 'model_finished')
         self.assertFalse(report['source_versions'])
         self.assertFalse(report['progress'][0]['new_evidence'])
@@ -318,7 +343,7 @@ class EarlyFinishRuntimeTests(unittest.TestCase):
 
     def test_insufficient_finish_capacity_does_not_report_a_synthetic_model_finish(self):
         report, provider, ledger = self.fixture.run_script([], protocol_profile='deepseek', native_chat=True,
-            max_attempts=6, case_budget_override=CaseBudget(token_limit=4500))
+            max_attempts=6, case_budget_override=CaseBudget(token_limit=2000))
         self.assertEqual(report['termination']['kind'], 'budget_exhausted')
         self.assertEqual(provider.bodies, [])
         self.assertEqual(ledger.summary()['attempts'], 0)

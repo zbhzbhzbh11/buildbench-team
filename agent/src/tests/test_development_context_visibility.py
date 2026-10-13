@@ -201,15 +201,33 @@ class DevelopmentContextVisibilityTests(unittest.TestCase):
 
     def test_natural_budget_pressure_retains_complete_bounded_failure_group(self):
         self.failure_group()
-        self.budget = CaseBudget(token_limit=len(self.provider.prepare('', [], 512)) + 10000)
+        options = dict(stage='case1',input_price=2,output_price=8,
+            pricing_basis='offline',remaining_calls=8)
+        # Calibrate pressure from the current actual serialized request pair.
+        # A shorter lawful finish prompt can make the old fixed room sufficient
+        # at level 1. Remove one conservative framing allowance from the roomy
+        # pair instead; no level is mocked and the real planner must save space.
+        roomy = RequestPlanner(4096).plan(self.provider,'',self.context,self.budget,self.ledger,**options)
+        pressure = roomy.metrics['finish_capacity']['normal_and_finish_reserved_tokens'] - 512
+        self.budget = CaseBudget(token_limit=pressure)
         plan = RequestPlanner(4096).plan(self.provider, '', self.context, self.budget, self.ledger,
-            stage='case1', input_price=2, output_price=8, pricing_basis='offline', remaining_calls=8)
+            **options)
         self.assertIsNone(plan.code)
         self.assertEqual(plan.metrics['level'], 2)
+        self.assertTrue(plan.metrics['retained_recent_failure_group'])
+        finish_reserve = plan.metrics['finish_capacity']['finish_request_reserved_tokens']
+        expanded = [step for step in plan.metrics['adjustments'] if step['level'] < 2]
+        self.assertTrue(expanded)
+        self.assertTrue(all(step['reserved_tokens'] + finish_reserve > pressure for step in expanded))
+        self.assertLessEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_tokens'],pressure)
         calls = [item['call_id'] for item in plan.history if item.get('type') == 'function_call']
         outputs = [item['call_id'] for item in plan.history if item.get('type') == 'function_call_output']
         self.assertCountEqual(calls, ['failure-finish', 'failure-read'])
         self.assertCountEqual(calls, outputs)
+        wire = json.loads(plan.body)['input']
+        self.assertCountEqual([item['call_id'] for item in wire if item.get('type') == 'function_call'],calls)
+        self.assertCountEqual([item['call_id'] for item in wire if item.get('type') == 'function_call_output'],outputs)
+        self.assertEqual(plan.metrics['body_sha256'],digest(plan.body))
         self.assertEqual(plan.metrics['reserved_tokens'], len(plan.body) + 512 + plan.max_output)
 
     def test_tight_history_omits_whole_failure_group_but_preserves_structured_feedback(self):

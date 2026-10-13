@@ -36,6 +36,10 @@ class RequestPlanner:
         next request then restores its read tools.
         """
         pending = context.workflow.get('schema_correction')
+        semantic = False
+        if not isinstance(pending, dict):
+            pending = context.workflow.get('diagnosis_correction')
+            semantic = isinstance(pending, dict)
         if (not isinstance(pending, dict) or pending.get('action') != 'record_diagnosis'
                 or not context.sources or context.last_error == 'output_incomplete'
                 or context.workflow.get('workflow_phase') in ('check', 'finalize')
@@ -43,13 +47,36 @@ class RequestPlanner:
                 or workflow is not None and workflow.pending_recovery
                 or any(g.get('status') in ('open', 'still_open') for g in context.workflow.get('gaps', []))):
             return None
-        for path, state in context.sources.items():
-            if context.current_versions.get(path) != state['sha256']:
+        if semantic:
+            references = pending.get('required_source_references')
+            if (pending.get('reuse_visible_evidence') is not True
+                    or not isinstance(references, list) or not 1 <= len(references) <= 8):
                 return None
-            visible = merged([[p['offset'], p['end_offset']] for p in context.visible.get(path, [])])
-            if any(not any(a <= start and b >= end for a, b in visible)
-                    for start, end in state['observed_ranges']):
-                return None
+            # Refusal arguments are only correction hints. Recheck the actual
+            # selected model view instead of accepting them as source facts.
+            for ref in references:
+                path = ref.get('path') if isinstance(ref, dict) else None
+                state = context.sources.get(path, {})
+                if (not state or context.current_versions.get(path) != state['sha256']
+                        or ref.get('sha256') != state['sha256']):
+                    return None
+                required = ref.get('model_visible_ranges')
+                visible = merged([[p['offset'], p['end_offset']] for p in context.visible.get(path, [])])
+                if (not isinstance(required, list) or not required
+                        or any(not isinstance(pair, list) or len(pair) != 2
+                            or any(type(value) is not int for value in pair)
+                            or not 0 <= pair[0] < pair[1]
+                            or not any(a <= pair[0] and b >= pair[1] for a, b in visible)
+                            for pair in required)):
+                    return None
+        else:
+            for path, state in context.sources.items():
+                if context.current_versions.get(path) != state['sha256']:
+                    return None
+                visible = merged([[p['offset'], p['end_offset']] for p in context.visible.get(path, [])])
+                if any(not any(a <= start and b >= end for a, b in visible)
+                        for start, end in state['observed_ranges']):
+                    return None
         # Surrounding historical log lines are not required to correct a typed
         # field. New facts still require a legal diagnosis/gap and another turn;
         # actual diagnosis and edit validation never treats omitted text as read.
@@ -110,6 +137,22 @@ class RequestPlanner:
             finish = finish_probe(normal)
             if finish.metrics['reserved_tokens'] == reserved:
                 break
+        # Completed gap evidence can support an inline candidate, but its larger
+        # schema may not fit beside finish. Keep a lawful judgment-only path;
+        # schema/source correction retains its existing three-tool contract.
+        paired_cost = ledger.preview(provider.capabilities.provider, stage,
+            normal.metrics['input_bytes'] + finish.metrics['input_bytes'] + 512,
+            normal.max_output + finish.max_output, input_price, output_price, pricing_basis)
+        if (normal.metrics.get('request_scope_reason') == 'gap_judgment_ready'
+                and (normal.code is not None or normal.metrics['reserved_tokens'] + finish.metrics['reserved_tokens']
+                    > normal.metrics['remaining_tokens_before'] or not paired_cost['fits'])):
+            for _ in range(3):
+                reserved = finish.metrics['reserved_tokens']
+                normal = self._plan(provider, prompt, context, case_budget, ledger,
+                    **options, workflow=workflow, following=finish, judgment_fallback=True)
+                finish = finish_probe(normal)
+                if finish.metrics['reserved_tokens'] == reserved:
+                    break
         combined_tokens = normal.metrics['reserved_tokens'] + finish.metrics['reserved_tokens']
         combined = ledger.preview(provider.capabilities.provider, stage,
             normal.metrics['input_bytes'] + finish.metrics['input_bytes'] + 512,
@@ -157,11 +200,16 @@ class RequestPlanner:
 
     def _plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
              output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None,
-             following=None, history_byte_limit=None):
+             following=None, history_byte_limit=None, judgment_fallback=False):
         def transition(new_phase, reason):
             if workflow is not None:
-                pending = {key:deepcopy(context.workflow[key]) for key in ('schema_correction',)
+                pending = {key:deepcopy(context.workflow[key]) for key in ('schema_correction','diagnosis_correction')
                     if key in context.workflow}
+                if 'diagnosis_correction' in pending:
+                    if new_phase == 'finalize':
+                        pending['diagnosis_correction']['deferred_until_resumed'] = True
+                    else:
+                        pending['diagnosis_correction'].pop('deferred_until_resumed', None)
                 workflow.transition(new_phase, reason)
                 context.workflow = {**workflow.state(), **pending}
             else:
@@ -203,11 +251,15 @@ class RequestPlanner:
                 # a previous request's visible coverage. Compression can reopen
                 # necessary reads; version-bound candidates protect originals.
                 scope = self.correction_scope(context, workflow)
-                reason = 'diagnosis_schema_correction' if scope else None
+                reason = (('diagnosis_source_correction' if context.workflow.get('diagnosis_correction')
+                    and not context.workflow.get('schema_correction') else 'diagnosis_schema_correction') if scope else None)
                 if (scope is None and workflow is not None and context.last_error != 'output_incomplete'
                         and not context.workflow.get('schema_correction')):
                     scope = workflow.request_action_scope(context)
                     reason = workflow.request_action_scope_reason(context) if scope else None
+                if judgment_fallback and reason == 'gap_judgment_ready':
+                    scope = ('record_diagnosis','finish')
+                    reason = 'gap_judgment_budget'
                 allowed_tools = scope
                 status.pop('allowed_tools', None)
                 status.pop('request_scope_reason', None)
@@ -227,10 +279,18 @@ class RequestPlanner:
                                 'omit evidence for this first read. Path hints are observed names, not registered gap IDs. '
                                 'Or record_diagnosis alone with a legitimate essential gap, or finish with limitations.')
                         elif reason == 'gap_evidence':
-                            advice = ('Answer an accepted open gap using its declared target and evidence.gap_id; '
-                                'include an explicit reason. Discovered path hints are not gap IDs. '
-                                'Then record_diagnosis alone with the observed discriminator, or finish with limitations. '
-                                'Existing read, version and recovery limits still apply.')
+                            advice = 'Use the accepted gap and exact target with gap_id/reason; update diagnosis or finish.'
+                        elif reason == 'gap_judgment_ready':
+                            advice = ('The exact gap evidence is visible. Update diagnosis alone, apply a legal inline candidate '
+                                'alone, or finish; reads do not replace the required judgment.')
+                        elif reason == 'gap_judgment_budget':
+                            advice = ('Gap evidence is visible; inline-edit plus finish exceeds budget. '
+                                'Record a lawful judgment/candidate plan or finish.')
+                        elif reason == 'gap_judgment_required':
+                            advice = ('The accepted gap read window is exhausted. Update record_diagnosis alone from the actual '
+                                'observations and resolve or revise the exact gaps, apply_edits alone with a strictly lawful '
+                                'inline candidate diagnosis from current visible originals, or finish. The same reads cannot '
+                                'run again in this window; a new necessary fact still requires a legitimate revised diagnosis.')
                         elif reason == 'diagnosis_checkpoint':
                             advice = ('Record an evidence-bound diagnosis alone, apply_edits alone with a strictly legal inline diagnosis, '
                                 'or finish. Current source originals are visible. For a new essential fact, register its precise open gap '
@@ -244,6 +304,11 @@ class RequestPlanner:
                             advice = ('The candidate has an actual committed edit and is unverified. Read only necessary current-source '
                                 'consistency ranges, propose a justified related change through the existing guards, '
                                 'or finish with the actual committed state and independent build limitations.')
+                        elif reason == 'diagnosis_source_correction':
+                            advice = ('Correct the indicated diagnosis source citation from the currently visible exact path, '
+                                'hash and range hints. The rejected diagnosis, gaps and candidate were not accepted. '
+                                'Resubmit record_diagnosis alone, apply_edits alone with a strictly legal inline candidate '
+                                'diagnosis and current visible old_text, or finish. A new essential fact still needs a lawful gap.')
                         else:
                             advice = ('Correct the indicated schema field and resubmit record_diagnosis alone from visible evidence. '
                                 if reason == 'diagnosis_schema_correction' else
@@ -278,6 +343,10 @@ class RequestPlanner:
                         'fits_remaining_tokens':current+future['estimated_tokens']<=summary['remaining_tokens'],
                         'fits_remaining_calls':remaining_calls is None or 1+future['estimated_calls']<=remaining_calls}
                     future.update(totals)
+                    if 'planned_followup_reservation' not in facts['budget']:
+                        # Pressure compaction omits this soft public forecast;
+                        # preserve exact totals in metrics without restoring it.
+                        return body
                     facts['budget']['planned_followup_reservation'].update(totals)
                     history[0]['content'] = encoded(facts)
                     updated = prepare(history, cap)

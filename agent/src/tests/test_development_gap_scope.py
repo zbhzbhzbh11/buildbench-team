@@ -1,9 +1,11 @@
 """Accepted gap scope through native parsing, controller, compaction and wire."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
-from src.common import digest
+from src.common import AgentError, digest
 from src.controller import SYSTEM
+from src.request_planner import RequestPlanner
 from src.tests import test_development_first_source_workflow as first_fixture
 from src.tests.test_repair_workflow import diagnosis, gap, PATH, HASH
 
@@ -43,13 +45,13 @@ class DevelopmentGapScopeTests(unittest.TestCase):
     def run_native(self, steps, **options):
         return self.harness.run_native(steps, **options)
 
-    def assert_scope(self, provider, index, names=None):
+    def assert_scope(self, provider, index, names=None, *, reason='gap_evidence'):
         tools, facts = self.harness.request(provider, index)
         expected = names or ['read_file', 'record_diagnosis', 'finish']
         self.assertEqual(tools, expected, 'An accepted gap needs a bounded actual wire tool union.')
         self.assertEqual(facts['budget']['allowed_tools'], expected)
         self.assertEqual(facts['repair_workflow']['expected_next_actions'], expected)
-        self.assertEqual(facts['budget']['request_scope_reason'], 'gap_evidence')
+        self.assertEqual(facts['budget']['request_scope_reason'], reason)
         self.assertNotIn('first_source_execution', facts['repair_workflow'])
         self.assertNotIn('omit evidence', facts['budget']['recommendation'])
         self.assertEqual(provider.bodies[index], provider.prepare(
@@ -119,16 +121,35 @@ class DevelopmentGapScopeTests(unittest.TestCase):
         restated = self.discovery()
         restated['gaps'][0]['id'] = 'G2'
         restated['hypothesis'] = 'Equivalent observed facts, differently worded.'
-        report, provider, _ = self.run_native([
-            {'action': 'read_file', 'path': PATH},
-            {'action': 'record_diagnosis', 'diagnosis': self.discovery()}, self.read(), self.read(),
-            {'action': 'record_diagnosis', 'diagnosis': restated}, self.read('G2'), self.finish()], max_attempts=7)
+        contexts=[]
+        planned=RequestPlanner.plan
+        def capture(planner,provider,prompt,context,budget,ledger,**options):
+            result=planned(planner,provider,prompt,context,budget,ledger,**options)
+            contexts.append((deepcopy(context),deepcopy(options['workflow'])))
+            return result
+        with patch.object(RequestPlanner,'plan',capture):
+            report, provider, _ = self.run_native([
+                {'action': 'read_file', 'path': PATH},
+                {'action': 'record_diagnosis', 'diagnosis': self.discovery()}, self.read(), self.read(),
+                {'action': 'record_diagnosis', 'diagnosis': restated}, self.read('G2'), self.finish()], max_attempts=7)
         self.assert_scope(provider, 2)
+        self.assert_scope(provider, 3, ['record_diagnosis','apply_edits','finish'],reason='gap_judgment_ready')
+        self.assertEqual(self.harness.receipts()[3]['error_code'],'tool_not_available_in_request')
+        # The refused duplicate did not consume a read round. Rewording the
+        # accepted ID/prose keeps that exact counter; it cannot reset the cap.
+        self.assertEqual(contexts[4][1].reads_since_diagnosis,1)
+        self.assertEqual(contexts[5][1].reads_since_diagnosis,1)
         self.assert_scope(provider, 5)
-        self.assertEqual(self.harness.request(provider, 5)[1]['repair_workflow']['workflow_phase'], 'diagnose')
-        self.assertEqual(self.harness.receipts()[5]['error_code'], 'gap_evidence_requires_judgment_update')
+        self.assertTrue(self.harness.receipts()[5]['ok'])
+        context,workflow=contexts[6]
+        self.assertEqual(workflow.reads_since_diagnosis,2)
+        with self.assertRaisesRegex(AgentError,'gap_evidence_requires_judgment_update'):
+            workflow.guard(self.read('G2'),context)
         self.assertEqual(report['workflow']['open_gap_ids'], ['G2'])
         self.assertEqual(report['progress'][4]['reasoning_progress'], 0)
+        self.assertEqual(self.harness.transactions,0)
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(self.fixture.file.read_bytes(),b'int value = 1;\n')
 
     def test_transaction_pending_recovery_restores_reads_and_cannot_clear_latch(self):
         edit = {'action': 'apply_edits', 'edits': [{'kind': 'edit', 'path': PATH,

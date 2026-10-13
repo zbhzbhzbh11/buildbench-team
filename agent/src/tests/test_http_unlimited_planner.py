@@ -211,8 +211,10 @@ class UnlimitedNativeChainTests(unittest.TestCase):
         self.assertEqual(report['termination']['code'], 'next_request_cost_reservation_insufficient')
 
     def test_unlimited_http_still_selects_affordable_finish_before_cost_capacity_is_consumed(self):
+        # The actual current minimum normal+finish costs .059212, so .06
+        # permits it. .02 funds a genuine finish but not the measured pair.
         report, provider, ledger, budget, _ = self.runner('responses',
-            [{'action': 'finish', 'message': 'No candidate; missing evidence and target build unverified.'}], fee=.06)
+            [{'action': 'finish', 'message': 'No candidate; missing evidence and target build unverified.'}], fee=.02)
         self.assertEqual(report['requests'][0]['finalize_reason'], 'cost_capacity')
         self.assertEqual(report['requests'][0]['allowed_tools'], ['finish'])
         self.assertFalse(report['requests'][0]['finish_capacity']['normal_and_finish_fit_cost'])

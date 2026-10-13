@@ -280,14 +280,60 @@ class RepairWorkflow:
         targets={gap['target']['tool'] for gap in self.gaps if gap['status'] in ('open','still_open')}
         if not targets or not targets.issubset(READ_ONLY):
             return None
+        if self.reads_since_diagnosis>=2:
+            return ('record_diagnosis','apply_edits','finish')
+        if self._gap_judgment_ready(context):
+            return ('record_diagnosis','apply_edits','finish')
         from .tool_registry import specs
         return tuple(tool['name'] for tool in specs()
                      if tool['name'] in targets|{'record_diagnosis','finish'})
 
+    def _gap_judgment_ready(self,context):
+        """A real novel discriminator permits judgment, never answers it for the model."""
+        active=[gap for gap in self.gaps if gap['status'] in ('open','still_open')]
+        if (not active or self.pending_recovery
+                or any(state.get('transaction_rejection') for state in self.edit_failures.values())):
+            return False
+        novel=False
+        for gap in active:
+            target=canonical_target(gap['target'])
+            observation=self.gap_observations.get(gap['id'],{})
+            path=target.get('path')
+            source=context.sources.get(path,{})
+            receipt_hash=observation.get('receipt_sha256')
+            if (target['tool']!='read_file' or observation.get('tool')!='read_file'
+                    or observation.get('target')!=target or observation.get('path')!=path
+                    or observation.get('sha256')!=source.get('sha256')
+                    or context.current_versions.get(path)!=source.get('sha256')
+                    or not isinstance(receipt_hash,str) or len(receipt_hash)!=64
+                    or any(char not in '0123456789abcdef' for char in receipt_hash)
+                    or any(context.current_versions.get(p)!=version
+                        for p,version in observation.get('source_versions',{}).items())
+                    or not self.redundant_candidate_read(gap['target'],context)):
+                return False
+            novel=novel or observation.get('new_evidence') is True
+        if not novel:
+            return False
+        try:
+            context.require_visible_diagnosis(context.diagnosis)
+        except AgentError:
+            return False
+        from .context_manager import merged
+        for citation in context.diagnosis.get('source_evidence',[]):
+            path=citation['path']
+            source=context.sources.get(path,{})
+            ranges=([[citation['offset'],citation['end_offset']]]
+                if 'offset' in citation and 'end_offset' in citation else source.get('observed_ranges',[]))
+            visible=merged([[piece['offset'],piece['end_offset']] for piece in context.visible.get(path,[])])
+            if not ranges or any(not any(a<=start and b>=end for a,b in visible) for start,end in ranges):
+                return False
+        return True
+
     def request_action_scope_reason(self,context):
         """Same tool tuples can serve first discovery or an accepted question."""
         if self._gap_action_scope(context):
-            return 'gap_evidence'
+            return ('gap_judgment_required' if self.reads_since_diagnosis>=2 else
+                'gap_judgment_ready' if self._gap_judgment_ready(context) else 'gap_evidence')
         if self.phase=='diagnose' and self.first_source_execution(context):
             return 'first_source_execution'
         checkpoint=self._diagnosis_checkpoint_scope(context)

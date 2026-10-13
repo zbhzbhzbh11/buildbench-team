@@ -46,6 +46,75 @@ def log_visibility_refusal(data, visible_lines):
     return result
 
 
+def source_visibility_refusal(data, index, code, kind, member, sources, versions, visible, visible_log_lines):
+    """Describe a rejected citation using only current observed source facts."""
+    from .context_manager import merged
+
+    citation = data['source_evidence'][index]
+    references = []
+    for path, state in sources.items():
+        if versions.get(path) != state['sha256']:
+            continue
+        ranges = merged([[piece['offset'], piece['end_offset']] for piece in visible.get(path, [])])
+        if ranges:
+            references.append({'path': path, 'sha256': state['sha256'], 'model_visible_ranges': ranges})
+    references.sort(key=lambda ref: (ref['sha256'] != citation['sha256'], ref['path']))
+    available = references[:4]
+    required = []
+    other_citations_visible = True
+    for other in data.get('source_evidence', [])[:index] + data.get('source_evidence', [])[index+1:]:
+        match = next((ref for ref in references if ref['path'] == other['path']
+            and ref['sha256'] == other['sha256']), None)
+        if match is None:
+            other_citations_visible = False
+            continue
+        if 'offset' in other or 'end_offset' in other:
+            start, end = other.get('offset'), other.get('end_offset')
+            if (type(start) is not int or type(end) is not int or not start < end
+                    or not any(a <= start and b >= end for a, b in match['model_visible_ranges'])):
+                other_citations_visible = False
+                continue
+            match = {**match, 'model_visible_ranges': [[start, end]]}
+        if match not in required:
+            required.append(match)
+    matching = [ref for ref in available if ref['sha256'] == citation['sha256']]
+    for ref in matching:
+        if ref not in required:
+            required.append(ref)
+    log_lines = set(data.get('log_lines', []))
+    for name in ('supporting_evidence', 'opposing_evidence'):
+        for item in data.get(name, []):
+            if isinstance(item, str):
+                log_lines.update(int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b', item, re.I))
+            elif isinstance(item, dict) and 'line' in item:
+                log_lines.add(item['line'])
+    known_log_lines = sorted(log_lines & visible_log_lines)
+    omitted_log_lines = max(0, len(known_log_lines) - 100)
+    reuse = (kind == 'source_path' and bool(matching) and other_citations_visible and len(required) <= 8
+        and log_lines.issubset(visible_log_lines) and not omitted_log_lines)
+    field = f'diagnosis.source_evidence[{index}].{member}'
+    result = refusal(code, field, category='precondition')
+    result['source_reference_candidates'] = available
+    if kind == 'source_path':
+        result['source_recovery_required'] = False
+    result['diagnosis_correction'] = {'action': 'record_diagnosis', 'submit_alone': True,
+        'field': field, 'index': index, 'kind': kind, 'rejected_gaps_registered': False,
+        'reuse_visible_evidence': reuse, 'available_source_references': available,
+        'required_source_references': required[:8], 'required_log_lines': known_log_lines[:100],
+        'omitted_required_log_lines': omitted_log_lines}
+    result['suggested_next_action'] = (
+        'Correct the indicated diagnosis source citation using an exact currently observed path, SHA-256 and visible range listed here; '
+        'the listed references are guidance, not corrected arguments or an accepted diagnosis. '
+        if reuse else
+        'The indicated diagnosis source citation has a stale version or missing original range. '
+        'Read necessary current originals through a permitted evidence action before relying on omitted or changed text; '
+        'use only actual observed path, SHA-256 and visible ranges. ')
+    result['suggested_next_action'] += ('Resubmit record_diagnosis alone, or finish with the limitation. '
+        'next_action=candidate still requires a complete candidate_plan; no plan is supplied here. '
+        'The rejected diagnosis and its gap IDs were not registered. Existing source and transaction recovery remains in force.')
+    return result
+
+
 def schema_correction(result, schema, location, *, misplaced_field=None):
     """Describe how to resubmit a rejected diagnosis, never supply new values."""
     if not location.startswith('diagnosis'):
