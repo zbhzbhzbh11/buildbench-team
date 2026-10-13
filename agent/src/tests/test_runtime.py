@@ -332,15 +332,39 @@ class RuntimeTests(unittest.TestCase):
         from src.context_manager import ContextManager
         original=ContextManager.rebuild
         def tight(manager,level,budget):
-            return original(manager,2 if len(manager.groups)>=4 else level,budget)
+            if len(manager.groups)>=4:
+                # Level alone no longer implies a fixed 2k source quota. Bound
+                # the real encoded history so this original is actually absent.
+                return original(manager,2,{**budget,'context_history_byte_limit':5000})
+            return original(manager,level,budget)
+        def absent(history):
+            facts=json.loads(history[0]['content'])
+            self.assertNotIn('int tail = 1;',json.dumps(history))
+            self.assertFalse(any(a<=len(text)-14 and b>=len(text)
+                for a,b in facts['sources']['input/main.c']['model_visible_ranges']))
+            return edit
+        def rehydrated(history):
+            facts=json.loads(history[0]['content'])
+            source=facts['sources']['input/main.c']
+            self.assertEqual(source['sha256'],digest(text.encode()))
+            self.assertTrue(any(x['offset']==len(text)-14 and x['content']==text[-14:]
+                for x in source['fragments']))
+            return edit
+        script[4]=absent
+        script[6]=rehydrated
         with patch.object(ContextManager,'rebuild',tight):
             report,provider,_=self.run_script(script,checkpoint_rounds=30)
         self.assertTrue(self.file.read_text().endswith('int tail = 2;\n'))
         self.assertEqual(report['progress'][5]['new_source_chars'],0)
         self.assertTrue(report['candidate']['modified_paths'])
         audit=json.loads((self.output/'history.json').read_text())
-        errors=[json.loads(x['output']).get('reason','') for x in audit if x.get('type')=='function_call_output']
-        self.assertTrue(any('context omits edit source' in x for x in errors))
+        errors=[json.loads(x['output']) for x in audit if x.get('type')=='function_call_output']
+        rejected=errors[4]
+        self.assertFalse(rejected['ok'])
+        self.assertTrue('context omits edit source' in rejected.get('reason','')
+            or rejected.get('reason')=='source_reference_not_current_model_visible',rejected)
+        self.assertIsNot(rejected.get('source_recovery_required'),False)
+        self.assertEqual(report['workflow']['rehydration_reads'],1)
         edit_receipts=report['evidence_state'].get('edit_receipts',[])
         self.assertEqual([x['ok'] for x in edit_receipts],[False,True])
 

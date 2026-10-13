@@ -76,11 +76,39 @@ class ActionScopeTests(unittest.TestCase):
         self.assertIn('finish_capacity', plan.metrics)
 
     def test_open_gap_restores_read_tools_even_with_existing_candidate(self):
-        self.candidate(diagnosis('candidate', [gap()]))
-        plan = self.plan()
-        self.assertIn('read_file', self.wire_names(plan))
-        self.assertIn('read_log_window', self.wire_names(plan))
-        self.assertIsNone(plan.allowed_tools)
+        fixture = runtime_fixture.RuntimeTests(methodName='runTest')
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        caller = b'call(value);\n'
+        (fixture.file.parent / 'other.c').write_bytes(caller)
+        question = gap()
+        observed = diagnosis('candidate', [gap('answered')])
+        observed['source_evidence'].append({'path': 'input/other.c', 'sha256': digest(caller)})
+        read = {'action': 'read_file', 'path': 'input/other.c', 'offset': 0, 'limit': 100,
+            'evidence': {'gap_id': 'G1', 'reason': 'Check the accepted current caller'}}
+        report, provider, _ = fixture.run_script([
+            {'action': 'read_file', 'path': PATH},
+            {'action': 'record_diagnosis', 'diagnosis': diagnosis('candidate', [question])},
+            {**read, 'limit': 99}, read,
+            {'action': 'record_diagnosis', 'diagnosis': observed}, fixture.edit,
+            {'action': 'finish', 'message': 'Current candidate remains unverified.'}], max_attempts=7)
+        for index in (2, 3):
+            wire = json.loads(provider.bodies[index])
+            tools = [tool['name'] for tool in wire['tools']]
+            facts = json.loads(wire['input'][0]['content'])
+            self.assertEqual(tools, ['read_file', 'record_diagnosis', 'finish'])
+            self.assertEqual(facts['budget']['allowed_tools'], tools)
+            self.assertEqual(facts['repair_workflow']['expected_next_actions'], tools)
+            self.assertEqual(facts['budget']['request_scope_reason'], 'gap_evidence')
+        audit = json.loads((fixture.output / 'history.json').read_text(encoding='utf-8'))
+        receipts = [json.loads(item['output']) for item in audit if item.get('type') == 'function_call_output']
+        self.assertEqual(receipts[2]['error_code'], 'evidence_action_does_not_match_gap_target')
+        self.assertEqual(report['progress'][2]['new_source_chars'], 0)
+        self.assertTrue(receipts[3]['ok'])
+        self.assertEqual(receipts[3]['content'], caller.decode())
+        self.assertEqual(fixture.file.read_bytes(), b'int value = 2;\n')
+        self.assertEqual(report['termination']['kind'], 'model_finished')
+        self.assertEqual(report['candidate']['verification_status'], 'unverified')
 
     def test_changed_source_keeps_read_available_and_never_reuses_candidate_scope(self):
         self.candidate()

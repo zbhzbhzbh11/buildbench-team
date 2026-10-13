@@ -86,6 +86,8 @@ class DevelopmentEvaluation(host.Evaluation):
                 or old['pricing_basis']!=self.authority['provider']['pricing_basis']):
             raise ValueError('development_provider_or_pricing_changed')
         environment['BB_AGENT_CODE_COMMIT']=self.contract['agent']['commit']
+        if self.contract.get('http_amendment'):
+            environment['BB_AGENT_MAX_ATTEMPTS']='unlimited'
         return environment
     def ensure_build_meter(self):
         self.shared().summary()
@@ -103,6 +105,8 @@ class DevelopmentEvaluation(host.Evaluation):
         refs=dict(prior['references'])
         refs.update({str(self.contract_path):self.contract_sha256,
             str(self.authority_path):self.contract['loop_authority_sha256']})
+        if self.contract.get('http_amendment'):
+            refs[self.contract['http_amendment']['path']]=self.contract['http_amendment']['sha256']
         for kind in ('legacy_prepared','legacy_results'):
             refs[self.contract['history_source'][kind+'_path']]=self.contract['history_source'][kind+'_sha256']
         for path,digest in refs.items():
@@ -127,27 +131,31 @@ class DevelopmentEvaluation(host.Evaluation):
             if runtime.workspace_case_id(target)!=self.case_ids[index-1]:
                 raise ValueError('development_cloned_case_identity_changed')
             seed=self.raw/'seeds'/str(index)/'budget-ledger.json'
-            Ledger(seed,1,12,{'deepseek':12})
+            calls=self.contract['partitions'][self.contract['round_id']+':case'+str(index)]['max_http']
+            if calls is None:Ledger(seed,1,None,None,stage_limits=None)
+            else:Ledger(seed,1,calls,{'deepseek':calls})
             refs[str(seed)]=host.sha(seed)
             local=target/'output/runtime-state'
             bindings.append(dict(index=index,case_id=self.case_ids[index-1],workspace=str(target),
                 source_ledger_path=str(seed),source_ledger_sha256=host.sha(seed),
                 ledger_path=str(local/'budget-ledger.json'),case_budget_path=str(local/'case-budget.json')))
-        runtime.initialize_case_registry(self.registry,bindings,self.authority['history'])
+        runtime.initialize_case_registry(self.registry,bindings,self.authority['history'],development=self.development(1))
         smoke=self.native/'smoke'
         (smoke/'input').mkdir(parents=True);(smoke/'work/repo/input').mkdir(parents=True)
         host.save_new(smoke/'input/task.json',{'schema_version':'0.1','case_id':'synthetic-interface',
             'platform':{'source_arch':'x86_64','target_arch':'aarch64'}})
         (smoke/'input/initial-build.log').write_text('probe.txt:1: error: migration label before is obsolete; use after. Synthetic communication only, no build.\n',encoding='utf-8')
         (smoke/'work/repo/input/probe.txt').write_bytes(b'before\n')
-        Ledger(smoke/'output/runtime-state/budget-ledger.json',3,6,{'deepseek':6})
+        smoke_calls=self.contract['round_limits']['smoke_http']
+        if smoke_calls is None:Ledger(smoke/'output/runtime-state/budget-ledger.json',3,None,None,stage_limits=None)
+        else:Ledger(smoke/'output/runtime-state/budget-ledger.json',3,smoke_calls,{'deepseek':smoke_calls})
         total=self.shared()
         total.register_round(self.contract['round_id'],self.contract_path)
         host.save_new(self.raw/'prepared.json',{'fixed':fixed,'cases':rows,'contracts':prior['contracts'],
             'controls':prior['controls'],'references':refs,'build_configuration':prior['build_configuration'],
             'history':self.authority['history'],'production_workspace_bindings':workspace_bindings,
             'development':self.phase_binding(),'shared_before':total.summary(),
-            'smoke_inheritance':{'requires_new_smoke':True,'new_smoke_limit_http':6,'new_smoke_limit_cny':3},
+            'smoke_inheritance':{'requires_new_smoke':True,'new_smoke_limit_http':smoke_calls,'new_smoke_limit_cny':3},
             'runtime_public_environment':{k:v for k,v in self.environment().items() if k!='DEEPSEEK_API_KEY'}})
         return {'HTTP':0,'target_full_builds':0,'three_originals_cloned':True,'round_id':self.contract['round_id']}
 
@@ -157,6 +165,7 @@ class DevelopmentEvaluation(host.Evaluation):
         if host.sha(self.raw/'freeze.json')!=host.read(self.raw/'freeze-seal.json')['sha256']:
             raise ValueError('freeze_changed')
         if (frozen.get('round_contract')!=self.contract_reference()
+                or frozen.get('http_amendment')!=self.contract.get('http_amendment')
                 or host.sha(self.raw/'prepared.json')!=frozen['prepared_sha256']
                 or self.current_hosts()!=frozen['host_files']):raise ValueError('frozen_host_or_inputs_changed')
         self.identity(self.agent)
@@ -200,6 +209,7 @@ class DevelopmentEvaluation(host.Evaluation):
         frozen={'schema_version':'agent-development-round-freeze.1','agent_commit':self.contract['agent']['commit'],
             'agent_version':self.contract['agent']['version'],'host_commit':self.contract['host_commit'],
             'host_files':self.current_hosts(),'round_contract':self.contract_reference(),
+            'http_amendment':self.contract.get('http_amendment'),
             'prepared_sha256':host.sha(self.raw/'prepared.json'),'cases':self.prepared()['cases'],
             'build_configuration':self.prepared()['build_configuration'],
             'clock_stability':host.prior_host().verify_stable_environment(),

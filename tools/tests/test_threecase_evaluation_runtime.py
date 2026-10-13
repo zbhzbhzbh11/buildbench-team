@@ -29,6 +29,25 @@ class Response(io.BytesIO):
     def __exit__(self, *args): self.close()
 
 
+class ExactLedgerLimitTests(unittest.TestCase):
+    def test_equal_decimal_fee_spelling_preserves_exact_http_caps(self):
+        for calls in (12, None):
+            expected = runtime._ledger_limits(calls)
+            for cost in ('1', '1.0', '1.00'):
+                actual = {**expected, 'max_cny': cost}
+                self.assertTrue(runtime._same_ledger_limits(actual, expected))
+
+    def test_changed_money_or_http_shape_remains_rejected(self):
+        for calls in (12, None):
+            expected = runtime._ledger_limits(calls)
+            for cost in ('1.1', '0.9', 'NaN', 'Infinity', None, True):
+                self.assertFalse(runtime._same_ledger_limits({**expected, 'max_cny': cost}, expected))
+            for key, value in (('max_attempts', 13), ('provider_limits', {'deepseek': 13}),
+                               ('stage_limits', {'case1': 13})):
+                self.assertFalse(runtime._same_ledger_limits({**expected, key: value}, expected))
+            self.assertFalse(runtime._same_ledger_limits({**expected, 'extra': None}, expected))
+
+
 class RuntimeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

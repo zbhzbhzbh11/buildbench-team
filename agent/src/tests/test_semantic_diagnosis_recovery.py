@@ -192,10 +192,25 @@ class SemanticDiagnosisRecoveryTests(unittest.TestCase):
         action['diagnosis']['source_evidence'][0].update(sha256=digest(source), end_offset=8192)
         action['diagnosis']['candidate_plan']['changes'][0]['sha256'] = digest(source)
         read = {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 8192}
-        _, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6)
+        # A real byte ceiling supplies the missing-original precondition; level2
+        # alone may now legitimately keep the entire observed page visible.
+        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000)
+        _,facts = self.request(provider,1)
+        self.assertEqual(facts['sources'][PATH]['sha256'],digest(source))
+        self.assertFalse(any(a<=0 and b>=8192 for a,b in facts['sources'][PATH]['model_visible_ranges']))
+        self.assertNotIn('before',json.dumps(facts['sources'][PATH]['fragments']))
+        refused = self.edit_observations()[0]['receipt']
+        self.assertFalse(refused['ok'])
+        self.assertIsNot(refused.get('source_recovery_required'),False)
         self.assertEqual(self.edit_observations()[0]['pending_recovery'], [PATH])
         self.assertIn('read_file', self.request(provider, 2)[0])
         self.assertTrue(self.receipts()[2]['ok'])
+        self.assertEqual(self.receipts()[2]['content'],source[:8192].decode())
+        self.assertEqual(self.receipts()[2]['sha256'],digest(source))
+        self.assertEqual(self.receipts()[2]['offset'],0)
+        self.assertEqual(report['progress'][2]['new_source_chars'],0)
+        self.assertEqual(report['workflow']['rehydration_reads'],1)
+        self.assertTrue(self.receipts()[3]['finished'])
         self.assertEqual(self.harness.transaction_calls, 0)
         self.assertEqual(self.harness.fixture.file.read_bytes(), source)
 

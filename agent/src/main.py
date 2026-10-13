@@ -24,7 +24,8 @@ def main() -> int:
         except AgentError as exc:
             configuration_error = str(exc)
             config = None
-        ledger = Ledger(output / 'budget-ledger.json',max_cny=config.max_cny if config else 10)
+        http_limits = dict(max_attempts=None,provider_limits=None,stage_limits=None) if config and config.max_attempts is None else {}
+        ledger = Ledger(output / 'budget-ledger.json',max_cny=config.max_cny if config else 10,**http_limits)
         case_budget = CaseBudget(seconds=config.max_seconds if config else 600,
                                  token_limit=config.token_limit if config else 80000,
                                  max_calls=config.max_attempts if config else 12,

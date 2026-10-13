@@ -44,7 +44,7 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
     def finish(self):
         return {'action': 'finish', 'message': 'Candidate status reported; target build remains unverified.'}
 
-    def run_native(self, script, *, max_attempts=8, budget=None, native_chat=False):
+    def run_native(self, script, *, max_attempts=8, budget=None, native_chat=False, history_byte_limit=None):
         original_rebuild = ContextManager.rebuild
         original_observe = RepairWorkflow.observe
         original_apply = SourceTools.apply_edits
@@ -61,7 +61,9 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
             self.transaction_calls += 1
             return original_apply(tools, edits)
 
-        with patch.object(ContextManager, 'rebuild', lambda c, level, b: original_rebuild(c, 2, b)), \
+        def rebuild(c,level,b):
+            return original_rebuild(c,2,{**b,'context_history_byte_limit':history_byte_limit} if history_byte_limit is not None else b)
+        with patch.object(ContextManager, 'rebuild', rebuild), \
              patch.object(RepairWorkflow, 'observe', observe), \
              patch.object(SourceTools, 'apply_edits', apply), \
              patch('urllib.request.OpenerDirector.open', side_effect=AssertionError('No network in offline regression')):
@@ -219,11 +221,19 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
         action['diagnosis']['source_evidence'][0].update(sha256=digest(source), end_offset=8192)
         action['diagnosis']['candidate_plan']['changes'][0]['sha256'] = digest(source)
         read = {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 8192}
-        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6)
+        # Fixed level2 no longer guarantees omission; use an actual encoded
+        # history limit so the schema retry still needs its legitimate reread.
+        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000)
         tools, facts = self.request(provider, 2)
         self.assertIn('read_file', tools)
         self.assertNotEqual(facts['sources'][PATH]['model_visible_ranges'], [[0, 8192]])
+        self.assertFalse(any(a<=0 and b>=8192 for a,b in facts['sources'][PATH]['model_visible_ranges']))
+        self.assertNotIn(source[:8192].decode(),json.dumps(provider.histories[2]))
         self.assertTrue(self.receipts()[2]['ok'])
+        self.assertEqual(self.receipts()[2]['content'],source[:8192].decode())
+        self.assertEqual(self.receipts()[2]['sha256'],digest(source))
+        self.assertEqual(self.receipts()[2]['offset'],0)
+        self.assertEqual(report['progress'][2]['new_source_chars'],0)
         self.assertEqual(report['workflow']['rehydration_reads'], 1)
         self.assertEqual(self.transaction_calls, 0)
         self.assertEqual(self.fixture.file.read_bytes(), source)

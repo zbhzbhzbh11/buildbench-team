@@ -21,7 +21,7 @@ class RuntimeConfig:
     api_key: str = field(repr=False)
     parameters: dict = field(default_factory=dict)
     max_output: int = 4096
-    max_attempts: int = 12
+    max_attempts: int | None = 12
     max_seconds: int = 600
     token_limit: int = 80000
     input_price: float = 0
@@ -50,7 +50,7 @@ class RuntimeConfig:
             raise AgentError('configured_model_does_not_match_profile')
         try:
             values = dict(max_output=int(os.environ.get('BB_AGENT_MAX_OUTPUT','4096')),
-                max_attempts=int(os.environ.get('BB_AGENT_MAX_ATTEMPTS','12')),
+                max_attempts=None if os.environ.get('BB_AGENT_MAX_ATTEMPTS','12') == 'unlimited' else int(os.environ.get('BB_AGENT_MAX_ATTEMPTS','12')),
                 max_seconds=int(os.environ.get('BB_AGENT_MAX_SECONDS','600')),
                 token_limit=int(os.environ.get('BB_AGENT_TOKEN_LIMIT','80000')),
                 input_price=float(os.environ.get('BB_AGENT_INPUT_CNY_PER_M','0')),
@@ -60,7 +60,7 @@ class RuntimeConfig:
                 convergence_fraction=float(os.environ.get('BB_AGENT_CONVERGENCE_FRACTION','0.35')))
         except ValueError:
             raise AgentError('invalid_numeric_runtime_config') from None
-        if not (512 <= values['max_output'] <= 16000 and 1 <= values['max_attempts'] <= 30 and
+        if not (512 <= values['max_output'] <= 16000 and (values['max_attempts'] is None or 1 <= values['max_attempts'] <= 30) and
                 1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= 80000 and
                 0 < values['max_cny'] <= 10 and 1<=values['checkpoint_rounds']<=30 and
                 math.isfinite(values['convergence_fraction']) and .1<=values['convergence_fraction']<=.8):

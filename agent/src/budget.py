@@ -19,6 +19,29 @@ from .common import BudgetError, atomic_write
 
 
 STAGES = {"smoke": 6, "case1": 12, "case2": 12, "hello": 30}
+_DEFAULT_LIMITS = object()
+
+
+def _http_cap(value, ceiling):
+    return value is None or type(value) is int and 1 <= value <= ceiling
+
+
+def _cap_intersection(first, second):
+    return second if first is None else first if second is None else min(first, second)
+
+
+def _provider_cap(limits, provider):
+    values = limits['provider_limits']
+    return None if values is None else values.get(provider, 30)
+
+
+def _stage_cap(limits, stage):
+    values = limits.get('stage_limits', STAGES)
+    return None if values is None else values.get(stage, STAGES[stage])
+
+
+def _cap_reached(used, limit):
+    return limit is not None and used >= limit
 
 
 def _decimal(value):
@@ -111,13 +134,18 @@ class _Store:
 
 
 class Ledger:
-    def __init__(self, path, max_cny=10, max_attempts=90, provider_limits=None):
+    def __init__(self, path, max_cny=10, max_attempts=90, provider_limits=_DEFAULT_LIMITS,
+                 stage_limits=_DEFAULT_LIMITS):
         cny = _decimal(max_cny)
-        if cny > 10 or type(max_attempts) is not int or not 1 <= max_attempts <= 90:
+        if not 0 < cny <= 10 or not _http_cap(max_attempts, 90):
             raise ValueError("global_budget_exceeds_hard_cap")
-        limits = dict(provider_limits or {})
-        if any(type(key) is not str or not key or type(limit) is not int or not 1 <= limit <= 30 for key, limit in limits.items()):
+        limits = {} if provider_limits is _DEFAULT_LIMITS else deepcopy(provider_limits)
+        if limits is not None and (type(limits) is not dict or
+                any(type(key) is not str or not key or not _http_cap(limit,30) for key,limit in limits.items())):
             raise ValueError("invalid_provider_budget_limit")
+        if stage_limits is not _DEFAULT_LIMITS and stage_limits is not None and (type(stage_limits) is not dict or
+                any(stage not in STAGES or not _http_cap(limit,STAGES[stage]) for stage,limit in stage_limits.items())):
+            raise ValueError('invalid_stage_budget_limit')
         self.store = _Store(path)
         with self.store.lock():
             state = self.store.read()
@@ -125,14 +153,23 @@ class Ledger:
                 state = {"schema_version": "1", "kind": "http_ledger", "limits": {
                     "max_cny": str(cny), "max_attempts": max_attempts, "provider_limits": limits},
                     "provider_pricing": {}, "records": []}
+                if stage_limits is not _DEFAULT_LIMITS:
+                    state['limits']['stage_limits'] = deepcopy(stage_limits)
             else:
                 self._validate(state)
                 # A restart can tighten a cap; it cannot loosen an existing cap.
                 state["limits"]["max_cny"] = str(min(cny, _decimal(state["limits"]["max_cny"])))
-                state["limits"]["max_attempts"] = min(max_attempts, state["limits"]["max_attempts"])
-                for provider, limit in limits.items():
-                    old = state["limits"]["provider_limits"].get(provider, 30)
-                    state["limits"]["provider_limits"][provider] = min(limit, old)
+                state["limits"]["max_attempts"] = _cap_intersection(max_attempts, state["limits"]["max_attempts"])
+                if limits is not None:
+                    old_limits = state['limits']['provider_limits']
+                    providers = set(limits) | set(old_limits or {})
+                    state['limits']['provider_limits'] = {provider:_cap_intersection(
+                        _provider_cap(state['limits'],provider), limits.get(provider,30)) for provider in providers}
+                if stage_limits is not _DEFAULT_LIMITS and stage_limits is not None:
+                    old_stages = state['limits'].get('stage_limits',STAGES)
+                    stages = set(stage_limits) | set(old_stages or {})
+                    state['limits']['stage_limits'] = {stage:_cap_intersection(
+                        _stage_cap(state['limits'],stage),stage_limits.get(stage,STAGES[stage])) for stage in stages}
             self.store.write(state)
 
     @staticmethod
@@ -140,9 +177,11 @@ class Ledger:
         try:
             limits = state["limits"]
             if (state["schema_version"] != "1" or state["kind"] != "http_ledger" or
-                type(limits["max_attempts"]) is not int or not 1 <= limits["max_attempts"] <= 90 or
-                _decimal(limits["max_cny"]) > 10 or type(limits["provider_limits"]) is not dict or
-                any(type(v) is not int or not 1 <= v <= 30 for v in limits["provider_limits"].values()) or
+                not _http_cap(limits['max_attempts'],90) or not 0 < _decimal(limits['max_cny']) <= 10 or
+                limits['provider_limits'] is not None and (type(limits['provider_limits']) is not dict or
+                    any(type(k) is not str or not k or not _http_cap(v,30) for k,v in limits['provider_limits'].items())) or
+                'stage_limits' in limits and limits['stage_limits'] is not None and (type(limits['stage_limits']) is not dict or
+                    any(k not in STAGES or not _http_cap(v,STAGES[k]) for k,v in limits['stage_limits'].items())) or
                 type(state["provider_pricing"]) is not dict or type(state["records"]) is not list):
                 raise ValueError()
             ids = set()
@@ -181,7 +220,7 @@ class Ledger:
         return {"attempts": len(state["records"]), "cost_cny": float(total), "known_cny": float(known),
                 "unknown_reserved_cny": float(unknown), "unknown_attempts": unknown_attempts,
                 "providers": providers, "limits": state["limits"],
-                "budget_exhausted": len(state["records"]) >= state["limits"]["max_attempts"] or total >= _decimal(state["limits"]["max_cny"]),
+                "budget_exhausted": _cap_reached(len(state['records']),state['limits']['max_attempts']) or total >= _decimal(state["limits"]["max_cny"]),
                 "records": state["records"]}
 
     def reserve(self, provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis):
@@ -197,8 +236,8 @@ class Ledger:
             limits = state["limits"]
             used = summary["providers"].get(provider, {"attempts": 0, **{name: 0 for name in STAGES}})
             cost = sum((_decimal(record["charged_cny"]) for record in state["records"]), Decimal(0))
-            if (summary["attempts"] >= limits["max_attempts"] or used["attempts"] >= limits["provider_limits"].get(provider, 30) or
-                used[stage] >= STAGES[stage] or cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])):
+            if (_cap_reached(summary['attempts'],limits['max_attempts']) or _cap_reached(used['attempts'],_provider_cap(limits,provider)) or
+                _cap_reached(used[stage],_stage_cap(limits,stage)) or cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])):
                 raise BudgetError("http_budget_exhausted")
             existing = state["provider_pricing"].get(provider)
             if existing is not None and existing != pricing:
@@ -227,11 +266,11 @@ class Ledger:
             used = summary['providers'].get(provider, {'attempts': 0, **{s: 0 for s in STAGES}})
             cost = sum((_decimal(r['charged_cny']) for r in state['records']), Decimal(0))
             code = None
-            if summary['attempts'] >= limits['max_attempts']:
+            if _cap_reached(summary['attempts'],limits['max_attempts']):
                 code = 'global_http_limit_exhausted'
-            elif used['attempts'] >= limits['provider_limits'].get(provider, 30):
+            elif _cap_reached(used['attempts'],_provider_cap(limits,provider)):
                 code = 'provider_http_limit_exhausted'
-            elif used[stage] >= STAGES[stage]:
+            elif _cap_reached(used[stage],_stage_cap(limits,stage)):
                 code = 'stage_http_limit_exhausted'
             elif cost >= _decimal(limits['max_cny']):
                 code = 'cost_budget_exhausted'
@@ -316,6 +355,7 @@ class CaseBudget:
         try:
             if (state["schema_version"] != "1" or state["kind"] != "case_budget" or type(state["records"]) is not list or
                 type(state["token_limit"]) is not int or not 1 <= state["token_limit"] <= 80000 or
+                state['max_calls'] is not None and (type(state['max_calls']) is not int or state['max_calls'] < 1) or
                 not 0 < state["seconds"] <= 600 or state["deadline"] > state["started"] + 600):
                 raise ValueError()
             for key in ("started", "last_seen", "deadline"):

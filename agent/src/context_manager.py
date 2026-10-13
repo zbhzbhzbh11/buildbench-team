@@ -169,14 +169,19 @@ class ContextManager:
         provider.feedback(model, batch, shown, correction=correction)
         self.audit.extend(deepcopy(raw))
         refs = {}
+        batch_targets = set()
         for call, receipt in zip(batch.calls, receipts):
             if receipt.get('ok') and call.name == 'read_file':
                 refs[receipt['path']] = receipt['sha256']
+                batch_targets.add(receipt['path'])
             if receipt.get('ok') and call.name == 'search_text':
                 refs.update({x['path']: x['sha256'] for x in receipt.get('matches', [])})
+                batch_targets.update(x['path'] for x in receipt.get('matches', []))
             if receipt.get('ok') and call.name == 'record_diagnosis':
                 refs.update(receipt.get('source_versions', {}))
         self.groups.append({'messages': deepcopy(model), 'source_versions': refs})
+        if batch_targets:
+            self.latest_source_targets = batch_targets
         self.last_receipts = deepcopy(shown)
         self.last_actions = [x.name for x in batch.calls]
         self.last_error = batch.error
@@ -209,8 +214,11 @@ class ContextManager:
         refs = set(self.diagnosis.get('source_versions', {})) | {
             item.get('path') for item in self.diagnosis.get('source_evidence', [])}
         mention = self._path_mention(path, text)
+        direct = any(source_path != path and self.current_versions.get(source_path) == state['sha256']
+            and any(self._path_mention(path, piece['content']) >= 2 for piece in state['fragments'])
+            for source_path, state in self.sources.items())
         return (int(path in planned), int(path in targets), int(path in refs),
-                int(path in self.latest_source_targets), int(bool(mention)),
+                int(direct), int(path in self.latest_source_targets), int(bool(mention)),
                 int('.pc' not in path.split('/')), mention)
 
     def ranked_discovered_paths(self):
@@ -222,7 +230,7 @@ class ContextManager:
     def _relevant_discovered_paths(self):
         text = self._failure_evidence_text()
         ranks = {path: self._path_rank(path, text) for path in sorted(self.discovered_files)}
-        return [path for path in sorted(ranks, key=ranks.get, reverse=True) if any(ranks[path][:5])]
+        return [path for path in sorted(ranks, key=ranks.get, reverse=True) if any(ranks[path][:6])]
 
     def _rank(self, path, state):
         # Logs and accepted typed references outrank supplemental source recency.
@@ -230,8 +238,8 @@ class ContextManager:
                 int((state.get('total') or 999999) <= 2048),
                 max((x['observed_at'] for x in state['fragments']), default=0))
 
-    def _required_source_pieces(self, path, state):
-        """Retain observed originals required by the current typed judgment."""
+    @staticmethod
+    def _observed_pieces(state):
         pieces = []
         for fragment in sorted(state['fragments'], key=lambda x: x['offset']):
             if pieces and fragment['offset'] <= pieces[-1]['end_offset']:
@@ -240,6 +248,44 @@ class ContextManager:
                 pieces[-1]['end_offset'] = max(pieces[-1]['end_offset'], fragment['end_offset'])
             else:
                 pieces.append({k:fragment[k] for k in ('offset','end_offset','content')})
+        return pieces
+
+    def _deduplicate_group_sources(self, selected, groups):
+        ranges = {}
+        for group in groups:
+            for message in group['messages']:
+                raw = message.get('output') if message.get('type') == 'function_call_output' else message.get('content') if message.get('role') in ('tool', 'user') else None
+                try:
+                    receipt = json.loads(raw) if isinstance(raw, str) else None
+                except ValueError:
+                    continue
+                if not isinstance(receipt, dict) or not receipt.get('ok'):
+                    continue
+                items = [receipt] if 'path' in receipt and 'content' in receipt else receipt.get('matches', [])
+                for item in items:
+                    if self.current_versions.get(item.get('path')) != item.get('sha256'):
+                        continue
+                    content = item.get('content', item.get('text', ''))
+                    ranges.setdefault(item['path'], []).append([item['offset'], item['offset'] + len(content)])
+        for path, source in selected.items():
+            pieces = []
+            for piece in source['fragments']:
+                remaining = [[piece['offset'], piece['end_offset']]]
+                for start, end in merged(ranges.get(path, [])):
+                    remaining = [[a, min(b, start)] for a,b in remaining if a < start] + [
+                        [max(a, end), b] for a,b in remaining if b > end]
+                pieces.extend({'offset': a, 'end_offset': b,
+                    'content': piece['content'][a-piece['offset']:b-piece['offset']]} for a,b in sorted(remaining))
+            source['fragments'] = pieces
+            source['model_visible_ranges'] = merged([[x['offset'], x['end_offset']] for x in pieces])
+            if pieces:
+                self.visible[path] = deepcopy(pieces)
+            else:
+                self.visible.pop(path, None)
+
+    def _required_source_pieces(self, path, state):
+        """Retain observed originals required by the current typed judgment."""
+        pieces = self._observed_pieces(state)
         ranges = []
         total = state.get('total')
         if (type(total) is int and total <= 2048 and self._path_mention(path, self._failure_evidence_text())):
@@ -388,7 +434,7 @@ class ContextManager:
                 # Supplemental source prefixes may shrink, but known candidate
                 # originals and explicit citation ranges must remain complete.
                 for path,source in reversed(list(facts['sources'].items())):
-                    required = self._required_source_pieces(path,self.sources[path])
+                    required = [] if facts.get('final_call') else self._required_source_pieces(path,self.sources[path])
                     if source['fragments'] == required:
                         continue
                     source['fragments'] = required
@@ -435,10 +481,15 @@ class ContextManager:
     def rebuild(self, level, budget):
         quotas = (24000, 8000, 2000)
         quota = quotas[level]
+        finish_only = (budget.get('remaining_calls') == 1 or budget.get('allowed_tools') in (['finish'], ('finish',))
+                       or bool(budget.get('finalize_reason')))
+        adaptive = level == 2 and type(budget.get('context_history_byte_limit')) is int
         selected, self.visible = {}, {}
         ordered = sorted(self.sources.items(), key=lambda pair: self._rank(*pair), reverse=True)
         for path, state in ordered[:24]:
-            fragments = self._required_source_pieces(path,state) if level == 2 else []
+            fragments = ([] if finish_only else self._required_source_pieces(path,state) if level == 2 else [])
+            if adaptive and not finish_only:
+                fragments = self._observed_pieces(state)
             used = sum(len(x['content'].encode('utf-8')) for x in fragments)
             quota -= used
             if fragments:
@@ -447,7 +498,7 @@ class ContextManager:
             # cited/key fragments too when the latest read is a very large page.
             file_quota = min(quota, max(1, quotas[level]//2)) if path in self.latest_source_targets and len(ordered)>1 else quota
             for fragment in sorted(state['fragments'], key=lambda x: x['observed_at'], reverse=True):
-                if quota <= 0 or file_quota <= 0:
+                if finish_only or adaptive or quota <= 0 or file_quota <= 0:
                     break
                 # Exact prefix of an observed page, with explicit resulting offsets.
                 content = fragment['content'].encode('utf-8')[:min(quota, file_quota, 8192)].decode('utf-8', errors='ignore')
@@ -465,9 +516,9 @@ class ContextManager:
                 'model_visible_ranges': merged([[x['offset'], x['end_offset']] for x in fragments]),
                 'reread_required_for_omitted_ranges': True}
         eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())]
-        groups = eligible[-2:] if level == 0 else []
+        groups = eligible[-2:] if level == 0 and not finish_only else []
         complete_group = False
-        if level==1 and eligible:
+        if level==1 and eligible and not finish_only:
             # Rehydrating a complete file must remain usable for replacement.
             # Retain its last native group in full, never split IDs/outputs. The
             # planner still rejects this exact payload if it cannot fit.
@@ -485,6 +536,9 @@ class ContextManager:
                 # A small latest native group keeps exact error/cached receipts
                 # and every matching call ID with little repeated context cost.
                 groups=eligible[-1:]
+        # Native source receipts and facts are alternative exact representations.
+        # Keep each observed character once, with the original call/output pair.
+        self._deduplicate_group_sources(selected, groups)
         # Include exact source text from recent unchanged native/JSON receipts too.
         for group in groups:
             for message in group['messages']:
@@ -519,7 +573,7 @@ class ContextManager:
         per_window = max(1,limit//max(1,len(key_windows)))
         for w in key_windows:
             raw = w.get('text','')
-            text = raw.encode('utf-8')[:min(per_window,limit)].decode('utf-8', errors='ignore')
+            text = raw if adaptive and not finish_only else raw.encode('utf-8')[:min(per_window,limit)].decode('utf-8', errors='ignore')
             # Prefix clipping must never remove an explicitly cited original
             # line from the immutable log. Keep the full observed line.
             for line in raw.splitlines(keepends=True):
@@ -580,7 +634,7 @@ class ContextManager:
                  'latest_tool_receipts': receipts, 'budget': deepcopy(budget),
                  'repair_workflow':deepcopy(self.workflow),
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
-        if budget.get('remaining_calls') == 1 or budget.get('allowed_tools') in (['finish'], ('finish',)):
+        if finish_only:
             # Closing an unverified candidate does not make an old source-bound
             # diagnosis current. Only the model-visible next action changes.
             candidate_available = bool(self.candidate.get('modified_paths'))
@@ -623,6 +677,7 @@ class ContextManager:
             self._compact_facts(facts,budget.get('context_history_byte_limit'))
         history = [{'role': 'user', 'content': encoded(facts)}]
         retained_failure = False
+        bounded_failure_bytes = 0
         if level == 2 and eligible:
             recent = eligible[-1]['messages']
             native = any(message.get('type') == 'function_call' or message.get('tool_calls') for message in recent)
@@ -638,8 +693,32 @@ class ContextManager:
             limit = budget.get('context_history_byte_limit')
             # Protect source/log facts first. A bounded native failure is an
             # optional complete group; never trim calls away from their outputs.
-            if (native and failed and len(encoded(recent).encode('utf-8')) <= 2048
-                    and (type(limit) is not int or len(encoded(history + recent).encode('utf-8')) <= limit)):
+            proposed = deepcopy(facts)
+            visible_before = deepcopy(self.visible)
+            visible_logs_before = set(self.visible_log_lines)
+            bounded_failure = native and failed and len(encoded(recent).encode('utf-8')) <= 2048
+            bounded_failure_bytes = len(encoded(recent).encode('utf-8')) if bounded_failure else 0
+            if bounded_failure:
+                self._deduplicate_group_sources(proposed['sources'], eligible[-1:])
+                if type(limit) is int:
+                    # Repeated framing/rules may yield to the exact retry pair,
+                    # but the source and log text selected above take priority.
+                    originals = deepcopy(proposed['sources'])
+                    log_originals = deepcopy(proposed['initial']['log_windows'])
+                    compact = deepcopy(proposed)
+                    self._compact_facts(compact, max(0, limit-len(encoded(recent).encode('utf-8'))-1))
+                    if compact['sources'] == originals and compact['initial']['log_windows'] == log_originals:
+                        proposed = compact
+            proposed_history = [{'role': 'user', 'content': encoded(proposed)}]
+            if (bounded_failure
+                    and (type(limit) is not int or len(encoded(proposed_history + recent).encode('utf-8')) <= limit)):
+                history = proposed_history
+                selected = proposed['sources']
+                self.visible = {path:deepcopy(source['fragments']) for path,source in selected.items()
+                    if source['fragments']}
+                self.visible_log_lines = {int(n) for window in proposed['initial']['log_windows']
+                    for n in re.findall(r'(?m)^(\d+):',window['text'])}
+                self.visible_log_lines.update(self._summary_log_lines(proposed['initial']['failure_summary']))
                 groups = eligible[-1:]
                 retained_failure = True
                 # Mixed read-only batches may contain current source/log text
@@ -661,6 +740,9 @@ class ContextManager:
                         content = item.get('content', item.get('text', ''))
                         self.visible.setdefault(item['path'], []).append({'offset': item['offset'],
                             'end_offset': item['offset'] + len(content), 'content': content})
+            else:
+                self.visible = visible_before
+                self.visible_log_lines = visible_logs_before
         for group in groups:
             history.extend(deepcopy(group['messages']))
         self.last_rebuild = {'compressed_groups': len(self.groups)-len(groups),
@@ -668,6 +750,7 @@ class ContextManager:
                              'retained_complete_source_group': complete_group,
                              'retained_recent_tool_group': bool(level==1 and groups),
                              'retained_recent_failure_group': retained_failure,
+                             'bounded_recent_failure_group_bytes': bounded_failure_bytes,
                              'model_visible_source_ranges': {p: merged([[x['offset'],x['end_offset']] for x in f]) for p,f in self.visible.items()}}
         return history, deepcopy(self.last_rebuild)
 

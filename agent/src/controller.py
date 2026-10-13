@@ -259,7 +259,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             case_budget.check()
             if case_budget.remaining() <= finalization_reserve:
                 raise BudgetError('finalization_time_reserved')
-            if attempts >= max_attempts:
+            if max_attempts is not None and attempts >= max_attempts:
                 raise BudgetError('case_http_limit_exhausted')
             current = {p:x['sha256'] for p,x in inventory(workspace.repo,workspace.prefix).items()}
             context.sync(current)
@@ -267,12 +267,13 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             source_versions = {p:h for p,h in source_versions.items() if current.get(p) == h}
             global_status = ledger.summary()
             global_used = global_status['providers'].get(provider.capabilities.provider, {})
-            remaining_calls = min(max_attempts-attempts,
-                (case_budget.summary().get('max_calls') or max_attempts)-case_budget.calls)
-            from .budget import STAGES
-            remaining_calls = min(remaining_calls,STAGES[stage]-global_used.get(stage,0),
-                global_status['limits']['max_attempts']-global_status['attempts'],
-                global_status['limits']['provider_limits'].get(provider.capabilities.provider,30)-global_used.get('attempts',0))
+            from .budget import _provider_cap, _stage_cap
+            http_caps = [(max_attempts,attempts),(case_budget.summary().get('max_calls'),case_budget.calls),
+                (_stage_cap(global_status['limits'],stage),global_used.get(stage,0)),
+                (global_status['limits']['max_attempts'],global_status['attempts']),
+                (_provider_cap(global_status['limits'],provider.capabilities.provider),global_used.get('attempts',0))]
+            finite_remaining = [cap-used for cap,used in http_caps if cap is not None]
+            remaining_calls = min(finite_remaining) if finite_remaining else None
             workflow.before_request(context,case_budget.summary(),remaining_calls)
             if pending_diagnosis_correction is not None:
                 context.workflow['schema_correction']=deepcopy(pending_diagnosis_correction)
@@ -394,11 +395,14 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                                     'workflow_phase':workflow.phase,
                                     'expected_next_actions':list(planned.allowed_tools),
                                     'retryable':False,
+                                    'source_recovery_required':False,
                                     'request_scope_reason':planned.metrics.get('request_scope_reason'),
                                     'suggested_next_action':('Only finish is available in this final request; report the candidate and explicit limitations. No read or write was executed.'
                                         if planned.allowed_tools==('finish',) else
                                         'Use read_file alone with an exact first_source_execution target and omit evidence, record_diagnosis alone with a legitimate gap, or finish with the limitation. No read or write was executed.'
                                         if planned.metrics.get('request_scope_reason')=='first_source_execution' else
+                                        'Read only an exact accepted open gap target with evidence containing its gap_id, record_diagnosis alone to revise the legitimate gap, or finish with the limitation. No read or write was executed.'
+                                        if planned.metrics.get('request_scope_reason')=='gap_evidence' else
                                         'Current request exposes record_diagnosis, apply_edits and finish. Resubmit record_diagnosis alone to correct the judgment or declare a legitimate evidence gap, send apply_edits alone with justified replacement text, or finish with the limitation. No read or write was executed.')}
                                 raise rejected
                             if call.name=='apply_edits':

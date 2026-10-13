@@ -146,11 +146,19 @@ class DevelopmentRoundHostTests(unittest.TestCase):
             legacy.verify_workspace(target, binding, source_must_be_original=True)
         self.assertEqual(task.read_text(encoding='utf-8'), '{"case_id":"lower-priority-task"}')
 
-    def prepare_original_workspace_fixture(self, *, metadata='task.json', conflicting_task=False, wrong_case=False):
+    def prepare_original_workspace_fixture(self, *, metadata='task.json', conflicting_task=False, wrong_case=False,
+                                           http_unlimited=False):
         fixture = budget_fixture.DevelopmentLoopBudgetTests(methodName='runTest')
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         data=deepcopy(self.data)
+        if http_unlimited:
+            from tools.tests.test_development_http_amendment import write_http_amendment
+            amendment,_=write_http_amendment(fixture.shared,fixture.authority)
+            fixture.shared.activate_http_amendment(amendment)
+            data['http_amendment']={'path':str(amendment),'sha256':legacy.sha(amendment)}
+            data['round_limits']=deepcopy(contract.UNLIMITED_ROUND_LIMITS)
+            for entry in data['partitions'].values():entry['max_http']=None
         root=fixture.root/'rounds'/self.round_id
         native=fixture.root/'native'/self.round_id
         data.update(root=str(root),native_root=str(native),result_path=str(root/'round-result.json'),
@@ -208,7 +216,7 @@ class DevelopmentRoundHostTests(unittest.TestCase):
             self.assertEqual(Path(row['workspace']),home)
             state=legacy.read(row['ledger_path'])
             self.assertEqual(state['records'],[])
-            self.assertEqual(state['limits'],{'max_attempts':12,'max_cny':'1','provider_limits':{'deepseek':12}})
+            self.assertEqual(state['limits'],legacy.modules()[0]._ledger_limits(None if http_unlimited else 12))
             self.assertFalse((home/'output/runtime-state/closed.json').exists())
             self.assertEqual((home/'input'/metadata).read_bytes(),
                 (fixture.root/'original'/str(index)/'input'/metadata).read_bytes())
@@ -220,9 +228,10 @@ class DevelopmentRoundHostTests(unittest.TestCase):
         self.assertEqual(total['known_actual_tokens'],0)
         self.assertEqual(len(total['partitions']),4)
         self.assertEqual(legacy.read(native/'smoke/output/runtime-state/budget-ledger.json')['limits'],
-            {'max_attempts':6,'max_cny':'3','provider_limits':{'deepseek':6}})
+            legacy.modules()[0]._ledger_limits(None if http_unlimited else 6,'3'))
         self.assertEqual(subject.prepared()['development'],subject.phase_binding())
         frozen={'round_contract':subject.contract_reference(),'prepared_sha256':legacy.sha(subject.raw/'prepared.json'),
+            'http_amendment':data.get('http_amendment'),
             'host_files':subject.current_hosts(),'host_commit':data['host_commit'],'cases':rows,
             'build_configuration':{},'clock_stability':{'offline-fixture':True},
             'credential_identity_sha256':__import__('hashlib').sha256(b'offline-credential').hexdigest(),

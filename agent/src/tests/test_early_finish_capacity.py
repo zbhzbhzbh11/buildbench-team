@@ -183,11 +183,27 @@ class EarlyFinishCapacityTests(unittest.TestCase):
             + (plan.max_output + probe['max_output'])*8) / 1000000
         self.assertEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_cny'], actual_cost)
         self.assertLessEqual(actual_cost, .08)
-        # A lower real monetary limit still preserves finish and rejects the
-        # unaffordable combination without increasing either budget.
-        self.ledger = Ledger(self.root / 'finish-cost.json', max_cny=.07)
-        plan = self.plan(budget)
-        self.assert_real_finish(plan, budget, 'cost_capacity')
+        # .07 can now fund a legal 512-output normal plus finish. Establish
+        # the actual compact 512-output cost boundary, which cannot reduce
+        # output further, and test real costs on either side independently.
+        compact_budget = CaseBudget(token_limit=40000)
+        options = dict(stage='case1', input_price=2, output_price=8,
+            pricing_basis='synthetic conservative', remaining_calls=6)
+        context = deepcopy(self.context)
+        compact = RequestPlanner(512).plan(self.provider, SYSTEM, deepcopy(context), compact_budget,
+            self.ledger, **options)
+        finish = RequestPlanner(512)._plan(self.provider, SYSTEM, deepcopy(context), compact_budget,
+            self.ledger, **options, finalize_reason='token_capacity', preceding=compact)
+        minimum_cost = ((len(compact.body) + len(finish.body) + 2*512)*2 + (512+512)*8) / 1000000
+        self.ledger = Ledger(self.root / 'minimum-cost-above.json', max_cny=minimum_cost + .00001)
+        above = RequestPlanner(512).plan(self.provider, SYSTEM, deepcopy(context), compact_budget,
+            self.ledger, **options)
+        self.assertIsNone(above.allowed_tools)
+        self.assertTrue(above.metrics['finish_capacity']['normal_and_finish_fit_cost'])
+        self.ledger = Ledger(self.root / 'finish-cost.json', max_cny=minimum_cost - .00001)
+        plan = RequestPlanner(512).plan(self.provider, SYSTEM, deepcopy(context), compact_budget,
+            self.ledger, **options)
+        self.assert_real_finish(plan, compact_budget, 'cost_capacity')
         self.assertTrue(plan.metrics['finish_capacity']['normal_request_fits'])
         self.assertTrue(plan.metrics['finish_capacity']['normal_and_finish_fit_tokens'])
         self.assertFalse(plan.metrics['finish_capacity']['normal_and_finish_fit_cost'])

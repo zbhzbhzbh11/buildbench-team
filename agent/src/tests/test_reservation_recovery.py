@@ -42,20 +42,49 @@ class ReservationRecoveryTests(unittest.TestCase):
             stage='case1', input_price=2, output_price=8, pricing_basis='synthetic conservative', remaining_calls=8)
 
     def test_early_compaction_leaves_room_for_edit_and_finish_before_current_request_hard_fails(self):
-        # Removing the current+future pressure check would send all 16k source
-        # bytes here even though the compact request can retain future room.
+        # A mechanical half-page prefix is no longer the compaction contract.
+        # Preserve all observed current text once, while removing the duplicate
+        # full native receipt representation before it exhausts actual finish.
         context = self.context()
         content = 'x' * 16000
         version = digest(content.encode())
         context.sync({'input/main.c': version})
-        context.observe('read_file', {}, {'ok': True, 'path': 'input/main.c', 'sha256': version,
-            'offset': 0, 'content': content, 'total': len(content)})
-        budget = CaseBudget(token_limit=70000)
+        receipt = {'ok': True, 'path': 'input/main.c', 'sha256': version,
+            'offset': 0, 'content': content, 'total': len(content), 'complete': True}
+        context.observe('read_file', {}, receipt)
+        batch = self.provider.parse({'choices': [{'finish_reason': 'tool_calls', 'message': {
+            'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'original-source', 'type': 'function',
+                'function': {'name': 'read_file', 'arguments': '{"path":"input/main.c","limit":65536}'}}]}}]})
+        context.append(self.provider, batch, [receipt], [receipt])
+        raw_history, _ = context.rebuild(0, {'remaining_calls': 8, 'remaining_tokens': 45000})
+        # Construct the complete original representation before deduplication:
+        # the observed full facts page and its original complete native pair.
+        raw_facts = json.loads(raw_history[0]['content'])
+        raw_facts['sources']['input/main.c']['fragments'] = [
+            {'offset': 0, 'end_offset': 16000, 'content': content}]
+        raw_facts['sources']['input/main.c']['model_visible_ranges'] = [[0, 16000]]
+        raw_history[0]['content'] = json.dumps(raw_facts, ensure_ascii=False, separators=(',', ':'))
+        raw_body = self.provider.prepare('system', raw_history, 2048)
+        budget = CaseBudget(token_limit=45000)
         plan = self.plan(context, budget)
         self.assertIsNone(plan.code)
-        self.assertLess(plan.metrics['input_bytes'], plan.metrics['original_input_bytes'])
-        self.assertLessEqual(plan.metrics['reserved_tokens'] +
-            plan.metrics['planned_followup_reservation']['estimated_tokens'], 70000)
+        self.assertIsNone(plan.allowed_tools)
+        self.assertLess(len(plan.body), len(raw_body))
+        self.assertEqual(context.last_rebuild['model_visible_source_ranges']['input/main.c'], [[0, 16000]])
+        self.assertEqual(context.current_versions['input/main.c'], version)
+        exact = [piece for piece in context.visible['input/main.c'] if piece['offset'] == 0 and piece['end_offset'] == 16000]
+        self.assertTrue(any(piece['content'] == content for piece in exact))
+        finish = RequestPlanner(4096)._plan(self.provider, 'system', deepcopy(context), budget, self.ledger,
+            stage='case1', input_price=2, output_price=8, pricing_basis='synthetic conservative',
+            remaining_calls=8, finalize_reason='token_capacity', preceding=plan)
+        pair = len(plan.body) + len(finish.body) + 2*512 + plan.max_output + finish.max_output
+        self.assertLessEqual(pair, 45000)
+        self.assertEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_tokens'], pair)
+        self.assertEqual(plan.metrics['body_sha256'], digest(plan.body))
+        self.assertEqual(plan.metrics['input_bytes'], len(plan.body))
+        cost = ((len(plan.body) + len(finish.body) + 2*512)*2 + (plan.max_output + finish.max_output)*8)/1000000
+        self.assertEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_cny'], cost)
+        self.assertLessEqual(cost, 10)
         self.assertTrue(plan.metrics['planned_followup_reservation']['soft_only'])
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
 

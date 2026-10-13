@@ -36,8 +36,14 @@ class FinishRuntimeTests(unittest.TestCase):
         self.assertEqual([x['name'] for x in json.loads(provider.bodies[0])['tools']], ['finish'])
 
     def test_last_unadvertised_edit_never_executes_valid_current_patch(self):
+        from src.common import digest
+        # The valid patch comes from the earlier receipt; a finish-only request
+        # may omit edit originals and still must reject this unadvertised tool.
+        edit={'action':'apply_edits','edits':[{'kind':'edit','path':'input/main.c',
+            'expected_sha256':digest(b'int value = 1;\n'),'old_text':'value = 1',
+            'new_text':'value = 2','reason':'Observed earlier source value'}]}
         report, provider, _ = self.fixture.run_script([
-            {'action':'read_file','path':'input/main.c'}, self.fixture.edit], max_attempts=2)
+            {'action':'read_file','path':'input/main.c'}, edit], max_attempts=2)
         self.assertEqual(self.fixture.file.read_bytes(), b'int value = 1;\n')
         self.assertEqual(self.receipts()[-1].get('error_code'), 'tool_not_available_in_request')
         self.assertFalse(report['candidate']['modified_paths'])

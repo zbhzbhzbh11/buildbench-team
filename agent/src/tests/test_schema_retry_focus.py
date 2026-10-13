@@ -91,11 +91,21 @@ class SchemaRetryFocusTests(unittest.TestCase):
         malformed['source_evidence'][0]['sha256'] = digest(source)
         malformed['candidate_plan']['changes'][0]['sha256'] = digest(source)
         original = ContextManager.rebuild
-        with patch.object(ContextManager, 'rebuild', lambda c,level,b: original(c,2,b)):
+        # A level2 rebuild now uses actual room, so force a real history byte
+        # ceiling to test an omitted observed range rather than its old quota.
+        def tight(c,level,b):
+            return original(c,2,{**b,'context_history_byte_limit':5000})
+        def reread(history):
+            facts=json.loads(history[0]['content'])
+            ranges=facts['sources'][PATH]['model_visible_ranges']
+            self.assertFalse(any(a<=0 and b>=8192 for a,b in ranges))
+            self.assertNotIn(source[:8192].decode(),json.dumps(history))
+            return {'action':'read_file','path':PATH,'offset':0,'limit':8192}
+        with patch.object(ContextManager, 'rebuild', tight):
             report, _, _ = self.fixture.run_script([
                 {'action':'read_file','path':PATH,'offset':0,'limit':8192},
                 {'action':'record_diagnosis','diagnosis':malformed},
-                {'action':'read_file','path':PATH,'offset':0,'limit':8192},
+                reread,
                 {'action':'finish','message':'Unresolved schema; original rehydrated, no candidate.'}],
                 max_attempts=6)
         outputs = self.outputs()

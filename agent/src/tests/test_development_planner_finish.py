@@ -163,21 +163,28 @@ class DevelopmentPlannerPayloadTests(unittest.TestCase):
         # only 74 tokens short. Derive today's boundary from frozen real bytes,
         # so schema/context improvements cannot make the test's limit stale.
         context = self.context(8000)
-        budget = CaseBudget(token_limit=46629)
-        normal = self.plan(context, budget)
+        budget = CaseBudget(token_limit=40129)
+        options = dict(stage='case1', input_price=2, output_price=8,
+            pricing_basis='synthetic conservative', remaining_calls=6)
+        closing = RequestPlanner(512).plan(self.provider, SYSTEM, deepcopy(context), budget,
+            self.ledger, **options)
+        # Freeze the minimum output and already compact body. A 2048-output
+        # payload at ample room can legally shrink below its old boundary.
+        normal = RequestPlanner(512)._plan(self.provider, SYSTEM, deepcopy(context), budget,
+            self.ledger, **options, following=closing)
         self.assertIsNone(normal.allowed_tools)
-        finish = RequestPlanner(4096)._plan(self.provider, SYSTEM, deepcopy(context), budget, self.ledger,
-            stage='case1', input_price=2, output_price=8, pricing_basis='synthetic conservative',
-            remaining_calls=6, finalize_reason='token_capacity', preceding=normal)
+        finish = RequestPlanner(512)._plan(self.provider, SYSTEM, deepcopy(context), budget,
+            self.ledger, **options, finalize_reason='token_capacity', preceding=normal)
         self.assertIsNone(finish.code)
         self.assertEqual(finish.body, self.provider.prepare(SYSTEM, finish.history, finish.max_output,
             allowed_tools=('finish',)))
         boundary = len(normal.body) + len(finish.body) + 2*512 + normal.max_output + finish.max_output
-        self.assertEqual(boundary, normal.metrics['finish_capacity']['normal_and_finish_reserved_tokens'])
+        self.assertEqual((normal.max_output, finish.max_output), (512, 512))
         for offset in (-74, 74):
             with self.subTest(offset=offset):
                 room = boundary + offset
-                plan = self.plan(self.context(8000), CaseBudget(token_limit=room))
+                plan = RequestPlanner(512).plan(self.provider, SYSTEM, self.context(8000),
+                    CaseBudget(token_limit=room), self.ledger, **options)
                 self.assertIsNone(plan.code)
                 wire = json.loads(plan.body)
                 tools = [item['name'] for item in wire['tools']]
@@ -196,6 +203,10 @@ class DevelopmentPlannerPayloadTests(unittest.TestCase):
                     self.assertIn('apply_edits', tools)
                     self.assertTrue(plan.metrics['finish_capacity']['normal_and_finish_fit_tokens'])
                     self.assertLessEqual(plan.metrics['finish_capacity']['normal_and_finish_reserved_tokens'], room)
+                    actual_finish = RequestPlanner(512)._plan(self.provider, SYSTEM, self.context(8000),
+                        CaseBudget(token_limit=room), self.ledger, **options,
+                        finalize_reason='token_capacity', preceding=plan)
+                    self.assertLessEqual(len(plan.body) + len(actual_finish.body) + 2048, room)
         self.assertEqual(self.ledger.summary()['attempts'], 0)
 
     def test_first_source_scope_uses_the_same_tools_and_guidance_in_actual_wire(self):

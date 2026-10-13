@@ -77,13 +77,15 @@ class CandidateConvergenceTests(unittest.TestCase):
 
     def test_open_gap_and_matching_new_gap_are_not_forced_to_edit(self):
         self.record(diagnosis(gaps=[gap()]))
-        self.assertIsNone(self.scope())
+        self.assertEqual(self.scope(),('read_file','record_diagnosis','finish'))
+        self.assertEqual(self.workflow.request_action_scope_reason(self.context),'gap_evidence')
         self.assertIsNone(self.workflow.guard({'action':'read_file','path':'input/other.c','limit':100,
             'evidence':{'gap_id':'G1','reason':'Check the caller'}},self.context))
         self.record(diagnosis())
         self.assertIsNone(self.workflow.guard({'action':'read_file','path':'input/other.c','limit':100,
             'evidence':{'gap_id':'G1','reason':'Check essential caller','new_gap':gap()}},self.context))
-        self.assertIsNone(self.scope())
+        self.assertEqual(self.scope(),('read_file','record_diagnosis','finish'))
+        self.assertEqual(self.workflow.request_action_scope_reason(self.context),'gap_evidence')
 
     def test_stale_or_omitted_failure_citations_leave_evidence_tools_available(self):
         self.context.visible_log_lines = set()

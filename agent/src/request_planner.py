@@ -29,7 +29,7 @@ class RequestPlanner:
 
     @staticmethod
     def correction_scope(context, workflow=None):
-        """Narrow a schema retry only when all observed facts remain visible.
+        """Narrow a schema retry when current sources and cited logs are visible.
 
         The refused diagnosis is not used as a candidate or evidence. A new
         essential question can still be registered by a legal diagnosis; the
@@ -50,8 +50,10 @@ class RequestPlanner:
             if any(not any(a <= start and b >= end for a, b in visible)
                     for start, end in state['observed_ranges']):
                 return None
-        if any(not set(range(start, end)).issubset(context.visible_log_lines)
-                for start, end in context.log_ranges):
+        # Surrounding historical log lines are not required to correct a typed
+        # field. New facts still require a legal diagnosis/gap and another turn;
+        # actual diagnosis and edit validation never treats omitted text as read.
+        if not context._cited_log_lines().issubset(context.visible_log_lines):
             return None
         return ('record_diagnosis', 'apply_edits', 'finish')
 
@@ -61,9 +63,9 @@ class RequestPlanner:
         if phase == 'candidate' and context.sources:
             largest = max((len(x['content'].encode('utf-8')) for s in context.sources.values() for x in s['fragments']), default=0)
             desired = min(self.cap, max(1024, largest+512))
-        if phase in ('check','finalize') or remaining_calls <= 1 or remaining_tokens < 12000:
+        if phase in ('check','finalize') or remaining_calls is not None and remaining_calls <= 1 or remaining_tokens < 12000:
             phase, desired = 'finalize', min(self.cap, 1024)
-        if context.last_error == 'output_incomplete' and remaining_calls > 1:
+        if context.last_error == 'output_incomplete' and (remaining_calls is None or remaining_calls > 1):
             phase = 'protocol_correction'
             desired = min(self.cap, max(1024, self.previous_output*2))
         return phase, max(512, desired)
@@ -80,8 +82,21 @@ class RequestPlanner:
         # This is an actual serialized finish request from today's evidence,
         # not a guarantee about future evidence or tokenizer/provider usage.
         # Work on a copy so an estimate cannot enlarge/change visible evidence.
-        finish = deepcopy(self)._plan(provider, prompt, deepcopy(context), case_budget, ledger,
-            **options, finalize_reason='token_capacity', preceding=normal if normal.code is None else None)
+        def finish_probe(current):
+            return deepcopy(self)._plan(provider, prompt, deepcopy(context), case_budget, ledger,
+                **options, workflow=deepcopy(workflow), finalize_reason='token_capacity',
+                preceding=current if current.code is None else None)
+        finish = finish_probe(normal)
+        # The history ceiling for a normal request needs the actual compact
+        # finish reservation, rather than the full normal schema's soft future
+        # estimate. Rebuild/scope/serialize both requests again before deciding.
+        for _ in range(3):
+            reserved = finish.metrics['reserved_tokens']
+            normal = self._plan(provider, prompt, context, case_budget, ledger,
+                **options, workflow=workflow, following=finish)
+            finish = finish_probe(normal)
+            if finish.metrics['reserved_tokens'] == reserved:
+                break
         combined_tokens = normal.metrics['reserved_tokens'] + finish.metrics['reserved_tokens']
         combined = ledger.preview(provider.capabilities.provider, stage,
             normal.metrics['input_bytes'] + finish.metrics['input_bytes'] + 512,
@@ -111,7 +126,8 @@ class RequestPlanner:
         # Rebuild against the real context and authoritative workflow before
         # selecting its bytes; any additional state is charged in full again.
         final = self._plan(provider, prompt, context, case_budget, ledger,
-            **options, workflow=workflow, finalize_reason=reason)
+            **options, workflow=workflow, finalize_reason=reason,
+            history_byte_limit=finish.metrics['context_history_byte_limit'])
         capacity.update(finish_request_fits=final.code is None,
             finish_request_reserved_tokens=final.metrics['reserved_tokens'],
             finish_request_body_sha256=final.metrics['body_sha256'], finish_request_code=final.code)
@@ -127,7 +143,8 @@ class RequestPlanner:
         return final
 
     def _plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
-             output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None):
+             output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None,
+             following=None, history_byte_limit=None):
         def transition(new_phase, reason):
             if workflow is not None:
                 pending = {key:deepcopy(context.workflow[key]) for key in ('schema_correction',)
@@ -142,7 +159,8 @@ class RequestPlanner:
                 context.workflow.update(workflow_phase=new_phase, checkpoint_reason=reason,
                     expected_next_actions=actions)
         summary = case_budget.summary()
-        request_room = summary['remaining_tokens'] - (preceding.metrics['reserved_tokens'] if preceding else 0)
+        other_request = preceding or following
+        request_room = summary['remaining_tokens'] - (other_request.metrics['reserved_tokens'] if other_request else 0)
         phase, output = self.output(context, summary['remaining_tokens'], remaining_calls)
         finalize_reason = finalize_reason or ('last_call' if remaining_calls == 1 else None)
         allowed_tools = ('finish',) if finalize_reason else None
@@ -176,8 +194,7 @@ class RequestPlanner:
                 if (scope is None and workflow is not None and context.last_error != 'output_incomplete'
                         and not context.workflow.get('schema_correction')):
                     scope = workflow.request_action_scope(context)
-                    reason = ('first_source_execution' if scope == ('read_file', 'record_diagnosis', 'finish')
-                        else 'candidate_execution' if scope else None)
+                    reason = workflow.request_action_scope_reason(context) if scope else None
                 allowed_tools = scope
                 status.pop('allowed_tools', None)
                 status.pop('request_scope_reason', None)
@@ -196,6 +213,11 @@ class RequestPlanner:
                             advice = ('Read one directly relevant current source from first_source_execution.targets; '
                                 'omit evidence for this first read. Path hints are observed names, not registered gap IDs. '
                                 'Or record_diagnosis alone with a legitimate essential gap, or finish with limitations.')
+                        elif reason == 'gap_evidence':
+                            advice = ('Answer an accepted open gap using its declared target and evidence.gap_id; '
+                                'include an explicit reason. Discovered path hints are not gap IDs. '
+                                'Then record_diagnosis alone with the observed discriminator, or finish with limitations. '
+                                'Existing read, version and recovery limits still apply.')
                         else:
                             advice = ('Correct the indicated schema field and resubmit record_diagnosis alone from visible evidence. '
                                 if reason == 'diagnosis_schema_correction' else
@@ -208,12 +230,12 @@ class RequestPlanner:
             options = {'allowed_tools': allowed_tools} if allowed_tools else {}
             return provider.prepare(prompt, history, cap, **options)
         def combined_preview(body, cap):
-            if preceding is None:
+            if other_request is None:
                 return True, {'fits': True, 'code': None}
-            fits_tokens = preceding.metrics['reserved_tokens'] + len(body) + 512 + cap <= summary['remaining_tokens']
+            fits_tokens = other_request.metrics['reserved_tokens'] + len(body) + 512 + cap <= summary['remaining_tokens']
             cost = ledger.preview(provider.capabilities.provider, stage,
-                preceding.metrics['input_bytes'] + len(body) + 512,
-                preceding.max_output + cap, input_price, output_price, pricing_basis)
+                other_request.metrics['input_bytes'] + len(body) + 512,
+                other_request.max_output + cap, input_price, output_price, pricing_basis)
             return fits_tokens, cost
         def freeze(history, cap):
             # Include this exact request in the soft estimate. Updating numeric
@@ -228,7 +250,7 @@ class RequestPlanner:
                         'total_estimated_tokens':current+future['estimated_tokens'],
                         'total_estimated_calls':1+future['estimated_calls'],
                         'fits_remaining_tokens':current+future['estimated_tokens']<=summary['remaining_tokens'],
-                        'fits_remaining_calls':1+future['estimated_calls']<=remaining_calls}
+                        'fits_remaining_calls':remaining_calls is None or 1+future['estimated_calls']<=remaining_calls}
                     future.update(totals)
                     facts['budget']['planned_followup_reservation'].update(totals)
                     history[0]['content'] = encoded(facts)
@@ -246,14 +268,15 @@ class RequestPlanner:
         # extra paid diagnosis-only turn.
         followup_outputs=([] if finalize_reason else [min(self.cap,4096),min(self.cap,1024)]
             if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
-        available_followups = max(0,remaining_calls-1)
-        followup_outputs = followup_outputs[-available_followups:] if available_followups else []
+        if remaining_calls is not None:
+            available_followups = max(0,remaining_calls-1)
+            followup_outputs = followup_outputs[-available_followups:] if available_followups else []
         planned_followup=sum(len(prepare(minimum_history,x))+512+x for x in followup_outputs)
         status['planned_followup_reservation']={'estimated_tokens':planned_followup,'estimated_calls':len(followup_outputs),
             'stages':(['diagnosis_and_candidate_with_inline_diagnosis','finalize'] if len(followup_outputs)==2 else ['finalize'] if followup_outputs else []),
             'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
             'soft_only':True,'fits_remaining_tokens':minimum_bytes+512+output+planned_followup<=summary['remaining_tokens'],
-            'fits_remaining_calls':1+len(followup_outputs)<=remaining_calls}
+            'fits_remaining_calls':remaining_calls is None or 1+len(followup_outputs)<=remaining_calls}
         if phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']:
             transition('diagnose','Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.')
             phase='diagnose'
@@ -265,6 +288,19 @@ class RequestPlanner:
         original = len(freeze(history, output))
         body = b''
         code = None
+        def rebuild_minimum():
+            # Scope is chosen from this current evidence view. The final wire
+            # below is checked again because rebuilding may change the scope.
+            fixed = len(prepare([],output))
+            hard_history = request_room-512-output-fixed+2
+            soft_history = hard_history-planned_followup
+            status['context_history_byte_limit']=max(0,hard_history if following else
+                soft_history if soft_history>0 else hard_history)
+            if history_byte_limit is not None:
+                # The selected finish is charged alone; only the probe's
+                # context ceiling carries over from its unsent normal pair.
+                status['context_history_byte_limit']=min(status['context_history_byte_limit'],history_byte_limit)
+            return context.rebuild(2, status)
         # Build actual payload every time; never reserve the rejected candidates.
         # The finish probe is compact. Rebuilding the selected finish at level
         # zero used to expand it again and spend nearly the remaining balance.
@@ -276,12 +312,17 @@ class RequestPlanner:
                     # prompt/schema framing and the unchanged hard reservation.
                     # Soft future room can request stronger compaction but must
                     # never become a new reason to reject a legal request.
-                    fixed = len(prepare([],output))
-                    hard_history = request_room-512-output-fixed+2
-                    soft_history = hard_history-planned_followup
-                    status['context_history_byte_limit']=max(0,soft_history if soft_history>0 else hard_history)
-                history, detail = context.rebuild(level, status)
+                    history, detail = rebuild_minimum()
+                else:
+                    history, detail = context.rebuild(level, status)
             if level == 2:
+                if (not finalize_reason and output > 512
+                        and detail.get('bounded_recent_failure_group_bytes',0)
+                        and not detail.get('retained_recent_failure_group')):
+                    # Prefer the exact bounded retry receipt/call pairs to a
+                    # larger output cap. Their whole body is charged again.
+                    output = 512
+                    history, detail = rebuild_minimum()
                 # Compute the largest safe output for this exact minimal context.
                 minimum_body = freeze(history, 512)
                 available = request_room-len(minimum_body)-512-3
@@ -293,6 +334,23 @@ class RequestPlanner:
                         not combined_cost['fits'] and combined_cost['code'] == 'next_request_cost_reservation_insufficient'):
                     output = 512
             body = freeze(history, output)
+            if level == 2:
+                # freeze() adds actual numeric follow-up totals; a rebuild can
+                # also change wire schemas. Charge that real framing growth in
+                # the history ceiling, then reserialize instead of assuming the
+                # pre-freeze context length was the final request length.
+                for _ in range(3):
+                    excess = len(body)+512+output-request_room
+                    ceiling = status['context_history_byte_limit']
+                    if excess <= 0 or ceiling <= 0:
+                        break
+                    status['context_history_byte_limit']=max(0,ceiling-excess)
+                    history, detail = context.rebuild(2,status)
+                    updated = freeze(history,output)
+                    if len(updated) >= len(body):
+                        body = updated
+                        break
+                    body = updated
             case = case_budget.preview(len(body), output)
             global_preview = ledger.preview(provider.capabilities.provider, stage, len(body), output,
                                             input_price, output_price, pricing_basis)
@@ -326,6 +384,8 @@ class RequestPlanner:
                    'not_sent_reason': code,'workflow_phase':'finalize' if finalize_reason else context.workflow.get('workflow_phase','locate'),
                    'allowed_tools':list(allowed_tools) if allowed_tools else None,
                    'request_scope_reason':status.get('request_scope_reason'),
+                   'finish_history_reserved_tokens':following.metrics['reserved_tokens'] if following else None,
+                   'context_history_byte_limit':status.get('context_history_byte_limit'),
                    'finalize_reason':finalize_reason,
                    'planned_followup_reservation':status['planned_followup_reservation'],**detail}
         return Plan(body if code is None else None, history, output, metrics, code, allowed_tools)

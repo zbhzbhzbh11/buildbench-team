@@ -88,8 +88,9 @@ class RepairWorkflow:
             if self.candidate_state not in ('applied','unverified'):
                 self.plan=None
                 self.candidate_state='rejected'
-        pressure=(budget['known_actual_tokens']>=budget['token_limit']*self.convergence_fraction or remaining_calls<=3)
-        if remaining_calls<=1:
+        pressure=(budget['known_actual_tokens']>=budget['token_limit']*self.convergence_fraction
+                  or remaining_calls is not None and remaining_calls<=3)
+        if remaining_calls is not None and remaining_calls<=1:
             self.transition('finalize','Only the final request remains: send finish alone with the candidate state and explicit limitations; target validation remains unverified.')
         elif context.candidate.get('modified_paths'):
             self.transition('check','Candidate applied; make only necessary consistency reads or finish unverified.')
@@ -194,6 +195,9 @@ class RepairWorkflow:
         Omitted evidence, a new question or recovery keeps evidence tools available.
         The edit transaction still validates actual disk bytes and replacement text.
         """
+        gap_scope=self._gap_action_scope(context)
+        if gap_scope:
+            return gap_scope
         if self.phase=='diagnose' and self.first_source_execution(context):
             return ('read_file','record_diagnosis','finish')
         record=getattr(context,'diagnosis',{})
@@ -226,6 +230,37 @@ class RepairWorkflow:
         except AgentError:
             return None
         return ('apply_edits','record_diagnosis','finish')
+
+    def _gap_action_scope(self,context):
+        """Expose accepted discriminator tools without authorizing their targets.
+
+        Read windows and exact gap bindings remain checked independently by guard.
+        Omitted target text is why a gap may need a read, not stale source proof.
+        """
+        record=getattr(context,'diagnosis',{})
+        if (self.phase not in ('fill_gap','diagnose','candidate')
+                or not self.active_diagnosis or not self.active_diagnosis_effective
+                or record.get('id')!=self.active_diagnosis
+                or record.get('status')=='stale_after_source_change'
+                or not record.get('log_lines') or not record.get('source_versions')
+                or self.pending_recovery or context.candidate.get('modified_paths')
+                or any(context.current_versions.get(path)!=version
+                    for path,version in record['source_versions'].items())):
+            return None
+        targets={gap['target']['tool'] for gap in self.gaps if gap['status'] in ('open','still_open')}
+        if not targets or not targets.issubset(READ_ONLY):
+            return None
+        from .tool_registry import specs
+        return tuple(tool['name'] for tool in specs()
+                     if tool['name'] in targets|{'record_diagnosis','finish'})
+
+    def request_action_scope_reason(self,context):
+        """Same tool tuples can serve first discovery or an accepted question."""
+        if self._gap_action_scope(context):
+            return 'gap_evidence'
+        if self.phase=='diagnose' and self.first_source_execution(context):
+            return 'first_source_execution'
+        return 'candidate_execution' if self.request_action_scope(context) else None
 
     def redundant_candidate_read(self,decision,context):
         """Recognize only already observed, currently visible exact read ranges."""
@@ -300,6 +335,8 @@ class RepairWorkflow:
         if self.phase=='check' and name=='read_file' and decision.get('path') in context.candidate.get('modified_paths',[]):
             return None
         evidence=decision.get('evidence')
+        if not evidence and self._gap_action_scope(context):
+            self.reject_evidence('active_gap_required',decision,context)
         if evidence:
             selected=next((g for g in self.gaps if g['id']==evidence['gap_id']),None)
             if evidence.get('new_gap'):

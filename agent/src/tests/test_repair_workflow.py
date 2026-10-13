@@ -442,14 +442,30 @@ class WorkflowRuntimeTests(unittest.TestCase):
 
     def test_search_resolution_expires_after_source_change(self):
         g=gap();g['target']={'tool':'search_text','query':'value','pattern':PATH}
-        updated=diagnosis('finish',[dict(g,status='answered',resolution='Original caller found')])
+        answered=dict(g,status='answered',resolution='Original caller found')
+        updated=diagnosis('finish',[answered])
         updated['source_evidence'][0]['sha256']=digest(b'int value = 2;\n')
-        report,_,_=self.run_script([{'action':'read_file','path':PATH},
+        # Answer the real observed gap and accept a candidate before editing.
+        # An open search gap now correctly exposes only its evidence tools.
+        report,provider,ledger=self.run_script([{'action':'read_file','path':PATH},
           {'action':'record_diagnosis','diagnosis':diagnosis('fill_gap',[g])},
           {'action':'search_text','query':'value','pattern':PATH,'evidence':{'gap_id':'G1','reason':'Find caller'}},
+          {'action':'record_diagnosis','diagnosis':diagnosis('candidate',[answered])},
           self.fixture.edit,{'action':'read_file','path':PATH},
-          {'action':'record_diagnosis','diagnosis':updated},{'action':'finish'}])
-        self.assertIn('gap_resolution_requires_target_evidence',(self.fixture.output/'history.json').read_text())
+          {'action':'record_diagnosis','diagnosis':updated},{'action':'finish'}],max_attempts=9)
+        audit=json.loads((self.fixture.output/'history.json').read_text())
+        receipts=[json.loads(item['output']) for item in audit if item.get('type')=='function_call_output']
+        self.assertTrue(all(item['ok'] for item in receipts[:6]))
+        self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
+        self.assertEqual(receipts[5]['content'],'int value = 2;\n')
+        self.assertEqual(receipts[5]['sha256'],digest(b'int value = 2;\n'))
+        self.assertFalse(receipts[6]['ok'])
+        self.assertEqual(receipts[6]['reason'],'gap_resolution_requires_target_evidence')
+        self.assertTrue(receipts[7]['finished'])
+        self.assertEqual(report['workflow']['first_applied']['attempt'],5)
+        self.assertEqual(ledger.summary()['attempts'],8)
+        wire=json.loads(provider.bodies[5])
+        self.assertIn('read_file',[tool['name'] for tool in wire['tools']])
 
     def test_empty_search_can_resolve_its_exact_question(self):
         g=gap();g['target']={'tool':'search_text','query':'not present','pattern':PATH}
@@ -508,10 +524,26 @@ class WorkflowRuntimeTests(unittest.TestCase):
                {'action':'read_file','path':'input/long.c','offset':8192,'limit':1808},
                {'action':'read_file','path':PATH,'offset':len(text)-14,'limit':14},{'action':'finish'}]
         original=ContextManager.rebuild
-        with patch.object(ContextManager,'rebuild',lambda manager,level,budget:original(manager,2 if len(manager.groups)>=4 else level,budget)):
-            report,_,_=self.run_script(steps,checkpoint_rounds=30)
+        def tight(manager,level,budget):
+            return original(manager,2,{**budget,'context_history_byte_limit':5000}) if len(manager.groups)>=4 else original(manager,level,budget)
+        def reread(history):
+            facts=json.loads(history[0]['content'])
+            self.assertNotIn('int tail = 1;',json.dumps(history))
+            self.assertFalse(any(a<=len(text)-14 and b>=len(text)
+                for a,b in facts['sources'][PATH]['model_visible_ranges']))
+            return {'action':'read_file','path':PATH,'offset':len(text)-14,'limit':14}
+        steps[4]=reread
+        with patch.object(ContextManager,'rebuild',tight):
+            report,provider,_=self.run_script(steps,checkpoint_rounds=30)
         self.assertEqual(report['progress'][4]['new_source_chars'],0)
-        self.assertGreaterEqual(report['workflow']['rehydration_reads'],1)
+        self.assertEqual(report['workflow']['rehydration_reads'],1)
+        receipts=[json.loads(item['output']) for item in json.loads((self.fixture.output/'history.json').read_text())
+            if item.get('type')=='function_call_output']
+        self.assertTrue(receipts[4]['ok'])
+        self.assertEqual(receipts[4]['content'],text[-14:])
+        self.assertEqual(receipts[4]['sha256'],digest(text.encode()))
+        self.assertEqual(receipts[4]['offset'],len(text)-14)
+        self.assertTrue(receipts[5]['finished'])
 
     def test_known_listing_redirects_first_source_without_registering_gap(self):
         received=[]

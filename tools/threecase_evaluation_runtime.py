@@ -18,7 +18,7 @@ import time
 import uuid
 from copy import deepcopy
 from dataclasses import replace
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 
@@ -70,17 +70,37 @@ def _no_links(path):
     return str(path)
 
 
-def _seed_valid(path):
+def _ledger_limits(calls, cost='1'):
+    return ({'max_attempts':None,'max_cny':cost,'provider_limits':None,'stage_limits':None}
+        if calls is None else {'max_attempts':calls,'max_cny':cost,'provider_limits':{'deepseek':calls}})
+
+
+def _same_ledger_limits(actual, expected):
+    """Bind exact caps while accepting Ledger's equal Decimal spellings."""
+    if type(actual) is not dict or set(actual) != set(expected):
+        return False
+    if any(actual[key] != value for key, value in expected.items() if key != 'max_cny'):
+        return False
+    try:
+        if type(actual['max_cny']) is not str:
+            return False
+        amount, wanted = Decimal(actual['max_cny']), Decimal(expected['max_cny'])
+        return amount.is_finite() and amount == wanted
+    except (InvalidOperation, TypeError, ValueError):
+        return False
+
+
+def _seed_valid(path, calls=12):
     state = _json(path)
     from src.budget import Ledger
     Ledger._validate(state)
-    if (state['limits'] != {'max_attempts': 12, 'max_cny': '1', 'provider_limits': {'deepseek': 12}}
+    if (not _same_ledger_limits(state['limits'], _ledger_limits(calls))
             or state['records'] or state['provider_pricing']):
         raise RuntimeBindingError('source_ledger_not_zero_fixed_12_1')
     return state
 
 
-def initialize_case_registry(registry_path, bindings: list[dict], history: dict):
+def initialize_case_registry(registry_path, bindings: list[dict], history: dict, *, development=None):
     """Bind the exact three old zero-ledger byte strings to one canonical home.
 
     Intent is written before seeds. Any interrupted initialization is preserved
@@ -89,6 +109,8 @@ def initialize_case_registry(registry_path, bindings: list[dict], history: dict)
     registry_path = Path(_no_links(registry_path))
     if registry_path.exists(): raise RuntimeBindingError('case_registry_already_exists')
     if len(bindings) != 3: raise RuntimeBindingError('three_fixed_bindings_required')
+    contract = _development_contract(development)[1] if development is not None else None
+    calls = contract['round_limits']['per_case_http'] if contract else 12
     items, homes, identities = [], set(), set()
     for wanted, raw in enumerate(bindings, 1):
         item = deepcopy(raw)
@@ -105,7 +127,11 @@ def initialize_case_registry(registry_path, bindings: list[dict], history: dict)
             raise RuntimeBindingError('canonical_budget_path_invalid')
         homes.add(item['workspace'])
         source = Path(item['source_ledger_path'])
-        _seed_valid(source)
+        _seed_valid(source, calls)
+        if contract:
+            entry = contract['partitions'][contract['round_id'] + ':case' + str(wanted)]
+            if entry['local_path'] != item['ledger_path'] or entry['case_id'] != item['case_id']:
+                raise RuntimeBindingError('development_registry_partition_changed')
         if file_sha(source) != item['source_ledger_sha256']:
             raise RuntimeBindingError('source_ledger_sha_mismatch')
         if Path(item['ledger_path']).exists() or Path(item['case_budget_path']).exists():
@@ -115,7 +141,9 @@ def initialize_case_registry(registry_path, bindings: list[dict], history: dict)
         items.append(item)
     state = dict(schema_version='fixed-threecase-model-registry.1',
         phase='initializing', nonce=uuid.uuid4().hex, history=deepcopy(history),
-        limits={'max_http': 36, 'max_cny': '3'}, cases=items)
+        limits={'max_http':contract['round_limits']['case_http'] if contract else 36,'max_cny':'3'}, cases=items)
+    if development is not None:
+        state['development'] = {key:value for key,value in development.items() if key!='partition_id'}
     save_new(registry_path, state)
     for item in items:
         target = Path(item['ledger_path']); target.parent.mkdir(parents=True, exist_ok=True)
@@ -127,9 +155,12 @@ def initialize_case_registry(registry_path, bindings: list[dict], history: dict)
 
 def _registry(path):
     state = _json(path)
+    contract = _development_contract({**state['development'],
+        'partition_id':state['development']['round_id']+':case1'})[1] if state.get('development') else None
+    calls = contract['round_limits']['per_case_http'] if contract else 12
     if (state.get('schema_version') != 'fixed-threecase-model-registry.1'
             or state.get('phase') != 'ready'
-            or state.get('limits') != {'max_http': 36, 'max_cny': '3'}
+            or state.get('limits') != {'max_http':contract['round_limits']['case_http'] if contract else 36,'max_cny':'3'}
             or len(state.get('cases', [])) != 3):
         raise RuntimeBindingError('registry_incomplete_or_invalid')
     for wanted, item in enumerate(state['cases'], 1):
@@ -142,8 +173,7 @@ def _registry(path):
         from src.budget import Ledger
         Ledger._validate(ledger)
         limits = ledger['limits']
-        if (limits['max_attempts'] != 12 or Decimal(limits['max_cny']) != 1
-                or limits['provider_limits'] != {'deepseek': 12}):
+        if not _same_ledger_limits(limits, _ledger_limits(calls)):
             raise RuntimeBindingError('canonical_limits_changed')
         if item['status'] != 'running':
             if file_sha(item['ledger_path']) != item['checkpoint_ledger_sha256']:
@@ -157,7 +187,8 @@ def _registry(path):
             if (file_sha(item['receipt']) != item['receipt_sha256']
                     or receipt['nonce'] != item['attempt'] or receipt['accounting_closed'] is not True):
                 raise RuntimeBindingError('closed_case_receipt_missing_or_changed')
-        if len(ledger['records']) > 12 or sum(Decimal(r['charged_cny']) for r in ledger['records']) > 1:
+        if (calls is not None and len(ledger['records'])>calls
+                or sum(Decimal(r['charged_cny']) for r in ledger['records'])>1):
             raise RuntimeBindingError('registry_case_budget_exceeded')
     return state
 
@@ -180,13 +211,16 @@ def _public_env(environment):
 
 
 def _environment(environment, workspace, *, development=None):
-    agent_commit = _development_contract(development)[1]['agent']['commit'] if development is not None else None
+    contract = _development_contract(development)[1] if development is not None else None
+    agent_commit = contract['agent']['commit'] if contract else None
     required = {'BB_AGENT_ALLOW_NETWORK': '1', 'BB_AGENT_PROVIDER': 'deepseek',
         'BB_AGENT_MAX_ATTEMPTS': '12', 'BB_AGENT_MAX_SECONDS': '600',
         'BB_AGENT_TOKEN_LIMIT': '80000', 'BB_AGENT_MAX_OUTPUT': '4096',
         'BB_AGENT_MAX_CNY': '1', 'BB_AGENT_RAG': '1',
         'BB_AGENT_INPUT_CNY_PER_M': '2', 'BB_AGENT_OUTPUT_CNY_PER_M': '8',
         'BB_AGENT_CODE_COMMIT': agent_commit or '572af2c9e216b8c53479d2d823f92e991368ceca'}
+    if contract and contract.get('http_amendment'):
+        required['BB_AGENT_MAX_ATTEMPTS'] = 'unlimited'
     allowed = set(required) | {'BB_AGENT_PRICING_BASIS', 'DEEPSEEK_API_KEY',
         'BB_AGENT_BASE_URL', 'BB_AGENT_MODEL', 'BB_AGENT_CHECKPOINT_ROUNDS', 'BB_AGENT_CONVERGENCE_FRACTION'}
     if set(environment) - allowed or any(str(environment.get(k)) != v for k, v in required.items()):
@@ -245,7 +279,7 @@ def _development_binding(development, snapshot, workspace, *, case_index=None, c
             or _no_links(workspace) != str(expected_workspace)
             or _no_links(snapshot) != str(native / 'agent')
             or entry['local_path'] != str(expected_workspace / 'output/runtime-state/budget-ledger.json')
-            or entry['max_http'] != (6 if kind == 'smoke' else 12)
+            or entry['max_http'] != contract['round_limits']['smoke_http' if kind=='smoke' else 'per_case_http']
             or Decimal(entry['max_cny']) != (3 if kind == 'smoke' else 1)):
         raise RuntimeBindingError('development_partition_binding_mismatch')
     if kind == 'case' and (contract['case_ids'][case_index-1] != case_id
@@ -273,14 +307,20 @@ def _development_adapter(config, formal_ledger=None):
     if not partition or any(partition.get(key) != value for key,value in entry.items()):
         raise RuntimeBindingError('development_total_partition_changed')
     state = formal._validate(_json(entry['local_path']))
-    if state['limits'] != {'max_attempts': entry['max_http'], 'max_cny': entry['max_cny'],
-                           'provider_limits': {'deepseek': entry['max_http']}}:
+    if not _same_ledger_limits(state['limits'], _ledger_limits(entry['max_http'],entry['max_cny'])):
         raise RuntimeBindingError('development_local_limits_changed')
     # Ledger.__init__ rewrites limits even when equal. Preflight must only read
     # the canonical seed; main's default provider cap must not tighten this case.
     local = object.__new__(formal)
     local.store = _Store(entry['local_path'])
     return DevelopmentLedgerAdapter(shared, local, dev['partition_id'])
+
+
+def _case_calls(config):
+    if config.get('development'):
+        return _development_contract(config['development'])[1]['partitions'][
+            config['development']['partition_id']]['max_http']
+    return 12
 
 
 def prepare_official(workspace, agent_snapshot, evidence, *, environment,
@@ -374,10 +414,9 @@ class TransportRecorder:
         pending = [r for r in ledger['records'] if not r['settled']]
         tokens = [r for r in case['records'] if not r['settled']]
         limits = ledger['limits']
-        expected_calls = 12 if self.config['mode'] == 'case' else self.config['max_calls']
+        expected_calls = _case_calls(self.config) if self.config['mode']=='case' else self.config['max_calls']
         expected_cny = 1 if self.config['mode'] == 'case' else 3
-        if (limits['max_attempts'] != expected_calls or Decimal(limits['max_cny']) != expected_cny
-                or limits['provider_limits'] != {'deepseek': expected_calls}
+        if (not _same_ledger_limits(limits, _ledger_limits(expected_calls,str(expected_cny)))
                 or case['max_calls'] != expected_calls or case['token_limit'] != 80000
                 or case['seconds'] != 600):
             raise RuntimeBindingError('live_canonical_caps_changed')
@@ -503,7 +542,7 @@ def _settle_postmortem(config):
     if pending_ledger or pending_case:
         ledger = (_development_adapter(config, Ledger) if config.get('development')
                   else Ledger(config['ledger_path'], 1, 12, {'deepseek': 12}))
-        budget = CaseBudget(state_path=config['case_budget_path'], max_calls=12)
+        budget = CaseBudget(state_path=config['case_budget_path'], max_calls=_case_calls(config))
         for r in pending_ledger: ledger.settle(r['id'], error='request_failed')
         for r in pending_case: budget.settle(r['id'], error='request_failed')
     return bool(pending_ledger or pending_case)
@@ -561,7 +600,9 @@ def close_official(config, returncode, *, timed_out=False):
         if (request['body_sha256'] != r['body_sha256'] or actual['input_bytes'] != r['input_bytes']
                 or actual['settled'] != token['settled'] or actual['usage'] != token['usage']):
             raise RuntimeBindingError('transport_accounting_inconsistent')
-    if len(sent) > 12 or sum(Decimal(r['charged_cny']) for r in ledger['records']) > 1 or sum(r['charged_tokens'] for r in case['records']) > 80000:
+    cap = _case_calls(config)
+    if (cap is not None and len(sent)>cap or sum(Decimal(r['charged_cny']) for r in ledger['records'])>1
+            or sum(r['charged_tokens'] for r in case['records'])>80000):
         raise RuntimeBindingError('case_authorized_budget_exceeded')
     report_path = Path(config['workspace']) / 'output/runtime-state/run-report.json'
     result = dict(mode='case', nonce=config['nonce'], case_id=config['case_id'],
@@ -689,9 +730,11 @@ def run_smoke(snapshot, workspace, evidence, shared_config, generation, environm
     else:
         shared = SharedLoopBudget(shared_config['path'], create=False, **shared_config['authority'])
     before = shared.summary()
-    available = min(6, before['limits']['max_attempts']-before['attempts'])
-    if available < 3: raise RuntimeBindingError('shared_remaining_cannot_fit_read_edit_finish')
-    calls = 6 if development else available
+    available = (min(6,before['limits']['max_attempts']-before['attempts'])
+        if before['limits']['max_attempts'] is not None else None)
+    if available is not None and available<3:
+        raise RuntimeBindingError('shared_remaining_cannot_fit_read_edit_finish')
+    calls = entry['max_http'] if development else available
     evidence = Path(_no_links(evidence)); evidence.mkdir(parents=True, exist_ok=True)
     save_new(evidence / 'smoke-attempt.json', dict(generation=generation,
         snapshot_sha256=sha, shared_identity=before['identity'], before_actual_http=before['actual_http'],

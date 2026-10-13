@@ -64,12 +64,43 @@ function Bind-DevelopmentRound {
     $taskAuthoritySHA=(Get-FileHash -LiteralPath $taskAuthorityPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $taskRoundLimits=@{smoke_http=6;smoke_cny='3';case_http=36;case_cny='3';per_case_http=12;per_case_cny='1';
         token_limit=80000;seconds=600;max_output=4096}
-    foreach($taskLimits in @($taskAuthority.round_limits,$taskData.round_limits)){
-        if($null -eq $taskLimits -or @($taskLimits.PSObject.Properties).Count -ne $taskRoundLimits.Count){throw 'Exact round limits required.'}
-        foreach($taskKey in $taskRoundLimits.Keys){
-            $taskActual=$taskLimits.$taskKey;$taskExpectedLimit=$taskRoundLimits[$taskKey]
+    $taskEffectiveLimits=$taskRoundLimits.Clone()
+    if($null -ne $taskData.http_amendment){
+        $taskAmendmentPath=Join-Path $taskLoop 'http-unlimited-amendment.json'
+        Assert-NoReparseAncestor $taskAmendmentPath
+        $taskAmendment=Get-Content -LiteralPath $taskAmendmentPath -Raw -Encoding UTF8|ConvertFrom-Json
+        $taskAmendmentSHA=(Get-FileHash -LiteralPath $taskAmendmentPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if(@($taskData.http_amendment.PSObject.Properties).Count -ne 2 -or
+            $taskData.http_amendment.path -cne ($taskNativeLoop+'/http-unlimited-amendment.json') -or
+            $taskData.http_amendment.sha256 -cne $taskAmendmentSHA -or
+            $taskAmendment.schema_version -cne 'agent-development-http-amendment.1' -or
+            $taskAmendment.authorization_quote -cne '放宽限制，http不做限制，主要控制费用预算不耗尽就行了' -or
+            $taskAmendment.loop_id -cne $taskAuthority.loop_id -or
+            $taskAmendment.loop_authority_path -cne ($taskNativeLoop+'/authorization.json') -or
+            $taskAmendment.loop_authority_sha256 -cne $taskAuthoritySHA -or
+            $taskAmendment.total_budget_path -cne ($taskNativeLoop+'/total-budget.json') -or
+            $taskAmendment.total_budget_nonce -cnotmatch '^[0-9a-f]{32}$' -or
+            $taskAmendment.preactivation_total_sha256 -cnotmatch '^[0-9a-f]{64}$' -or
+            $taskAmendment.preactivation_records_sha256 -cnotmatch '^[0-9a-f]{64}$' -or
+            ($taskAmendment.preactivation_records_count -isnot [int] -and $taskAmendment.preactivation_records_count -isnot [long]) -or
+            $taskAmendment.preactivation_records_count -lt 0 -or
+            @($taskAmendment.limits.PSObject.Properties).Count -ne 3 -or
+            $null -ne $taskAmendment.limits.max_http -or $taskAmendment.limits.max_cny -cne '30' -or
+            $taskAmendment.limits.max_candidate_builds -ne 6){throw 'Immutable HTTP amendment binding changed.'}
+        foreach($taskKey in @('smoke_http','case_http','per_case_http')){$taskEffectiveLimits[$taskKey]=$null}
+    }
+    $taskLimitPairs=@(@{actual=$taskAuthority.round_limits;expected=$taskRoundLimits},
+        @{actual=$taskData.round_limits;expected=$taskEffectiveLimits})
+    if($null -ne $taskData.http_amendment){$taskLimitPairs+=@{actual=$taskAmendment.round_limits;expected=$taskEffectiveLimits}}
+    foreach($taskPair in $taskLimitPairs){
+        $taskLimits=$taskPair.actual;$taskExpectedLimits=$taskPair.expected
+        if($null -eq $taskLimits -or @($taskLimits.PSObject.Properties).Count -ne $taskExpectedLimits.Count){throw 'Exact round limits required.'}
+        foreach($taskKey in $taskExpectedLimits.Keys){
+            $taskActual=$taskLimits.$taskKey;$taskExpectedLimit=$taskExpectedLimits[$taskKey]
             if($taskExpectedLimit -is [string]){
                 if($taskActual -isnot [string] -or $taskActual -cne $taskExpectedLimit){throw 'Round cost limit changed.'}
+            }elseif($null -eq $taskExpectedLimit){
+                if($null -ne $taskActual){throw 'Authorized HTTP limit must be null.'}
             }elseif(($taskActual -isnot [int] -and $taskActual -isnot [long]) -or $taskActual -ne $taskExpectedLimit){throw 'Round numeric limit changed.'}
         }
     }

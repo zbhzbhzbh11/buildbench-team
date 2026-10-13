@@ -39,7 +39,8 @@ class DevelopmentRuntimeTests(unittest.TestCase):
             item.update(workspace=str(workspace),
                 ledger_path=str(workspace / 'output/runtime-state/budget-ledger.json'),
                 case_budget_path=str(workspace / 'output/runtime-state/case-budget.json'))
-        self.fixture.initialize()
+        if not getattr(self, '_http_unlimited', False):
+            self.fixture.initialize()
         self.authority_path = self.root / 'authority.json'
         history = self.root / 'history.json'
         history.write_text('{"sealed":true}\n', encoding='utf-8')
@@ -89,11 +90,40 @@ class DevelopmentRuntimeTests(unittest.TestCase):
         self.contract_path.write_text(json.dumps(self.contract), encoding='utf-8')
         self.total = DevelopmentLoopBudget(self.root / 'total-budget.json',
             authority_path=self.authority_path, create=True)
+        if getattr(self, '_http_unlimited', False):
+            from tools.development_round_contract import HTTP_AUTHORIZATION_QUOTE, UNLIMITED_LIMITS, UNLIMITED_ROUND_LIMITS
+            before = self.total.summary()
+            amendment = self.root / 'http-unlimited-amendment.json'
+            runtime.save_new(amendment, dict(schema_version='agent-development-http-amendment.1',
+                authorization_quote=HTTP_AUTHORIZATION_QUOTE, loop_id=self.authority['loop_id'],
+                loop_authority_path=str(self.authority_path), loop_authority_sha256=runtime.file_sha(self.authority_path),
+                total_budget_path=str(self.root/'total-budget.json'), total_budget_nonce=before['identity']['nonce'],
+                preactivation_total_sha256=runtime.file_sha(self.root/'total-budget.json'),
+                preactivation_records_count=0,
+                preactivation_records_sha256=runtime._sha(b'[]'),
+                preactivation_totals=dict(actual_http=0,known_actual_tokens=0,cost_cny='0',build_calls=0),
+                limits=UNLIMITED_LIMITS,round_limits=UNLIMITED_ROUND_LIMITS))
+            self.total.activate_http_amendment(amendment)
+            self.contract['http_amendment'] = dict(path=str(amendment),sha256=runtime.file_sha(amendment))
+            self.contract['round_limits'] = UNLIMITED_ROUND_LIMITS
+            for entry in self.contract['partitions'].values(): entry['max_http'] = None
+            # These empty seeds belong solely to this disposable new fixture.
+            smoke.unlink(); Ledger(smoke,3,None,None,stage_limits=None)
+            for item in self.fixture.bindings:
+                seed = Path(item['source_ledger_path']); seed.unlink()
+                Ledger(seed,1,None,None,stage_limits=None)
+                item['source_ledger_sha256'] = runtime.file_sha(seed)
+            self.contract_path.write_text(json.dumps(self.contract),encoding='utf-8')
+            runtime.initialize_case_registry(self.fixture.registry,self.fixture.bindings,self.authority['history'],
+                development=dict(authority_path=str(self.authority_path),round_id='round-0001',
+                    contract_path=str(self.contract_path),contract_sha256=runtime.file_sha(self.contract_path),
+                    partition_id='round-0001:case1',agent_commit='c'*40))
         self.total.register_round('round-0001', self.contract_path)
         self.development = dict(authority_path=str(self.authority_path), round_id='round-0001',
             contract_path=str(self.contract_path), contract_sha256=runtime.file_sha(self.contract_path),
             partition_id='round-0001:case1', agent_commit='c' * 40)
         self.environment = {**self.fixture.environment, 'BB_AGENT_CODE_COMMIT': 'c' * 40}
+        if getattr(self, '_http_unlimited', False): self.environment['BB_AGENT_MAX_ATTEMPTS']='unlimited'
 
     def prepare(self, *, development=None, environment=None, mode='case'):
         try:

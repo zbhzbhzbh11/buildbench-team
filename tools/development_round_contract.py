@@ -20,6 +20,9 @@ LIMITS = {'max_http':60, 'max_cny':'30', 'max_candidate_builds':6}
 ROUND_LIMITS = {'smoke_http':6, 'smoke_cny':'3', 'case_http':36, 'case_cny':'3',
     'per_case_http':12, 'per_case_cny':'1', 'token_limit':80000, 'seconds':600, 'max_output':4096}
 SUCCESS_GATE = {'completed_cases':3, 'minimum_verified_fixes':2, 'no_systemic_blocker':True}
+HTTP_AUTHORIZATION_QUOTE = '放宽限制，http不做限制，主要控制费用预算不耗尽就行了'
+UNLIMITED_LIMITS = {**LIMITS, 'max_http':None}
+UNLIMITED_ROUND_LIMITS = {**ROUND_LIMITS, 'smoke_http':None, 'case_http':None, 'per_case_http':None}
 
 
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -79,6 +82,43 @@ def load_authority(path):
     return data
 
 
+def load_http_amendment(path, *, authority_path=None):
+    """Validate an immutable reference; loading never activates a new policy."""
+    path = absolute(path)
+    data = read(path)
+    try:
+        original = absolute(data['loop_authority_path'])
+        reference(original, data['loop_authority_sha256'])
+        authority = load_authority(original)
+        totals = data['preactivation_totals']
+        from decimal import Decimal
+        if (set(data) != {'schema_version','authorization_quote','loop_id','loop_authority_path',
+                    'loop_authority_sha256','total_budget_path','total_budget_nonce',
+                    'preactivation_total_sha256','preactivation_records_count','preactivation_records_sha256',
+                    'preactivation_totals','limits','round_limits'}
+                or data['schema_version'] != 'agent-development-http-amendment.1'
+                or data['authorization_quote'] != HTTP_AUTHORIZATION_QUOTE
+                or data['loop_id'] != authority['loop_id']
+                or authority_path is not None and original != absolute(authority_path)
+                or path != absolute(authority['loop_root']) / 'http-unlimited-amendment.json'
+                or absolute(data['total_budget_path']) != absolute(authority['loop_root']) / 'total-budget.json'
+                or not hexadecimal(data['total_budget_nonce'], 32)
+                or not hexadecimal(data['preactivation_total_sha256'], 64)
+                or not hexadecimal(data['preactivation_records_sha256'], 64)
+                or type(data['preactivation_records_count']) is not int or data['preactivation_records_count'] < 0
+                or not identical(data['limits'], UNLIMITED_LIMITS)
+                or not identical(data['round_limits'], UNLIMITED_ROUND_LIMITS)
+                or set(totals) != {'actual_http','known_actual_tokens','cost_cny','build_calls'}
+                or any(type(totals[k]) is not int or totals[k] < 0
+                       for k in ('actual_http','known_actual_tokens','build_calls'))
+                or type(totals['cost_cny']) is not str
+                or not Decimal(totals['cost_cny']).is_finite() or Decimal(totals['cost_cny']) < 0):
+            raise ValueError('development_http_amendment_invalid')
+    except (KeyError, TypeError, ArithmeticError) as exc:
+        raise ValueError('development_http_amendment_invalid') from exc
+    return data
+
+
 def validate_files(files):
     if type(files) is not dict or not files: raise ValueError('agent_files_empty')
     for name, digest in files.items():
@@ -100,6 +140,14 @@ def load_contract(path):
         authority_path = absolute(data['loop_authority_path'])
         reference(authority_path, data['loop_authority_sha256'])
         authority = load_authority(authority_path)
+        amendment = data.get('http_amendment')
+        round_limits = ROUND_LIMITS
+        if amendment is not None:
+            if type(amendment) is not dict or set(amendment) != {'path','sha256'}:
+                raise ValueError('development_http_amendment_reference_invalid')
+            reference(amendment['path'], amendment['sha256'])
+            load_http_amendment(amendment['path'], authority_path=authority_path)
+            round_limits = UNLIMITED_ROUND_LIMITS
         ident = data['round_id']
         if not isinstance(ident, str) or not re.fullmatch(r'round-[0-9]{4}', ident):
             raise ValueError('development_round_id_invalid')
@@ -111,7 +159,7 @@ def load_contract(path):
                 or absolute(data['native_root']) != native
                 or absolute(data['result_path']) != root / 'round-result.json'
                 or data['case_ids'] != authority['case_ids']
-                or not identical(data['round_limits'], ROUND_LIMITS)
+                or not identical(data['round_limits'], round_limits)
                 or not isinstance(agent['version'], str) or not agent['version'].strip()
                 or not hexadecimal(agent['commit'], 40) or not hexadecimal(data['host_commit'], 40)
                 or not hexadecimal(agent['package_sha256'], 64)
@@ -131,7 +179,8 @@ def load_contract(path):
                 kind='smoke' if index == 0 else 'case', case_index=index,
                 case_id=None if index == 0 else data['case_ids'][index-1],
                 local_path=str(home / 'output/runtime-state/budget-ledger.json'),
-                max_http=6 if index == 0 else 12, max_cny='3' if index == 0 else '1')
+                max_http=round_limits['smoke_http' if index == 0 else 'per_case_http'],
+                max_cny='3' if index == 0 else '1')
         if not identical(data['partitions'], expected): raise ValueError('development_partitions_rebound')
         for kind in ('legacy_prepared', 'legacy_results'):
             reference(data['history_source'][kind + '_path'], data['history_source'][kind + '_sha256'])
