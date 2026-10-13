@@ -88,8 +88,9 @@ class DiagnosisSchemaCorrectionTests(unittest.TestCase):
         def finish(history):
             facts = json.loads(history[0]['content'])
             self.assertNotIn('schema_correction', facts['repair_workflow'])
-            self.assertEqual([item['id'] for item in facts['repair_workflow']['gaps']],
-                             ['G1','G2','G3'])
+            self.assertEqual(facts['repair_workflow']['gaps_ref'], 'current_diagnosis.gaps')
+            self.assertNotIn('gaps', facts['repair_workflow'])
+            self.assertEqual(facts['current_diagnosis']['gaps'], correct['gaps'])
             return {'action':'finish','message':'No candidate; target validation not run.'}
 
         report, provider_object, ledger = fixture.run_script([
@@ -97,6 +98,8 @@ class DiagnosisSchemaCorrectionTests(unittest.TestCase):
             {'action':'record_diagnosis','diagnosis':malformed}, correct_next, finish])
         self.assertEqual(report['termination']['kind'], 'model_finished')
         self.assertEqual(len(report['diagnosis']), 2)
+        self.assertEqual(report['workflow']['gaps'], correct['gaps'])
+        self.assertEqual(report['evidence_state']['current_diagnosis']['gaps'], correct['gaps'])
         self.assertFalse(report['candidate']['modified_paths'])
         self.assertEqual(fixture.file.read_bytes(), b'int value = 1;\n')
         self.assertEqual(ledger.summary()['attempts'], 4)

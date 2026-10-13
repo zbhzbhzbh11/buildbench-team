@@ -418,9 +418,14 @@ class RuntimeTests(unittest.TestCase):
         def replace(history):
             facts=json.loads(history[0]['content'])
             self.assertEqual(facts['sources']['input/main.c']['sha256'],digest(text.encode()))
-            # Whole receipt, not summary observed_ranges, supplies the file.
+            # One exact current original supplies the file, whether a native
+            # receipt or rebuilt offset-bound facts carry its actual text.
             receipts=[json.loads(x['output']) for x in history if x.get('type')=='function_call_output']
-            self.assertTrue(any(x.get('content')==text for x in receipts))
+            originals=[x['content'] for x in receipts if x.get('path')=='input/main.c'
+                and x.get('sha256')==digest(text.encode()) and x.get('offset')==0 and x.get('content')==text]
+            originals += [x['content'] for x in facts['sources']['input/main.c']['fragments']
+                if x['offset']==0 and x['end_offset']==len(text) and x['content']==text]
+            self.assertEqual(originals,[text])
             return {'action':'apply_edits','edits':[{'kind':'replace','path':'input/main.c',
                 'expected_sha256':digest(text.encode()),'content':text.replace('value = 1','value = 2'),
                 'reason':'replace completely observed current file'}]}

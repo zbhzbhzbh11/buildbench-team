@@ -5,7 +5,6 @@ is separately tracked: a coverage receipt is not a substitute for exact text.
 """
 from __future__ import annotations
 
-import fnmatch
 import json
 import re
 from copy import deepcopy
@@ -131,7 +130,8 @@ class ContextManager:
                 self.latest_source_targets = {x['path'] for x in receipt['matches']}
             for item in receipt.get('matches', []):
                 novelty['new_source_chars'] += self._source(item['path'], item['sha256'], item['offset'], item['text'])
-            scoped = {p: h for p, h in self.current_versions.items() if fnmatch.fnmatchcase(p, args.get('pattern', '*'))}
+            from .source_tools import search_paths
+            scoped = {p: self.current_versions[p] for p in search_paths(self.current_versions, args.get('pattern', '*'))}
             key = digest(json_bytes([args['query'], scoped]))
             novelty['new_search_results'] = int(key not in self.searches)
             self.searches.add(key)
@@ -292,7 +292,13 @@ class ContextManager:
             ranges.append([0,total])
         if path in self.latest_source_targets:
             latest = max(state['fragments'],key=lambda x:x['observed_at'],default=None)
-            if latest and len(latest['content'].encode('utf-8')) <= 2000:
+            # A cached complete reread omitted its native text because the prior
+            # request already exposed it. The next compact view must still
+            # supply that original; unrelated newly read large pages stay optional.
+            complete = (latest and latest['offset'] == 0 and latest['end_offset'] == total
+                and any(receipt.get('path') == path and receipt.get('complete') and receipt.get('cached')
+                        for receipt in self.last_receipts))
+            if latest and (complete or len(latest['content'].encode('utf-8')) <= 2000):
                 ranges.append([latest['offset'],latest['end_offset']])
         for citation in self.diagnosis.get('source_evidence', []):
             if citation.get('path') == path and citation.get('sha256') == state['sha256']:
@@ -342,31 +348,103 @@ class ContextManager:
         return lines
 
     def _essential_log_lines(self):
-        """Retain complete causal lines from the latest observed window."""
+        """Retain observed causal chains across windows, independent of recency."""
         cited = self._cited_log_lines()
-        required = {line for window in self.log_windows.values()
-                    for line in window.get('text', '').splitlines(keepends=True)
-                    if (match := re.match(r'^(\d+):', line)) and int(match[1]) in cited}
-        latest = self.log_windows.get(self.latest_log_window, {})
-        lines = latest.get('text', '').splitlines(keepends=True)
         paths = self._relevant_discovered_paths()
-        def rank(line):
-            failure = bool(re.search(r'\b(error|fatal|failed|failure|undefined reference|cannot|not found)\b', line, re.I))
-            reference = any(self._path_mention(path, line) for path in paths)
-            difference = bool(re.match(r'^\d+:\s*[+-]', line))
-            return (failure or reference, reference, failure, difference)
-        room = 1500
-        for line in sorted(lines, key=rank, reverse=True):
-            if not any(rank(line)):
-                continue
-            size = len(line.encode('utf-8'))
-            if size <= room or not required:
-                required.add(line)
-                room = max(0, room - size)
-        # A window without a diagnostic marker still supplies actual latest text.
-        if not any(line in required for line in lines):
-            required.update(lines[:2])
+        required = set()
+        for window in self.log_windows.values():
+            lines = window.get('text', '').splitlines(keepends=True)
+            for index, line in enumerate(lines):
+                match = re.match(r'^(\d+):', line)
+                explicit = match and int(match[1]) in cited
+                causal = bool(re.search(r'\b(error|fatal|failed|failure|undefined reference|cannot|not found)\b', line, re.I))
+                reference = (bool(re.search(r'\b(warning|mismatch|unsupported|unrecognized|invalid)\b', line, re.I))
+                    and any(self._path_mention(path, line) for path in paths))
+                body = re.sub(r'^\d+:\s*', '', line)
+                difference = bool(re.match(r'(?:[+-](?![+-])(?=.*[^+\-\s])|---\s+\S|\+\+\+\s+\S|@@)', body))
+                detail = difference or bool(re.match(r'(?:#\s*include\b|In file included from\b|from .+:\d+)', body, re.I))
+                if explicit or causal or reference or detail:
+                    # Compiler origin/include rows and diff headers often sit
+                    # immediately before the stopping error. Only observed
+                    # neighbouring originals are retained, with their numbers.
+                    span = 2 if detail or re.search(r'\b(fatal|undefined reference)\b', line, re.I) else 0
+                    required.update(lines[max(0,index-span):index+span+1])
+        latest = self.log_windows.get(self.latest_log_window, {}).get('text', '').splitlines(keepends=True)
+        if not any(line in required for line in latest):
+            required.update(latest[:2])
         return required
+
+    def _accepted_diagnosis_group(self, group):
+        calls = [message for message in group['messages']
+                 if message.get('type') == 'function_call' or message.get('tool_calls')]
+        outputs = [message for message in group['messages']
+                   if message.get('type') == 'function_call_output' or message.get('role') == 'tool']
+        if len(calls) != 1 or len(outputs) != 1 or not self.diagnosis.get('id'):
+            return False
+        call = calls[0]
+        name = call.get('name') if call.get('type') == 'function_call' else (
+            call['tool_calls'][0].get('function', {}).get('name') if len(call['tool_calls']) == 1 else None)
+        try:
+            receipt = json.loads(outputs[0].get('output', outputs[0].get('content', '')))
+        except (TypeError, ValueError):
+            return False
+        return (name == 'record_diagnosis' and isinstance(receipt, dict) and receipt.get('ok') is True
+            and receipt.get('id') == self.diagnosis['id']
+            and {k:v for k,v in receipt.items() if k != 'ok'} == {k:v for k,v in self.diagnosis.items() if k != 'ok'})
+
+    @staticmethod
+    def _canonical_facts(facts):
+        """One public representation of accepted state; internal guards keep all fields."""
+        diagnosis = facts['current_diagnosis']
+        workflow = facts['repair_workflow']
+        for field in ('gaps', 'candidate_plan'):
+            if workflow.get(field) == diagnosis.get(field) and workflow.get(field):
+                workflow.pop(field)
+                workflow[field + '_ref'] = 'current_diagnosis.' + field
+        for index, receipt in enumerate(facts['latest_tool_receipts']):
+            if (receipt.get('ok') is True and diagnosis.get('id')
+                    and receipt.get('id') == diagnosis['id']
+                    and {k:v for k,v in receipt.items() if k != 'ok'} == {k:v for k,v in diagnosis.items() if k != 'ok'}):
+                facts['latest_tool_receipts'][index] = {'ok': True, 'id': diagnosis['id'],
+                    'diagnosis_ref': 'current_diagnosis'}
+
+    def _finish_facts(self, facts):
+        """Closing needs candidate status and unresolved state, not read/edit context."""
+        # Keep only existing observed version metadata for affected/active paths.
+        # Empty fragments and visibility ranges cannot authorize a new judgment
+        # or edit; closing can still name which originals were actually read.
+        active_paths = set(self.latest_source_targets) | set(self.candidate.get('modified_paths', []))
+        active_paths.update(item.get('path') for item in self.diagnosis.get('source_evidence', []))
+        active_paths.update(facts['repair_workflow'].get('pending_recovery', []))
+        facts['sources'] = {path:{**source, 'fragments': [], 'model_visible_ranges': []}
+            for path,source in facts['sources'].items() if path in active_paths}
+        facts['initial']['log_windows'] = []
+        facts['initial']['failure_summary'] = {k:v for k,v in facts['initial']['failure_summary'].items()
+            if k in ('total_lines','failure_stage','stage')}
+        # The accepted hypothesis is a summary, explicitly unusable as current
+        # source/log evidence. Version-bound references retain their real hashes.
+        diagnosis = facts['current_diagnosis']
+        facts['current_diagnosis'] = {k:v for k,v in diagnosis.items() if k in (
+            'id','stage','status','hypothesis','hypothesis_status','log_lines','source_evidence',
+            'missing_information','next_action','next_step')}
+        workflow = facts['repair_workflow']
+        gaps = workflow.get('gaps', diagnosis.get('gaps', []))
+        workflow.pop('gaps_ref', None)
+        workflow['gaps'] = [gap for gap in gaps if gap.get('status') in ('open','still_open')]
+        for name in ('candidate_plan','candidate_plan_ref','candidate_execution','first_source_execution',
+                     'gap_observations','transitions','first_effective_diagnosis','first_candidate_plan',
+                     'first_apply_attempt','first_applied','duplicate_reads','rehydration_reads','read_only_rounds',
+                     'consecutive_without_reasoning_progress'):
+            workflow.pop(name, None)
+        for name in ('knowledge_results','discovered_file_paths','omitted_discovered_file_paths',
+                     'log_window_index','observed_log_ranges','omitted_source_files','latest_edit_receipts'):
+            facts.pop(name, None)
+        facts['candidate'] = {k:v for k,v in facts['candidate'].items() if k in (
+            'baseline_sha256','candidate_sha256','modified_paths','verification_status',
+            'input_sha256','environment_sha256','target_arch')}
+        facts['latest_tool_receipts'] = [receipt for receipt in facts['latest_tool_receipts'] if not receipt.get('ok')]
+        self.visible = {}
+        self.visible_log_lines = set()
 
     @staticmethod
     def _summary_log_lines(summary):
@@ -387,7 +465,7 @@ class ContextManager:
             diagnosis.pop('environment',None)
             diagnosis['environment_ref'] = 'initial.environment'
         workflow = facts['repair_workflow']
-        active = {g['id'] for g in workflow.get('gaps',[])}
+        active = {g['id'] for g in workflow.get('gaps',diagnosis.get('gaps',[]))}
         observations = workflow.get('gap_observations',{})
         workflow['gap_observations'] = {k:{name:value for name,value in v.items()
             if name in ('attempt','target','receipt_sha256','source_versions','knowledge_sha256','new_evidence')}
@@ -431,9 +509,22 @@ class ContextManager:
                 facts['omitted_'+name] = (len(self.discovered_files)-len(keep)
                     if name == 'discovered_file_paths' else len(values)-len(keep))
             if size() > byte_limit:
+                # Before clipping relevant current source, remove surrounding
+                # log chatter. Complete cited and causal originals survive.
+                essential = self._essential_log_lines()
+                for window in initial['log_windows']:
+                    original = window['text']
+                    window['text'] = ''.join(line for line in original.splitlines(keepends=True) if line in essential)
+                    window['text_clipped'] = window.get('text_clipped',False) or window['text'] != original
+                initial['log_windows'] = [window for window in initial['log_windows'] if window['text']]
+            if size() > byte_limit:
                 # Supplemental source prefixes may shrink, but known candidate
                 # originals and explicit citation ranges must remain complete.
-                for path,source in reversed(list(facts['sources'].items())):
+                # Actual failure/source bindings retain their complete observed
+                # pages while they fit after unrelated pages are removed.
+                ordered = list(reversed(list(facts['sources'].items())))
+                ordered.sort(key=lambda item: bool(self._path_rank(item[0])[3] or self._path_rank(item[0])[5]))
+                for path,source in ordered:
                     required = [] if facts.get('final_call') else self._required_source_pieces(path,self.sources[path])
                     if source['fragments'] == required:
                         continue
@@ -487,7 +578,7 @@ class ContextManager:
         selected, self.visible = {}, {}
         ordered = sorted(self.sources.items(), key=lambda pair: self._rank(*pair), reverse=True)
         for path, state in ordered[:24]:
-            fragments = ([] if finish_only else self._required_source_pieces(path,state) if level == 2 else [])
+            fragments = ([] if finish_only else self._required_source_pieces(path,state) if level >= 1 else [])
             if adaptive and not finish_only:
                 fragments = self._observed_pieces(state)
             used = sum(len(x['content'].encode('utf-8')) for x in fragments)
@@ -515,7 +606,8 @@ class ContextManager:
                 'observed_ranges': state['observed_ranges'], 'fragments': fragments,
                 'model_visible_ranges': merged([[x['offset'], x['end_offset']] for x in fragments]),
                 'reread_required_for_omitted_ranges': True}
-        eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())]
+        eligible = [g for g in self.groups if all(self.current_versions.get(p) == h for p, h in g['source_versions'].items())
+                    and not self._accepted_diagnosis_group(g)]
         groups = eligible[-2:] if level == 0 and not finish_only else []
         complete_group = False
         if level==1 and eligible and not finish_only:
@@ -564,12 +656,13 @@ class ContextManager:
         ranked_windows = sorted(windows, key=lambda w: (w['id'] == self.latest_log_window,
             any(w['line_start'] <= line < w['line_end'] for line in cited),
             any(w['id'].startswith(x+':') for x in initial_ids)), reverse=True)
-        key_windows = [w for w in ranked_windows if any(w['line_start'] <= line < w['line_end'] for line in cited)]
+        essential = self._essential_log_lines()
+        key_windows = [w for w in ranked_windows if any(w['line_start'] <= line < w['line_end'] for line in cited)
+            or any(line in essential for line in w.get('text','').splitlines(keepends=True))]
         key_windows += [w for w in ranked_windows if w not in key_windows][:(max(0,(12,6,3)[level]-len(key_windows)))]
         limit = 12000 if level == 0 else 4000 if level == 1 else 1500
         log_data = []
         seen_log_lines = set()
-        essential = self._essential_log_lines()
         per_window = max(1,limit//max(1,len(key_windows)))
         for w in key_windows:
             raw = w.get('text','')
@@ -634,6 +727,7 @@ class ContextManager:
                  'latest_tool_receipts': receipts, 'budget': deepcopy(budget),
                  'repair_workflow':deepcopy(self.workflow),
                  'context_rule': 'Only fragments with explicit offsets are current source text. Summaries and observed_ranges do not supply omitted text. Read omitted ranges again before editing; prefer exact local edits.'}
+        self._canonical_facts(facts)
         if finish_only:
             # Closing an unverified candidate does not make an old source-bound
             # diagnosis current. Only the model-visible next action changes.
@@ -667,18 +761,21 @@ class ContextManager:
             facts['budget'].update(phase='finalize',workflow_phase='finalize',allowed_tools=['finish'],recommendation=instruction)
             facts['context_rule'] = ('Finish alone from the current candidate and observed evidence. '
                 'Source summaries do not authorize further diagnosis or editing; preserve stale and unverified limitations.')
-        names = self.ranked_discovered_paths()
-        cap = (120, 40, 15)[level]
-        relevant = set(self._relevant_discovered_paths())
-        facts['discovered_file_paths'] = [path for index,path in enumerate(names)
-                                        if index < cap or path in relevant]
-        facts['omitted_discovered_file_paths'] = len(names)-len(facts['discovered_file_paths'])
+            self._finish_facts(facts)
+            selected = facts['sources']
+        else:
+            names = self.ranked_discovered_paths()
+            cap = (120, 40, 15)[level]
+            relevant = set(self._relevant_discovered_paths())
+            facts['discovered_file_paths'] = [path for index,path in enumerate(names)
+                                            if index < cap or path in relevant]
+            facts['omitted_discovered_file_paths'] = len(names)-len(facts['discovered_file_paths'])
         if level == 2:
             self._compact_facts(facts,budget.get('context_history_byte_limit'))
         history = [{'role': 'user', 'content': encoded(facts)}]
         retained_failure = False
         bounded_failure_bytes = 0
-        if level == 2 and eligible:
+        if level == 2 and eligible and not finish_only:
             recent = eligible[-1]['messages']
             native = any(message.get('type') == 'function_call' or message.get('tool_calls') for message in recent)
             failed = False
@@ -763,7 +860,10 @@ class ContextManager:
                 elif isinstance(item,dict) and 'line' in item:
                     lines.add(item['line'])
         if not lines.issubset(self.visible_log_lines):
-            raise AgentError('log_reference_not_model_visible')
+            from .diagnosis_contract import log_visibility_refusal
+            rejected = AgentError('log_reference_not_model_visible')
+            rejected.refusal = log_visibility_refusal(data, self.visible_log_lines)
+            raise rejected
         for citation in data.get('source_evidence',[]):
             path=citation['path']
             if self.current_versions.get(path)!=citation['sha256'] or not self.visible.get(path):
@@ -789,11 +889,12 @@ class ContextManager:
                     raise AgentError('gap_resolution_requires_target_evidence')
             else:
                 from .repair_workflow import canonical_target
+                from .source_tools import search_paths
                 observation=self.workflow.get('gap_observations',{}).get(gap['id'],{})
                 if observation.get('target')!=canonical_target(target) or not observation.get('receipt_sha256'):
                     raise AgentError('gap_resolution_requires_target_evidence')
                 if target['tool']=='search_text' and observation.get('source_versions')!={
-                    p:h for p,h in self.current_versions.items() if fnmatch.fnmatchcase(p,target.get('pattern','*'))}:
+                    p:self.current_versions[p] for p in search_paths(self.current_versions,target.get('pattern','*'))}:
                     raise AgentError('gap_resolution_requires_target_evidence')
         for change in data.get('candidate_plan',{}).get('changes',[]):
             if not change['mechanism'].strip():

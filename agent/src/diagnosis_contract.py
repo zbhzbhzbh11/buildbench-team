@@ -1,4 +1,6 @@
 """Shared failure-stage values and bounded, actionable refusal facts."""
+import re
+
 FAILURE_STAGES = ('unknown','environment','dependency','configure','compile','link','test','package')
 
 
@@ -7,6 +9,40 @@ def refusal(code, field='diagnosis', *, allowed_values=None, required_fields=Non
             'suggested_next_action':'Correct the indicated field using observed evidence, or finish with the limitation.'}
     if allowed_values is not None:result['allowed_values']=list(allowed_values)
     if required_fields is not None:result['required_fields']=list(required_fields)
+    return result
+
+
+def log_visibility_refusal(data, visible_lines):
+    """Locate rejected references without treating their IDs as observed facts.
+
+    Called only after the existing visibility check fails. Match that check's
+    explicit list and supporting/opposing parser, including its range behavior.
+    Never return model prose or manufacture source/evidence recovery state.
+    """
+    missing = set()
+    fields = []
+
+    def locate(field, references):
+        omitted = set(references) - visible_lines
+        if omitted:
+            missing.update(omitted)
+            fields.append(field)
+
+    locate('diagnosis.log_lines', data.get('log_lines', []))
+    for name in ('supporting_evidence', 'opposing_evidence'):
+        for index, item in enumerate(data.get(name, [])):
+            field = f'diagnosis.{name}[{index}]'
+            if isinstance(item, str):
+                locate(field, (int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b', item, re.I)))
+            elif isinstance(item, dict) and 'line' in item:
+                locate(field + '.line', [item['line']])
+    result = refusal('log_reference_not_model_visible', fields[0] if fields else 'diagnosis.log_lines')
+    result.update(missing_log_lines=sorted(missing)[:20], missing_log_line_count=len(missing),
+        log_reference_fields=fields[:8], omitted_log_reference_fields=max(0, len(fields) - 8))
+    result['suggested_next_action'] = ('Correct the indicated citations using numbered log text currently displayed, '
+        'or read the missing original lines through a permitted evidence action in the current repair_workflow; '
+        'finish with the limitation if unavailable. These line IDs are rejected references, not evidence. '
+        'The rejected diagnosis and its gap IDs were not registered.')
     return result
 
 

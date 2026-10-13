@@ -94,3 +94,48 @@ round-0002的prepare因宿主只读`input/task.json`而失败；可信正式原�
 实际 bb check/package 均退出 0，包内 70 文件与源码和 native 受测快照逐字节一致，无缓存、密钥、运行账本或历史产物。交付 my-agent-0.4.14.zip，SHA-256 6f00ea7bf36beeb7d558c5e912476ce675d97124f07eade96f033b92217dacb9。提交后再核对 Git archive。
 
 截至本次离线验收仍为 21 实际 HTTP、180748 已知 Token、0.420092 元、0 候选构建；未知 usage/未结算均 0。费用剩 29.579908 元、6 构建。最新 HTTP 政策待新冻结绑定，不复制或恢复额度。真实 0.4.14 冒烟与 Case 尚未验证，不能据此判 go_24 或官方 ready。
+
+## 0.4.14：round-0004 真实三例已闭合
+
+受测 Agent 和宿主提交为 `cbed5a889f4aaa029d39592bb4fa7c4caf0dc1ce`，包 SHA 保持上述 `6f00ea7b…`。不可变 HTTP 授权修订已绑定原授权、同一持久总账本和旧记录完整前缀。新轮实际请求计数，不再封顶 HTTP；费用、Token、时限、构建和 100ms 标准未变。
+
+冻结前后门禁、新原生 DeepSeek 冒烟及三例生产启动预检通过。冒烟 7 HTTP、53739 Token、0.121038 元，实际编辑及独立原生 finish 均有回执和磁盘证据。不能以此代替真实 Case 修复。
+
+|固定 Case|模型终态|净修改|HTTP|已知 Token|保守费用/元|模型秒|候选完整构建|经验证修复|
+|---|---|---|---:|---:|---:|---:|---:|---|
+|launchpad-focal-arm64-amd64-cysignals-efa90da21cf9|原生 finish|无|5|48164|0.108442|39.303583|0|否|
+|launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0|原生 finish|无|5|50949|0.114618|33.910661|0|否|
+|launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f|原生 finish|无|5|45582|0.103422|43.197999|0|否|
+
+本轮准备与三例合计 22 HTTP、198434 Token、0.447520 元、0 候选完整构建。完整计时独立审核覆盖所有原始样本、阶段间宿主链和清理，最大区间偏差 40.890827ms。所有请求结算、未知 usage 为 0、三例全部闭合；canonical round-result.json 以真实 SHA 写入原总账本，结论 `no_go_24`，0/3。
+
+本开发循环累计 43 HTTP、379182 已知 Token、0.867612 元、0 候选完整构建。费用剩 29.132388 元、候选构建剩 6 次；HTTP 无次数上限。历史加本循环累计 161 HTTP、1398557 Token、3.139924 元、12 次完整构建。旧原树严格继承，未重复构建或计数。
+
+逐例原生证据核实：第一例四份源码正文在第三请求各出现一次，但后续压缩丢失较长关键文件。第二例读取了完整符号文件的前缀和尾部，后续仅保留尾部，并因最后添加窗口为非致命警告而丢失先前差异正文；已接受新诊断重置读取窗口，没有新 gap 锁死。第三例完整头文件实际可见，诊断显式行号也可见，仅 narrative 引用的一条相邻日志被压掉；拒绝却误指 diagnosis.log_lines。目录字面 pattern 在前两例匹配 0 个文件，实际库存包含子文件。普通请求加真实独立 finish 超出剩余 Token，费用不是阻断原因。
+
+上述证据支持新版本的通用因果日志保留、必要源码/状态去重、紧凑诚实收尾、准确拒绝字段及已知目录匹配。禁止将模型自称“未读源码”当作事实，不增加预算或放宽引用/事务检查来掩盖问题。先离线 RED/GREEN、完整回归和新版本冻结，再以唯一新 round 重新实测；不盲目重复旧版本。
+
+原始与最终失败证据：仓库外 `tmp/agent-development-loop-20261013-01/rounds/round-0004/` 和 `offline-analysis/round4-case{1,2,3}/`；交付报告 `测试结果/agent-development-loop-20261013-01/round-0004-report.md`。0.4.15 正在离线修复，尚未证明真实 Case 成功；未执行 24 例或官方 ready、上传、push。
+
+## 0.4.15 离线修复与当前验收
+
+全部已观察窗口中的因果链、差异及编译引用优先保留。公开诊断、gaps 和成功回执统一为一份实际状态，内部 guard 和完整审计不删。相邻源码页按同一 hash 合并；真正空间不足时仍诚实省略，并允许必要补读。缓存的完整重读必须在下一请求保留准确全文，不能因为上一请求可见就删除本轮全文。finish 保留有关源码的 hash/观察范围及空正文、未解决问题、真实事务锁存、失败计数和 unverified 候选，清空模型原文可见性。
+
+搜索支持可信库存中的已知目录、原 glob 和精确文件；源码工具、novelty、gap 观察及版本检查共同使用同一个路径 matcher，gap 原始 target 不改。日志拒绝精确报告缺失引用的字段和有限行号，沿用原 parser，不接受非法诊断或注册猜测 gap。审查另发现真实 pending_recovery 未进入公开 state，已用原生事务中断、引用拒绝、新合法诊断和最后请求 finish 做 RED，再最小投影真实集合，生命周期、事务锁存和重试上限不改。
+
+证据：`offline-analysis/round5-context/` 保存原缺陷 RED/GREEN、缓存全文失败和历史精确 wire 重建；`offline-analysis/round5-feedback/` 保存 11 项双协议反馈回归；`offline/round5-directory/` 保存 12 项目录 RED/GREEN 和 39/97 改名库存；`offline/round5-recovery-projection/` 保存真实状态投影 RED 1 项失败、GREEN 11 项。首次完整回归的失败原样保留。canonical 表示测试仍核对完整 gaps 和内部状态；全文替换仍要求唯一准确原文，不把范围元数据当正文。原 4500 Token 边界现在确实可付，补充真实可付/不可付两侧测试，实际预算和零发送保护不变。
+
+本轮实际重新运行的四套正式回归如下。环境为 Windows Python 3.11.7、WSL Ubuntu-24.04 Python 3.12.3。
+
+|正式回归|Windows|Linux|
+|---|---|---|
+|`python -B -m unittest discover -s src/tests -v`（agent）|486，退出0，跳过5|486，退出0，跳过1|
+|`python -B -m unittest discover -s tools/tests -v`（仓库）|311，退出0，跳过3|311，退出0，跳过25|
+
+真实命令、输出、环境和跳过原因见 `acceptance-0.4.15-final-*.{attempted.json,result.json,log}`。提交前发现一个新测试文件多余 EOF 空行，整理后重跑 Agent 双平台各486项，见 `acceptance-0.4.15-delivery-*`；测试内容、正式实现和11宿主文件未变，宿主沿用同次实际311/311结果，精确差异证明见 `precommit-format-0.4.15.json`。最终前后 73 Agent 文件与 11 宿主文件、环境和 HEAD 完全一致。独立审查最终无 Critical/Important，另执行 Linux 72 项和 Windows 8 项全链定向保护，均通过；这些重叠测试不累计成额外唯一测试数量。
+
+实际 `bb check/package` 退出0；首次包 `my-agent-0.4.15.zip`（`bef39c3f…`）及格式检查记录保留。最终再次实际 check/package 退出0，交付 `my-agent-0.4.15-delivery.zip`，SHA-256 `4c7c0db2db34cac94f2e765c3552c3c6fcac9b94a25a024fa841ddd9bffd65be`。包内 73 文件与最终本轮受测代码、原生快照逐字节一致，没有缓存、密钥、账本或历史产物。提交后继续核对 Git archive，不 push。
+
+历史 prefix 的 6 个 selected 和 3 个 normal 请求 SHA 全部精确复现；新 Context 的离线反事实不能冒充真实模型结果。第三例同原合法 D2 在保留因果行后可接受且三工具读取范围可付；第二例同旧动作仍超剩余容量，恢复完整 8270 字符也不可付；第一例旧 prefix 仍省略较长规则正文。这些限制保留在分析中，不能声称所有上下文容量问题已解决。通用目录搜索和早期证据保留需由新版本真实轮次测量实际行为。
+
+截至此次离线验收，循环仍为 43 实际 HTTP、379182 已知 Token、0.867612 元、0 候选构建；剩余 29.132388 元、6 构建，HTTP 次数无上限。0.4.15 真实冒烟和三例尚未执行，修复成功数及 go_24 没有改变。下一步新 round 冻结及完整100ms门禁、真实冒烟，再固定三例一次串行评估；原树严格继承、预算不重置。

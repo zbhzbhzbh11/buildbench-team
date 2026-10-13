@@ -161,11 +161,23 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         self.assertTrue(plan.metrics['finish_capacity']['finish_request_fits'])
 
     def test_no_legal_finish_fails_preflight_without_synthesizing_or_reserving(self):
-        budget = CaseBudget(token_limit=4500)
+        # The compact honest finish now fits the former 4500 balance (actual
+        # interim wire reserved 4376). Use a genuinely insufficient balance;
+        # retain zero request/body/reservation checks rather than forbidding a
+        # smaller legal request merely because the prior representation grew.
+        budget = CaseBudget(token_limit=2000)
         plan = self.plan(budget)
         self.assertIsNone(plan.body)
         self.assertEqual(plan.code, 'next_request_reservation_insufficient')
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
+
+    def test_short_honest_finish_fits_former_fixed_boundary_without_reserving(self):
+        budget = CaseBudget(token_limit=4500)
+        plan = self.plan(budget)
+        self.assert_real_finish(plan, budget, 'token_capacity')
+        self.assertLessEqual(len(plan.body) + 512 + plan.max_output, 4500)
+        self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
+        self.assertEqual(plan.metrics['model_visible_source_ranges'], {})
 
     def test_real_cost_capacity_can_select_finish_without_token_pressure(self):
         self.ledger = Ledger(self.root / 'tight-cost.json', max_cny=.08)

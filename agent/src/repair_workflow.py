@@ -1,6 +1,5 @@
 """Bounded repair checkpoints; provenance and progress are not semantic proof."""
 from copy import deepcopy
-import fnmatch
 import json
 from .common import AgentError, digest, json_bytes
 from .tool_registry import READ_ONLY
@@ -513,13 +512,15 @@ class RepairWorkflow:
                            and g['status'] in ('open','still_open')
                            and canonical_target(g['target'])==canonical_target(decision)),None)
             if selected:
+                from .source_tools import search_paths
                 target=canonical_target(decision)
                 self.gap_observations[evidence['gap_id']]={'attempt':attempt,'tool':name,
                     'path':receipt.get('path'),'sha256':receipt.get('sha256'),'reason':evidence['reason'],
                     'log_range':[receipt.get('line_start'),receipt.get('line_end')],
                     'target':target,'receipt_sha256':digest(json_bytes(receipt)),
-                    'source_versions':{p:h for p,h in context.current_versions.items()
-                                       if name=='search_text' and fnmatch.fnmatchcase(p,target['pattern'])},
+                    'source_versions':{p:context.current_versions[p] for p in
+                                       search_paths(context.current_versions,target['pattern'])}
+                                       if name=='search_text' else {},
                     'knowledge_sha256':receipt.get('knowledge_sha256'),
                     'new_evidence':any(novelty.values())}
                 # Receipt is evidence, not an automatically answered semantic question.
@@ -573,6 +574,7 @@ class RepairWorkflow:
             'consecutive_without_reasoning_progress':self.without_convergence,
             'duplicate_reads':self.repeat_count,'rehydration_reads':self.rehydration_count,
             'gap_observations':self.gap_observations,'edit_failures':self.edit_failures,
+            'pending_recovery':sorted(self.pending_recovery),
             'evidence_failures':self.evidence_failures,
             'first_effective_diagnosis':self.first_effective_diagnosis,'first_candidate_plan':self.first_candidate_plan,
             'first_apply_attempt':self.first_apply_attempt,'first_applied':self.first_applied,

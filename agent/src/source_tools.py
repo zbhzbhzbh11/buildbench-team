@@ -28,6 +28,18 @@ TEXT_NAMES = {"makefile", "gnumakefile", "cmakelists.txt", "configure", "rules",
 MAX_PAGE_CHARS = 65536
 
 
+def search_paths(paths, pattern):
+    """Match glob/exact files or descendants of a known inventory directory.
+
+    Paths must come from the permitted inventory, never filesystem resolution of
+    the submitted pattern. A trailing slash is allowed for a directory string.
+    Existing fnmatch semantics remain part of the matching union.
+    """
+    directory = pattern[:-1] if pattern.endswith('/') else pattern
+    return sorted(path for path in paths if fnmatch.fnmatchcase(path, pattern)
+                  or path.startswith(directory + '/'))
+
+
 class SourcePathError(AgentError):
     """Safe recovery facts; submitted paths are never copied into feedback."""
     def __init__(self, message, *, code, field, allowed_prefix, category="request"):
@@ -159,13 +171,15 @@ class SourceTools:
             raise AgentError("Invalid source search")
         matches, truncated = [], False
         entries = inventory(self.repo, self.prefix)
-        for path in sorted(entries):
-            if not fnmatch.fnmatchcase(path, pattern):
-                continue
+        paths = search_paths(entries, pattern)
+        searched, skipped = 0, 0
+        for path in paths:
             try:
                 _, text, version = self._text(path)
             except AgentError:
+                skipped += 1
                 continue  # Inventory can include binary/large files, not search evidence.
+            searched += 1  # A hit cap may stop partway through this file.
             offset = 0
             for line, content in enumerate(text.splitlines(keepends=True), 1):
                 found = content.find(query)
@@ -182,7 +196,8 @@ class SourceTools:
                 offset += len(content)
             if truncated:
                 break
-        return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated}
+        return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated,
+                "matched_files": len(paths), "searched_files": searched, "skipped_files": skipped}
 
     def validate_edits(self, edits):
         """Pure preflight; transaction publication independently rechecks disk."""

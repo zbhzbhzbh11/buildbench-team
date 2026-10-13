@@ -59,20 +59,20 @@ def specs():
     evidence=obj({'gap_id':{'type':'string','minLength':1,'maxLength':40},
         'reason':{'type':'string','minLength':1,'maxLength':1200},'new_gap':gap_schema()},['gap_id','reason'])
     definitions = [
-        ('list_files', "List input/... paths; omit prefix or use '' for all source. offset counts paths; limit<=200.",
+        ('list_files', "List input/... by lexical prefix (omit/''=all); offset paths, limit<=200.",
              obj({'prefix':string,'offset':integer,'limit':integer,'evidence':evidence})),
-        ('read_file', 'Read canonical input/... UTF-8 source by Unicode offset. limit: default 8192, max 65536. Replace needs all pages at one sha256.',
+        ('read_file', 'Canonical UTF-8 input/... by Unicode offset; limit<=65536 (default8192). Replace needs all pages at one sha256.',
              obj({'path':string,'offset':integer,'limit':integer,'evidence':evidence},['path'])),
-        ('search_text', 'Literal query in input/... source; pattern filters paths. No full coverage.',
+        ('search_text', 'Literal UTF-8 query. pattern: glob/exact file/known directory[/] recursively. matched_files/searched_files(partial)/skipped_files counts. No full coverage.',
              obj({'query':string,'pattern':string,'evidence':evidence},['query'])),
-        ('read_log_window', 'Read immutable initial log by physical line; count<=100.',
+        ('read_log_window', 'Immutable initial log by physical line; count<=100.',
              obj({'start':integer,'count':integer,'evidence':evidence},['start'])),
-        ('record_diagnosis', 'ALONE: cited judgment, unverified. fill_gap: <=3 exact targets/discriminators. candidate: current old_text/mechanism/effect/risk/build questions; legacy accepted.',
+        ('record_diagnosis', 'ALONE: cited unverified judgment. fill_gap<=3 exact targets/discriminators; candidate: current old_text/mechanism/effect/risk/build questions. Legacy accepted.',
              obj({'diagnosis':diagnosis},['diagnosis'])),
         ('search_knowledge', 'Concrete gap after current evidence; untrusted references or no matches.',
              obj({'query':string,'stage':string,'limit':integer,'evidence':evidence},['query'])),
         ('apply_edits', 'ALONE: justified input/... transaction. edit: unique observed old_text/new_text + expected_sha256; replace: all current pages/hash; create: new text/reason. No shell/test bypass/binary/rename.',
              obj({'edits':{'type':'array','items':edit},'diagnosis':diagnosis},['edits'])),
-        ('finish', 'ALONE: candidate summary/missing evidence; target build unverified.',
+        ('finish', 'ALONE: candidate/gaps; build unverified.',
              obj({'message':string}))]
     return [{'name':name,'description':description,'parameters':schema} for name,description,schema in definitions]
