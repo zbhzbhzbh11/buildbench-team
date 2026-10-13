@@ -92,7 +92,7 @@ class RequestPlanner:
             desired = min(self.cap, max(1024, largest+512))
         if phase in ('check','finalize') or remaining_calls is not None and remaining_calls <= 1 or remaining_tokens < 12000:
             phase, desired = 'finalize', min(self.cap, 1024)
-        if context.last_error == 'output_incomplete' and (remaining_calls is None or remaining_calls > 1):
+        if context.last_error == 'output_incomplete' and (remaining_calls is None or remaining_calls > 0):
             phase = 'protocol_correction'
             desired = min(self.cap, max(1024, self.previous_output*2))
         return phase, max(512, desired)
@@ -107,8 +107,14 @@ class RequestPlanner:
             # ledger remains responsible for fresh reserve/send/settle checks.
             # A view expires when this plan returns, including on failure.
             with planning_view() as preview:
-                return self._plan_requests(provider, prompt, context, case_budget, preview, **options)
-        return self._plan_requests(provider, prompt, context, case_budget, ledger, **options)
+                selected = self._plan_requests(provider, prompt, context, case_budget, preview, **options)
+        else:
+            selected = self._plan_requests(provider, prompt, context, case_budget, ledger, **options)
+        # Unsent normal/finish estimates must not reset the previous request's
+        # output cap and suppress the next bounded truncation retry.
+        if selected.code is None:
+            self.previous_output = selected.max_output
+        return selected
 
     def _plan_requests(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
                        output_price, pricing_basis, remaining_calls, workflow=None):
@@ -226,7 +232,9 @@ class RequestPlanner:
         finalize_reason = finalize_reason or ('last_call' if remaining_calls == 1 else None)
         allowed_tools = ('finish',) if finalize_reason else None
         if finalize_reason:
-            phase, output = 'finalize', 512
+            phase = 'finalize'
+            if context.last_error != 'output_incomplete':
+                output = 512
             reason = ('Last remaining model request: finish alone with explicit limitations.'
                 if finalize_reason == 'last_call' else
                 'Current request capacity approaches the remaining Token or cost budget: finish alone with explicit limitations.')
@@ -468,7 +476,6 @@ class RequestPlanner:
                 continue
             if code not in ('next_request_reservation_insufficient', 'next_request_cost_reservation_insufficient'):
                 break
-        self.previous_output = output
         metrics = {'sent': False, 'phase': phase, 'original_input_bytes': original, 'input_bytes': len(body),
                    'configured_output_cap': self.configured_cap, 'stage_output_cap': self.cap,
                    'input_estimate_tokens': len(body)+512, 'max_output': output,

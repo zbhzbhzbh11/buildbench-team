@@ -370,6 +370,33 @@ class ContextManager:
             if gap.get('status') in ('answered','contradicted') and target.get('tool') == 'read_file' and target.get('path') == path:
                 start = target.get('offset',0)
                 ranges.append([start,min(start+target.get('limit',8192),state.get('total') or start+target.get('limit',8192))])
+        # A discriminator's actual original is needed before the model can
+        # answer it. Keep only privately accepted, current exact observations;
+        # a target, cached host body or receipt metadata alone supplies no text.
+        if (self.diagnosis.get('id') == self.workflow.get('active_hypothesis_id')
+                and self.diagnosis.get('status') != 'stale_after_source_change'
+                and self.current_versions.get(path) == state['sha256']):
+            from .repair_workflow import canonical_target
+            for gap in self.workflow.get('gaps', []):
+                target = gap.get('target', {})
+                observation = self.workflow.get('gap_observations', {}).get(gap['id'], {})
+                receipt_hash = observation.get('receipt_sha256')
+                versions = observation.get('source_versions', {})
+                if (gap.get('status') not in ('open','still_open') or target.get('tool') != 'read_file'
+                        or target.get('path') != path or observation.get('tool') != 'read_file'
+                        or observation.get('path') != path or observation.get('target') != canonical_target(target)
+                        or observation.get('sha256') != state['sha256']
+                        or not isinstance(receipt_hash,str) or len(receipt_hash) != 64
+                        or any(char not in '0123456789abcdef' for char in receipt_hash)
+                        or not isinstance(versions,dict)
+                        or any(self.current_versions.get(p) != version for p,version in versions.items())):
+                    continue
+                start = target.get('offset',0)
+                end = min(start+target.get('limit',8192),total) if type(total) is int else start+target.get('limit',8192)
+                # Intersect the request with observed characters. Missing pages
+                # cannot become visible merely because the target was recorded.
+                ranges.extend([max(start,piece['offset']),min(end,piece['end_offset'])]
+                    for piece in pieces if max(start,piece['offset']) < min(end,piece['end_offset']))
         required = []
         for start,end in merged(ranges):
             for piece in pieces:

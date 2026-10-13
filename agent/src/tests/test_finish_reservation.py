@@ -58,7 +58,9 @@ class FinishReservationTests(unittest.TestCase):
         self.assertIsNone(plan.code)
         wire = json.loads(plan.body)
         self.assertEqual([item['function']['name'] for item in wire['tools']], ['finish'])
-        self.assertEqual(wire['tool_choice'], original_choice)
+        self.assertEqual(wire['tool_choice'], {'type': 'function', 'function': {'name': 'finish'}})
+        self.assertEqual(original_choice, self.provider.capabilities.tool_choice)
+        self.assertEqual(self.provider.payload('system', [], 1024)['tool_choice'], original_choice)
         self.assertEqual(plan.allowed_tools, ('finish',))
         self.assertEqual(plan.body, self.provider.prepare('system', plan.history, plan.max_output,
             allowed_tools=['finish']))
@@ -146,10 +148,16 @@ class FinishReservationTests(unittest.TestCase):
         self.context.last_error = 'output_incomplete'
         planner = RequestPlanner(16000)
         planner.previous_output = 4096
-        plan = self.plan(planner=planner)
+        budget = CaseBudget(max_calls=1)
+        plan = self.plan(planner=planner, budget=budget)
+        self.assertIsNone(plan.code)
         self.assertEqual(plan.metrics['phase'], 'finalize')
-        self.assertLessEqual(plan.max_output, 1024)
+        self.assertEqual(plan.max_output, min(planner.configured_cap, 4096))
+        self.assertEqual(plan.metrics['reserved_tokens'], len(plan.body) + 512 + plan.max_output)
+        self.assertTrue(budget.preview(len(plan.body), plan.max_output)['fits'])
+        self.assertEqual(plan.allowed_tools, ('finish',))
         self.assertEqual([item['function']['name'] for item in json.loads(plan.body)['tools']], ['finish'])
+        self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
 
     def test_provider_subset_is_scoped_to_one_request_and_preserves_strict_schema(self):
         # Restricting one native request must not overwrite the registry or
@@ -162,7 +170,8 @@ class FinishReservationTests(unittest.TestCase):
         self.assertEqual(subset['tools'][0]['parameters']['required'], ['message'])
         self.assertFalse(subset['tools'][0]['parameters']['additionalProperties'])
         self.assertEqual(self.provider.prepare('system', [], 1024), original)
-        self.assertEqual(subset['tool_choice'], json.loads(original)['tool_choice'])
+        self.assertEqual(subset['tool_choice'], {'type': 'function', 'name': 'finish'})
+        self.assertEqual(json.loads(original)['tool_choice'], self.provider.capabilities.tool_choice)
         for invalid in ([], ['shell'], ['finish', 'finish'], 'finish'):
             with self.subTest(allowed_tools=invalid), self.assertRaises(ValueError):
                 self.provider.prepare('system', [], 1024, allowed_tools=invalid)

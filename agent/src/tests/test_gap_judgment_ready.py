@@ -5,9 +5,11 @@ Offline synthetic native actions only; never production repair instructions.
 from copy import deepcopy
 import json
 import unittest
+from unittest.mock import patch
 
 from src.budget import CaseBudget, Ledger
 from src.common import AgentError, digest
+from src.context_manager import ContextManager
 from src.controller import SYSTEM
 from src.request_planner import RequestPlanner
 from src.tests import test_gap_judgment_scope as gap_fixture
@@ -121,16 +123,71 @@ class GapJudgmentReadyTests(unittest.TestCase):
         self.assertEqual(captures[3][2].metrics['request_scope_reason'],'gap_evidence')
         self.assertTrue(receipts['call4_0']['ok'])
         fixture,path,body,diagnosis,first,read,edit=self.source_gap('omitted_original.c',large=True)
-        _,provider,receipts,captures=self.native(fixture,[first,
-            {'action':'record_diagnosis','diagnosis':diagnosis},read,read,
-            {'action':'finish','message':'Observed original ranges retained; no candidate applied.'}],
-            'omitted-original',max_attempts=5,context_bytes=5200)
+        original_rebuild=ContextManager.rebuild
+        lost_original=[]
+        def missing_private_original(context,level,budget):
+            if not lost_original and context.workflow.get('gap_observations',{}).get('G-tail'):
+                # Simulate actual private-cache loss, not optional compression.
+                # Preserve true observation/SHA metadata and immutable audit;
+                # remove both current original representations before planning.
+                state=context.sources[path]
+                lost_original.append(deepcopy(state))
+                state['fragments']=[piece for piece in state['fragments'] if piece['offset']==0]
+                context.groups=[]
+                context.visible.pop(path,None)
+            return original_rebuild(context,level,budget)
+        with patch.object(ContextManager,'rebuild',missing_private_original):
+            _,provider,receipts,captures=self.native(fixture,[first,
+                {'action':'record_diagnosis','diagnosis':diagnosis},read,read,
+                {'action':'finish','message':'Observed original ranges retained; no candidate applied.'}],
+                'omitted-original',max_attempts=5,context_bytes=5200)
+        self.assertEqual(len(lost_original),1)
+        self.assertTrue(any(piece['offset']==32 and piece['content']==body[32:].decode()
+            for piece in lost_original[0]['fragments']))
         context=captures[3][0]
         self.assertEqual(context.sources[path]['observed_ranges'],[[0,len(body)]])
+        self.assertEqual(context.sources[path]['sha256'],digest(body))
         self.assertIn('read_file',gap_fixture.names(provider.bodies[3]))
         self.assertEqual(captures[3][2].metrics['request_scope_reason'],'gap_evidence')
+        self.assertEqual(context.visible[path][0]['content'],body[:32].decode())
+        missing_source=json.loads(provider.histories[3][0]['content'])['sources'][path]
+        self.assertEqual(missing_source['observed_ranges'],[[0,len(body)]])
+        self.assertEqual(missing_source['model_visible_ranges'],[[0,32]])
+        self.assertTrue(all(piece['end_offset']<=32 for piece in missing_source['fragments']))
+        self.assertFalse(captures[3][1].redundant_candidate_read(read,context))
         with self.assertRaises(AgentError):context.require_visible_edit(edit['edits'])
         self.assertTrue(receipts['call4_0']['ok'])
+        self.assertEqual(receipts['call4_0']['content'],body[32:].decode())
+        self.assertTrue(captures[4][0].last_receipts[0]['rehydration'])
+
+    def test_observed_current_large_gap_original_survives_and_blocks_redundant_read(self):
+        fixture,path,body,diagnosis,first,read,edit=self.source_gap('protected_original.c',large=True)
+        report,provider,receipts,captures=self.native(fixture,[first,
+            {'action':'record_diagnosis','diagnosis':diagnosis},read,read,
+            {'action':'finish','message':'Observed original retained; no candidate applied.'}],
+            'protected-original',max_attempts=5,context_bytes=5200)
+        context,workflow,plan=captures[3]
+        self.assertTrue(receipts['call3_0']['ok'])
+        self.assertEqual(receipts['call3_0']['content'],body[32:].decode())
+        self.assertEqual(context.sources[path]['sha256'],digest(body))
+        self.assertEqual(context.sources[path]['observed_ranges'],[[0,len(body)]])
+        self.assertEqual(context.visible[path],[{'offset':0,'end_offset':len(body),'content':body.decode()}])
+        context.require_visible_edit(edit['edits'])
+        self.assertEqual(gap_fixture.names(provider.bodies[3]),['record_diagnosis','apply_edits','finish'])
+        self.assertEqual(plan.metrics['request_scope_reason'],'gap_judgment_ready')
+        facts=json.loads(provider.histories[3][0]['content'])
+        self.assertEqual(facts['sources'][path]['sha256'],digest(body))
+        self.assertEqual(facts['sources'][path]['model_visible_ranges'],[[0,len(body)]])
+        self.assertEqual(''.join(piece['content'] for piece in facts['sources'][path]['fragments']),body.decode())
+        self.assertEqual(facts['budget']['allowed_tools'],gap_fixture.names(provider.bodies[3]))
+        self.assertEqual(facts['repair_workflow']['expected_next_actions'],facts['budget']['allowed_tools'])
+        self.assertTrue(workflow.redundant_candidate_read(read,context))
+        self.assertFalse(receipts['call4_0']['ok'])
+        self.assertEqual(receipts['call4_0']['error_code'],'tool_not_available_in_request')
+        self.assertEqual(workflow.reads_since_diagnosis,1)
+        self.assertEqual(workflow.gaps[0]['status'],'open')
+        self.assertFalse(report['candidate']['modified_paths'])
+        self.assertEqual(fixture.file.read_bytes(),body)
 
     def test_hash_body_logs_recovery_latch_and_last_finish_are_not_bypassed(self):
         fixture,path,body,diagnosis,first,read,_=self.source_gap('safety_origin.c',legacy_reference=True)

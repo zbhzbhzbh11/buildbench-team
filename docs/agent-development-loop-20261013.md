@@ -210,3 +210,25 @@ level2只压缩公开说明和重复元数据。完整missing_information、候�
 0.4.17最终verified四套完整回归均已实际通过。Windows Python3.11.7正式Agent533项，跳过5、退出0；Linux Ubuntu-24.04 Python3.12.3正式Agent533项，跳过1、退出0。宿主两平台各366项，跳过3/25、退出0，平台能力及可选集成跳过原因逐条保存在当前result.json。实际命令是相应agent/仓库根目录的python -B -m unittest discover -s src/tests或tools/tests -v；包装器run_current_acceptance.py保留完整命令、环境、耗时、原输出和退出码，label verified。source-before/source-after的83 Agent文件、12宿主文件及全部宿主测试图完全一致；定向重叠测试不累计成更多独立方法。
 
 实际再次bb check/package均退出0。最终ZIP为测试结果/agent-development-loop-20261013-01/my-agent-0.4.17-verified.zip，SHA-256 6c6a6d8b2480774faceaf24f3faf81114c5d418a3e9c575fad4aa8bd2a6f0c0a。83包内文件与当前受测源码及独立本地快照逐字节相同，不含缓存、密钥、运行账本或历史运行产物。本地提交后还须再次绑定Git archive、宿主和交付包；不push。当前仅离线修复通过，新版真实冒烟及三例未开始，官方资格不变。旧失败、首轮完整失败和原所有账本继续保留；新增真实HTTP=0、目标完整构建=0。
+
+## 第八轮闭合与0.4.18通用修复
+
+0.4.17实际提交b60f53f3f1d2a78b07a87a6437067002326b39a0与83文件交付包再次一致。round-0008新冻结、前后完整100ms门禁及真实冒烟通过；实际before到after编辑和独立原生finish均有物理/合同证据。准备9 HTTP、59311 Token、保守0.143018元。固定三例按同版本正式入口、instruction=None串行各一次，全部闭合3/3、0/3候选、0/3经验证修复；没有候选完整构建。三例26 HTTP、185265 Token、0.451884元。十九阶段/49份完整时钟独立核验，最大14.555359ms；没有放宽判据。报告为仓库外测试结果/agent-development-loop-20261013-01/round-0008-report.md，canonical结果SHA6801ed341ae0494d67ed575509d3efb021085a7aa34d7b0861506925dbc55f25，已闭合no_go_24，自动改进循环继续。
+
+cysignals合法取证、gap观察及支持的候选计划均已发生，但单独计划不编辑。后续最小正常请求28863与独立finish5272=34135超过剩余28692，正确收束无候选。原未发送正常体经封存源码纯副本重建，精确SHA3f3048998c547fc502bfe74f83826abae06b5d79fd3a21046251319127c2f000，27839字节。紧凑JSON无白字余量；仅删record工具省3484仍不足且丢失合法fill_gap入口，不实施两工具特化、裁必要7335原文、放宽预算或假可见性。该容量缺口仍保留为未解决限制，不靠说明文字宣称修好。
+
+libbpp-raa成功读到1200..3400的2200原文，但open gap尚未回答，level2未保护超过2000的最近片段，下一真实wire丢掉正文，引发重复补读。r-cran-digest原文完整可见，先非法诊断JSON，再candidate缺计划，正确拒绝、旧诊断/Gap/恢复状态不清除。两例最后均因原生finish截断而协议失败；Case2先普通文本报告后截断原生调用，Case3三次均实际原生finish参数截断。不能把最后一次调用或退出0当finish成功。
+
+0.4.18最小修复仅改ContextManager、Provider和RequestPlanner。私有已接受活动诊断的open/still_open read_file gap须精确目标、当前hash、实际观察/回执一致，保护范围只取真实片段交集；不从元数据或宿主缓存造正文，不自动回答Gap。finish-only在各原生API用指定finish工具；普通Provider选择配置不变，严格参数/ID/截断拒绝保留。输出截断后保留512→1024→2048增长，受配置/4096及真实Token/费用/时间约束，最后调用仍仅finish；未发送估算不再覆盖选定请求输出历史。默认finish短说明微调为373字节，自定义SYSTEM、全部安全限制及长合法消息仍保留。
+
+指定函数格式依据[官方原生函数调用契约](https://developers.openai.com/api/docs/guides/function-calling?strict-mode=disabled)。这是格式依据，不是当前DeepSeek代理兼容证明；必须由新冻结真实冒烟验证。
+
+新finish回归14方法双平台GREEN，原RED和fixture纠正保留；相关124方法双平台通过但绑定首字母修整前快照，不冒称最终完整验收。当前最终14及既有DevelopmentPlannerFinish8方法双平台GREEN。原FinishReservation8方法实际RED有3失败，因旧auto和固定1024期待与明确新契约冲突；更新为精确named finish、普通auto/Profile不变及最后调用受4096和完整真实预留约束，原strict schema、registry和预算断言保留，Windows8实际GREEN。不是删除断言或关闭原生解析。
+
+新open-gap原生集成5方法有效RED双平台6failure、0error；1999/2000控制通过、2001/2200及UTF8真实正文丢失重现。修复后双平台GREEN，使用39/97路径、反序、重命名、假Gap、错目标、旧hash、缺实际正文、恢复/事务锁和预算收尾控制。原受影响50方法双平台只有旧12k“压缩必丢”前提失效；保留其必要补读安全断言，用实际私有原文/历史缓存丢失注入重现只剩prefix32，实际registered reread和rehydration仍通过。另增12k当前原文完整保留、三工具wire/上下文/gate一致和拒绝重复读对照。最终56方法双平台GREEN，无跳过。外层编码错误与早期失败原输出独立保留，不作为产品失败或通过。
+
+此离线修复新增真实HTTP=0、目标完整构建=0。唯一循环总账仍129 HTTP、1060217已知Token、保守2.458276元、0候选构建，未知及未结算0，剩27.541724元和6候选构建。加历史247 HTTP、2079592 Token、保守4.730588元、12完整构建；原树不重复计数。HTTP不限，但80k/600秒/每例1元、轮次费用及串行条件仍保留。新版本需要四套当前完整回归、check/package、交付一致性、本地提交、新冻结/前后100ms、真实冒烟及固定三例；本段定向结果不代表Case修复或go_24，官方资格不变，不push。
+
+0.4.18最终verified四套完整回归已实际重跑并全部通过：Windows正式Agent553项/跳过5/退出0/317.157秒，Linux553项/跳过1/退出0/212.765秒；Windows宿主366项/跳过3/退出0/145.844秒，Linux366项/跳过25/退出0/70.406秒。Windows Python3.11.7及Ubuntu-24.04 Python3.12.3；完整命令、环境、原始日志、逐条平台/可选集成跳过原因和SHA保存在acceptance-0.4.18-verified各result/log文件。85 Agent文件、12宿主及全部宿主测试source-before/source-after完全一致，无源码并行修改。这些计数不把定向重叠方法重复相加。
+
+实际bb check/package退出均0，85包内文件等于本次完整受测源码及新原生打包快照。包为测试结果/agent-development-loop-20261013-01/my-agent-0.4.18-verified.zip，SHA-256 b80cc6e9b822b1923e8eab50fe6e9cfadeda221e975b97ab48249d8add860192，不含缓存、密钥、运行账本或历史产物。提交前已做独立组件审查并更新仓库外进度；提交后还须核对Git archive/包/源码/宿主绑定。当前是离线修复通过，0.4.18真实新冒烟和Case修复未验证，未执行官方ready。
