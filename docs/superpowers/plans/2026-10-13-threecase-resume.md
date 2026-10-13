@@ -14,10 +14,10 @@
 - All requests/builds serial, root only; no24/ready/upload/push/PR/main merge. Hardstop ends evaluation, ordinary Case failures close then continue.
 
 ## Implementation and execution
-- [ ] Binding helper RED/GREEN: exact old registry/meter bytes, canonical paths, unique owner, no missing/moved/reset state; real temporary Ledger/registry tests.
-- [ ] Parent new generation prepare does not initialize ledgers or clone Cases; use inherited registry workspace paths everywhere. New snapshot/smoke only. PowerShell/native authorization agree on newroot.
-- [ ] Complete offline startup/freeze/state tests, independent audit, Win/WSL193+ affected regressions and Agent379; actualcheck/package61match.
-- [ ] Update externalprogress, localhostcommit; prepare/pre-freeze/freeze/post-freeze/startup serial through full Windows/WSL100ms observation.
-- [ ] One fresh<=6 preparation smoke on oldsharedbalance, verify actualread/diagnosis/edit/journal/disk/independentfinish/wire/accounting.
-- [ ] Cases1cysignals/2libbpp-raa/3r-cran-digest: strictoriginal binding/currentdeps, officialmainonce, net candidate audit/replay/roundtrip/atmostonetarget, closure; ordinaryfailurecontinue.
-- [ ] Full3rowreport, totals/unknownreservations/times/clocks/artifacts and autonomousgo_24/no_go_24/blocked. Localreportcommit andfinalcode/packageaudit, no push.
+- [x] Binding helper RED/GREEN: exact old registry/meter bytes, canonical paths, unique owner, no missing/moved/reset state; real temporary Ledger/registry tests.
+- [x] Parent new generation prepare does not initialize ledgers or clone Cases; use inherited registry workspace paths everywhere. New snapshot/smoke only. PowerShell/native authorization agree on newroot.
+- [x] Complete offline startup/freeze/state tests, independent audit, Win/WSL237 affected regressions and Agent379; actualcheck/package61match.
+- [x] Update externalprogress, localhostcommit1beeabd; prepare/pre-freeze/freeze/post-freeze/startup serial through full Windows/WSL100ms observation.
+- [x] One fresh6 preparation HTTP on oldsharedbalance, actualread/diagnosis/edit/journal/disk/independentfinish/wire/accounting passed;50017Token/.116006CNY.
+- [x] Cases1cysignals/2libbpp-raa/3r-cran-digest: strictoriginal binding/currentdeps, officialmainonce, all no_candidate/0net; no target builds needed, ordinary failure all closed.
+- [x] Full3rowreport,18CaseHTTP/171441Token/.386928CNY; run24HTTP/221458Token/.502934CNY; autonomousno_go_24. Local report commit/finalcode-packageaudit recorded outside repo; no push.
