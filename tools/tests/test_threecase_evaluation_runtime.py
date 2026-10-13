@@ -124,6 +124,24 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(result['preflight']['normal_request_fits'])
         self.assertTrue(result['preflight']['finish_request_fits'])
 
+    def test_preflight_captured_wire_does_not_hide_nonzero_official_exit(self):
+        self.initialize(); config = self.config(mode='preflight')
+        with patch.dict(os.environ, config['environment'], clear=True), \
+             patch('urllib.request.build_opener') as opener:
+            undo = runtime.install_hooks(config)
+            try:
+                self.assertEqual(main.main(), 0)
+                opener.return_value.open.assert_not_called()
+            finally: undo()
+        self.assertTrue((Path(config['evidence']) / 'preflight-request.json').exists())
+        self.assertTrue((Path(config['evidence']) / 'preflight.json').exists())
+        # A later formal output failure may follow successful Plan capture. The
+        # startup contract still requires the actual module process to exit0.
+        with self.assertRaisesRegex(runtime.RuntimeBindingError, 'preflight_official_process_failed'):
+            runtime.close_official(config, 1)
+        self.assertFalse((Path(config['evidence']) / 'runtime-receipt.json').exists())
+        self.assertFalse(Path(self.bindings[0]['case_budget_path']).exists())
+
     def test_actual_main_preserves_system_rag_and_default_ledger_tightening(self):
         self.initialize(); config = self.config(); result = self.execute(config)
         self.assertEqual(result['actual_http'], 1)
@@ -330,6 +348,94 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(result['unknown_attempts'], 1)
         self.assertTrue(result['accounting_closed'])
         self.assertFalse((Path(self.bindings[0]['workspace']) / 'output/runtime-state/run-report.json').exists())
+
+    def test_killed_inflight_response_is_host_unknown_evidence_not_model_response(self):
+        self.initialize(); waits = []; killed = []
+        def launch(command, **kwargs):
+            binding = self.bindings[0]
+            ledger = Ledger(binding['ledger_path'], 1, 12, {'deepseek': 12})
+            budget = CaseBudget(state_path=binding['case_budget_path'], max_calls=12)
+            ledger.reserve('deepseek', 'case1', 2, 512, 2, 8, 'frozen ceiling'); budget.reserve(2, 512)
+            config = runtime._json(Path(kwargs['env']['BB_HOST_HOOK_CONFIG']))
+            import urllib.request
+            # The real recorder has saved request and sent intent, but read has
+            # not returned. A killed child cannot run record_error or save bytes.
+            recorder = runtime.TransportRecorder(config, lambda *a, **k: Response(b''))
+            recorder.open(urllib.request.Request('https://api.deepseek.com/responses', b'{}'), 60)
+            class Process:
+                def wait(inner, timeout=None):
+                    waits.append(timeout)
+                    if len(waits) == 1: raise subprocess.TimeoutExpired(command, timeout)
+                    return -9
+                def kill(inner): killed.append(True)
+            return Process()
+        with patch.object(subprocess, 'Popen', side_effect=launch):
+            result = runtime.run_official(self.bindings[0]['workspace'], self.snapshot,
+                self.root / 'inflight-timeout', environment=self.environment,
+                registry_path=self.registry, case_index=1)
+        self.assertEqual(waits, [600, None]); self.assertEqual(killed, [True])
+        self.assertTrue(result['accounting_closed']); self.assertTrue(result['timed_out'])
+        self.assertEqual(result['actual_http'], 1); self.assertEqual(result['unknown_attempts'], 1)
+        self.assertGreater(result['unknown_reserved_tokens'], 0)
+        self.assertGreater(result['unknown_reserved_cny'], 0)
+        wire = self.root / 'inflight-timeout/wire'
+        self.assertEqual(len(list(wire.glob('*.host-no-response.json'))), 1)
+        self.assertEqual(list(wire.glob('*.response.json')), [])
+        self.assertEqual(list(wire.glob('*.error.json')), [])
+        proof = runtime._json(next(wire.glob('*.host-no-response.json')))
+        sent = runtime._json(next(wire.glob('*.sent.json')))
+        self.assertEqual(proof['id'], sent['id'])
+        self.assertEqual(proof['case_record_id'], sent['case_record_id'])
+        self.assertEqual(proof['nonce'], result['nonce'])
+        self.assertTrue(proof['unknown_usage_reserved'])
+        self.assertEqual(proof['process_sha256'], runtime.file_sha(self.root / 'inflight-timeout/process.json'))
+        self.assertFalse(result['agent_report_present'])
+        self.assertEqual(runtime._registry(self.registry)['cases'][0]['status'], 'closed')
+
+    def test_inflight_no_response_without_confirmed_timeout_is_still_hard_stop(self):
+        self.initialize(); config = self.config()
+        ledger = Ledger(config['ledger_path'], 1, 12, {'deepseek': 12})
+        budget = CaseBudget(state_path=config['case_budget_path'], max_calls=12)
+        ledger.reserve('deepseek', 'case1', 2, 512, 2, 8, 'frozen ceiling'); budget.reserve(2, 512)
+        import urllib.request
+        recorder = runtime.TransportRecorder(config, lambda *a, **k: Response(b''))
+        recorder.open(urllib.request.Request('https://api.deepseek.com/responses', b'{}'), 60)
+        with self.assertRaisesRegex(runtime.RuntimeBindingError, 'wire_response_or_failure_evidence_missing'):
+            runtime.close_official(config, 1)
+        self.assertEqual(list((Path(config['evidence']) / 'wire').glob('*.host-no-response.json')), [])
+
+    def test_timeout_flag_without_actual_process_record_cannot_close_missing_response(self):
+        self.initialize(); config = self.config()
+        ledger = Ledger(config['ledger_path'], 1, 12, {'deepseek': 12})
+        budget = CaseBudget(state_path=config['case_budget_path'], max_calls=12)
+        ledger.reserve('deepseek', 'case1', 2, 512, 2, 8, 'frozen ceiling'); budget.reserve(2, 512)
+        import urllib.request
+        runtime.TransportRecorder(config, lambda *a, **k: Response(b'')).open(
+            urllib.request.Request('https://api.deepseek.com/responses', b'{}'), 60)
+        with self.assertRaises(runtime.RuntimeBindingError):
+            runtime.close_official(config, -9, timed_out=True)
+        self.assertEqual(list((Path(config['evidence']) / 'wire').glob('*.host-no-response.json')), [])
+
+    def test_inflight_timeout_wrong_process_binding_cannot_replace_missing_response(self):
+        self.initialize(); config = self.config()
+        ledger = Ledger(config['ledger_path'], 1, 12, {'deepseek': 12})
+        budget = CaseBudget(state_path=config['case_budget_path'], max_calls=12)
+        ledger.reserve('deepseek', 'case1', 2, 512, 2, 8, 'frozen ceiling'); budget.reserve(2, 512)
+        import urllib.request
+        runtime.TransportRecorder(config, lambda *a, **k: Response(b'')).open(
+            urllib.request.Request('https://api.deepseek.com/responses', b'{}'), 60)
+        proof = dict(timed_out=True, process_exit_confirmed=True, nonce=config['nonce'],
+            case_id=config['case_id'], returncode=-9, deadline_seconds=600,
+            command=[sys.executable, '-B', '-m', 'src.main'], cwd=config['agent_snapshot'])
+        for field, wrong in (('nonce', 'different-attempt'), ('case_id', 'different-case'),
+                ('returncode', 0), ('deadline_seconds', 900), ('command', ['different-entry']),
+                ('cwd', 'different-snapshot'), ('timed_out', False), ('process_exit_confirmed', False)):
+            with self.subTest(field=field):
+                (Path(config['evidence']) / 'process.json').write_text(
+                    json.dumps({**proof, field: wrong}), encoding='utf-8')
+                with self.assertRaisesRegex(runtime.RuntimeBindingError, 'inflight_timeout_process_evidence_untrusted'):
+                    runtime.close_official(config, -9, timed_out=True)
+                self.assertEqual(list((Path(config['evidence']) / 'wire').glob('*.host-no-response.json')), [])
 
 
 if __name__ == '__main__': unittest.main()

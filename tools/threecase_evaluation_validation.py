@@ -253,7 +253,8 @@ def validate_candidate(original_workspace, modified_workspace, row, control, con
     save_new(output/'attempt.json',{'once':True,'case_id':row['case_id'],'candidate_build_cap':1})
     original=Path(original_workspace)/'work/repo'; modified=Path(modified_workspace)/'work/repo'
     original_state=v.tree_state(original)
-    if v.tree_digest(original_state)!=row['candidate_sha256']:
+    original_source_state=v.tree_state(original/'input')
+    if v.tree_digest({'input/'+name:info for name,info in original_source_state.items()})!=row['candidate_sha256']:
         raise ValidationHardStop('candidate_original_workspace_identity_changed')
     before_meter=candidate_meter_check(meter,row['case_id'])
     modified_state=v.tree_state(modified)
@@ -272,14 +273,18 @@ def validate_candidate(original_workspace, modified_workspace, row, control, con
         if packaged.get('status')!='repacked': raise ValueError('source_roundtrip_not_repacked')
         stage='target'
         current_image(row,control['result']['image'])
+        replay_source=Path(replay['replay'])/'input'
+        # The replay contract covers the whole repository (including retained
+        # orig archives). Target validation identifies only editable input/.
+        target_candidate_sha256=v.tree_digest({'input/'+name:info for name,info in v.tree_state(replay_source).items()})
+        result['target_candidate_sha256']=target_candidate_sha256
         with host_clock(output/'host-clock.json'), docker_clock(output/'target'):
-            target=v.validate_target(Path(replay['replay'])/'input',row['metadata'],output/'target',meter,
-                replay['candidate_tree_sha256'],row['environment_sha256'],kind='candidate',timeout=1800,
+            target=v.validate_target(replay_source,row['metadata'],output/'target',meter,
+                target_candidate_sha256,row['environment_sha256'],kind='candidate',timeout=1800,
                 environment=row['environment'],configuration=configuration,resource_observation=True)
         result['target']=target
         if read(output/'target/validation.json')!=target: raise ValidationHardStop('candidate_target_receipt_changed')
-        replay_source=Path(replay['replay'])/'input'
-        if (target.get('case_id')!=row['case_id'] or target.get('candidate_sha256')!=replay['candidate_tree_sha256']
+        if (target.get('case_id')!=row['case_id'] or target.get('candidate_sha256')!=target_candidate_sha256
                 or target.get('environment_sha256')!=row['environment_sha256']
                 or target.get('source_dir')!=str(replay_source)
                 or target.get('source_tree_sha256')!=v.tree_digest(v.tree_state(replay_source))

@@ -400,6 +400,8 @@ def close_official(config, returncode, *, timed_out=False):
     if agent_identity(config['agent_snapshot']) != config['agent_sha256']:
         raise RuntimeBindingError('agent_changed_during_run')
     if config['mode'] == 'preflight':
+        if type(returncode) is not int or returncode != 0 or timed_out:
+            raise RuntimeBindingError('preflight_official_process_failed')
         _registry(config['registry_path'])
         preflight = _json(evidence / 'preflight.json')
         result = dict(actual_http=0, accounting_closed=True, returncode=returncode,
@@ -419,7 +421,26 @@ def close_official(config, returncode, *, timed_out=False):
         actual = next(v for v in ledger['records'] if v['id'] == r['id'])
         token = next(v for v in case['records'] if v['id'] == r['case_record_id'])
         if not any((evidence / 'wire' / (r['id'] + suffix)).exists() for suffix in ('.response.json', '.error.json')):
-            raise RuntimeBindingError('wire_response_or_failure_evidence_missing')
+            if not timed_out:
+                raise RuntimeBindingError('wire_response_or_failure_evidence_missing')
+            process_path = evidence / 'process.json'; process = _json(process_path)
+            if (process.get('timed_out') is not True or process.get('process_exit_confirmed') is not True
+                    or process.get('nonce') != config['nonce'] or process.get('case_id') != config['case_id']
+                    or process.get('returncode') != returncode or returncode == 0
+                    or process.get('deadline_seconds') != config['deadline_seconds']
+                    or process.get('command') != [sys.executable, '-B', '-m', 'src.main']
+                    or process.get('cwd') != str(config['agent_snapshot'])
+                    or actual['usage'] is not None or token['usage'] is not None):
+                raise RuntimeBindingError('inflight_timeout_process_evidence_untrusted')
+            # A killed child cannot save a transport exception. Keep a separate
+            # host terminal record; never manufacture Provider/Agent output or
+            # release the unknown usage reservation for this actual attempt.
+            save_new(evidence / 'wire' / (r['id'] + '.host-no-response.json'), dict(
+                schema_version='official-entry-host-no-response.1', source='host_only',
+                reason='confirmed_model_deadline_process_kill', id=r['id'],
+                case_record_id=r['case_record_id'], nonce=config['nonce'],
+                body_sha256=r['body_sha256'], process_sha256=file_sha(process_path),
+                response_observed=False, unknown_usage_reserved=True))
         if (request['body_sha256'] != r['body_sha256'] or actual['input_bytes'] != r['input_bytes']
                 or actual['settled'] != token['settled'] or actual['usage'] != token['usage']):
             raise RuntimeBindingError('transport_accounting_inconsistent')
@@ -484,6 +505,8 @@ def run_official(workspace, agent_snapshot, evidence, *, environment, registry_p
         if secret in path.read_bytes(): path.write_bytes(path.read_bytes().replace(secret, b'[REDACTED]'))
     save_new(evidence / 'process.json', dict(command=command, cwd=str(agent_snapshot),
         returncode=returncode, elapsed_seconds=time.monotonic()-started, timed_out=timed_out,
+        nonce=config['nonce'], case_id=config['case_id'], deadline_seconds=deadline,
+        process_exit_confirmed=True,
         public_environment=_public_env(config['environment'])))
     return close_official(config, returncode, timed_out=timed_out)
 

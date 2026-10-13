@@ -30,9 +30,10 @@ CASE_IDS = ('launchpad-focal-arm64-amd64-cysignals-efa90da21cf9',
     'launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f')
 HISTORY = {'http':94, 'known_tokens':797917, 'cost_cny':'1.769378', 'full_builds':12}
 HOST_FILES = ('formal_threecase_evaluation.py','threecase_evaluation_runtime.py',
-    'threecase_evaluation_validation.py','run_formal_threecase_phase.ps1',
+    'threecase_evaluation_validation.py','threecase_generation_binding.py','run_formal_threecase_phase.ps1',
     'formal_case_validation.py','deepseek_context_experiment.py','loop_budget.py')
-AUTHORIZED_EXPERIMENT = ROOT/'tmp/formal-threecase-eval-20261013-6bbfc5d0'
+ANCESTOR_EXPERIMENT = ROOT/'tmp/formal-threecase-eval-20261013-6bbfc5d0'
+AUTHORIZED_EXPERIMENT = ROOT/'tmp/formal-threecase-eval-resume-20261013-01'
 PHASES = ('prepare','pre-freeze','freeze','post-freeze','startup','smoke','deps','model','candidate','close','report')
 
 def read(path):
@@ -302,6 +303,14 @@ class Evaluation:
         self.native=pathlib.Path.home()/self.root.name
         self.agent=self.native/'agent'; self.registry=self.raw/'model-registry.json'
     def prepared(self): return read(self.raw/'prepared.json')
+    def case_workspace(self,index):
+        if index not in (1,2,3):raise ValueError('invalid_case_index')
+        state=read(self.registry);cases=state.get('cases',[])
+        if len(cases)!=3 or tuple(row.get('case_id') for row in cases)!=CASE_IDS:
+            raise ValueError('inherited_case_identity_changed')
+        item=cases[index-1]
+        if item.get('index')!=index:raise ValueError('inherited_case_order_changed')
+        return pathlib.Path(item['workspace'])
     def guard(self):
         frozen=read(self.raw/'freeze.json')
         if sha(self.raw/'freeze.json')!=read(self.raw/'freeze-seal.json')['sha256']: raise ValueError('freeze_changed')
@@ -314,6 +323,9 @@ class Evaluation:
         if hashlib.sha256(runtime_env()['DEEPSEEK_API_KEY'].encode()).hexdigest()!=frozen['credential_identity_sha256']:
             raise ValueError('frozen_credential_changed')
         r,val,v=modules();sys.path.insert(0,str(self.agent))
+        from tools import threecase_generation_binding as binding
+        binding.verify_binding(self.prepared()['generation_inheritance'],generation_root=self.root,
+            registry_path=self.registry,meter_path=self.raw/'build-meter.json')
         registry=r._registry(self.registry)
         for item in registry['cases']:
             verify_workspace(item['workspace'],self.prepared()['production_workspace_bindings'][str(item['index'])],
@@ -327,7 +339,7 @@ class Evaluation:
             val.current_image(row,control['result']['image'])
         return frozen
     def prepare(self):
-        fixed=fixed_identity();oldindex=verify_old_index();p=read(PRIOR/'evidence/prepared.json')
+        fixed=fixed_identity();oldindex=verify_old_index();p=read(ANCESTOR_EXPERIMENT/'evidence/prepared.json')
         rows=p['cases']
         if tuple(row['case_id'] for row in rows)!=CASE_IDS: raise ValueError('fixed_case_order_changed')
         if self.native.exists(): raise ValueError('fresh_native_root_required')
@@ -335,57 +347,34 @@ class Evaluation:
         self.agent.mkdir()
         with zipfile.ZipFile(PACKAGE) as archive: archive.extractall(self.agent)
         fixed_identity(self.agent);sys.path.insert(0,str(self.agent))
-        r,val,v=modules();contracts=[];controls=[];refs=dict(p['old_reference_sha256']);workspace_bindings={}
-        for name in ('case-ready-full-host-clock.json','windows-case-ready.json'):
-            source=PRIOR/'evidence'/name
-            if name.startswith('windows-'): refs.update(historical_windows(source)['audited_actual_logs'])
-            else: check_clock(read(source))
-            refs[str(source)]=sha(source)
-        for name in ('cases/1/baseline-host-clock.json','baseline-full-host-clock-case1.json','windows-baseline-case1.json'):
-            source=ROOT/'tmp/wsl-host-resume-threecase-20261012T071230Z/evidence'/name
-            if name.startswith('windows-'): refs.update(historical_windows(source)['audited_actual_logs'])
-            else: check_clock(read(source))
-            refs[str(source)]=sha(source)
+        r,val,v=modules();contracts=p['contracts'];controls=p['controls'];refs=dict(p['references'])
+        for path,digest in refs.items():
+            if sha(path)!=digest:raise ValueError('original_bound_evidence_changed:'+path)
         for i,row in enumerate(rows,1):
             contract_path=PRIOR/'evidence/cases'/str(i)/'case-ready.json';contract=read(contract_path)
             if (contract['passed'] is not True or contract['case_id']!=CASE_IDS[i-1]
                     or contract['code_commit']!=COMMIT or contract['production_instruction'] is not None
                     or contract['same_B_smoke']['package_sha256']!=PACKAGE_SHA): raise ValueError('case_ready_identity_changed')
-            control=p['old_original'] if i==1 else read(PRIOR/'evidence/cases'/str(i)/'baseline.json')
-            val.check_original_material(control,row,p['build_configuration']);controls.append(control);contracts.append(contract)
-            refs[str(contract_path)]=sha(contract_path)
+            if contract!=contracts[i-1]:raise ValueError('inherited_case_ready_changed')
+            control=controls[i-1]
+            val.check_original_material(control,row,p['build_configuration'])
             for path,digest in contract['same_B_smoke']['evidence_sha256'].items():
                 if sha(path)!=digest: raise ValueError('prior_success_smoke_material_changed')
                 refs[path]=digest
-            if i>1:
-                source=PRIOR/'evidence/cases'/str(i)/'baseline.json';refs[str(source)]=sha(source)
-                for n in ('validation.json','target-build.log','resources.json','docker-clock.json'):
-                    source=pathlib.Path(control['output'])/n;refs[str(source)]=sha(source)
-                for n in ('baseline-case'+str(i)+'-full-host-clock.json','windows-baseline-case'+str(i)+'.json',
-                        'cases/'+str(i)+'/baseline-inner-clock.json'):
-                    source=PRIOR/'evidence'/n
-                    if n.startswith('windows-'): refs.update(historical_windows(source)['audited_actual_logs'])
-                    else: check_clock(read(source))
-                    refs[str(source)]=sha(source)
-            target=self.native/'cases'/str(i)/'workspace';target.mkdir(parents=True)
-            original=pathlib.Path(row['prepared']['workspace'])
-            shutil.copytree(original/'input',target/'input')
-            (target/'work').mkdir();shutil.copytree(original/'work/repo',target/'work/repo')
-            if file_map(target/'input')!=file_map(original/'input') or v.tree_state(target/'work/repo')!=v.tree_state(original/'work/repo'):
-                raise ValueError('clean_production_clone_differs_from_original')
-            workspace_bindings[str(i)]=workspace_binding(target)
-        meter=read(PRIOR/'evidence/build-meter.json')
-        if len(meter['attempts'])!=3 or meter['max_build_calls']!=6: raise ValueError('original_build_prefix_not_three_of_six')
-        save_new(self.raw/'build-meter.json',meter)
-        bindings=[]
+        from tools import threecase_generation_binding as binding
+        inherited=binding.bind_generation(self.raw,ANCESTOR_EXPERIMENT,generation_root=self.root,
+            fixed_case_ids=CASE_IDS,history=HISTORY)
+        refs.update(inherited['ancestor_reference_sha256'])
+        refs[str(self.raw/'inheritance.json')]=inherited['inheritance_sha256']
+        workspace_bindings=p['production_workspace_bindings']
         for i in (1,2,3):
-            target=self.native/'cases'/str(i)/'workspace'; ledger=PRIOR/'evidence/cases'/str(i)/'model-ledger.json'
-            refs[str(ledger)]=sha(ledger)
-            bindings.append({'index':i,'case_id':CASE_IDS[i-1],'workspace':str(target),
-                'source_ledger_path':str(ledger),'source_ledger_sha256':sha(ledger),
-                'ledger_path':str(target/'output/runtime-state/budget-ledger.json'),
-                'case_budget_path':str(target/'output/runtime-state/case-budget.json')})
-        r.initialize_case_registry(self.registry,bindings,HISTORY)
+            target=pathlib.Path(inherited['workspaces'][str(i)])
+            verify_workspace(target,workspace_bindings[str(i)],source_must_be_original=True)
+            original=pathlib.Path(rows[i-1]['prepared']['workspace'])
+            if workspace_binding(target)!=workspace_binding(original):
+                raise ValueError('canonical_production_source_differs_from_original')
+        meter=read(self.raw/'build-meter.json')
+        if len(meter['attempts'])!=3 or meter['max_build_calls']!=6: raise ValueError('original_build_prefix_not_three_of_six')
         smoke=self.native/'smoke'
         (smoke/'input').mkdir(parents=True);(smoke/'work/repo/input').mkdir(parents=True)
         save_new(smoke/'input/task.json',{'schema_version':'0.1','case_id':'synthetic-interface',
@@ -400,6 +389,7 @@ class Evaluation:
             'references':refs,'old_index':oldindex,'build_configuration':p['build_configuration'],
             'original_build_prefix':meter['attempts'],'history':HISTORY,'shared_before':shared_before,
             'production_workspace_bindings':workspace_bindings,
+            'generation_inheritance':inherited,
             'smoke_inheritance':{'old_interface_evidence_valid':True,'production_host_changed':True,
                 'requires_new_smoke':True,'new_smoke_limit_http':6,'new_smoke_limit_cny':3},
             'runtime_public_environment':{k:value for k,value in runtime_env().items() if k!='DEEPSEEK_API_KEY'}})
@@ -428,7 +418,7 @@ class Evaluation:
         self.guard();completed_phase(self.raw,'post-freeze')
         r,_,_=modules();checks={}
         for i in (1,2,3):
-            checks[str(i)]=r.run_official(self.native/'cases'/str(i)/'workspace',self.agent,self.native/'startup'/str(i),
+            checks[str(i)]=r.run_official(self.case_workspace(i),self.agent,self.native/'startup'/str(i),
                 environment=runtime_env(),registry_path=self.registry,case_index=i,mode='preflight')
             if checks[str(i)]['actual_http']!=0 or not checks[str(i)]['accounting_closed']: raise ValueError('preflight_not_no_send')
         return {'HTTP':0,'checks':checks}
@@ -455,9 +445,9 @@ class Evaluation:
             self.native/'dependencies'/str(index),prior_host().ClockObservation,val.contracts().DockerClockObservation)
     def model(self,index):
         self.case_gate(index);completed_phase(self.raw,'deps',index);r,_,_=modules()
-        result=r.run_official(self.native/'cases'/str(index)/'workspace',self.agent,self.native/'runtime'/str(index),
+        result=r.run_official(self.case_workspace(index),self.agent,self.native/'runtime'/str(index),
             environment=runtime_env(),registry_path=self.registry,case_index=index)
-        work=self.native/'cases'/str(index)/'workspace'
+        work=self.case_workspace(index)
         verify_workspace(work,self.prepared()['production_workspace_bindings'][str(index)],source_must_be_original=False)
         _,_,v=modules();result['post_model_repo_tree_sha256']=v.tree_digest(v.tree_state(work/'work/repo'))
         return result
@@ -465,15 +455,15 @@ class Evaluation:
         self.case_gate(index);completed_phase(self.raw,'model',index);_,val,v=modules();p=self.prepared()
         if not (self.raw/'build-meter.json').is_file(): raise ValueError('registered_build_meter_missing')
         expected=read(self.raw/(phase_stem('model',index)+'.json'))['result']['post_model_repo_tree_sha256']
-        if v.tree_digest(v.tree_state(self.native/'cases'/str(index)/'workspace/work/repo'))!=expected:
+        if v.tree_digest(v.tree_state(self.case_workspace(index)/'work/repo'))!=expected:
             raise ValueError('candidate_source_changed_after_model')
         return val.validate_candidate(pathlib.Path(p['cases'][index-1]['prepared']['workspace']),
-            self.native/'cases'/str(index)/'workspace',p['cases'][index-1],p['controls'][index-1],p['build_configuration'],
+            self.case_workspace(index),p['cases'][index-1],p['controls'][index-1],p['build_configuration'],
             self.native/'candidate'/str(index),v.BuildMeter(self.raw/'build-meter.json',max_build_calls=6),
             prior_host().ClockObservation,val.contracts().DockerClockObservation)
     def close(self,index):
         self.case_gate(index);completed_phase(self.raw,'candidate',index)
-        workspace=self.native/'cases'/str(index)/'workspace'
+        workspace=self.case_workspace(index)
         report_path=workspace/'output/runtime-state/run-report.json'
         candidate=read(self.native/'candidate'/str(index)/'result.json')
         accounting=read(self.native/'runtime'/str(index)/'runtime-receipt.json')
@@ -501,7 +491,8 @@ class Evaluation:
                 except ValueError: row['closed']=False
             else: row={'case_id':CASE_IDS[i-1],'closed':False,'verified_fix':False,'model_status':'not_run_due_to_stop'}
             rows.append(row)
-        result={'cases':rows,'completed':sum(x['closed'] for x in rows),'verified':sum(x.get('verified_fix',False) for x in rows),
+        result={'cases':rows,'completed':sum(x['closed'] for x in rows),
+            'verified':sum(x['closed'] and x.get('verified_fix',False) for x in rows),
             'expansion_decision':expansion_decision(rows,hard_stop=bool(hard) or delivery.get('passed') is False),'failures':[str(p) for p in hard],
             'agent_commit':COMMIT,'package_sha256':PACKAGE_SHA,'history':HISTORY,'decision_provisional':True,
             'delivery_identity':delivery,

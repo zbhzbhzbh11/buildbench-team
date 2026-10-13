@@ -59,9 +59,27 @@ class FreezeLifecycleTests(unittest.TestCase):
             source_bindings[str(i)]=h.workspace_binding(workspace)
         runtime.initialize_case_registry(self.e.registry,bindings,h.HISTORY)
         prefix=[{'id':str(i),'kind':'baseline','status':'build_failed','cleanup_confirmed':True} for i in (1,2,3)]
-        h.save_new(self.e.raw/'build-meter.json',{'max_build_calls':6,'attempts':prefix})
+        h.save_new(self.e.raw/'build-meter.json',{'schema_version':'formal-build-meter.1','max_build_calls':6,'attempts':prefix})
+        registry=h.read(self.e.registry)
+        owner_path=self.e.native/'evaluation-owner.json'
+        inheritance={'schema_version':'fixed-threecase-generation-inheritance.1',
+            'generation_root':str(self.root),'ancestor_root':str(self.home/'ancestor'),
+            'canonical_native_root':str(self.e.native),'registry_path':str(self.e.registry),
+            'meter_path':str(self.e.raw/'build-meter.json'),
+            'workspaces':{str(i):item['workspace'] for i,item in enumerate(registry['cases'],1)},
+            'inherited_nonce':registry['nonce'],'history':h.HISTORY,
+            'source_registry_sha256':h.sha(self.e.registry),'source_meter_sha256':h.sha(self.e.raw/'build-meter.json'),
+            'ancestor_report_index_path':str(self.home/'index.json'),'ancestor_report_index_sha256':'b'*64,
+            'owner_nonce':'d'*32,'owner_path':str(owner_path),'original_build_prefix':prefix,
+            'canonical_cases':[{k:item[k] for k in ('index','case_id','workspace','source_ledger_path',
+                'source_ledger_sha256','ledger_path','case_budget_path')} for item in registry['cases']]}
+        h.save_new(owner_path,inheritance)
+        inheritance.update(owner_sha256=h.sha(owner_path),ancestor_reference_sha256={str(owner_path):h.sha(owner_path)})
+        h.save_new(self.e.raw/'inheritance.json',inheritance)
+        inheritance['inheritance_sha256']=h.sha(self.e.raw/'inheritance.json')
         h.save_new(self.e.raw/'prepared.json',{'cases':rows,'controls':[{'result':{'image':{}}} for _ in rows],
             'build_configuration':v.build_configuration(),'references':{},'original_build_prefix':prefix,
+            'generation_inheritance':inheritance,
             'production_workspace_bindings':source_bindings})
         (self.e.native/'smoke/input').mkdir(parents=True);(self.e.native/'smoke/work/repo/input').mkdir(parents=True)
         (self.e.native/'smoke/input/task.json').write_bytes(b'{"case_id":"synthetic-interface"}\n')

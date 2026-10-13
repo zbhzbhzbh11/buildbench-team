@@ -7,7 +7,7 @@ $ErrorActionPreference='Stop'
 
 # This invocation cannot select a different task, proof, service or account.
 $TaskWorkspaceRoot='D:/竞赛/build-bench'
-$TaskAuthorizedExperimentRoot='D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0'
+$TaskAuthorizedExperimentRoot='D:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01'
 $TaskHelper='D:/竞赛/build-bench/buildbench-team/tools/formal_threecase_evaluation.py'
 $TaskProofDirectory='D:/竞赛/build-bench/tmp/fullfile-startup-loop-20261012T134244Z/case-preflight'
 $TaskProofSHA='bd86e104b72401f2d8d0747175a9f6bb85cdb41b350b97a12111ac70f2cc9c74'

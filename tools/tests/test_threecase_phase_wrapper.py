@@ -11,7 +11,7 @@ import unittest
 
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[1] / "run_formal_threecase_phase.ps1"
-AUTHORIZED = "D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0"
+AUTHORIZED = "D:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01"
 PWSH = shutil.which("pwsh")
 
 
@@ -30,7 +30,7 @@ class PhaseWrapperFixtures(unittest.TestCase):
                 "$defs=$ast.FindAll({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst]},$false)\n"
                 "foreach($definition in $defs){Invoke-Expression $definition.Extent.Text}\n"
                 "$TaskWorkspaceRoot='D:/竞赛/build-bench'\n"
-                "$TaskAuthorizedExperimentRoot='D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0'\n"
+                "$TaskAuthorizedExperimentRoot='D:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01'\n"
                 "$TaskHelper='D:/竞赛/build-bench/buildbench-team/tools/formal_threecase_evaluation.py'\n"
                 "$TaskProofDirectory='D:/竞赛/build-bench/tmp/fullfile-startup-loop-20261012T134244Z/case-preflight'\n"
                 "$TaskProofSHA='bd86e104b72401f2d8d0747175a9f6bb85cdb41b350b97a12111ac70f2cc9c74'\n"
@@ -49,13 +49,13 @@ class PhaseWrapperFixtures(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "canonical Windows-path checks run on Windows")
     def test_exact_experiment_translates_utf8_and_rejects_escape(self):
         value = self.ps("""
-$good=ConvertTo-WSLExperimentPath 'D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0'
-$bad=@();foreach($value in @('D:/other/task','D:/竞赛/build-bench/tmp/../other','relative/path','C:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0','D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-00000000')){
+$good=ConvertTo-WSLExperimentPath 'D:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01'
+$bad=@();foreach($value in @('D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0','D:/other/task','D:/竞赛/build-bench/tmp/../other','relative/path','C:/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01','D:/竞赛/build-bench/tmp/formal-threecase-eval-20261013-00000000')){
  try{ConvertTo-WSLExperimentPath $value|Out-Null;$bad+=$value}catch{}
 }
 @{good=$good;accepted_bad=$bad}|ConvertTo-Json -Compress
 """)
-        self.assertEqual("/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0", value["good"])
+        self.assertEqual("/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01", value["good"])
         self.assertEqual([], value["accepted_bad"])
 
     def test_fixed_deadlines_and_case_scopes(self):
@@ -78,7 +78,7 @@ Assert-PhaseCase 'model' 1;Assert-PhaseCase 'candidate' 3;Assert-PhaseCase 'repo
 
     def test_wire_argv_keeps_unicode_single_argument_and_no_shell(self):
         value = self.ps("""
-$p=Get-ThreeCaseProcessInfo '/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0' 'model' 2
+$p=Get-ThreeCaseProcessInfo '/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01' 'model' 2
 @{file=$p.FileName;argv=@($p.ArgumentList);shell=$p.UseShellExecute;hidden=$p.CreateNoWindow;out_encoding=$p.StandardOutputEncoding.WebName;err_encoding=$p.StandardErrorEncoding.WebName}|ConvertTo-Json -Compress
 """)
         self.assertEqual("wsl.exe", value["file"])
@@ -89,7 +89,7 @@ $p=Get-ThreeCaseProcessInfo '/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval
         self.assertEqual([
             "-d", "Ubuntu-24.04", "-u", "han", "--exec", "python3", "-B",
             "/mnt/d/竞赛/build-bench/buildbench-team/tools/formal_threecase_evaluation.py",
-            "--experiment", "/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-20261013-6bbfc5d0",
+            "--experiment", "/mnt/d/竞赛/build-bench/tmp/formal-threecase-eval-resume-20261013-01",
             "model", "--case", "2",
         ], value["argv"])
 

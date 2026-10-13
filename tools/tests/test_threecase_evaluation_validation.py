@@ -1,10 +1,12 @@
 """Host validation contracts. Docker/source packaging are never launched here."""
 from __future__ import annotations
 import copy
+import io
 import json
 import shutil
 import subprocess
 import tempfile
+import tarfile
 import unittest
 from contextlib import contextmanager
 from pathlib import Path
@@ -170,6 +172,54 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(self.meter.summary()['build_calls'], 3)
         with self.assertRaises(ValueError): self.candidate()
 
+    def add_root_orig_archive(self):
+        # dpkg-source extraction leaves a root orig archive outside the editable
+        # input tree, just like all three retained production workspaces.
+        archive = io.BytesIO()
+        with tarfile.open(fileobj=archive, mode='w:gz') as tar:
+            raw = b'int value = 1;\n'
+            member = tarfile.TarInfo('sample-1.0/code.c'); member.size = len(raw)
+            tar.addfile(member, io.BytesIO(raw))
+        name = 'sample_1.0.orig.tar.gz'
+        for workspace in (self.original, self.modified):
+            (workspace/'work/repo'/name).write_bytes(archive.getvalue())
+            source = workspace/'input/source'; source.mkdir()
+            (source/name).write_bytes(archive.getvalue())
+        expected = v.tree_digest({'input/'+name:info for name,info in
+                                 v.tree_state(self.original/'work/repo/input').items()})
+        self.assertEqual(self.row['candidate_sha256'], expected)
+        self.assertNotEqual(v.tree_digest(v.tree_state(self.original/'work/repo')), expected)
+        return name
+
+    def test_real_root_orig_layout_no_candidate_is_closed_without_build(self):
+        name = self.add_root_orig_archive()
+        result = self.candidate()
+        self.assertEqual(result['outcome'], 'no_candidate')
+        self.assertEqual(result['modified_paths'], [])
+        self.assertEqual(self.meter.summary()['build_calls'], 3)
+        self.assertEqual((self.original/'work/repo'/name).read_bytes(),
+                         (self.modified/'work/repo'/name).read_bytes())
+
+    def test_real_root_orig_layout_candidate_passes_only_source_hash_to_target(self):
+        name = self.add_root_orig_archive()
+        result = self.candidate_build('success', enforce_target_input_contract=True)
+        self.assertTrue(result['candidate_verified'])
+        replay = Path(result['replay']['replay'])
+        expected = v.tree_digest({'input/'+name:info for name,info in v.tree_state(replay/'input').items()})
+        self.assertEqual(result['target']['candidate_sha256'], expected)
+        self.assertNotEqual(result['replay']['candidate_tree_sha256'], expected)
+        self.assertEqual((replay/name).read_bytes(), (self.original/'work/repo'/name).read_bytes())
+        self.assertEqual(result['modified_paths'], ['input/code.c'])
+        self.assertEqual(self.meter.summary()['build_calls'], 4)
+
+    def test_root_archive_modification_remains_invalid_patch_and_uses_zero_builds(self):
+        name = self.add_root_orig_archive()
+        (self.modified/'work/repo'/name).write_bytes(b'changed archive')
+        result = self.candidate()
+        self.assertEqual(result['outcome'], 'invalid_patch')
+        self.assertEqual(result['modified_paths'], [name])
+        self.assertEqual(self.meter.summary()['build_calls'], 3)
+
     def test_protected_or_test_bypass_is_rejected_without_target_build(self):
         (self.modified/'work/repo/input/code.c').write_text('exit 0\n', encoding='utf-8')
         result = self.candidate()
@@ -207,9 +257,18 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(result['outcome'],'invalid_source_package')
         self.assertEqual(self.meter.summary()['build_calls'],3)
 
-    def candidate_build(self, status, *, mutate_target=None, clock_jump=0):
+    def candidate_build(self, status, *, mutate_target=None, clock_jump=0, enforce_target_input_contract=False):
         (self.modified/'work/repo/input/code.c').write_text('int value = 2;\n', encoding='utf-8')
+        actual_validate_target = v.validate_target
         def target(source, case, output, meter, candidate_sha256, environment_sha256, **kw):
+            if enforce_target_input_contract:
+                class InputChecksPassed(RuntimeError): pass
+                # Exercise Validator's real source/hash/config input checks, but
+                # stop before Docker command creation or build-meter reserve.
+                with patch.object(v, 'docker_command', side_effect=InputChecksPassed):
+                    with self.assertRaises(InputChecksPassed):
+                        actual_validate_target(source, case, Path(output).with_name('target-input-contract'),
+                            meter, candidate_sha256, environment_sha256, **kw)
             output=Path(output);output.mkdir(parents=True)
             attempt=meter.reserve(kw['kind'], json.dumps({'case_id':case['case_id']}));meter.start(attempt)
             self.artifacts(output/'artifacts');write(output/'resources.json',json.loads((self.baseline/'resources.json').read_text()))
