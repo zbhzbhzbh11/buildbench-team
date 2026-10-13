@@ -92,7 +92,7 @@ class DevelopmentContractTests(unittest.TestCase):
     def agent_repository(self):
         repo = self.root / 'repo'
         (repo / 'agent/src').mkdir(parents=True)
-        for name, text in {'agent.yaml':'agent:\n  version: "0.4.13"\n',
+        for name, text in {'agent.yaml':'schema_version: "0.1"\nagent:\n  name: "my-agent"\n  version: "0.4.13"\nruntime:\n  type: "managed"\nprotocol:\n  version: "0.1"\n',
                            'src/__init__.py':'__version__ = "0.4.13"\n',
                            'src/main.py':'print("offline")\n'}.items():
             (repo / 'agent' / name).write_text(text, encoding='utf-8')

@@ -176,8 +176,12 @@ def verify_agent_identity(contract, snapshot=None, *, repo=REPO):
         validate_files(actual)
         if len(names) != len(actual) or actual != expected:
             raise ValueError('package_namespace_or_files_changed')
-        manifest = archive.read('agent.yaml').decode('utf-8')
-        version_lines = re.findall(r'^\s*version:\s*[\"\']?([^\"\'\s]+)', manifest, re.M)
+        manifest = archive.read('agent.yaml').decode('utf-8').replace('\r\n','\n')
+        # Protocol has its own version. Bind the Agent version only inside its
+        # top-level mapping; the official check already validates this manifest.
+        agent_block = re.search(r'^agent:[ \t]*\n((?:[ \t]+[^\n]*(?:\n|$))+)', manifest, re.M)
+        version_lines = re.findall(r'^\s*version:\s*[\"\']?([^\"\'\s]+)',
+            agent_block.group(1) if agent_block else '', re.M)
         if version_lines != [agent['version']]: raise ValueError('manifest_version_changed')
         init = archive.read('src/__init__.py').decode('utf-8')
         if not re.search(r'__version__\s*=\s*[\"\']' + re.escape(agent['version']) + r'[\"\']', init):
