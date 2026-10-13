@@ -33,7 +33,9 @@ Python Windows3.11.7 / Ubuntu-24.04 WSL3.12.3。当前代码实际运行：
 
 实际 `./bb check` 退出0，65文件；首次package将输出选在容器未挂载的报告目录，退出2并保留证据。按正式Starter已挂载的dist输出重新package，退出0；Windows复制到交付目录并核对SHA。包内65文件与受测源码逐字节一致，无缓存、密钥、账本或历史实验产物。
 
-包：`测试结果/agent-development-loop-20261013-01/my-agent-0.4.13.zip`（仓库外）。SHA256：`53db64adbb05c213e64cce508bf3603121f146efbe3877edbcf20ecf138dd830`。
+初次包：`测试结果/agent-development-loop-20261013-01/my-agent-0.4.13.zip`（仓库外），SHA256为`53db64adbb05c213e64cce508bf3603121f146efbe3877edbcf20ecf138dd830`，与初次提交`133b212`一致。新增context测试文件CRLF在提交时被Git标为空白，检查未阻止该次提交。仅该测试统一LF，无语义差异；再次完整重跑Agent双平台各413项、实际check/package退出0。
+
+当前交付包：`测试结果/agent-development-loop-20261013-01/my-agent-0.4.13-final.zip`，SHA256：`ebfb725172270a18148988e3289c2901ce0c05eef9d145f61f39bd10d1cad38e`。旧包、旧日志和失败保留，不覆盖。
 
 RED/GREEN、四份完整回归、打包失败及通过日志、历史审计、初始化总账本均位于仓库外 `tmp/agent-development-loop-20261013-01/`。截至离线验收：新增真实HTTP=0，目标候选完整构建=0；真实冒烟、三例修复和官方资格尚未证明。
 
