@@ -1,0 +1,34 @@
+{
+  "run_id": "evident-buildbench-20261014T104535Z",
+  "bundle": {
+    "workspace_relative_path": "submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+    "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+    "bytes": 19648767,
+    "suite_id": "development-recommended-v1",
+    "manifest_cases": 24,
+    "dsc_count": 24,
+    "source_attachment_count": 51
+  },
+  "validation": {
+    "archive_integrity": "passed",
+    "all_dsc_and_attachment_hashes_verified": true,
+    "dsc_references_match_attachments": true,
+    "duplicate_or_extra_entries": false,
+    "original_fallback_case_ids": []
+  },
+  "official_site_snapshot": {
+    "checked_at_utc": "2026-10-14T13:46:59Z",
+    "team": "西电构智",
+    "active_run_id": "DV-20261014T105024Z-853b49de",
+    "active_run_status": "running",
+    "active_run_progress_percent": 25,
+    "active_run_cases": {
+      "total": 24,
+      "passed": 3,
+      "failed": 9,
+      "queued": 12
+    },
+    "new_run_upload_enabled": false,
+    "reason": "平台每队同时只能运行一个开发验证任务；保留正在运行的既有任务。"
+  }
+}

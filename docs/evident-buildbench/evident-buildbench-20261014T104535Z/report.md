@@ -35,6 +35,12 @@
 - 24 例都没有同版本、同环境的本地原树对照。现有公开历史失败日志不能证明这些修改的修复贡献，因此本地通过数不等于修复因果成功数，也不等于官方成绩。
 - 24 例源包导出均为 candidate 且审计通过；网页状态仍为 not_submitted，本报告不代表平台接受或通过。
 
+## 工作树包与网页状态
+
+- Worktree Bundle 已生成并通过归档完整性校验。包路径：submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip；大小 19,648,767 字节；SHA-256 为 2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14。
+- Bundle 清单含 24 个固定 Case；24 个 DSC、51 个源附件的哈希及 DSC 内附件引用均核对通过，无重复、额外条目或原始包回退项。校验明细见 bundle-verification.json。
+- 2026-10-14 13:46 UTC 检查官方页面时，团队“西电构智”已有 Run DV-20261014T105024Z-853b49de 运行中，平台显示 25%，已完成 3 通过、9 失败、12 排队。页面规定每队同一时间只能运行一个验证任务，创建按钮不可用。
+- 本轮 Bundle 尚未上传。既有 Run 未被终止或修改；待其达到终态且平台释放团队任务锁后，再创建本轮唯一验证任务。
 ## 证据与限制
 
 - 真实入口冒烟报告：运行目录 smoke-0.1.2-report.json 和 smoke-0.1.2-export-recovery-check-report.json。
