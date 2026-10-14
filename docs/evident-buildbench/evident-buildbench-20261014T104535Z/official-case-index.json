@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "run_id": "DV-20261014T173511Z-0d496a33",
+  "created_at_utc": "2026-10-14T17:35:11Z",
+  "team": "西电构智",
+  "bundle_sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+  "suite": "development-recommended-v1",
+  "case_count": 24,
+  "official_summary": {
+    "passed": 16,
+    "failed": 7,
+    "timed_out": 1
+  },
+  "local_summary": {
+    "build_success": 19,
+    "build_failed": 1,
+    "unverified": 4
+  },
+  "comparison_summary": {
+    "both_passed": 15,
+    "local_pass_official_fail": 3,
+    "local_pass_official_timeout": 1,
+    "local_unverified_official_fail": 4,
+    "local_build_failed_official_pass": 1
+  },
+  "cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 165262,
+      "log_sha256": "C603BC8F5AFFD6419186116BACE57E2C03095DC033267A5BB86138B26AE5E1E3"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "8C9D11B2349D1135B1A077407BBA7323DC6FE08691425B80A27E18DF7587CE43"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "direction": "aarch64 → x86_64",
+      "official_status": "超时",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "655BA4D7B018C34382A53D031A38FCD6742E04BEF5856B00C9717C2466A809EE"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "DCAA3C6494BD331D91EC18B035F30085733A6AE83217CFB442E6F4E24B76DAC1"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "direction": "aarch64 → x86_64",
+      "official_status": "失败",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "B8848FE2A533B1CA320C6E6687CBC242001311602C7561CB95C1C75B1A8F3D24"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "direction": "aarch64 → x86_64",
+      "official_status": "失败",
+      "local_build_status": "unverified",
+      "log_bytes": 132202,
+      "log_sha256": "27DE6ABC9139F12F7C58D6560BEE8DEA58031260B9DC0C528F65289B2D61901F"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 92781,
+      "log_sha256": "0A7C3351379EA13641971FA66933EAF7F7B5FBEDBFB09736F58F3E5705EE614A"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "direction": "aarch64 → x86_64",
+      "official_status": "失败",
+      "local_build_status": "unverified",
+      "log_bytes": 209266,
+      "log_sha256": "51C86C1A616DEE2C4AB322BF1E9D0AEBCC185094F89755947CF7CAF2D659CB48"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 81964,
+      "log_sha256": "D6CD4553FF3272121EE45D31D6B9C0CC4E16C1DF2E0C8560AEBC03957F9904BB"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 256054,
+      "log_sha256": "13580A87069F9E56BFD792ECB7B6D5B71D65A564F9257238FB7FC2CB956119FA"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "direction": "aarch64 → x86_64",
+      "official_status": "失败",
+      "local_build_status": "success",
+      "log_bytes": 139725,
+      "log_sha256": "6D2AD2B78CC934FAE712334AAF90BC02EB5C77A466E79FB606D95082CA6E6277"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "direction": "aarch64 → x86_64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 254431,
+      "log_sha256": "C8D0DD5B2126797F4F6F39E37598E83849BEE3E483260604D1293643400CE067"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "build_failed",
+      "log_bytes": 262144,
+      "log_sha256": "97042AB0D82110C6E288A9E768AE7759DD870674A784C04095D3487A7CB26890"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 98649,
+      "log_sha256": "95CADD9189B8D3FA394556E876F16077153A35FF3178D5665BC2CBDAAB2725B9"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 136151,
+      "log_sha256": "BB23804AA0E722A3383874FDC500DC9372C28153CFBCE33A6C8061C09F2755A1"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "direction": "x86_64 → aarch64",
+      "official_status": "失败",
+      "local_build_status": "unverified",
+      "log_bytes": 262143,
+      "log_sha256": "636BBD223CEA95EF13E1FB0806F87A8D6820CB4EA54164E5AB2D5D5E23757212"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 147419,
+      "log_sha256": "5DB82BCA24880E118A4596FC55447A968120AE681EE6BC881ED70E122F5C8DB4"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 106181,
+      "log_sha256": "0BF56160F2A7266A89F6C42878C75C3581DC424FD97596A5380DD7491CCFC126"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "direction": "x86_64 → aarch64",
+      "official_status": "失败",
+      "local_build_status": "success",
+      "log_bytes": 75361,
+      "log_sha256": "D6ACE0782B51E6981990DA453C097D1A18CBD1B84B6BB98D4EBA31F14ACD77A1"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 137698,
+      "log_sha256": "A1DF72684AB63DBBA21B1B9510A6CB90D28EC7013F219B4BA781E27C6D008AB3"
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 134278,
+      "log_sha256": "E2D0C64059176479231C24A21BFDE894C86A7FF1BCABC271B83E0860532A1F9C"
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "1590E0C8CEE916E89F385BA67D958A1CDED56BC2D04E7F06062C89A7DDD8204C"
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "direction": "x86_64 → aarch64",
+      "official_status": "通过",
+      "local_build_status": "success",
+      "log_bytes": 262144,
+      "log_sha256": "CF34C0D3344E42D296509432C9485F7DD05E0ADF2526383C892AA9428B4BE346"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "direction": "x86_64 → aarch64",
+      "official_status": "失败",
+      "local_build_status": "unverified",
+      "log_bytes": 262144,
+      "log_sha256": "89A06915BBBF025C3C4E80C559182375E9B6EB9F69EA6F05427C74D91A36A33D"
+    }
+  ],
+  "note": "Sanitized index only. Full official case details and log bodies remain outside Git."
+}
