@@ -152,11 +152,23 @@ def _accepts_null(schema):
 
 def _parameter_refusal(value,schema,path='arguments',location=None):
     """Find a bounded schema field without echoing the rejected model value."""
-    from .diagnosis_contract import refusal,diagnosis_refusal,schema_correction
+    from .diagnosis_contract import refusal,diagnosis_refusal,schema_correction,unknown_parameter_refusal
     location=path if location is None else location
     def facts(result):
         return schema_correction(result,schema,location)
     if path=='diagnosis.stage':return facts(diagnosis_refusal('Unknown diagnosis stage'))
+    for union in ('anyOf','oneOf'):
+        # Locate a failure only when the value type identifies one branch;
+        # ambiguous unions retain their enclosing-schema refusal.
+        compatible=[]
+        for child in schema.get(union,[]):
+            types=child.get('type')
+            names=[types] if isinstance(types,str) else types
+            if names and any(type(value) in ((int,float) if name=='number' else (TYPES[name],)) for name in names):
+                compatible.append(child)
+        if len(compatible)==1:
+            try:_validate(value,compatible[0])
+            except ValueError:return _parameter_refusal(value,compatible[0],path,location)
     if type(value) is dict:
         missing=[k for k in schema.get('required',[]) if k not in value]
         if missing:return facts(refusal('invalid_tool_parameters',path,required_fields=missing[:16]))
@@ -173,6 +185,10 @@ def _parameter_refusal(value,schema,path='arguments',location=None):
             # Report the schema location; never move or accept the rejected value.
             return schema_correction(refusal('invalid_tool_parameters','candidate_plan'),
                 plan,'diagnosis.candidate_plan',misplaced_field='candidate_plan')
+        properties=schema.get('properties',{})
+        unknown=[key for key in value if key not in properties]
+        if unknown and schema.get('additionalProperties',False) is False:
+            return unknown_parameter_refusal(path,location,unknown,properties)
     if type(value) is list and 'items' in schema:
         for index,item in enumerate(value):
             try:_validate(item,schema['items'])

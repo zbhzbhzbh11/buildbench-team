@@ -143,6 +143,35 @@ def schema_correction(result, schema, location, *, misplaced_field=None):
     return result
 
 
+def unknown_parameter_refusal(path, location, unknown, properties):
+    """Name rejected keys, never echo their values or supply accepted data."""
+    def label(name):
+        return name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,63}', name) else '<unknown-field>'
+
+    fields = [label(name) for name in unknown[:8]]
+    first = fields[0]
+    field = first if path == 'arguments' else path + '.' + first
+    precise = first if location == 'arguments' else location + '.' + first
+    result = schema_correction(refusal('invalid_tool_parameters', field), {}, precise)
+    details = {'unknown_fields': fields, 'unknown_field_count': len(unknown),
+               'omitted_unknown_fields': max(0, len(unknown) - len(fields)),
+               'allowed_fields': list(properties)[:32],
+               'omitted_allowed_fields': max(0, len(properties) - 32)}
+    if 'schema_correction' in result:
+        result['schema_correction'].update(details)
+    else:
+        result.update(details)
+    result['suggested_next_action'] = (
+        'Remove the unknown fields from the indicated object and resubmit only its listed legal fields. '
+        'Resubmit record_diagnosis alone using current observed evidence, or finish with the limitation. '
+        'next_action=candidate still requires a complete candidate_plan; none is supplied here. '
+        'No rejected diagnosis or gap IDs were registered. Existing source and transaction recovery remains in force.'
+        if 'schema_correction' in result else
+        'Remove the unknown fields from the indicated object and resubmit only its listed legal fields, '
+        'following the currently permitted tools, or finish with the limitation.')
+    return result
+
+
 def diagnosis_refusal(reason):
     code=reason.split(':')[0]
     workflow_fields={'active_gap_required':'evidence.gap_id','gap_id_mismatch':'evidence.gap_id',

@@ -44,9 +44,15 @@ class RequestPlanner:
                 or not context.sources or context.last_error == 'output_incomplete'
                 or context.workflow.get('workflow_phase') in ('check', 'finalize')
                 or context.diagnosis.get('status') == 'stale_after_source_change'
-                or workflow is not None and workflow.pending_recovery
-                or any(g.get('status') in ('open', 'still_open') for g in context.workflow.get('gaps', []))):
+                or workflow is not None and workflow.pending_recovery):
             return None
+        if any(g.get('status') in ('open', 'still_open') for g in context.workflow.get('gaps', [])):
+            # An accepted question remains open until a legal judgment updates it.
+            # Narrow only after its real, current, visible discriminator receipt;
+            # status strings and rejected model arguments cannot establish readiness.
+            if (workflow is None or not workflow._gap_judgment_ready(context)
+                    or workflow.request_action_scope(context) != ('record_diagnosis', 'apply_edits', 'finish')):
+                return None
         if semantic:
             references = pending.get('required_source_references')
             if (pending.get('reuse_visible_evidence') is not True
@@ -261,10 +267,23 @@ class RequestPlanner:
                 scope = self.correction_scope(context, workflow)
                 reason = (('diagnosis_source_correction' if context.workflow.get('diagnosis_correction')
                     and not context.workflow.get('schema_correction') else 'diagnosis_schema_correction') if scope else None)
-                if (scope is None and workflow is not None and context.last_error != 'output_incomplete'
-                        and not context.workflow.get('schema_correction')):
+                if scope is None and workflow is not None:
+                    # A schema refusal or truncated response is not evidence.
+                    # Reuse only the workflow's independently validated scope:
+                    # necessary reads, ready judgment or an existing candidate.
                     scope = workflow.request_action_scope(context)
                     reason = workflow.request_action_scope_reason(context) if scope else None
+                    if scope == ('record_diagnosis', 'apply_edits', 'finish') and reason == 'gap_judgment_ready':
+                        # Omitted uncited history can prevent the narrow check.
+                        # A trusted ready scope still serves pending correction;
+                        # it must not enter the ordinary two-tool gap-budget path.
+                        for marker, correction_reason in (
+                                ('schema_correction', 'diagnosis_schema_correction'),
+                                ('diagnosis_correction', 'diagnosis_source_correction')):
+                            pending = context.workflow.get(marker)
+                            if isinstance(pending, dict) and pending.get('action') == 'record_diagnosis':
+                                reason = correction_reason
+                                break
                 if judgment_fallback and reason == 'gap_judgment_ready':
                     scope = ('record_diagnosis','finish')
                     reason = 'gap_judgment_budget'
