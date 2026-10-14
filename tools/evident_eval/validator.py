@@ -1,6 +1,6 @@
 """External development builder. Executes current candidate, never writes repairs."""
 import hashlib,json,pathlib,subprocess,time
-from .source import save,sha
+from .source import save,sha,clean_replay
 SERIES={'focal':'20.04','jammy':'22.04','kinetic':'22.10','mantic':'23.10','noble':'24.04','oracular':'24.10','plucky':'25.04','questing':'25.10','resolute':'26.04'}
 CACHES={'cysignals':'bb-cysignals-buildcache:temp','libbpp-raa':'bb-libbpp-jammy-buildcache:temp','libbpp-core':'bb-libbpp-jammy-buildcache:temp','libbpp-seq':'bb-libbpp-jammy-buildcache:temp','libbpp-popgen':'bb-libbpp-jammy-buildcache:temp','r-cran-digest':'bb-r-digest-aptstate:temp'}
 SCRIPT=r'''set -eu
@@ -32,6 +32,7 @@ class Builder:
     def __init__(self,workspace,case,run,timeout=3600):self.workspace=workspace;self.case=case;self.run=run;self.timeout=timeout;self.attempt=0
     def __call__(self,candidate):
         self.attempt+=1;out=self.workspace/'output'/('build-%02d'%self.attempt);out.mkdir()
+        replay=clean_replay(self.workspace,out/'clean-replay')
         platform=self.case['platform'];arch={'x86_64':'amd64','aarch64':'arm64'}[platform['target_arch']]
         image=CACHES.get(self.case['package']['name'],'ubuntu:'+SERIES[platform['series']])
         inspect=subprocess.run(['docker','image','inspect',image],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
@@ -43,7 +44,7 @@ class Builder:
         name='bb-evident-'+hashlib.sha256((str(self.workspace)+str(self.attempt)).encode()).hexdigest()[:20]
         cmd=['docker','run','--rm','--name',name,'--platform','linux/'+arch,'--cpus','2','--memory','4g','--pids-limit','1024',
             '-e','DEBIAN_FRONTEND=noninteractive','-e','BB_SERIES='+platform['series'],
-            '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(self.workspace/'work/repo')+':/source:ro',
+            '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(out/'clean-replay/replay')+':/source:ro',
             '-v',str(out)+':/results',image,'timeout',str(self.timeout),'sh','-c',SCRIPT]
         save(out/'launch.json',{'command':cmd,'candidate_hash':candidate,'image':image,'official_environment':False})
         start=time.monotonic();status='environment_error';code=None;artifacts=[]

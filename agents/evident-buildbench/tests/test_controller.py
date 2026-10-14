@@ -45,6 +45,21 @@ class Controller(unittest.TestCase):
         outputs.append(response(call('finish',{'summary':'no progress'},'end')))
         provider=Sequence(outputs);r=AutoRepairClient(self.ctx,provider,max_rounds=20,stagnation=7).run()
         self.assertEqual(r['model_status'],'completed');self.assertEqual(r['candidate_status'],'unchanged')
+    def test_distinct_successful_evidence_is_progress_before_edit(self):
+        outputs=[]
+        for i in range(9):
+            name='file'+str(i);(self.root/'work/repo'/name).write_text(str(i))
+            outputs.append(response(call('get_file_content_tool',{'file_path':name},'c'+str(i))))
+        outputs.append(response(call('finish',{'summary':'all relevant evidence checked'},'end')))
+        r=AutoRepairClient(self.ctx,Sequence(outputs),max_rounds=15,stagnation=7).run()
+        self.assertEqual(r['model_status'],'completed')
+    def test_finish_only_contains_explicit_current_instruction(self):
+        class Reactive:
+            def request(self,items,tools,stage,force=None):
+                if force and items[-1].get('role')=='user':return response(call('finish',{'summary':'no new evidence'},'end'))
+                return response(call('get_structure_of_files',{'path':'.'},'read'))
+        r=AutoRepairClient(self.ctx,Reactive(),max_rounds=15,stagnation=3).run()
+        self.assertEqual(r['model_status'],'completed')
     def test_network_error_keeps_completed_edits(self):
         import hashlib
         provider=Sequence([response(call('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest()}))])

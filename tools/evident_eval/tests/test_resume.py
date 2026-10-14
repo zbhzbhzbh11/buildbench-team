@@ -1,6 +1,16 @@
 import pathlib,tempfile,unittest,json,hashlib
-from tools.evident_eval.runner import require_freeze, recover_completed
+from tools.evident_eval.runner import require_freeze, recover_completed,stage_agent
 class Resume(unittest.TestCase):
+    def test_stage_uses_agent_version_not_protocol_schema_version(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);repo=p/'repo';agent=repo/'agents/evident-buildbench';(agent/'src').mkdir(parents=True);run=p/'run';run.mkdir()
+            (run/'run-config.json').write_text(json.dumps({'frozen':False}))
+            (agent/'agent.yaml').write_text('schema_version: "0.1"\nagent:\n  version: "0.1.1"\n')
+            for name in ['README.md','requirements.lock']:(agent/name).write_text('x')
+            with patch('tools.evident_eval.runner.REPO',repo):dest=stage_agent(run)
+            self.assertEqual(dest.name,'submission-source-0.1.1')
+            self.assertEqual(json.loads((run/'run-config.json').read_text())['agent_package'],'agent-0.1.1.zip')
     def test_evaluation_without_freeze_rejected(self):
         with tempfile.TemporaryDirectory() as t:
             p=pathlib.Path(t)/'package';p.write_bytes(b'a')

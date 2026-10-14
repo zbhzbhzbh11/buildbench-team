@@ -15,8 +15,11 @@ def credentials():
         m=re.search(r'^\s*(?:export\s+)?'+name+'=(.*)$',text,re.M)
         if not m or shlex.split(m[1],comments=True)!=[value]:raise ValueError('configured_profile_changed')
     return (p/'deepseek.key').read_text().strip()
+def package_path(run):
+    config=json.loads((run/'run-config.json').read_text())
+    return run/config.get('agent_package','agent-0.1.0.zip')
 def snapshot(run,native):
-    package=run/'agent-0.1.0.zip';dest=native/'agent'
+    package=package_path(run);dest=native/('agent-'+sha(package)[:16])
     if not dest.exists():
         dest.mkdir(parents=True)
         with zipfile.ZipFile(package) as z:z.extractall(dest)
@@ -49,14 +52,20 @@ def finish_export(workspace,native,scope,cid):
     # Preserve a partial export and create an additional export attempt; never rerun the Agent.
     return export_worktree(workspace,native/scope/(cid+'-export-%03d'%(len(attempts)+1)))
 def stage_agent(run):
-    dest=run/'submission-source'
+    import re
+    config=json.loads((run/'run-config.json').read_text())
+    if config['frozen']:raise ValueError('cannot_change_frozen_agent')
+    agent=REPO/'agents/evident-buildbench';version=re.search(r'^  version:\s*"([0-9.]+)"',(agent/'agent.yaml').read_text(),re.M)[1]
+    dest=run/('submission-source-'+version)
     if dest.exists():raise ValueError('preserve_existing_submission_stage')
-    dest.mkdir(parents=True);agent=REPO/'agents/evident-buildbench'
+    dest.mkdir(parents=True)
     for name in ['agent.yaml','requirements.lock','README.md']:shutil.copy2(agent/name,dest/name)
     shutil.copytree(agent/'src',dest/'src',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+    config.update(agent_version=version,agent_package='agent-'+version+'.zip',pilot_run_id='pilot-'+version)
+    save(run/'run-config.json',config)
     return dest
 def smoke(run,native):
-    agent=snapshot(run,native);root=native/'smoke';(root/'input').mkdir(parents=True);(root/'work/repo').mkdir(parents=True);(root/'output').mkdir()
+    agent=snapshot(run,native);config=json.loads((run/'run-config.json').read_text());root=native/('smoke-'+config.get('agent_version','0.1.0'));(root/'input').mkdir(parents=True);(root/'work/repo').mkdir(parents=True);(root/'output').mkdir()
     save(root/'input/case.json',{'case_id':'generic-smoke','platform':{'source_arch':'aarch64','target_arch':'x86_64'},'release':{'version':'synthetic-smoke'}})
     (root/'work/repo/message.py').write_text('def message():\n    return "Helo"\n')
     (root/'input/initial-build.log').write_text('test_message.py:1: AssertionError: expected message() == "Hello" but got "Helo". Read message.py, correct this spelling, then finish.\n')
@@ -66,13 +75,15 @@ def smoke(run,native):
     result=json.loads((root/'output/case-result.json').read_text());protocol=json.loads((root/'output/agent-result.json').read_text())
     actual=(root/'work/repo/message.py').read_text();compile(actual,'message.py','exec');ns={};exec(actual,ns)
     passed=proc.returncode==0 and result['model_status']=='completed' and ns['message']()=='Hello' and result['candidate_status']=='modified'
-    save(run/'smoke-report.json',{'passed':passed,'exit_code':proc.returncode,'result':result,'protocol':protocol,'workspace':str(root),'package_sha256':sha(run/'agent-0.1.0.zip')})
+    report={'passed':passed,'exit_code':proc.returncode,'result':result,'protocol':protocol,'workspace':str(root),'package_sha256':sha(package_path(run))}
+    if (run/'smoke-report.json').exists() and not (run/'smoke-0.1.0-report.json').exists():shutil.copy2(run/'smoke-report.json',run/'smoke-0.1.0-report.json')
+    save(run/('smoke-'+config.get('agent_version','0.1.0')+'-report.json'),report);save(run/'smoke-report.json',report)
     if not passed:raise ValueError('real_smoke_not_passed')
     print('real smoke passed',result['budget'],flush=True)
 def freeze(run,native,mode):
     config=json.loads((run/'run-config.json').read_text())
     if config['frozen']:raise ValueError('configuration_already_frozen')
-    config.update(frozen=True,mode=mode,code_commit=git('rev-parse','HEAD'),package_sha256=sha(run/'agent-0.1.0.zip'),
+    config.update(frozen=True,mode=mode,code_commit=git('rev-parse','HEAD'),package_sha256=sha(package_path(run)),
                   native_root=str(native),max_build_attempts=3 if mode=='development' else 0,max_tool_rounds_per_attempt=30,stagnation_rounds=7,
                   per_case_cost_limit=None,build_timeout_seconds=3600)
     config['mode_reason']='Native Linux/Docker and target images available; generic apt-based host builder, not official frozen dependency environment. Environment faults recorded separately.' if mode=='development' else 'Only partial locked development environments available; competition one-pass mode, official webpage validates all final trees.'
@@ -88,8 +99,8 @@ def run_cases(run,native,ids,pilot=False):
     from .validator import Builder
     config=json.loads((run/'run-config.json').read_text());fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
     cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(run/'model-ledger.json',30)
-    if not pilot:require_freeze(config,run/'agent-0.1.0.zip',list(cases),git('rev-parse','HEAD'))
-    scope='pilot' if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
+    if not pilot:require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'))
+    scope=config.get('pilot_run_id','pilot') if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
     key=credentials()
     for cid in ids:
         if any(x['case_id']==cid for x in rows):continue

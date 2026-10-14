@@ -79,9 +79,10 @@ class AutoRepairClient:
             items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
                 'case_id':self.context.case_id,'source_arch':self.context.source_arch,'target_arch':self.context.target_arch,
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.state.current(tree_hash(self.context.repo))},ensure_ascii=False)}]
-            stagnant=0;force_finish=False
+            stagnant=0;force_finish=False;observations=set()
             for turn in range(self.max_rounds+1):
                 if turn==self.max_rounds:force_finish=True
+                if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
                 try:
                     response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
                     calls=parse_response(response)
@@ -89,11 +90,14 @@ class AutoRepairClient:
                 except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
-                finish=False;built=False
+                finish=False;built=False;new_evidence=False
                 for c in calls:
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
                     else:result=self.dispatch(c['name'],c['arguments'])
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
+                    if c['name'] not in ('finish','modify_file_tool','check_build_result') and not (isinstance(result,dict) and result.get('success') is False):
+                        observation=json.dumps({'tool':c['name'],'result':result},sort_keys=True,ensure_ascii=False)
+                        if observation not in observations:new_evidence=True;observations.add(observation)
                     items.append({'type':'function_call_output','call_id':c['call_id'],'output':json.dumps(result,ensure_ascii=False)})
                     if result.get('finish') if isinstance(result,dict) else False:finish=True
                     if c['name']=='check_build_result' and isinstance(result,dict) and result.get('status')!='unverified':built=True
@@ -107,7 +111,7 @@ class AutoRepairClient:
                     break
                 if built:status='build_failed';reason='external_build_failed';break
                 if force_finish:status='stalled';reason='legal_finish_not_returned';stop=True;break
-                stagnant=stagnant+1 if before==tree_hash(self.context.repo) else 0
+                stagnant=stagnant+1 if before==tree_hash(self.context.repo) and not new_evidence else 0
                 if stagnant>=self.stagnation:force_finish=True
                 if not calls:items.append({'role':'user','content':'Return an actual declared tool call or finish; prose does not complete the run.'})
             current=self.state.current(tree_hash(self.context.repo))
