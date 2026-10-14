@@ -61,7 +61,7 @@ class RuntimeConfig:
         except ValueError:
             raise AgentError('invalid_numeric_runtime_config') from None
         if not (512 <= values['max_output'] <= 16000 and 1 <= values['max_attempts'] <= 30 and
-                1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= 80000 and
+                1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= 120000 and
                 0 < values['max_cny'] <= 10 and 1<=values['checkpoint_rounds']<=30 and
                 math.isfinite(values['convergence_fraction']) and .1<=values['convergence_fraction']<=.8):
             raise AgentError('runtime_limit_out_of_range')

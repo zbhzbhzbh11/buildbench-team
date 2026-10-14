@@ -36,8 +36,11 @@ class FinishRuntimeTests(unittest.TestCase):
         self.assertEqual([x['name'] for x in json.loads(provider.bodies[0])['tools']], ['finish'])
 
     def test_last_unadvertised_edit_never_executes_valid_current_patch(self):
+        # A provider may remember previously supplied source even when the
+        # finish summary omits it. The tool scope must still reject the write.
+        remembered_edit = self.fixture.edit([{'content': 'int value = 1;'}])
         report, provider, _ = self.fixture.run_script([
-            {'action':'read_file','path':'input/main.c'}, self.fixture.edit], max_attempts=2)
+            {'action':'read_file','path':'input/main.c'}, remembered_edit], max_attempts=2)
         self.assertEqual(self.fixture.file.read_bytes(), b'int value = 1;\n')
         self.assertEqual(self.receipts()[-1].get('error_code'), 'tool_not_available_in_request')
         self.assertFalse(report['candidate']['modified_paths'])

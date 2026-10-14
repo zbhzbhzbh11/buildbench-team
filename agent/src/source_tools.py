@@ -17,7 +17,7 @@ from pathlib import Path
 from .candidate import CandidateStore, checked_target
 from .common import AgentError, atomic_write, digest, write_json
 from .policy_guard import (MAX_FILE_BYTES, MAX_FILES, MAX_TREE_BYTES, checked_file, editable,
-                           inventory, no_links, read_text, relative_path, reject_test_weakening)
+                           inventory, no_links, read_text, relative_path, reject_test_weakening, source_alias)
 
 TEXT_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".s", ".asm", ".py", ".pyx", ".pxd", ".pxi",
                  ".rs", ".go", ".java", ".js", ".ts", ".mjs", ".sh", ".bash", ".pl", ".rb", ".f", ".f90",
@@ -85,7 +85,21 @@ class SourceTools:
             except AgentError as exc:
                 code = "protected_path" if str(exc) == "Metadata is read-only" else "policy_rejected"
                 raise self._path_error(str(exc), code, field, "policy") from exc
-        return checked_target(self.repo, path)
+        try:
+            return checked_target(self.repo, path)
+        except AgentError:
+            if not writing:
+                resolved = source_alias(self.repo, path, self.prefix)
+                if resolved is not None:
+                    real = resolved.relative_to(self.repo).as_posix()
+                    error = self._path_error("Source alias must be inspected through its real internal path",
+                                             "source_alias_requires_real_path", field, "precondition")
+                    error.refusal.update(resolved_path=real,
+                        recovery={'tool': 'list_files', 'arguments': {'prefix': real + '/'}} if resolved.is_dir()
+                        else {'tool': 'read_file', 'arguments': {'path': real}},
+                        suggested_next_action='Read the real internal target separately; alias inspection grants no source coverage.')
+                    raise error from None
+            raise
 
     def _ready(self):
         self.recover()
@@ -268,11 +282,15 @@ class SourceTools:
             prepared.append({"path": path, "kind": kind, "reason": edit["reason"], "before_bytes": before,
                              "after_bytes": after, "mode": mode})
         current = inventory(self.repo, self.prefix)
-        if len(current) + new_count > MAX_FILES or sum(checked_file(self.repo, p).stat().st_size for p in current) + size_delta > MAX_TREE_BYTES:
+        self.store.check_links(current)
+        if len(current) + new_count > MAX_FILES or sum(checked_file(self.repo, p).stat().st_size
+                for p, info in current.items() if 'link' not in info) + size_delta > MAX_TREE_BYTES:
             raise AgentError("Candidate exceeds source resource limit")
         return prepared
 
     def _precheck(self, entries, directory, *, rollback=False):
+        if self.store.links:
+            self.store.check_links()
         for entry in entries:
             target = self._path(entry["path"], writing=True)
             before = self.store.blob(directory, entry, "before")
@@ -345,6 +363,8 @@ class SourceTools:
         write_json(no_links(directory / "journal.json"), journal)
 
     def recover(self):
+        if self.store.links:
+            self.store.check_links()
         recovered = []
         for directory, journal in self.store.journals():
             status = journal.get("status")

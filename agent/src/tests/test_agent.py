@@ -151,6 +151,13 @@ class TempCase(unittest.TestCase):
         self.assertEqual(result["candidates"][0]["line"], 2)
         self.assertEqual(result["candidates"][0]["stage"], "test")
 
+    def test_symbols_check_after_tests_is_packaging_not_test_failure(self):
+        self.log.write_text('dh_auto_test\nall tests passed\n   dh_makeshlibs -a\n'
+                            'dpkg-gensymbols: error: some symbols disappeared\n'
+                            'dh_makeshlibs: error: failing due to earlier errors\n')
+        result = analyze(self.log)
+        self.assertEqual(result['candidates'][0]['stage'], 'package')
+
     def test_configure_probe_does_not_outrank_fatal_configuration(self):
         self.log.write_text("checking for feature\nprobe.c:1: error: intentional check\nconfigure: error: required library missing\n")
         self.assertEqual(analyze(self.log)["candidates"][0]["line"], 3)

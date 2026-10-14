@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -333,23 +334,150 @@ done
 '''
 
 
-def build_configuration(*,cpus='2',cpuset_cpus=None,parallel=2):
+def historical_toolchain_profile(value):
+    """Canonical identity for operator-supplied original Debian tool packages."""
+    if (type(value) is not dict or set(value)!={'schema_version','packages'}
+            or value.get('schema_version')!='historical-toolchain.1'
+            or type(value.get('packages')) is not list or not 1<=len(value['packages'])<=32):
+        raise ValueError('invalid_historical_toolchain_manifest')
+    packages,names,files=[],set(),set()
+    patterns={'file':r'[A-Za-z0-9][A-Za-z0-9.+_~-]*\.deb','sha256':r'[a-f0-9]{64}',
+              'package':r'[a-z0-9][a-z0-9+.-]*','version':r'[0-9][A-Za-z0-9.+:~-]*',
+              'architecture':r'[a-z0-9][a-z0-9-]*'}
+    for item in value['packages']:
+        if (type(item) is not dict or set(item)!=set(patterns)
+                or any(not isinstance(item[key],str) or len(item[key])>255
+                       or not re.fullmatch(pattern,item[key]) for key,pattern in patterns.items())):
+            raise ValueError('invalid_historical_toolchain_package')
+        if item['package'] in names or item['file'].casefold() in files:
+            raise ValueError('duplicate_historical_toolchain_package')
+        names.add(item['package']);files.add(item['file'].casefold())
+        packages.append(dict(item))
+    return {'schema_version':'historical-toolchain.1','packages':sorted(packages,key=lambda item:item['package'])}
+
+
+def load_historical_toolchain(manifest_path):
+    """Verify a bounded local bundle; never download, install, or launch commands."""
+    manifest_path=ordinary(manifest_path)
+    if manifest_path.stat().st_size>1024*1024:
+        raise ValueError('historical_toolchain_manifest_too_large')
+    profile=historical_toolchain_profile(json.loads(manifest_path.read_text(encoding='utf-8')))
+    total=0
+    for item in profile['packages']:
+        path=ordinary(manifest_path.parent/item['file'])
+        total+=path.stat().st_size
+        if total>512*1024*1024:
+            raise ValueError('historical_toolchain_packages_too_large')
+        if file_digest(path)!=item['sha256']:
+            raise ValueError('historical_toolchain_package_checksum_mismatch')
+        with path.open('rb') as stream:
+            if stream.read(8)!=b'!<arch>\n':
+                raise ValueError('historical_toolchain_package_format_mismatch')
+    return {'manifest':profile,'manifest_path':str(manifest_path),'directory':str(manifest_path.parent)}
+
+
+def stage_historical_toolchain(bundle,destination):
+    destination=no_links(destination)
+    if destination.exists():
+        raise ValueError('historical_toolchain_staging_requires_new_directory')
+    # Validate the whole input before any evidence copy; recheck the copy too.
+    checked=load_historical_toolchain(bundle['manifest_path'])
+    if checked['manifest']!=bundle['manifest']:
+        raise ValueError('historical_toolchain_manifest_changed')
+    destination.mkdir()
+    for item in checked['manifest']['packages']:
+        shutil.copy2(ordinary(Path(checked['directory'])/item['file']),destination/item['file'])
+    write_json(destination/'manifest.json',checked['manifest'])
+    return load_historical_toolchain(destination/'manifest.json')
+
+
+def historical_toolchain_hook(profile):
+    """Only install checksum-bound .deb files after ordinary build dependencies."""
+    profile=historical_toolchain_profile(profile)
+    quote=shlex.quote
+    packages=profile['packages']
+    paths=[quote('/historical-toolchain/'+item['file']) for item in packages]
+    checksums='\n'.join(item['sha256']+'  '+item['file'] for item in packages)+'\n'
+    lines=['printf historical_toolchain > /results/phase',
+           "printf '%s' "+quote(checksums)+' > /results/historical-toolchain-expected-sha256.txt',
+           '(cd /historical-toolchain && sha256sum --strict -c /results/historical-toolchain-expected-sha256.txt) || exit 14']
+    for item,path in zip(packages,paths):
+        for field,key in (('Package','package'),('Version','version'),('Architecture','architecture')):
+            lines.extend(['package_field=$(dpkg-deb -f '+path+' '+field+') || exit 14',
+                          '[ "$package_field" = '+quote(item[key])+' ] || exit 14'])
+    lines.extend(['dpkg -i '+' '.join(paths)+' || exit 14',': > /results/historical-toolchain-installed.txt'])
+    for item in packages:
+        package=quote(item['package'])
+        expected='\t'.join(item[key] for key in ('package','version','architecture'))
+        lines.extend(['package_status=$(dpkg-query -W -f=\'${Status}\' '+package+') || exit 14',
+                      '[ "$package_status" = \'install ok installed\' ] || exit 14',
+                      'installed=$(dpkg-query -W -f=\'${Package}\\t${Version}\\t${Architecture}\' '+package+') || exit 14',
+                      '[ "$installed" = '+quote(expected)+' ] || exit 14',
+                      'printf \'%s\\n\' "$installed" >> /results/historical-toolchain-installed.txt'])
+    lines.extend(['sha256sum '+' '.join(paths)+' > /results/historical-toolchain-package-sha256.txt',
+                  "printf '%s\\n' "+quote(json.dumps(profile,sort_keys=True,separators=(',',':')))+' > /results/historical-toolchain-manifest.json',
+                  'printf dependencies > /results/phase'])
+    return '\n'.join(lines)+'\n'
+
+
+def historical_build_script(profile=None):
+    if profile is None:return BUILD_SCRIPT
+    marker='dpkg-checkbuilddeps || exit 13\n'
+    if BUILD_SCRIPT.count(marker)!=1:
+        raise ValueError('historical_toolchain_hook_location_changed')
+    return BUILD_SCRIPT.replace(marker,historical_toolchain_hook(profile)+marker,1)
+
+
+def build_configuration(*,cpus='2',cpuset_cpus=None,parallel=2,historical_toolchain=None):
     if (not isinstance(cpus,str) or not re.fullmatch(r'(?:[0-7](?:\.[0-9]{1,3})?|8)',cpus)
             or type(parallel) is not int or not 1<=parallel<=8
             or (cpuset_cpus is not None and (not isinstance(cpuset_cpus,str) or not re.fullmatch(r'[0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*',cpuset_cpus)))):
         raise ValueError('invalid_build_resources')
-    return {'schema_version':'formal-build-configuration.2','build_script_sha256':digest(BUILD_SCRIPT.encode()),
+    result={'schema_version':'formal-build-configuration.2','build_script_sha256':digest(BUILD_SCRIPT.encode()),
             'cpus':cpus,'cpuset_cpus':cpuset_cpus,'memory':'4g','pids_limit':'1024','parallel':parallel,'source_mount':'read_only',
             'test_command':'dpkg-buildpackage -b -uc -us; original Debian test targets',
             'environment':{'DEBIAN_FRONTEND':'noninteractive','DEB_BUILD_OPTIONS':'parallel='+str(parallel),'PYTHONUNBUFFERED':'1'}}
+    if historical_toolchain is not None:
+        profile=historical_toolchain_profile(historical_toolchain)
+        result.update(schema_version='formal-build-configuration.3',historical_toolchain=profile,
+                      build_script_sha256=digest(historical_build_script(profile).encode()))
+    return result
 
 
 def normalize_configuration(configuration=None):
     if configuration is None:return build_configuration()
     if type(configuration) is not dict:raise ValueError('invalid_build_configuration')
-    expected=build_configuration(cpus=configuration.get('cpus'),cpuset_cpus=configuration.get('cpuset_cpus'),parallel=configuration.get('parallel'))
+    expected=build_configuration(cpus=configuration.get('cpus'),cpuset_cpus=configuration.get('cpuset_cpus'),parallel=configuration.get('parallel'),
+                                 historical_toolchain=configuration.get('historical_toolchain'))
     if configuration!=expected:raise ValueError('build_configuration_changed')
     return expected
+
+
+def configuration_with_toolchain(configuration,bundle,target):
+    configuration=normalize_configuration(configuration)
+    requested=configuration.get('historical_toolchain')
+    if bundle is None:
+        if requested is not None:raise ValueError('historical_toolchain_manifest_required')
+        return configuration
+    profile=bundle['manifest']
+    if any(item['architecture'] not in {'all',target} for item in profile['packages']):
+        raise ValueError('historical_toolchain_architecture_mismatch')
+    if requested is not None and requested!=profile:
+        raise ValueError('historical_toolchain_configuration_mismatch')
+    return build_configuration(cpus=configuration['cpus'],cpuset_cpus=configuration['cpuset_cpus'],
+                               parallel=configuration['parallel'],historical_toolchain=profile)
+
+
+def audit_historical_toolchain(artifacts,profile):
+    packages=profile['packages']
+    expected=['\t'.join(item[key] for key in ('package','version','architecture')) for item in packages]
+    installed=ordinary(artifacts/'historical-toolchain-installed.txt').read_text(encoding='utf-8').splitlines()
+    recorded=json.loads(ordinary(artifacts/'historical-toolchain-manifest.json').read_text(encoding='utf-8'))
+    checksums=ordinary(artifacts/'historical-toolchain-package-sha256.txt').read_text(encoding='utf-8').splitlines()
+    if (installed!=expected or recorded!=profile
+            or [line.split() for line in checksums]!=[[item['sha256'],'/historical-toolchain/'+item['file']] for item in packages]):
+        raise ValueError('historical_toolchain_installed_evidence_mismatch')
+    return ('historical-toolchain-installed.txt','historical-toolchain-manifest.json','historical-toolchain-package-sha256.txt')
 
 
 RESOURCE_SCRIPT=r'''printf '__cpu_max__\n'; cat /sys/fs/cgroup/cpu.max
@@ -446,16 +574,19 @@ def capture_test_diagnostics(container,output):
     return {'status':'collected','files':files}
 
 
-def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None):
+def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None,historical_toolchain_manifest=None):
     if type(timeout) is not int or not 1<=timeout<=1800 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):
         raise ValueError('invalid_build_timeout_or_container')
     profile=build_profile(case)
-    config=normalize_configuration(configuration)
+    bundle=load_historical_toolchain(historical_toolchain_manifest) if historical_toolchain_manifest is not None else None
+    config=configuration_with_toolchain(configuration,bundle,profile['architecture'])
     return ['docker','run','--name',container,'--platform',profile['platform'],'--cpus',config['cpus'],'--memory',config['memory'],'--pids-limit',config['pids_limit'],
             *(['--cpuset-cpus',config['cpuset_cpus']] if config['cpuset_cpus'] else []),
             *[item for key,value in config['environment'].items() for item in ('-e',key+'='+value)],'-e','BB_SERIES='+profile['series'],
             '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(no_links(source_dir))+':/source:ro',
-            '-v',str(no_links(artifacts))+':/results',profile['image'],'timeout',str(timeout),'sh','-c',BUILD_SCRIPT]
+            '-v',str(no_links(artifacts))+':/results',
+            *(['-v',bundle['directory']+':/historical-toolchain:ro'] if bundle else []),
+            profile['image'],'timeout',str(timeout),'sh','-c',historical_build_script(config.get('historical_toolchain'))]
 
 
 def deb822(text):
@@ -813,7 +944,7 @@ def to_build_feedback(validation,output):
     return feedback
 
 
-def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False):
+def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False,historical_toolchain_manifest=None):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
     if output.exists() or output.is_relative_to(source) or source.is_relative_to(output):
@@ -824,7 +955,8 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     profile=build_profile(case)
     if type(diagnostics) is not bool or type(resource_observation) is not bool:
         raise ValueError('invalid_diagnostics_option')
-    configuration=normalize_configuration(configuration)
+    bundle=load_historical_toolchain(historical_toolchain_manifest) if historical_toolchain_manifest is not None else None
+    configuration=configuration_with_toolchain(configuration,bundle,profile['architecture'])
     source_inventory=tree_state(source)
     actual_candidate=tree_digest({'input/'+name:info for name,info in source_inventory.items()})
     if actual_candidate!=candidate_sha256:
@@ -839,7 +971,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     output.mkdir(parents=True)
     artifacts=output/'artifacts'
     artifacts.mkdir()
-    command=docker_command(source,artifacts,case,container,timeout,configuration=configuration)
+    staged=stage_historical_toolchain(bundle,output/'historical-toolchain') if bundle else None
+    command=docker_command(source,artifacts,case,container,timeout,configuration=configuration,
+                           **({'historical_toolchain_manifest':staged['manifest_path']} if staged else {}))
     attempt_id=meter.reserve(kind,json.dumps({'case_id':case.get('case_id'),'candidate_sha256':candidate_sha256,
                                              'environment_sha256':environment_sha256},sort_keys=True))
     meter.start(attempt_id)
@@ -849,6 +983,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
             'profile':profile,'container':container,'timeout_seconds':timeout,'command':command,
             'build_configuration':configuration,'build_configuration_sha256':tree_digest(configuration),
             'status':'environment_error','verification_status':'unverified'}
+    if bundle:
+        result['historical_toolchain']={'manifest':bundle['manifest'],'input_manifest':bundle['manifest_path'],
+                                        'staged_directory':staged['directory']}
     write_json(output/'launch.json',result)
     started,executable_missing,cleanup_ok=time.monotonic(),False,False
     log=output/'target-build.log'
@@ -884,13 +1021,15 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         result['phase']=phase
         toolchain_names=('installed-packages.txt','gcc-version.txt','dpkg-version.txt','kernel-architecture.txt')
         if all((artifacts/name).exists() for name in (*toolchain_names,'target-architecture.txt')):
+            if bundle:
+                toolchain_names+=audit_historical_toolchain(artifacts,bundle['manifest'])
             if ordinary(artifacts/'target-architecture.txt').read_text().strip()!=profile['architecture']:
                 raise ValueError('target_toolchain_architecture_mismatch')
             result['toolchain']={name:file_digest(ordinary(artifacts/name)) for name in toolchain_names}
             result['validation_environment_sha256']=tree_digest({'profile':profile,'image':result['image'],'toolchain':result['toolchain'],
                                                                 'build_configuration':configuration})
         if state['ExitCode']!=0:
-            environment=state['ExitCode'] in {124,137} or phase in {'starting','repositories','dependencies','copy'}
+            environment=state['ExitCode'] in {124,137} or phase in {'starting','repositories','dependencies','copy','historical_toolchain'}
             result.update(status='environment_error' if environment else 'build_failed',reason='target_build_exit_'+str(state['ExitCode']))
         else:
             if ordinary(artifacts/'target-architecture.txt').read_text().strip()!=profile['architecture']:

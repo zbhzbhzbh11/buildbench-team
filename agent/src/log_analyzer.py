@@ -56,7 +56,9 @@ def analyze(path: Path) -> dict:
         if len(head) < 8:
             head.append([number, text[:400]])
         tail.append([number, text[:400]])
-        if re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
+        if re.search(r"\b(?:dh_(?:auto_install|makeshlibs|shlibdeps|gencontrol|builddeb)|dpkg-(?:gensymbols|shlibdeps|deb))\b", text):
+            stage = "package"
+        elif re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
             stage = "test"
         elif re.search(r"dh_auto_configure|checking |\./configure", text):
             stage = "configure"

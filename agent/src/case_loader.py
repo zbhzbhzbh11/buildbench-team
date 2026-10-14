@@ -87,10 +87,17 @@ def prepare(source: Path, log: Path, root: Path, metadata: Path | None = None) -
     repo = root / "work" / "repo"
     repo.mkdir(parents=True)
     (root / "output").mkdir()
-    for relative in original:
+    for relative, info in original.items():
+        if 'link' in info:
+            continue
         target = repo / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(checked_file(source, relative), target)
+    for relative, info in original.items():
+        if 'link' in info:
+            target = repo / relative
+            no_links(target.parent).mkdir(parents=True, exist_ok=True)
+            no_links(target).symlink_to(info['link'])
     shutil.copyfile(log, root / "input" / "initial-build.log")
     write_json(root / "input" / "case.json", meta)
     copied = inventory(repo)

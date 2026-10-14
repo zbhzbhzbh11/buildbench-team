@@ -11,7 +11,7 @@ import stat
 from pathlib import Path
 
 from .common import AgentError, atomic_write, digest, strict_json, write_json
-from .policy_guard import checked_file, inventory, no_links, relative_path
+from .policy_guard import checked_file, inventory, no_links, relative_path, source_link
 
 
 def tree_sha256(entries: dict) -> str:
@@ -57,6 +57,10 @@ class CandidateStore:
             self.baseline_dir.mkdir(exist_ok=True)
             # A manifest is published only after every immutable original blob.
             for index, (relative, info) in enumerate(sorted(self.baseline.items())):
+                if 'link' in info:
+                    if source_link(repo, relative, prefix) != info:
+                        raise AgentError("Source link changed during baseline snapshot")
+                    continue
                 content = checked_file(repo, relative).read_bytes()
                 if digest(content) != info["sha256"]:
                     raise AgentError("Source changed during baseline snapshot")
@@ -66,8 +70,18 @@ class CandidateStore:
             write_json(manifest, {"schema_version": "source-baseline.1", "workspace": str(repo), "prefix": prefix,
                                   "entries": self.baseline, "baseline_sha256": tree_sha256(self.baseline)})
         self.baseline_sha256 = tree_sha256(self.baseline)
+        self.links = {path: info for path, info in self.baseline.items() if 'link' in info}
+        if self.links:
+            self.check_links()
+
+    def check_links(self, current=None):
+        current = inventory(self.repo, self.prefix) if current is None else current
+        if {path: info for path, info in current.items() if 'link' in info} != self.links:
+            raise AgentError("Source links are immutable; creation, deletion or replacement is not allowed")
 
     def baseline_content(self, relative: str) -> bytes:
+        if 'link' in self.baseline[relative]:
+            raise AgentError("Source link snapshots contain targets, not file contents")
         index = sorted(self.baseline).index(relative)
         content = checked_file(no_links(self.baseline_dir), f"{index}.bin").read_bytes()
         if digest(content) != self.baseline[relative]["sha256"]:
@@ -120,6 +134,7 @@ class CandidateStore:
 
     def candidate(self) -> dict:
         current = inventory(self.repo, self.prefix)
+        self.check_links(current)
         modified, changes, chunks = [], [], []
         for relative in sorted(set(self.baseline) | set(current)):
             old, new = self.baseline.get(relative), current.get(relative)
@@ -146,6 +161,7 @@ class CandidateStore:
 
     def replay(self, destination) -> dict:
         current = inventory(self.repo, self.prefix)
+        self.check_links(current)
         expected = self.expected_inventory()
         if current != expected:
             raise AgentError("Working source differs from committed operations; replay cannot verify it")
@@ -157,9 +173,17 @@ class CandidateStore:
             raise AgentError("Replay requires a clean empty directory")
         destination.mkdir(parents=True, exist_ok=True)
         for relative, info in sorted(self.baseline.items()):
+            if 'link' in info:
+                continue
             target = checked_target(destination, relative)
             target.parent.mkdir(parents=True, exist_ok=True)
-            atomic_write(checked_target(destination, relative), self.baseline_content(relative), info["mode"])
+            content = self.baseline_content(relative)
+            atomic_write(checked_target(destination, relative), content, info["mode"])
+        # Create aliases only after ordinary files, never materialize through one.
+        for relative, info in sorted(self.links.items()):
+            target = checked_target(destination, relative)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            checked_target(destination, relative).symlink_to(info['link'])
         if inventory(destination, self.prefix) != self.baseline:
             raise AgentError("Replay baseline bytes or modes do not match")
         replayed = 0
@@ -175,7 +199,8 @@ class CandidateStore:
                 elif not target.exists() or digest(target.read_bytes()) != before["sha256"] or stat.S_IMODE(target.stat().st_mode) != before["mode"]:
                     raise AgentError("Replay edit precondition failed")
                 target.parent.mkdir(parents=True, exist_ok=True)
-                atomic_write(checked_target(destination, op["path"]), self.blob(directory, op, "after"), op["after"]["mode"])
+                content = self.blob(directory, op, "after")
+                atomic_write(checked_target(destination, op["path"]), content, op["after"]["mode"])
             replayed += 1
         actual = inventory(destination, self.prefix)
         if actual != expected:

@@ -278,7 +278,7 @@ class CaseBudget:
     def __init__(self, seconds=600, token_limit=80000, max_calls=None, *, state_path=None,
                  clock=time.monotonic, wall_clock=time.time):
         if (type(seconds) not in (int, float) or not 0 < seconds <= 600 or type(token_limit) is not int or
-            not 1 <= token_limit <= 80000 or (max_calls is not None and (type(max_calls) is not int or max_calls < 1))):
+            not 1 <= token_limit <= 120000 or (max_calls is not None and (type(max_calls) is not int or max_calls < 1))):
             raise ValueError("invalid_case_budget")
         self.store = _Store(state_path) if state_path is not None else None
         if self.store:
@@ -315,7 +315,7 @@ class CaseBudget:
     def _validate(state):
         try:
             if (state["schema_version"] != "1" or state["kind"] != "case_budget" or type(state["records"]) is not list or
-                type(state["token_limit"]) is not int or not 1 <= state["token_limit"] <= 80000 or
+                type(state["token_limit"]) is not int or not 1 <= state["token_limit"] <= 120000 or
                 not 0 < state["seconds"] <= 600 or state["deadline"] > state["started"] + 600):
                 raise ValueError()
             for key in ("started", "last_seen", "deadline"):

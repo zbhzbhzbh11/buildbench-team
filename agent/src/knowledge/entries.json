@@ -1,5 +1,5 @@
 {
-  "knowledge_version": "buildbench-original.1",
+  "knowledge_version": "buildbench-original.2",
   "license": {
     "spdx": "MIT",
     "copyright": "Copyright (c) 2026 BuildBench contributors",
@@ -239,6 +239,27 @@
       ],
       "diagnostic": "Inspect BuildRequires and architecture conditionals in the spec, including dynamically generated requirements when present. Bind the failure to the actual target and RPM toolchain version. Keep preparation and dependency installation in the RPM backend rather than treating a package name as a repair recipe.",
       "risk": "Using --nodeps or skipping required dependencies can manufacture a misleading pass. A development RPM record must match the original failing environment."
+    },
+    {
+      "id": "debian-private-symbol-drift",
+      "title": "Distinguish missing public ABI from private C++ symbol drift",
+      "source": "https://manpages.debian.org/unstable/dpkg-dev/deb-src-symbols.5.en.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Debian manual, consulted 2026-10-13. No package names, benchmark IDs, known patches or copied implementation. MIT applies to this summary; upstream documentation keeps its license.",
+      "version": "1",
+      "conditions": {
+        "stage": [
+          "package"
+        ]
+      },
+      "symptoms": [
+        "dpkg-gensymbols",
+        "symbols or patterns disappeared",
+        "dh_makeshlibs",
+        "#MISSING"
+      ],
+      "diagnostic": "Read every changed line of the observed symbols diff and the matching current template entries. A minimum-version bump cannot restore an absent exported symbol. Determine whether missing entries are public ABI or private compiler-emitted C++ instantiations/inline artifacts. Debian supports per-entry (optional) tags for private symbols whose disappearance does not break ABI, including many C++ template instantiations; retained entries keep their original minimum versions. For a justified private entry, insert the tag directly before its symbol name; do not edit unrelated entries. Architecture tags require evidence about which architectures actually provide that symbol. Public ABI disappearance instead requires restoring the implementation/export or deliberate ABI migration. Verify every proposed old_text differs from new_text. A candidate still needs a real target build.",
+      "risk": "Do not disable dpkg-gensymbols or mark the entire symbols file optional. A missing public interface must not be hidden by metadata changes. Check all missing entries, not only the first diagnostic hunk."
     }
   ]
 }

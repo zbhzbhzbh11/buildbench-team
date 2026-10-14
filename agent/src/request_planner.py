@@ -69,11 +69,11 @@ class RequestPlanner:
         return phase, max(512, desired)
 
     def plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
-             output_price, pricing_basis, remaining_calls, workflow=None):
+             output_price, pricing_basis, remaining_calls, workflow=None, _minimum_level=0):
         options = dict(stage=stage, input_price=input_price, output_price=output_price,
             pricing_basis=pricing_basis, remaining_calls=remaining_calls)
         normal = self._plan(provider, prompt, context, case_budget, ledger,
-            **options, workflow=workflow)
+            **options, workflow=workflow, minimum_level=_minimum_level)
         if normal.metrics['finalize_reason'] or normal.code not in (None, 'next_request_reservation_insufficient',
                 'next_request_cost_reservation_insufficient'):
             return normal
@@ -106,6 +106,12 @@ class RequestPlanner:
         if normal.code is None and fits_tokens and combined['fits']:
             normal.metrics['finish_capacity'] = capacity
             return normal
+        if _minimum_level < 2 and normal.metrics['level'] < 2:
+            # A retained native group can end the soft compaction search early.
+            # Exhaust the real compact normal request before forcing finish;
+            # previews never charge or discard the complete audit.
+            return self.plan(provider, prompt, context, case_budget, ledger,
+                **options, workflow=workflow, _minimum_level=2)
         reason = ('token_capacity' if not fits_tokens or normal.code == 'next_request_reservation_insufficient'
             else 'cost_capacity')
         # Rebuild against the real context and authoritative workflow before
@@ -127,7 +133,8 @@ class RequestPlanner:
         return final
 
     def _plan(self, provider, prompt, context, case_budget, ledger, *, stage, input_price,
-             output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None):
+             output_price, pricing_basis, remaining_calls, workflow=None, finalize_reason=None, preceding=None,
+             minimum_level=0):
         def transition(new_phase, reason):
             if workflow is not None:
                 pending = {key:deepcopy(context.workflow[key]) for key in ('schema_correction',)
@@ -239,7 +246,16 @@ class RequestPlanner:
             if phase in ('locate','fill_gap','diagnose') else [min(self.cap,1024)])
         available_followups = max(0,remaining_calls-1)
         followup_outputs = followup_outputs[-available_followups:] if available_followups else []
-        planned_followup=sum(len(prepare(minimum_history,x))+512+x for x in followup_outputs)
+        planned_followup = sum(len(prepare(minimum_history, x)) + 512 + x for x in followup_outputs[:-1])
+        if followup_outputs:
+            # The final request exposes only finish. Estimating it with every
+            # read/edit schema needlessly clips current evidence well before
+            # the hard budget is approached. Probe real bytes without charging.
+            closing = deepcopy(self)._plan(provider, prompt, deepcopy(context), case_budget, ledger,
+                stage=stage, input_price=input_price, output_price=output_price,
+                pricing_basis=pricing_basis, remaining_calls=remaining_calls,
+                finalize_reason='token_capacity')
+            planned_followup += closing.metrics['reserved_tokens']
         status['planned_followup_reservation']={'estimated_tokens':planned_followup,'estimated_calls':len(followup_outputs),
             'stages':(['diagnosis_and_candidate_with_inline_diagnosis','finalize'] if len(followup_outputs)==2 else ['finalize'] if followup_outputs else []),
             'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
@@ -294,7 +310,7 @@ class RequestPlanner:
             if case['fits'] and global_preview['fits']:
                 # A finish probe must fit beside the normal frozen request,
                 # even when its uncompressed body independently fits now.
-                if (fits_combined_tokens and combined_cost['fits'] and
+                if (level >= minimum_level and fits_combined_tokens and combined_cost['fits'] and
                         (level == 2 or detail.get('retained_recent_tool_group') or
                          len(body)+512+output+planned_followup<=summary['remaining_tokens'])) or level == 2:
                     break

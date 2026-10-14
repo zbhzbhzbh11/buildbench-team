@@ -91,8 +91,7 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         self.assertEqual(self.ledger.summary(), before_global)
 
     def test_compact_real_finish_room_keeps_a_legal_normal_request_available(self):
-        # A finish that independently fits at level 0 can still be too large
-        # beside the normal request. Its actual compact subset fits 40k.
+        # The actual compact finish subset must leave this source read usable.
         text = 'observed_source' * 240
         version = digest(text.encode())
         self.context.sync({'input/main.c': version})
@@ -107,9 +106,8 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         self.assertTrue(capacity['normal_and_finish_fit_tokens'])
         self.assertLessEqual(capacity['normal_and_finish_reserved_tokens'], 40000)
         probes = capacity['finish_probe_adjustments']
-        self.assertGreater(len(probes), 1)
-        self.assertGreater(probes[0]['reserved_tokens'] + plan.metrics['reserved_tokens'], 40000)
-        self.assertLess(probes[-1]['reserved_tokens'], probes[0]['reserved_tokens'])
+        self.assertTrue(probes)
+        self.assertLessEqual(probes[-1]['reserved_tokens'] + plan.metrics['reserved_tokens'], 40000)
         self.assertEqual(self.context.audit, before)
         self.assertEqual((budget.calls, self.ledger.summary()['attempts']), (0, 0))
         self.assertEqual(plan.body, self.provider.prepare(SYSTEM, plan.history, plan.max_output))
@@ -211,7 +209,9 @@ class EarlyFinishCapacityTests(unittest.TestCase):
         workflow = RepairWorkflow()
         workflow.transition('fill_gap', 'Answer a missing source question')
         self.context.workflow = workflow.state()
-        plan = self.plan(CaseBudget(token_limit=50000), workflow=workflow)
+        # The compact finish estimate now allows 50k without a checkpoint.
+        # This tighter balance still exercises the soft diagnosis transition.
+        plan = self.plan(CaseBudget(token_limit=36000), workflow=workflow)
         self.assertIsNone(plan.allowed_tools)
         self.assertEqual(plan.metrics['workflow_phase'], 'diagnose')
         facts = json.loads(plan.history[0]['content'])

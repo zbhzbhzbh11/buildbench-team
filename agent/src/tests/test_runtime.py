@@ -243,7 +243,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(any(r['compressed_groups'] for r in report['requests']))
         self.assertTrue(all(r['reserved_tokens'] <= r['remaining_tokens_before'] for r in report['requests'] if r['sent']))
 
-    def test_next_request_can_reduce_output_to_fit_without_recording_unsent_attempts(self):
+    def test_finish_subset_fits_without_recording_unsent_attempts(self):
         from src.budget import CaseBudget
         from src.tool_registry import specs
         # Huge schema remains in the real wire body even when history is small.
@@ -258,7 +258,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(budget.calls,1)
         self.assertLess(provider.output_limits[0],2048)
         request=report['requests'][0]
-        self.assertGreater(request['original_input_bytes'],9000)
+        self.assertEqual(request['allowed_tools'], ['finish'])
+        self.assertLessEqual(request['reserved_tokens'], 33900)
         self.assertEqual(request['input_bytes'],len(provider.bodies[0]))
         self.assertEqual(request['reserved_tokens'],len(provider.bodies[0])+512+provider.output_limits[0])
 

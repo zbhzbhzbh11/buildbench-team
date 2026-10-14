@@ -67,6 +67,76 @@ def read_text(root: Path, relative: str) -> tuple[bytes, str]:
         raise AgentError("Only UTF-8 source edits are supported") from exc
 
 
+def _link_identity(info):
+    # readlink may update atime. Keep mutation/identity fields, not access time.
+    return tuple(getattr(info, name, None) for name in (
+        'st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_uid', 'st_gid', 'st_size',
+        'st_mtime_ns', 'st_ctime_ns', 'st_file_attributes', 'st_reparse_tag'))
+
+
+def source_alias(root: Path, relative: str, prefix: str = "") -> Path | None:
+    """Resolve source aliases for inspection only; never authorize file access."""
+    root = no_links(root)
+    parts = list(relative_path(relative).parts)
+    boundary = list(relative_path(prefix).parts) if prefix else []
+    if parts[:len(boundary)] != boundary:
+        raise AgentError("Source alias escapes permitted source directory")
+    no_links(root.joinpath(*boundary))
+    resolved, pending, seen = boundary[:], parts[len(boundary):], set()
+    while pending:
+        part = pending.pop(0)
+        if part == '.':
+            continue
+        if part == '..':
+            if len(resolved) <= len(boundary):
+                raise AgentError("Source alias escapes permitted source directory")
+            resolved.pop()
+            continue
+        relative_path('/'.join([*resolved, part]))
+        path = root.joinpath(*resolved, part)
+        no_links(path.parent)
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            resolved.append(part)
+            continue
+        if getattr(info, 'st_file_attributes', 0) & 0x400:
+            raise AgentError("Source reparse points are not allowed")
+        if stat.S_ISLNK(info.st_mode):
+            if path in seen or len(seen) >= 40:
+                raise AgentError("Source alias cycle or excessive indirection")
+            seen.add(path)
+            target = os.readlink(path)
+            if (not target or len(target) > 4096 or PurePosixPath(target).is_absolute()
+                    or '\\' in target or ':' in target or any(ord(c) < 32 for c in target)):
+                raise AgentError("Source aliases must have safe relative targets")
+            if _link_identity(path.lstat()) != _link_identity(info) or os.readlink(path) != target:
+                raise AgentError("Source alias changed during inspection")
+            pending[:0] = PurePosixPath(target).parts
+        elif stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode):
+            resolved.append(part)
+        else:
+            raise AgentError("Only ordinary source entries are allowed")
+    target = no_links(root.joinpath(*resolved))
+    if not target.is_relative_to(root.joinpath(*boundary)):
+        raise AgentError("Source alias escapes permitted source directory")
+    return target if seen else None
+
+
+def source_link(root: Path, relative: str, prefix: str = "") -> dict:
+    """Capture a validated link's text, without hashing its target contents."""
+    path = root.joinpath(*relative_path(relative).parts)
+    no_links(path.parent)
+    info = path.lstat()
+    if not stat.S_ISLNK(info.st_mode):
+        raise AgentError("Source link changed during inspection")
+    target = os.readlink(path)
+    if (source_alias(root, relative, prefix) is None
+            or _link_identity(path.lstat()) != _link_identity(info) or os.readlink(path) != target):
+        raise AgentError("Source link changed during inspection")
+    return {'link': target}
+
+
 def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
     root = no_links(root)
     scan_root = no_links(root / prefix) if prefix else root
@@ -77,18 +147,32 @@ def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
     result = {}
     total = 0
     for directory, dirs, files in os.walk(scan_root, followlinks=False):
+        no_links(Path(directory))
         for name in dirs:
-            no_links(Path(directory) / name)
-        dirs[:] = sorted(d for d in dirs if d.lower() not in FORBIDDEN and not d.lower().startswith(".env"))
+            path = Path(directory) / name
+            if path.is_symlink():
+                rel = path.relative_to(root).as_posix()
+                result[rel] = source_link(root, rel, prefix)
+            else:
+                no_links(path)
+        dirs[:] = sorted(d for d in dirs if not (Path(directory) / d).is_symlink()
+                         and d.lower() not in FORBIDDEN and not d.lower().startswith(".env"))
         for name in sorted(files):
             rel = (Path(directory) / name).relative_to(root).as_posix()
             relative_path(rel)
+            if len(result) >= MAX_FILES:
+                raise AgentError("Repository exceeds MVP inventory limit")
+            if (Path(directory) / name).is_symlink():
+                result[rel] = source_link(root, rel, prefix)
+                continue
             path = checked_file(root, rel)
             size = path.stat().st_size
             total += size
             if total > MAX_TREE_BYTES or size > MAX_TREE_BYTES or len(result) >= MAX_FILES:
                 raise AgentError("Repository exceeds MVP inventory limit")
             result[rel] = {"sha256": digest(path.read_bytes()), "mode": stat.S_IMODE(path.stat().st_mode)}
+        if len(result) > MAX_FILES:
+            raise AgentError("Repository exceeds MVP inventory limit")
     return result
 
 

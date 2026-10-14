@@ -98,7 +98,36 @@ class RepairWorkflow:
         elif self.read_rounds>=self.checkpoint_rounds or pressure:
             self.transition('diagnose','Record current hypothesis, observed citations, specific gaps and next_action; no forced patch.')
         context.workflow=self.state()
-        return self.state()
+        context.workflow['next_read_calls']=self.next_read_calls(context)
+        return deepcopy(context.workflow)
+
+    def next_read_calls(self,context):
+        """Executable read suggestions, never automatically observed evidence."""
+        if self.phase in ('check','finalize') or (self.active_diagnosis and self.reads_since_diagnosis>=2):
+            return []
+        registered=[g for g in self.gaps if g['status'] in ('open','still_open')]
+        if registered:
+            calls=[]
+            for gap in registered[:2]:
+                target=canonical_target(gap['target'])
+                name=target.pop('tool')
+                calls.append({'action':name,**target,'evidence':{'gap_id':gap['id'],
+                    'reason':'Answer the registered evidence question using its exact target.'}})
+            return calls
+        calls=[]
+        for target in self.known_first_source_targets(context)[:2]:
+            args=deepcopy(target)
+            name=args.pop('tool')
+            call={'action':name,**args}
+            if self.phase!='locate':
+                gap_id='source-'+digest(json_bytes(target))[:12]
+                question={'id':gap_id,'question':'What does this current source file show about the build failure?',
+                    'target':deepcopy(target),'expected_discriminator':'Read the current source to support or rule out its relevance to the observed error.',
+                    'status':'open'}
+                call['evidence']={'gap_id':gap_id,'reason':'Obtain the first current source evidence.',
+                                 'new_gap':question}
+            calls.append(call)
+        return calls
 
     def reject_evidence(self,code,decision,context):
         """Bound one actual target/problem; recovery facts never echo refused prose."""
@@ -134,22 +163,24 @@ class RepairWorkflow:
             suggested_next_action=advice,retryable=attempts<3,
             evidence_recovery={'registered_open_gaps':registered,'problem_code':code,
                 'problem_attempts':attempts,'remaining_corrections':max(0,2-attempts),
-                'known_read_targets':read_targets})
+                'known_read_targets':read_targets,'next_read_calls':self.next_read_calls(context)})
         error=AgentError(code)
         error.refusal=facts
         raise error
 
     def known_first_source_targets(self,context):
+        if not getattr(context,'discovered_files',{}):
+            return []
         versions=getattr(context,'current_versions',{})
         if any(versions.get(path)==source.get('sha256')
                for path,source in getattr(context,'sources',{}).items()):
             return []  # Omitted current source remains observed; rehydration is not first discovery.
-        paths=[path for path,item in getattr(context,'discovered_files',{}).items()
-               if versions.get(path)==item.get('sha256')]
+        ranked=context.ranked_discovered_paths()
+        paths=[path for path in ranked
+               if versions.get(path)==context.discovered_files[path].get('sha256')]
         registered={g['target'].get('path') for g in self.gaps
                     if g['status'] in ('open','still_open') and g['target']['tool']=='read_file'}
-        logs='\n'.join(x.get('text','') for x in getattr(context,'initial',{}).get('failure_summary',{}).get('candidates',[]))
-        paths.sort(key=lambda path:(path not in registered,path.rsplit('/',1)[-1] not in logs,path))
+        paths.sort(key=lambda path:path not in registered)
         return [{'tool':'read_file','path':path,'offset':0,'limit':8192} for path in paths[:8]]
 
     def request_action_scope(self,context):

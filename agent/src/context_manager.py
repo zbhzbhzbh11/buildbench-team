@@ -237,6 +237,18 @@ class ContextManager:
             if gap.get('status') in ('answered','contradicted') and target.get('tool') == 'read_file' and target.get('path') == path:
                 start = target.get('offset',0)
                 ranges.append([start,min(start+target.get('limit',8192),state.get('total') or start+target.get('limit',8192))])
+        # A successful read answering an active question must remain visible
+        # until the model judges it, including while the gap is still open.
+        for gap in self.workflow.get('gaps', []):
+            observation = self.workflow.get('gap_observations', {}).get(gap['id'], {})
+            target = observation.get('target', {})
+            if (target.get('tool') == 'read_file' and target.get('path') == path
+                    and observation.get('source_versions', {}).get(path) == state['sha256']):
+                start = target.get('offset', 0)
+                end = min(start + target.get('limit', 8192), state.get('total') or start + target.get('limit', 8192))
+                for a, b in state['observed_ranges']:
+                    if max(a, start) < min(b, end):
+                        ranges.append([max(a, start), min(b, end)])
         required = []
         for start,end in merged(ranges):
             for piece in pieces:
@@ -254,6 +266,28 @@ class ContextManager:
                     lines.update(int(n) for n in re.findall(r'\blog(?:\s+line)?\s*[:#]?\s*(\d+)\b',item,re.I))
                 elif isinstance(item,dict) and 'line' in item:
                     lines.add(item['line'])
+        return lines
+
+    def _required_log_lines(self):
+        lines = self._cited_log_lines()
+        # A diagnostic diff's changed lines carry the discriminator; a clipped
+        # prefix often contains only its header. Retain bounded observed changes.
+        remaining = 6000
+        for window in reversed(list(self.log_windows.values())):
+            for line in window.get('text', '').splitlines():
+                match = re.match(r'^(\d+): [-+](?![-+]{2})', line)
+                if match and int(match[1]) not in lines and len(line.encode('utf-8')) <= remaining:
+                    lines.add(int(match[1]))
+                    remaining -= len(line.encode('utf-8'))
+        for gap in self.workflow.get('gaps', []):
+            observation = self.workflow.get('gap_observations', {}).get(gap['id'], {})
+            target = observation.get('target', {})
+            if target.get('tool') == 'read_log_window':
+                start = target.get('start', 1)
+                end = start + target.get('count', 40)
+                for window in self.log_windows.values():
+                    lines.update(n for n in map(int, re.findall(r'(?m)^(\d+):', window.get('text', '')))
+                                 if start <= n < end)
         return lines
 
     def _compact_facts(self, facts, byte_limit):
@@ -326,7 +360,7 @@ class ContextManager:
                 # Preserve original causal lines; broad surrounding log text can
                 # be requested again. Keep a short latest excerpt for a new
                 # question without representing omitted lines as visible.
-                cited = self._cited_log_lines()
+                cited = self._required_log_lines()
                 latest = self.log_windows.get(self.latest_log_window,{})
                 recent = set(latest.get('text','').splitlines(keepends=True)[:2])
                 for window in initial['log_windows']:
@@ -357,6 +391,59 @@ class ContextManager:
         self.visible_log_lines = {int(n) for window in initial['log_windows']
             for n in re.findall(r'(?m)^(\d+):',window['text'])}
         self.visible_log_lines.update(x['line'] for x in initial['failure_summary'].get('candidates',[]))
+
+    def ranked_discovered_paths(self):
+        """Preserve log-referenced working files when path lists are bounded."""
+        logs = '\n'.join(x.get('text','') for x in self.initial.get('failure_summary',{}).get('candidates',[]))
+        logs += '\n' + '\n'.join(x.get('text','') for x in self.log_windows.values())
+        prefix = self.initial.get('allowed_prefix','')
+        def rank(path):
+            relative = path[len(prefix):].lstrip('/') if prefix and path.startswith(prefix) else path
+            metadata = '.pc' in path.split('/') or '.git' in path.split('/')
+            return (metadata, relative not in logs, path.rsplit('/',1)[-1] not in logs, path)
+        return sorted(self.discovered_files, key=rank)
+
+    def _finish_facts(self, facts):
+        """Closing needs candidate state and limitations, not editable originals.
+
+        This is a view only. Keep observed evidence and the complete audit for
+        later inspection/resume, but revoke visibility of omitted source text.
+        """
+        initial = facts['initial']
+        initial['case'] = {k:v for k,v in initial.get('case',{}).items()
+                           if k in ('case_id','platform','package')}
+        initial['failure_summary'] = {'candidates': [
+            {k:(v[:600] if isinstance(v,str) else v) for k,v in x.items()
+             if k in ('line','stage','text')}
+            for x in initial.get('failure_summary',{}).get('candidates',[])[:3]]}
+        initial['log_windows'] = []
+        diagnosis = facts['current_diagnosis']
+        facts['current_diagnosis'] = {k:v for k,v in diagnosis.items()
+            if k in ('id','stage','status','hypothesis_status','next_action','next_step')}
+        facts['current_diagnosis']['hypothesis'] = diagnosis.get('hypothesis','')[:1200]
+        facts['current_diagnosis']['missing_information'] = [
+            str(x)[:600] for x in diagnosis.get('missing_information',[])[:8]]
+        facts['candidate'] = {k:v for k,v in facts['candidate'].items()
+            if k in ('baseline_sha256','candidate_sha256','modified_paths','verification_status')}
+        workflow = facts['repair_workflow']
+        facts['repair_workflow'] = {k:v for k,v in workflow.items()
+            if k in ('workflow_phase','expected_next_actions','checkpoint_reason','schema_correction','candidate_state')}
+        facts['repair_workflow']['gaps'] = [
+            {k:(v[:600] if isinstance(v,str) else v) for k,v in gap.items()
+             if k in ('id','question','status','resolution')}
+            for gap in workflow.get('gaps',[])]
+        for name in ('sources','latest_tool_receipts','latest_edit_receipts','knowledge_results',
+                     'discovered_file_paths','log_window_index','observed_log_ranges'):
+            facts.pop(name,None)
+        facts['sources'] = {}
+        facts['observed_evidence_summary'] = {'source_paths':list(self.sources)[:24],
+            'observed_log_ranges':deepcopy(self.log_ranges)}
+        if len(self.sources)>24:
+            facts['observed_evidence_summary']['additional_source_paths']=len(self.sources)-24
+        facts['finish_summary_only'] = True
+        facts['context_rule'] = 'Finish only. Evidence summaries are not source text or proof of repair.'
+        self.visible = {}
+        self.visible_log_lines = set()
 
     def rebuild(self, level, budget):
         quotas = (24000, 8000, 2000)
@@ -432,7 +519,7 @@ class ContextManager:
         # Recent and diagnosis-cited log evidence must survive source activity and
         # removal of native groups. Initial major errors also stay in the summary.
         initial_ids = {f"{self.log_sha256}:{x.get('line_start',1)}" for x in self.initial.get('log_windows', [])}
-        cited = self._cited_log_lines()
+        cited = self._required_log_lines()
         ranked_windows = sorted(windows, key=lambda w: (w['id'] == self.latest_log_window,
             any(w['line_start'] <= line < w['line_end'] for line in cited),
             any(w['id'].startswith(x+':') for x in initial_ids)), reverse=True)
@@ -538,12 +625,15 @@ class ContextManager:
             facts['budget'].update(phase='finalize',workflow_phase='finalize',allowed_tools=['finish'],recommendation=instruction)
             facts['context_rule'] = ('Finish alone from the current candidate and observed evidence. '
                 'Source summaries do not authorize further diagnosis or editing; preserve stale and unverified limitations.')
-        names = sorted(self.discovered_files)
+        names = self.ranked_discovered_paths()
         cap = (120, 40, 15)[level]
         facts['discovered_file_paths'] = names[:cap]
         facts['omitted_discovered_file_paths'] = max(0,len(names)-cap)
         if level == 2:
             self._compact_facts(facts,budget.get('context_history_byte_limit'))
+        if 'final_call' in facts:
+            self._finish_facts(facts)
+            selected, groups, complete_group = {}, [], False
         history = [{'role': 'user', 'content': encoded(facts)}]
         for group in groups:
             history.extend(deepcopy(group['messages']))
