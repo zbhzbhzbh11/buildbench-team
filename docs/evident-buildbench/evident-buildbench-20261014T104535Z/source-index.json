@@ -1,0 +1,596 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "cysignals",
+      "Version": "1.10.2+ds-3build1"
+    },
+    "dsc_sha256": "1d850c1b9cf77a0cf2c9e4e68228709d0baaa45d4fe19c020906421f55987cf2",
+    "source_files": [
+      {
+        "name": "cysignals_1.10.2+ds.orig.tar.xz",
+        "bytes": 49384,
+        "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+      },
+      {
+        "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+        "bytes": 12844,
+        "sha256": "162e6f51dd499ace3cf06885e0792e0723f23f39a6b631617be120d0e92449c3"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libbpp-raa",
+      "Version": "2.4.1-5"
+    },
+    "dsc_sha256": "c93d8ebbbb604fb304a6325b7c8a20115a825782d2b671fdf5bcf2441ca01f77",
+    "source_files": [
+      {
+        "name": "libbpp-raa_2.4.1.orig.tar.gz",
+        "bytes": 83211,
+        "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+      },
+      {
+        "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+        "bytes": 11572,
+        "sha256": "9bdf73f17365d8136db9e76409fec057ea1d9d3a665e8a2f0a865bb15b411125"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libbpp-popgen",
+      "Version": "2.4.1-5"
+    },
+    "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+    "source_files": [
+      {
+        "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+        "bytes": 116874,
+        "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+      },
+      {
+        "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+        "bytes": 18664,
+        "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libbpp-seq",
+      "Version": "2.4.1-6"
+    },
+    "dsc_sha256": "a7de8fde34589eab2959400bba1dc79d28c96022006a543693c0af4114f7ea91",
+    "source_files": [
+      {
+        "name": "libbpp-seq_2.4.1.orig.tar.gz",
+        "bytes": 322620,
+        "sha256": "dbfcb04803e4b7f08f9f159da8a947c91906c3ca8b20683ac193f6dc524d4655"
+      },
+      {
+        "name": "libbpp-seq_2.4.1-6.debian.tar.xz",
+        "bytes": 27804,
+        "sha256": "c05a0753f7945a5fcfc4908d96fb641fd10c0a3cb96401573b7667c3fbe038dc"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libgnomecanvasmm2.6",
+      "Version": "2.26.0-3build1"
+    },
+    "dsc_sha256": "0c2a97c67e7f30658dba6a6e52f9c06e793854b885e9988e3e7e9925ab7134cd",
+    "source_files": [
+      {
+        "name": "libgnomecanvasmm2.6_2.26.0.orig.tar.gz",
+        "bytes": 494500,
+        "sha256": "0fab3ea271df0c4f7b6b32c7eac5a4afb63bc40f778dd32caed31e1c4ee142a4"
+      },
+      {
+        "name": "libgnomecanvasmm2.6_2.26.0-3build1.debian.tar.xz",
+        "bytes": 5828,
+        "sha256": "a442f25e876e45c0d298a0375bbd139bc5d5c6fc81368026e0eeb4d228dcf4e5"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "pyfftw",
+      "Version": "0.11.1-3ubuntu1"
+    },
+    "dsc_sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+    "source_files": [
+      {
+        "name": "pyfftw_0.11.1.orig.tar.gz",
+        "bytes": 144055,
+        "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67"
+      },
+      {
+        "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+        "bytes": 7024,
+        "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/series",
+      "debian/patches/debian-changes-0.11.1-3ubuntu1"
+    ]
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "python-pysam",
+      "Version": "0.15.3+ds-2"
+    },
+    "dsc_sha256": "35a1024234df67aa2cb207ed8ab99f6b27355ffe2858980786dbf633c664cbab",
+    "source_files": [
+      {
+        "name": "python-pysam_0.15.3+ds.orig.tar.xz",
+        "bytes": 1364456,
+        "sha256": "0968a90e5b1d5418d21f94cdb6f43cd9f496f04fdfeefc8bf5b50aae8e2b950d"
+      },
+      {
+        "name": "python-pysam_0.15.3+ds-2.debian.tar.xz",
+        "bytes": 373252,
+        "sha256": "21dbde73c4fc866e73989a5afee9e42e8e105c14d60684d747290a4b242c361b"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libbpp-core",
+      "Version": "2.4.1-6"
+    },
+    "dsc_sha256": "116d6acce1080bb283afdb18c83a7f9fd073881f6d946957b4100c9caf126ca7",
+    "source_files": [
+      {
+        "name": "libbpp-core_2.4.1.orig.tar.gz",
+        "bytes": 361311,
+        "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6"
+      },
+      {
+        "name": "libbpp-core_2.4.1-6.debian.tar.xz",
+        "bytes": 33124,
+        "sha256": "e257117cce372e8a43843b9d3ee276990299742ce9b40341ffa2456788d6606a"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "pyml",
+      "Version": "20211015-1build1"
+    },
+    "dsc_sha256": "c5b51d3a2010a774324dfbda685fcdc49b300b2f321d28fdaa89d40401251f24",
+    "source_files": [
+      {
+        "name": "pyml_20211015.orig.tar.gz",
+        "bytes": 82742,
+        "sha256": "4ef930b3ff8c7c4115b87eabd194795fa1da3aedbebbdcddf82af84eadbb94ab"
+      },
+      {
+        "name": "pyml_20211015-1build1.debian.tar.xz",
+        "bytes": 4796,
+        "sha256": "b0f3c8ecc1c1036cadcbe2c9e15d80c2c52d0d8f54870c8b72e79b8eb6f83a40"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-20211015-1build1",
+      "debian/patches/series"
+    ]
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "python-reportlab",
+      "Version": "3.6.6-1"
+    },
+    "dsc_sha256": "247126d954b32a4665857e65dad01cfc728124522a282922255681ef5b9188f7",
+    "source_files": [
+      {
+        "name": "python-reportlab_3.6.6.orig.tar.gz",
+        "bytes": 4509457,
+        "sha256": "dd1cdb62dc123f5859ca514eb639f70660bdc818c95fb0ee2370a175a0e20ce4"
+      },
+      {
+        "name": "python-reportlab_3.6.6-1.debian.tar.xz",
+        "bytes": 13184,
+        "sha256": "f9a8e4906a1e137b7d8a0a544fb9554cd78dd0e03911a2d81aa026a5baa80129"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "python-reportlab",
+      "Version": "4.0.4-5"
+    },
+    "dsc_sha256": "b6d70715a9dc51610ecb85f88f1dac719ac7f0418b1f9be15daef6c11b1a42e6",
+    "source_files": [
+      {
+        "name": "python-reportlab_4.0.4.orig.tar.gz",
+        "bytes": 3132866,
+        "sha256": "7f70b3b56aff5f11cb4136c51a0f5a56fe6e4c8fbbac7b903076db99a8ef31c1"
+      },
+      {
+        "name": "python-reportlab_4.0.4-5.debian.tar.xz",
+        "bytes": 12572,
+        "sha256": "480786e4f3c743984d186af66778b24f21fe8659a05c2bd80bb295508f5b6f99"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "eegdev",
+      "Version": "0.2-8.1"
+    },
+    "dsc_sha256": "cf30451d38f65c28673cf999c3ea6168d6a329ee497f402cb9012ee9e501cb14",
+    "source_files": [
+      {
+        "name": "eegdev_0.2.orig.tar.bz2",
+        "bytes": 687600,
+        "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714"
+      },
+      {
+        "name": "eegdev_0.2-8.1.debian.tar.xz",
+        "bytes": 11464,
+        "sha256": "7d3f8a3f393f70bc5a80dc11c8df13e206ddf2dbc2361f5a05eeedf66eab14b1"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "golang-github-evanw-esbuild",
+      "Version": "0.14.25-1"
+    },
+    "dsc_sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+    "source_files": [
+      {
+        "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+        "bytes": 1574314,
+        "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236"
+      },
+      {
+        "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+        "bytes": 9160,
+        "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-0.14.25-1",
+      "debian/patches/series"
+    ]
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "golang-v2ray-core",
+      "Version": "4.34.0-3"
+    },
+    "dsc_sha256": "b7bbe4302ecdb443c33624ef87a9b1d9f35a9b6150347547d7b5c84f13ae681b",
+    "source_files": [
+      {
+        "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+        "bytes": 2211084,
+        "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee"
+      },
+      {
+        "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+        "bytes": 18440,
+        "sha256": "0c566157ce08570de812a3e2f90146826b23fc7a157a9af34477b844dd2c2969"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/series",
+      "debian/patches/debian-changes-4.34.0-3"
+    ]
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "rust-blake3",
+      "Version": "1.2.0-1"
+    },
+    "dsc_sha256": "596cc32d09855964b30cbf3e21cf09c73e25071a877d5a66d37bcbc60b1a9297",
+    "source_files": [
+      {
+        "name": "rust-blake3_1.2.0.orig.tar.gz",
+        "bytes": 156645,
+        "sha256": "526c210b4520e416420759af363083471656e819a75e831b8d2c9d5a584f2413"
+      },
+      {
+        "name": "rust-blake3_1.2.0-1.debian.tar.xz",
+        "bytes": 7900,
+        "sha256": "d84bc905119495e2531adf79bdf1bd37fb62b68411012b21362cb4a2d5cd09fc"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "node-re2",
+      "Version": "1.16.0+~cs2.12.8-1"
+    },
+    "dsc_sha256": "0dd38584d5852ba2ee22be020c0f347c3ccfb8c21668299ff2f0bab4fee531c5",
+    "source_files": [
+      {
+        "name": "node-re2_1.16.0+~cs2.12.8.orig-install-artifact-from-github.tar.gz",
+        "bytes": 7499,
+        "sha256": "22cb08cf8d00609798e50d83104e40ac6db8d2ea1c218826894f6d130591569d"
+      },
+      {
+        "name": "node-re2_1.16.0+~cs2.12.8.orig-types-re2.tar.gz",
+        "bytes": 1097,
+        "sha256": "71c7088f1520c32c663c604fa7c5941567e6164e7e608246b8e9d6e14d96e0d5"
+      },
+      {
+        "name": "node-re2_1.16.0+~cs2.12.8.orig.tar.gz",
+        "bytes": 38904,
+        "sha256": "1f59293128e527942e3b5a372bcbf1f73abb3eb767b8a3958718bb67daa8e16b"
+      },
+      {
+        "name": "node-re2_1.16.0+~cs2.12.8-1.debian.tar.xz",
+        "bytes": 16832,
+        "sha256": "ab582fc54de85b760a2f9ec081510a4b2750fbbed0b46e3758e1c5e90b37f1a5"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "lib2geom",
+      "Version": "1.3-1"
+    },
+    "dsc_sha256": "b0d01b728c6d88bb3c09f5381403c1b945f43aa72aa4f4017b8a63ab1063760f",
+    "source_files": [
+      {
+        "name": "lib2geom_1.3.orig.tar.bz2",
+        "bytes": 1275751,
+        "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9"
+      },
+      {
+        "name": "lib2geom_1.3-1.debian.tar.xz",
+        "bytes": 4280,
+        "sha256": "4e26bfb337241b7c8cab8e4550b29bb32390e9259bce599dfef2ad5e9edd124b"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "r-cran-digest",
+      "Version": "0.6.32-1"
+    },
+    "dsc_sha256": "27024132cd4aa705f8eea40f663ae1cd6680f01bb61c59b2700915bcf992f45a",
+    "source_files": [
+      {
+        "name": "r-cran-digest_0.6.32.orig.tar.gz",
+        "bytes": 177411,
+        "sha256": "f319ffc05f017b873ad890026e0d998bc570afe2fe8bf3a23f46e77cc44739b1"
+      },
+      {
+        "name": "r-cran-digest_0.6.32-1.debian.tar.xz",
+        "bytes": 4092,
+        "sha256": "75ba82ab6b43e4563ca614562af669e865db21cd43847110838457cbf6955582"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-0.6.32-1",
+      "debian/patches/series"
+    ]
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "ocaml-sedlex",
+      "Version": "3.2-1build1"
+    },
+    "dsc_sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+    "source_files": [
+      {
+        "name": "ocaml-sedlex_3.2.orig.tar.gz",
+        "bytes": 134560,
+        "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d"
+      },
+      {
+        "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+        "bytes": 4072,
+        "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-3.2-1build1",
+      "debian/patches/series"
+    ]
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "python-jellyfish",
+      "Version": "0.10.0-2"
+    },
+    "dsc_sha256": "83ae726cbb78ea8ebcea83369cf1619f4405eec328ef828bbecf75a39389ae33",
+    "source_files": [
+      {
+        "name": "python-jellyfish_0.10.0.orig.tar.gz",
+        "bytes": 126123,
+        "sha256": "490266aab002c933bcd37a0c877e3e9354f6cc0f008d5322ce28f77490656da8"
+      },
+      {
+        "name": "python-jellyfish_0.10.0-2.debian.tar.xz",
+        "bytes": 4624,
+        "sha256": "6f30d1b73b80557d10e476fbe07d1f31116ae5c398df33623ffd03711793aa81"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "lua-struct",
+      "Version": "0.3-1"
+    },
+    "dsc_sha256": "e446c1cb600b3dccd144eb98a015bb6cacf69ece6b228df029e853b0ac956ead",
+    "source_files": [
+      {
+        "name": "lua-struct_0.3.orig.tar.gz",
+        "bytes": 8534,
+        "sha256": "1669dda189f87cf8b180652411a9974d9327367f762c290962fa0d89530707f6"
+      },
+      {
+        "name": "lua-struct_0.3-1.debian.tar.xz",
+        "bytes": 3328,
+        "sha256": "d60d6d87cbb0fa7ddfbf34fdff86af1dc5d2e1344a8ae4c0765a99ad57ed7d6f"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/series",
+      "debian/patches/debian-changes-0.3-1"
+    ]
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "libunwind",
+      "Version": "1.8.1-0.1"
+    },
+    "dsc_sha256": "e9f2903483288daede2a08bae8bac75ce66f8adff7ba650fc99d7f2c19dd6e12",
+    "source_files": [
+      {
+        "name": "libunwind_1.8.1.orig.tar.gz",
+        "bytes": 958468,
+        "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+      },
+      {
+        "name": "libunwind_1.8.1.orig.tar.gz.asc",
+        "bytes": 833,
+        "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+      },
+      {
+        "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+        "bytes": 24552,
+        "sha256": "dfffde40b879f5dc10f934c8330bb07008f52e9ac0c57b6eb8089759704212ff"
+      }
+    ],
+    "metadata_changes": []
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "kdsoap",
+      "Version": "2.2.0+dfsg-3ubuntu2"
+    },
+    "dsc_sha256": "b4fa0f68d5ce63d5ee0737385c09b42413914a3c6a8d0f05c7d2c008fdbfd837",
+    "source_files": [
+      {
+        "name": "kdsoap_2.2.0+dfsg.orig.tar.xz",
+        "bytes": 692232,
+        "sha256": "d012a22424c9523d93d012f3ef0ac6745395cc34a595188e48fb5e7656c984b1"
+      },
+      {
+        "name": "kdsoap_2.2.0+dfsg-3ubuntu2.debian.tar.xz",
+        "bytes": 11572,
+        "sha256": "b0e290a68357a56f76449c08e524fbb3de319746435061b77aaeb34726eb7431"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-2.2.0+dfsg-3ubuntu2",
+      "debian/patches/series"
+    ]
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "source_origin": "candidate",
+    "status": "verified",
+    "identity": {
+      "Source": "xsimd",
+      "Version": "14.0.0-2ubuntu1"
+    },
+    "dsc_sha256": "f8500642f49bd24d1517ab731df57376a587ebb8ade20f39f887e3143f517694",
+    "source_files": [
+      {
+        "name": "xsimd_14.0.0.orig.tar.gz",
+        "bytes": 306182,
+        "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce"
+      },
+      {
+        "name": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+        "bytes": 20044,
+        "sha256": "d880cd0540eb8bea60043d245f1bc292730089f004ab8925fc698deb98f5317e"
+      }
+    ],
+    "metadata_changes": [
+      "debian/patches/debian-changes-14.0.0-2ubuntu1",
+      "debian/patches/series"
+    ]
+  }
+]
