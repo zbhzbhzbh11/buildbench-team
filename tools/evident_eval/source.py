@@ -105,6 +105,52 @@ def export_worktree(workspace,dest):
     result={'status':'verified','dsc':str(dsc),'dsc_sha256':sha(dsc),'source_files':refs,'identity':identity,
             'candidate_hash':hashlib.sha256(json.dumps(before,sort_keys=True).encode()).hexdigest(),'metadata_changes':changed,'tree_files':len(before)}
     save(dest/'source-audit.json',result);return result
+
+def export_original_source(workspace,dest):
+    """Export the checked input source when a repaired quilt tree is not packageable."""
+    workspace=pathlib.Path(workspace);dest=pathlib.Path(dest)
+    audit_path=dest/'source-audit.json'
+    if dest.exists():
+        if not audit_path.is_file():raise ValueError('preserve_existing_original_export')
+        audit=json.loads(audit_path.read_text())
+        if audit.get('status')!='verified' or audit.get('source_origin')!='original':raise ValueError('original_export_audit_invalid')
+        expected=hashlib.sha256(json.dumps(inventory(workspace/'original-source'),sort_keys=True).encode()).hexdigest()
+        dsc=pathlib.Path(audit.get('dsc',''))
+        if audit.get('candidate_hash')!=expected or dsc.parent.resolve()!=dest.resolve() or not dsc.is_file() or sha(dsc)!=audit.get('dsc_sha256'):
+            raise ValueError('original_export_artifact_changed')
+        for ref in audit.get('source_files',[]):
+            name=ref.get('name','')
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_original_source_name')
+            p=dest/name
+            if not p.is_file() or p.is_symlink() or p.stat().st_size!=ref.get('bytes') or sha(p)!=ref.get('sha256'):
+                raise ValueError('original_export_artifact_changed')
+        return audit
+    dest.mkdir(parents=True)
+    source=workspace/'input/source';dscs=list(source.glob('*.dsc'))
+    if len(dscs)!=1:raise ValueError('expected_one_original_dsc')
+    dsc=dscs[0];shutil.copy2(dsc,dest/dsc.name);text=dsc.read_text()
+    identity={f:re.search('^'+f+r':\s*(.+)$',text,re.M)[1].strip() for f in ('Source','Version')}
+    case=json.loads((workspace/'input/case.json').read_text())
+    if identity!={'Source':case['package']['name'],'Version':case['package']['version']}:raise ValueError('original_package_identity_changed')
+    refs=[];reading=False
+    for line in text.splitlines():
+        if line=='Checksums-Sha256:':reading=True;continue
+        if reading and not line.startswith(' '):break
+        if reading:
+            digest,size,name=line.split()
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_original_source_name')
+            p=source/name
+            if not p.is_file() or p.is_symlink() or p.stat().st_size!=int(size) or sha(p)!=digest:raise ValueError('original_dsc_checksum_mismatch')
+            shutil.copy2(p,dest/name);refs.append({'name':name,'bytes':int(size),'sha256':digest})
+    if not refs:raise ValueError('missing_original_source_files')
+    command(['dpkg-source','-x',dsc.name,'roundtrip'],dest,dest/'roundtrip.log')
+    before=inventory(workspace/'original-source');after=inventory(dest/'roundtrip')
+    if before!=after:raise ValueError('original_source_roundtrip_mismatch')
+    result={'status':'verified','source_origin':'original','dsc':str(dest/dsc.name),'dsc_sha256':sha(dsc),
+            'source_files':refs,'identity':identity,'candidate_hash':hashlib.sha256(json.dumps(before,sort_keys=True).encode()).hexdigest(),
+            'metadata_changes':[],'tree_files':len(before)}
+    save(audit_path,result);return result
+
 def make_bundle(exports,target,suite_id='development-recommended-v1'):
     target=pathlib.Path(target)
     if target.exists():raise ValueError('preserve_existing_bundle')

@@ -1,8 +1,12 @@
 """Single-writer host queue. No diagnosis and no host-written repair patches."""
 import argparse, csv, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, zipfile
-from .source import prepare_case, export_worktree, make_bundle, save, sha, inventory, clean_replay
+from .source import prepare_case, export_worktree, export_original_source, make_bundle, save, sha, inventory, clean_replay
 REPO=pathlib.Path(__file__).resolve().parents[2]
 ROOT=REPO.parents[1]
+SOURCE_EXPORT_CASE_FAILURES={
+    'source_command_failed','expected_one_export_dsc','package_identity_changed','dsc_checksum_mismatch',
+    'missing_source_files','roundtrip_file_or_mode_changed','patch_sequence_changed'
+}
 
 def git(*args):
     marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1]
@@ -18,6 +22,9 @@ def credentials():
 def package_path(run):
     config=json.loads((run/'run-config.json').read_text())
     return run/config.get('agent_package','agent-0.1.0.zip')
+def budget_ledger_path(run,config):
+    path=pathlib.Path(config.get('ledger_path',pathlib.Path(run)/'model-ledger.json'))
+    return path if path.is_absolute() else pathlib.Path(run)/path
 def snapshot(run,native):
     package=package_path(run);dest=native/('agent-'+sha(package)[:16])
     if not dest.exists():
@@ -27,13 +34,14 @@ def snapshot(run,native):
         for name in z.namelist():
             if not name.endswith('/') and (dest/name).read_bytes()!=z.read(name):raise ValueError('snapshot_package_mismatch')
     return dest
-def require_freeze(config,package,case_ids,current_commit):
+def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if config.get('frozen') is not True:raise ValueError('evaluation_requires_freeze')
     if config.get('code_commit')!=current_commit or config.get('package_sha256')!=sha(package) or config.get('case_ids')!=case_ids:raise ValueError('frozen_identity_mismatch')
     if config.get('mode') not in ('competition','development'):raise ValueError('frozen_mode_invalid')
     expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':16000,'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
+    if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
 def recover_completed(workspace,cid):
     p=workspace/'output/case-result.json'
     if not p.is_file():raise ValueError('partial_agent_preserved_requires_recovery_audit:'+cid)
@@ -50,7 +58,24 @@ def finish_export(workspace,native,scope,cid):
             if a['candidate_hash']!=h:raise ValueError('completed_candidate_changed')
             return a
     # Preserve a partial export and create an additional export attempt; never rerun the Agent.
-    return export_worktree(workspace,native/scope/(cid+'-export-%03d'%(len(attempts)+1)))
+    destination=native/scope/(cid+'-export-%03d'%(len(attempts)+1))
+    try:
+        return export_worktree(workspace,destination)
+    except ValueError as exc:
+        message=str(exc);code=message.split(':',1)[0]
+        if code not in SOURCE_EXPORT_CASE_FAILURES:raise
+        log=message.split(':',1)[1] if code=='source_command_failed' else str(destination/('roundtrip.log' if code.startswith('roundtrip') or code.startswith('patch_sequence') else 'source-build.log'))
+        return {'status':'failed','error':code,'message':message,'log':log}
+
+def record_source_export(result,workspace,native,scope,cid):
+    export=finish_export(workspace,native,scope,cid);result['source_export']=export
+    result['source_validation']=export['status']
+    if export['status']=='verified':
+        result['bundle_export']=export;result['bundle_source_origin']='candidate'
+    else:
+        result['bundle_export']=export_original_source(workspace,native/scope/(cid+'-original-export'))
+        result['bundle_source_origin']='original_fallback'
+    return result
 def stage_agent(run):
     import re
     config=json.loads((run/'run-config.json').read_text())
@@ -69,7 +94,7 @@ def smoke(run,native):
     save(root/'input/case.json',{'case_id':'generic-smoke','platform':{'source_arch':'aarch64','target_arch':'x86_64'},'release':{'version':'synthetic-smoke'}})
     (root/'work/repo/message.py').write_text('def message():\n    return "Helo"\n')
     (root/'input/initial-build.log').write_text('test_message.py:1: AssertionError: expected message() == "Hello" but got "Helo". Read message.py, correct this spelling, then finish.\n')
-    env={**os.environ,'BB_WORKSPACE':str(root),'DEEPSEEK_API_KEY':credentials(),'EVIDENT_LEDGER':str(run/'model-ledger.json')}
+    env={**os.environ,'BB_WORKSPACE':str(root),'DEEPSEEK_API_KEY':credentials(),'EVIDENT_LEDGER':str(budget_ledger_path(run,config))}
     with (run/'smoke-entrypoint.log').open('wb') as f:
         proc=subprocess.run([sys.executable,'-m','src.main'],cwd=agent,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
     result=json.loads((root/'output/case-result.json').read_text());protocol=json.loads((root/'output/agent-result.json').read_text())
@@ -86,6 +111,7 @@ def freeze(run,native,mode):
     config.update(frozen=True,mode=mode,code_commit=git('rev-parse','HEAD'),package_sha256=sha(package_path(run)),
                   native_root=str(native),max_build_attempts=3 if mode=='development' else 0,max_tool_rounds_per_attempt=30,stagnation_rounds=7,
                   per_case_cost_limit=None,build_timeout_seconds=3600)
+    config.setdefault('ledger_path',str((run/'model-ledger.json').resolve()))
     config['mode_reason']='Native Linux/Docker and target images available; generic apt-based host builder, not official frozen dependency environment. Environment faults recorded separately.' if mode=='development' else 'Only partial locked development environments available; competition one-pass mode, official webpage validates all final trees.'
     save(run/'run-config.json',config);save(run/'freeze.json',config)
     save(run/'pending.json',{cid:{'status':'pending'} for cid in config['case_ids']})
@@ -98,8 +124,10 @@ def run_cases(run,native,ids,pilot=False):
     from src.provider import Provider
     from .validator import Builder
     config=json.loads((run/'run-config.json').read_text());fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
-    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(run/'model-ledger.json',30)
-    if not pilot:require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'))
+    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(budget_ledger_path(run,config),30)
+    if not pilot:
+        freeze_config=json.loads((run/'freeze.json').read_text())
+        require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'),freeze_config)
     scope=config.get('pilot_run_id','pilot') if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
     key=credentials()
     for cid in ids:
@@ -120,8 +148,8 @@ def run_cases(run,native,ids,pilot=False):
             workspace=str(workspace),official_status='not_submitted',original_control='public historical failure log; local same-environment original control absent')
         save(workspace/'output/case-result.json',result)
         result['clean_replay']=clean_replay(workspace,workspace/'output/clean-replay')
-        export=finish_export(workspace,native,scope,cid);result['source_export']=export
-        result['source_validation']='verified';rows.append(result);save(status_path,rows);save(workspace/'output/case-result.json',result)
+        record_source_export(result,workspace,native,scope,cid)
+        rows.append(result);save(status_path,rows);save(workspace/'output/case-result.json',result)
         save(run/'ledger-summary.json',after)
         print(scope,cid,result['model_status'],result['candidate_status'],result['build_status'],result['http_calls'],result['cost_cny'],flush=True)
         if not pilot:
@@ -131,9 +159,11 @@ def run_cases(run,native,ids,pilot=False):
 def bundle(run,native):
     config=json.loads((run/'run-config.json').read_text());rows=json.loads((run/'fixed24-results.json').read_text())
     if len(rows)!=24 or {x['case_id'] for x in rows}!=set(config['case_ids']):raise ValueError('fixed24_incomplete')
-    exports=[(x['case_id'],x['source_export']) for x in rows]
+    exports=[(x['case_id'],x.get('bundle_export') or x['source_export']) for x in rows]
     path=ROOT/'submissions/development-validation'/run.name/(run.name+'.zip')
-    result=make_bundle(exports,path);save(run/'bundle.json',result);print(result,flush=True)
+    result=make_bundle(exports,path)
+    result['original_fallback_case_ids']=[x['case_id'] for x in rows if x.get('bundle_source_origin')=='original_fallback']
+    save(run/'bundle.json',result);print(result,flush=True)
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=['stage','smoke','pilot','freeze','evaluate','bundle']);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--mode',choices=['competition','development'],default='development');args=p.parse_args()
     run=args.run.resolve();native=pathlib.Path.home()/run.name;native.mkdir(exist_ok=True)

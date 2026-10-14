@@ -1,6 +1,49 @@
 import pathlib,tempfile,unittest,json,hashlib
 from tools.evident_eval.runner import require_freeze, recover_completed,stage_agent
 class Resume(unittest.TestCase):
+    def test_finish_export_records_case_level_source_package_failure(self):
+        from unittest.mock import patch
+        from tools.evident_eval.runner import finish_export
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);log=p/'partial-export/source-build.log'
+            error=ValueError('source_command_failed:'+str(log))
+            with patch('tools.evident_eval.runner.export_worktree',side_effect=error):
+                result=finish_export(p/'workspace',p/'native','fixed24','case-a')
+            self.assertEqual(result['status'],'failed')
+            self.assertEqual(result['error'],'source_command_failed')
+            self.assertEqual(result['log'],str(log))
+    def test_failed_candidate_export_is_kept_and_uses_explicit_original_fallback(self):
+        from unittest.mock import patch
+        from tools.evident_eval.runner import record_source_export
+        failure={'status':'failed','error':'source_command_failed','log':'failed.log'}
+        fallback={'status':'verified','source_origin':'original','dsc':'baseline.dsc','source_files':[]}
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);result={'candidate_status':'modified'}
+            with patch('tools.evident_eval.runner.finish_export',return_value=failure):
+                with patch('tools.evident_eval.runner.export_original_source',return_value=fallback) as export_original:
+                    record_source_export(result,p/'workspace',p/'native','fixed24','case-a')
+            self.assertEqual(result['source_export'],failure)
+            self.assertEqual(result['source_validation'],'failed')
+            self.assertEqual(result['bundle_export'],fallback)
+            self.assertEqual(result['bundle_source_origin'],'original_fallback')
+            export_original.assert_called_once()
+    def test_followup_run_can_continue_the_existing_budget_ledger(self):
+        from tools.evident_eval.runner import budget_ledger_path
+        with tempfile.TemporaryDirectory() as t:
+            run=pathlib.Path(t)/'new-run';shared=pathlib.Path(t)/'original-run/model-ledger.json'
+            self.assertEqual(budget_ledger_path(run,{}),run/'model-ledger.json')
+            self.assertEqual(budget_ledger_path(run,{'ledger_path':str(shared)}),shared)
+    def test_frozen_run_cannot_switch_to_a_fresh_budget_ledger(self):
+        from tools.evident_eval.runner import require_freeze
+        with tempfile.TemporaryDirectory() as t:
+            package=pathlib.Path(t)/'package';package.write_bytes(b'a')
+            config={'frozen':True,'code_commit':'commit','package_sha256':hashlib.sha256(b'a').hexdigest(),
+                    'case_ids':['a'],'mode':'development','max_tool_rounds_per_attempt':30,'max_output_tokens':16000,
+                    'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7,'max_build_attempts':3,
+                    'ledger_path':'/existing/model-ledger.json'}
+            frozen={**config,'ledger_path':'/fresh/model-ledger.json'}
+            with self.assertRaisesRegex(ValueError,'frozen_ledger_path_changed'):
+                require_freeze(config,package,['a'],'commit',frozen)
     def test_git_identity_uses_existing_repo_after_caller_cwd_disappears(self):
         import os,subprocess
         from unittest.mock import patch
