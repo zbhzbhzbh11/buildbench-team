@@ -88,3 +88,17 @@ class Controller(unittest.TestCase):
         p.request([{'role':'user','content':'x'}],[],'test')
         self.assertEqual(seen[0]['model'],'deepseek-flash');self.assertEqual(l.summary()['reserved_cny'],0)
         self.assertAlmostEqual(l.summary()['spent_cny'],.00012)
+    def test_provider_settles_verified_cache_at_peak_cached_price(self):
+        l=Ledger(self.root/'ledger',30)
+        def transport(data):
+            r=response(call('finish',{'summary':'x'}));r['usage']['input_tokens_details']={'cached_tokens':15};return r
+        p=Provider('key',l,self.root/'output',transport=transport,retries=0)
+        p.request([{'role':'user','content':'x'}],[],'test')
+        self.assertAlmostEqual(l.summary()['spent_cny'],.0000906)
+    def test_invalid_cache_count_keeps_no_cache_upper_cost(self):
+        l=Ledger(self.root/'ledger',30)
+        def transport(data):
+            r=response(call('finish',{'summary':'x'}));r['usage']['input_tokens_details']={'cached_tokens':21};return r
+        p=Provider('key',l,self.root/'output',transport=transport,retries=0)
+        p.request([{'role':'user','content':'x'}],[],'test')
+        self.assertAlmostEqual(l.summary()['spent_cny'],.00012)

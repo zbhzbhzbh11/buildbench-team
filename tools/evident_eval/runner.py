@@ -7,7 +7,7 @@ ROOT=REPO.parents[1]
 def git(*args):
     marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1]
     if d.startswith('D:'):d='/mnt/d'+d[2:]
-    return subprocess.check_output(['git','--git-dir='+d,'--work-tree='+str(REPO),*args]).decode().strip()
+    return subprocess.check_output(['git','--git-dir='+d,'--work-tree='+str(REPO),*args],cwd=REPO).decode().strip()
 def credentials():
     import re,shlex
     p=pathlib.Path.home()/'.config/buildbench';text=(p/'deepseek-env.sh').read_text()

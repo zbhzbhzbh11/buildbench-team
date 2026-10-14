@@ -1,4 +1,4 @@
-# EvidenT Build-Bench 0.1.1
+# EvidenT Build-Bench 0.1.2
 
 Independent Debian competition adaptation of zcyyc/EvidenT, upstream commit
 5eb128f95159edd91aa86ec0c02c7828f03b70ac (MIT; license in src/LICENSE).
@@ -14,7 +14,9 @@ official DeepSeek Responses deepseek-flash, reasoning effort none.
 
 EVIDENT_LEDGER optionally points to one persistent external ledger shared across
 smoke, pilots and evaluation. Default limit30CNY, peak no-cache input2/output8
-per million; accounting is a conservative estimate, not a provider invoice.
+per million. Verified input cache hits settle at peak0.04/million; absent/invalid
+cache metadata settles at no-cache price. Prior no-cache debits remain intact.
+Accounting is a conservative estimate, not a provider invoice.
 Unknown usage retains the entire reserved maximum. No cumulative HTTP/token cap.
 Never package credentials, runtime ledgers or source Case archives.
 

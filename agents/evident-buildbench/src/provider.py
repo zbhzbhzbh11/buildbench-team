@@ -42,7 +42,10 @@ class Provider:
             (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
             usage=result.get('usage')
             if isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
-                cost=(Decimal(usage['input_tokens'])*2+Decimal(usage['output_tokens'])*8)/1000000
+                details=usage.get('input_tokens_details')
+                cached=details.get('cached_tokens') if isinstance(details,dict) else None
+                if type(cached)!=int or not 0<=cached<=usage['input_tokens']:cached=0
+                cost=(Decimal(usage['input_tokens']-cached)*2+Decimal(cached)*Decimal('0.04')+Decimal(usage['output_tokens'])*8)/1000000
                 self.ledger.settle(ticket,cost,usage)
             parse_response(result)
             return result

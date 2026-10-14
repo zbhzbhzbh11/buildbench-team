@@ -1,6 +1,18 @@
 import pathlib,tempfile,unittest,json,hashlib
 from tools.evident_eval.runner import require_freeze, recover_completed,stage_agent
 class Resume(unittest.TestCase):
+    def test_git_identity_uses_existing_repo_after_caller_cwd_disappears(self):
+        import os,subprocess
+        from unittest.mock import patch
+        from tools.evident_eval.runner import git
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);base=p/'base';repo=p/'work';repo.mkdir()
+            subprocess.run(['git','init',str(base)],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+            (repo/'.git').write_text('gitdir: '+str(base/'.git')+'\n');dead=p/'dead';dead.mkdir();previous=os.getcwd()
+            try:
+                os.chdir(dead);dead.rmdir()
+                with patch('tools.evident_eval.runner.REPO',repo):self.assertEqual(git('status','--porcelain'),'')
+            finally:os.chdir(previous)
     def test_stage_uses_agent_version_not_protocol_schema_version(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as t:
