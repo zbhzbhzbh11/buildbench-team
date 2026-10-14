@@ -1,0 +1,124 @@
+"""Adapted EvidenT analysis → full-file editing → feedback → next attempt loop.
+
+Upstream: zcyyc/EvidenT client.py/server.py, MIT, copyright 2026 EvidenT authors.
+MCP is replaced by an in-process dispatcher; there is no second repair controller.
+"""
+import json, pathlib, time
+from .file_tools import Files, inventory, tree_hash
+from .evidence import EvidenceState
+from .debian_tools import metadata, log_excerpt
+from .provider import parse_response
+from .budget import BudgetExceeded
+from .feedback import unavailable
+
+PARAMETERS={
+ 'get_file_content_tool':{'file_path':'string'},
+ 'get_structure_of_files':{'path':'string'},
+ 'search_files':{'query':'string','path':'string'},
+ 'modify_file_tool':{'file_path':'string','new_content':'string','expected_hash':'string'},
+ 'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
+ 'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
+ 'check_build_result':{},'finish':{'summary':'string'}}
+DESCRIPTIONS={
+ 'get_file_content_tool':'Read a full UTF8 file. Returns current hash for guarded full-file editing.',
+ 'get_structure_of_files':'List immediate directory entries; paths relative to source root.',
+ 'search_files':'Find literal text with file and line references, returns at most100 hits.',
+ 'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality.',
+ 'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',
+ 'read_log':'Read exact original log lines by one-based inclusive range, up to2001 lines.',
+ 'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
+ 'arch_knowledge_search_tool':'Get source-attributed applicable architecture references. May return no matches.',
+ 'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
+ 'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.'}
+def specs(names=None):
+    return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
+
+class AutoRepairClient:
+    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
+        self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
+        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
+        self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
+        self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
+                                  'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
+        self.events=[];self.builds=0
+    def verify(self):
+        h=tree_hash(self.context.repo)
+        if self.context.mode!='development' or self.backend is None:return unavailable(h)
+        if self.builds>=self.max_builds:return {**unavailable(h),'reason':'build_attempt_limit'}
+        self.builds+=1;feedback=self.backend(h)
+        self.state.update_feedback(feedback,h)
+        return feedback
+    def dispatch(self,name,raw):
+        try:
+            args=json.loads(raw)
+            if name not in PARAMETERS or not isinstance(args,dict) or set(args)!=set(PARAMETERS[name]):raise ValueError('schema_mismatch')
+            for k,v in args.items():
+                if type(v)!=({'string':str,'integer':int}[PARAMETERS[name][k]]):raise ValueError('invalid_type')
+        except (ValueError,TypeError):return {'success':False,'error':'invalid_arguments','required':PARAMETERS.get(name)}
+        try:
+            if name=='get_file_content_tool':r=self.files.read(args['file_path'])
+            elif name=='get_structure_of_files':r=self.files.list(args['path'])
+            elif name=='search_files':r=self.files.search(**args)
+            elif name=='modify_file_tool':
+                r=self.files.replace(args['file_path'],args['new_content'],args['expected_hash']);self.state.edited(r,tree_hash(self.context.repo))
+            elif name=='dependency_constrain_tool':r=metadata(self.files)
+            elif name=='arch_knowledge_search_tool':r={'matches':self.state.knowledge,'history_case_library':'disabled_pending_overlap_review'}
+            elif name in ('log_anomaly_detection_tool','read_log'):
+                r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
+            elif name=='check_build_result':r=self.verify()
+            else:r={'success':True,'finish':True,'summary':args['summary']}
+            if name in ('dependency_constrain_tool','get_structure_of_files','search_files'):
+                self.state.findings[name+json.dumps(args,sort_keys=True)]={'candidate_hash':tree_hash(self.context.repo),'result':r}
+            return r
+        except (OSError,ValueError,UnicodeError) as e:return {'success':False,'error':type(e).__name__,'reason':str(e)[:300]}
+    def run(self):
+        status='round_limit';reason='tool_round_limit';start=time.monotonic();stop=False
+        prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
+        attempts=self.max_builds if self.context.mode=='development' else 1
+        for attempt in range(1,attempts+1):
+            items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
+                'case_id':self.context.case_id,'source_arch':self.context.source_arch,'target_arch':self.context.target_arch,
+                'mode':self.context.mode,'build_attempt':attempt,'evidence':self.state.current(tree_hash(self.context.repo))},ensure_ascii=False)}]
+            stagnant=0;force_finish=False
+            for turn in range(self.max_rounds+1):
+                if turn==self.max_rounds:force_finish=True
+                try:
+                    response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
+                    calls=parse_response(response)
+                except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
+                except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
+                before=tree_hash(self.context.repo);items.extend(response['output'])
+                self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
+                finish=False;built=False
+                for c in calls:
+                    if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
+                    else:result=self.dispatch(c['name'],c['arguments'])
+                    self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
+                    items.append({'type':'function_call_output','call_id':c['call_id'],'output':json.dumps(result,ensure_ascii=False)})
+                    if result.get('finish') if isinstance(result,dict) else False:finish=True
+                    if c['name']=='check_build_result' and isinstance(result,dict) and result.get('status')!='unverified':built=True
+                current=self.state.current(tree_hash(self.context.repo))
+                if current['current_build_status']=='success':status='build_verified';reason='external_build_artifacts_verified';stop=True;break
+                if finish:
+                    status='completed';reason='model_finish'
+                    if self.context.mode=='development' and tree_hash(self.context.repo)!=self.initial_hash and current['current_build_status']=='unverified':
+                        try:self.verify();built=True
+                        except Exception as e:status='environment_error';reason=type(e).__name__;stop=True;break
+                    break
+                if built:status='build_failed';reason='external_build_failed';break
+                if force_finish:status='stalled';reason='legal_finish_not_returned';stop=True;break
+                stagnant=stagnant+1 if before==tree_hash(self.context.repo) else 0
+                if stagnant>=self.stagnation:force_finish=True
+                if not calls:items.append({'role':'user','content':'Return an actual declared tool call or finish; prose does not complete the run.'})
+            current=self.state.current(tree_hash(self.context.repo))
+            if stop or current['current_build_status']=='success' or self.context.mode!='development' or self.builds>=self.max_builds:break
+            if status=='completed' and current['current_build_status']=='unverified':break
+        final=inventory(self.context.repo);changed=sorted(n for n in set(final)|set(self.initial) if final.get(n)!=self.initial.get(n))
+        result={'case_id':self.context.case_id,'mode':self.context.mode,'model_status':status,
+                'candidate_status':'modified' if changed else 'unchanged','changed_paths':changed,'candidate_hash':tree_hash(self.context.repo),
+                'initial_hash':self.initial_hash,'build_status':self.state.current(tree_hash(self.context.repo))['current_build_status'] if changed or self.builds else 'unverified',
+                'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(time.monotonic()-start,3),'worktree':str(self.context.repo)}
+        self.context.output.mkdir(parents=True,exist_ok=True)
+        for name,value in [('case-result.json',result),('evidence-state.json',self.state.current(tree_hash(self.context.repo))),('trajectory.json',self.events)]:
+            (self.context.output/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        return result

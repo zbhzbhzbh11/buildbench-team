@@ -1,0 +1,49 @@
+"""One metered provider for the main loop and any analysis calls."""
+import json, time, urllib.request
+from decimal import Decimal
+from .budget import BudgetExceeded
+
+def parse_response(response):
+    if response.get('status')!='completed':raise ValueError('response_not_completed')
+    output=response.get('output')
+    if not isinstance(output,list):raise ValueError('missing_response_output')
+    calls=[x for x in output if x.get('type')=='function_call'];ids=[]
+    for c in calls:
+        if not isinstance(c.get('call_id'),str) or not c['call_id'] or c['call_id'] in ids:raise ValueError('invalid_call_pairing')
+        ids.append(c['call_id'])
+        if not isinstance(c.get('name'),str) or not isinstance(c.get('arguments'),str):raise ValueError('invalid_call_format')
+    return calls
+
+class Provider:
+    def __init__(self,key,ledger,trace,transport=None,retries=2,max_output=16000,timeout=180):
+        if not key:raise ValueError('credential_unavailable')
+        self.key=key;self.ledger=ledger;self.trace=trace;self.transport=transport or self.http
+        self.retries=retries;self.max_output=max_output;self.timeout=timeout
+    def http(self,data):
+        req=urllib.request.Request('https://api.deepseek.com/responses',data=data,
+            headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
+        with urllib.request.urlopen(req,timeout=self.timeout) as r:return json.loads(r.read())
+    def request(self,items,tools,stage,force=None):
+        payload={'model':'deepseek-flash','input':items,'tools':tools,'max_output_tokens':self.max_output,
+                 'reasoning':{'effort':'none'},'stream':False}
+        if force:payload['tool_choice']={'type':'function','name':force}
+        raw=json.dumps(payload,ensure_ascii=False).encode('utf-8')
+        reserve=(Decimal(len(raw)+8192)*2+Decimal(self.max_output)*8)/1000000
+        for attempt in range(self.retries+1):
+            ticket=self.ledger.reserve(reserve,stage)
+            self.trace.mkdir(parents=True,exist_ok=True)
+            (self.trace/(ticket+'-request.json')).write_bytes(raw)
+            try:
+                result=self.transport(raw)
+            except Exception as exc:
+                (self.trace/(ticket+'-error.json')).write_text(json.dumps({'type':type(exc).__name__,'usage':'unknown_reservation_retained'}))
+                if attempt==self.retries:raise
+                time.sleep(min(2**attempt,4));continue
+            (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
+            usage=result.get('usage')
+            if isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
+                cost=(Decimal(usage['input_tokens'])*2+Decimal(usage['output_tokens'])*8)/1000000
+                self.ledger.settle(ticket,cost,usage)
+            parse_response(result)
+            return result
+        raise RuntimeError('unreachable')

@@ -1,0 +1,135 @@
+"""Single-writer host queue. No diagnosis and no host-written repair patches."""
+import argparse, csv, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, zipfile
+from .source import prepare_case, export_worktree, make_bundle, save, sha, inventory, clean_replay
+REPO=pathlib.Path(__file__).resolve().parents[2]
+ROOT=REPO.parents[1]
+
+def git(*args):
+    marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1]
+    if d.startswith('D:'):d='/mnt/d'+d[2:]
+    return subprocess.check_output(['git','--git-dir='+d,'--work-tree='+str(REPO),*args]).decode().strip()
+def credentials():
+    import re,shlex
+    p=pathlib.Path.home()/'.config/buildbench';text=(p/'deepseek-env.sh').read_text()
+    for name,value in [('BB_DEV_MODEL_NAME','deepseek-flash'),('BB_DEV_MODEL_BASE_URL','https://api.deepseek.com')]:
+        m=re.search(r'^\s*(?:export\s+)?'+name+'=(.*)$',text,re.M)
+        if not m or shlex.split(m[1],comments=True)!=[value]:raise ValueError('configured_profile_changed')
+    return (p/'deepseek.key').read_text().strip()
+def snapshot(run,native):
+    package=run/'agent-0.1.0.zip';dest=native/'agent'
+    if not dest.exists():
+        dest.mkdir(parents=True)
+        with zipfile.ZipFile(package) as z:z.extractall(dest)
+    with zipfile.ZipFile(package) as z:
+        for name in z.namelist():
+            if not name.endswith('/') and (dest/name).read_bytes()!=z.read(name):raise ValueError('snapshot_package_mismatch')
+    return dest
+def require_freeze(config,package,case_ids,current_commit):
+    if config.get('frozen') is not True:raise ValueError('evaluation_requires_freeze')
+    if config.get('code_commit')!=current_commit or config.get('package_sha256')!=sha(package) or config.get('case_ids')!=case_ids:raise ValueError('frozen_identity_mismatch')
+    if config.get('mode') not in ('competition','development'):raise ValueError('frozen_mode_invalid')
+    expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':16000,'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
+    if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
+    if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
+def recover_completed(workspace,cid):
+    p=workspace/'output/case-result.json'
+    if not p.is_file():raise ValueError('partial_agent_preserved_requires_recovery_audit:'+cid)
+    result=json.loads(p.read_text())
+    if result.get('case_id')!=cid or not result.get('model_status'):raise ValueError('completed_result_invalid')
+    return result
+def finish_export(workspace,native,scope,cid):
+    attempts=sorted((native/scope).glob(cid+'-export-*'))
+    for p in attempts:
+        audit=p/'source-audit.json'
+        if audit.is_file():
+            a=json.loads(audit.read_text())
+            h=hashlib.sha256(json.dumps(inventory(workspace/'work/repo'),sort_keys=True).encode()).hexdigest()
+            if a['candidate_hash']!=h:raise ValueError('completed_candidate_changed')
+            return a
+    # Preserve a partial export and create an additional export attempt; never rerun the Agent.
+    return export_worktree(workspace,native/scope/(cid+'-export-%03d'%(len(attempts)+1)))
+def stage_agent(run):
+    dest=run/'submission-source'
+    if dest.exists():raise ValueError('preserve_existing_submission_stage')
+    dest.mkdir(parents=True);agent=REPO/'agents/evident-buildbench'
+    for name in ['agent.yaml','requirements.lock','README.md']:shutil.copy2(agent/name,dest/name)
+    shutil.copytree(agent/'src',dest/'src',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+    return dest
+def smoke(run,native):
+    agent=snapshot(run,native);root=native/'smoke';(root/'input').mkdir(parents=True);(root/'work/repo').mkdir(parents=True);(root/'output').mkdir()
+    save(root/'input/case.json',{'case_id':'generic-smoke','platform':{'source_arch':'aarch64','target_arch':'x86_64'},'release':{'version':'synthetic-smoke'}})
+    (root/'work/repo/message.py').write_text('def message():\n    return "Helo"\n')
+    (root/'input/initial-build.log').write_text('test_message.py:1: AssertionError: expected message() == "Hello" but got "Helo". Read message.py, correct this spelling, then finish.\n')
+    env={**os.environ,'BB_WORKSPACE':str(root),'DEEPSEEK_API_KEY':credentials(),'EVIDENT_LEDGER':str(run/'model-ledger.json')}
+    with (run/'smoke-entrypoint.log').open('wb') as f:
+        proc=subprocess.run([sys.executable,'-m','src.main'],cwd=agent,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
+    result=json.loads((root/'output/case-result.json').read_text());protocol=json.loads((root/'output/agent-result.json').read_text())
+    actual=(root/'work/repo/message.py').read_text();compile(actual,'message.py','exec');ns={};exec(actual,ns)
+    passed=proc.returncode==0 and result['model_status']=='completed' and ns['message']()=='Hello' and result['candidate_status']=='modified'
+    save(run/'smoke-report.json',{'passed':passed,'exit_code':proc.returncode,'result':result,'protocol':protocol,'workspace':str(root),'package_sha256':sha(run/'agent-0.1.0.zip')})
+    if not passed:raise ValueError('real_smoke_not_passed')
+    print('real smoke passed',result['budget'],flush=True)
+def freeze(run,native,mode):
+    config=json.loads((run/'run-config.json').read_text())
+    if config['frozen']:raise ValueError('configuration_already_frozen')
+    config.update(frozen=True,mode=mode,code_commit=git('rev-parse','HEAD'),package_sha256=sha(run/'agent-0.1.0.zip'),
+                  native_root=str(native),max_build_attempts=3 if mode=='development' else 0,max_tool_rounds_per_attempt=30,stagnation_rounds=7,
+                  per_case_cost_limit=None,build_timeout_seconds=3600)
+    config['mode_reason']='Native Linux/Docker and target images available; generic apt-based host builder, not official frozen dependency environment. Environment faults recorded separately.' if mode=='development' else 'Only partial locked development environments available; competition one-pass mode, official webpage validates all final trees.'
+    save(run/'run-config.json',config);save(run/'freeze.json',config)
+    save(run/'pending.json',{cid:{'status':'pending'} for cid in config['case_ids']})
+    return config
+def run_cases(run,native,ids,pilot=False):
+    agent=snapshot(run,native);sys.path.insert(0,str(agent))
+    from src.case_adapter import CaseContext
+    from src.controller import AutoRepairClient
+    from src.budget import Ledger
+    from src.provider import Provider
+    from .validator import Builder
+    config=json.loads((run/'run-config.json').read_text());fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
+    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(run/'model-ledger.json',30)
+    if not pilot:require_freeze(config,run/'agent-0.1.0.zip',list(cases),git('rev-parse','HEAD'))
+    scope='pilot' if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
+    key=credentials()
+    for cid in ids:
+        if any(x['case_id']==cid for x in rows):continue
+        workspace=native/scope/cid
+        if workspace.exists():
+            result=recover_completed(workspace,cid);before=json.loads((workspace/'output/host-start.json').read_text())['budget_before']
+        else:
+            prepare_case(ROOT/'数据集/buildbench-development-cases-v0.1.zip',cases[cid],workspace)
+            before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
+            save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
+            context=CaseContext.load(workspace,mode);builder=Builder(workspace,cases[cid],run,timeout=config.get('build_timeout_seconds',3600)) if mode=='development' else None
+            provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'])
+            client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
+            result=client.run()
+        after=ledger.summary();result.update(direction=cases[cid]['platform']['direction'],code_commit=config.get('code_commit',git('rev-parse','HEAD')),
+            http_calls=after['http_calls']-before['http_calls'],cost_cny=round(after['spent_cny']-before['spent_cny'],8),reserved_cny=round(after['reserved_cny']-before['reserved_cny'],8),
+            workspace=str(workspace),official_status='not_submitted',original_control='public historical failure log; local same-environment original control absent')
+        save(workspace/'output/case-result.json',result)
+        result['clean_replay']=clean_replay(workspace,workspace/'output/clean-replay')
+        export=finish_export(workspace,native,scope,cid);result['source_export']=export
+        result['source_validation']='verified';rows.append(result);save(status_path,rows);save(workspace/'output/case-result.json',result)
+        save(run/'ledger-summary.json',after)
+        print(scope,cid,result['model_status'],result['candidate_status'],result['build_status'],result['http_calls'],result['cost_cny'],flush=True)
+        if not pilot:
+            pending=json.loads((run/'pending.json').read_text());pending[cid]={'status':'terminal','model_status':result['model_status']};save(run/'pending.json',pending)
+        if result['model_status']=='budget_exhausted':break
+    return rows
+def bundle(run,native):
+    config=json.loads((run/'run-config.json').read_text());rows=json.loads((run/'fixed24-results.json').read_text())
+    if len(rows)!=24 or {x['case_id'] for x in rows}!=set(config['case_ids']):raise ValueError('fixed24_incomplete')
+    exports=[(x['case_id'],x['source_export']) for x in rows]
+    path=ROOT/'submissions/development-validation'/run.name/(run.name+'.zip')
+    result=make_bundle(exports,path);save(run/'bundle.json',result);print(result,flush=True)
+def main():
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['stage','smoke','pilot','freeze','evaluate','bundle']);p.add_argument('--run',type=pathlib.Path,required=True);p.add_argument('--mode',choices=['competition','development'],default='development');args=p.parse_args()
+    run=args.run.resolve();native=pathlib.Path.home()/run.name;native.mkdir(exist_ok=True)
+    if args.action=='stage':print(stage_agent(run))
+    elif args.action=='smoke':smoke(run,native)
+    elif args.action=='freeze':freeze(run,native,args.mode)
+    elif args.action=='bundle':bundle(run,native)
+    else:
+        config=json.loads((run/'run-config.json').read_text());run_cases(run,native,config['pilot_case_ids'] if args.action=='pilot' else config['case_ids'],args.action=='pilot')
+if __name__=='__main__':main()
