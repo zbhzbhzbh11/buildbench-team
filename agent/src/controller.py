@@ -171,12 +171,15 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         current=inventory(workspace.repo,workspace.prefix)
         context.sync({path:state['sha256'] for path,state in current.items()})
         observed={p:h for p,h in source_versions.items() if current.get(p,{}).get('sha256')==h}
+        # Preserve accepted independent limits, not extra stale refresh advice
+        # derived by sync (which must not narrow the model's legal schema).
         data=args.get('diagnosis') or {'stage':failure_stage,
             'log_lines':[x['line'] for x in summary['candidates']],
             'hypothesis':'Model-proposed repair: '+'; '.join(x.get('reason','') for x in proposals),
             'supporting_evidence':[x['text'] for x in summary['candidates']],
             'source_evidence':[{'path':x['path'],'sha256':observed[x['path']]} for x in proposals if x['path'] in observed],
-            'opposing_evidence':[], 'missing_information':['Actual target build and package artifacts have not been validated'],
+            'opposing_evidence':[], 'missing_information':deepcopy(diagnoses[-1].get('missing_information') or
+                ['Actual target build and package artifacts have not been validated']),
             'next_step':'Apply version-checked transaction and inspect the resulting candidate.'}
         if args.get('diagnosis') and any(k in data for k in ('hypothesis_status','next_action','gaps','candidate_plan')):
             # Workflow validation checks only judgment parameters. Keep this
@@ -485,6 +488,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                         novelty[key] += value
                     if call.name == 'apply_edits' and receipt.get('ok'):
                         context.diagnosis = dict(diagnoses[-1])
+                        context.accept_candidate_limits(context.diagnosis,
+                            preserve_legacy=not bool(call.decision.get('diagnosis')))
                         context.sync({p:x['sha256'] for p,x in inventory(workspace.repo,workspace.prefix).items()})
                         context.candidate = tools.candidate()
                 context.append(provider,batch,receipts,shown)

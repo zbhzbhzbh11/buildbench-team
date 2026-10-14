@@ -2,16 +2,19 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from copy import deepcopy
 from pathlib import Path
 
 from src.budget import CaseBudget, Ledger
-from src.common import AgentError, digest
+from src.common import AgentError, digest, write_json
 from src.context_manager import ContextManager
+from src.diagnosis import Diagnosis
 from src.providers import Provider
 from src.request_planner import RequestPlanner
+from src.repair_workflow import RepairWorkflow
 from src.tool_registry import specs
 
 
@@ -101,18 +104,52 @@ class ReservationRecoveryTests(unittest.TestCase):
             'text': '2: irrelevant\n' * 200 + '9: ORIGINAL_CAUSAL_LOG\n'})
         change = {'path': 'input/main.c', 'sha256': version, 'old_text': 'int target = 1;',
             'mechanism': 'The observed unsupported value selects the old interface.'}
-        context.diagnosis.update(log_lines=[9], source_versions={'input/main.c': version},
+        model_fields={'stage','log_lines','hypothesis','supporting_evidence','opposing_evidence',
+            'missing_information','next_step','source_evidence','hypothesis_status','next_action','gaps','candidate_plan'}
+        data={key:deepcopy(value) for key,value in context.diagnosis.items() if key in model_fields}
+        data.update(log_lines=[9],
             source_evidence=[{'path': 'input/main.c', 'sha256': version, 'offset': 3001, 'end_offset': 3016}],
             supporting_evidence=['log line 9 ORIGINAL_CAUSAL_LOG'],
             candidate_plan={'changes': [change], 'behavior_change': 'Select value two',
                 'expected_effect': 'Use the supported interface', 'risks': 'Preserve assertions',
                 'unresolved': ['target build']}, next_action='candidate', hypothesis_status='supported')
+        # A typed candidate is accepted only after the real model parameter,
+        # current original visibility and diagnosis validation boundaries.
+        before_history,_=context.rebuild(0,{'remaining_tokens':25000})
+        before_body=self.provider.prepare('system',before_history,512)
+        batch=self.provider.parse({'choices':[{'finish_reason':'tool_calls','message':{
+            'role':'assistant','content':None,'tool_calls':[{'id':'accepted-candidate','type':'function',
+                'function':{'name':'record_diagnosis','arguments':json.dumps({'diagnosis':data})}}]}}]})
+        self.assertIsNone(batch.error)
+        self.assertIsNone(batch.calls[0].error)
+        accepted=batch.calls[0].decision['diagnosis']
+        context.require_visible_diagnosis(accepted)
+        observed={path:source['sha256'] for path,source in context.sources.items()
+                  if context.current_versions.get(path)==source['sha256']}
+        record=Diagnosis(context.initial['failure_summary'],context.initial['environment']).record(accepted,observed)
+        workflow=RepairWorkflow()
+        workflow.record(record,context)
+        receipt={'ok':True,**record}
+        shown,_=context.observe('record_diagnosis',batch.calls[0].decision,receipt)
+        context.append(self.provider,batch,[receipt],[shown])
+        context.workflow=workflow.state()
+        self.assertTrue(context.initial_diagnosis_accepted)
+        self.assertFalse(context.initial_source_receipts)
+        self.assertEqual(context.accepted_candidate_unresolved,['target build'])
         context.workflow.update(workflow_phase='candidate', candidate_plan=deepcopy(context.diagnosis['candidate_plan']),
             transitions=[{'attempt': n, 'reason': 'repeated status ' * 50} for n in range(30)],
             gap_observations={str(n): {'reason': 'old exploration ' * 50} for n in range(30)})
         # This is a history budget, not a token-estimation shortcut.
         history, detail = context.rebuild(2, {'remaining_tokens': 25000, 'context_history_byte_limit': 6500})
         wire = json.dumps(history, ensure_ascii=False, separators=(',', ':')).encode()
+        folder=os.environ.get('BUILD_BENCH_BODY_LOSS_EVIDENCE_DIR')
+        if folder:
+            Path(folder).mkdir(parents=True,exist_ok=True)
+            body=self.provider.prepare('system',history,512,allowed_tools=workflow.request_action_scope(context))
+            write_json(Path(folder)/(self._testMethodName+'.json'),{'before_acceptance_body':json.loads(before_body),
+                'before_body_sha256':digest(before_body),'validated_record':record,'accepted_native_history':context.audit,
+                'body':json.loads(body),'body_sha256':digest(body),'history_bytes':len(wire),'history_byte_limit':6500,
+                'model_visible_ranges':detail['model_visible_source_ranges'],'real_http':0,'target_full_builds':0})
         self.assertLessEqual(len(wire), 6500)
         context.require_visible_diagnosis(context.diagnosis)
         context.require_visible_edit([{'kind': 'edit', 'path': 'input/main.c', 'expected_sha256': version,

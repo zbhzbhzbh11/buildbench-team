@@ -77,9 +77,12 @@ class DiagnosisCheckpointScopeTests(unittest.TestCase):
         original_rebuild=ContextManager.rebuild
         original_plan=RequestPlanner.plan
         observed=[]
+        losses=[]
         def rebuilt(context,level,budget):
             if any(action=='read_file' and not receipt.get('ok')
                     for action,receipt in zip(context.last_actions,context.last_receipts)):
+                if not losses:
+                    losses.append(fixtures.evict_model_original(context,path,4096,4224))
                 return original_rebuild(context,2,{**budget,'context_history_byte_limit':5000})
             return original_rebuild(context,level,budget)
         def plan(planner,provider,prompt,context,budget,ledger,**options):
@@ -96,6 +99,13 @@ class DiagnosisCheckpointScopeTests(unittest.TestCase):
                 rehydrate, {'action':'read_file','path':path,'offset':8192,'limit':78},
                 {'action':'finish','message':'No candidate; missing tail requires a legal diagnosis/gap.'}],
                 protocol_profile='deepseek',max_attempts=10,rag_enabled=False)
+        fixtures.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['sha256'],digest(body.encode()))
+        self.assertEqual(losses[0]['before']['observed_ranges'],losses[0]['after']['observed_ranges'])
+        facts=json.loads(provider.histories[4][0]['content'])
+        self.assertEqual(facts['sources'][path]['observed_ranges'],[[0,8192]])
+        self.assertFalse(any(a<=4096 and b>=4224 for a,b in facts['sources'][path]['model_visible_ranges']))
         context,workflow=observed[4]
         self.assertGreaterEqual(workflow.ignored_checkpoints,2)
         self.assertEqual(context.current_versions[path],digest(body.encode()))
@@ -104,6 +114,8 @@ class DiagnosisCheckpointScopeTests(unittest.TestCase):
         self.assertIn('read_file',names(provider.bodies[4]))
         audit=json.loads((fixture.output/'history.json').read_text(encoding='utf-8'))
         paired={item['call_id']:json.loads(item['output']) for item in audit if item.get('type')=='function_call_output'}
+        self.assertEqual(paired['call2_0']['content'],body[:8192])
+        self.assertEqual(report['progress'][4]['new_source_chars'],0)
         self.assertFalse(paired['call4_0']['ok'])
         self.assertTrue(paired['call5_0']['ok'],'Previously observed current omitted range must be rehydratable')
         # Rehydration is the displayed/context observation, not a SourceTools

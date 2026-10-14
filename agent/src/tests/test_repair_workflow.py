@@ -524,7 +524,10 @@ class WorkflowRuntimeTests(unittest.TestCase):
                {'action':'read_file','path':'input/long.c','offset':8192,'limit':1808},
                {'action':'read_file','path':PATH,'offset':len(text)-14,'limit':14},{'action':'finish'}]
         original=ContextManager.rebuild
+        losses=[]
         def tight(manager,level,budget):
+            if len(manager.groups)>=4 and not losses:
+                losses.append(runtime_fixture.evict_model_original(manager,PATH,len(text)-14,len(text)))
             return original(manager,2,{**budget,'context_history_byte_limit':5000}) if len(manager.groups)>=4 else original(manager,level,budget)
         def reread(history):
             facts=json.loads(history[0]['content'])
@@ -535,6 +538,10 @@ class WorkflowRuntimeTests(unittest.TestCase):
         steps[4]=reread
         with patch.object(ContextManager,'rebuild',tight):
             report,provider,_=self.run_script(steps,checkpoint_rounds=30)
+        runtime_fixture.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['observed_ranges'],losses[0]['after']['observed_ranges'])
+        self.assertEqual(losses[0]['after']['sha256'],digest(text.encode()))
         self.assertEqual(report['progress'][4]['new_source_chars'],0)
         self.assertEqual(report['workflow']['rehydration_reads'],1)
         receipts=[json.loads(item['output']) for item in json.loads((self.fixture.output/'history.json').read_text())

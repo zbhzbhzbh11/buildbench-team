@@ -1,10 +1,12 @@
 """Current evidence narrows the actual wire while preserving correction/finish."""
 from copy import deepcopy
 import json
+import os
+from pathlib import Path
 import unittest
 
 from src.budget import CaseBudget
-from src.common import digest
+from src.common import digest, write_json
 from src.controller import SYSTEM
 from src.diagnosis import Diagnosis
 from src.repair_workflow import RepairWorkflow
@@ -119,15 +121,27 @@ class ActionScopeTests(unittest.TestCase):
         self.assertIsNone(plan.allowed_tools)
 
     def test_pending_correction_with_omitted_source_keeps_read_tools(self):
-        # 30k supplemental data is not protected by an accepted candidate;
-        # the last exact source page cannot all fit level-2 source quota.
+        # Establish actual cached-body loss; source metadata alone cannot
+        # supply a protected first original omitted from the real request.
         text = 'x' * 30000
         version = digest(text.encode())
         self.context.sync({PATH: version})
         self.context.observe('read_file', {}, {'ok': True, 'path': PATH, 'sha256': version,
             'offset': 0, 'content': text, 'total': len(text)})
+        loss=runtime_fixture.evict_model_original(self.context,PATH,0,len(text))
         self.correction()
         plan = self.plan(tokens=47000)
+        folder=os.environ.get('BUILD_BENCH_BODY_LOSS_EVIDENCE_DIR')
+        if folder:
+            Path(folder).mkdir(parents=True,exist_ok=True)
+            write_json(Path(folder)/(self._testMethodName+'.json'),{'loss':loss,'body':json.loads(plan.body),
+                'body_sha256':digest(plan.body),'metrics':plan.metrics,'real_http':0,'target_full_builds':0})
+        facts=json.loads(plan.history[0]['content'])
+        self.assertEqual(facts['sources'][PATH]['sha256'],version)
+        self.assertEqual(facts['sources'][PATH]['observed_ranges'],[[0,len(text)]])
+        self.assertEqual(facts['sources'][PATH]['model_visible_ranges'],[])
+        self.assertEqual(facts['sources'][PATH]['fragments'],[])
+        self.assertNotIn(text,plan.body.decode())
         self.assertIsNone(plan.code)
         self.assertIn('read_file', self.wire_names(plan))
         self.assertIsNone(plan.allowed_tools)

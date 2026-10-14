@@ -380,7 +380,11 @@ class RequestPlanner:
             'minimal_payload_bytes':minimum_bytes,'basis':'actual current minimal payload; future evidence/usage unknown',
             'soft_only':True,'fits_remaining_tokens':minimum_bytes+512+output+planned_followup<=summary['remaining_tokens'],
             'fits_remaining_calls':remaining_calls is None or 1+len(followup_outputs)<=remaining_calls}
-        if phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']:
+        # A soft future estimate cannot preempt a lawful accepted gap-evidence
+        # window. Its current request and independent finish
+        # remain subject to the unchanged Token, cost, time and read-window gates.
+        if (phase in ('locate','fill_gap') and planned_followup>summary['remaining_tokens']
+                and status.get('request_scope_reason') != 'gap_evidence'):
             transition('diagnose','Minimal edit/finalization request estimates approach remaining budget; make an explicit decision early.')
             phase='diagnose'
             status['phase']='diagnose'

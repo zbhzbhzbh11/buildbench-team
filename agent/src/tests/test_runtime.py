@@ -1,5 +1,6 @@
 """Synthetic end-to-end tests; no external requests or build processes."""
 from __future__ import annotations
+from copy import deepcopy
 import importlib.util
 import json
 import os
@@ -13,6 +14,75 @@ from unittest.mock import patch
 
 from src.case_loader import Workspace
 from src.common import digest, write_json
+
+
+def evict_model_original(context, path, start, end):
+    """Lose cached body bytes while retaining real observations and audit.
+
+    Model history gets an honest compact output with the same call/output IDs;
+    raw receipts, disk bytes and the complete audit remain untouched.
+    """
+    def fingerprint(value):
+        return digest(json.dumps(value,sort_keys=True,ensure_ascii=False).encode('utf-8'))
+    def identities(groups):
+        return [{k:message[k] for k in ('type','role','id','call_id','tool_call_id','name','arguments','tool_calls')
+                 if k in message} for group in groups for message in group['messages']]
+    state=context.sources[path]
+    before=deepcopy(state)
+    raw_before={key:fingerprint(getattr(context,key,[]))
+                for key in ('audit','last_receipts','initial_source_receipts')}
+    ids_before=identities(context.groups)
+    fragments=[]
+    lost=[]
+    for piece in state['fragments']:
+        a,b=max(start,piece['offset']),min(end,piece['end_offset'])
+        if a>=b:
+            fragments.append(deepcopy(piece))
+            continue
+        lost.append({'offset':a,'end_offset':b,'content':piece['content'][a-piece['offset']:b-piece['offset']]})
+        if piece['offset']<a:
+            fragments.append({**piece,'end_offset':a,'content':piece['content'][:a-piece['offset']]})
+        if b<piece['end_offset']:
+            fragments.append({**piece,'offset':b,'content':piece['content'][b-piece['offset']:]})
+    assert lost, 'Body-loss fixture must evict actual previously cached original text'
+    state['fragments']=fragments
+    context.visible.pop(path,None)
+    compacted=[]
+    for group in context.groups:
+        for message in group['messages']:
+            field='output' if message.get('type')=='function_call_output' else (
+                  'content' if message.get('role') in ('tool','user') else None)
+            if field is None or not isinstance(message.get(field),str):
+                continue
+            try:receipt=json.loads(message[field])
+            except ValueError:continue
+            if (not isinstance(receipt,dict) or not receipt.get('ok')
+                    or receipt.get('path')!=path or not isinstance(receipt.get('content'),str)):
+                continue
+            offset=receipt['offset'];text=receipt['content']
+            if max(start,offset)>=min(end,offset+len(text)):
+                continue
+            compact=deepcopy(receipt)
+            compact.pop('content')
+            compact.update(model_context_body_omitted=True,omitted_content_sha256=digest(text.encode('utf-8')))
+            message[field]=json.dumps(compact,ensure_ascii=False)
+            compacted.append({'call_id':message.get('call_id',message.get('tool_call_id')),
+                              'receipt_sha256':fingerprint(receipt)})
+    assert identities(context.groups)==ids_before
+    assert {key:fingerprint(getattr(context,key,[])) for key in raw_before}==raw_before
+    assert {k:v for k,v in state.items() if k!='fragments'}=={k:v for k,v in before.items() if k!='fragments'}
+    return {'path':path,'lost_ranges':[start,end],'before':before,'after':deepcopy(state),
+            'raw_receipts_and_audit_preserved':raw_before,'native_identities_preserved':True,
+            'compacted_model_outputs':compacted,'lost_actual_originals':lost}
+
+
+def save_body_loss_evidence(label, provider, report, losses):
+    directory=os.environ.get('BUILD_BENCH_BODY_LOSS_EVIDENCE_DIR')
+    if directory:
+        path=Path(directory);path.mkdir(parents=True,exist_ok=True)
+        write_json(path/(label+'.json'),{'real_http':0,'target_full_builds':0,'losses':losses,
+            'requests':[{'sha256':digest(body),'body':json.loads(body)} for body in provider.bodies],
+            'progress':report['progress'],'workflow':report['workflow'],'candidate':report['candidate']})
 
 
 class RuntimeTests(unittest.TestCase):
@@ -329,12 +399,15 @@ class RuntimeTests(unittest.TestCase):
                 {'action':'read_file','path':'input/long.c','offset':8192,'limit':1808},
                 edit,{'action':'read_file','path':'input/main.c','offset':len(text)-14,'limit':14},
                 edit,{'action':'finish','message':'done'}]
-        # Make the first proposed tail edit operate with tight context so the old
-        # tail has fallen outside visible fragments and recent legal groups.
+        # Evict the old tail's private/model-history body once, then exercise
+        # the actual bounded request and legitimate native reread.
         from src.context_manager import ContextManager
         original=ContextManager.rebuild
+        losses=[]
         def tight(manager,level,budget):
             if len(manager.groups)>=4:
+                if not losses:
+                    losses.append(evict_model_original(manager,'input/main.c',len(text)-14,len(text)))
                 # Level alone no longer implies a fixed 2k source quota. Bound
                 # the real encoded history so this original is actually absent.
                 return original(manager,2,{**budget,'context_history_byte_limit':5000})
@@ -356,6 +429,10 @@ class RuntimeTests(unittest.TestCase):
         script[6]=rehydrated
         with patch.object(ContextManager,'rebuild',tight):
             report,provider,_=self.run_script(script,checkpoint_rounds=30)
+        save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['sha256'],digest(text.encode()))
+        self.assertEqual(losses[0]['before']['observed_ranges'],losses[0]['after']['observed_ranges'])
         self.assertTrue(self.file.read_text().endswith('int tail = 2;\n'))
         self.assertEqual(report['progress'][5]['new_source_chars'],0)
         self.assertTrue(report['candidate']['modified_paths'])

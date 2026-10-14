@@ -91,9 +91,12 @@ class SchemaRetryFocusTests(unittest.TestCase):
         malformed['source_evidence'][0]['sha256'] = digest(source)
         malformed['candidate_plan']['changes'][0]['sha256'] = digest(source)
         original = ContextManager.rebuild
-        # A level2 rebuild now uses actual room, so force a real history byte
-        # ceiling to test an omitted observed range rather than its old quota.
+        losses=[]
+        # Evict actual private/model-history bytes; byte pressure must not
+        # fabricate loss of a protected first source observation.
         def tight(c,level,b):
+            if not losses and PATH in c.sources:
+                losses.append(runtime_fixture.evict_model_original(c,PATH,0,8192))
             return original(c,2,{**b,'context_history_byte_limit':5000})
         def reread(history):
             facts=json.loads(history[0]['content'])
@@ -102,12 +105,16 @@ class SchemaRetryFocusTests(unittest.TestCase):
             self.assertNotIn(source[:8192].decode(),json.dumps(history))
             return {'action':'read_file','path':PATH,'offset':0,'limit':8192}
         with patch.object(ContextManager, 'rebuild', tight):
-            report, _, _ = self.fixture.run_script([
+            report, provider, _ = self.fixture.run_script([
                 {'action':'read_file','path':PATH,'offset':0,'limit':8192},
                 {'action':'record_diagnosis','diagnosis':malformed},
                 reread,
                 {'action':'finish','message':'Unresolved schema; original rehydrated, no candidate.'}],
                 max_attempts=6)
+        runtime_fixture.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['observed_ranges'],losses[0]['after']['observed_ranges'])
+        self.assertEqual(losses[0]['after']['sha256'],digest(source))
         outputs = self.outputs()
         self.assertTrue(outputs[2]['ok'])
         self.assertNotIn('schema_retry_requires_diagnosis', json.dumps(outputs[2]))

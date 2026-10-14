@@ -44,7 +44,7 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
     def finish(self):
         return {'action': 'finish', 'message': 'Candidate status reported; target build remains unverified.'}
 
-    def run_native(self, script, *, max_attempts=8, budget=None, native_chat=False, history_byte_limit=None):
+    def run_native(self, script, *, max_attempts=8, budget=None, native_chat=False, history_byte_limit=None, before_rebuild=None):
         original_rebuild = ContextManager.rebuild
         original_observe = RepairWorkflow.observe
         original_apply = SourceTools.apply_edits
@@ -62,6 +62,8 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
             return original_apply(tools, edits)
 
         def rebuild(c,level,b):
+            if before_rebuild is not None:
+                before_rebuild(c)
             return original_rebuild(c,2,{**b,'context_history_byte_limit':history_byte_limit} if history_byte_limit is not None else b)
         with patch.object(ContextManager, 'rebuild', rebuild), \
              patch.object(RepairWorkflow, 'observe', observe), \
@@ -221,10 +223,20 @@ class InlineSchemaRecoveryTests(unittest.TestCase):
         action['diagnosis']['source_evidence'][0].update(sha256=digest(source), end_offset=8192)
         action['diagnosis']['candidate_plan']['changes'][0]['sha256'] = digest(source)
         read = {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 8192}
-        # Fixed level2 no longer guarantees omission; use an actual encoded
-        # history limit so the schema retry still needs its legitimate reread.
-        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000)
+        losses=[]
+        def missing_body(context):
+            if not losses and PATH in context.sources:
+                losses.append(runtime_fixture.evict_model_original(context,PATH,0,8192))
+        # Evict actual cached/model-history body bytes; a byte ceiling alone
+        # must not remove a protected first source observation.
+        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000,before_rebuild=missing_body)
+        runtime_fixture.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['observed_ranges'],[[0,8192]])
+        self.assertEqual(losses[0]['after']['sha256'],digest(source))
         tools, facts = self.request(provider, 2)
+        self.assertEqual(facts['sources'][PATH]['fragments'],[])
+        self.assertEqual(facts['sources'][PATH]['observed_ranges'],[[0,8192]])
         self.assertIn('read_file', tools)
         self.assertNotEqual(facts['sources'][PATH]['model_visible_ranges'], [[0, 8192]])
         self.assertFalse(any(a<=0 and b>=8192 for a,b in facts['sources'][PATH]['model_visible_ranges']))

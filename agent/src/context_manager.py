@@ -56,6 +56,12 @@ class ContextManager:
         self.sequence = 0
         self.last_rebuild = {}
         self.workflow = {}
+        # This checkpoint is based only on successful original read receipts.
+        # The seeded diagnosis already has an ID; it is not a model judgment.
+        self.initial_source_path = None
+        self.initial_source_receipts = []
+        self.initial_diagnosis_accepted = False
+        self.accepted_candidate_unresolved = []
         self.visible_log_lines = set()
         for receipt in initial.get('log_windows', []):
             self._log(receipt)
@@ -78,6 +84,8 @@ class ContextManager:
         for path in removed:
             self.sources.pop(path, None)
             self.visible.pop(path, None)
+        self.initial_source_receipts = [proof for proof in self.initial_source_receipts
+            if versions.get(proof['receipt']['path']) == proof['receipt']['sha256']]
         refs = self.diagnosis.get('source_versions', {})
         if any(versions.get(p) != h for p, h in refs.items()):
             missing = deepcopy(self.diagnosis.get('missing_information',[]))
@@ -89,6 +97,55 @@ class ContextManager:
                 'supporting_evidence': [], 'opposing_evidence': [],
                 'missing_information': missing,
                 'next_step': 'Read affected current source.', 'source_versions': {}}
+            if self.accepted_candidate_unresolved:
+                self.diagnosis['accepted_candidate_unresolved'] = deepcopy(self.accepted_candidate_unresolved)
+
+    def accept_candidate_limits(self, record, *, preserve_legacy=False):
+        """Keep exact limitations from a validated, accepted model judgment.
+
+        Called only after successful diagnosis acceptance or a committed edit.
+        These independent questions are summary state, never current evidence or
+        a replayable candidate plan. A new accepted judgment replaces them.
+        """
+        if not preserve_legacy:
+            self.accepted_candidate_unresolved = deepcopy((record.get('candidate_plan') or {}).get('unresolved', []))
+        self.initial_diagnosis_accepted = True
+        self.initial_source_receipts = []
+        self.diagnosis.pop('accepted_candidate_unresolved',None)
+        if self.accepted_candidate_unresolved and not record.get('candidate_plan'):
+            self.diagnosis['accepted_candidate_unresolved'] = deepcopy(self.accepted_candidate_unresolved)
+
+    def _remember_initial_source(self, receipt):
+        if self.initial_diagnosis_accepted or self.workflow.get('active_hypothesis_id'):
+            return
+        path = receipt['path']
+        if self.initial_source_path is None:
+            self.initial_source_path = path
+        if path != self.initial_source_path or self.current_versions.get(path) != receipt['sha256']:
+            return
+        proof = {'receipt':deepcopy(receipt), 'receipt_sha256':digest(json_bytes(receipt))}
+        if not any(item['receipt_sha256'] == proof['receipt_sha256'] for item in self.initial_source_receipts):
+            self.initial_source_receipts.append(proof)
+
+    def _initial_source_ranges(self, path, state, pieces):
+        """Protect actual checkpoint originals; metadata cannot recreate text."""
+        if (self.initial_diagnosis_accepted or self.workflow.get('active_hypothesis_id')
+                or self.diagnosis.get('status') == 'stale_after_source_change'
+                or path != self.initial_source_path or self.current_versions.get(path) != state['sha256']):
+            return []
+        ranges = []
+        for proof in self.initial_source_receipts:
+            receipt = proof['receipt']
+            if (proof['receipt_sha256'] != digest(json_bytes(receipt)) or not receipt.get('ok')
+                    or receipt['path'] != path or receipt['sha256'] != state['sha256']):
+                continue
+            start, text = receipt['offset'], receipt['content']
+            end = start+len(text)
+            for piece in pieces:
+                a,b = max(start,piece['offset']),min(end,piece['end_offset'])
+                if a < b and piece['content'][a-piece['offset']:b-piece['offset']] == text[a-start:b-start]:
+                    ranges.append([a,b])
+        return ranges
 
     def _source(self, path, version, start, text, total=None):
         self.sequence += 1
@@ -121,6 +178,7 @@ class ContextManager:
             self.latest_source_targets = {receipt['path']}
             novelty['new_source_chars'] = self._source(receipt['path'], receipt['sha256'],
                 receipt['offset'], receipt['content'], receipt['total'])
+            self._remember_initial_source(receipt)
             visible = merged([[x['offset'],x['end_offset']] for x in self.visible.get(receipt['path'],[])])
             was_visible = any(a <= receipt['offset'] and b >= receipt['offset']+len(receipt['content']) for a,b in visible)
             if not novelty['new_source_chars'] and was_visible:
@@ -157,6 +215,7 @@ class ContextManager:
             self.discovered_files.update({x['path']: deepcopy(x) for x in receipt.get('files', [])})
         elif name == 'record_diagnosis':
             self.diagnosis = deepcopy(receipt)
+            self.accept_candidate_limits(receipt)
         elif name == 'search_knowledge':
             key = digest(json_bytes([' '.join(args['query'].split()), args.get('stage'), receipt.get('knowledge_sha256'),
                                      receipt.get('environment'), [x['id'] for x in receipt.get('items', [])]]))
@@ -328,7 +387,7 @@ class ContextManager:
     def _required_source_pieces(self, path, state):
         """Retain observed originals required by the current typed judgment."""
         pieces = self._observed_pieces(state)
-        ranges = self._failure_source_ranges(path,state)
+        ranges = self._failure_source_ranges(path,state) + self._initial_source_ranges(path,state,pieces)
         total = state.get('total')
         if (type(total) is int and total <= 2048 and self._path_mention(path, self._failure_evidence_text())):
             ranges.append([0,total])
@@ -536,7 +595,9 @@ class ContextManager:
         diagnosis = facts['current_diagnosis']
         facts['current_diagnosis'] = {k:v for k,v in diagnosis.items() if k in (
             'id','stage','status','hypothesis_status','log_lines','source_evidence',
-            'missing_information','next_action','next_step')}
+            'missing_information','accepted_candidate_unresolved','next_action','next_step')}
+        if self.accepted_candidate_unresolved:
+            facts['current_diagnosis']['accepted_candidate_unresolved'] = deepcopy(self.accepted_candidate_unresolved)
         facts['current_diagnosis']['summary_not_evidence'] = True
         facts['current_diagnosis']['next_step'] = 'Call finish alone; report candidate and limitations.'
         initial = facts['initial']

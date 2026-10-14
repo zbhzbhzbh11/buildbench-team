@@ -63,10 +63,12 @@ class DiagnosisSourceCorrectionTests(unittest.TestCase):
         self.observations = []
         self.transactions = 0
 
-    def run_native(self, script, *, native_chat=False, max_attempts=8, byte_limit=None):
+    def run_native(self, script, *, native_chat=False, max_attempts=8, byte_limit=None, before_rebuild=None):
         rebuild, observe, apply = ContextManager.rebuild, RepairWorkflow.observe, SourceTools.apply_edits
 
         def level2(context, level, budget):
+            if before_rebuild is not None:
+                before_rebuild(context)
             if byte_limit is not None:
                 limit = byte_limit(context) if callable(byte_limit) else byte_limit
                 budget = {**budget, 'context_history_byte_limit': limit}
@@ -239,10 +241,24 @@ class DiagnosisSourceCorrectionTests(unittest.TestCase):
         data = judgment(next_action='fill_gap')
         data['source_evidence'] = [{'path': PATH, 'sha256': digest(source),
             'offset': 0, 'end_offset': len(source)}]
+        losses=[]
+        def missing_body(context):
+            if not losses and PATH in context.sources:
+                losses.append(runtime_fixture.evict_model_original(context,PATH,128,len(source)))
         report, provider, _ = self.run_native([{'action': 'read_file', 'path': PATH, 'limit': 65536},
             {'action': 'record_diagnosis', 'diagnosis': data},
             {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 128},
-            {'action': 'finish', 'message': 'Missing original range; target unverified.'}], byte_limit=6000)
+            {'action': 'finish', 'message': 'Missing original range; target unverified.'}], byte_limit=6000,before_rebuild=missing_body)
+        runtime_fixture.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['observed_ranges'],[[0,len(source)]])
+        self.assertEqual(losses[0]['after']['sha256'],digest(source))
+        self.assertEqual(''.join(piece['content'] for piece in self.request(provider,1)[1]['sources'][PATH]['fragments']),source[:128].decode())
+        self.assertEqual(self.request(provider,1)[1]['sources'][PATH]['model_visible_ranges'],[[0,128]])
+        self.assertNotIn(source.decode(),json.dumps(provider.histories[1]))
+        self.assertTrue(self.receipts()[2]['ok'])
+        self.assertEqual(self.receipts()[2]['content'],source[:128].decode())
+        self.assertEqual(report['progress'][2]['new_source_chars'],0)
         refused = self.receipts()[1]
         self.assertFalse(refused['ok'])
         self.assertEqual(refused['error_code'], 'source_reference_range_not_model_visible')

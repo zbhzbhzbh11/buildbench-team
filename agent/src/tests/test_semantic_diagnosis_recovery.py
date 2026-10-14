@@ -198,9 +198,17 @@ class SemanticDiagnosisRecoveryTests(unittest.TestCase):
         action['diagnosis']['source_evidence'][0].update(sha256=digest(source), end_offset=8192)
         action['diagnosis']['candidate_plan']['changes'][0]['sha256'] = digest(source)
         read = {'action': 'read_file', 'path': PATH, 'offset': 0, 'limit': 8192}
-        # A real byte ceiling supplies the missing-original precondition; level2
-        # alone may now legitimately keep the entire observed page visible.
-        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000)
+        losses=[]
+        def missing_body(context):
+            if not losses and PATH in context.sources:
+                losses.append(schema_helpers.runtime_fixture.evict_model_original(context,PATH,0,8192))
+        # Establish genuine private body loss; metadata and initial raw receipt
+        # cannot supply source text absent from the actual serialized request.
+        report, provider, _ = self.run_native([read, action, read, self.finish()], max_attempts=6,history_byte_limit=5000,before_rebuild=missing_body)
+        schema_helpers.runtime_fixture.save_body_loss_evidence(self._testMethodName,provider,report,losses)
+        self.assertEqual(len(losses),1)
+        self.assertEqual(losses[0]['before']['observed_ranges'],[[0,8192]])
+        self.assertEqual(losses[0]['after']['sha256'],digest(source))
         _,facts = self.request(provider,1)
         self.assertEqual(facts['sources'][PATH]['sha256'],digest(source))
         self.assertFalse(any(a<=0 and b>=8192 for a,b in facts['sources'][PATH]['model_visible_ranges']))

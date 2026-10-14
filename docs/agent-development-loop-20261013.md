@@ -232,3 +232,25 @@ libbpp-raa成功读到1200..3400的2200原文，但open gap尚未回答，level2
 0.4.18最终verified四套完整回归已实际重跑并全部通过：Windows正式Agent553项/跳过5/退出0/317.157秒，Linux553项/跳过1/退出0/212.765秒；Windows宿主366项/跳过3/退出0/145.844秒，Linux366项/跳过25/退出0/70.406秒。Windows Python3.11.7及Ubuntu-24.04 Python3.12.3；完整命令、环境、原始日志、逐条平台/可选集成跳过原因和SHA保存在acceptance-0.4.18-verified各result/log文件。85 Agent文件、12宿主及全部宿主测试source-before/source-after完全一致，无源码并行修改。这些计数不把定向重叠方法重复相加。
 
 实际bb check/package退出均0，85包内文件等于本次完整受测源码及新原生打包快照。包为测试结果/agent-development-loop-20261013-01/my-agent-0.4.18-verified.zip，SHA-256 b80cc6e9b822b1923e8eab50fe6e9cfadeda221e975b97ab48249d8add860192，不含缓存、密钥、运行账本或历史产物。提交前已做独立组件审查并更新仓库外进度；提交后还须核对Git archive/包/源码/宿主绑定。当前是离线修复通过，0.4.18真实新冒烟和Case修复未验证，未执行官方ready。
+
+## 第九轮真实闭合与0.4.19通用修复
+
+0.4.18 / 4d86f07af64531e0a9bf68ea626babb17c6aab9e 的 round-0009 已完整闭合3/3，经验证修复1/3。cysignals、libbpp-raa无候选；r-cran-digest的真实模型候选经过独立原生finish、允许路径审计、干净重放、source_roundtrip、原Validator真实ARM64完整构建和产物验证。构建292.773秒，r-cran-digest_0.6.32-1_arm64.deb为181758字节、SHA c999fbfcdc5a8d111471d32475e0626c0bdae7f884e1ee688ccc9440d7e43d58。仅本目标经验证，不声称MSVC或其他Case通过。该轮1/3未达到固定go_24门槛，旧失败、原生请求、候选和账本保留，自动循环继续，不跨轮拼成绩。完整报告与实际成功补丁/源包/构建日志/产物在仓库外测试结果/agent-development-loop-20261013-01/round-0009-report.md及round-0009-r-cran-digest-verified。
+
+19阶段、52完整时钟独立核验通过，最大31.566763ms，100ms及首尾额外门禁未放宽。准备6HTTP/43155Token/0.101358元；三例20HTTP/171104Token/0.392254元；全轮26HTTP/214259Token/0.493612元/1候选完整构建。循环累计155HTTP、1274476已知Token、保守2.951888元、1候选构建，未知usage/未结算0；剩27.048112元、5候选构建，HTTP不限。加封存历史为273HTTP、2293851Token、保守5.224200元、13完整构建；原树严格继承未重计。Canonical11b82c941f515855d5325992a7f93feaba037838a6c951f661c6f7fa42e6e226已闭合no_go_24；独审1079f510691ad546dbd10df826c28e47f3caa96e086de32ad1c8ab2300f05feb。
+
+本轮三例均真实执行named Responses finish，证明当前配置代理接受该格式；真实截断重试增长与Chat尚未在该轮触发。cysignals合法Gap取证窗口被soft future45716>remaining43005抢占为diagnose，与同wire合法Gap读取矛盾；模型选择重复诊断10061Token，不能声称唯一由文案造成。后续两份新源码只保留在未发送normal副本，normal22591+finish5913超过25313余额3191，安全收束而模型未实际收到新正文。libbpp-raa首次诊断前已读8192+78正文，在level1丢[7922,8192]270字符，完整引用被正确拒绝；level2再丢先前正文，该轮尚无accepted gap，不是已修open-gap分支回归。r-cran-digest曾错误声称实际可用read不可用，随后合法编辑成功；non-inline legacy新诊断又丢独立config限制，缺陷与真实目标成功分别保留。
+
+0.4.19最小修复仅涉及ContextManager、Controller和RequestPlanner。首次模型诊断前，首个成功源码路径的真实回执、摘要、当前版本和现存观察正文共同确定必要范围；大首读/小尾部覆盖不被机械裁断，不能由元数据、未读范围、旧hash或缺失缓存造正文。合法模型诊断或committed后退休初读检查点。当前真正gap_evidence窗口不被软未来估计切回diagnose，硬当前请求+独立finish/费用/时间/最后请求保护不变。非内嵌编辑从最新实际accepted诊断保留missing_information，避免stale派生51条误入原50条schema；独立candidate unresolved以私有已接受限制保留到stale/压缩/finish，不塞进2k missing、不缩窄原4k合法范围、不复制旧source引用或计划修改。schema/preflight/事务失败不更新该状态，真实恢复和独立事务锁存不清除。无SYSTEM、知识库、模型、账户、Validator或Case答案变更。
+
+三个新增原生集成模块使用临时fixture/账本并经过Provider解析、Controller、Workflow、压缩、Planner及实际wire。初读4方法双平台有效RED7处失败，修复后各4方法GREEN（Windows29.943秒/Linux18.116秒）；39/97改名反序、8192附近变体、UTF8、多片段、真假缺原文、旧hash、非法Gap和退休条件实际覆盖。早期fixture错误与中间GREEN2失败输出保留，校正facts与独立native尾段的可见范围联合，未伪造body。soft预测8方法双平台RED4个失败子项、修复后8GREEN；受影响73方法双平台通过（18.880/14.614秒），估算、三工具纠错、真实恢复、事务锁存及finish容量未变。限制7方法使用同一最终fixture在独立原4d86 archive（85原文件SHA不变）双平台RED6failure/0error；当前7方法双平台GREEN（3.037/1.948秒），包括50条missing、4000字符unresolved和实际重读后第二合法事务，不新增合法候选拒绝。
+
+相关旧回归137方法各4失败、64方法各3失败的真实输出保存。重叠合计5个旧夹具原本假设压缩必丢首次原文，与新保留契约不一致；不是删除安全断言。先双平台85方法RED各5failure，再只为对应夹具注入真实private片段/cache丢失，并将模型历史中的对应正文投成诚实omitted元数据。源码磁盘、原回执/audit、调用ID、hash与observed ranges保持；实际wire证明正文确实缺失，原生必要补读恢复且new_source_chars=0。152限定方法的全部原断言表达式和次数经AST核对保留；新缺失/恢复前提断言另加。中间定向剩1分类不匹配时，保留实际前128原文而只丢后部来恢复原range分类前提，旧预期未改。最终85方法双平台GREEN（42.260/27.760秒），没有为旧夹具修改产品实现。
+
+这些定向结果不替代完整当前版本验收。三个实现已独审精确SHA，未发现安全/协议门禁绕过；Planner作者身份与Root独审分开记录。0.4.19仍须四套Windows/Linux正式Agent/宿主全量重跑、实际check/package、当前受测源码/包/本地提交一致性、新世代冻结、前后完整100ms、一次真实冒烟与同版本三例。当前新增真实HTTP=0、目标完整构建=0（仅本段离线修复）；不push，不官方上传或bb ready，不启动24例。
+
+0.4.19首次完整验收（verified）已保留：Agent双平台各572项、4失败，宿主双平台各366项通过，源码前后完全相同。另外三个旧夹具仍假定压缩必丢首读正文；只建立真实缓存/模型历史正文丢失，原必要补读、0新增覆盖和安全断言保留。第四夹具手动设置已接受候选，却未经过合法接受回调；改为原生参数解析、当前可见引用、Diagnosis.record、Workflow和Context.observe实际接受，不直接置标志。6500字节上限未改，实际历史3602字节，完整替换仍拒绝。66方法双平台RED各4失败→GREEN66/66（14.488/10.650秒）；104限定方法的原断言表达式和次数全部保留。原失败与证据目录初始化错误均保留；三个正式实现和新测试不为旧预期改动。
+
+最终verified2四套均重新实际运行。Windows Python3.11.7 / Linux Ubuntu-24.04 Python3.12.3，正式Agent各572项、跳过5/1、退出0（353.156/237.078秒）；宿主各366项、跳过3/25、退出0（147.156/70.750秒）。实际命令为对应根目录的`python -B -m unittest discover -s src/tests -v`或`tools/tests -v`，包装器记录完整命令、环境、跳过原因、耗时及退出码。88份Agent、12份宿主和23份宿主测试的before/after源码图完全一致，先前失败未覆盖，定向重叠测试不累计成更多独立方法。
+
+实际bb check/package均退出0，交付`my-agent-0.4.19-verified2.zip`，SHA-256 `dc74c5f2176f0d2424c8c97650bf2bef2c9d4457374389eab0b198dc1ccbe468`。88个包内文件与当前受测源码及原生打包快照逐字节一致，无缓存、密钥、运行账本和历史实验产物。当前仅离线验收通过，本地提交后仍须Git归档/包/受测源码一致性、独立交付审查、新round-0010冻结、前后完整100ms门禁、新真实冒烟与固定三例。离线阶段新增真实HTTP=0、目标完整构建=0；循环仍155HTTP/1274476Token/2.951888元/1候选构建，剩27.048112元和5候选构建，HTTP不限。不push，不执行24例或官方ready。
