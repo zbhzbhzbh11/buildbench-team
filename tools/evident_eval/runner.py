@@ -12,13 +12,51 @@ def git(*args):
     marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1]
     if d.startswith('D:'):d='/mnt/d'+d[2:]
     return subprocess.check_output(['git','--git-dir='+d,'--work-tree='+str(REPO),*args],cwd=REPO).decode().strip()
-def credentials():
+def selected_provider(config):
+    provider=config.get('provider')
+    if provider is None:return {'name':'deepseek'}
+    if not isinstance(provider,dict):raise ValueError('provider_config_invalid')
+    return provider
+
+def provider_parameters(config):
+    provider=selected_provider(config)
+    if provider['name']=='deepseek':return {}
+    if provider['name']!='longcat' or provider.get('model')!='LongCat-2.0' or provider.get('protocol')!='responses':
+        raise ValueError('provider_config_invalid')
+    endpoint=provider.get('endpoint')
+    if endpoint!='https://api.longcat.chat/openai/v1/responses':raise ValueError('provider_config_invalid')
+    pricing=config.get('pricing',{})
+    if pricing.get('currency')!='CNY' or pricing.get('uncached_input_cny_per_m')!=2 or pricing.get('cached_input_cny_per_m')!=0.04 or pricing.get('output_cny_per_m')!=8:
+        raise ValueError('provider_pricing_invalid')
+    return {'endpoint':endpoint,'model':'LongCat-2.0','input_cny_per_m':'2',
+            'cached_input_cny_per_m':'0.04','output_cny_per_m':'8'}
+
+def credentials(config=None):
+    provider=selected_provider(config or {})
+    if provider['name']=='longcat':
+        if provider.get('model')!='LongCat-2.0' or provider.get('protocol')!='responses':raise ValueError('configured_profile_changed')
+        key=os.environ.get('LONGCAT_API_KEY','')
+        if not key:raise ValueError('credential_unavailable')
+        return key
+    if provider['name']!='deepseek':raise ValueError('provider_not_supported')
     import re,shlex
     p=pathlib.Path.home()/'.config/buildbench';text=(p/'deepseek-env.sh').read_text()
     for name,value in [('BB_DEV_MODEL_NAME','deepseek-flash'),('BB_DEV_MODEL_BASE_URL','https://api.deepseek.com')]:
         m=re.search(r'^\s*(?:export\s+)?'+name+'=(.*)$',text,re.M)
         if not m or shlex.split(m[1],comments=True)!=[value]:raise ValueError('configured_profile_changed')
     return (p/'deepseek.key').read_text().strip()
+
+def provider_environment(config,key):
+    provider=selected_provider(config)
+    env={'EVIDENT_PROVIDER':provider['name']}
+    if provider['name']=='longcat':
+        provider_parameters(config)
+        env.update(LONGCAT_API_KEY=key,LONGCAT_MODEL='LongCat-2.0',
+            LONGCAT_RESPONSES_URL=provider['endpoint'],LONGCAT_INPUT_CNY_PER_M='2',
+            LONGCAT_CACHED_INPUT_CNY_PER_M='0.04',LONGCAT_OUTPUT_CNY_PER_M='8')
+        env.pop('DEEPSEEK_API_KEY',None)
+    else:env['DEEPSEEK_API_KEY']=key
+    return env
 def package_path(run):
     config=json.loads((run/'run-config.json').read_text())
     return run/config.get('agent_package','agent-0.1.0.zip')
@@ -94,7 +132,11 @@ def smoke(run,native):
     save(root/'input/case.json',{'case_id':'generic-smoke','platform':{'source_arch':'aarch64','target_arch':'x86_64'},'release':{'version':'synthetic-smoke'}})
     (root/'work/repo/message.py').write_text('def message():\n    return "Helo"\n')
     (root/'input/initial-build.log').write_text('test_message.py:1: AssertionError: expected message() == "Hello" but got "Helo". Read message.py, correct this spelling, then finish.\n')
-    env={**os.environ,'BB_WORKSPACE':str(root),'DEEPSEEK_API_KEY':credentials(),'EVIDENT_LEDGER':str(budget_ledger_path(run,config))}
+    key=credentials(config)
+    env={**os.environ,'BB_WORKSPACE':str(root),'EVIDENT_LEDGER':str(budget_ledger_path(run,config))}
+    model_env=provider_environment(config,key)
+    if model_env['EVIDENT_PROVIDER']=='longcat':env.pop('DEEPSEEK_API_KEY',None)
+    env.update(model_env)
     with (run/'smoke-entrypoint.log').open('wb') as f:
         proc=subprocess.run([sys.executable,'-m','src.main'],cwd=agent,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
     result=json.loads((root/'output/case-result.json').read_text());protocol=json.loads((root/'output/agent-result.json').read_text())
@@ -129,7 +171,7 @@ def run_cases(run,native,ids,pilot=False):
         freeze_config=json.loads((run/'freeze.json').read_text())
         require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'),freeze_config)
     scope=config.get('pilot_run_id','pilot') if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
-    key=credentials()
+    key=credentials(config)
     for cid in ids:
         if any(x['case_id']==cid for x in rows):continue
         workspace=native/scope/cid
@@ -140,7 +182,7 @@ def run_cases(run,native,ids,pilot=False):
             before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
             save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
             context=CaseContext.load(workspace,mode);builder=Builder(workspace,cases[cid],run,timeout=config.get('build_timeout_seconds',3600)) if mode=='development' else None
-            provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'])
+            provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
             client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
             result=client.run()
         after=ledger.summary();result.update(direction=cases[cid]['platform']['direction'],code_commit=config.get('code_commit',git('rev-parse','HEAD')),
