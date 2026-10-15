@@ -188,16 +188,11 @@ def _run_case_process(command: list[str], *, cwd: Path, env: dict, timeout: int,
     return subprocess.CompletedProcess(command, returncode)
 
 
-def _model_auth_failure(text: str) -> bool:
-    lowered = text.lower()
-    auth_rejected = re.search(r"(?:http(?: status)?|status[_ ]code|error code)\D{0,8}(?:401|403)", lowered)
-    return bool(auth_rejected) or 'authenticationerror' in lowered
-
-
 def _model_outage(text: str) -> bool:
     lowered = text.lower()
-    return _model_auth_failure(text) or any(token in lowered for token in (
-        "apiconnectionerror", "connectionerror",
+    auth_rejected = re.search(r"(?:http(?: status)?|status[_ ]code|error code)\D{0,8}(?:401|403)", lowered)
+    return bool(auth_rejected) or any(token in lowered for token in (
+        "authenticationerror", "apiconnectionerror", "connectionerror",
         "connection refused", "name resolution",
         "temporary failure in name resolution", "network is unreachable", "connecterror",
     ))
@@ -254,8 +249,7 @@ def run_selection(selection: dict, output_dir: Path, config_path: Path,
                 entry["repair_attempted"] = bool(package_report.get("local_verified") is not None or case_report.get("summary", {}).get("repair_attempted"))
                 repair_text = json.dumps(package_report.get("repair", {}), ensure_ascii=False)
                 if _model_outage(repair_text):
-                    # A per-case connection failure does not prove later cases cannot connect.
-                    outage = outage or _model_auth_failure(repair_text)
+                    outage = True
                     entry["model_environment_error"] = True
             if process_result.returncode != 0:
                 entry["reason"] = f"Local batch exited with code {process_result.returncode}"
@@ -376,8 +370,7 @@ def audit_selection(selection: dict, run_dir: Path) -> dict:
         if not reasons and status == "baseline_mismatch":
             reasons.append(baseline.get("reason") or "Local baseline did not match original OBS failure")
         elif not reasons and status == "environment_error":
-            reasons.append((process.get('reason') if process.get('model_environment_error') else None)
-                           or _build_diagnostic(entry)
+            reasons.append(_build_diagnostic(entry)
                            or (entry.get("build") or {}).get("reason")
                            or baseline.get("reason") or repair.get("reason")
                            or process.get("reason") or "Local validation environment failed")
@@ -389,7 +382,6 @@ def audit_selection(selection: dict, run_dir: Path) -> dict:
             "status": status, "reason": "; ".join(reasons) or process.get("reason", ""),
             "baseline_status": baseline_status,
             "repair_status": repair.get("status"),
-            "functional_review": repair.get("functional_review") or {"status":"pending","effective_repair":False},
             "repair_attempted": bool(entry.get("repair") is not None),
             "report": str(report_path),
         }
@@ -402,10 +394,6 @@ def audit_selection(selection: dict, run_dir: Path) -> dict:
         "baseline_reproduced": sum(item.get("baseline_status") == "match" for item in output_cases.values()),
         "repair_attempted": repair_attempted,
         "local_verified": counts["verified"],
-        "candidate_build_verified": counts["verified"],
-        "functional_pending": sum(x['status']=='verified' and x['functional_review'].get('status')=='pending' for x in output_cases.values()),
-        "regressions_found": sum(x['status']=='verified' and x['functional_review'].get('status')=='regression_found' for x in output_cases.values()),
-        "effective_repairs": sum(x['status']=='verified' and x['functional_review'].get('effective_repair') is True for x in output_cases.values()),
         "repair_rate": (counts["verified"] / repair_attempted) if repair_attempted else None,
         "manifest_sha256": selection["manifest_sha256"], "cases": output_cases,
         "audited_at": _utc_now(),

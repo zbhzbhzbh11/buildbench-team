@@ -185,7 +185,6 @@ class LocalBatchTests(unittest.TestCase):
                   "eligible_packages": ["failed_match"],
                   "summary": {"repair_attempted": 0, "local_verified": 0}}
         custom = {"target": {"architecture": "riscv64"},
-                  "functional_review": {"registry_path": "trusted-registry.json"},
                   "docker": {"image": "custom-riscv-image:fixed", "timeout_seconds": 99,
                              "repo_mirror": "https://example.invalid", "rpmbuild_defines": ["foo bar"]}}
         seen = {}
@@ -202,7 +201,6 @@ class LocalBatchTests(unittest.TestCase):
             async def cleanup(self): pass
         asyncio.run(run_repair_batch(report, self.root / "out", config=custom, client_factory=FakeClient))
         self.assertEqual(seen["config"]["docker"]["image"], "custom-riscv-image:fixed")
-        self.assertEqual(seen["config"].get("functional_review",{}).get("registry_path"), "trusted-registry.json")
         self.assertEqual(seen["config"]["docker"]["timeout_seconds"], 99)
         self.assertEqual(seen["config"]["docker"]["rpmbuild_defines"], ["foo bar"])
         self.assertTrue(Path(seen["path"]).is_file())

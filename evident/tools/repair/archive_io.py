@@ -165,7 +165,7 @@ def extract_checked(archive: Path, extracted: Path, state: Path, mode: str | Non
         raise
 
 
-def repack_checked(archive: Path, extracted: Path, state: Path, mode: str | None, migration_evidence: dict | None = None) -> None:
+def repack_checked(archive: Path, extracted: Path, state: Path, mode: str | None) -> None:
     if not state.is_file():
         raise ValueError('Error: extraction was not completed and verified')
     manifest = json.loads(state.read_text(encoding='utf-8'))
@@ -183,7 +183,7 @@ def repack_checked(archive: Path, extracted: Path, state: Path, mode: str | None
         if digest_file(effective) != original['sha256']:
             if 'text' not in original:
                 raise ValueError('review_required: protected file changed and cannot be inspected')
-            review_change(name, original['text'], effective.read_text(encoding='utf-8'),migration_evidence)
+            review_change(name, original['text'], effective.read_text(encoding='utf-8'))
     temporary = archive.with_name(f'.{archive.name}-{uuid.uuid4().hex}.tmp')
     try:
         with (tarfile.open(io_path(temporary), mode.replace('r', 'w')) if mode else zipfile.ZipFile(io_path(temporary), 'w', zipfile.ZIP_DEFLATED)) as writer:

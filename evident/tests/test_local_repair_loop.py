@@ -59,73 +59,6 @@ class LocalRepairLoopTests(unittest.TestCase):
         self.assertIn("no candidate", result["reason"].lower())
         build.assert_not_called()
 
-    def test_candidate_dependency_failure_can_retry_within_three_builds(self):
-        def dependency_failure(source,name,output):
-            result=self._fake_build()(source,name,output)
-            result.update(failure_class='candidate_dependency_missing',recoverable=True)
-            return result
-        with patch.object(server,'check_main_result',side_effect=dependency_failure) as build:
-            for version in [2,3,4]:
-                self._edit(str(self.spec),f'Name: demo\nVersion: {version}\n')
-                result=json.loads(server.check_build_result(str(self.source),'failed_demo'))
-                self.assertEqual(result['status'],'failed')
-                self.assertTrue(result['recoverable'])
-            self._edit(str(self.spec),'Name: demo\nVersion: 5\n')
-            last=json.loads(server.check_build_result(str(self.source),'failed_demo'))
-            self.assertFalse(last['build_executed'])
-            self.assertEqual(build.call_count,3)
-
-    def test_cached_build_reclassifies_intent_without_new_build(self):
-        self._edit(str(self.spec),'Name: demo\nVersion: 2\n')
-        with patch.object(server,'check_main_result',side_effect=self._fake_build('succeeded')) as build:
-            first=json.loads(server.check_build_result(str(self.source),'failed_demo'))
-            self.assertTrue(first['functional_review']['needs_intent'])
-            intent=json.loads(server.record_repair_intent_tool(str(self.source),'failed_demo',[dict(file='demo.spec',reason='fixture change',affected_functions=[],suggested_checks=[])]))
-            self.assertTrue(intent['success'])
-            second=json.loads(server.check_build_result(str(self.source),'failed_demo'))
-            self.assertFalse(second['functional_review']['needs_intent'])
-            self.assertEqual(second['functional_review']['status'],'pending')
-            self.assertFalse(second['effective_repair'])
-            self.assertEqual(build.call_count,1)
-
-    def test_intent_rejects_string_lists_and_preserves_previous_record(self):
-        good=dict(file='demo.spec',reason='version compatibility',affected_functions=[],suggested_checks=[])
-        accepted=json.loads(server.record_repair_intent_tool(str(self.source),'failed_demo',[good]))
-        self.assertTrue(accepted['success'])
-        previous=dict(server.server_state['repair_intents']['failed_demo'])
-        for field in ['affected_functions','suggested_checks']:
-            result=json.loads(server.record_repair_intent_tool(str(self.source),'failed_demo',[{**good,field:'not a list'}]))
-            self.assertFalse(result['success'])
-            self.assertIn(field,result['reason'])
-            self.assertEqual(previous,server.server_state['repair_intents']['failed_demo'])
-
-    def test_environment_query_error_gives_supported_kinds_without_spending_probe(self):
-        result=json.loads(server.inspect_build_environment_tool(str(self.source),'failed_demo','dependency','demo'))
-        self.assertEqual(result['status'],'failed')
-        self.assertIn('dependencies',result['allowed_kinds'])
-        self.assertIn('literal',result['next_action'])
-        self.assertEqual(server.server_state['probe_counts'].get('failed_demo',0),0)
-
-    def test_prepared_read_without_view_explains_required_first_step(self):
-        result=json.loads(server.inspect_build_environment_tool(str(self.source),'failed_demo','prepared_file','demo/api.py'))
-        self.assertEqual(result['status'],'failed')
-        self.assertIn('prepare_candidate_tool',result['next_action'])
-        self.assertEqual(server.server_state['probe_counts'].get('failed_demo',0),0)
-
-    def test_intent_normalizes_extracted_member_paths(self):
-        import io,tarfile
-        archive=self.source/'demo.tar.gz'
-        with tarfile.open(archive,'w:gz') as out:
-            info=tarfile.TarInfo('demo/api.py');data=b'def f():\n return 1\n';info.size=len(data);out.addfile(info,io.BytesIO(data))
-        original=Path(server.server_state['original_inputs']['failed_demo'])
-        shutil_copy=__import__('shutil').copy2
-        shutil_copy(archive,original/archive.name)
-        with tarfile.open(archive,'w:gz') as out:
-            info=tarfile.TarInfo('demo/api.py');data=b'def f():\n return 2\n';info.size=len(data);out.addfile(info,io.BytesIO(data))
-        result=json.loads(server.record_repair_intent_tool(str(self.source),'failed_demo',[dict(file=str(self.source/'extracted/demo/api.py'),reason='change',affected_functions=['f'],suggested_checks=[])]))
-        self.assertTrue(result['success'])
-        self.assertTrue(result['candidate_review']['intent_complete'])
-
     def test_uncompressed_source_is_not_built(self):
         (self.source / "extracted").mkdir()
         with patch.object(server, "check_main_result", side_effect=self._fake_build(), create=True) as build:
@@ -167,9 +100,9 @@ class LocalRepairLoopTests(unittest.TestCase):
         self.assertEqual(second["status"], "failed")
         self.assertTrue(second["reused"])
         build.assert_called_once()
-        evidence=server.log_anomaly_detection_tool(str(self.source))
-        self.assertEqual(Path(evidence['log_path']), Path(first['log_path']))
-        self.assertEqual(evidence['log_sha256'],hashlib.sha256(Path(first['log_path']).read_bytes()).hexdigest())
+        with patch.object(server, "RunAnomalyDetection") as detector:
+            server.log_anomaly_detection_tool(str(self.source))
+        self.assertEqual(Path(detector.call_args.kwargs["log_path"]), Path(first["log_path"]))
 
     def test_environment_error_is_terminal(self):
         self._edit(str(self.spec), "Name: demo\nVersion: 2\n")

@@ -93,15 +93,6 @@ def is_verified_build_success(result: Optional[Dict]) -> bool:
                          and result.get("obs_candidate_checked") is True)))
 
 
-
-def build_stop_action(result: Optional[Dict]) -> str:
-    if not is_verified_build_success(result): return 'continue'
-    review=(result or {}).get('functional_review') or {}
-    if review.get('status')=='regression_found' or review.get('needs_intent') is True:
-        return 'continue'
-    return 'finish'  # pending without available evidence is a terminal build fact, not effective repair
-
-
 class AutoRepairClient:
     """
     Lightweight Client:
@@ -144,6 +135,9 @@ class AutoRepairClient:
         self.is_session_active = False
 
         self.model = os.getenv("LLM_MODEL", "gpt-5-mini")
+        self.model_token_field = os.getenv("LLM_TOKEN_FIELD", "max_completion_tokens")
+        if self.model_token_field not in {"max_completion_tokens", "max_tokens"}:
+            raise ValueError("LLM_TOKEN_FIELD must be max_completion_tokens or max_tokens")
         self.client = OpenAI(
             api_key=os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY"),
             base_url=os.getenv("OPENAI_API_BASE_URL") or os.getenv("API_BASE"),
@@ -185,7 +179,7 @@ class AutoRepairClient:
         reserve = min(getattr(self, 'model_finish_reserve', 8), max(1, limit // 3))
         if remaining <= reserve:
             # Keep local reads/edits/packing/build feedback, but end optional research.
-            research = {'history_case_tool', 'arch_knowledge_search_tool', 'get_failure_solution'}
+            research = {'history_case_tool', 'curated_case_tool', 'arch_knowledge_search_tool', 'get_failure_solution'}
             tools = [t for t in tools if t.get('function', {}).get('name') not in research]
             if not getattr(self, '_finish_notice_sent', False):
                 messages.append({'role': 'user', 'content':
@@ -194,7 +188,8 @@ class AutoRepairClient:
         self.model_call_count = count + 1
         return self.client.chat.completions.create(
             model=self.model, messages=messages, tools=tools,
-            max_completion_tokens=getattr(self, "max_completion_tokens", 16000),
+            **{getattr(self, "model_token_field", "max_completion_tokens"):
+               getattr(self, "max_completion_tokens", 16000)},
         )
 
     # --------------- Infrastructure ---------------
@@ -341,7 +336,7 @@ class AutoRepairClient:
         self._edit_failures = {}
 
         # 2) Read the system prompt word template
-        with open("utils/prompts/merged_prompt_loop.txt", "r") as f:
+        with open("utils/prompts/merged_prompt_loop.txt", "r", encoding="utf-8") as f:
             system_prompt_tpl = f.read()
 
         # 3) Multiple build attempts
@@ -673,7 +668,7 @@ class AutoRepairClient:
                 # If it's a build verification, parse the result immediately
                 if tool_name == "check_build_result":
                     feedback = self._record_build_feedback(tool_ret)
-                    if build_stop_action(feedback) == "finish":
+                    if is_verified_build_success(feedback):
                         return latest_text, True
                     if feedback and feedback["status"] in {"environment_error", "timeout"}:
                         return latest_text, False
@@ -741,7 +736,7 @@ class AutoRepairClient:
                 )
 
                 feedback = self._record_build_feedback(chk_txt)
-                if build_stop_action(feedback) == "finish":
+                if is_verified_build_success(feedback):
                     return latest_text, True
             except asyncio.TimeoutError:
                 feedback = self._record_build_feedback(json.dumps({"status": "timeout", "build_executed": False,

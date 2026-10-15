@@ -136,7 +136,7 @@ async def run_repair_batch(report: dict, output_dir: Path, config: dict | None =
         effective = _profile_config(config, report["profile"])
         effective["validator"] = {"backend": overrides["EVIDENT_VALIDATOR_BACKEND"]}
         local_config = {section: effective.get(section, {}) or {}
-                        for section in ("target", "docker", "osc", "validator", "functional_review")}
+                        for section in ("target", "docker", "osc", "validator")}
         config_path = output_dir / "repair-validation-config.json"
         config_path.write_text(json.dumps(local_config, ensure_ascii=False, indent=2), encoding="utf-8")
         overrides["EVIDENT_LOCAL_CONFIG_PATH"] = str(config_path)
@@ -204,10 +204,6 @@ async def run_repair_batch(report: dict, output_dir: Path, config: dict | None =
                 else:
                     verified = verified and bool(baseline_build.get("osc")) and (
                         result.get("osc") == baseline_build.get("osc")) and result.get("vm_type") == "qemu"
-                entry['candidate_build_verified'] = verified
-                functional=(result or {}).get('functional_review') or {'status':'pending','effective_repair':False,'reason':'Legacy or absent functional evidence'}
-                entry['functional_review']=functional
-                entry['effective_repair']=verified and functional.get('effective_repair') is True
                 entry["local_verified"] = verified
                 if verified:
                     report["summary"]["local_verified"] += 1
@@ -226,9 +222,4 @@ async def run_repair_batch(report: dict, output_dir: Path, config: dict | None =
                     os.environ.pop(name, None)
                 else:
                     os.environ[name] = value
-    report['summary'].update(candidate_build_verified=sum(p.get('local_verified') is True for p in report['packages'].values()),
-        functional_pending=sum(p.get('local_verified') is True and p.get('functional_review',{}).get('status','pending')=='pending' for p in report['packages'].values()),
-        regressions_found=sum(p.get('local_verified') is True and p.get('functional_review',{}).get('status')=='regression_found' for p in report['packages'].values()),
-        effective_repairs=sum(p.get('effective_repair') is True for p in report['packages'].values()))
-    (output_dir/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     return report

@@ -26,7 +26,7 @@ def load_config() -> Dict[str, Any]:
     if local_override:
         with Path(local_override).open("r", encoding="utf-8") as stream:
             override = json.load(stream)
-        for section in ("target", "docker", "osc", "validator", "functional_review"):
+        for section in ("target", "docker", "osc", "validator"):
             if section in override:
                 if not isinstance(override[section], dict):
                     raise ValueError(f"Invalid local validation override: {section}")

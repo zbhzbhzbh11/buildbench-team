@@ -1,10 +1,16 @@
 paths:
   base_dir: "dataset/obs_data/risc_v"
   history_soluction: "knowledge_base/history_soluction.csv"
+  history_enriched: "knowledge_base/build_history_enriched.jsonl"
+  history_selection: "knowledge_base/build_history_selection.json"
   arch_knowledge: "knowledge_base/risc_v_knowledge_base.csv"
   structure_dir: "structured_logs_all"
   parsed_templates_dir: "parsed_templates_drain"
   anomaly_res_dir: "anomaly_detection_results"
+
+history_retrieval:
+  mode: "enriched"
+  min_similarity: 0.05
 
 run:
   # Use env vars EVIDENT_PACKAGES or EVIDENT_PACKAGE_LIMIT to override these.
@@ -53,10 +59,3 @@ osc:
   repository:
   architecture: "riscv64"
   timeout_seconds: 3600
-
-# Trusted definitions outside candidate input. Empty registry produces functional pending.
-functional_review:
-  registry_path:
-  check_timeout_seconds: 120
-  candidate_timeout_seconds: 300
-  approved_test_migrations: []

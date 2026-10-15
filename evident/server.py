@@ -12,9 +12,6 @@ import hashlib
 import uuid
 import stat
 from pathlib import Path
-from typing import Literal, get_args
-
-EnvironmentQueryKind = Literal['dependencies', 'files', 'python_api', 'pkgconfig', 'header', 'prepared_file']
 
 # MCP stdio uses stdout for JSON-RPC frames. Tool diagnostics must not print to
 # stdout, or the client will try to parse them as protocol messages.
@@ -24,7 +21,7 @@ from mcp.server.fastmcp import FastMCP
 import pandas as pd
 from tools.analysis_and_repair.anomaly_detection import RunAnomalyDetection
 from tools.analysis_and_repair.arch_know_search import architecture_knowledge_retriever
-from tools.analysis_and_repair.historical_case import historical_case_retriever
+from tools.analysis_and_repair.historical_case import historical_case_retriever, curated_case_retriever
 from tools.analysis_and_repair.localize_structure import get_project_structure_from_local
 from tools.analysis_and_repair.dependency_constrain import spec_parser_main
 from tools.validation.check_build_res import check_main, check_main_result
@@ -46,11 +43,6 @@ server_state = {
     "build_results": {},  # {package_name: [structured candidate results]}
     "latest_logs": {},  # {package_name: current failed build log}
     "original_texts": {},  # tool-owned baseline for spec/patch checks
-    "original_inputs": {},
-    "repair_intents": {},
-    "probe_counts": {},
-    "diagnostics": {},
-    "migration_evidence": {},
 }
 
 
@@ -111,7 +103,6 @@ def init_package_environment_tool(base_dir: str, package_name: str, temp_work_di
         package_temp_dir = run_root / "source"
         package_temp_dir.parent.mkdir(parents=True, exist_ok=False)
         shutil.copytree(original_package_path, package_temp_dir)
-        shutil.copytree(original_package_path, run_root / 'original')
         # This MCP server processes one package at a time. Revoke access to
         # earlier copies before exposing the next workspace to the model.
         server_state["active_workspaces"].clear()
@@ -124,11 +115,6 @@ def init_package_environment_tool(base_dir: str, package_name: str, temp_work_di
         server_state["tool_cache"][package_name] = {}
         server_state["initial_hashes"][package_name] = input_info["input_sha256"]
         server_state["build_results"][package_name] = []
-        server_state['original_inputs'][package_name] = str(run_root / 'original')
-        server_state['repair_intents'][package_name] = {}
-        server_state['probe_counts'][package_name] = 0
-        server_state['diagnostics'][package_name] = []
-        server_state['migration_evidence'].pop(package_name,None)
         server_state["original_texts"][package_name] = {
             p.relative_to(package_temp_dir).as_posix(): p.read_text(encoding='utf-8')
             for p in package_temp_dir.iterdir() if p.is_file() and p.suffix in {'.spec', '.patch'}
@@ -464,9 +450,11 @@ def log_anomaly_detection_tool(input_dir: str, log_path: str | None = None):
     if (not selected.is_file() or not selected.is_relative_to(run_root)
             or selected != Path(bound_log).resolve()):
         return "Error: Log must be the latest bound log for this attempt"
-    from tools.validation.failure_evidence import summarize_failure
-    current = inspect_package(source)
-    return summarize_failure(selected, current.get('input_sha256', ''), None)
+    anomaly_detector = RunAnomalyDetection(input_dir=input_dir, log_path=str(selected))
+    anomaly_detector.batch_process()
+    anomaly_detector.extract_log_templates()
+    anomalous_res = anomaly_detector.run_anomaly_detection()
+    return anomalous_res
 
 
 @mcp.tool()
@@ -486,9 +474,10 @@ def dependency_constrain_tool(input_dir: str):
 
 
 @mcp.tool()
-def history_case_tool(query_log):
+def history_case_tool(query_log: str) -> list:
     """
-    Retrieve historical cases with similar exceptions.
+    Search reviewed build failures for similar logs, source evidence and scoped methods.
+    Historical feedback and merged PRs never prove the current repair succeeded.
     Args:
         query_log (str): Error log text to query.
     """
@@ -496,7 +485,17 @@ def history_case_tool(query_log):
 
 
 @mcp.tool()
-def arch_knowledge_search_tool(log_chunk_content: str) -> dict:
+def curated_case_tool(query_log: str) -> list:
+    """Search selected build cases for concrete methods, applicability, sources and gaps.
+
+    Methods are historical references requiring current build validation.
+    No confirmed method is stated explicitly; candidates remain unverified.
+    """
+    return curated_case_retriever(query_log)
+
+
+@mcp.tool()
+def arch_knowledge_search_tool(log_chunk_content: str) -> list:
     """
     Search architecture knowledge base for log content matches.
     Args:
@@ -521,6 +520,9 @@ def get_structure_of_files(package_path) -> dict:
 @mcp.tool()
 def get_failure_solution(package_path: str):
     """Read optional historical analysis for the registered case, never infer its name from source/."""
+    if os.getenv('EVIDENT_DISABLE_CASE_ANALYSIS') == '1':
+        return json.dumps({'available': False, 'reason_code': 'disabled_for_controlled_evaluation',
+                           'reason': 'Pre-generated case analysis is disabled for this comparison.'})
     try:
         active = _active_workspace_for(package_path)
         if active is None or active[2] != active[1]:
@@ -574,10 +576,10 @@ def _write_file_content(file_path: str, new_content: str):
             alias = next((m for m in manifest['members'] if m['name'] == name and m['kind'] in {'symlink', 'hardlink'}), None)
             if alias:
                 return f"Error: link alias is read-only; edit extracted/{alias['resolved_target']} instead"
-        review_change(str(relative), old_content, new_content,_migration_for(package_name))
+        review_change(str(relative), old_content, new_content)
         original = server_state['original_texts'].get(package_name, {}).get(relative.as_posix())
         if original is not None:
-            review_change(relative.as_posix(), original, new_content,_migration_for(package_name))
+            review_change(relative.as_posix(), original, new_content)
         if old_content == new_content:
             return f"Error: File content is unchanged - {file_path}"
         new_bytes = new_content.encode("utf-8")
@@ -728,7 +730,7 @@ def compress_to_archive_tool(package_path: str):
         fmt, mode = get_archive_format(original_archive.name)
         old_hash = hashlib.sha256(original_archive.read_bytes()).hexdigest()
         repack_checked(original_archive, extracted_dir, workspace.parent / "extraction.json",
-                       mode if fmt != 'zip' else None,_migration_for(package_name))
+                       mode if fmt != 'zip' else None)
         new_hash = hashlib.sha256(original_archive.read_bytes()).hexdigest()
         server_state["modification_history"].setdefault(package_name, []).append({
             "file_path": original_archive.name, "diff": [], "old_sha256": old_hash,
@@ -775,139 +777,6 @@ def upload_file_to_obs_tool(package_path: str):
         return f"Upload error: {str(e)}"
 
 
-def _migration_for(package_name):
-    cached=server_state['migration_evidence'].get(package_name)
-    if cached is not None:return cached
-    from tools.repair.candidate_review import _files
-    original=server_state['original_inputs'].get(package_name)
-    evidence={}
-    if original:
-        try:
-            files=_files(Path(original))
-            evidence['original_source']='\n'.join(raw.decode('utf-8') for name,raw in files.items() if name.endswith('.py') and '/test' not in name)[:2000000]
-        except (ValueError,UnicodeError,OSError):pass
-    evidence['approved_test_migrations']=load_config().get('functional_review',{}).get('approved_test_migrations',[])
-    server_state['migration_evidence'][package_name]=evidence
-    return evidence
-
-
-def _review_current(source, package_name):
-    from tools.repair.candidate_review import build_candidate_review,bind_repair_intent
-    original=server_state['original_inputs'].get(package_name)
-    if not original:return None
-    review=build_candidate_review(Path(original),source,_migration_for(package_name))
-    intent=server_state['repair_intents'].get(package_name,{})
-    changes=intent.get('changes',[]) if intent.get('candidate_sha256')==review['candidate_sha256'] else []
-    return bind_repair_intent(review,changes)
-
-
-def _quality_result(result, source, package_name):
-    from tools.validation.functional_review import classify_functional_review
-    review=_review_current(source,package_name)
-    if review is None:
-        review={'candidate_sha256':result.get('candidate_sha256'),'risks':['unknown_semantics'],'affected_contracts':[],'intent_complete':False,'original_checks_preserved':False}
-    result['candidate_review']=review
-    functional=classify_functional_review(result,review,result.get('functional_checks') or {})
-    functional['needs_intent']=not review.get('intent_complete') and bool(review.get('changed_files'))
-    result['functional_review']=functional
-    result['effective_repair']=functional['effective_repair']
-    return result
-
-
-@mcp.tool()
-def record_repair_intent_tool(input_dir: str, package_name: str, changes: list[dict]) -> str:
-    """Submit recompressed candidate intent; program saves the report. Each item has file/reason strings and affected_functions/suggested_checks arrays of strings. Use exact changed_files paths from candidate_review, including archive!member for archived files. This does not authorize or verify a repair."""
-    try:
-        source=Path(input_dir).resolve(strict=True)
-        if server_state['active_workspaces'].get(package_name)!=str(source):raise ValueError('Inactive workspace')
-        if (source/'extracted').exists():raise ValueError('Recompress first so intent binds the submitted candidate')
-        normalized=[]
-        if not isinstance(changes,list):raise ValueError('changes must be an array of objects')
-        for change in changes:
-            if not isinstance(change,dict):raise ValueError('Each change must be an object')
-            if set(change)!={'file','reason','affected_functions','suggested_checks'}:raise ValueError('Only file/reason/affected_functions/suggested_checks allowed')
-            for field in ['file','reason']:
-                if not isinstance(change[field],str) or not change[field].strip():raise ValueError(f'{field} must be a nonempty string')
-            for field in ['affected_functions','suggested_checks']:
-                if not isinstance(change[field],list) or any(not isinstance(v,str) or not v.strip() for v in change[field]):raise ValueError(f'{field} must be an array of strings, not a string')
-            item=dict(change)
-            path=Path(item['file'])
-            if path.is_absolute():item['file']=path.relative_to(source).as_posix()
-            item['file']=item['file'].replace('\\','/').removeprefix('extracted/')
-            if '..' in Path(item['file']).parts:raise ValueError('Invalid intent file path')
-            normalized.append(item)
-        server_state['repair_intents'][package_name]={'candidate_sha256':inspect_package(source)['input_sha256'],'changes':normalized}
-        review=_review_current(source,package_name)
-        save_json(Path(server_state['active_run_roots'][package_name])/'repair-intent.json',review)
-        response={'success':True,'candidate_review':review}
-        if not review['intent_complete']:
-            response['next_action']='Describe every changed file using its exact changed_files path and supply affected_functions/suggested_checks as arrays of strings.'
-        return json.dumps(response)
-    except Exception as exc:return json.dumps({'success':False,'reason':str(exc)})
-
-
-@mcp.tool()
-def prepare_candidate_tool(input_dir: str, package_name: str) -> str:
-    """Execute real target RPM %prep, return a read-only prepared-source diagnostic view. Shares two-probe budget."""
-    try:
-        source=Path(input_dir).resolve(strict=True)
-        if server_state['active_workspaces'].get(package_name)!=str(source):raise ValueError('Inactive workspace')
-        from tools.validation.build_facts import claim_probe
-        from tools.repair.rpm_prepare import run_prepare
-        index=claim_probe(server_state['probe_counts'],package_name)
-        output=Path(server_state['active_run_roots'][package_name])/f'diagnostic-{index}'
-        result=run_prepare(source,package_name,load_config(),output)
-        result['probe_count']=index
-        server_state['diagnostics'].setdefault(package_name,[]).append(result)
-        if result.get('prepared_view'):
-            import tarfile
-            with tarfile.open(result['prepared_view']['path']) as archive:
-                files=[m for m in archive.getmembers() if m.isfile()]
-                result['prepared_files']=[m.name for m in files][:300]
-        return json.dumps(result)
-    except Exception as exc:return json.dumps({'status':'failed','build_executed':False,'reason':str(exc)})
-
-
-@mcp.tool()
-def inspect_build_environment_tool(input_dir: str, package_name: str, kind: EnvironmentQueryKind, query: str) -> str:
-    """Query one literal identifier, never shell or natural-language instructions. Kinds: dependencies/files (RPM identifier), python_api (module, e.g. setuptools), pkgconfig (module), header (filename). For prepared_file, first run prepare_candidate_tool and use an exact prepared_files member path. A stale view requires preparation again. Preparation/dynamic queries share a two-probe budget."""
-    try:
-        source=Path(input_dir).resolve(strict=True)
-        if server_state['active_workspaces'].get(package_name)!=str(source):raise ValueError('Inactive workspace')
-        current=inspect_package(source)['input_sha256']
-        if kind=='prepared_file':
-            import tarfile
-            for result in reversed(server_state['diagnostics'].get(package_name,[])):
-                view=result.get('prepared_view')
-                if view and view['candidate_sha256']==current:
-                    if hashlib.sha256(Path(view['path']).read_bytes()).hexdigest()!=view['view_sha256']:raise ValueError('View hash changed')
-                    with tarfile.open(view['path']) as archive:
-                        member=archive.getmember(query)
-                        if not member.isfile() or member.size>1000000:raise ValueError('Only bounded regular files can be read')
-                        return json.dumps({'candidate_sha256':current,'editable':False,'content':archive.extractfile(member).read().decode('utf-8',errors='replace')})
-            raise ValueError('No current prepared view')
-        from tools.validation.build_facts import validate_query,claim_probe
-        validate_query(kind,query)
-        history=server_state['build_results'].get(package_name,[])
-        if kind=='dependencies' and history and history[-1].get('candidate_sha256')==current:
-            return json.dumps({'facts':history[-1].get('environment_facts'),'candidate_sha256':current,'probe_executed':False})
-        index=claim_probe(server_state['probe_counts'],package_name)
-        config=load_config()
-        config['docker']={**config.get('docker',{}),'operation':f'query:{kind}:{query}','timeout_seconds':300}
-        from tools.validation.docker_build import run_docker_build_result
-        output=Path(server_state['active_run_roots'][package_name])/f'diagnostic-{index}'
-        result=run_docker_build_result(source,package_name,config,output)
-        result['query_output']=Path(result['log_path']).read_text(encoding='utf-8',errors='replace')[-30000:]
-        result['probe_count']=index
-        server_state['diagnostics'].setdefault(package_name,[]).append(result)
-        return json.dumps(result)
-    except Exception as exc:
-        next_action=('Run prepare_candidate_tool if there is no current view, then use an exact prepared_files member path.'
-                     if kind=='prepared_file' else 'Choose an allowed kind and one literal package/module/header identifier; do not provide shell commands or natural-language requests.')
-        return json.dumps({'status':'failed','build_executed':False,'reason':str(exc),
-                           'allowed_kinds':list(get_args(EnvironmentQueryKind)),'next_action':next_action})
-
-
 @mcp.tool()
 def check_build_result(input_dir: str, package_name: str):
     """Build a changed candidate once and return auditable local feedback."""
@@ -932,7 +801,7 @@ def check_build_result(input_dir: str, package_name: str):
                 return json.dumps({'status': 'failed', 'build_executed': False,
                                    'reason': 'policy_rejected: original spec/patch file deleted'})
             try:
-                review_change(relative, original, candidate.read_text(encoding='utf-8'),_migration_for(package_name))
+                review_change(relative, original, candidate.read_text(encoding='utf-8'))
             except ValueError as exc:
                 return json.dumps({'status': 'failed', 'build_executed': False, 'reason': str(exc)})
         candidate_hash = current["input_sha256"]
@@ -941,10 +810,7 @@ def check_build_result(input_dir: str, package_name: str):
             log_path = prior.get("log_path")
             if log_path and Path(log_path).is_file():
                 server_state["latest_logs"][package_name] = str(Path(log_path).resolve())
-            updated=_quality_result({**prior,"reused":True},source,package_name)
-            save_json(Path(updated['result_path']),updated)
-            save_json(Path(updated['result_path']).parent/'functional-result.json',updated['functional_review'])
-            return json.dumps(updated)
+            return json.dumps({**prior, "reused": True})
         if candidate_hash == server_state["initial_hashes"].get(package_name):
             return json.dumps({"status": "failed", "reason": "No candidate edit to rebuild",
                                "candidate_sha256": candidate_hash, "reused": False, "build_executed": False})
@@ -973,31 +839,16 @@ def check_build_result(input_dir: str, package_name: str):
                 if log_path.is_file() and log_path.is_relative_to(source):
                     result["log_path"] = str(log_path)
         else:
-            original=server_state['original_inputs'].get(package_name)
-            if original:
-                from tools.validation.check_build_res import LOCAL_BUILD_CONTEXT
-                from tools.validation.functional_review import load_registered_checks
-                config=load_config()
-                original_spec=next(Path(original).glob('*.spec'))
-                review=_review_current(source,package_name)
-                checks=load_registered_checks(config,server_state['initial_hashes'][package_name],review)
-                config['docker']={**config.get('docker',{}),'original_spec_text':original_spec.read_text(encoding='utf-8'),'functional_checks':checks}
-                token=LOCAL_BUILD_CONTEXT.set(config)
-                try:result=check_main_result(source,package_name,output_dir)
-                finally:LOCAL_BUILD_CONTEXT.reset(token)
-            else:
-                result = check_main_result(source, package_name, output_dir)
+            result = check_main_result(source, package_name, output_dir)
         result = {**result, "candidate_sha256": candidate_hash, "reused": False,
                   "build_attempt": len(history) + 1, "build_executed": True,
                   "result_path": str(output_dir / "build-result.json")}
         if inspect_package(source).get('input_sha256') != candidate_hash:
             result.update(status='environment_error', artifacts_checked=False,
                           reason='Candidate source changed during validation; result cannot bind to current input')
-        result=_quality_result(result,source,package_name)
         history.append(result)
         try:
             save_json(output_dir / "build-result.json", result)
-            save_json(output_dir / 'functional-result.json',result['functional_review'])
         except Exception as exc:
             result.update(actual_build_status=result['status'], status='environment_error',
                           artifacts_checked=False, reason=f'Build result could not be saved: {type(exc).__name__}')

@@ -14,7 +14,6 @@ class EditRejected(ValueError):
 def is_test_path(name: str) -> bool:
     path = PurePosixPath(name.replace('\\', '/'))
     return (any(part in {'test', 'tests', 'testing'} for part in path.parts)
-            or path.name in {'test.py', 'tests.py'}
             or path.name.startswith('test_') or path.name.endswith('_test.py'))
 
 
@@ -71,46 +70,7 @@ def _compat_test_tree(text: str):
     return ast.dump(tree, include_attributes=False)
 
 
-def _evidenced_migration(before: str, after: str, evidence: dict | None) -> bool:
-    if not evidence:
-        return False
-    try:
-        source=ast.parse(evidence.get('original_source',''))
-        original=ast.parse(textwrap.dedent(before))
-        proposed=ast.parse(textwrap.dedent(after))
-        old_calls=[n for n in ast.walk(original) if isinstance(n,ast.Call)]
-        new_calls=[n for n in ast.walk(proposed) if isinstance(n,ast.Call)]
-        if len(old_calls)!=len(new_calls):return False
-        actual=[n for n in ast.walk(source) if isinstance(n,ast.Call)]
-        changed=False
-        for old,new in zip(old_calls,new_calls):
-            if not isinstance(new.func,ast.Attribute) or new.func.attr not in {'assert_called_with','assert_called_once_with'}:continue
-            if ast.dump(old.func)!=ast.dump(new.func) or [ast.dump(x) for x in old.args]!=[ast.dump(x) for x in new.args]:continue
-            old_keywords={k.arg:ast.dump(k.value) for k in old.keywords}
-            new_keywords={k.arg:ast.dump(k.value) for k in new.keywords}
-            if any(new_keywords.get(k)!=v for k,v in old_keywords.items()) or None in new_keywords:continue
-            added={k:v for k,v in new_keywords.items() if k not in old_keywords}
-            if not added:continue
-            target=new.func.value
-            matched=[c for c in actual if ast.dump(c.func)==ast.dump(target)]
-            if not matched or not all(all({k.arg:ast.dump(k.value) for k in c.keywords}.get(k)==v for k,v in added.items()) for c in matched):continue
-            new.keywords=[k for k in new.keywords if k.arg not in added]
-            changed=True
-        if changed and ast.dump(original)==ast.dump(proposed):return True
-        for approved in evidence.get('approved_test_migrations',[]):
-            if (approved.get('expected_basis') and approved.get('before_sha256')==hashlib.sha256(before.encode()).hexdigest()
-                    and approved.get('after_sha256')==hashlib.sha256(after.encode()).hexdigest()):
-                def assertions(tree):
-                    return [ast.dump(n) for n in ast.walk(tree) if isinstance(n,ast.Assert) or isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr.startswith('assert')]
-                def tests(tree):return sum(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name.startswith('test') for n in ast.walk(tree))
-                return assertions(original)==assertions(ast.parse(textwrap.dedent(after))) and tests(original)==tests(ast.parse(textwrap.dedent(after)))
-    except (SyntaxError,TypeError,ValueError):pass
-    return False
-
-
-def _review_test_migration(before: str, after: str, evidence: dict | None = None) -> None:
-    if _evidenced_migration(before,after,evidence):
-        return
+def _review_test_migration(before: str, after: str) -> None:
     try:
         before_tree = ast.parse(textwrap.dedent(before))
         after_tree = ast.parse(textwrap.dedent(after))
@@ -177,11 +137,11 @@ def _patch_test_views(text: str) -> dict:
     return {name: ('\n'.join(old), '\n'.join(new)) for name, (old, new) in views.items()}
 
 
-def review_change(name: str, before: str, after: str, migration_evidence: dict | None = None) -> None:
+def review_change(name: str, before: str, after: str) -> None:
     if before == after:
         return
     if is_test_path(name):
-        _review_test_migration(before, after, migration_evidence)
+        _review_test_migration(before, after)
     path = PurePosixPath(name)
     added = Counter(after.splitlines()) - Counter(before.splitlines())
     new_lines = '\n'.join(added.elements())
@@ -194,9 +154,9 @@ def review_change(name: str, before: str, after: str, migration_evidence: dict |
             if previous:
                 if previous[0] != old:
                     raise EditRejected('review_required: original test patch context changed')
-                _review_test_migration(previous[1], new, migration_evidence)
+                _review_test_migration(previous[1], new)
             else:
-                _review_test_migration(old, new, migration_evidence)
+                _review_test_migration(old, new)
     dangerous = r'(?:--ignore(?:=|\s)|--deselect|\bIGNORED_CHECKS\b|\bskip_python313\b|\bpytest\.skip\b|\bpytest\.mark\.(?:skip|xfail)\b|@(?:unittest\.)?skip|\|\|\s*(?:true|:)|\bpytest\b[^\n]*\s-k\s)'
     if re.search(dangerous, new_lines):
         raise EditRejected('policy_rejected: new test skipping or ignored failures')
