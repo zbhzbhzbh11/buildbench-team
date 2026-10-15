@@ -1,0 +1,60 @@
+{
+  "run_id": "evident-deepseek-offpeak-fixed24-20261015T111018Z",
+  "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
+  "case_ids": [
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "budget_limit_cny": 30,
+  "ledger_shared": true,
+  "official_submission_authorized": false,
+  "artifacts": [
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/agent-0.1.3.zip",
+      "bytes": 15878,
+      "sha256": "5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/provider-pricing-adapter.py",
+      "bytes": 6107,
+      "sha256": "2e2c229de07bec4ca3511325804f047dd23db590641f0eef4142545203913e3b"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/run_offpeak.py",
+      "bytes": 6807,
+      "sha256": "0327747dee20b3bbf821930158850cf3da15a825ab57734ccb5574de67516e96"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/budget-preflight.json",
+      "bytes": 522,
+      "sha256": "4cd672f57a2c4ea3966d28943c82766dd33019e24227f79b5e9ae9453438182d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/offline-profile-check.json",
+      "bytes": 717,
+      "sha256": "3e41f30168ddd8ca6f89d27db11ed4b9b0569e19ae661972ab92d9163bf52be7"
+    }
+  ]
+}
