@@ -26,9 +26,16 @@ This run keeps the repaired EvidenT 0.1.3 logic and the frozen 24-case input. On
 - Package SHA-256: `e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016`.
 - This synthetic smoke is interface evidence, not a fixed-case result. Fixed-24 cases run: 0.
 
+## Preselected pilot
+
+- Status: 3/3 preselected pilot cases completed with candidate changes, clean replay, source export verification, target build, and artifact identity checks all passing.
+- Cases: `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9`, `launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0`, and `launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f`. These match the prior fixed-24 run contract and cover both build directions.
+- Each pilot used 12 HTTP calls. Case-local usage estimates were ¥0.04118944, ¥0.09959640, and ¥0.02392568.
+- Cumulative LongCat usage including the six-call smoke: 42 HTTP calls; 291,026 input tokens (245,120 cached), 8,929 output tokens, 299,955 total tokens; ¥0.17304880 estimated, no open reservations, ¥29.82695120 remaining.
+- Pilot results remain in the independent experiment directory and are not included in `fixed24-results.json`.
+
 ## Next stages
 
-- Run the three preselected pilot cases from the existing run contract: cysignals, libbpp-raa, and r-cran-digest. Keep these results separate from the fixed-24 result file.
 - Run all 24 fixed cases in the unchanged manifest order, stopping before any request whose reservation exceeds the remaining ¥30 LongCat budget.
 - Build one Development Validation bundle from the 24 final worktrees and submit it once after checking the account, team, suite, case IDs, bundle hash, and active-run lock.
 - `bb ready` has not been run. This development evaluation does not establish competition readiness.
