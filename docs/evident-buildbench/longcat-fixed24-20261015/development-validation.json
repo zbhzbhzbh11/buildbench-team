@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_id": "DV-20261015T105533Z-54379012",
+  "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261015T105533Z-54379012&lang=zh",
+  "team": "西电构智",
+  "created_time_display": "2026年10月15日 18:55",
+  "submit_clicked_at": "2026-10-15T10:55:09.919Z",
+  "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
+  "agent_version": "0.1.3",
+  "provider": "LongCat-2.0",
+  "bundle_name": "evident-longcat-fixed24-20261015T040040Z.zip",
+  "bundle_bytes": 19637575,
+  "bundle_sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+  "suite_id": "development-recommended-v1",
+  "dataset_version": "v0.1-target-evidence-20260912T1308Z",
+  "submission_count_this_round": 1,
+  "case_ids": [
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "initial_official": {
+    "checked_at": "2026-10-15T10:58:47.34Z",
+    "case_count": 24,
+    "building": 8,
+    "waiting": 16,
+    "passed": 0,
+    "failed": 0,
+    "final": false
+  },
+  "bb_ready_executed": false,
+  "evidence": [
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-pre-submit-20261015.json",
+      "bytes": 2170,
+      "sha256": "d00bb3774d74ded8f9fd8431e2ef272b1e1c2e63c57201d2da66cfbeac6267c8"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+      "bytes": 2392,
+      "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt-20261015T105533Z.jpg",
+      "bytes": 231743,
+      "sha256": "6b5eef9d547c0c1d9abef12463b31dedb4f9f509587ee8231ccefba647e0c274"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-initial-snapshot.txt",
+      "bytes": 26150,
+      "sha256": "0c1250fbfd2f93e813ef0f0024846f6774364dd9be602511c9088c2abf10c81d"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-initial-status.json",
+      "bytes": 8079,
+      "sha256": "bb90b8f9f8422674927f05b354973a7c7df3b3867989431ae9977dfc41f6d38b"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-initial-status.jpg",
+      "bytes": 104155,
+      "sha256": "7e2d65b56c62bed286424735831ab3efa430b92ef15db35a784901ee3f958e4b"
+    }
+  ],
+  "monitor_automation_id": "evident-longcat-24"
+}
