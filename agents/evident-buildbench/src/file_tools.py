@@ -35,6 +35,10 @@ class Files:
         if digest(old)!=expected_hash:raise ValueError('stale_hash_read_current_file')
         new=new_content.encode('utf-8');changed=old!=new
         if changed:
+            if old.strip() and not new.strip():raise ValueError('empty_full_file_replacement: preserve the complete file')
+            old_lines=len(old.splitlines());new_lines=len(new.splitlines())
+            if (len(old)>=4096 or old_lines>=100) and (len(new)*2<len(old) or new_lines*2<old_lines):
+                raise ValueError('suspicious_full_file_replacement: %d bytes/%d lines -> %d bytes/%d lines; reread and submit the entire updated file'%(len(old),old_lines,len(new),new_lines))
             fd,temp=tempfile.mkstemp(prefix='.evident-',dir=p.parent)
             replaced=False
             try:

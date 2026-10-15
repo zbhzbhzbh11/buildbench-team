@@ -7,7 +7,7 @@ import json, pathlib, time
 from .file_tools import Files, inventory, tree_hash
 from .evidence import EvidenceState
 from .debian_tools import metadata, log_excerpt
-from .provider import parse_response
+from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
 
@@ -23,7 +23,7 @@ DESCRIPTIONS={
  'get_file_content_tool':'Read a full UTF8 file. Returns current hash for guarded full-file editing.',
  'get_structure_of_files':'List immediate directory entries; paths relative to source root.',
  'search_files':'Find literal text with file and line references, returns at most100 hits.',
- 'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality.',
+ 'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality. Blank content or suspicious large shrinkage is rejected; reread and provide the entire file.',
  'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',
  'read_log':'Read exact original log lines by one-based inclusive range, up to2001 lines.',
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
@@ -87,6 +87,7 @@ class AutoRepairClient:
                     response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
                     calls=parse_response(response)
                 except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
+                except IncompleteResponse as e:status='model_error';reason=e.code;stop=True;break
                 except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})

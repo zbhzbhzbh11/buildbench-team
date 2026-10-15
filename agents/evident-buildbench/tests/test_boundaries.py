@@ -44,6 +44,22 @@ class Boundaries(unittest.TestCase):
     def test_empty_diff_not_claimed_changed(self):
         r=self.files.read('file');receipt=self.files.replace('file',r['content'],r['sha256'])
         self.assertFalse(receipt['changed'])
+    def test_fragment_cannot_replace_large_complete_file(self):
+        old=''.join('int value_%d = %d;\n'%(i,i) for i in range(3292))
+        self.p.write_text(old);r=self.files.read('file')
+        with self.assertRaisesRegex(ValueError,'suspicious_full_file_replacement'):
+            self.files.replace('file',''.join(old.splitlines(True)[:57]),r['sha256'])
+        self.assertEqual(self.p.read_text(),old)
+    def test_large_file_minimal_complete_edit_remains_allowed(self):
+        old=''.join('int value_%d = %d;\n'%(i,i) for i in range(200))
+        self.p.write_text(old);r=self.files.read('file');new=old.replace('value_100 = 100','value_100 = 101')
+        self.assertTrue(self.files.replace('file',new,r['sha256'])['changed'])
+        self.assertEqual(self.p.read_text(),new)
+    def test_nonempty_file_cannot_be_replaced_with_blank_content(self):
+        r=self.files.read('file')
+        with self.assertRaisesRegex(ValueError,'empty_full_file_replacement'):
+            self.files.replace('file',' \n',r['sha256'])
+        self.assertEqual(self.p.read_text(),'first\n')
     def test_failed_replace_keeps_original(self):
         r=self.files.read('file')
         with patch('src.file_tools.os.replace',side_effect=OSError('disk fault')):
@@ -89,6 +105,12 @@ class Boundaries(unittest.TestCase):
     def test_log_excerpt_references_real_lines(self):
         p=self.root/'log';p.write_text('ok\ncompile\nfatal error: missing\nstop\n')
         r=log_excerpt(p);self.assertIn('3: fatal error: missing',r['excerpt']);self.assertEqual(r['total_lines'],4)
+    def test_first_failure_is_not_lost_among_many_downstream_errors(self):
+        p=self.root/'log';p.write_text('fatal error: ROOT_CAUSE\n'+'context\n'*20+
+            ''.join('error: downstream_%d\n'%i for i in range(100)))
+        r=log_excerpt(p)
+        self.assertIn('1: fatal error: ROOT_CAUSE',r['excerpt'])
+        self.assertIn('error: downstream_99',r['excerpt'])
     def test_budget_unknown_retained_after_resume(self):
         p=self.root/'ledger.json';l=Ledger(p,limit=30);ticket=l.reserve(1,'a')
         l=Ledger(p,limit=30);self.assertEqual(l.summary()['reserved_cny'],1)

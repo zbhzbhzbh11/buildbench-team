@@ -3,7 +3,15 @@ import json, time, urllib.request
 from decimal import Decimal
 from .budget import BudgetExceeded
 
+class IncompleteResponse(ValueError):
+    def __init__(self,reason):
+        self.code='response_output_limit' if reason=='max_output_tokens' else 'response_incomplete'
+        super().__init__(self.code)
+
 def parse_response(response):
+    if response.get('status')=='incomplete':
+        details=response.get('incomplete_details')
+        raise IncompleteResponse(details.get('reason') if isinstance(details,dict) else None)
     if response.get('status')!='completed':raise ValueError('response_not_completed')
     output=response.get('output')
     if not isinstance(output,list):raise ValueError('missing_response_output')
@@ -24,6 +32,13 @@ class Provider:
             headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=self.timeout) as r:return json.loads(r.read())
     def request(self,items,tools,stage,force=None):
+        # One fresh regeneration; never splice incomplete arguments into a tool call.
+        try:return self._request(items,tools,stage,force)
+        except IncompleteResponse as exc:
+            if exc.code!='response_output_limit':raise
+        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. For modify_file_tool provide the ENTIRE updated file, never a fragment. If the full file cannot fit, call finish honestly with the unresolved limitation.'}
+        return self._request([*items,recovery],tools,stage,force)
+    def _request(self,items,tools,stage,force=None):
         payload={'model':'deepseek-flash','input':items,'tools':tools,'max_output_tokens':self.max_output,
                  'reasoning':{'effort':'none'},'stream':False}
         if force:payload['tool_choice']={'type':'function','name':force}

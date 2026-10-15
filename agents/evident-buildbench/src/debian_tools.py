@@ -17,6 +17,6 @@ def log_excerpt(path,start=None,end=None):
     else:
         matched=[i for i,s in enumerate(lines) if re.search(r'error:|fatal|FAILED|undefined reference|No such file|Error [1-9]|not found',s,re.I)]
         selected=set(range(max(0,n-60),n))
-        for i in matched[-40:]:selected.update(range(max(0,i-3),min(n,i+4)))
+        for i in matched[:5]+matched[-40:]:selected.update(range(max(0,i-3),min(n,i+4)))
         indices=sorted(selected)
     return {'path':str(p),'sha256':digest(raw),'total_lines':n,'excerpt':'\n'.join(f'{i+1}: {lines[i]}' for i in indices),'summary_only':start is None}
