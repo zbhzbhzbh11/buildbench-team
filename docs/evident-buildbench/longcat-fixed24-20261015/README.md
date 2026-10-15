@@ -76,10 +76,72 @@ This run keeps the repaired EvidenT 0.1.3 logic and the frozen 24-case input. On
 - Official task [DV-20261015T105533Z-54379012](https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261015T105533Z-54379012&lang=zh) was created once on 2026-10-15 at 18:55 Asia/Shanghai for team “西电构智”. Before final submission, all eight historical tasks were terminal, the selected suite was `development-recommended-v1`, and the selected 24 IDs exactly matched the bundle manifest, with 12 cases in each direction. The page displayed the expected bundle name and 18.7 MiB; its local size and SHA-256 were rechecked. The page did not display a SHA-256 field.
 - The first official snapshot at 2026-10-15 18:58:47 Asia/Shanghai contained 8 building and 16 waiting cases, with no passed or failed cases yet. All 24 official IDs matched the frozen input. The displayed 0.0% is an in-progress value, not a final success rate. The page reported queue position 1 and an estimated wait of 2 hours; this is not a completion guarantee.
 - The receipt, screenshots, pre-submit checks, and first per-case status remain outside Git in `测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/`. [The sanitized submission index](development-validation.json) records metadata and evidence hashes.
-- Next: monitor the existing task every 30 minutes without resubmitting or modifying it. Once all 24 cases are terminal, archive available official logs and results, compare them with the local results, and update this report.
+- Final official result: **14/24 (58.3%) passed, 9 failed, 1 timed out**. All 24 are terminal. The participant-visible log fragments and local/official comparison are archived below; no task was resubmitted, cancelled, or modified.
 - `bb ready` has not been run. This development evaluation does not establish competition readiness.
 
 ## Sources
 
 - [LongCat Responses API](https://longcat.chat/platform/docs/api/responses)
 - [LongCat-2.0 pricing](https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html)
+
+
+## 官方最终结果与逐例对照（10月15日终态，10月16日归档）
+
+### 已完成
+
+23:12检查确认官方任务已完成，页面显示运行4小时：**14/24通过（58.3%）、9失败、1超时**。本地为17/24（70.8%）。两者的通过/未通过判定在21例上一致；3例是本地通过、官方未通过，未出现本地未通过而官方通过的案例。两个方向官方分别为aarch64→x86_64通过6/12（5失败、1超时），x86_64→aarch64通过8/12（4失败）。这不是正式排行榜成绩。
+
+24例最终状态与24份参赛者可见构建日志片段均已归档到实验目录的 `monitoring/official-archive/`。每例有独立来源、大小和SHA索引。两例页面日志与下载文件已按字节/SHA核对一致；长日志按页面正文分段保存，避免工具字符串截断。9份片段正好为262,144字节，可能受到平台片段边界限制，**不声称拥有完整后台日志**。归档中误标与加载占位文本已排除，并以Case ID和文件SHA完成校正核验。原始日志、评测数据、模型请求和ZIP均留在Git外。
+
+完整脱敏逐例索引见 [official-results.json](official-results.json)，回执及哈希索引见 [development-validation.json](development-validation.json)。按冻结清单顺序：
+
+| Case | 本地 | 官方 | 官方原因或说明 |
+| --- | --- | --- | --- |
+| `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824` | 未通过 | 失败 | 编译后dpkg-gensymbols报告符号消失，dh_makeshlibs失败。 |
+| `launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502` | 未通过 | 失败 | 共享库符号表仍与实际导出不一致，dpkg-gensymbols/dh_makeshlibs失败。 |
+| `launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-focal-arm64-amd64-pyfftw-f9b533c96808` | 通过 | 超时 | FFT测试仍在推进时达到官方4小时含环境准备的构建时限；随后出现shm/工作目录清理警告。 |
+| `launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-jammy-arm64-amd64-pyml-d615cc69fb95` | 未通过 | 失败 | pyml_tests在run file with filename测试中SIGSEGV；日志显示qemu target signal11。 |
+| `launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17` | 通过 | 失败 | gcc不接受-fno-cf-protection，configure判定C编译器不能生成可执行文件并退出77。 |
+| `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290` | 通过 | 失败 | Go1.18在go构建阶段触发lfstack.push invalid packing致命错误；更深层原因尚未证实。 |
+| `launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30` | 未通过 | 失败 | TestLongRequestHeader在HTTP头解析测试中发生空指针panic。 |
+| `launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-jammy-amd64-arm64-node-re2-836a739b9d33` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3` | 未通过 | 失败 | EllipseTest.EllipseIntersection断言失败；24个CTest测试中23个通过。 |
+| `launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12` | 未通过 | 失败 | test/dune声明的公共包jane-street-headers不在sedlex作用域定义。 |
+| `launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7` | 通过 | 通过 | 官方目标构建及产物验证通过。 |
+| `launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889` | 未通过 | 失败 | doctest的343项测试中10项失败，8814项断言中49项失败，包含expand/shuffle结果不匹配。 |
+
+三项差异的证据边界：
+
+- **pyfftw**：本地候选在测试比较前主动计算Dask数组，未放宽数值容差。本地构建/产物校验通过；官方片段在14,399秒仍执行FFT测试，之后进入timeout。当前只能确认测试未在官方4小时限制内完成，不能据此断言候选逻辑正确或错误，也不能保证延长时间便会通过。
+- **esbuild**：本地候选处理了不同Go Wasm shim中的字符串兼容，本地构建通过；官方先在Go1.18运行时出现 `lfstack.push invalid packing` 致命错误，后续构建退出。片段未证明深层原因，不能直接归为Agent补丁缺陷或平台缺陷。
+- **eegdev**：本地第二次构建通过时最终树与原输入完全相同，不能把它算作已证明的修复贡献。官方仍因 `-fno-cf-protection` 不被GCC接受而configure失败。两边工具链/硬化选项环境差异需要另行复现；保留本地评测器17/24的原始指标，不改写历史。
+
+其他未通过案例中，popgen和seq是符号表检查失败，pyml是测试段错误，v2ray-core是HTTP头测试空指针panic，lib2geom是ellipse交点测试断言，sedlex是Dune包声明，xsimd是10项测试/49项断言失败。日志中出现qemu并不能单独证明模拟器是根因；本报告只把可见错误作为已证实事实。
+
+本轮LongCat已报告用量与费用（接口冒烟、预选样本、固定24例合计）：720次HTTP，715条已结算；输入38,275,261 token（缓存33,873,280），输出291,211，总计38,566,472。5次请求没有可信用量，未计入已知token总量，继续保留¥2.999846预留。已结算费用估算¥12.48858120，保守占用¥15.48842720，独立¥30上限下余额¥14.51157280。官网监控和本次归档未发起模型请求；金额仍以供应商账单为准。该账本与DeepSeek已授权¥60账本独立。
+
+### 进行中
+
+本轮LongCat官方任务与日志归档已经结束；正在提交报告和索引并普通push，完成后停止 `evident-longcat-24`。独立DeepSeek60元续测由另一条监控负责，本报告不改动其进程、预算或结果。
+
+### 未完成
+
+- 官方只提供参赛者可见日志片段；未取得或声称拥有完整后台日志。三项本地/官方差异的更深层复现尚未进行。
+- `bb ready`尚未执行，不能称比赛就绪。没有启动200例。
+- 旧DeepSeek官方16/24使用Agent0.1.2；本轮是Agent0.1.3 + LongCat-2.0，官方14/24。版本、模型与环境同时变化，不能将成绩差异作为某一个因素的因果证据，也不能保证修复必然提高成功率。
+
+### 下一步
+
+按本轮授权完成报告推送后停止此条LongCat监控，保留唯一官方Run与全部证据。先围绕三项差异与已有未修复案例做针对性的复现和修复评估，再决定是否进行更大规模实验；当前不启动200例。正式比赛就绪仍须单独执行并通过 `bb ready`。

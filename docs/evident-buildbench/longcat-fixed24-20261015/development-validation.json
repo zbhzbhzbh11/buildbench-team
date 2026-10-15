@@ -80,7 +80,65 @@
       "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-initial-status.jpg",
       "bytes": 104155,
       "sha256": "7e2d65b56c62bed286424735831ab3efa430b92ef15db35a784901ee3f958e4b"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/case-results.json",
+      "bytes": 9196,
+      "sha256": "056730ba1928b77f615c79d1e655ec97fb1aff180388d0d43e0f15787bcc0d16"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/download-index.json",
+      "bytes": 17911,
+      "sha256": "2d6f2f75ddfce7b89190c27a08a8845eb2f713ef8f1d3887f6fd32be62a6c8c5"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/local-official-comparison.json",
+      "bytes": 12707,
+      "sha256": "0bfda4cb777ae7d3e4f9faa6df5d7bf7b0aa94b371bb00ebdf4e93f9f8609836"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/final-summary.json",
+      "bytes": 29603,
+      "sha256": "15c4bb6005c7b3cbcac7416878e504207b4201d8fc569b5418db08f5adb61770"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/artifact-index.json",
+      "bytes": 17923,
+      "sha256": "ae26f9152478f5fa7ad87b6964f7780cdbcce40b3fd012b190c5c109c26b1b35"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-final-status.jpg",
+      "bytes": 106159,
+      "sha256": "32119b686a1fe926e48fea94dc7ade77f2c09fcf6fb3a7cce4a65ab8439c00c1"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/closure-verification.json",
+      "bytes": 1284,
+      "sha256": "17b62d355830536b4768f7072d90e1fec567505f258bc81277d018dba2691d8f"
+    },
+    {
+      "relative_path": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/verify_official_archive.py",
+      "bytes": 6551,
+      "sha256": "70b951b0b78c1d28e6c61e1c3a7379a3c593abeec8192312daf865f12632b9d1"
     }
   ],
-  "monitor_automation_id": "evident-longcat-24"
+  "monitor_automation_id": "evident-longcat-24",
+  "final_official": {
+    "total": 24,
+    "passed": 14,
+    "failed": 9,
+    "timeout": 1,
+    "pass_rate_percent": 58.3,
+    "displayed_runtime": "4h 0m",
+    "status": "completed",
+    "checked_at_utc": "2026-10-15T15:12:28.106Z",
+    "archived_at_utc": "2026-10-15T16:00:48.506139+00:00",
+    "local_passed": 17,
+    "agree_with_local": 21,
+    "official_log_fragments_archived": 24,
+    "complete_backend_logs_claimed": false
+  },
+  "official_results_index": "official-results.json",
+  "archive_index_relative": "测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/artifact-index.json",
+  "archive_verification_checks": 22
 }
