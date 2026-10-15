@@ -72,7 +72,9 @@ This run keeps the repaired EvidenT 0.1.3 logic and the frozen 24-case input. On
 ## Comparison and next stage
 
 - The historical DeepSeek official result used Agent 0.1.2 and recorded 16/24 passed, 7 failed, and 1 timeout. This run used local Agent 0.1.3 and LongCat-2.0 and passed 17/24 locally. Because Agent version, provider, and local-vs-official evaluation context differ, the one-case difference is not evidence of a causal success-rate improvement.
-- Next: build and validate one Development Validation bundle from these 24 final worktrees, then submit once after verifying the account/team, suite, case IDs, bundle hash, and active-run lock.
+- Bundle prepared and checked offline: `evident-longcat-fixed24-20261015T040040Z.zip`, 24 Cases, 24 DSCs, 51 source attachments, 19,637,575 bytes, SHA-256 `c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c`. Its manifest suite is `development-recommended-v1`, and its Case IDs exactly match the frozen manifest.
+- Official submission is pending verification of the signed-in account/team, the platform's selected suite and Case list, and the active-run lock. No bundle has been uploaded and no official task has been created.
+- Next: once those page checks are available, submit this bundle once and monitor all 24 official Case results.
 - `bb ready` has not been run. This development evaluation does not establish competition readiness.
 
 ## Sources
