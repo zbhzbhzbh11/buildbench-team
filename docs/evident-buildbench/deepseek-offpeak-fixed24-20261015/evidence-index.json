@@ -70,9 +70,39 @@
       "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/initial-execution-checkpoint.json",
       "bytes": 450,
       "sha256": "eb9c766a70a1911a9da0747238f4cda918afd6f39102d27c52108a8ae38d8d7d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/final-summary.json",
+      "bytes": 20128,
+      "sha256": "59f58502ad3ac0c9ff22a8b5f470f610c7675f4e849907a316dbfcd79db23270"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/artifact-index.json",
+      "bytes": 70137,
+      "sha256": "a91349c6270b4cd71f24ceafa419b200d6ce13c3067cbfed6c4d7299809d4697"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/closure-verification.json",
+      "bytes": 1100,
+      "sha256": "10f4e851252caf9899537bc925a5938408aaf8f4a85a573b4d96e63206a8d950"
     }
   ],
   "execution_commit": "646cd65b39aabb62d5f99399f59972608e785a66",
   "monitor_automation_id": "evident-24",
-  "status": "running"
+  "status": "stopped_budget_exhausted",
+  "terminal_cases": 14,
+  "local_verified_build_passes": 8,
+  "other_terminal_cases": 6,
+  "not_started_cases": 10,
+  "http_calls_new": 559,
+  "new_settled_estimate_cny": "6.70040064",
+  "shared_spent_estimate_cny": "29.73764008",
+  "shared_reserved_cny": "0",
+  "shared_remaining_cny": "0.26235992",
+  "historical_records_preserved": true,
+  "archive_file_count": 208,
+  "archived_build_logs": 17,
+  "archived_verified_source_exports": 13,
+  "bb_ready": "not_run",
+  "official_status": "not_submitted"
 }

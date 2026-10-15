@@ -1,0 +1,506 @@
+{
+  "run_id": "evident-deepseek-offpeak-fixed24-20261015T111018Z",
+  "captured_at_utc": "2026-10-15T13:50:52.121411+00:00",
+  "status": "stopped_budget_exhausted",
+  "observed_process_alive": false,
+  "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
+  "execution_commit": "646cd65b39aabb62d5f99399f59972608e785a66",
+  "agent_version": "0.1.3",
+  "model": "deepseek-flash",
+  "reasoning": "none",
+  "fixed_case_count": 24,
+  "case_results_written": 14,
+  "verified_build_passes": 8,
+  "other_terminal_results": 6,
+  "not_started": 10,
+  "observed_success_fraction_of_frozen_set": "8/24 (33.3%), 10 Cases unexecuted",
+  "observed_success_fraction_of_attempted_cases": "8/14 (57.1%), censored by fixed budget; not final full24 rate",
+  "review_flagged_verified_cases": [
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+  ],
+  "http_calls_new": 559,
+  "usage": {
+    "input_tokens": 41036988,
+    "cached_input_tokens": 36892032,
+    "output_tokens": 454401,
+    "total_tokens": 41491389
+  },
+  "new_settled_estimate_cny": "6.70040064",
+  "new_reserved_cny": "0",
+  "prior_spent_estimate_cny": "23.03723944",
+  "shared_limit_cny": 30,
+  "shared_spent_estimate_cny": "29.73764008",
+  "shared_reserved_cny": "0",
+  "shared_remaining_cny": "0.26235992",
+  "historical_record_count": 1098,
+  "historical_records_preserved": true,
+  "historical_records_revalued": false,
+  "new_pricing_all_records_verified": true,
+  "archived_build_logs": 17,
+  "archived_verified_source_exports": 13,
+  "official_status": "not_submitted",
+  "bb_ready": "not_run",
+  "automated_test_or_architecture_review_required": true,
+  "cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "package": "cysignals",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 1,
+      "http_calls": 18,
+      "cost_cny": "0.03676704",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/adhoc/wrappers/cysignals-CSI",
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 240140,
+        "output_tokens": 3535,
+        "total_tokens": 243675,
+        "cached_input_tokens": 221952
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "package": "libbpp-raa",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "completed",
+      "build_status": "success",
+      "stop_reason": "model_finish",
+      "build_attempts": 1,
+      "http_calls": 31,
+      "cost_cny": "0.1702134",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/libbpp-raa4.symbols.amd64"
+      ],
+      "tokens": {
+        "input_tokens": 1208547,
+        "output_tokens": 7447,
+        "total_tokens": 1215994,
+        "cached_input_tokens": 1089920
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "package": "libbpp-popgen",
+      "execution_status": "terminal",
+      "local_result": "not_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "model_error",
+      "build_status": "unverified",
+      "stop_reason": "IncompleteResponse",
+      "build_attempts": 0,
+      "http_calls": 42,
+      "cost_cny": "0.80368748",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [],
+      "tokens": {
+        "input_tokens": 4210055,
+        "output_tokens": 54179,
+        "total_tokens": 4264234,
+        "cached_input_tokens": 3697024
+      },
+      "review_flags": [],
+      "reason": "IncompleteResponse; candidate unchanged; no target build launched."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "package": "libbpp-seq",
+      "execution_status": "terminal",
+      "local_result": "not_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "completed",
+      "build_status": "unverified",
+      "stop_reason": "model_finish",
+      "build_attempts": 0,
+      "http_calls": 45,
+      "cost_cny": "1.18390964",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [],
+      "tokens": {
+        "input_tokens": 6813917,
+        "output_tokens": 66230,
+        "total_tokens": 6880147,
+        "cached_input_tokens": 6015232
+      },
+      "review_flags": [],
+      "reason": "Model returned finish with unchanged candidate and no target build; build unverified."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "package": "libgnomecanvasmm2.6",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 1,
+      "http_calls": 13,
+      "cost_cny": "0.0504292",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 254334,
+        "output_tokens": 3747,
+        "total_tokens": 258081,
+        "cached_input_tokens": 223360
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "package": "pyfftw",
+      "execution_status": "terminal",
+      "local_result": "not_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_failed",
+      "build_status": "timeout",
+      "stop_reason": "external_build_failed",
+      "build_attempts": 2,
+      "http_calls": 77,
+      "cost_cny": "0.49324184",
+      "reserved_cny": "0.0",
+      "source_validation": "failed",
+      "changed_paths": [
+        "debian/patches/dask2.8.patch",
+        "test/test_pyfftw_dask_interface.py"
+      ],
+      "tokens": {
+        "input_tokens": 3275794,
+        "output_tokens": 37057,
+        "total_tokens": 3312851,
+        "cached_input_tokens": 2990592
+      },
+      "review_flags": [],
+      "reason": "Build 1: libgomp thread creation failed. Build 2: Dask FFT tests exceeded 3600 seconds. Source export: malformed dask2.8.patch at line 41 (dpkg-source rejected it). Candidate also relaxed numeric tolerance.",
+      "additional_review_note": "Candidate changes numeric atol from 1e-4 to 1e-3; no passing or accepted repair is claimed.",
+      "source_export_failure_observed": "dpkg-source expected a patch line prefix at line 41; patch malformed or fuzzy."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "package": "python-pysam",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 1,
+      "http_calls": 18,
+      "cost_cny": "0.06720344",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/python-pysam-tests.README.Debian",
+        "debian/python-pysam-tests.docs"
+      ],
+      "tokens": {
+        "input_tokens": 482182,
+        "output_tokens": 2064,
+        "total_tokens": 484246,
+        "cached_input_tokens": 431872
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "package": "libbpp-core",
+      "execution_status": "terminal",
+      "local_result": "not_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "completed",
+      "build_status": "build_failed",
+      "stop_reason": "model_finish",
+      "build_attempts": 1,
+      "http_calls": 47,
+      "cost_cny": "0.8739362",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 5587365,
+        "output_tokens": 51582,
+        "total_tokens": 5638947,
+        "cached_input_tokens": 5020160
+      },
+      "review_flags": [],
+      "reason": "dpkg-gensymbols reported disappeared symbols; dh_makeshlibs failed after pinning -std=c++11; no successful rebuild."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "package": "pyml",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 2,
+      "http_calls": 89,
+      "cost_cny": "1.0662598",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "pyml_stubs.c"
+      ],
+      "tokens": {
+        "input_tokens": 7251199,
+        "output_tokens": 103458,
+        "total_tokens": 7354657,
+        "cached_input_tokens": 6733440
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "package": "python-reportlab",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 1,
+      "http_calls": 16,
+      "cost_cny": "0.08216288",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 442912,
+        "output_tokens": 7750,
+        "total_tokens": 450662,
+        "cached_input_tokens": 399744
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "package": "python-reportlab",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "x86_64-to-aarch64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 2,
+      "http_calls": 27,
+      "cost_cny": "0.09510264",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 530750,
+        "output_tokens": 10068,
+        "total_tokens": 540818,
+        "cached_input_tokens": 485632
+      },
+      "review_flags": [
+        "test_or_architecture_change_requires_review"
+      ],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "package": "eegdev",
+      "execution_status": "terminal",
+      "local_result": "build_and_artifacts_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "stop_reason": "external_build_artifacts_verified",
+      "build_attempts": 1,
+      "http_calls": 42,
+      "cost_cny": "1.11419576",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "tokens": {
+        "input_tokens": 7361342,
+        "output_tokens": 20984,
+        "total_tokens": 7382326,
+        "cached_input_tokens": 6460288
+      },
+      "review_flags": [],
+      "reason": "Target build, clean replay and source/artifact identity verified."
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "package": "golang-github-evanw-esbuild",
+      "execution_status": "terminal",
+      "local_result": "not_verified",
+      "direction": "aarch64-to-x86_64",
+      "model_status": "build_failed",
+      "build_status": "build_failed",
+      "stop_reason": "external_build_failed",
+      "build_attempts": 3,
+      "http_calls": 52,
+      "cost_cny": "0.45595664",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "scripts/esbuild.js"
+      ],
+      "tokens": {
+        "input_tokens": 1761240,
+        "output_tokens": 69411,
+        "total_tokens": 1830651,
+        "cached_input_tokens": 1615232
+      },
+      "review_flags": [],
+      "reason": "All three builds failed while scripts/esbuild.js searched for Node fs assignment/module in Go Wasm JS shim."
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "package": "golang-v2ray-core",
+      "execution_status": "terminal",
+      "local_result": "budget_exhausted",
+      "direction": "x86_64-to-aarch64",
+      "model_status": "budget_exhausted",
+      "build_status": "build_failed",
+      "stop_reason": "model_budget_insufficient",
+      "build_attempts": 1,
+      "http_calls": 42,
+      "cost_cny": "0.20733468",
+      "reserved_cny": "0.0",
+      "source_validation": "verified",
+      "changed_paths": [
+        "transport/internet/headers/http/linkedreadRequest.go"
+      ],
+      "tokens": {
+        "input_tokens": 1617211,
+        "output_tokens": 16889,
+        "total_tokens": 1634100,
+        "cached_input_tokens": 1507584
+      },
+      "review_flags": [],
+      "reason": "First build could not find github.com/marten-seemann/qtls-go1-18; later request blocked by pre-request budget reservation guard."
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "execution_status": "not_started_budget_stop",
+      "local_result": "not_executed",
+      "http_calls": 0,
+      "cost_cny": "0",
+      "reserved_cny": "0",
+      "reason": "Queue stopped at the preceding budget_exhausted Case; not a failed build."
+    }
+  ],
+  "raw_evidence_root_relative": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/final-archive",
+  "artifact_file_count": 208,
+  "indexed_wsl_build_artifacts": 52
+}
