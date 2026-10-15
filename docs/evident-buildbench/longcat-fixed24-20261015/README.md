@@ -24,7 +24,7 @@ This run keeps the repaired EvidenT 0.1.3 logic and the frozen 24-case input. On
 - Requests: 6. Tokens: 11,540 input (8,832 cached), 321 output, 11,861 total.
 - Local usage estimate: ¥0.00833728; reserved after settlement: ¥0; remaining under the separate ¥30 LongCat limit: ¥29.99166272.
 - Package SHA-256: `e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016`.
-- This synthetic smoke is interface evidence, not a fixed-case result. Fixed-24 cases run: 0.
+- This synthetic smoke is interface evidence, not a fixed-case result. The later fixed-24 results are recorded below.
 
 ## Preselected pilot
 
@@ -34,10 +34,45 @@ This run keeps the repaired EvidenT 0.1.3 logic and the frozen 24-case input. On
 - Cumulative LongCat usage including the six-call smoke: 42 HTTP calls; 291,026 input tokens (245,120 cached), 8,929 output tokens, 299,955 total tokens; ¥0.17304880 estimated, no open reservations, ¥29.82695120 remaining.
 - Pilot results remain in the independent experiment directory and are not included in `fixed24-results.json`.
 
-## Next stages
+## Fixed-24 local results
 
-- Run all 24 fixed cases in the unchanged manifest order, stopping before any request whose reservation exceeds the remaining ¥30 LongCat budget.
-- Build one Development Validation bundle from the 24 final worktrees and submit it once after checking the account, team, suite, case IDs, bundle hash, and active-run lock.
+- Status: all 24 cases reached a terminal state. 17/24 (70.8%) passed the local target-build and artifact checks; 7 did not. This is a local result, not an official Development Validation result.
+- Failure categories: 2 model errors, 3 runs without a legal `finish`, and 2 target-build failures. The unchanged 24-case manifest, Agent repair logic, prompts, tools, and evaluation criteria were kept fixed.
+- Fixed-24 stage: 678 HTTP requests and ¥12.31553240 settled usage estimate. Five requests with missing trustworthy usage remain reserved at ¥2.999846 across `libbpp-popgen` and `libbpp-seq`; those reservations are not counted as settled spend.
+- Cumulative smoke + pilot + fixed-24: 720 HTTP requests; 38,275,261 input tokens (33,873,280 cached), 291,211 output tokens, 38,566,472 total tokens. The local ledger records ¥12.48858120 settled and ¥2.999846 reserved, for a worst-case tracked estimate of ¥15.48842720 and ¥14.51157280 remaining under the separate ¥30 limit. This is a local estimate; the provider billing record is authoritative.
+- All requests used LongCat-2.0. No DeepSeek fallback occurred.
+
+| Case | Result | HTTP | Settled estimate (CNY) | Failure reason or note |
+|---|---|---:|---:|---|
+| `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9` | Pass | 22 | 0.11855888 | Target build and artifacts verified. |
+| `launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0` | Pass | 11 | 0.14153736 | Target build and artifacts verified. |
+| `launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824` | Model error | 10 | 0.12450144 | Four request timeouts; no candidate change. Usage for four requests is still reserved because the response usage was unavailable. |
+| `launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502` | Model error | 13 | 0.40637872 | `modify_file_tool` received two concatenated JSON argument objects, so argument parsing failed with `ValueError`; no candidate change. One request remains reserved. |
+| `launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203` | Pass | 8 | 0.04660576 | Target build and artifacts verified. |
+| `launchpad-focal-arm64-amd64-pyfftw-f9b533c96808` | Pass | 8 | 0.09402744 | Target build and artifacts verified. |
+| `launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4` | Pass | 19 | 0.06735704 | Target build and artifacts verified. |
+| `launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280` | Pass | 34 | 1.52308744 | Passed after one retry; final target build and artifacts verified. |
+| `launchpad-jammy-arm64-amd64-pyml-d615cc69fb95` | Stalled | 62 | 1.35710976 | No legal `finish` returned; no candidate change or target build. |
+| `launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3` | Pass | 21 | 0.26315928 | Passed after one retry; final target build and artifacts verified. |
+| `launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a` | Pass | 12 | 0.07307184 | Target build and artifacts verified. |
+| `launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17` | Pass | 36 | 0.26911312 | Target build passed after retry; final candidate tree had no net source change. |
+| `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290` | Pass | 18 | 0.24668928 | Target build and artifacts verified. |
+| `launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30` | Stalled | 31 | 0.25541184 | No legal `finish` returned; no candidate change or target build. |
+| `launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be` | Pass | 11 | 0.08072688 | Target build and artifacts verified. |
+| `launchpad-jammy-amd64-arm64-node-re2-836a739b9d33` | Pass | 10 | 0.01742752 | Target build and artifacts verified. |
+| `launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3` | Build failed | 58 | 1.37637920 | Three target-build attempts failed the same upstream `EllipseTest.EllipseIntersection` assertion at `tests/ellipse-test.cpp:231` (`xs.size() > 0`, actual 0); 23/24 tests passed on each attempt. |
+| `launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f` | Pass | 8 | 0.05689072 | Target build and artifacts verified. |
+| `launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12` | Build failed | 78 | 0.78616424 | `test/dune` declares public package `jane-street-headers`, which is not defined in the `sedlex` Dune scope; terminal build failure after one attempt. |
+| `launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736` | Pass | 27 | 0.16228840 | Passed after one retry; target build and artifacts verified. |
+| `launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d` | Pass | 31 | 0.49110744 | Agent returned `finish`; source export, clean replay, target build, and artifact checks passed. |
+| `launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91` | Pass | 28 | 1.21774976 | Target build and artifacts verified. |
+| `launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7` | Pass | 29 | 0.25631096 | Target build and artifacts verified. |
+| `launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889` | Stalled | 93 | 2.88387808 | No legal `finish` returned; no candidate change or target build. |
+
+## Comparison and next stage
+
+- The historical DeepSeek official result used Agent 0.1.2 and recorded 16/24 passed, 7 failed, and 1 timeout. This run used local Agent 0.1.3 and LongCat-2.0 and passed 17/24 locally. Because Agent version, provider, and local-vs-official evaluation context differ, the one-case difference is not evidence of a causal success-rate improvement.
+- Next: build and validate one Development Validation bundle from these 24 final worktrees, then submit once after verifying the account/team, suite, case IDs, bundle hash, and active-run lock.
 - `bb ready` has not been run. This development evaluation does not establish competition readiness.
 
 ## Sources
