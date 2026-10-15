@@ -62,7 +62,9 @@
       "official_status": "失败",
       "local_build_status": "success",
       "log_bytes": 262144,
-      "log_sha256": "B8848FE2A533B1CA320C6E6687CBC242001311602C7561CB95C1C75B1A8F3D24"
+      "log_sha256": "B8848FE2A533B1CA320C6E6687CBC242001311602C7561CB95C1C75B1A8F3D24",
+      "local_candidate_build_evidence_valid": false,
+      "local_audit_reason": "Cached image retained old /build/repo; builder executed stale libbpp-core source instead of mounted candidate."
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
@@ -78,7 +80,9 @@
       "official_status": "通过",
       "local_build_status": "success",
       "log_bytes": 92781,
-      "log_sha256": "0A7C3351379EA13641971FA66933EAF7F7B5FBEDBFB09736F58F3E5705EE614A"
+      "log_sha256": "0A7C3351379EA13641971FA66933EAF7F7B5FBEDBFB09736F58F3E5705EE614A",
+      "local_candidate_build_evidence_valid": false,
+      "local_audit_reason": "Cached image retained old /build/repo; builder executed stale libbpp-core source instead of mounted candidate."
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
@@ -217,5 +221,25 @@
       "log_sha256": "89A06915BBBF025C3C4E80C559182375E9B6EB9F69EA6F05427C74D91A36A33D"
     }
   ],
-  "note": "Sanitized index only. Full official case details and log bodies remain outside Git."
+  "note": "Sanitized index only. Full official case details and log bodies remain outside Git.",
+  "local_verification_audit": {
+    "checked_date": "2026-10-15",
+    "historical_local_success_labels": 19,
+    "confirmed_invalid_candidate_build_evidence": 2,
+    "affected_case_ids": [
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0"
+    ],
+    "remaining_historical_success_labels": 17,
+    "remaining_labels_revalidated": false,
+    "image_sha256": "c11e84791c9dfe4ef0f19d16a3664319760c28ffb29ed932b495667edac570a3",
+    "cached_build_path": "/build/repo",
+    "cached_source": "libbpp-core",
+    "cached_rules_contains": "dh_makeshlibs -a -- -c0",
+    "raa_actual_artifact_packages": [
+      "libbpp-core-dev",
+      "libbpp-core4"
+    ],
+    "official_results_unchanged": true
+  }
 }
