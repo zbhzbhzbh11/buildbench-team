@@ -30,7 +30,7 @@
 ## 失败与解释
 
 - 4 例以模型错误结束，且未进入本地构建；其中候选有修改的 xsimd 最终 Responses 返回 incomplete/max_output_tokens，候选保留但构建未验证。
-- v2ray-core 三次构建尝试后仍缺少 Go 依赖 github.com/marten-seemann/qtls-go1-18，按 Case 失败记录；未改变共享 runner。
+- v2ray-core 原始本地 Case 记录为失败：第 1、3 次尝试缺少 Go 依赖 github.com/marten-seemann/qtls-go1-18，第 2 次尝试在依赖安装阶段退出。该候选后来在官方环境通过，详见下文。
 - 原始记录中有 19 例本地通过标签；后续日志审计确认 core 和 raa 两例未实际验证对应候选，不能把 19 当作有效候选通过数。原始结果保留，不回写为新的实验结果。部分发行版仓库已归档，构建日志会标示切换到官方 old-releases 镜像。
 - 24 例都没有同版本、同环境的本地原树对照。现有公开历史失败日志不能证明这些修改的修复贡献，因此本地通过数不等于修复因果成功数，也不等于官方成绩。
 - 24 例源包导出均为 candidate 且审计通过；本地通过数与官方 Development Validation 结果分开统计。
@@ -73,6 +73,12 @@
 8. **xsimd：全文更新被误用为片段替换，破坏了 NEON 实现。** 一次已完成的 `modify_file_tool` 调用把 `xsimd_neon.hpp` 从 3292 行改为仅 57 行，仅留下部分 bool store 实现，其余包含、命名空间和运算重载丢失。官方日志第 221 行起的 eq、broadcast、bitwise_cast 等缺失重载，以及后续 static_assert，是此破坏的直接结果。该调用发生于 attempt 2、turn 27；之后最后一条响应才因 16000 token 截断退出。不能把已写入的片段误认为“执行了截断 JSON”；真正缺陷是已完成的工具调用提交了片段，而现有审计没有阻止大规模删除，且候选未经过本地构建。
 
 4 个模型错误例最后均为 `incomplete/max_output_tokens`，`provider.py` 将非 completed 响应转换为 `ValueError(response_not_completed)`。这属于模型输出/协议交付失败，不等于包本身出现 Python ValueError。下一步应先修复本地候选与产物身份校验、全文编辑完整性保护，再在相同冻结依赖中处理各包错误；本次没有实施这些修复。
+
+## 补充：v2ray-core 本地失败而官方通过
+
+本地第 1、3 次 `build.log` 第 1659 行都在 quic-go 的 `go118.go` 中报找不到 `github.com/marten-seemann/qtls-go1-18`：本地安装 Go 1.18.1，却只有 qtls-go1-17 的依赖包，版本组合不匹配。第 2 次在 `mk-build-deps` 安装阶段退出，反馈为 `environment_error`，不能混称为第三次源码编译失败。
+
+官方日志明确安装 Go 1.17 与 qtls-go1-17，并实际编译后者，最终 Validator exit code 为 0。候选修改的是 HTTP 请求解析中对非公开 `net/http.readRequest` 的 linkname 调用，改用公开 `http.ReadRequest`；这与本地缺失 qtls-go1-18 是两个独立问题。本地失败不能据此判定候选无效；同时，官方通过仍不替代同环境原树对照，不能单独证明修复贡献。
 
 ## 证据与限制
 
