@@ -9,7 +9,7 @@
 - The previous fixed-24 stage was conservatively recorded at peak rates: CNY 11.01326384. Replaying its measured usage at off-peak rates estimates CNY 5.50663192; adding 20% contingency gives CNY 6.607958304, within the available balance. This is an estimate, not a guarantee of identical model usage or provider billing.
 - Before each HTTP request the existing Provider reserves uncached serialized request bytes plus 8,192 overhead tokens and maximum output at the verified rates. Unknown usage retains its full reservation. Insufficient funds stop the queue; unfinished Cases remain recorded. Budget and window guards take precedence over completing all 24.
 - Offline configuration validation passed ten checks with zero real HTTP calls. The real ledger's SHA-256 before and after was `111a4244eff01fe53192cb8998e011908f45bf29718c7faf788bd24eb7e3aab4`. Checks covered baseline identity, model, cost calculation, pre-request reservation, historical-record preservation, unknown usage, closed-window blocking, insufficient-budget blocking, ledger immutability, and configured credential availability.
-- Final status: **stopped by the pre-request budget guard**. The frozen execution commit was `646cd65b39aabb62d5f99399f59972608e785a66`; it started at 2026-10-15 19:14:15 Asia/Shanghai. At the final observation on 2026-10-15 21:47, 14 Cases had results (8 local build/artifact passes, 6 other terminal results), and 10 were not started. Raw evidence remains outside Git. No queue was restarted and no model was switched.
+- First segment status (original CNY 30 cap): **stopped by the pre-request budget guard**. The frozen execution commit was `646cd65b39aabb62d5f99399f59972608e785a66`; it started at 2026-10-15 19:14:15 Asia/Shanghai. At the final observation on 2026-10-15 21:47, 14 Cases had results (8 local build/artifact passes, 6 other terminal results), and 10 were not started. Raw evidence remains outside Git. No queue was restarted and no model was switched.
 - This task does not authorize an official website upload. The separate LongCat official Run `DV-20261015T105533Z-54379012` continues under its own monitor.
 - `bb ready` has not been run. No claim of competition readiness or a success-rate improvement is made.
 
@@ -23,7 +23,7 @@
 - At that checkpoint, the budget and time guards were active. The final budget-stop archive below supersedes these preliminary values.
 
 
-## 最终归档（2026-10-15，预算停止）
+## 30元阶段归档（2026-10-15，预算停止）
 
 ### 已完成
 
@@ -98,3 +98,28 @@
 ### 下一步
 
 按已授权的预算停止规则封存本轮结果，提交脱敏报告和索引并普通push到 `evident-baseline` 后，停止 `evident-24` 跟踪。保持原¥30上限，不补跑未完成项，不启动200例，不上传本轮DeepSeek结果。待独立LongCat官方结果完整归档后，再基于完整证据评估后续实验；本轮不具备直接升级200例的依据。
+
+
+## 60元累计预算续测（2026-10-15）
+
+### 已完成
+
+用户随后明确授权“提高预算，提到60元，继续测试”。该授权将原共享DeepSeek账本的**累计上限**从¥30提高到¥60，不是再额外增加¥60。原1657条记录逐项不变，仅更改账本上限；预算修改前后快照及授权记录另行保留。修改前累计估算¥29.73764008、预留0；修改后可用余额¥30.26235992。30元阶段归档保持原样，仍能复核其停止时状态。
+
+续测Run：`evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z`。原14条结果全部保留；复用其中13例的终态结果，仅将因预算中断的v2ray-core追加一次独立尝试，再运行原10例未启动项。v2ray-core追加尝试从相同原始输入和Agent基线开始，是明确分开的新尝试，不伪称恢复了旧内存会话。原尝试的费用仍计入共享累计账本，最终按Case保留尝试历史。其余已结束案例不重跑。
+
+Agent包仍与基线8056ca4字节一致；修复控制器、提示词、工具、原24例输入、构建/产物判定、每次执行的轮数和构建次数限制均保持一致。仅外部启动层把既有计费账本接入已授权¥60上限；请求前保守预留、未知用量保留预留和次日09:00谷值窗口结束时禁止新请求的守卫保持生效。模型仍为 `deepseek-flash`、reasoning `none`，没有fallback。
+
+当前官方谷值价格重新核对为每百万token：未缓存输入¥1、缓存输入¥0.02、输出¥4。离线预检10项通过，真实HTTP为0，预检前后真实账本SHA相同。续测基线、授权、复用与执行清单、脚本及证据索引见 [continuation-60cny.json](continuation-60cny.json)。
+
+### 进行中
+
+准备提交预检报告并冻结本段执行配置，随后启动唯一续测进程。后续监控使用本段开始时1657条账本前缀，分别报告旧阶段559次请求及本段新增请求，防止漏记预算中断尝试的费用。
+
+### 未完成
+
+11例续测尚未启动，本段没有新模型用量；最终24例合并结果与逐次尝试对照尚未完成。本轮不授权官网上传。`bb ready`未执行，不能称比赛就绪。200例未启动。
+
+### 下一步
+
+冻结后启动本段队列并恢复半小时监控。完成或被预算/谷值窗口守卫停止后，保存结果、token和费用、归档差异与日志、更新进度，提交并普通push，再停止该监控。LongCat官网唯一Run保持不变，由独立监控负责。

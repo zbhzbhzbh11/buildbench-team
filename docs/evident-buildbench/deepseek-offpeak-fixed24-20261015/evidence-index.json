@@ -89,7 +89,7 @@
   ],
   "execution_commit": "646cd65b39aabb62d5f99399f59972608e785a66",
   "monitor_automation_id": "evident-24",
-  "status": "stopped_budget_exhausted",
+  "status": "continuation_preflight_60cny",
   "terminal_cases": 14,
   "local_verified_build_passes": 8,
   "other_terminal_cases": 6,
@@ -104,5 +104,9 @@
   "archived_build_logs": 17,
   "archived_verified_source_exports": 13,
   "bb_ready": "not_run",
-  "official_status": "not_submitted"
+  "official_status": "not_submitted",
+  "original30cny_segment_status": "stopped_budget_exhausted",
+  "current_shared_budget_limit_cny": 60,
+  "continuation_run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
+  "continuation_index": "continuation-60cny.json"
 }
