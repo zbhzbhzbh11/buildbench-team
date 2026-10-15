@@ -1,7 +1,7 @@
 {
   "run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
   "parent_run_id": "evident-deepseek-offpeak-fixed24-20261015T111018Z",
-  "status": "running",
+  "status": "completed",
   "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
   "agent_package_sha256": "5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d",
   "model": {
@@ -113,12 +113,26 @@
       "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/launch-verification.json",
       "bytes": 1393,
       "sha256": "285a537466291385d3e084237ce811008a2923de19f23e1eca19b91a02495aec"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/final-summary.json",
+      "bytes": 2467,
+      "sha256": "18d679e7f4350051ed863d4aaeef129ffed233aee45a31778b8790dc3611eacc"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/artifact-index.json",
+      "bytes": 84764,
+      "sha256": "80e9c65f38f7bac09cc050c213b6a90dde78245f196ce637a069db1f48601f9c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/combined-final-results.json",
+      "bytes": 38749,
+      "sha256": "75dd3ff5d1dc744a0424bb87784b4ed5383814f5f9318a23c7a0ce71cc2a7822"
     }
   ],
   "execution_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
   "launched_at_utc": "2026-10-15T14:36:56.4009261Z",
   "monitor_automation_id": "evident-24",
-  "monitor_status": "ACTIVE",
   "initial_checkpoint": {
     "checked_at_utc": "2026-10-15T14:37:27.466725+00:00",
     "run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
@@ -140,5 +154,88 @@
     "stdout_tail": "Starting fixed24 evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z baseline 8056ca4e78f1dd1fe65016e9621db643bcb63bbc\n"
   },
   "launch_verification_passed": true,
-  "launch_verification_checks": 13
+  "launch_verification_checks": 13,
+  "observed_final_at_utc": "2026-10-15T17:10:07.179899+00:00",
+  "process_alive": false,
+  "terminal_cases": 24,
+  "new_terminal_cases": 11,
+  "seeded_terminal_cases": 13,
+  "local_verified_build_passes": 15,
+  "new_local_verified_build_passes": 7,
+  "build_success_before_source_validation": 16,
+  "other_terminal_cases": 9,
+  "not_started_cases": 0,
+  "unchanged_build_pass_case_ids": [
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736"
+  ],
+  "review_required_case_ids": [
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a"
+  ],
+  "new_segment": {
+    "http_records": 300,
+    "record_status_counts": {
+      "settled": 300
+    },
+    "input_tokens": 19355454,
+    "cached_input_tokens": 17794688,
+    "output_tokens": 268016,
+    "total_tokens": 19623470,
+    "settled_estimate_cny": "2.98872376",
+    "reserved_cny": "0"
+  },
+  "parent30cny_segment": {
+    "http_records": 559,
+    "record_status_counts": {
+      "settled": 559
+    },
+    "input_tokens": 41036988,
+    "cached_input_tokens": 36892032,
+    "output_tokens": 454401,
+    "total_tokens": 41491389,
+    "settled_estimate_cny": "6.70040064",
+    "reserved_cny": "0"
+  },
+  "experiment_both_segments_including_aborted_attempt": {
+    "http_records": 859,
+    "record_status_counts": {
+      "settled": 859
+    },
+    "input_tokens": 60392442,
+    "cached_input_tokens": 54686720,
+    "output_tokens": 722417,
+    "total_tokens": 61114859,
+    "settled_estimate_cny": "9.68912440",
+    "reserved_cny": "0"
+  },
+  "shared_ledger": {
+    "http_records": 1957,
+    "record_status_counts": {
+      "settled": 1957
+    },
+    "input_tokens": 110303303,
+    "cached_input_tokens": 99791744,
+    "output_tokens": 1515869,
+    "total_tokens": 111819172,
+    "settled_estimate_cny": "32.72636384",
+    "reserved_cny": "0",
+    "limit_cny": 60,
+    "available_cny": "27.27363616"
+  },
+  "prior1657_preserved": true,
+  "parent14_preserved": true,
+  "seeded13_preserved": true,
+  "archived_new_build_logs": 13,
+  "verified_new_source_exports": 10,
+  "failed_new_source_exports": 1,
+  "archived_new_binary_artifacts": 45,
+  "official_status": "not_submitted",
+  "monitor_stop_policy": "Pause evident-24 after archive verification and successful ordinary push.",
+  "combined_results": "combined-final-results.json",
+  "local_verified_pass_rate_percent": "62.5",
+  "closure_verification": {
+    "passed": true,
+    "checks_passed": 31,
+    "model_http_calls": 0,
+    "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/closure-verification.json"
+  }
 }

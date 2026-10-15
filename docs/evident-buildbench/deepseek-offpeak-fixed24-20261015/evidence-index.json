@@ -89,7 +89,7 @@
   ],
   "execution_commit": "646cd65b39aabb62d5f99399f59972608e785a66",
   "monitor_automation_id": "evident-24",
-  "status": "continuation_running_60cny",
+  "status": "completed_with_60cny_continuation",
   "terminal_cases": 14,
   "local_verified_build_passes": 8,
   "other_terminal_cases": 6,
@@ -109,5 +109,22 @@
   "current_shared_budget_limit_cny": 60,
   "continuation_run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
   "continuation_index": "continuation-60cny.json",
-  "continuation_execution_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce"
+  "continuation_execution_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
+  "combined_terminal_cases": 24,
+  "combined_local_verified_build_passes": 15,
+  "combined_other_terminal_cases": 9,
+  "combined_not_started_cases": 0,
+  "combined_local_pass_rate_percent": "62.5",
+  "current_shared_spent_estimate_cny": "32.72636384",
+  "current_shared_reserved_cny": "0",
+  "current_shared_remaining_cny": "27.27363616",
+  "combined_results": "combined-final-results.json",
+  "historical_metrics_scope": "Original 30 CNY segment; fields without combined/current prefixes retain the original stage snapshot.",
+  "continuation_archive_file_count": 337,
+  "closure_verification": {
+    "passed": true,
+    "checks_passed": 31,
+    "model_http_calls": 0,
+    "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/closure-verification.json"
+  }
 }

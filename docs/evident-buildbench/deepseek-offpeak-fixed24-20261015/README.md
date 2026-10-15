@@ -1,5 +1,7 @@
 # EvidenT 0.1.3 DeepSeek off-peak fixed-24 rerun
 
+最新合并结果（2026-10-16）：**24例全部终态，15/24通过本地构建及源包校验（62.5%），9例未通过完整验证**。复用父段13例，新增11例；v2ray-core包含一次明确单列的追加尝试，共25次Case尝试。两段实验费用估算¥9.68912440，共享累计¥32.72636384/¥60，预留0。无本轮DeepSeek官网结果。下方30元阶段为保留的历史归档，最新结论见60元续测章节。
+
 - Run: `evident-deepseek-offpeak-fixed24-20261015T111018Z`.
 - Agent baseline: `8056ca4e78f1dd1fe65016e9621db643bcb63bbc`, EvidenT 0.1.3. The Agent ZIP is byte-identical to the baseline, SHA-256 `5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d`.
 - This is the previously authorized off-peak fixed-24 rerun. All original 24 inputs and evaluation criteria remain fixed; the controller, repair tools, prompts, and build validation logic are unchanged. No partial subset is deliberately selected.
@@ -10,7 +12,7 @@
 - Before each HTTP request the existing Provider reserves uncached serialized request bytes plus 8,192 overhead tokens and maximum output at the verified rates. Unknown usage retains its full reservation. Insufficient funds stop the queue; unfinished Cases remain recorded. Budget and window guards take precedence over completing all 24.
 - Offline configuration validation passed ten checks with zero real HTTP calls. The real ledger's SHA-256 before and after was `111a4244eff01fe53192cb8998e011908f45bf29718c7faf788bd24eb7e3aab4`. Checks covered baseline identity, model, cost calculation, pre-request reservation, historical-record preservation, unknown usage, closed-window blocking, insufficient-budget blocking, ledger immutability, and configured credential availability.
 - First segment status (original CNY 30 cap): **stopped by the pre-request budget guard**. The frozen execution commit was `646cd65b39aabb62d5f99399f59972608e785a66`; it started at 2026-10-15 19:14:15 Asia/Shanghai. At the final observation on 2026-10-15 21:47, 14 Cases had results (8 local build/artifact passes, 6 other terminal results), and 10 were not started. Raw evidence remains outside Git. No queue was restarted and no model was switched.
-- This task does not authorize an official website upload. The separate LongCat official Run `DV-20261015T105533Z-54379012` continues under its own monitor.
+- This task does not authorize an official website upload. The separate LongCat official Run `DV-20261015T105533Z-54379012` has its own archived results (14/24 official passes); it is not a DeepSeek result.
 - `bb ready` has not been run. No claim of competition readiness or a success-rate improvement is made.
 
 [DeepSeek official pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)
@@ -99,30 +101,84 @@
 
 按已授权的预算停止规则封存本轮结果，提交脱敏报告和索引并普通push到 `evident-baseline` 后，停止 `evident-24` 跟踪。保持原¥30上限，不补跑未完成项，不启动200例，不上传本轮DeepSeek结果。待独立LongCat官方结果完整归档后，再基于完整证据评估后续实验；本轮不具备直接升级200例的依据。
 
-
-## 60元累计预算续测（2026-10-15）
+## 60元累计预算续测完成归档（2026-10-16）
 
 ### 已完成
 
-用户随后明确授权“提高预算，提到60元，继续测试”。该授权将原共享DeepSeek账本的**累计上限**从¥30提高到¥60，不是再额外增加¥60。原1657条记录逐项不变，仅更改账本上限；预算修改前后快照及授权记录另行保留。修改前累计估算¥29.73764008、预留0；修改后可用余额¥30.26235992。30元阶段归档保持原样，仍能复核其停止时状态。
+用户明确授权将同一共享DeepSeek账本的累计上限从¥30提高到¥60。原1657条账目逐项不变，没有重置或重估。预算修改前后快照和授权记录均已保留；原30元阶段14条结果与归档也保持不变。
 
-续测Run：`evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z`。原14条结果全部保留；复用其中13例的终态结果，仅将因预算中断的v2ray-core追加一次独立尝试，再运行原10例未启动项。v2ray-core追加尝试从相同原始输入和Agent基线开始，是明确分开的新尝试，不伪称恢复了旧内存会话。原尝试的费用仍计入共享累计账本，最终按Case保留尝试历史。其余已结束案例不重跑。
+续测Run为 `evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z`，执行冻结提交 `f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce`。原Agent 0.1.3基线8056ca4及ZIP哈希不变；修复控制器、提示词、工具、输入、构建和评测标准不变，仅外部Provider计费层接入已授权60元上限。模型仍为deepseek-flash、reasoning none，没有切换模型。请求前预留及次日09:00谷值窗口守卫保持生效。
 
-Agent包仍与基线8056ca4字节一致；修复控制器、提示词、工具、原24例输入、构建/产物判定、每次执行的轮数和构建次数限制均保持一致。仅外部启动层把既有计费账本接入已授权¥60上限；请求前保守预留、未知用量保留预留和次日09:00谷值窗口结束时禁止新请求的守卫保持生效。模型仍为 `deepseek-flash`、reasoning `none`，没有fallback。
+本段于2026-10-15 22:36:56启动。2026-10-16 01:10归档检查确认进程已退出、stderr为空、全部24项pending均为terminal。原13例终态直接复用，本段新完成11例，不能将13例种子重复计为本段新完成。v2ray-core从相同原始输入追加一次独立尝试，没有伪称恢复旧内存会话；其原预算中断尝试及费用均保留。最终为24个唯一Case、25次Case尝试。
 
-当前官方谷值价格重新核对为每百万token：未缓存输入¥1、缓存输入¥0.02、输出¥4。离线预检10项通过，真实HTTP为0，预检前后真实账本SHA相同。续测基线、授权、复用与执行清单、脚本及证据索引见 [continuation-60cny.json](continuation-60cny.json)。
+完整合并视图为**15/24通过本地目标构建、干净重放及源包校验（62.5%）**；9例未通过完整验证，0例未执行。单看目标构建有16例成功，libunwind因源包往返失败未计入15例。jellyfish没有源码修改，不能归因于Agent修复贡献；mantic reportlab仍带架构安装规则人工审查标记。这是本地评测指标，不等于官网成绩或比赛合规修复率。
+
+| 用量及费用 | 原30元段 | 本次60元续测段 | 两段合计（含原v2ray中断） |
+| --- | ---: | ---: | ---: |
+| HTTP记录 | 559 | 300 | 859，全部已结算 |
+| 输入token | 41,036,988 | 19,355,454 | 60,392,442 |
+| 其中缓存输入token | 36,892,032 | 17,794,688 | 54,686,720 |
+| 输出token | 454,401 | 268,016 | 722,417 |
+| 总token | 41,491,389 | 19,623,470 | 61,114,859 |
+| 费用估算 | ¥6.70040064 | ¥2.98872376 | ¥9.68912440 |
+| 未结算预留 | ¥0 | ¥0 | ¥0 |
+
+共享账本总计1957条记录，累计估算**¥32.72636384**、预留0、¥60上限下可用余额**¥27.27363616**。原23.03723944元已包含在累计中；父段6.70040064元也已包含，不能重复相加。费用按已配置谷值费率估算，以供应商账单为准；未重估任何历史记录。监控与归档没有模型调用。
+
+本段 `final-archive/` 保存337份文件，包括13份构建日志、10组已校验源包导出、1组失败源包导出及诊断、45个构建产物/元数据文件、差异、轨迹、最终账本和运行快照。每份文件有大小与SHA索引。原WSL工作树、原始wire请求和重放树继续保留；原始请求、源包、大包和评测数据均不加入Git。父段208份归档文件和52个WSL产物索引保持不变。
+
+逐例结果与25次尝试历史见 [combined-final-results.json](combined-final-results.json)，阶段汇总及脱敏证据引用见 [continuation-60cny.json](continuation-60cny.json)。
+
+| Case | 最终本地结果 | 所有尝试HTTP | 所有尝试费用/元 |
+| --- | --- | ---: | ---: |
+| `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9` | 构建/源包通过 | 18 | 0.03676704 |
+| `launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0` | 构建/源包通过 | 31 | 0.1702134 |
+| `launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824` | 未通过完整验证 | 42 | 0.80368748 |
+| `launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502` | 未通过完整验证 | 45 | 1.18390964 |
+| `launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203` | 构建/源包通过 | 13 | 0.0504292 |
+| `launchpad-focal-arm64-amd64-pyfftw-f9b533c96808` | 未通过完整验证 | 77 | 0.49324184 |
+| `launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4` | 构建/源包通过 | 18 | 0.06720344 |
+| `launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280` | 未通过完整验证 | 47 | 0.8739362 |
+| `launchpad-jammy-arm64-amd64-pyml-d615cc69fb95` | 构建/源包通过 | 89 | 1.0662598 |
+| `launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3` | 构建/源包通过 | 16 | 0.08216288 |
+| `launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a` | 构建/源包通过；需架构审查 | 27 | 0.09510264 |
+| `launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17` | 构建/源包通过 | 42 | 1.11419576 |
+| `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290` | 未通过完整验证 | 52 | 0.45595664 |
+| `launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30` | 未通过完整验证 | 105 | 0.61394676 |
+| `launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be` | 构建/源包通过 | 8 | 0.03390152 |
+| `launchpad-jammy-amd64-arm64-node-re2-836a739b9d33` | 构建/源包通过 | 5 | 0.00834292 |
+| `launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3` | 未通过完整验证 | 75 | 0.88699676 |
+| `launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f` | 构建/源包通过 | 22 | 0.09002256 |
+| `launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12` | 构建/源包通过 | 46 | 0.25223904 |
+| `launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736` | 构建/源包通过；无源码修改 | 5 | 0.01146288 |
+| `launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d` | 构建/源包通过 | 10 | 0.06054204 |
+| `launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91` | 构建通过；源包往返失败 | 21 | 0.67802344 |
+| `launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7` | 构建/源包通过 | 15 | 0.12060192 |
+| `launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889` | 未通过完整验证 | 30 | 0.4399786 |
+
+九例未通过完整验证的原因：
+
+- **libbpp-popgen**：模型响应不完整（IncompleteResponse）；候选未修改，目标构建未执行。
+- **libbpp-seq**：模型结束时无源码修改、无目标构建，保持unverified。
+- **pyfftw**：首次libgomp无法创建线程，第二次FFT/Dask测试达到3600秒时限；源包dask2.8.patch第41行格式错误。候选放宽数值容差需语义审查。
+- **libbpp-core**：添加C++11选项后dpkg-gensymbols仍报告符号消失，dh_makeshlibs失败；随后模型结束。
+- **golang-github-evanw-esbuild**：三次构建均未解决Go Wasm JS shim中的Node fs兼容错误。
+- **golang-v2ray-core**：父段缺少qtls-go1-18后预算停止；新增独立尝试前两次仍缺该依赖，第三次mk-build-deps不能安装依赖（environment_error），未验证成功。
+- **lib2geom**：两次CTest均为22/24通过，ellipse-test与elliptical-arc-test失败，候选未解决几何测试问题。
+- **libunwind**：目标构建通过，但导出源包重新提取后src/Makefile.am与候选不同，roundtrip_file_or_mode_changed；不能计作可提交修复通过。
+- **xsimd**：30次请求后IncompleteResponse，候选无修改，目标构建未执行。
 
 ### 进行中
 
-预检报告已提交并普通push，执行配置冻结在 `f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce`。本段唯一进程于22:36:56启动，开始处理v2ray-core追加尝试；已恢复 `evident-24` 半小时监控。监控使用本段开始时1657条账本前缀，分别报告旧阶段559次请求及本段新增请求，防止漏记预算中断尝试的费用。
+本轮DeepSeek修复进程和模型请求均已结束，没有运行中的Case。31项归档、账本及报告核验通过，核验期间真实模型请求为0。提交、推送和监控停止回执保存在实验目录的closure-receipt.json；监控停止条件为普通push经核对成功。
 
 ### 未完成
 
-11例续测已启动，最终24例合并结果与逐次尝试对照尚未完成。本轮不授权官网上传。`bb ready`未执行，不能称比赛就绪。200例未启动。
+- 本轮DeepSeek未获官网上传授权，没有官方通过率。LongCat独立官方Run的14/24（58.3%）与其本地17/24（70.8%）已在独立报告归档，不能当作本轮DeepSeek成绩。
+- 九例问题及reportlab架构安装规则仍需后续复现或审查，jellyfish无净修改通过不能证明修复贡献。
+- 旧DeepSeek使用Agent0.1.2，本轮为0.1.3，且存在预算中断追加尝试、模型与执行环境差异。当前合并62.5%不能证明某个改动或模型带来单因素提升，也不能保证修复成功率一定提高。
+- bb ready未执行，不能称比赛就绪。200例未启动，本轮不授权200例或追加模型请求。
 
 ### 下一步
 
-继续跟踪现有续测队列，不重复启动。完成或被预算/谷值窗口守卫停止后，保存结果、token和费用、归档差异与日志、更新进度，提交并普通push，再停止该监控。LongCat官网唯一Run保持不变，由独立监控负责。
-
-
-本段启动检查点（2026-10-15 22:37:27）：实际进程和命令已核验，stderr为空；13条父结果被复用，本段新终态为0。新增9条HTTP记录，已结算估算¥0.05349940；共享累计估算¥29.79113948、预留¥0.199029、可用余额¥30.00983152。旧1657条记录逐项未变。这是启动时检查点，不是最终费用或结果。
+核验归档、账本、逐例结果与报告一致后提交脱敏报告和索引，普通push到evident-baseline，保留其他工作。确认推送后停止本条监控；提交SHA和停监控回执写入实验目录closure-receipt.json及仓库外开发进度。保留全部失败证据，再决定后续针对共性问题的复现与更大规模实验。
