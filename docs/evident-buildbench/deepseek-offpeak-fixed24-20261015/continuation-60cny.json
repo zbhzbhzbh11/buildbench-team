@@ -1,7 +1,7 @@
 {
   "run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
   "parent_run_id": "evident-deepseek-offpeak-fixed24-20261015T111018Z",
-  "status": "preflight_60cny",
+  "status": "running",
   "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
   "agent_package_sha256": "5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d",
   "model": {
@@ -88,6 +88,57 @@
       "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/offline-profile-check.json",
       "bytes": 717,
       "sha256": "a91ab9852933d99c0dcd6410591e2883fe38d8239c805f187703a3c38276a9a4"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/run-config.json",
+      "bytes": 8478,
+      "sha256": "d0894fcbdb82fd6073fdce61c9925c308897b91b6f584ae00b52901cdd4673e1"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/freeze.json",
+      "bytes": 8478,
+      "sha256": "d0894fcbdb82fd6073fdce61c9925c308897b91b6f584ae00b52901cdd4673e1"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/process-state.json",
+      "bytes": 582,
+      "sha256": "103dad40095eff132ae83d281f42acc27a357f269f4dc05bb40be93374911292"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/initial-execution-checkpoint.json",
+      "bytes": 1002,
+      "sha256": "f37294087c2cf11b4a6f635f14226764633c70e8929ad06409c6a6c2f6fb5ad3"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/launch-verification.json",
+      "bytes": 1393,
+      "sha256": "285a537466291385d3e084237ce811008a2923de19f23e1eca19b91a02495aec"
     }
-  ]
+  ],
+  "execution_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
+  "launched_at_utc": "2026-10-15T14:36:56.4009261Z",
+  "monitor_automation_id": "evident-24",
+  "monitor_status": "ACTIVE",
+  "initial_checkpoint": {
+    "checked_at_utc": "2026-10-15T14:37:27.466725+00:00",
+    "run_id": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
+    "process_alive": true,
+    "actual_command": [
+      " 597113  597112       00:31 python3 /mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/run_offpeak.py evaluate --run /mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z --repo /mnt/d/竞赛/build-bench/tmp/evident-baseline"
+    ],
+    "terminal_results_including_seeds": 13,
+    "seeded_results": 13,
+    "new_terminal_cases": 0,
+    "new_http_records": 9,
+    "new_settled_estimate_cny": "0.05349940",
+    "shared_limit_cny": 60,
+    "shared_spent_estimate_cny": "29.79113948",
+    "shared_reserved_cny": "0.199029",
+    "shared_remaining_cny": "30.00983152",
+    "prior1657_preserved": true,
+    "stderr": "",
+    "stdout_tail": "Starting fixed24 evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z baseline 8056ca4e78f1dd1fe65016e9621db643bcb63bbc\n"
+  },
+  "launch_verification_passed": true,
+  "launch_verification_checks": 13
 }

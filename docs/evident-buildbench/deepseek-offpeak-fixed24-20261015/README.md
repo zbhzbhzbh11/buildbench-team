@@ -5,7 +5,7 @@
 - This is the previously authorized off-peak fixed-24 rerun. All original 24 inputs and evaluation criteria remain fixed; the controller, repair tools, prompts, and build validation logic are unchanged. No partial subset is deliberately selected.
 - The external experiment launcher configures the already-tested metered Provider adapter from `6df2b0a` for `deepseek-flash` at `https://api.deepseek.com/responses`, reasoning `none`. Only model transport and billing configuration is adapted at runtime; the baseline ZIP is retained intact. No LongCat fallback is configured.
 - Official pricing was rechecked on 2026-10-15. Off-peak rates per million tokens are CNY 1 uncached input, CNY 0.02 cached input, and CNY 4 output. The allowed launch window is 2026-10-15 18:00 through 2026-10-16 09:00 Asia/Shanghai. The launcher rejects new reservations after that window, before HTTP.
-- The original shared CNY 30 ledger remains in use. Before this run it contained 1,098 requests, CNY 23.03723944 spent estimate, no open reservations, and CNY 6.96276056 remaining. Historical entries are not revalued or reset.
+- At the original preflight, the shared ledger cap was CNY 30. Before that segment it contained 1,098 requests, CNY 23.03723944 spent estimate, no open reservations, and CNY 6.96276056 remaining. Historical entries are not revalued or reset.
 - The previous fixed-24 stage was conservatively recorded at peak rates: CNY 11.01326384. Replaying its measured usage at off-peak rates estimates CNY 5.50663192; adding 20% contingency gives CNY 6.607958304, within the available balance. This is an estimate, not a guarantee of identical model usage or provider billing.
 - Before each HTTP request the existing Provider reserves uncached serialized request bytes plus 8,192 overhead tokens and maximum output at the verified rates. Unknown usage retains its full reservation. Insufficient funds stop the queue; unfinished Cases remain recorded. Budget and window guards take precedence over completing all 24.
 - Offline configuration validation passed ten checks with zero real HTTP calls. The real ledger's SHA-256 before and after was `111a4244eff01fe53192cb8998e011908f45bf29718c7faf788bd24eb7e3aab4`. Checks covered baseline identity, model, cost calculation, pre-request reservation, historical-record preservation, unknown usage, closed-window blocking, insufficient-budget blocking, ledger immutability, and configured credential availability.
@@ -114,12 +114,15 @@ Agent包仍与基线8056ca4字节一致；修复控制器、提示词、工具�
 
 ### 进行中
 
-准备提交预检报告并冻结本段执行配置，随后启动唯一续测进程。后续监控使用本段开始时1657条账本前缀，分别报告旧阶段559次请求及本段新增请求，防止漏记预算中断尝试的费用。
+预检报告已提交并普通push，执行配置冻结在 `f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce`。本段唯一进程于22:36:56启动，开始处理v2ray-core追加尝试；已恢复 `evident-24` 半小时监控。监控使用本段开始时1657条账本前缀，分别报告旧阶段559次请求及本段新增请求，防止漏记预算中断尝试的费用。
 
 ### 未完成
 
-11例续测尚未启动，本段没有新模型用量；最终24例合并结果与逐次尝试对照尚未完成。本轮不授权官网上传。`bb ready`未执行，不能称比赛就绪。200例未启动。
+11例续测已启动，最终24例合并结果与逐次尝试对照尚未完成。本轮不授权官网上传。`bb ready`未执行，不能称比赛就绪。200例未启动。
 
 ### 下一步
 
-冻结后启动本段队列并恢复半小时监控。完成或被预算/谷值窗口守卫停止后，保存结果、token和费用、归档差异与日志、更新进度，提交并普通push，再停止该监控。LongCat官网唯一Run保持不变，由独立监控负责。
+继续跟踪现有续测队列，不重复启动。完成或被预算/谷值窗口守卫停止后，保存结果、token和费用、归档差异与日志、更新进度，提交并普通push，再停止该监控。LongCat官网唯一Run保持不变，由独立监控负责。
+
+
+本段启动检查点（2026-10-15 22:37:27）：实际进程和命令已核验，stderr为空；13条父结果被复用，本段新终态为0。新增9条HTTP记录，已结算估算¥0.05349940；共享累计估算¥29.79113948、预留¥0.199029、可用余额¥30.00983152。旧1657条记录逐项未变。这是启动时检查点，不是最终费用或结果。
