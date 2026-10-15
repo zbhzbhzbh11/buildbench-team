@@ -9,8 +9,15 @@
 - The previous fixed-24 stage was conservatively recorded at peak rates: CNY 11.01326384. Replaying its measured usage at off-peak rates estimates CNY 5.50663192; adding 20% contingency gives CNY 6.607958304, within the available balance. This is an estimate, not a guarantee of identical model usage or provider billing.
 - Before each HTTP request the existing Provider reserves uncached serialized request bytes plus 8,192 overhead tokens and maximum output at the verified rates. Unknown usage retains its full reservation. Insufficient funds stop the queue; unfinished Cases remain recorded. Budget and window guards take precedence over completing all 24.
 - Offline configuration validation passed ten checks with zero real HTTP calls. The real ledger's SHA-256 before and after was `111a4244eff01fe53192cb8998e011908f45bf29718c7faf788bd24eb7e3aab4`. Checks covered baseline identity, model, cost calculation, pre-request reservation, historical-record preservation, unknown usage, closed-window blocking, insufficient-budget blocking, ledger immutability, and configured credential availability.
-- Status: preflight passed; the 24-case execution will be frozen and started after this report is committed. Results and raw evidence remain outside Git in `测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/` and its independent WSL workspace.
+- Status: the full 24-case execution was frozen at commit `646cd65b39aabb62d5f99399f59972608e785a66` and started at 2026-10-15 19:14:15 Asia/Shanghai. Results and raw evidence remain outside Git in `测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/` and its independent WSL workspace. The active `evident-24` automation checks progress every 30 minutes without starting another queue.
 - This task does not authorize an official website upload. The separate LongCat official Run `DV-20261015T105533Z-54379012` continues under its own monitor.
 - `bb ready` has not been run. No claim of competition readiness or a success-rate improvement is made.
 
 [DeepSeek official pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)
+
+## Initial execution checkpoint
+
+- Checked at `2026-10-15T11:16:43.8059992Z`: 22 new real HTTP requests; 1 terminal case results so far. The queue is still running; no final success rate is available.
+- New measured usage: 254921 input tokens (231808 cached), 3751 output tokens. New settled cost estimate: CNY 0.04275316.
+- Shared ledger: CNY 23.07999260 spent estimate, CNY 0.103059 reserved, and CNY 6.81694840 remaining under the unchanged CNY 30 cap. These are checkpoint values, not final bills. Historical records remain unchanged.
+- The external budget and off-peak-window guards remain active. The monitor will finish the result, cost, artifact, and report archive after the queue completes or is stopped by a guard.

@@ -55,6 +55,24 @@
       "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/offline-profile-check.json",
       "bytes": 717,
       "sha256": "3e41f30168ddd8ca6f89d27db11ed4b9b0569e19ae661972ab92d9163bf52be7"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/freeze.json",
+      "bytes": 6432,
+      "sha256": "882df2edf1104994a78128dfcc67fa5c57644462afec4057fedd4cb39e1de784"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/process-state.json",
+      "bytes": 456,
+      "sha256": "4ea67e669b1fa83fec0bc4f65d1a9c65fcbb5e271091fd2ea1803b55b271888c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-20261015T111018Z/initial-execution-checkpoint.json",
+      "bytes": 450,
+      "sha256": "eb9c766a70a1911a9da0747238f4cda918afd6f39102d27c52108a8ae38d8d7d"
     }
-  ]
+  ],
+  "execution_commit": "646cd65b39aabb62d5f99399f59972608e785a66",
+  "monitor_automation_id": "evident-24",
+  "status": "running"
 }
