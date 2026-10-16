@@ -144,6 +144,24 @@ def execution_manifest(manifest, contract):
     return derived
 
 
+def backend_status(observed, diagnostics):
+    """The published backend uses 'failed' for both setup and package failures."""
+    if observed.get('timed_out') is True: return 'timeout'
+    status_map = {'succeeded':'succeeded','build_failed':'build_failed','timed_out':'timeout','timeout':'timeout',
+                  'artifact_invalid':'invalid_artifacts','artifact_validation_failed':'invalid_artifacts'}
+    status = observed.get('status')
+    if status != 'failed': return status_map.get(status,'environment_error')
+    execution = diagnostics.get('execution',{})
+    reached = (diagnostics.get('dependency_preflight',{}).get('passed') is True and
+               execution.get('launched') is True and execution.get('reached_real_build') is True and
+               execution.get('stage') == 'package_build' and execution.get('resolver_unresolved_count') == 0)
+    code = observed.get('build_exit_code')
+    if reached and type(code) is int:
+        if code != 0: return 'build_failed'
+        if observed.get('artifact_validation_passed') is False: return 'invalid_artifacts'
+    return 'environment_error'
+
+
 def run_obs_backend(contract, execution, output, source, dependencies, receipt):
     """Run the acquired OBS backend. The launcher is local and explicitly different.
 
@@ -225,9 +243,14 @@ def run_obs_backend(contract, execution, output, source, dependencies, receipt):
     receipt['observed']['backend_receipt_sha256'] = sha(result/'build-result.json')
     if observed['case_id'] != contract['case_id'] or architecture(observed['target_arch']) != contract['target_arch']:
         raise ValueError('backend_receipt_identity_mismatch')
-    status_map = {'succeeded':'succeeded','build_failed':'build_failed','timed_out':'timeout','timeout':'timeout',
-                  'artifact_invalid':'invalid_artifacts','artifact_validation_failed':'invalid_artifacts'}
-    receipt['build_status'] = status_map.get(observed['status'],'environment_error')
+    diagnostics_path = result/'build-diagnostics.json'
+    diagnostics = json.loads(diagnostics_path.read_text()) if diagnostics_path.is_file() else {}
+    if diagnostics:
+        if diagnostics.get('case_id') != contract['case_id'] or architecture(diagnostics.get('target_arch')) != contract['target_arch']:
+            raise ValueError('backend_diagnostics_identity_mismatch')
+        receipt['backend_diagnostics'] = diagnostics
+        receipt['observed']['backend_diagnostics_sha256'] = sha(diagnostics_path)
+    receipt['build_status'] = backend_status(observed,diagnostics)
     if receipt['build_status'] == 'succeeded':
         try: receipt['artifacts'] = verify_artifacts(result/'artifacts',contract,contract['target_arch'],output/'source/tree')
         except (ValueError,OSError,subprocess.CalledProcessError) as exc:

@@ -52,3 +52,8 @@ class FullDelivery(unittest.TestCase):
             self.assertEqual(result['bundle_export']['dsc'],source_path)
             bundle=make_bundle([('toy-delivery',result['bundle_export'])],root/'bundle.zip')
             self.assertEqual(bundle['case_ids'],['toy-delivery'])
+            artifact=next((ws/'output/delivery-001/build').glob('*.deb'))
+            changed=artifact.read_bytes()+b'changed-after-build'
+            artifact.unlink();artifact.write_bytes(changed)
+            with self.assertRaisesRegex(ValueError,'cached_evidence_changed'):
+                builder(result['candidate_hash'])

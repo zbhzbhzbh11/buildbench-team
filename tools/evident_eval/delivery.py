@@ -69,7 +69,10 @@ class DeliveryBuilder:
                 paths=[out/'build/receipt.json']
                 artifact_root=out/'build/obs-results/artifacts'
                 if artifact_root.is_dir():paths.extend(p for p in artifact_root.iterdir() if p.is_file())
-                feedback['verified_evidence_files']=[file_identity(path) for path in paths if path.is_file()]
+                else:
+                    paths.extend(out/'build'/artifact['name'] for artifact in receipt.get('artifacts',[]))
+                    paths.extend((out/'build').glob('*.changes'))
+                feedback['verified_evidence_files']=[file_identity(path) for path in paths]
         write_once(out/'feedback.json',feedback)
         self.results[key]=copy.deepcopy(feedback)
         return feedback
