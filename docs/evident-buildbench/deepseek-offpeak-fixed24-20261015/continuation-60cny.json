@@ -41,7 +41,7 @@
   "retry_semantics": "Fresh independent retry of the budget-stopped Case; old aborted attempt retained, not a resumed in-memory conversation. Existing per-attempt controller/build limits remain unchanged.",
   "offline_checks_passed": 10,
   "real_http_calls_before_launch": 0,
-  "official_submission_authorized": false,
+  "official_submission_authorized": true,
   "bb_ready": "not_run",
   "artifacts": [
     {
@@ -228,7 +228,7 @@
   "verified_new_source_exports": 10,
   "failed_new_source_exports": 1,
   "archived_new_binary_artifacts": 45,
-  "official_status": "not_submitted",
+  "official_status": "submitted_running",
   "monitor_stop_policy": "Pause evident-24 after archive verification and successful ordinary push.",
   "combined_results": "combined-final-results.json",
   "local_verified_pass_rate_percent": "62.5",
@@ -237,5 +237,10 @@
     "checks_passed": 31,
     "model_http_calls": 0,
     "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/closure-verification.json"
-  }
+  },
+  "website_upload_authorization_date": "2026-10-16",
+  "official_run_id": "DV-20261016T010744Z-d6e81be2",
+  "official_submission_index": "development-validation.json",
+  "website_candidate_count": 22,
+  "website_original_fallback_count": 2
 }

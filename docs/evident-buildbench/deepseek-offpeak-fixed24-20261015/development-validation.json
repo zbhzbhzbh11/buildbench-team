@@ -1,0 +1,295 @@
+{
+  "run_id": "DV-20261016T010744Z-d6e81be2",
+  "created_at_utc": "2026-10-16T01:07:44Z",
+  "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261016T010744Z-d6e81be2&lang=zh",
+  "team": "西电构智",
+  "agent_version": "0.1.3",
+  "model": "deepseek-flash",
+  "model_reasoning": "none",
+  "baseline_commit": "8056ca4e78f1dd1fe65016e9621db643bcb63bbc",
+  "execution_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
+  "local_experiment_run": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z",
+  "parent_experiment_run": "evident-deepseek-offpeak-fixed24-20261015T111018Z",
+  "bundle_name": "evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip",
+  "bundle_relative_path": "submissions/development-validation/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip",
+  "bundle_sha256": "2d3765434b0ad1c7ae09776d2a3f1d8e3ca39234c6914ba9d784f1e50be059d2",
+  "bundle_bytes": 19639319,
+  "suite_id": "development-recommended-v1",
+  "dataset_version": "v0.1-target-evidence-20260912T1308Z",
+  "case_count": 24,
+  "dsc_count": 24,
+  "source_attachment_count": 51,
+  "source_origin_counts": {
+    "candidate": 22,
+    "original_fallback": 2
+  },
+  "original_fallback_case_ids": [
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+  ],
+  "fallback_semantics": "pyfftw and libunwind retain failed candidate export status. Official validation receives original source inputs for those2 Cases under the pre-existing runner fallback contract. Their official outcomes cannot validate the failed candidate or prove repair contribution.",
+  "source_cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "74b0658ff02c3070079e1dd6b1fcd2ea1e4871484e5892811c9c4a7a941a1a9e"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "c93d8ebbbb604fb304a6325b7c8a20115a825782d2b671fdf5bcf2441ca01f77"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "a7de8fde34589eab2959400bba1dc79d28c96022006a543693c0af4114f7ea91"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "0c2a97c67e7f30658dba6a6e52f9c06e793854b885e9988e3e7e9925ab7134cd"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "original_fallback",
+      "candidate_source_validation": "failed",
+      "dsc_sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "5b7e14f08a55f2de73eb47d03cae46c33bbce33ad17b942b66a69e37d0a95c54"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "b780a30d88b96aaa4cfd4dae8fed4e13b62d87f996774730ae29d2ff0a1c16f3"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "821260b7c16d10459897acabaa87cda6b3c635e9c873a8ff164c583ba2461e8d"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "af23c8802cba2a948cd221b94a9528d631bdedd774160cb74d4bb03550cce819"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "bb00dee7b6672646fbe55615fef6d6243890b94ec05835fa393688776120b70b"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "def7974bd175c764650aac796689cc3dfa461e50e417eb509fdeb7fed1b6cbb8"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "direction": "aarch64-to-x86_64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "70c3d9ee23f2e2f561441fa573a75f84314643ef0540aa4f6fad33a81d2bab77"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "53affbcaa53a4c6669845946081e5a82ce0a2e39ce990913b8e9cf30e33c298b"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "930fe9bda6b409692fdefedfb35adcff4fa5b0d7956b4459f77a0ac3ff24d29d"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "59edaabf0682a155b064f65dbdccb69fc1bb76486988f8cc58cf4814af0f74b1"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "bf9772ebe6f041fdecc5d4986777d508436f345b9bb53ea43ea2f5aaf2cbaedb"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "17521bcaf6943b7887ed23c7e1f89fc7235148c61dd9566cf5c6a9786b40ca62"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "aac238bacecf44c3825706d0dc841b74018be7caf85ded5d0d574188107d33f2"
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "2162b850efbb5235570963734a5eafd12522c44f293040adb0cde6518a40809d"
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "original_fallback",
+      "candidate_source_validation": "failed",
+      "dsc_sha256": "4b071876adf07c089437947f1a7241409527ed9a0558ee1efa3812eab0104309"
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "48ce495204a072f03cb9612165b5f887007773edf281dbfa5f5b878fadc605d7"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "direction": "x86_64-to-aarch64",
+      "source_origin": "candidate",
+      "candidate_source_validation": "verified",
+      "dsc_sha256": "70ab3e08e22aca5ce73445a21b93359bcffc013f3f0e1fc5078a4b0629ea3533"
+    }
+  ],
+  "status": "running",
+  "initial_observed_at_utc": "2026-10-16T01:09:26.623Z",
+  "initial_counts": {
+    "构建中": 8,
+    "等待中": 16
+  },
+  "official_pass_rate": null,
+  "local_verified_passes": 15,
+  "local_total": 24,
+  "local_pass_rate_percent": 62.5,
+  "submission_count": 1,
+  "checks_passed_before_upload": 107,
+  "team_lock_released_before_upload": true,
+  "prior_runs_terminal": 9,
+  "page_bundle_hash_visible": false,
+  "model_http_calls_during_upload": 0,
+  "shared_spent_estimate_cny": "32.72636384",
+  "shared_reserved_cny": "0",
+  "shared_budget_limit_cny": 60,
+  "bb_ready": "not_run",
+  "competition_ready_claimed": false,
+  "artifacts": [
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/submission-bundle-verification.json",
+      "bytes": 32209,
+      "sha256": "9858f50dc807fe26d7d0411bae2f3837e610f03bd093b6ee70b711448167a730"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/website-upload-authorization.json",
+      "bytes": 579,
+      "sha256": "23dbf4aae1213340f1afd0297de7b97ea65b0aaf3926e6f9899cd2e3598e2b6c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/pre-submit-dom.txt",
+      "bytes": 14362,
+      "sha256": "db06729d2158d6185175d88740c03a42951ea4f4bb29910a94d23d231b9307a0"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/pre-submit-page.png",
+      "bytes": 124761,
+      "sha256": "1244c3f5b485c459ae4536665fa29e9b6a5f5e6474cd50f5b0e4aa687cc5ffe0"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/selected24-pre-submit-dom.txt",
+      "bytes": 96809,
+      "sha256": "349836a71930ee057028c877250cdfa41f226237537931128f4c54d34fc36fe4"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/selected24-pre-submit.png",
+      "bytes": 124230,
+      "sha256": "bcdffeb01f26fdfd785e8ba2eebd2c6743f9bce3e72c2f4d6d5466650aca0488"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/website-pre-submit-check.json",
+      "bytes": 2339,
+      "sha256": "bdc79b71f9f51fe6be8d2f46885cd46691b01654d1d80a9151744d27980e60bc"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/submission-created-history-dom.txt",
+      "bytes": 15642,
+      "sha256": "d12baf265f07b68ed9fff6292fca06309fad032683e18f1dc0ca7072783813f0"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/submission-attempt.json",
+      "bytes": 260,
+      "sha256": "5f36c6f345998a3b82c43c2cadd240567dfa4de86774bc6189026d54afc591d0"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+      "bytes": 1344,
+      "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-initial-run-dom.txt",
+      "bytes": 26018,
+      "sha256": "99f6b2c2fde98b5fa39f9aa38f1e9128cf6be6f06b8acf1bb4c0d9a3e35cb3bb"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-initial-case-results.json",
+      "bytes": 8537,
+      "sha256": "265490cfaf0c908b3eae5b99eeb679411b9b17ca82fb7b4ae67c62d9624443cd"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.png",
+      "bytes": 98251,
+      "sha256": "fc328c8e4c9654af252998d7b201def67d26b5d987be67f7a5594d76b2ba3e79"
+    }
+  ],
+  "monitor_automation_id": "evident-24",
+  "monitor_status_at_submission": "ACTIVE",
+  "monitor_interval_minutes": 30,
+  "monitor_notification_policy": "quiet unless meaningful progress, failure, completion or required user action",
+  "monitor_stop_condition": "all24 terminal, official logs and local comparison archived, reports updated and ordinarily pushed",
+  "screenshot_relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.png"
+}

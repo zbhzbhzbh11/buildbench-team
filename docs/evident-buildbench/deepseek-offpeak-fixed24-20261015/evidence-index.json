@@ -126,5 +126,9 @@
     "checks_passed": 31,
     "model_http_calls": 0,
     "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/closure-verification.json"
-  }
+  },
+  "current_official_status": "submitted_running",
+  "current_official_run_id": "DV-20261016T010744Z-d6e81be2",
+  "current_official_submission_index": "development-validation.json",
+  "current_official_submission_authorized": true
 }

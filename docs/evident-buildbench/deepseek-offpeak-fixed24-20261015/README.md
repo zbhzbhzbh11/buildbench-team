@@ -1,6 +1,6 @@
 # EvidenT 0.1.3 DeepSeek off-peak fixed-24 rerun
 
-最新合并结果（2026-10-16）：**24例全部终态，15/24通过本地构建及源包校验（62.5%），9例未通过完整验证**。复用父段13例，新增11例；v2ray-core包含一次明确单列的追加尝试，共25次Case尝试。两段实验费用估算¥9.68912440，共享累计¥32.72636384/¥60，预留0。无本轮DeepSeek官网结果。下方30元阶段为保留的历史归档，最新结论见60元续测章节。
+最新合并结果（2026-10-16）：**24例全部终态，15/24通过本地构建及源包校验（62.5%），9例未通过完整验证**。复用父段13例，新增11例；v2ray-core包含一次明确单列的追加尝试，共25次Case尝试。两段实验费用估算¥9.68912440，共享累计¥32.72636384/¥60，预留0。官网开发验证已于2026-10-16追加授权并创建，Run为DV-20261016T010744Z-d6e81be2，尚无终态成绩。下方30元和60元本地阶段保留历史结论，当前官网状态见末尾提交章节。
 
 - Run: `evident-deepseek-offpeak-fixed24-20261015T111018Z`.
 - Agent baseline: `8056ca4e78f1dd1fe65016e9621db643bcb63bbc`, EvidenT 0.1.3. The Agent ZIP is byte-identical to the baseline, SHA-256 `5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d`.
@@ -12,7 +12,7 @@
 - Before each HTTP request the existing Provider reserves uncached serialized request bytes plus 8,192 overhead tokens and maximum output at the verified rates. Unknown usage retains its full reservation. Insufficient funds stop the queue; unfinished Cases remain recorded. Budget and window guards take precedence over completing all 24.
 - Offline configuration validation passed ten checks with zero real HTTP calls. The real ledger's SHA-256 before and after was `111a4244eff01fe53192cb8998e011908f45bf29718c7faf788bd24eb7e3aab4`. Checks covered baseline identity, model, cost calculation, pre-request reservation, historical-record preservation, unknown usage, closed-window blocking, insufficient-budget blocking, ledger immutability, and configured credential availability.
 - First segment status (original CNY 30 cap): **stopped by the pre-request budget guard**. The frozen execution commit was `646cd65b39aabb62d5f99399f59972608e785a66`; it started at 2026-10-15 19:14:15 Asia/Shanghai. At the final observation on 2026-10-15 21:47, 14 Cases had results (8 local build/artifact passes, 6 other terminal results), and 10 were not started. Raw evidence remains outside Git. No queue was restarted and no model was switched.
-- This task does not authorize an official website upload. The separate LongCat official Run `DV-20261015T105533Z-54379012` has its own archived results (14/24 official passes); it is not a DeepSeek result.
+- The original off-peak rerun did not authorize a website upload; the user separately authorized the first upload on 2026-10-16, recorded in the submission section below. The separate LongCat official Run `DV-20261015T105533Z-54379012` has its own archived results (14/24 official passes); it is not a DeepSeek result.
 - `bb ready` has not been run. No claim of competition readiness or a success-rate improvement is made.
 
 [DeepSeek official pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)
@@ -182,3 +182,30 @@
 ### 下一步
 
 核验归档、账本、逐例结果与报告一致后提交脱敏报告和索引，普通push到evident-baseline，保留其他工作。确认推送后停止本条监控；提交SHA和停监控回执写入实验目录closure-receipt.json及仓库外开发进度。保留全部失败证据，再决定后续针对共性问题的复现与更大规模实验。
+
+
+## 官网开发验证已提交（2026-10-16）
+
+### 已完成
+
+用户随后明确要求上传EvidenT0.1.3的固定24例结果，追加授权覆盖本轮首次官网提交；不包含新的模型调用、补跑或200例。此前本地阶段“未授权上传”及combined-final-results.json中的not_submitted字段是当时的封存快照，不回写原始实验；当前提交状态以 [development-validation.json](development-validation.json) 为准。
+
+团队“西电构智”于2026-10-16 **09:07:44北京时间**创建唯一官方任务 [DV-20261016T010744Z-d6e81be2](https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261016T010744Z-d6e81be2&lang=zh)。提交前刷新任务历史，9个旧任务全部终态，没有同名包或重复Run，团队任务锁已释放。新任务只点击最终提交一次，没有修改或取消旧任务。
+
+Bundle名称为`evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip`，19,639,319字节，SHA-256为`2d3765434b0ad1c7ae09776d2a3f1d8e3ca39234c6914ba9d784f1e50be059d2`。套件development-recommended-v1，数据集v0.1-target-evidence-20260912T1308Z，24个Case、24个DSC、51个源附件，两个方向各12例。107项本地打包检查通过；页面显示包名和18.7MiB，未显示SHA字段。已清空平台默认选择的111例，只勾选冻结24个ID；提交后Run的24个ID也逐项匹配。
+
+**本次包有22份候选来源及2份原始源包回退。** pyfftw因候选补丁格式错误、libunwind因源包往返文件不一致，原本就导出失败；已有runner合同为它们保留并明确标记original_fallback。本次没有手工修补冻结候选，也没有借用旧DeepSeek或LongCat候选。官网收到这两例的原始源包，不能将其官方通过解释为对应候选通过或Agent修复贡献。两例本地source_validation=failed仍保留。22份候选来源中也包含无源码净修改的Case，不能将来源数量当作修复成功数。
+
+首次逐例快照于09:09:26保存：**8例构建中、16例等待中，0例通过、0例失败**；页面显示运行中，队列第1、预计等待2小时。0.0%是尚无终态时的界面值，不是最终成绩。回执、创建前后DOM、截图、所选清单和逐例来源哈希均保存于本轮monitoring目录，13个证据文件有脱敏哈希引用。上传过程未调用模型，共享账本仍为1957条、累计估算¥32.72636384、预留0。
+
+### 进行中
+
+官方任务运行中。沿用此前授权的半小时监控，evident-24已更新为跟踪这个唯一Run；状态无明显变化时保持安静。禁止重复提交、终止或修改任务。提交后的任务详情页已保留供查看。
+
+### 未完成
+
+24例官方终态、可获取日志和与本地15/24的逐例对照尚未完成。两例原始源包回退须始终单列。bb ready未执行，不能称比赛就绪。200例未启动。
+
+### 下一步
+
+每30分钟读取官方状态，重要进展或异常时通知；全部终态后归档日志/片段及哈希，分别对照候选提交和原包回退，更新报告及仓库外开发进度并普通提交推送，然后停止监控。保持冻结代码、旧实验与账本不变，不追加模型请求。
