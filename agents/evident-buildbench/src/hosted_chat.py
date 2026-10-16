@@ -34,7 +34,7 @@ def chat_messages(items):
         if kind=='chat_assistant':
             if pending:raise ValueError('hosted_missing_tool_result')
             message=copy.deepcopy(item['message']);messages.append(message)
-            for call in message.get('tool_calls',[]):
+            for call in message.get('tool_calls') or []:
                 if call['id'] in paired:raise ValueError('hosted_duplicate_call_id')
                 paired.add(call['id'])
                 pending.add(call['id'])
@@ -108,9 +108,11 @@ class HostedChatProvider:
             raw_message=choice.get('message')
             if not isinstance(raw_message,dict) or raw_message.get('role')!='assistant':raise ValueError('hosted_invalid_assistant')
             if raw_message.get('refusal'):raise IncompleteResponse(None)
-            message={key:copy.deepcopy(raw_message[key]) for key in ('role','content','tool_calls') if key in raw_message}
+            message=copy.deepcopy(raw_message)
             if message.get('content') is not None and not isinstance(message['content'],str):raise ValueError('hosted_invalid_content')
-            calls=message.get('tool_calls') or []
+            if message.get('reasoning_content') is not None and not isinstance(message['reasoning_content'],str):raise ValueError('hosted_invalid_reasoning_content')
+            calls=message.get('tool_calls')
+            if calls is None:calls=[]
             if not isinstance(calls,list) or bool(calls)!=(reason=='tool_calls'):raise ValueError('hosted_tool_finish_mismatch')
             output=[{'type':'chat_assistant','message':message}]
             for call in calls:

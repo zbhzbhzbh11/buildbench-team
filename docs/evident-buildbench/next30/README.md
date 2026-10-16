@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[当前交接](handoff.json) · [快照v16](handoff-v16.json) · [当前报告](status-v16.md) · [逐例JSON](scoped-status-v16.json) · [逐例CSV](scoped-status-v16.csv) · [材料缺口](missing-materials-v10.md)。
+[当前交接](handoff.json) · [快照v17](handoff-v17.json) · [当前报告](status-v17.md) · [逐例JSON](scoped-status-v17.json) · [逐例CSV](scoped-status-v17.csv) · [材料缺口](missing-materials-v10.md)。
 
-环境9/30；有效候选6、3待审；025新版Smoke通过，026/027失败，028待官网。libunwind官网排队。
+环境9/30；6有效本地候选、3待审、21环境受阻。025官网Smoke通过；最新实测028为HTTP502，029离线93项通过但未Smoke。libunwind单例仍排队，官网24源码新增确认0。

@@ -26,6 +26,43 @@ TOOLS=[{'type':'function','name':'finish','description':'Finish honestly',
 
 
 class HostedChat(unittest.TestCase):
+    def test_stop_with_null_tool_calls_can_continue_with_original_message(self):
+        first=chat_response();first['choices'][0].update(finish_reason='stop',message={'role':'assistant','content':'continue with tools','tool_calls':None})
+        provider=self.provider();observed=[];responses=iter([first,chat_response()])
+        def transport(raw):observed.append(json.loads(raw));return next(responses)
+        items=[{'role':'user','content':'fixture'}]
+        with patch.object(provider,'http',side_effect=transport):
+            response=provider.request(items,TOOLS,'fixture')
+            self.assertEqual(parse_response(response),[])
+            provider.request(items+response['output']+[{'role':'user','content':'use a tool or finish'}],TOOLS,'fixture')
+        self.assertEqual(observed[1]['messages'][-2],first['choices'][0]['message'])
+        for invalid in ['',0,False,{}]:
+            with self.subTest(invalid=invalid):
+                broken=copy.deepcopy(first);broken['choices'][0]['message']['tool_calls']=invalid
+                invalid_provider=self.provider()
+                with patch.object(invalid_provider,'http',return_value=broken):
+                    with self.assertRaisesRegex(ValueError,'hosted_tool_finish_mismatch'):
+                        invalid_provider.request(items,TOOLS,'fixture')
+
+    def test_original_assistant_extensions_survive_tool_roundtrip(self):
+        first=chat_response();first['choices'][0]['message']['reasoning_content']='synthetic opaque continuation'
+        original=copy.deepcopy(first['choices'][0]['message']);second=chat_response()
+        second['choices'][0]['message']['tool_calls'][0]['id']='tool-2'
+        provider=self.provider();observed=[];responses=iter([first,second])
+        def transport(raw):observed.append(json.loads(raw));return next(responses)
+        items=[{'role':'user','content':'fixture'}]
+        with patch.object(provider,'http',side_effect=transport):
+            response=provider.request(items,TOOLS,'fixture')
+            self.assertEqual(response['output'][0]['message'],original)
+            provider.request(items+response['output']+[{'type':'function_call_output','call_id':'tool-1','output':'{}'}],TOOLS,'fixture')
+        self.assertEqual(observed[1]['messages'][-2],original)
+        self.assertEqual(observed[1]['messages'][-1]['tool_call_id'],'tool-1')
+        invalid=chat_response();invalid['choices'][0]['message']['reasoning_content']={'invalid':'type'}
+        invalid_provider=self.provider()
+        with patch.object(invalid_provider,'http',return_value=invalid):
+            with self.assertRaisesRegex(ValueError,'hosted_invalid_reasoning_content'):
+                invalid_provider.request(items,TOOLS,'fixture')
+
     def test_missing_usage_retains_safe_failure_code_and_stops(self):
         from src.hosted_chat import HostedModelError
         provider=self.provider();response=chat_response();response.pop('usage')

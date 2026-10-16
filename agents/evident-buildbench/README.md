@@ -118,3 +118,7 @@ This diagnostic correction does not establish the unknown cause of the0.2.6
 website failure. Each changed ZIP requires its own Hosted Smoke qualification.
 Version0.2.8 also exposes the sanitized numeric HTTP status in the platform-visible
 Agent result message. It does not log response bodies or retry a failed call.
+Version0.2.9 preserves the original validated assistant message across tool
+turns, including optional reasoning_content. It does not enable thinking or
+change the injected model alias. Tool validation and incomplete-usage guards
+remain mandatory; malformed continuation fields fail before tool execution.
