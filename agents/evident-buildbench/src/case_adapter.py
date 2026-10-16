@@ -1,7 +1,7 @@
 import json, pathlib, re
 from dataclasses import dataclass
+from .architectures import ALIASES,profile
 
-ALIASES={'amd64':'x86_64','x86_64':'x86_64','arm64':'aarch64','aarch64':'aarch64'}
 @dataclass
 class CaseContext:
     case_id:str
@@ -13,6 +13,8 @@ class CaseContext:
     output:pathlib.Path
     mode:str
     raw:dict
+    @property
+    def target_profile(self):return profile(self.target_arch)
     @classmethod
     def load(cls,root,mode='competition'):
         root=pathlib.Path(root).resolve(strict=True)
@@ -24,7 +26,7 @@ class CaseContext:
                 if a==root:break
                 if a.is_symlink():raise ValueError('workspace_symlink')
         c=json.loads(paths[0].read_text());cid=c.get('case_id','')
-        if not re.fullmatch('[a-z0-9][a-z0-9-]*',cid):raise ValueError('invalid_case_id')
+        if not re.fullmatch('[a-z0-9][a-z0-9_-]*',cid):raise ValueError('invalid_case_id')
         platform=c.get('platform',{})
         try:src,tgt=ALIASES[platform['source_arch']],ALIASES[platform['target_arch']]
         except KeyError:raise ValueError('unsupported_architecture')

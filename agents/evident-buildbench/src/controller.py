@@ -92,6 +92,7 @@ class AutoRepairClient:
         for attempt in range(1,attempts+1):
             items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
                 'case_id':self.context.case_id,'source_arch':self.context.source_arch,'target_arch':self.context.target_arch,
+                'target_profile':self.context.target_profile,
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.current()},ensure_ascii=False)}]
             stagnant=0;force_finish=False;observations=set()
             for turn in range(self.max_rounds+1):
