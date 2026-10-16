@@ -34,6 +34,23 @@ def _empty_overrides(text):
     return empty
 
 
+def _disabled_features(text):
+    variables=re.findall(r'\bset\s*\(\s*([A-Za-z][A-Za-z0-9_]*)\s+[\"\']?(?:OFF|FALSE|0)(?:[\"\']|\b)',text,re.I)
+    variables+=re.findall(r'-D([A-Za-z][A-Za-z0-9_]*)\s*=\s*[\"\']?(?:OFF|FALSE|0)(?:[\"\']|\b)',text,re.I)
+    return {name.upper() for name in variables if re.search(r'(?:^|_)(?:ENABLE|BUILD|WITH)(?:_|$)',name,re.I)}
+
+
+def _symbol_coverage(text):
+    result={}
+    for line in text.splitlines():
+        if not line.startswith((' ','\t')) or not line.strip():continue
+        token=line.strip().split()[0]
+        if '@' not in token:continue
+        name=re.sub(r'^(?:\([^)]*\))*','',token)
+        result[name]=token[:-len(name)]
+    return result
+
+
 def review_candidate(original,candidate):
     original=pathlib.Path(original);candidate=pathlib.Path(candidate)
     before=inventory(original);after=inventory(candidate);findings=[]
@@ -53,6 +70,14 @@ def review_candidate(original,candidate):
             active=lambda text:'\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
             flags=r'(?<!\S)-Wno-[a-zA-Z0-9=-]+|(?<!\S)-w(?!\S)|\bwerror\s*[:=]\s*false\b'
             old_active,new_active=active(old),active(new)
+            for feature in sorted(_disabled_features(new_active)-_disabled_features(old_active)):
+                testing=bool(re.search(r'TEST|CHECK',feature))
+                flag(name,'test_configuration_disabled' if testing else 'feature_configuration_disabled',
+                     'rejected' if testing else 'review_required',
+                     'new disabled '+feature+'; preserve required checks and explicit feature requests, inspect supported-target behavior')
+            required=lambda text:set(re.findall(r'\bpkg_check_modules\s*\(\s*(\w+)\s+REQUIRED\b',text,re.I))
+            if required(old_active)-required(new_active):
+                flag(name,'required_dependency_check_removed','review_required','a required dependency probe became optional or disappeared')
             if (set(re.findall(flags,new_active))-set(re.findall(flags,old_active)) or
                 (re.search(r'(?<!\S)-Werror(?![\w=-])',old_active) and not re.search(r'(?<!\S)-Werror(?![\w=-])',new_active))):
                 flag(name,'warning_policy_weakened','review_required','new warning suppression or removed warnings-as-errors requires review; it is not automatic repair evidence')
@@ -69,6 +94,17 @@ def review_candidate(original,candidate):
             if old_asserts is not None and new_asserts is not None and new_asserts<old_asserts:
                 flag(name,'assertions_removed','rejected','Python assertion count reduced; requires a substantive replacement check')
             if _constant_assertions(new)>_constant_assertions(old):flag(name,'constant_assertion','rejected','a check was replaced/augmented with a constant true assertion')
+        if _test_file(name) and name.endswith(('.c','.cc','.cpp','.cxx','.h','.hpp')):
+            assertions=r'\b(?:assert|static_assert|BOOST_(?:CHECK|REQUIRE|TEST)[A-Z_]*|ASSERT_[A-Z_]+|EXPECT_[A-Z_]+|CHECK(?:_[A-Z_]+)?|REQUIRE(?:_[A-Z_]+)?)\s*\('
+            uncomment=lambda text:re.sub(r'/\*.*?\*/|//[^\n]*','',text,flags=re.S)
+            if len(re.findall(assertions,uncomment(new)))<len(re.findall(assertions,uncomment(old))):
+                flag(name,'cpp_test_assertions_changed','review_required','C/C++ test assertion count fell; inspect equivalent replacement checks')
+        if name.startswith('debian/') and (name.endswith('.symbols') or '.symbols.' in pathlib.PurePosixPath(name).name):
+            previous,current=_symbol_coverage(old),_symbol_coverage(new)
+            weakened=set(previous)-set(current) or any(
+                (('optional' in current[symbol] and 'optional' not in previous[symbol]) or
+                 ('arch' in current[symbol] and current[symbol]!=previous[symbol])) for symbol in set(previous)&set(current))
+            if weakened:flag(name,'symbol_coverage_changed','review_required','export requirements removed, made optional, or architecture-scoped; require ABI evidence')
         tolerance=r'\b(?:atol|rtol|tolerance|tol)\s*=\s*([0-9.eE+-]+)'
         if re.findall(tolerance,old)!=re.findall(tolerance,new) and (re.search(tolerance,old) or re.search(tolerance,new)):
             flag(name,'numeric_tolerance_changed','review_required','numeric tolerance changed; inspect numerical requirement, do not infer correctness from build success')
@@ -79,4 +115,4 @@ def review_candidate(original,candidate):
             flag(name,'package_architecture_changed','review_required','package architecture declaration changed')
     status='rejected' if any(f['severity']=='rejected' for f in findings) else 'review_required' if findings else 'clean'
     return {'status':status,'findings':findings,'changed_paths':changed,'net_modified':bool(changed),
-            'valid_repair':status=='clean' and bool(changed),'algorithm':'generic-candidate-review-v2'}
+            'valid_repair':status=='clean' and bool(changed),'algorithm':'generic-candidate-review-v3'}

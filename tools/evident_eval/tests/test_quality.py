@@ -6,6 +6,31 @@ from tools.evident_eval.quality import review_candidate
 
 
 class Quality(unittest.TestCase):
+    def test_new_feature_fallback_cannot_silently_disable_a_requested_component(self):
+        result=self.review('option(ENABLE_BINDINGS "bindings" ON)\n',
+                           'option(ENABLE_BINDINGS "bindings" ON)\nif(NOT DEP_FOUND)\n set(ENABLE_BINDINGS OFF)\nendif()\n','CMakeLists.txt')
+        self.assertEqual(result['status'],'review_required')
+        self.assertIn('feature_configuration_disabled',[x['code'] for x in result['findings']])
+
+    def test_explicit_cmake_test_disabling_is_rejected(self):
+        self.assertEqual(self.review('cmake ..\n','cmake -DBUILD_TESTING=OFF ..\n')['status'],'rejected')
+
+    def test_required_dependency_cannot_silently_become_optional(self):
+        result=self.review('pkg_check_modules(DEPS REQUIRED gtk-sharp-3.0)\n',
+                           'pkg_check_modules(DEPS gtk-sharp-3.0)\n','CMakeLists.txt')
+        self.assertEqual(result['status'],'review_required')
+
+    def test_reducing_symbol_coverage_requires_abi_review(self):
+        for after in ['libsample.so.1 libsample1 #MINVER#\n',
+                      'libsample.so.1 libsample1 #MINVER#\n (optional=templinst)_Zsample@Base 1.0\n']:
+            with self.subTest(after=after):
+                result=self.review('libsample.so.1 libsample1 #MINVER#\n _Zsample@Base 1.0\n',after,'debian/libsample1.symbols')
+                self.assertEqual(result['status'],'review_required')
+
+    def test_cpp_assertion_removal_cannot_be_an_automatic_valid_repair(self):
+        result=self.review('void test(){ assert(value == expected); }\n','void test(){ use(value); }\n','tests/test_value.cpp')
+        self.assertEqual(result['status'],'review_required')
+
     def review(self,before,after,path='debian/rules'):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
