@@ -2,6 +2,31 @@ import pathlib, tempfile, unittest, subprocess, json, sys
 from tools.evident_eval.source import export_worktree, prepare_case, clean_replay
 
 class Source(unittest.TestCase):
+    def test_bundle_rejects_replaced_export_bytes(self):
+        from tools.evident_eval.source import make_bundle,sha
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);dsc=root/'toy.dsc';dsc.write_bytes(b'verified')
+            audit={'status':'verified','dsc':str(dsc),'dsc_sha256':sha(dsc),'source_files':[]}
+            dsc.write_bytes(b'replaced')
+            with self.assertRaisesRegex(ValueError,'changed'):
+                make_bundle([('toy',audit)],root/'bundle.zip')
+
+    def test_package_diff_ignore_must_not_discard_candidate_input(self):
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);repo=p/'ws/work/repo';(repo/'debian/source').mkdir(parents=True);(p/'ws/input/source').mkdir(parents=True)
+            (repo/'debian/control').write_text('Source: toy\nSection: devel\nPriority: optional\nMaintainer: Test <test@example.com>\nStandards-Version: 4.5.0\n\nPackage: toy\nArchitecture: any\nDescription: toy\n toy\n')
+            (repo/'debian/changelog').write_text('toy (1.0-1) unstable; urgency=medium\n\n  * Test.\n\n -- Test <test@example.com>  Wed, 14 Oct 2026 00:00:00 +0000\n')
+            (repo/'debian/rules').write_text('#!/usr/bin/make -f\n%:\n\tdh $@\n');(repo/'debian/rules').chmod(0o755)
+            (repo/'debian/source/format').write_text('3.0 (quilt)\n')
+            (repo/'debian/source/options').write_text('extend-diff-ignore = "(^|/)Makefile\\.am$"\n')
+            orig=p/'toy-1.0';orig.mkdir();(orig/'Makefile.am').write_text('original\n')
+            subprocess.run(['tar','czf',str(p/'ws/input/source/toy_1.0.orig.tar.gz'),'-C',str(p),'toy-1.0'],check=True)
+            (repo/'Makefile.am').write_text('candidate fix\n')
+            (p/'ws/input/case.json').write_text(json.dumps({'package':{'name':'toy','version':'1.0-1'}}))
+            result=export_worktree(p/'ws',p/'export')
+            self.assertEqual((p/'export/roundtrip/Makefile.am').read_text(),'candidate fix\n')
+            self.assertEqual(result['status'],'verified')
+
     def test_original_source_fallback_is_a_verified_bundle_input(self):
         import shutil, zipfile
         from tools.evident_eval.source import export_original_source, make_bundle

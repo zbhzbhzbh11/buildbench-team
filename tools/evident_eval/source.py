@@ -75,7 +75,9 @@ def export_worktree(workspace,dest):
     shutil.copytree(tree,dest/'repo',symlinks=True)
     for p in (workspace/'input/source').glob('*orig*.tar.*'):shutil.copy2(p,dest/p.name)
     fmt=tree/'debian/source/format';quilt=fmt.is_file() and fmt.read_text().strip()=='3.0 (quilt)'
-    argv=['dpkg-source']+(['--auto-commit'] if quilt else [])+['-b','repo']
+    # Package-provided extend-diff-ignore can omit actual candidate inputs.
+    # Override it for export only; never edit the candidate or discard differences.
+    argv=['dpkg-source',r'--diff-ignore=(^|/)(\.git|\.pc)(/|$)']+(['--auto-commit'] if quilt else [])+['-b','repo']
     command(argv,dest,dest/'source-build.log');dscs=list(dest.glob('*.dsc'))
     if len(dscs)!=1:raise ValueError('expected_one_export_dsc')
     dsc=dscs[0];text=dsc.read_text();case=json.loads((workspace/'input/case.json').read_text())
@@ -154,6 +156,14 @@ def export_original_source(workspace,dest):
 def make_bundle(exports,target,suite_id='development-recommended-v1'):
     target=pathlib.Path(target)
     if target.exists():raise ValueError('preserve_existing_bundle')
+    for cid,audit in exports:
+        dsc=pathlib.Path(audit['dsc'])
+        if dsc.is_symlink() or not dsc.is_file() or sha(dsc)!=audit.get('dsc_sha256'):raise ValueError('bundle_source_changed')
+        for ref in audit['source_files']:
+            name=ref['name']
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_bundle_reference')
+            p=dsc.parent/name
+            if p.is_symlink() or not p.is_file() or p.stat().st_size!=ref['bytes'] or sha(p)!=ref['sha256']:raise ValueError('bundle_attachment_changed')
     manifest={'schema_version':'0.1','suite_id':suite_id,'cases':[]};ids=set()
     target.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(target,'x',zipfile.ZIP_DEFLATED) as z:
@@ -166,4 +176,9 @@ def make_bundle(exports,target,suite_id='development-recommended-v1'):
     with zipfile.ZipFile(target) as z:
         if z.testzip() is not None:raise ValueError('corrupt_bundle')
         if len(json.loads(z.read('manifest.json'))['cases'])!=len(exports):raise ValueError('bundle_case_count')
+        for cid,audit in exports:
+            prefix='cases/'+cid+'/worktree/input/'
+            if hashlib.sha256(z.read(prefix+pathlib.Path(audit['dsc']).name)).hexdigest()!=audit['dsc_sha256']:raise ValueError('bundle_dsc_changed_during_write')
+            for ref in audit['source_files']:
+                if hashlib.sha256(z.read(prefix+ref['name'])).hexdigest()!=ref['sha256']:raise ValueError('bundle_attachment_changed_during_write')
     return {'path':str(target),'sha256':sha(target),'bytes':target.stat().st_size,'case_ids':sorted(ids)}
