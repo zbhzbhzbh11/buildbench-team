@@ -1,4 +1,4 @@
-import difflib, hashlib, json, os, pathlib, stat, tempfile
+import difflib, fnmatch, hashlib, json, os, pathlib, stat, tempfile
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 
@@ -14,7 +14,7 @@ def inventory(root):
 def tree_hash(root):return digest(json.dumps(inventory(root),sort_keys=True).encode())
 
 class Files:
-    def __init__(self,root):self.root=pathlib.Path(root).resolve(strict=True)
+    def __init__(self,root,write_policy=None):self.root=pathlib.Path(root).resolve(strict=True);self.write_policy=write_policy
     def path(self,name):
         if not isinstance(name,str) or not name or '\\' in name:raise ValueError('relative_posix_path_required')
         rel=pathlib.PurePosixPath(name)
@@ -51,6 +51,10 @@ class Files:
         result=self.replace(path,updated,expected_hash);result['edits_applied']=len(edits)
         return result
     def replace(self,path,new_content,expected_hash):
+        if self.write_policy is not None:
+            allowed=self.write_policy['allowed_paths'];forbidden=self.write_policy['forbidden_paths']
+            if not any(fnmatch.fnmatchcase(path,p) for p in allowed) or any(fnmatch.fnmatchcase(path,p) for p in forbidden):
+                raise ValueError('patch_policy_write_forbidden')
         if not isinstance(new_content,str):raise ValueError('content_must_be_string')
         p=self.path(path);old=p.read_bytes()
         if digest(old)!=expected_hash:raise ValueError('stale_hash_read_current_file')

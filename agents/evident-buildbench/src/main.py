@@ -27,18 +27,20 @@ def run_config(argv):
 def main(argv=()):
     started=ENTRY_STARTED if __name__=='__main__' else time.monotonic()
     root=pathlib.Path(os.environ.get('BB_WORKSPACE','/workspace'))
-    ctx=None;client=None;protocol=None
+    ctx=None;client=None;protocol=None;phase='run_config'
     try:
         with Deadline(1200,started=started).guard():config=run_config(argv)
         deadline=Deadline(config['agent_timeout_seconds'],started=started)
         with deadline.guard():
+            phase='workspace_metadata'
             ctx=CaseContext.load(root,mode=config['mode'])
+            phase='provider_configuration'
             hosted=any(key in os.environ for key in ('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE'))
             if not hosted and ctx.mode!='development':raise ValueError('hosted_configuration_required')
             ledger=None if hosted else Ledger(os.environ.get('EVIDENT_LEDGER',str(ctx.output/'model-ledger.json')),limit=os.environ.get('EVIDENT_BUDGET_LIMIT_CNY','30'))
             provider=provider_from_environment(ledger,ctx.output/'wire',mode=ctx.mode,deadline=deadline)
             if hosted:provider.timeout=config['model_timeout_seconds']
-            client=AutoRepairClient(ctx,provider);result=client.run()
+            phase='controller';client=AutoRepairClient(ctx,provider);result=client.run()
             if hosted:result['model_access']=provider.summary()
             else:result['budget']=ledger.summary()
             deadline.remaining()
@@ -52,7 +54,7 @@ def main(argv=()):
         changed=[]
         if ctx is not None and client is not None:
             final=inventory(ctx.repo);changed=sorted(n for n in set(final)|set(client.initial) if final.get(n)!=client.initial.get(n))
-        protocol={'schema_version':'0.1','status':'failed','message':'Agent stopped: '+type(exc).__name__,'modified_paths':changed}
+        protocol={'schema_version':'0.1','status':'failed','message':'Agent stopped at '+phase+': '+type(exc).__name__,'modified_paths':changed}
     output=root/'output'
     if output.is_dir() and not output.is_symlink() and output.resolve().parent==root.resolve():
         (output/'agent-result.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

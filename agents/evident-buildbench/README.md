@@ -1,4 +1,4 @@
-# EvidenT Build-Bench 0.2.4
+# EvidenT Build-Bench 0.2.5
 
 Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
 BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
@@ -9,6 +9,14 @@ absent; it never falls back to a personal provider. Hosted calls
 have no automatic retry or invented CNY fee, and traces omit credentials and
 request/response bodies. Model failures exit nonzero and are not completed.
 Hosted Smoke qualification remains a separate, unverified platform step.
+
+0.2.4's actual Hosted Smoke failed before model access because the official rc.4
+workspace provides input/task.json, while the development adapter required
+input/case.json. 0.2.5 supports both layouts. For Starter Kit tasks it reads the
+worktree manifest's declared target, recipe and patch policy; source architecture
+stays unspecified when absent. It does not infer a migration or hardcode an
+Example Case repair. Frozen manifest/config/dependencies cannot be edited.
+Actual provider/repair qualification must be rerun for this new ZIP.
 
 The default entrypoint budget follows Hosted Smoke:1200 seconds for initialization,
 model and tools, with each model call capped at600 seconds and the remaining Agent

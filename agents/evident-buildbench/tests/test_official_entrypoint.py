@@ -78,6 +78,14 @@ class OfficialEntrypoint(unittest.TestCase):
                 if msg['role']=='tool':outputs.append(msg['tool_call_id'])
             self.assertEqual(calls,outputs);self.assertEqual(body['model'],'literal-official-alias')
 
+    def test_actual_entry_accepts_published_starter_task_layout(self):
+        (self.root/'input/case.json').unlink()
+        (self.root/'input/task.json').write_text(json.dumps({'schema_version':'0.1','case_id':'fixture'}))
+        (self.root/'work/repo/manifest.json').write_text(json.dumps({'schema_version':'1.0','case_id':'fixture-asset','package_type':'rpm',
+            'build':{'architecture':'x86_64','recipe':'source'},'patch_policy':{'allowed_paths':['source'],'forbidden_paths':['manifest.json','config/**']}}))
+        result,receipt=self.run_entry();self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        self.assertEqual(receipt['modified_paths'],['source']);self.assertEqual(len(self.observed),3)
+
     def test_actual_entry_401_and_429_stop_after_one_request(self):
         for code in ['401','429']:
             with self.subTest(code=code):

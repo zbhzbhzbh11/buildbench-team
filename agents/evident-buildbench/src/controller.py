@@ -41,7 +41,7 @@ def specs(names=None):
 class AutoRepairClient:
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
-        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
+        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo,context.raw.get('patch_policy'))
         self.environment_hash=getattr(feedback_backend,'contract',{}).get('contract_sha256')
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
         self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
@@ -93,6 +93,9 @@ class AutoRepairClient:
             items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
                 'case_id':self.context.case_id,'source_arch':self.context.source_arch,'target_arch':self.context.target_arch,
                 'target_profile':self.context.target_profile,
+                'package_type':self.context.raw.get('package_type','deb'),
+                'build_recipe':self.context.raw.get('build',{}).get('recipe'),
+                'patch_policy':self.context.raw.get('patch_policy'),
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.current()},ensure_ascii=False)}]
             stagnant=0;force_finish=False;observations=set()
             for turn in range(self.max_rounds+1):
