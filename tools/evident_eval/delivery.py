@@ -1,18 +1,27 @@
 """Candidate quality -> final source export -> frozen-source build -> identity receipt."""
+import copy
 import json
 import pathlib
 
 from .environment_alignment import file_identity,write_once
-from .locked_builder import build_source,runtime_code_identity,verify_materials
+from .environment_contract import digest
+from .locked_builder import build_source,runtime_code_identity,verify_materials,verify_dsc
 from .quality import review_candidate
 from .source import export_worktree,sha
 from .validator import candidate_digest
 
 
+def verify_evidence_files(records):
+    for record in records:
+        path=pathlib.Path(record['path'])
+        if path.is_symlink() or not path.is_file() or path.stat().st_size!=record['bytes'] or sha(path)!=record['sha256']:
+            raise ValueError('cached_evidence_changed:'+path.name)
+
+
 class DeliveryBuilder:
     def __init__(self,workspace,contract,run,*,execution_template,allowed_case_ids):
-        self.workspace=pathlib.Path(workspace);self.contract=contract;self.run=pathlib.Path(run)
-        self.execution_template=execution_template;self.attempt=0
+        self.workspace=pathlib.Path(workspace);self.contract=copy.deepcopy(contract);self.run=pathlib.Path(run)
+        self.execution_template=copy.deepcopy(execution_template);self.attempt=0;self.results={}
         if contract['case_id'] not in allowed_case_ids:raise ValueError('environment_not_released:'+contract['case_id'])
         # Check availability before a caller can spend model budget on this Case.
         verify_materials(contract,execution_template.get('materials',{}))
@@ -22,6 +31,13 @@ class DeliveryBuilder:
         self.attempt+=1;out=self.workspace/'output'/('delivery-%03d'%self.attempt);out.mkdir()
         if candidate_digest(self.workspace/'work/repo')!=candidate:raise ValueError('delivery_candidate_changed')
         if self.runtime!=[file_identity(pathlib.Path(__file__)),file_identity(pathlib.Path(__file__).with_name('quality.py'))]:raise ValueError('delivery_runtime_changed')
+        key=digest({'candidate':candidate,'contract':self.contract,'execution':self.execution_template,'host':runtime_code_identity(),'delivery':self.runtime})
+        if key in self.results:
+            feedback=copy.deepcopy(self.results[key]);export=feedback.get('source_export')
+            if export and verify_dsc(export['dsc'])['dsc']['sha256']!=export['dsc_sha256']:raise ValueError('cached_source_changed')
+            verify_evidence_files(feedback.get('verified_evidence_files',[]))
+            feedback.update(duplicate_validation=True,reuse_reason='same candidate/environment/source/runtime already validated; new experiment requires a new explicit run')
+            write_once(out/'feedback.json',feedback);return feedback
         quality=review_candidate(self.workspace/'original-source',self.workspace/'work/repo')
         feedback={'candidate_hash':candidate,'environment_hash':self.contract.get('contract_sha256'),
                   'validator':'final_source_locked_local','source_origin':'candidate','quality':quality,
@@ -46,10 +62,16 @@ class DeliveryBuilder:
                                 failure_stage=receipt['build_status'],validation_level=receipt['validation_level'],
                                 dependency_status=receipt['dependency_status'],execution_consistency=receipt['execution_consistency'],
                                 environment_differences=receipt['differences'],environment_unknowns=receipt['unknowns'],
+                                expected_environment=receipt['expected'],observed_environment=receipt['observed'],
                                 submitted_dsc_sha256=exported['dsc_sha256'],submitted_tree_sha256=receipt.get('source_identity',{}).get('tree',{}).get('sha256'))
                 if status=='success' and quality['status']=='review_required':feedback['status']='review_required'
                 feedback['valid_repair']=status=='success' and quality['status']=='clean' and quality['net_modified']
+                paths=[out/'build/receipt.json']
+                artifact_root=out/'build/obs-results/artifacts'
+                if artifact_root.is_dir():paths.extend(p for p in artifact_root.iterdir() if p.is_file())
+                feedback['verified_evidence_files']=[file_identity(path) for path in paths if path.is_file()]
         write_once(out/'feedback.json',feedback)
+        self.results[key]=copy.deepcopy(feedback)
         return feedback
 
 

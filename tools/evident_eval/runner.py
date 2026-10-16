@@ -23,7 +23,15 @@ def selected_provider(config):
 
 def provider_parameters(config):
     provider=selected_provider(config)
-    if provider['name']=='deepseek':return {}
+    if provider['name']=='deepseek':
+        if provider.get('model','deepseek-flash')!='deepseek-flash' or provider.get('protocol','responses')!='responses':raise ValueError('provider_config_invalid')
+        prices=config.get('pricing',{})
+        if 'uncached_input_cny_per_m' not in prices:return {}
+        if prices.get('currency')!='CNY':raise ValueError('provider_pricing_invalid')
+        return {'endpoint':'https://api.deepseek.com/responses','model':'deepseek-flash',
+                'input_cny_per_m':str(prices['uncached_input_cny_per_m']),
+                'cached_input_cny_per_m':str(prices['cached_input_cny_per_m']),
+                'output_cny_per_m':str(prices['output_cny_per_m'])}
     if provider['name']!='longcat' or provider.get('model')!='LongCat-2.0' or provider.get('protocol')!='responses':
         raise ValueError('provider_config_invalid')
     endpoint=provider.get('endpoint')
@@ -58,7 +66,10 @@ def provider_environment(config,key):
             LONGCAT_RESPONSES_URL=provider['endpoint'],LONGCAT_INPUT_CNY_PER_M='2',
             LONGCAT_CACHED_INPUT_CNY_PER_M='0.04',LONGCAT_OUTPUT_CNY_PER_M='8')
         env.pop('DEEPSEEK_API_KEY',None)
-    else:env['DEEPSEEK_API_KEY']=key
+    else:
+        env['DEEPSEEK_API_KEY']=key;prices=provider_parameters(config)
+        if prices:env.update(DEEPSEEK_INPUT_CNY_PER_M=prices['input_cny_per_m'],DEEPSEEK_CACHED_INPUT_CNY_PER_M=prices['cached_input_cny_per_m'],DEEPSEEK_OUTPUT_CNY_PER_M=prices['output_cny_per_m'])
+    if 'limit_cny' in config.get('budget',{}):env['EVIDENT_BUDGET_LIMIT_CNY']=str(config['budget']['limit_cny'])
     return env
 def package_path(run):
     config=json.loads((run/'run-config.json').read_text())
@@ -83,6 +94,19 @@ def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
     if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
+    if config.get('validation_mode')=='locked-local' or (freeze_config or {}).get('validation_mode')=='locked-local':
+        keys=('validation_mode','environment_handoff','environment_handoff_sha256','environment_catalog','environment_catalog_sha256','execution_templates','budget','pricing','provider')
+        if freeze_config is None or any(config.get(key)!=freeze_config.get(key) for key in keys):raise ValueError('frozen_environment_or_profile_changed')
+
+def validation_builder(workspace,case,run,config,mode):
+    if mode!='development':return None
+    choice=config.get('validation_mode','exploratory')
+    if choice=='locked-local':
+        from .delivery import from_run
+        return from_run(workspace,case,run,config)
+    if choice!='exploratory':raise ValueError('unknown_validation_mode')
+    from .validator import Builder
+    return Builder(workspace,case,run,timeout=config.get('build_timeout_seconds',3600))
 def recover_completed(workspace,cid):
     p=workspace/'output/case-result.json'
     if not p.is_file():raise ValueError('partial_agent_preserved_requires_recovery_audit:'+cid)
@@ -109,13 +133,27 @@ def finish_export(workspace,native,scope,cid):
         return {'status':'failed','error':code,'message':message,'log':log}
 
 def record_source_export(result,workspace,native,scope,cid):
-    export=finish_export(workspace,native,scope,cid);result['source_export']=export
+    if result.get('validator')=='final_source_locked_local':
+        from .locked_builder import verify_dsc
+        from .validator import candidate_digest
+        from .delivery import verify_evidence_files
+        if candidate_digest(workspace/'work/repo')!=result.get('candidate_hash'):raise ValueError('validated_candidate_changed')
+        export=result.get('source_export') or {'status':'failed','error':result.get('build_status','unverified')}
+        if export.get('status')=='verified':
+            observed=verify_dsc(export['dsc'])
+            receipt=json.loads(pathlib.Path(result['build_receipt']).read_text())
+            if observed['dsc']['sha256']!=export.get('dsc_sha256') or receipt['source_identity']['dsc']['sha256']!=export['dsc_sha256']:
+                raise ValueError('validated_source_changed')
+            verify_evidence_files(result.get('verified_evidence_files',[]))
+    else:export=finish_export(workspace,native,scope,cid)
+    result['source_export']=export
     result['source_validation']=export['status']
     if export['status']=='verified':
         result['bundle_export']=export;result['bundle_source_origin']='candidate'
     else:
         result['bundle_export']=export_original_source(workspace,native/scope/(cid+'-original-export'))
         result['bundle_source_origin']='original_fallback'
+        result['valid_repair']=False
     return result
 def stage_agent(run):
     import re
@@ -169,7 +207,7 @@ def run_cases(run,native,ids,pilot=False):
     from src.provider import Provider
     from .validator import Builder
     config=json.loads((run/'run-config.json').read_text());fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
-    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(budget_ledger_path(run,config),30)
+    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(budget_ledger_path(run,config),config.get('budget',{}).get('limit_cny',30))
     if not pilot:
         freeze_config=json.loads((run/'freeze.json').read_text())
         require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'),freeze_config)
@@ -185,10 +223,7 @@ def run_cases(run,native,ids,pilot=False):
             before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
             save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
             context=CaseContext.load(workspace,mode)
-            if mode=='development' and config.get('validation_mode')=='locked-local':
-                from .delivery import from_run
-                builder=from_run(workspace,cases[cid],run,config)
-            else:builder=Builder(workspace,cases[cid],run,timeout=config.get('build_timeout_seconds',3600)) if mode=='development' else None
+            builder=validation_builder(workspace,cases[cid],run,config,mode)
             provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
             client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
             result=client.run()

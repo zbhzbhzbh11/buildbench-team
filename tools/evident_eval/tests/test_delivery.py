@@ -42,3 +42,11 @@ class Delivery(unittest.TestCase):
             self.assertEqual(feedback['source_origin'],'candidate')
             self.assertIn('log_path',feedback)
             self.assertNotIn('original_fallback',json.dumps(feedback))
+
+    def test_same_candidate_and_environment_does_not_repeat_failed_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);ws=self.workspace(root);(ws/'work/repo/fix.c').write_text('int fixed;\n')
+            builder=self.builder(ws,root);h=candidate_digest(ws/'work/repo');first=builder(h);again=builder(h)
+            self.assertTrue(again['duplicate_validation'])
+            self.assertEqual(again['status'],first['status'])
+            self.assertFalse((ws/'output/delivery-002/export').exists())

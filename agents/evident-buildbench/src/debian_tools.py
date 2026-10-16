@@ -11,12 +11,13 @@ def metadata(files):
         'patch_state':'worktree already extracted by dpkg-source; host rebuilds with --auto-commit for quilt, no second patch application'}
 def log_excerpt(path,start=None,end=None):
     p=pathlib.Path(path);raw=p.read_bytes();lines=raw.decode('utf-8',errors='replace').splitlines();n=len(lines)
+    matched=[i for i,s in enumerate(lines) if re.search(r'error:|fatal|FAILED|undefined reference|No such file|Error [1-9]|not found',s,re.I)]
     if start is not None:
         if type(start)!=int or type(end)!=int or not 1<=start<=end<=n or end-start>2000:raise ValueError('invalid_log_range')
         indices=range(start-1,end)
     else:
-        matched=[i for i,s in enumerate(lines) if re.search(r'error:|fatal|FAILED|undefined reference|No such file|Error [1-9]|not found',s,re.I)]
         selected=set(range(max(0,n-60),n))
         for i in matched[:5]+matched[-40:]:selected.update(range(max(0,i-3),min(n,i+4)))
         indices=sorted(selected)
-    return {'path':str(p),'sha256':digest(raw),'total_lines':n,'excerpt':'\n'.join(f'{i+1}: {lines[i]}' for i in indices),'summary_only':start is None}
+    return {'path':str(p),'sha256':digest(raw),'total_lines':n,'excerpt':'\n'.join(f'{i+1}: {lines[i]}' for i in indices),'summary_only':start is None,
+            'first_error':{'line':matched[0]+1,'text':lines[matched[0]]} if matched else None}

@@ -1,4 +1,10 @@
-# EvidenT Build-Bench 0.2.0
+# EvidenT Build-Bench 0.2.1
+
+Feedback is scoped to both candidate and environment. Historical logs remain
+available without overwriting the requested environment's current status.
+Different file reads add information but do not indefinitely reset stagnation.
+The host rejects repeated unchanged validation without a new explicit experiment,
+rechecks cached evidence bytes and packages the already-built DSC directly.
 
 Guarded local `apply_edits` changes small spans in large existing UTF8 files.
 Every old_text matches uniquely in the original current hash. Ambiguous, stale

@@ -43,3 +43,12 @@ class Quality(unittest.TestCase):
     def test_a_compatibility_fix_is_not_rejected_for_mentioning_tests(self):
         result=self.review('import old_api\n','import new_api\n','tests/test_compat.py')
         self.assertEqual(result['status'],'clean')
+
+    def test_assertion_api_migration_keeps_a_real_check(self):
+        result=self.review('def test_value():\n    assert value == expected\n',
+                           'def test_value(self):\n    self.assertEqual(value, expected)\n','tests/test_value.py')
+        self.assertEqual(result['status'],'clean')
+
+    def test_constant_assertion_is_an_explicit_bypass(self):
+        result=self.review('assert value == expected\n','assert True\n','tests/test_value.py')
+        self.assertEqual(result['status'],'rejected')

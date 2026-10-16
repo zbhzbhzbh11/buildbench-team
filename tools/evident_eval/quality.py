@@ -12,8 +12,14 @@ def _test_file(name):
 
 
 def _assertions(text):
-    try:return sum(isinstance(node,ast.Assert) for node in ast.walk(ast.parse(text)))
+    try:
+        return sum(isinstance(node,ast.Assert) or (isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr.startswith('assert')) for node in ast.walk(ast.parse(text)))
     except SyntaxError:return None
+
+
+def _constant_assertions(text):
+    try:return sum(isinstance(node,ast.Assert) and isinstance(node.test,ast.Constant) and bool(node.test.value) for node in ast.walk(ast.parse(text)))
+    except SyntaxError:return 0
 
 
 def _empty_overrides(text):
@@ -49,6 +55,7 @@ def review_candidate(original,candidate):
             old_asserts=_assertions(old);new_asserts=_assertions(new)
             if old_asserts is not None and new_asserts is not None and new_asserts<old_asserts:
                 flag(name,'assertions_removed','rejected','Python assertion count reduced; requires a substantive replacement check')
+            if _constant_assertions(new)>_constant_assertions(old):flag(name,'constant_assertion','rejected','a check was replaced/augmented with a constant true assertion')
         tolerance=r'\b(?:atol|rtol|tolerance|tol)\s*=\s*([0-9.eE+-]+)'
         if re.findall(tolerance,old)!=re.findall(tolerance,new) and (re.search(tolerance,old) or re.search(tolerance,new)):
             flag(name,'numeric_tolerance_changed','review_required','numeric tolerance changed; inspect numerical requirement, do not infer correctness from build success')

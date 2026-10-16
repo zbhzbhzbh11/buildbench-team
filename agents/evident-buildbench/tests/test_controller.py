@@ -13,6 +13,19 @@ class Sequence:
         self.requests.append(json.loads(json.dumps(items)));return next(self.outputs)
 
 class Controller(unittest.TestCase):
+    def test_different_reads_without_an_experiment_are_bounded(self):
+        for index in range(12):(self.root/'work/repo'/('evidence'+str(index))).write_text(str(index))
+        class Reader:
+            def __init__(self):self.calls=0
+            def request(self,items,tools,stage,force=None):
+                self.calls+=1
+                if force:return response(call('finish',{'summary':'facts gathered, next experiment unresolved'},'end'))
+                return response(call('get_file_content_tool',{'file_path':'evidence'+str(self.calls-1)},'read'+str(self.calls)))
+        provider=Reader();result=AutoRepairClient(self.ctx,provider,max_rounds=10,stagnation=4).run()
+        self.assertLessEqual(provider.calls,5)
+        self.assertEqual(result['model_status'],'completed')
+        self.assertEqual(result['candidate_status'],'unchanged')
+
     def setUp(self):
         self.t=tempfile.TemporaryDirectory();self.addCleanup(self.t.cleanup);self.root=pathlib.Path(self.t.name)
         for path in ('input','work/repo','output'):(self.root/path).mkdir(parents=True)
@@ -45,14 +58,16 @@ class Controller(unittest.TestCase):
         outputs.append(response(call('finish',{'summary':'no progress'},'end')))
         provider=Sequence(outputs);r=AutoRepairClient(self.ctx,provider,max_rounds=20,stagnation=7).run()
         self.assertEqual(r['model_status'],'completed');self.assertEqual(r['candidate_status'],'unchanged')
-    def test_distinct_successful_evidence_is_progress_before_edit(self):
+    def test_distinct_reads_do_not_bypass_finish_only_instruction(self):
         outputs=[]
         for i in range(9):
             name='file'+str(i);(self.root/'work/repo'/name).write_text(str(i))
             outputs.append(response(call('get_file_content_tool',{'file_path':name},'c'+str(i))))
         outputs.append(response(call('finish',{'summary':'all relevant evidence checked'},'end')))
-        r=AutoRepairClient(self.ctx,Sequence(outputs),max_rounds=15,stagnation=7).run()
-        self.assertEqual(r['model_status'],'completed')
+        provider=Sequence(outputs);r=AutoRepairClient(self.ctx,provider,max_rounds=15,stagnation=7).run()
+        self.assertEqual(r['model_status'],'stalled')
+        self.assertEqual(r['stop_reason'],'legal_finish_not_returned')
+        self.assertEqual(len(provider.requests),8)
     def test_finish_only_contains_explicit_current_instruction(self):
         class Reactive:
             def request(self,items,tools,stage,force=None):

@@ -1,6 +1,24 @@
 import pathlib,tempfile,unittest,json,hashlib
 from tools.evident_eval.runner import require_freeze, recover_completed,stage_agent
 class Resume(unittest.TestCase):
+    def test_strict_finalization_reuses_exact_built_source_not_a_new_export(self):
+        from test_validator import toy_source
+        from tools.evident_eval.source import export_worktree,save
+        from tools.evident_eval.validator import candidate_digest
+        from tools.evident_eval.runner import record_source_export
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);ws=p/'workspace';repo=ws/'work/repo';repo.mkdir(parents=True);toy_source(repo,'fixed')
+            (ws/'input/source').mkdir(parents=True);save(ws/'input/case.json',{'package':{'name':'toy','version':'1.0'}})
+            export=export_worktree(ws,p/'delivery-export');receipt=p/'receipt.json'
+            save(receipt,{'source_identity':{'dsc':{'sha256':export['dsc_sha256']}}})
+            result={'validator':'final_source_locked_local','candidate_hash':candidate_digest(repo),'source_export':export,'build_receipt':str(receipt)}
+            record_source_export(result,ws,p/'native','fixed24','toy')
+            self.assertEqual(result['bundle_export']['dsc'],export['dsc'])
+            self.assertFalse((p/'native/fixed24').exists())
+            pathlib.Path(export['dsc']).write_text(pathlib.Path(export['dsc']).read_text()+'\n')
+            with self.assertRaisesRegex(ValueError,'validated_source_changed'):
+                record_source_export(result,ws,p/'native','fixed24','toy')
+
     def test_finish_export_records_case_level_source_package_failure(self):
         from unittest.mock import patch
         from tools.evident_eval.runner import finish_export
