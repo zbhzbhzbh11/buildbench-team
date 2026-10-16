@@ -8,6 +8,14 @@ from tools.evident_eval import local_profile
 
 
 class LocalProfile(unittest.TestCase):
+    def test_declared_help_exit_status_is_exact_and_does_not_accept_other_failures(self):
+        check={'expected_exit_code':1,'expected_output':'usage: asmixer'}
+        self.assertTrue(local_profile.functional_result(1,'usage: asmixer',check))
+        self.assertFalse(local_profile.functional_result(0,'usage: asmixer',check))
+        self.assertFalse(local_profile.functional_result(2,'usage: asmixer',check))
+        self.assertFalse(local_profile.functional_result(1,'other error',check))
+        self.assertFalse(local_profile.functional_result(1,'help',{'expected_output':'help'}))
+
     def test_reproduced_build_failure_keeps_verified_local_environment_feedback(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory);out=root/'output/delivery-001';out.mkdir(parents=True)

@@ -62,3 +62,13 @@ asmixer原树复现GCC15 __float128错误；rust-hexyl原树868秒复现样例EL
 Runner已接入实际30例选择及双数据集，付费前拒绝未放行Case；冻结local profile/选择清单变化使运行失效。官网Bundle仍只容纳原24例，并要求30例终态齐全，六例不会混入官网上传。共享正式验证器本分支缺失，不宣称其他Agent路径获得支持。
 
 宿主100项回归通过，含真实Docker交付，无跳过；Agent未变，沿用0.2.2的65项及实际Python3.11回归证据。新警告抑制或禁用Werror标需审查，不作为自动有效修复。bb check/package已通过；bb ready未执行。libunwind已有同条件本地修复证据，限制与费用见validation.md。尚无本轮新官网回执，完整30例及官网24例均未完成。
+
+## 追加验收v4与wlrctl定向结果
+
+最新`handoff-v4.json`：官方仍2/24，RISC-V现在3/6（wlrctl、asmixer、rust-hexyl），合计5/30。新增两例签名rootfs、294个新增DEB及366包最终闭包验证；实际源DSC/树与原树回执一致，微型源包及生产入口验收通过。不重复其原树编译。Jammy523包和611包安装闭包也验证，但其三例候选功能检查/profile尚未接入，仍不发模型。
+
+asmixer原始Help约定退出1。功能profile显式固定expected_exit_code=1，退出0、2或缺少usage均拒绝；其他检查默认0。此约定只用于目标程序帮助测试，不改变源码构建或既有测试退出码判定。红绿回归通过，宿主101项通过。
+
+wlrctl已在0.2.2提交包及宿主ac54a90完成3次真实调用，新增0.02953524元，一次构建/CLI检查通过。模型仅将is_ascii中的负char判断改为unsigned-char字节大于127。额外在同一RISC-V环境提取实际函数，signed/unsigned两种char模式均穷举65536个双字节输入通过；原树unsigned-char负对照失败，signed-char对照通过。候选编译保持-Werror。没有关闭警告/测试或删除检查。最终DSC SHA`459a81d9cd76951e7f8eaf2d3dc9c3ea5d9c501449be42a9e2be034dffa3cbd7`与构建和Bundle内相同；源包Bundle SHA`b4523678a2444afa956d354e706d51895ea466f8d78c393ee3fc1040b1fa2fe9`。完整Wayland会话仍未覆盖，结果不具有官方Case身份。
+
+本轮共15次新付费调用；同一本账累计32.83534016元、预留0、剩余67.16465984元。费用、实际Provider类、解包包模块及源码对应关系保留；不将0.2.1 libunwind与0.2.2 wlrctl拼成同版本30例统计。两例局部成果均未新增官网确认。

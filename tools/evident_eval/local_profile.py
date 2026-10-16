@@ -57,6 +57,12 @@ def failure_matches(text,markers):
                                 for line in text.splitlines())
 
 
+def functional_result(code,output,check):
+    expected=check.get('expected_exit_code',0)
+    if type(expected) is not int or not 0<=expected<=255:raise ValueError('invalid_functional_exit_status')
+    return code==expected and bool(check['expected_output']) and check['expected_output'] in output
+
+
 def image_info(image):
     if not re.fullmatch(r'sha256:[a-f0-9]{64}',image):raise ValueError('local_immutable_image_required')
     info=json.loads(subprocess.check_output(['docker','image','inspect',image]))[0]
@@ -202,12 +208,12 @@ class LocalDeliveryBuilder(DeliveryBuilder):
             log=out/('functional-%02d.log'%number)
             try:
                 with log.open('wb') as stream:process=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=check['timeout_seconds'])
-                passed=process.returncode==0 and check['expected_output'] in log.read_text(errors='replace')
+                passed=functional_result(process.returncode,log.read_text(errors='replace'),check)
                 code=process.returncode
             except subprocess.TimeoutExpired:
                 subprocess.run(['docker','kill',container],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
                 passed=False;code=None
-            checks.append({'command':command,'elf64_riscv_verified':elf,'exit_code':code,'passed':passed,'log':str(log),'log_sha256':sha(log)})
+            checks.append({'command':command,'elf64_riscv_verified':elf,'exit_code':code,'expected_exit_code':check.get('expected_exit_code',0),'passed':passed,'log':str(log),'log_sha256':sha(log)})
         self.check_profile_files()
         return self.record_verified_feedback(candidate,feedback,out,checks)
 
