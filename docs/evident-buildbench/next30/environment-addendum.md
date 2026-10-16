@@ -45,3 +45,17 @@ asmixer原始Help约定退出1。功能profile显式固定expected_exit_code=1�
 wlrctl已在0.2.2提交包及宿主ac54a90完成3次真实调用，新增0.02953524元，一次构建/CLI检查通过。模型仅将is_ascii中的负char判断改为unsigned-char字节大于127。额外在同一RISC-V环境提取实际函数，signed/unsigned两种char模式均穷举65536个双字节输入通过；原树unsigned-char负对照失败，signed-char对照通过。候选编译保持-Werror。没有关闭警告/测试或删除检查。最终DSC SHA`459a81d9cd76951e7f8eaf2d3dc9c3ea5d9c501449be42a9e2be034dffa3cbd7`与构建和Bundle内相同；源包Bundle SHA`b4523678a2444afa956d354e706d51895ea466f8d78c393ee3fc1040b1fa2fe9`。完整Wayland会话仍未覆盖，结果不具有官方Case身份。
 
 本轮共15次新付费调用；同一本账累计32.83534016元、预留0、剩余67.16465984元。费用、实际Provider类、解包包模块及源码对应关系保留；不将0.2.1 libunwind与0.2.2 wlrctl拼成同版本30例统计。两例局部成果均未新增官网确认。
+
+## 追加验收v5：六例本地RISC-V放行
+
+以`handoff-v5.json`为准：官方2/24为locked-local；新增本地RISC-V六例均完成签名物化、原树失败复现、实际输入入口及候选检查profile验收，等级verified-local-materialization。合计8/30，仍有22例官方环境阻塞。没有声称当前官网环境覆盖本地六例，也没有声称30例评估结束。共享正式Agent路径未变，本分支实际执行EvidenT独立Runner/Builder。
+
+Jammy三例原树分别复现GTK Mono依赖配置错误、SIKE架构配置错误、R包SIMD/SERVER错误。liboqs并行任务的首个源目录由P434变P503，均来自同一共享config.h；R安装前缀多xvfb-run，保留为已知差异。611包闭包已核验，原先在线超时、tzdata交互中断和离线恢复均保留。
+
+新增库检查仍先核候选ELF。Python/R解释器来自冻结目标镜像；只读候选产物挂载，断网、去cap、限额，独立64MiB tmpfs供R临时文件。此前只读根目录的R临时文件失败已定位，未关闭检查。真实微型DSC经离线Provider局部修改、导出、目标构建、Python ctypes与R .C调用、同源Bundle和缓存均通过。
+
+三例未来候选分别必须通过：两种GTK库的目标加载和类型注册；liboqs的Kyber512与SIKE-p434密钥封装往返；RandomFieldsUtils目标加载、版本、2x2线性方程与排序检查。这些是新增验证，不替换或关闭原包测试；完整桌面/全部密码算法/所有数值方法仍不作保证。
+
+另收紧微型证据复核：源DSC及附件、完整解包树、实际DEB、已执行程序字节均重新核对，ELF浮点ABI必须lp64d。六例已有产物读验通过，无源码构建重跑；后续候选也强制该ABI并记录e_flags。相同machine但错误浮点ABI、DEB字节变化、错误非零退出码均有红绿回归。宿主105项通过，无跳过；Agent仍为已打包验证的0.2.2。
+
+asmixer定向修复7次调用、0.04638656元，一次构建及帮助命令检查通过。模型只改Makefile，去除伪造的__i386__并改用_DEFAULT_SOURCE；源码逻辑、测试及断言未变。最终DSC/构建/Bundle同一，ELF64/lp64d；完整X11/OSS音频会话未覆盖。证据asmixer-pilot-comparison.json。本轮新22次付费调用；同一累计账本32.88172672元，预留0，余67.11827328元，上限100元。新官网确认仍0例。

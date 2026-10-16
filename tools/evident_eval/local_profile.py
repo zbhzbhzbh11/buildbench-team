@@ -8,6 +8,7 @@ import pathlib
 import re
 import struct
 import subprocess
+import tempfile
 from email.parser import Parser
 
 from .delivery import DeliveryBuilder,verify_evidence_files
@@ -52,15 +53,78 @@ def verified_deltas(step,keyring):
 
 
 def failure_matches(text,markers):
-    return bool(markers) and any(all(marker in line for marker in markers) and
+    lines=text.splitlines()
+    if not markers:return False
+    if any(line.lstrip().startswith(('CMake Error at ','CMake Error:')) and
+           all(marker in '\n'.join(lines[max(0,index-2):index+3]) for marker in markers)
+           for index,line in enumerate(lines)):return True
+    return any(all(marker in line for marker in markers) and
                                 ('error:' in line or re.search(r'\b(?:strip|objcopy):',line))
-                                for line in text.splitlines())
+                                for line in lines)
 
 
 def functional_result(code,output,check):
     expected=check.get('expected_exit_code',0)
     if type(expected) is not int or not 0<=expected<=255:raise ValueError('invalid_functional_exit_status')
     return code==expected and bool(check['expected_output']) and check['expected_output'] in output
+
+
+def validate_functional_check(check):
+    relative=pathlib.PurePosixPath(check['executable'])
+    if relative.is_absolute() or '..' in relative.parts or not relative.parts:raise ValueError('unsafe_local_functional_path')
+    program=check.get('image_program')
+    if program and (not pathlib.PurePosixPath(program).is_absolute() or '..' in pathlib.PurePosixPath(program).parts):
+        raise ValueError('unsafe_local_image_program')
+    if not isinstance(check['arguments'],list) or any(not isinstance(arg,str) for arg in check['arguments']):raise ValueError('invalid_functional_arguments')
+    if not isinstance(check['expected_output'],str) or not check['expected_output']:raise ValueError('empty_functional_expectation')
+    if type(check['timeout_seconds']) is not int or not 1<=check['timeout_seconds']<=300:raise ValueError('invalid_functional_timeout')
+    functional_result(None,'',check)
+    environment=check.get('environment',{})
+    if not isinstance(environment,dict) or set(environment)-{'LD_LIBRARY_PATH','R_LIBS','R_LIBS_USER'} or any(not isinstance(value,str) for value in environment.values()):
+        raise ValueError('invalid_functional_environment')
+
+
+def functional_argv(check):
+    validate_functional_check(check)
+    return [check.get('image_program') or '/payload/'+check['executable'],*check['arguments']]
+
+
+def riscv_elf_abi(header):
+    if len(header)<64 or header[:6]!=b'\x7fELF\x02\x01' or struct.unpack_from('<H',header,18)[0]!=243:
+        raise ValueError('local_functional_elf_architecture_mismatch')
+    flags=struct.unpack_from('<I',header,48)[0]
+    if flags&6!=4:raise ValueError('local_functional_elf_abi_mismatch')
+    return {'class':'ELF64','endianness':'little','machine':243,'flags':flags,'abi':'lp64d'}
+
+
+def verify_micro_materials(micro,execution):
+    from .locked_builder import verify_dsc,tree_manifest
+    dsc=pathlib.Path(micro['source_identity']['dsc']['path']);source=verify_dsc(dsc)
+    if source['dsc']['sha256']!=micro['source_identity']['dsc']['sha256']:raise ValueError('local_micro_source_changed')
+    roots=[pathlib.Path(arg.removesuffix(':/results')) for arg in micro['command'] if arg.endswith(':/results')]
+    if len(roots)!=1:raise ValueError('local_micro_output_binding_missing')
+    root=roots[0];tree=tree_manifest(root/'source/tree')
+    if tree['sha256']!=micro['source_identity']['tree']['sha256']:raise ValueError('local_micro_tree_changed')
+    files=[dsc,*[dsc.parent/item['name'] for item in source['source_files']]]
+    files.extend(root/'source/tree'/item['path'] for item in tree['entries'] if item['type']=='file')
+    for artifact in micro['artifacts']:
+        path=root/artifact['name']
+        if path.is_symlink() or not path.is_file() or sha(path)!=artifact['sha256']:raise ValueError('local_micro_artifact_changed')
+        files.append(path)
+    mounts=[arg.split(',src=',1)[1].split(',dst=/payload',1)[0] for arg in execution['command'] if ',src=' in arg and ',dst=/payload,' in arg]
+    programs=[arg.removeprefix('/payload/') for arg in execution['command'] if arg.startswith('/payload/')]
+    if len(mounts)!=1 or len(programs)!=1:raise ValueError('local_micro_execution_binding_missing')
+    relative=pathlib.PurePosixPath(programs[0])
+    if relative.is_absolute() or '..' in relative.parts:raise ValueError('local_micro_execution_path')
+    actual=pathlib.Path(mounts[0])/relative
+    with tempfile.TemporaryDirectory(prefix='bb-micro-audit-') as directory:
+        for artifact in micro['artifacts']:
+            subprocess.run(['dpkg-deb','-x',str(root/artifact['name']),directory],check=True,capture_output=True,timeout=60)
+        extracted=pathlib.Path(directory)/relative
+        if actual.is_symlink() or not actual.is_file() or sha(extracted)!=sha(actual):raise ValueError('local_micro_executed_payload_changed')
+        observed=riscv_elf_abi(extracted.read_bytes()[:64])
+    files.append(actual)
+    return {'observed_elf':observed,'files':[file_identity(path) for path in sorted(set(files))]}
 
 
 def image_info(image):
@@ -90,6 +154,8 @@ def verify_profile(path,expected_sha256,case_id):
     if profile.get('case',{}).get('case_id')!=case_id:raise ValueError('local_profile_case_mismatch')
     if profile.get('acceptance')!='passed_full_materialization':raise ValueError('local_profile_not_accepted')
     if profile['case']['platform']['target_arch']!='riscv64':raise ValueError('local_profile_architecture')
+    if not profile.get('functional_checks'):raise ValueError('local_functional_checks_required')
+    for check in profile['functional_checks']:validate_functional_check(check)
     required=[profile[key] for key in ['materialization_review','micro_receipt','micro_execution','original_receipt','original_log','initial_log']]
     required.extend(profile['base'][key] for key in ['archive','keyring','signature','sums'])
     frozen={pathlib.Path(record['path']).resolve() for record in profile['files']}
@@ -136,11 +202,11 @@ def verify_profile(path,expected_sha256,case_id):
     initial_log=pathlib.Path(profile['initial_log']).read_text(errors='replace')
     if not failure_matches(original_log,profile['failure_markers']) or not failure_matches(initial_log,profile['failure_markers']):
         raise ValueError('local_original_failure_mismatch')
-    if not profile.get('functional_checks'):raise ValueError('local_functional_checks_required')
+    micro_materials=verify_micro_materials(micro,execution)
     return profile,{'scope':'verified local materialization, no official coverage','profile_sha256':expected_sha256,
                     'image_id':previous,'installed_sha256':digest(installed),'installed':installed,
                     'review_sha256':sha(profile['materialization_review']),'base_layer':layer,
-                    'source_baseline_sha256':sha(profile['original_receipt'])}
+                    'source_baseline_sha256':sha(profile['original_receipt']),'micro_materials':micro_materials}
 
 
 class LocalDeliveryBuilder(DeliveryBuilder):
@@ -176,6 +242,7 @@ class LocalDeliveryBuilder(DeliveryBuilder):
         if sha(self.profile_path)!=self.profile_sha256 or file_identity(pathlib.Path(__file__))!=self.verifier_identity:
             raise ValueError('local_profile_runtime_changed')
         verify_records(self.profile['files'])
+        verify_records(self.verification.get('micro_materials',{}).get('files',[]))
 
     def __call__(self,candidate):
         self.check_profile_files()
@@ -198,13 +265,12 @@ class LocalDeliveryBuilder(DeliveryBuilder):
             if relative.is_absolute() or '..' in relative.parts:raise ValueError('unsafe_local_functional_path')
             executable=payload/relative
             if executable.is_symlink() or not executable.is_file():raise ValueError('local_functional_executable_missing')
-            header=executable.read_bytes()[:64]
-            elf=len(header)>=20 and header[:6]==b'\x7fELF\x02\x01' and struct.unpack_from('<H',header,18)[0]==243
-            if not elf:raise ValueError('local_functional_elf_architecture_mismatch')
+            observed_elf=riscv_elf_abi(executable.read_bytes()[:64])
             container='bb-riscv-functional-'+os.urandom(8).hex()
+            environment=[part for name,value in check.get('environment',{}).items() for part in ['-e',name+'='+value]]
             command=['docker','run','--rm','--name',container,'--platform','linux/riscv64','--network','none','--read-only','--cpus','1','--memory','512m','--pids-limit','128',
-                     '--cap-drop','ALL','--security-opt','no-new-privileges','--mount',f'type=bind,src={payload.resolve()},dst=/payload,readonly',
-                     self.profile['image_id'],'/payload/'+str(relative),*check['arguments']]
+                     '--cap-drop','ALL','--security-opt','no-new-privileges','--tmpfs','/tmp:rw,nosuid,nodev,size=64m,mode=1777','--mount',f'type=bind,src={payload.resolve()},dst=/payload,readonly',
+                     *environment,self.profile['image_id'],*functional_argv(check)]
             log=out/('functional-%02d.log'%number)
             try:
                 with log.open('wb') as stream:process=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=check['timeout_seconds'])
@@ -213,7 +279,7 @@ class LocalDeliveryBuilder(DeliveryBuilder):
             except subprocess.TimeoutExpired:
                 subprocess.run(['docker','kill',container],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=30)
                 passed=False;code=None
-            checks.append({'command':command,'elf64_riscv_verified':elf,'exit_code':code,'expected_exit_code':check.get('expected_exit_code',0),'passed':passed,'log':str(log),'log_sha256':sha(log)})
+            checks.append({'command':command,'elf64_riscv_verified':True,'observed_elf':observed_elf,'exit_code':code,'expected_exit_code':check.get('expected_exit_code',0),'passed':passed,'log':str(log),'log_sha256':sha(log)})
         self.check_profile_files()
         return self.record_verified_feedback(candidate,feedback,out,checks)
 
