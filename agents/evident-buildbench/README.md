@@ -110,3 +110,9 @@ name/version/architecture plus checksums and identities of binary artifacts.
 
 Run tests outside the submission: python -m unittest discover -s tests -q.
 No ready claim: official bb ready has not been executed.
+
+Version0.2.7 preserves allowlisted hosted failure codes through audit and the
+final Agent receipt. HTTP failures retain status; missing usage remains fatal.
+No response body, credentials, retries or personal fallback are added.
+This diagnostic correction does not establish the unknown cause of the0.2.6
+website failure. Each changed ZIP requires its own Hosted Smoke qualification.

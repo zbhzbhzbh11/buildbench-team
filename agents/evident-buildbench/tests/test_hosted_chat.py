@@ -26,6 +26,18 @@ TOOLS=[{'type':'function','name':'finish','description':'Finish honestly',
 
 
 class HostedChat(unittest.TestCase):
+    def test_missing_usage_retains_safe_failure_code_and_stops(self):
+        from src.hosted_chat import HostedModelError
+        provider=self.provider();response=chat_response();response.pop('usage')
+        with patch.object(provider,'http',return_value=response) as transport:
+            with self.assertRaises(Exception):provider.request([{'role':'user','content':'fixture'}],TOOLS,'fixture')
+            with self.assertRaises(Exception):provider.request([{'role':'user','content':'fixture'}],TOOLS,'fixture')
+            self.assertEqual(transport.call_count,1)
+        self.assertEqual(provider.summary()['last_error']['error_code'],'hosted_usage_unconfirmed')
+        record=json.loads(next((self.root/'trace').glob('*.json')).read_text())
+        self.assertEqual(record['error_code'],'hosted_usage_unconfirmed')
+        self.assertEqual(str(HostedModelError('synthetic-hosted-secret')),'hosted_model_error')
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=pathlib.Path(self.temp.name);self.token=self.root/'run-token'

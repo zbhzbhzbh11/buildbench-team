@@ -106,7 +106,7 @@ class AutoRepairClient:
                     calls=parse_response(response)
                 except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
                 except IncompleteResponse as e:status='model_error';reason=e.code;stop=True;break
-                except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
+                except Exception as e:status='model_error';reason=getattr(e,'safe_code',type(e).__name__);stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
                 finish=False;built=False;new_evidence=False

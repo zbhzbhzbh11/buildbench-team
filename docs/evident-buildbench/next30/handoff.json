@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-16T15:52:36.862286+00:00",
+  "generated_at_utc": "2026-10-16T16:23:39.834423+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v13 checkpoint retained;OQS025 raw failure now separately reverified accepted candidate,026 fixes feedback and stale final source guard;9/30 environment release unchanged",
+  "supersedes_scope_only": "v14 retained;append026Smoke failure and026core/popgen followups;9/30 environment scope unchanged",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -25,7 +25,7 @@
       "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
     ],
     "latest_host_regressions": 116,
-    "latest_agent_regressions": 89,
+    "latest_agent_regressions": 91,
     "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
     "timeout_scope_clarification": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -133,6 +133,11 @@
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/validation-chain-correction-v1.json",
       "sha256": "f8ac031270f53e9190cda23651116c3bd8099c5db3c0a2460d8e6a54bd41e66a",
       "bytes": 1881
+    },
+    "latest_agent_log": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-0.2.7-tests.log",
+      "sha256": "b7fc823652349ef4f5bf183762ebbce60fdf50ca2992753b44caf07c67ec2dd5",
+      "bytes": 14042
     }
   },
   "official24_gate": [
@@ -617,6 +622,52 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "latest_model_observation": {
+        "receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/popgen-quality-followup-receipt.json",
+          "sha256": "e2e1fcee1c78eb01b676b65e73929c10917d75fb2c32d991fb106547dab7a959",
+          "bytes": 8513
+        },
+        "candidate_hash": "ac295a83348069a4eb201f776938536aff138d8bc4ade404eef6e2631b41331b",
+        "model_status": "build_failed",
+        "build_status": "review_required",
+        "quality": {
+          "status": "review_required",
+          "findings": [
+            {
+              "path": "debian/libbpp-popgen8.symbols.amd64",
+              "code": "symbol_coverage_changed",
+              "severity": "review_required",
+              "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+            }
+          ],
+          "changed_paths": [
+            "debian/libbpp-popgen8.symbols.amd64"
+          ],
+          "net_modified": true,
+          "valid_repair": false,
+          "algorithm": "generic-candidate-review-v3"
+        },
+        "valid_repair": false,
+        "actual_new_candidate_builds": [
+          {
+            "feedback": {
+              "path": "/home/han/evident-phase2-20261016T143211Z/popgen-quality-followup/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/feedback.json",
+              "sha256": "70d69d5d081b854c91b776605a8b9d61081eea05871633f5e4f1190fd6f765ce",
+              "bytes": 72887
+            },
+            "candidate_hash": "ac295a83348069a4eb201f776938536aff138d8bc4ade404eef6e2631b41331b",
+            "status": "review_required",
+            "backend_build_status": "succeeded",
+            "build_receipt": {
+              "path": "/home/han/evident-phase2-20261016T143211Z/popgen-quality-followup/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+              "sha256": "e3797463d315c403998d3eb3763eb741ba30349801729795643007e19d587924",
+              "bytes": 98634
+            }
+          }
+        ],
+        "final_candidate_reuses_prior": false
       }
     },
     {
@@ -957,6 +1008,44 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "latest_model_observation": {
+        "receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-quality-followup-receipt.json",
+          "sha256": "69348a157696e9b42058d4a575fc6bb82176fcd9f5a1742b74ef7251f76ce594",
+          "bytes": 7916
+        },
+        "candidate_hash": "54241c65fa513aa4800be9548ecdf43d905024056e4430b6f47f3f64c55e8531",
+        "model_status": "build_failed",
+        "build_status": "review_required",
+        "quality": {
+          "status": "review_required",
+          "findings": [
+            {
+              "code": "symbol_coverage_changed",
+              "detail": "old exported symbol requirements were deleted;build alone and fresh clients do not establish historical binary ABI. Preserve requirements or provide actual compatibility evidence."
+            }
+          ]
+        },
+        "valid_repair": false,
+        "actual_new_candidate_builds": [
+          {
+            "feedback": {
+              "path": "/home/han/evident-phase2-20261016T143211Z/core-quality-followup/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/feedback.json",
+              "sha256": "757a7504540eac9f23a7b014241848521b6799564d92b86a5aa8e14f64201fe3",
+              "bytes": 68480
+            },
+            "candidate_hash": "bbabe4f31cb04a4ecf81145e6f884bad9b388e01f3f3446bf011751a5e334904",
+            "status": "build_failed",
+            "backend_build_status": "build_failed",
+            "build_receipt": {
+              "path": "/home/han/evident-phase2-20261016T143211Z/core-quality-followup/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/build/receipt.json",
+              "sha256": "3308d08708d1a3b12be75db99310e361537542b374e1bacec396cc927ea63cb2",
+              "bytes": 142322
+            }
+          }
+        ],
+        "final_candidate_reuses_prior": true
       }
     },
     {
@@ -2528,10 +2617,10 @@
     "cumulative_authorized_limit_cny": 100,
     "authorization_record": "budget-authorization-100.json",
     "latest_ledger_summary": {
-      "spent_cny": 37.28412576,
+      "spent_cny": 38.60007468,
       "reserved_cny": 0.0,
-      "remaining_cny": 62.71587424,
-      "http_calls": 2138
+      "remaining_cny": 61.39992532,
+      "http_calls": 2185
     },
     "official_channel": {
       "alias": "platform injected,literal BB_MODEL_NAME",
@@ -2549,9 +2638,15 @@
       "usage": "not supplied by visible receipt;no invented cost_cny"
     },
     "latest_ledger_file": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
-      "sha256": "418e9c5b213cee85668fe07c74773d661ad4e7065519edc458c463f1fcbf81f7",
-      "bytes": 1059725
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/model-ledger-at-v15.json",
+      "sha256": "5dc24dc338ba71378aa2ebe412dff136fee396d6eaf6db401684aec4c9fe9c42",
+      "bytes": 1083097
+    },
+    "live_ledger_path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+    "v14_immutable_history_alias": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/ledger-history-alias-v1.json",
+      "sha256": "6634c612454c70da6d9cdc69c01a883b13b5459dbd8b7ab61645ea1722eca241",
+      "bytes": 791
     }
   },
   "authority": "current matrix official pages/versioned assets; preview historical only",
@@ -2640,6 +2735,16 @@
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
       "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
       "bytes": 10145
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/popgen-quality-followup-receipt.json",
+      "sha256": "e2e1fcee1c78eb01b676b65e73929c10917d75fb2c32d991fb106547dab7a959",
+      "bytes": 8513
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-quality-followup-receipt.json",
+      "sha256": "69348a157696e9b42058d4a575fc6bb82176fcd9f5a1742b74ef7251f76ce594",
+      "bytes": 7916
     }
   ],
   "provisional_result_overrides": [
@@ -2669,7 +2774,7 @@
       "bytes": 1881
     }
   ],
-  "scoped_results_note": "six effective scoped-local candidate repairs including OQS025 after correcting unsupported API probe;three quality holds remain. Raw OQS model/build_failed and stale final export receipt preserved.9 environments released,21 blocked;no uniform30 or official24 result.",
+  "scoped_results_note": "6 effective scoped-local candidates,3 quality holds;historical mixed freezes include corrected OQS derived acceptance.9 environment releases,21 blocked;no uniform30 or official24 completion.",
   "corrections": [
     {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-attempt-count-clarification.json",
@@ -2683,26 +2788,26 @@
     "bytes": 2588
   },
   "scoped_status": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/scoped-status-v14.json",
-    "sha256": "bcc8f4420f7e98522cac48affdc5f11c8e96d889aa284baead950307c7f22f46",
-    "bytes": 151696
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/scoped-status-v15.json",
+    "sha256": "1affaf055dc85d2e246f786563326e072a811105ad553e912c591e812f198d5c",
+    "bytes": 163588
   },
   "official_submission_gate": {
     "status": "scoped_execution_allowed",
     "environment_released_official_cases": 3,
     "missing_environment_cases": 21,
-    "model_access_protocol": "025 actual Hosted Smoke passed;026 package changed,its Smoke pending",
-    "hosted_smoke": "025_passed_026_pending",
+    "model_access_protocol": "025 exact ZIP qualified;026 failed incomplete response/usage;027 separate qualification required",
+    "hosted_smoke": "025_passed_026_failed_027_pending",
     "bb_ready": "not_run",
     "new_development_validation_cases": 1,
     "targeted_development_validation": "allowed for individually verified final source packages before all24/30 or Hosted Smoke;not a blanket24 environment release"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.6.json",
-    "sha256": "bd161c79875e8044547becac8da07533d620284fcf4ae53720ad8ce7d7d87f09",
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.7.json",
+    "sha256": "6ce83d5f3786ff24b0fc7e25c7d333323a453aa852cad0f4d2171c50c6dd1951",
     "bytes": 2807
   },
-  "current_agent_note": "026 tested89/89,rc4 package18/18;requires its own Hosted Smoke.025 qualified ZIP retained and its exact OQS candidate accepted by corrected independent checks;raw model failure not rewritten.",
+  "current_agent_note": "027 adds sanitized classified model failure diagnostics;does not repair or retry unknown026 upstream cause;025 qualification remains exact ZIP only",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -2751,24 +2856,24 @@
       "full_validation_clock": "official Development4h includes prep known;existing local child timers differ;future runs must append full host-prep/source/build/postcheck wall time"
     },
     "B": {
-      "status": "025_official_passed_026_offline_passed_pending_smoke",
+      "status": "025_official_passed_026_failed_usage_unconfirmed_027_diagnostics_offline",
       "evidence": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/b1-offline-acceptance-v1.json",
         "sha256": "01832dccbdebf9e654f3c29c9d6d8fe3b50bbd370fb551fec27589568e83deb5",
         "bytes": 2780
       },
-      "hosted_smoke": "not_run",
+      "hosted_smoke": "025_passed_only;026_failed;027_pending",
       "bb_ready": "not_run",
       "hosted_smoke_024": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.4-receipt.json",
         "sha256": "21fb3bbbb6aa74cff0033c0209b7e48a0be4344150572afa06633cc188a7a46f",
         "bytes": 1249
       },
-      "latest_tests": 89,
+      "latest_tests": 91,
       "latest_test_log": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-functional-feedback-green.log",
-        "sha256": "530b9bc45cb57ff6e171035f49bd12cf67459f5f1f4a1f781e5df4a7ef496511",
-        "bytes": 13740
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-0.2.7-tests.log",
+        "sha256": "b7fc823652349ef4f5bf183762ebbce60fdf50ca2992753b44caf07c67ec2dd5",
+        "bytes": 14042
       },
       "red_log": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/sdk-workspace-red.log",
@@ -2785,13 +2890,26 @@
         "sha256": "5437b671cdc6b456430859fdffeb2e25b5fd8bea4b5a67e52609a420a4dda20b",
         "bytes": 1203
       },
-      "hosted_smoke_026": "not_run"
+      "hosted_smoke_026": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.6-receipt.json",
+        "sha256": "2a3d942813ee748a43adbdccf98fb5cedf33246444482635056a0ece36c16faf",
+        "bytes": 1286
+      },
+      "failure_diagnostics_red": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/hosted-failure-diagnostics-red.json",
+        "sha256": "70abded2471cc87f1a096c4a095c78a73036c8dc49bcdfabba2e9c412f4485a3",
+        "bytes": 545
+      },
+      "failure_diagnostics_red_log": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/hosted-failure-diagnostics-red.log",
+        "sha256": "a6c27f7d8baf83dd7fbf4a7f930ce0c5c98c84b7d8f6d7f624b3a6de8fb1f0bd",
+        "bytes": 1725
+      }
     },
     "C": {
-      "status": "OQS_candidate_accepted_by_corrected_verifier_other3_quality_held",
+      "status": "6_effective_scoped_local_candidates_3_quality_held;026_followups_recorded",
       "accepted_historical": 5,
       "quality_held": 3,
-      "build_failed": 1,
       "priorities": [
         "ayatana explicit Mono ON",
         "core/popgen historical ABI evidence, no symbols deletion shortcut",
@@ -2824,7 +2942,18 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
         "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
         "bytes": 10145
-      }
+      },
+      "popgen_latest_episode": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/popgen-quality-followup-receipt.json",
+        "sha256": "e2e1fcee1c78eb01b676b65e73929c10917d75fb2c32d991fb106547dab7a959",
+        "bytes": 8513
+      },
+      "core_latest_episode": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-quality-followup-receipt.json",
+        "sha256": "69348a157696e9b42058d4a575fc6bb82176fcd9f5a1742b74ef7251f76ce594",
+        "bytes": 7916
+      },
+      "raw_oqs_model_failure_preserved": true
     },
     "D": {
       "status": "libunwind_single_case_queued",
@@ -2834,9 +2963,9 @@
       "final_irreversible_confirmation": "requires separate user action/decision",
       "source_submissions": 1,
       "receipt": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v1.json",
-        "sha256": "377bf35705c44c983bdd13ba44bbbf06580febd411cd7f18d7495744c2c82e63",
-        "bytes": 1061
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v2.json",
+        "sha256": "5c72e49d6cb33ee220c3c43bdfce767e599d25d57a66269bca5fc4fb656b0713",
+        "bytes": 1563
       }
     }
   },
@@ -2850,6 +2979,16 @@
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v1.json",
       "sha256": "377bf35705c44c983bdd13ba44bbbf06580febd411cd7f18d7495744c2c82e63",
       "bytes": 1061
+    },
+    "hosted_smoke_026": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.6-receipt.json",
+      "sha256": "2a3d942813ee748a43adbdccf98fb5cedf33246444482635056a0ece36c16faf",
+      "bytes": 1286
+    },
+    "libunwind_development_latest": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v2.json",
+      "sha256": "5c72e49d6cb33ee220c3c43bdfce767e599d25d57a66269bca5fc4fb656b0713",
+      "bytes": 1563
     }
   },
   "website_evidence_history_alias": {

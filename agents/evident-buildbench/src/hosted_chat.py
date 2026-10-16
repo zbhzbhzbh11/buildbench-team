@@ -19,7 +19,8 @@ CONFIG_KEYS=('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')
 
 class HostedModelError(RuntimeError):
     def __init__(self,code,http_status=None):
-        super().__init__(code);self.http_status=http_status
+        self.safe_code=code if code in ('hosted_http_error','hosted_usage_unconfirmed','hosted_previous_request_failed') else 'hosted_model_error'
+        super().__init__(self.safe_code);self.http_status=http_status
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -131,7 +132,8 @@ class HostedChatProvider:
             return normalized
         except Exception as exc:
             status=exc.code if isinstance(exc,urllib.error.HTTPError) else getattr(exc,'http_status',None)
-            self.last_error={'error_type':type(exc).__name__,'http_status':status}
+            self.last_error={'error_type':type(exc).__name__,'http_status':status,
+                             'error_code':'hosted_http_error' if isinstance(exc,urllib.error.HTTPError) else getattr(exc,'safe_code',type(exc).__name__)}
             audit.update(status='failed',failure_stage='model_access',**self.last_error)
             if isinstance(exc,urllib.error.HTTPError):raise HostedModelError('hosted_http_error',status) from None
             raise

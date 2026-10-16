@@ -19,6 +19,14 @@ AGENT=pathlib.Path(__file__).resolve().parents[1]
 
 
 class OfficialEntrypoint(unittest.TestCase):
+    def test_actual_entry_preserves_safe_http_failure_code(self):
+        process,receipt=self.run_entry('401')
+        self.assertNotEqual(process.returncode,0);self.assertEqual(len(self.observed),1)
+        self.assertIn('hosted_http_error',receipt['message'])
+        details=json.loads((self.root/'output/case-result.json').read_text())
+        self.assertEqual(details['stop_reason'],'hosted_http_error')
+        self.assertEqual(details['model_access']['last_error']['http_status'],401)
+
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.root=pathlib.Path(self.tmp.name)
