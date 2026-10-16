@@ -4,7 +4,7 @@ RUN：`evident-next30-20261016T091107Z`。原始证据保存在仓库外同名�
 
 ## 公共机制与提交包
 
-- M1/M2/M3已实现并分别提交。最新宿主80项、Agent61项离线测试通过；宿主包含真实Docker源包交付集成，无跳过。测试数不能作为修复率。
+- M1/M2/M3已实现并分别提交。0.2.1对应宿主80项、Agent61项离线测试通过。后续0.2.2及30例读取器为宿主84项、Agent65项，Agent也已在实际Python3.11.9回归通过；宿主包含真实Docker源包交付集成，无跳过。测试数不能作为修复率。
 - Agent版本0.2.1。官方StarterKit CLI为0.1.0-rc.3，实际`bb check`及`bb package`通过。`bb ready`未运行，不能称比赛就绪。
 - ZIP有15个文件、18,724字节，SHA256为`c35f7b8a950d389287653aa39ba601c32a5a3ac691f2ce44b574e19ffa5b7edb`。由提交71f3488的Agent源码打包，解包干净目录逐文件核对一致。
 - 首次打包输出路径在StarterKit挂载范围外而失败，保留日志；改用其dist目录后成功，复制后的ZIP字节相同。
@@ -30,3 +30,35 @@ core的215个依赖已齐，现从补充包仅恢复timeout值后得到与当前
 RISC-V进一步取得Ubuntu官方Jammy22.04.5及Noble24.04.5 rootfs，gpgv验证发布签名、SHA匹配，两个动态rootfs均实际运行。Noble原生GCC微型程序编译并执行；35个新增DEB逐项匹配签名索引。完整Case依赖、源包到产物链路及六例原树复现尚未验收，因此不扩大发布范围。Debian trixie虽有riscv64 OCI入口，未替代Ubuntu Case环境。
 
 M4尚未完成；M5只完成打包/合成真实冒烟部分。未启动完整30例评估，未创建本轮24例官网任务，未改历史计数。环境受阻项不是模型修复失败。
+
+## 0.2.1已放行单例试跑
+
+libunwind试跑冻结为0.2.1提交ZIP、宿主2588cc5、DeepSeek同一模型，采用原树对照的同一image、283包合同、2CPU/8GiB/2048pids、jobs2及派生四小时manifest。对照分类代码与候选之间仅有执行后诊断处理变化，实际OBS启动代码前缀逐字相同。比较证据见`libunwind-pilot-comparison.json`。
+
+模型8次调用、一次构建，1455秒后6个二进制包核验通过。唯一修改为`debian/rules`：ARM64条件下`optimize=-lto`，不修改测试规则、断言、符号检查或依赖。最终候选DSC SHA、构建receipt中的DSC SHA及Bundle内DSC SHA完全一致，没有构建后重新导出或原包回退。
+
+构建测试日志实际为39项：32 PASS、5 SKIP、2 XPASS、0 FAIL。原包已有忽略`make check`非零退出的规则，候选保持原行为；该限制明确保留，不能称所有功能检查通过或性能等价。结论仅为同一锁定本地环境下的构建修复证据，官网未提交。
+
+该单例新增0.04839540元。连同合成冒烟，本轮新增12次模型调用、0.07944108元；共享账本累计32.80580492元，预留0，剩余67.19419508元。完整30例费用仍无法由一个简单样本可靠推算，后续每次调用继续预留并受累计100元限制。
+
+最终单例源包Bundle SHA256为`9656b569c60004196b42bfb33cb4cabb9d2815e094dd0a4d1ea3341fa3048a9c`，保存在本轮外部运行目录，不是官网24例上传包。
+
+## 0.2.2后续冻结
+
+0.2.2源码提交282a8d5已执行官方`bb check/package`，16文件干净解包逐项相同。ZIP SHA256为`efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b`。尚无该版本的真实模型或Case成绩；不与0.2.1试跑拼成一轮。环境最新放行范围见`handoff-v2.json`，原文中的23例阻塞是初始handoff快照，追加后为22例阻塞。
+
+## 追加验收 v3：计时、digest与逐例范围
+
+当前以`handoff-v3.json`为准，v1/v2及旧回执保留。官方24例仍只放行libunwind、libbpp-core两例，等级locked-local；RISC-V只追加wlrctl一例，等级verified-local-materialization，使用本地签名rootfs及冻结DEB闭包。合计3/30，其余22+5例不发模型。
+
+官网当前明确新建Development任务每例四小时包含环境准备，旧任务沿用已保存预算。`timeout-scope-clarification-v1.json`追加关联旧回执SHA。当地OBS watchdog在子进程启动后计时，覆盖chroot引导与构建；宿主源身份、复制、前置依赖校验、后置产物检查不在其内。外层+120秒另计。RISC-V还排除一次性镜像物化。官方政策已知，但本地与官方整任务起止未证明一致，仍保留计时差异。新回执不再把官方范围写成未知。
+
+digest旧配置SHA为`cbd6a5ef46c39977ee7c2e0411d88b68ab53e280eb8f1f52fe087e2501976b9b`，当前目录要求`2a8688047d25e0f545201e2aaf9573152df90ef54e50f0fde7328944952e7778`。已比较rcran-v1旧Mantic配置与development-v1现有Noble模板：bootstrap Order、Preinstall顺序、debianutils、t64库名、Required marker及Support行有实质内容差异。旧单例release亦说明额外引导marker和历史runtime。Noble模板不是当前Mantic原件，不能据此断言目标差异只是格式或具体某一配置。有限6144种格式/模板还原未命中；两个公开配置直链404。manifest及361包精确lock已匹配，当前缺口集中在buildconfig原件；无需重装这些依赖。
+
+新增LocalDeliveryBuilder强制签名rootfs→镜像层→签名APT索引→每个DEB→实际安装闭包，再组合原树失败、微型源包和目标执行证据。真实离线夹具经from_run入口、Provider离线响应、局部编辑、最终DSC构建、RISC-V ELF/程序执行与同源Bundle通过。wlrctl实际30例输入及完整原树树摘要和DSC核对通过，未重复Case编译。候选成功还必须执行声明的CLI检查；完整Wayland会话未覆盖，实际补丁仍需语义复核。缓存复用仍校验源包、回执、产物和功能日志。构建失败保留已验证的本地环境反馈，不回退成探索环境。
+
+asmixer原树复现GCC15 __float128错误；rust-hexyl原树868秒复现样例ELF的strip架构错误。两者尚未完成逐例物化审查和生产profile，不据此放行。Jammy三个Case复用474包、只补49包，523项均匹配签名索引；旧在线超时和tzdata交互中断记录保留，继续离线配置，不计Case修复或放行。
+
+Runner已接入实际30例选择及双数据集，付费前拒绝未放行Case；冻结local profile/选择清单变化使运行失效。官网Bundle仍只容纳原24例，并要求30例终态齐全，六例不会混入官网上传。共享正式验证器本分支缺失，不宣称其他Agent路径获得支持。
+
+宿主100项回归通过，含真实Docker交付，无跳过；Agent未变，沿用0.2.2的65项及实际Python3.11回归证据。新警告抑制或禁用Werror标需审查，不作为自动有效修复。bb check/package已通过；bb ready未执行。libunwind已有同条件本地修复证据，限制与费用见validation.md。尚无本轮新官网回执，完整30例及官网24例均未完成。

@@ -86,7 +86,15 @@ def from_run(workspace,case,run,config):
     if not handoff['measurement_gate']['status'].startswith('passed'):raise ValueError('measurement_gate_not_passed')
     catalog_path=pathlib.Path(config['environment_catalog'])
     if sha(catalog_path)!=config.get('environment_catalog_sha256'):raise ValueError('environment_catalog_changed')
-    contract=make_contract(load_catalog(catalog_path),case['case_id'])
+    catalog=load_catalog(catalog_path)
+    if case['case_id'] in config.get('local_profiles',{}):
+        if case['platform']['target_arch']!='riscv64' or any(entry['case_id']==case['case_id'] for entry in catalog['cases']):
+            raise ValueError('official_case_cannot_use_local_materialization_fallback')
+        from .local_profile import LocalDeliveryBuilder
+        profile=config['local_profiles'][case['case_id']]
+        return LocalDeliveryBuilder(workspace,case,run,profile_path=profile['path'],profile_sha256=profile['sha256'],
+                                    allowed_case_ids=handoff['next_agent_work_allowed']['case_runs_allowed'])
+    contract=make_contract(catalog,case['case_id'])
     profile=config['execution_templates'][case['case_id']]
     return DeliveryBuilder(workspace,contract,run,execution_template=profile,
                            allowed_case_ids=handoff['next_agent_work_allowed']['case_runs_allowed'])

@@ -1,0 +1,732 @@
+{
+  "generated_at_utc": "2026-10-16T11:21:57.904737+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
+  "supersedes_scope_only": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/handoff-v2.json",
+    "sha256": "a6c1bb6860065462deb25be5db18bef3cef1a9c56f74fd3e7d63f521bb44c88f",
+    "history_preserved": true
+  },
+  "scope": "partial:2 official locked-local and1 selected RISC-V verified-local-materialization; no full24/30 equivalence",
+  "measurement_gate": {
+    "status": "passed_for_scoped_locked_local",
+    "source_identity": "30 originals verified against archive; all30 safe DSC unpacked; libunwind candidate final export and bundle bytes verified",
+    "runtime_identity": "five actual host modules pinned, acquired runtime image/wrapper SHA verified; no Provider import",
+    "strict_entry": "build_source refuses changed module/source/arch/dependency bytes; no rolling APT/fallback; actual OBS micro build and artifact verification complete",
+    "tests": {
+      "environment_tests": 39,
+      "environment_tests_passed": 39,
+      "main_agent_tests": 43,
+      "main_agent_tests_passed": 43
+    },
+    "real_build_evidence": [
+      "obs-micro-artifact-verification.json",
+      "libunwind-locked-receipt.json"
+    ],
+    "limits": [
+      "author self-review, no independent agent review per single-executor instruction",
+      "website production orchestration code/official resources unknown",
+      "representative libunwind run used verified original3600 manifest and completed1580s; new strict entry explicit derived14400 timeout independently regression tested",
+      "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
+    ],
+    "latest_host_regressions": 100,
+    "latest_agent_regressions": 65,
+    "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
+    "timeout_scope_clarification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "sha256": "4518819439ccd6d144c2936b2a6ed5f7f8f3ecb632a6cda1d3dffcee3076bca8",
+      "bytes": 5352
+    },
+    "timer_equivalence": "not established; published policy known, local stages differ",
+    "production_local_entry_evidence": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-production-entry-integration.json",
+      "sha256": "a94020872b476660311c4c77020a67e21a41517675c926c71c53ad2110f14701",
+      "bytes": 3630
+    }
+  },
+  "official24_gate": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "640f914f9a0403ed5682a240cb5297ca31af18abc41c2521be4d0ecae0889c04",
+      "dependency_count": 304,
+      "verified_dependency_count": 2,
+      "blockers": [
+        "missing 302 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fa69504939b695965af09a239bc1e3ed73c94564cfa990103817b77df85d4dc",
+      "dependency_count": 223,
+      "verified_dependency_count": 213,
+      "blockers": [
+        "missing 10 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1619b0c9c40702ca7d55efe7b1dfcbd5ea684151500c14bef0e521313558648e",
+      "dependency_count": 219,
+      "verified_dependency_count": 215,
+      "blockers": [
+        "missing 4 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5427f93e7a8244cf4d546ac175077677fe1d35789c33a8bf1c04783ad70f44ca",
+      "dependency_count": 215,
+      "verified_dependency_count": 169,
+      "blockers": [
+        "missing 46 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "f068897f747add2b4dbb584cc7d86c58bca33b8b43d09e7ce127c39b46994580",
+      "dependency_count": 423,
+      "verified_dependency_count": 3,
+      "blockers": [
+        "missing 420 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fe36163eed11526db37f9b2f433642d56e8bb269bea99e9497f5690d63d1194",
+      "dependency_count": 274,
+      "verified_dependency_count": 7,
+      "blockers": [
+        "missing 267 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "6a095ce04203d91f260f9942e661b0f9e23d7ac27889d8bb0bf2f31d6d693898",
+      "dependency_count": 316,
+      "verified_dependency_count": 7,
+      "blockers": [
+        "missing 309 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "build_failed",
+      "case_agent_run_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "3931a7fb65a5843ed0ba73a50e96208a48b624baec64cec83c671b8289de5c9d",
+      "dependency_count": 215,
+      "verified_dependency_count": 215,
+      "blockers": [],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "material_evidence": "core-manifest-recovery.json",
+      "reproduction_evidence": [
+        "core-original-control-receipt.json",
+        "core-original-error-comparison.json"
+      ],
+      "source": "original",
+      "note": "same12 missing symbols reproduced; not a repaired success",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "54a54b35ea96100b47de26aaf9c04ea2735992aa284d1cc7d36d683f01315c3b",
+      "dependency_count": 248,
+      "verified_dependency_count": 101,
+      "blockers": [
+        "missing 147 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2121ccdd9c1cbb36cb4a65f24f9f78765af8053f05568f09600072a18efff934",
+      "dependency_count": 321,
+      "verified_dependency_count": 87,
+      "blockers": [
+        "missing 234 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "13dcf9dae0224942ffd14509ab8152e6fcc6f045af18328442a26427b9b0e892",
+      "dependency_count": 305,
+      "verified_dependency_count": 244,
+      "blockers": [
+        "missing 61 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "bfe70b815621e7ac37b229e7dac11bc79eab19a6406e050865c1ab17ac37b90b",
+      "dependency_count": 250,
+      "verified_dependency_count": 77,
+      "blockers": [
+        "missing 173 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "d0b22acddcb692e84066566c84ed7c8c80ca647903e5b0d28f05c56025b4cceb",
+      "dependency_count": 354,
+      "verified_dependency_count": 34,
+      "blockers": [
+        "missing 320 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "fbc201098fc52b4eb4617c4bf431e01f4d2c23816f0be238c812f912459be0da",
+      "dependency_count": 304,
+      "verified_dependency_count": 32,
+      "blockers": [
+        "missing 272 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ac74357493339c6379b67b6569223a047d3d4879aaf9ebe2d1e94256ee471808",
+      "dependency_count": 245,
+      "verified_dependency_count": 33,
+      "blockers": [
+        "missing 212 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "cdc04749e64e92a0af51cf2be7406181c8fcad8de96533b8548cfea787491054",
+      "dependency_count": 315,
+      "verified_dependency_count": 42,
+      "blockers": [
+        "missing 273 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "82ca17bf7ae0849dc9917d72c10b48e491d2265c800b8560133b64f92ec05cc2",
+      "dependency_count": 489,
+      "verified_dependency_count": 156,
+      "blockers": [
+        "missing 333 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "3860ab066fd63207222a0fdf282214e9c84d1a3e5dfb6cefd4b7ef8eb67eaa85",
+      "dependency_count": 361,
+      "verified_dependency_count": 361,
+      "blockers": [
+        "buildconfig SHA mismatch remains: exact current Mantic file unavailable from published supplement; cannot classify as format-only from hash",
+        "local/official timer boundary difference retained"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "additional_evidence": "digest-config-reconstruction-observation.json",
+      "dependency_lock": "recovered exact current SHA from unchanged entries sorted arch,filename",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "configuration_investigation": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-buildconfig-content-investigation.json",
+          "sha256": "46584ffb08b62630e0d60d55a319a43e023db5490fbdaa50fb4865ccd071a062",
+          "bytes": 2974
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-direct-config-availability.json",
+          "sha256": "9782ebdb2abd7be27a76aa89694d6690f8f649df1c3b5c0ebcff08c58517e163",
+          "bytes": 5889
+        }
+      ]
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ca8eddae55b7921e052541b292f657a3074f378efb1edd1c4863867954d244bb",
+      "dependency_count": 238,
+      "verified_dependency_count": 106,
+      "blockers": [
+        "missing 132 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2d91df56f868bcb8a563fa42dd926099afbd455fc4fdf2206317e00572e8d2f9",
+      "dependency_count": 286,
+      "verified_dependency_count": 170,
+      "blockers": [
+        "missing 116 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5024f142a008d2b054e23b531bdd620cff80ff54a1b68f3faa60f047ada5f687",
+      "dependency_count": 270,
+      "verified_dependency_count": 70,
+      "blockers": [
+        "missing 200 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "succeeded",
+      "case_agent_run_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "87c739746c1da8c24769b91a41b2ffab238034dba280b4abdaa6da131addb394",
+      "dependency_count": 283,
+      "verified_dependency_count": 283,
+      "blockers": [],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "885c2879a2c78df27d953157070695f56365fe15c92f0161b7a8105b9638493c",
+      "dependency_count": 537,
+      "verified_dependency_count": 89,
+      "blockers": [
+        "missing 448 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "8178b3041eb7edf336be95dfefccb9b695179cb7a4020972accba73aa07851d7",
+      "dependency_count": 344,
+      "verified_dependency_count": 160,
+      "blockers": [
+        "missing 184 exact dependency DEBs",
+        "manifest:unavailable",
+        "buildconfig:unavailable",
+        "dependency_lock:unavailable"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json"
+    }
+  ],
+  "riscv6_gate": {
+    "status": "partially_released",
+    "case_count": 6,
+    "released_count": 1,
+    "cases": [
+      {
+        "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "blockers": [],
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/profile.json",
+          "sha256": "f1abbce17d0deb2cedf6ba5276918f7155d529f50ea653de603d7964562640b9",
+          "bytes": 51034
+        },
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-production-entry-acceptance.json",
+          "sha256": "9deedb1093f39cc09676c82b5ae1cd3b574f05b16dd37fbef34a67ecfa1563e9",
+          "bytes": 28226
+        },
+        "limits": [
+          "local frozen Ubuntu Noble rather than official environment identity",
+          "full Wayland compositor session not exercised",
+          "candidate CLI checks enforced; candidate-specific semantics require review",
+          "one-time image preparation and host verification excluded from child timer"
+        ]
+      },
+      {
+        "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": false,
+        "validation_level": "exploratory",
+        "build_status": "build_failed",
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-asmixer-original-receipt.json",
+          "sha256": "f03f1c558c03f0ed80ff9804e396cb0db8a3a7f69539e0e2e39734beafbb97a0",
+          "bytes": 33249
+        },
+        "blockers": [
+          "signed rootfs/delta closure review and per-Case production profile acceptance pending",
+          "candidate functional checks not wired for this Case"
+        ]
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": false,
+        "validation_level": "exploratory",
+        "build_status": "not_run",
+        "blockers": [
+          "Jammy frozen dependency bootstrap recovering offline after tzdata prompt",
+          "original baseline, materialization closure and per-Case Runner/functional acceptance pending"
+        ]
+      },
+      {
+        "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": false,
+        "validation_level": "exploratory",
+        "build_status": "build_failed",
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-rust-hexyl-original-receipt.json",
+          "sha256": "e8a1fbefa221fbaf667a57934413de3b80a09e7310cde3772acb25568ee847c8",
+          "bytes": 57447
+        },
+        "blockers": [
+          "signed rootfs/delta closure review and per-Case production profile acceptance pending",
+          "candidate functional checks not wired for this Case"
+        ]
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": false,
+        "validation_level": "exploratory",
+        "build_status": "not_run",
+        "blockers": [
+          "Jammy frozen dependency bootstrap recovering offline after tzdata prompt",
+          "original baseline, materialization closure and per-Case Runner/functional acceptance pending"
+        ]
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": false,
+        "validation_level": "exploratory",
+        "build_status": "not_run",
+        "blockers": [
+          "Jammy frozen dependency bootstrap recovering offline after tzdata prompt",
+          "original baseline, materialization closure and per-Case Runner/functional acceptance pending"
+        ]
+      }
+    ],
+    "note": "raw exploratory receipts preserved; composed verifier creates separate acceptance, never relabels historical runs"
+  },
+  "next_agent_work_allowed": {
+    "proceed": true,
+    "allowed": [
+      "offline public mechanisms: candidate quality review/source delivery loop",
+      "protected local edit/protocol recovery offline regression",
+      "environment feedback/progress-stop rules offline replay",
+      "locked-local libunwind targeted runs after current budget/pricing/ledger verification",
+      "locked-local core targeted run after recovered manifest identity and same12 symbol failure reproduction",
+      "wlrctl targeted model run with exact verified local profile after live budget/pricing checks; candidate checks and semantic review required"
+    ],
+    "case_runs_allowed": [
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc"
+    ],
+    "not_allowed": [
+      "full30 evaluation",
+      "claiming all24 official environments aligned",
+      "new24 official website validation before source/environment gates for selected24 are satisfied",
+      "model calls before live budget and current pricing verification",
+      "model repair for any of the5 unreleased RISC-V Cases or22 unreleased official Cases"
+    ],
+    "required_environment_commits": [
+      "d7266f29eed808fc5456a5f0902746889921f533",
+      "3354357c76f5697959aa8e5e47ad496b31d373d2",
+      "9cc8df15155d9dd3c2b5f8c166e22cea583e4bb6",
+      "3afd659f5b64c8d6a36f11fd30cdb8c944716b5c",
+      "756409b9aafbbd1649b42a6c21c01da6d5bb0982"
+    ],
+    "required_contracts": "RUN/contracts/<exact case_id>.json",
+    "instructions": "Enter evident-baseline branch with clean tree, import verified environment files with source commit provenance; do not repeat completed environment experiments. User explicitly authorized continuation after scoped gate."
+  },
+  "models": {
+    "provider": "deepseek",
+    "actual_model": "deepseek-flash",
+    "protocol": "responses",
+    "reasoning": "none",
+    "cumulative_authorized_limit_cny": 100,
+    "authorization_record": "budget-authorization-100.json"
+  },
+  "authority": "current matrix official pages/versioned assets; preview historical only",
+  "new_official_website_confirmation": {
+    "submitted_cases": 0,
+    "confirmed_cases": 0,
+    "history_unchanged": true
+  },
+  "counts": {
+    "official24_released": 2,
+    "official24_blocked": 22,
+    "local_riscv6_released": 1,
+    "local_riscv6_blocked": 5,
+    "total_released": 3,
+    "total_selected": 30
+  },
+  "current_host_modules": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/runner.py",
+      "sha256": "3d42a3cfa5a2b66b7a50d17404e5397592ec7625dad40dbda222d6b1af86a8df",
+      "bytes": 22132
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/delivery.py",
+      "sha256": "5155809cf611bcff8e5dcdb7f162ac13dd66ff66b60fb22cadf589b94c0288d7",
+      "bytes": 7627
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/local_profile.py",
+      "sha256": "7b81aa726f228ff297b525c927fc498efaefd84c55d906cb3ca405ee31d988d1",
+      "bytes": 16600
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+      "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+      "bytes": 26031
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/quality.py",
+      "sha256": "2d43c93afa68d3affa8f43838b3486610c5d41bdd67a7234917671362547c7fd",
+      "bytes": 5995
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/selection.py",
+      "sha256": "4893b13f26decef469ef765b622235420bf272c39792a08ea0908fdaac8f550b",
+      "bytes": 3457
+    }
+  ]
+}

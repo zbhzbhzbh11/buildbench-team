@@ -20,6 +20,20 @@ from .validator import verify_artifacts
 TREE_ALGORITHM = 'all-paths-type-sha256-executable-link-v1'
 
 
+def timeout_scope(backend):
+    """Published policy is known; the local timer is a narrower measured scope."""
+    return {'official_policy_source':'https://matrix.cstcloud.cn/build-bench/releases/build-environment/v1/environment.html',
+            'official_new_task_seconds':14400,'official_includes_environment_preparation':True,
+            'old_task_policy':'saved task budget retained','local_matches_official_scope':False,
+            'local_timer_start':('OBS child process started; includes chroot/bootstrap/package build' if backend=='deb-obs-build'
+                                 else 'container timeout process started; includes scratch copy and dpkg-buildpackage'),
+            'local_timer_end':'child process exit or deadline; artifact inspection and host final checks follow',
+            'local_excluded_stages':['one-time image/dependency acquisition','host source attestation and material copy',
+                                     'runtime and dependency preflight before child process','artifact identity and final source verification'],
+            'outer_guard':'child budget plus120s from docker launch; not an official whole-task budget',
+            'remaining_unknown':'production orchestration exact timer boundaries unavailable locally'}
+
+
 def tree_manifest(root):
     root = pathlib.Path(root); entries = []
     for path in sorted(root.rglob('*')):
@@ -217,6 +231,7 @@ def run_obs_backend(contract, execution, output, source, dependencies, receipt):
                                      'timeout_configured':contract['build']['timeout_seconds'],
                                      'timeout_effective':contract['build']['effective_timeout_seconds']}
     receipt['expected_timeout_scope'] = 'current matrix environment page: four hours includes environment preparation'
+    receipt['timeout_scope'] = timeout_scope('deb-obs-build')
     receipt['differences'].append('host source verification/copy precedes backend timer; outer guard is backend limit +120s')
     write_once(output/'launch.json',receipt)
     start = time.monotonic()
@@ -302,7 +317,8 @@ def build_source(source_dsc, contract, output, *, source_origin, execution):
                'dependency_status': 'unverified', 'execution_consistency': 'known_difference', 'build_status': 'environment_error',
                'backend': 'local-frozen-image-dpkg-v1', 'expected': contract, 'observed': {},
                'differences': ['local dpkg-buildpackage substitute for deb-obs-build', 'Docker isolated container rather than official chroot'],
-               'unknowns': ['official resources', 'official emulation', 'official timeout scope'], 'blockers': [],
+               'unknowns': ['official resources', 'official emulation', 'official orchestration exact timer boundaries'], 'blockers': [],
+               'timeout_scope': timeout_scope('local-frozen-image-dpkg-v1'),
                'runtime_code': runtime_code_identity()}
     started = time.monotonic(); name = 'bb-align-'+os.urandom(8).hex()
     try:

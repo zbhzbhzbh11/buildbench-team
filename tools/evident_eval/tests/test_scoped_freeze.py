@@ -23,7 +23,8 @@ class ScopedFreeze(unittest.TestCase):
                       'environment_catalog':'catalog','environment_catalog_sha256':'b'*64,'execution_templates':{'a':{'memory':'8g'}},
                       'budget':{'limit_cny':100},'pricing':{},'provider':{'name':'deepseek'},'ledger_path':'shared'}
             require_freeze(original,package,['a'],'commit',original)
-            for key,value in [('execution_templates',{'a':{'memory':'4g'}}),('validation_mode','exploratory'),('budget',{'limit_cny':200})]:
+            for key,value in [('execution_templates',{'a':{'memory':'4g'}}),('validation_mode','exploratory'),('budget',{'limit_cny':200}),
+                              ('local_profiles',{'a':{'sha256':'changed'}}),('selection_sha256','changed')]:
                 changed=copy.deepcopy(original);changed[key]=value
                 with self.assertRaisesRegex(ValueError,'frozen_environment'):require_freeze(changed,package,['a'],'commit',original)
 

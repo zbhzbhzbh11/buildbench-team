@@ -77,6 +77,28 @@ def package_path(run):
 def budget_ledger_path(run,config):
     path=pathlib.Path(config.get('ledger_path',pathlib.Path(run)/'model-ledger.json'))
     return path if path.is_absolute() else pathlib.Path(run)/path
+
+def run_inputs(config):
+    if config.get('selection_path'):
+        from .selection import load_fixed30
+        from .environment_alignment import local_path
+        return load_fixed30(local_path(config['selection_path']),config['selection_sha256'],ROOT/'数据集')
+    fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
+    return [{'case':entry['case'],'archive':str(ROOT/'数据集/buildbench-development-cases-v0.1.zip'),'group':'official_fixed24'} for entry in fixed['cases']]
+
+def require_selection_mode(config):
+    if config.get('selection_path') and (config.get('validation_mode')!='locked-local' or config.get('mode')!='development'):
+        raise ValueError('fixed30_requires_locked_development')
+
+def require_released_cases(config,case_ids):
+    if config.get('validation_mode')!='locked-local':return
+    path=pathlib.Path(config['environment_handoff'])
+    if sha(path)!=config.get('environment_handoff_sha256'):raise ValueError('environment_handoff_changed')
+    handoff=json.loads(path.read_text())
+    if not handoff['measurement_gate']['status'].startswith('passed'):raise ValueError('measurement_gate_not_passed')
+    allowed=handoff['next_agent_work_allowed']['case_runs_allowed']
+    missing=[cid for cid in case_ids if cid not in allowed]
+    if missing:raise ValueError('environment_not_released:'+','.join(missing))
 def snapshot(run,native):
     package=package_path(run);dest=native/('agent-'+sha(package)[:16])
     if not dest.exists():
@@ -95,7 +117,7 @@ def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
     if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
     if config.get('validation_mode')=='locked-local' or (freeze_config or {}).get('validation_mode')=='locked-local':
-        keys=('validation_mode','environment_handoff','environment_handoff_sha256','environment_catalog','environment_catalog_sha256','execution_templates','budget','pricing','provider')
+        keys=('validation_mode','environment_handoff','environment_handoff_sha256','environment_catalog','environment_catalog_sha256','execution_templates','local_profiles','selection_path','selection_sha256','budget','pricing','provider')
         if freeze_config is None or any(config.get(key)!=freeze_config.get(key) for key in keys):raise ValueError('frozen_environment_or_profile_changed')
 
 def validation_builder(workspace,case,run,config,mode):
@@ -191,11 +213,17 @@ def smoke(run,native):
 def freeze(run,native,mode):
     config=json.loads((run/'run-config.json').read_text())
     if config['frozen']:raise ValueError('configuration_already_frozen')
+    if config.get('selection_path'):
+        require_selection_mode({**config,'mode':mode})
+        inputs=run_inputs(config)
+        if config['case_ids']!=[entry['case']['case_id'] for entry in inputs]:raise ValueError('fixed30_freeze_selection_mismatch')
+        require_released_cases(config,config['case_ids'])
     config.update(frozen=True,mode=mode,code_commit=git('rev-parse','HEAD'),package_sha256=sha(package_path(run)),
                   native_root=str(native),max_build_attempts=3 if mode=='development' else 0,max_tool_rounds_per_attempt=30,stagnation_rounds=7,
                   per_case_cost_limit=None,build_timeout_seconds=3600)
     config.setdefault('ledger_path',str((run/'model-ledger.json').resolve()))
     config['mode_reason']='Native Linux/Docker and target images available; generic apt-based host builder, not official frozen dependency environment. Environment faults recorded separately.' if mode=='development' else 'Only partial locked development environments available; competition one-pass mode, official webpage validates all final trees.'
+    if config.get('validation_mode')=='locked-local':config['mode_reason']='Released per-Case frozen profiles and final-source validation; local differences and official unknowns retained.'
     save(run/'run-config.json',config);save(run/'freeze.json',config)
     save(run/'pending.json',{cid:{'status':'pending'} for cid in config['case_ids']})
     return config
@@ -206,12 +234,19 @@ def run_cases(run,native,ids,pilot=False):
     from src.budget import Ledger
     from src.provider import Provider
     from .validator import Builder
-    config=json.loads((run/'run-config.json').read_text());fixed=json.loads((REPO/'docs/evident-buildbench/fixed24.json').read_text())
-    cases={x['case_id']:x['case'] for x in fixed['cases']};ledger=Ledger(budget_ledger_path(run,config),config.get('budget',{}).get('limit_cny',30))
+    config=json.loads((run/'run-config.json').read_text());require_selection_mode(config);inputs=run_inputs(config)
+    cases={entry['case']['case_id']:entry['case'] for entry in inputs};archives={entry['case']['case_id']:entry['archive'] for entry in inputs}
+    ledger=Ledger(budget_ledger_path(run,config),config.get('budget',{}).get('limit_cny',30))
     if not pilot:
         freeze_config=json.loads((run/'freeze.json').read_text())
         require_freeze(config,package_path(run),list(cases),git('rev-parse','HEAD'),freeze_config)
-    scope=config.get('pilot_run_id','pilot') if pilot else 'fixed24';status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
+    scope=config.get('pilot_run_id','pilot') if pilot else ('fixed30' if config.get('selection_path') else 'fixed24');status_path=run/(scope+'-results.json');rows=json.loads(status_path.read_text()) if status_path.exists() else []
+    pending_ids=[cid for cid in ids if not any(row['case_id']==cid for row in rows)]
+    if not pending_ids:return rows
+    if any(cid not in cases for cid in pending_ids):raise ValueError('case_not_in_selection')
+    require_released_cases(config,pending_ids)
+    mode=config['mode'] if config['frozen'] else 'development'
+    builders={cid:validation_builder(native/scope/cid,cases[cid],run,config,mode) for cid in pending_ids}
     key=credentials(config)
     for cid in ids:
         if any(x['case_id']==cid for x in rows):continue
@@ -219,17 +254,22 @@ def run_cases(run,native,ids,pilot=False):
         if workspace.exists():
             result=recover_completed(workspace,cid);before=json.loads((workspace/'output/host-start.json').read_text())['budget_before']
         else:
-            prepare_case(ROOT/'数据集/buildbench-development-cases-v0.1.zip',cases[cid],workspace)
+            prepare_case(archives[cid],cases[cid],workspace)
             before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
             save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
             context=CaseContext.load(workspace,mode)
-            builder=validation_builder(workspace,cases[cid],run,config,mode)
+            builder=builders[cid]
             provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
             client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
+            if hasattr(builder,'initial_feedback'):
+                initial_feedback=builder.initial_feedback(client.initial_hash)
+                client.state.update_feedback(initial_feedback,client.initial_hash)
             result=client.run()
         after=ledger.summary();result.update(direction=cases[cid]['platform']['direction'],code_commit=config.get('code_commit',git('rev-parse','HEAD')),
             http_calls=after['http_calls']-before['http_calls'],cost_cny=round(after['spent_cny']-before['spent_cny'],8),reserved_cny=round(after['reserved_cny']-before['reserved_cny'],8),
-            workspace=str(workspace),official_status='not_submitted',original_control='public historical failure log; local same-environment original control absent')
+            workspace=str(workspace),official_status='not_submitted',original_control=(
+                {'receipt':builders[cid].profile['original_receipt'],'verification':builders[cid].verification}
+                if hasattr(builders[cid],'profile') else 'public historical failure log; local same-environment original control absent'))
         save(workspace/'output/case-result.json',result)
         result['clean_replay']=clean_replay(workspace,workspace/'output/clean-replay')
         record_source_export(result,workspace,native,scope,cid)
@@ -241,8 +281,12 @@ def run_cases(run,native,ids,pilot=False):
         if result['model_status']=='budget_exhausted':break
     return rows
 def bundle(run,native):
-    config=json.loads((run/'run-config.json').read_text());rows=json.loads((run/'fixed24-results.json').read_text())
-    if len(rows)!=24 or {x['case_id'] for x in rows}!=set(config['case_ids']):raise ValueError('fixed24_incomplete')
+    config=json.loads((run/'run-config.json').read_text());selection=run_inputs(config)
+    scope='fixed30' if config.get('selection_path') else 'fixed24';rows=json.loads((run/(scope+'-results.json')).read_text())
+    if len(rows)!=len(selection) or {x['case_id'] for x in rows}!=set(config['case_ids']):raise ValueError(scope+'_incomplete')
+    official={entry['case']['case_id'] for entry in selection if entry['group']=='official_fixed24'}
+    rows=[row for row in rows if row['case_id'] in official]
+    if len(rows)!=24 or len(official)!=24:raise ValueError('official_fixed24_incomplete')
     exports=[(x['case_id'],x.get('bundle_export') or x['source_export']) for x in rows]
     path=ROOT/'submissions/development-validation'/run.name/(run.name+'.zip')
     result=make_bundle(exports,path)

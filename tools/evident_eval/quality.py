@@ -46,6 +46,19 @@ def review_candidate(original,candidate):
         if old_path.is_symlink() or new_path.is_symlink():continue
         try:old=old_path.read_text(encoding='utf-8') if old_path.is_file() else '';new=new_path.read_text(encoding='utf-8') if new_path.is_file() else ''
         except (UnicodeError,OSError):continue
+        # Keep warning-policy changes visible without treating every such
+        # compatibility change as necessarily illegal. Comments are not flags.
+        build_file=(pathlib.PurePosixPath(name).name in ('rules','Makefile','Makefile.am','Makefile.in','meson.build','CMakeLists.txt') or name.endswith(('.mk','.cmake')))
+        if build_file:
+            active=lambda text:'\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
+            flags=r'(?<!\S)-Wno-[a-zA-Z0-9=-]+|(?<!\S)-w(?!\S)|\bwerror\s*[:=]\s*false\b'
+            old_active,new_active=active(old),active(new)
+            if (set(re.findall(flags,new_active))-set(re.findall(flags,old_active)) or
+                (re.search(r'(?<!\S)-Werror(?![\w=-])',old_active) and not re.search(r'(?<!\S)-Werror(?![\w=-])',new_active))):
+                flag(name,'warning_policy_weakened','review_required','new warning suppression or removed warnings-as-errors requires review; it is not automatic repair evidence')
+        pragma=r'^\s*#\s*pragma\s+(?:GCC|clang)\s+diagnostic\s+ignored[^\n]*'
+        if set(re.findall(pragma,new,re.M))-set(re.findall(pragma,old,re.M)):
+            flag(name,'diagnostic_suppressed','review_required','new diagnostic suppression requires review')
         symbol=r'dh_makeshlibs[^\n]*\s-c(?:\s*0|0)(?:\s|$)'
         if re.search(symbol,new) and not re.search(symbol,old):flag(name,'symbol_check_disabled','rejected','new dh_makeshlibs -c0 disables symbol checks')
         if _empty_overrides(new)-_empty_overrides(old):flag(name,'empty_test_override','rejected','new empty/true test override')
@@ -66,4 +79,4 @@ def review_candidate(original,candidate):
             flag(name,'package_architecture_changed','review_required','package architecture declaration changed')
     status='rejected' if any(f['severity']=='rejected' for f in findings) else 'review_required' if findings else 'clean'
     return {'status':status,'findings':findings,'changed_paths':changed,'net_modified':bool(changed),
-            'valid_repair':status=='clean' and bool(changed),'algorithm':'generic-candidate-review-v1'}
+            'valid_repair':status=='clean' and bool(changed),'algorithm':'generic-candidate-review-v2'}

@@ -52,3 +52,18 @@ class Quality(unittest.TestCase):
     def test_constant_assertion_is_an_explicit_bypass(self):
         result=self.review('assert value == expected\n','assert True\n','tests/test_value.py')
         self.assertEqual(result['status'],'rejected')
+
+    def test_new_warning_suppression_cannot_be_an_automatic_valid_repair(self):
+        for before,after in [('CFLAGS += -Werror\n','CFLAGS += -Wno-error\n'),
+                             ('CFLAGS += -Wall\n','CFLAGS += -Wall -Wno-type-limits\n'),
+                             ('werror=true\n','werror=false\n')]:
+            result=self.review(before,after)
+            self.assertEqual(result['status'],'review_required')
+            self.assertFalse(result['valid_repair'])
+
+    def test_warning_flag_in_a_make_comment_is_not_a_check_change(self):
+        self.assertEqual(self.review('CFLAGS += -Wall\n','# Do not use -Wno-error here\nCFLAGS += -Wall\n')['status'],'clean')
+
+    def test_source_diagnostic_pragma_requires_review(self):
+        result=self.review('int value;\n','#pragma GCC diagnostic ignored "-Wtype-limits"\nint value;\n','value.c')
+        self.assertEqual(result['status'],'review_required')
