@@ -1,4 +1,17 @@
-# EvidenT Build-Bench 0.1.3
+# EvidenT Build-Bench 0.1.4
+
+Supports x86_64/amd64, aarch64/arm64 and riscv64 as both source and target
+architectures, including all six cross-architecture directions. Direction
+metadata is checked against the normalized source/target pair. This adaptation
+uses Debian/Ubuntu source packages; it is independent of the legacy RPM client.
+See `docs/evident-buildbench/riscv-directions.md` for pinned local profiles,
+custom manifests, environment preparation and reproducible acceptance commands.
+
+Cross-architecture acceptance uses synthetic native-C Debian packages, actual
+Docker builds, ELF verification, program execution and source-architecture
+regression. Its model provider is explicitly deterministic and makes zero API
+calls. These results verify the implementation pipeline, not real-package
+repair rates or competition readiness.
 
 Independent Debian competition adaptation of zcyyc/EvidenT, upstream commit
 5eb128f95159edd91aa86ec0c02c7828f03b70ac (MIT; license in src/LICENSE).

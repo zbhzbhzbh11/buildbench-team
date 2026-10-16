@@ -1,12 +1,13 @@
 """Host-only verified public input extraction and Debian source export."""
 import hashlib, json, os, pathlib, re, shutil, stat, subprocess, tempfile, zipfile
+from .host_tools import run_tool
 def sha(p):
     with pathlib.Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def save(p,v):
     p=pathlib.Path(p);p.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(dir=p.parent)
     try:
-        with os.fdopen(fd,'w') as f:f.write(json.dumps(v,ensure_ascii=False,indent=2)+'\n');f.flush();os.fsync(f.fileno())
+        with os.fdopen(fd,'w',encoding='utf-8',newline='\n') as f:f.write(json.dumps(v,ensure_ascii=False,indent=2)+'\n');f.flush();os.fsync(f.fileno())
         os.replace(tmp,p)
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
@@ -19,7 +20,7 @@ def inventory(root):
         elif p.is_file():result[rel.as_posix()]={'sha256':sha(p),'executable':bool(p.stat().st_mode&0o111)}
     return result
 def command(argv,cwd,log):
-    p=subprocess.run(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
+    p=run_tool(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
     pathlib.Path(log).write_bytes(p.stdout)
     if p.returncode:raise ValueError('source_command_failed:'+str(log))
 def prepare_case(archive,case,root):
@@ -47,19 +48,19 @@ def prepare_case(archive,case,root):
 def clean_replay(workspace,dest):
     workspace=pathlib.Path(workspace);dest=pathlib.Path(dest)
     if dest.exists():
-        r=json.loads((dest/'replay-audit.json').read_text())
+        r=json.loads((dest/'replay-audit.json').read_text(encoding='utf-8-sig'))
         if inventory(dest/'replay')!=inventory(workspace/'work/repo'):raise ValueError('replayed_candidate_changed')
         return r
     dest.mkdir(parents=True)
     original=workspace/'original-source';candidate=workspace/'work/repo'
     shutil.copytree(original,dest/'original',symlinks=True,ignore=shutil.ignore_patterns('.pc','.git'))
     shutil.copytree(candidate,dest/'repaired',symlinks=True,ignore=shutil.ignore_patterns('.pc','.git'))
-    diff=subprocess.run(['git','diff','--no-index','--binary','--no-ext-diff','--no-renames','--','original','repaired'],cwd=dest,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    diff=subprocess.run(['git','-c','core.autocrlf=false','diff','--no-index','--binary','--no-ext-diff','--no-renames','--','original','repaired'],cwd=dest,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     if diff.returncode not in (0,1):raise ValueError('canonical_diff_failed')
     raw=diff.stdout.replace(b'a/original/',b'a/').replace(b'b/repaired/',b'b/');(dest/'repair.diff').write_bytes(raw)
     shutil.copytree(original,dest/'replay',symlinks=True)
     if raw:
-        applied=subprocess.run(['git','apply','--binary','--whitespace=nowarn',str(dest/'repair.diff')],cwd=dest/'replay',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        applied=subprocess.run(['git','-c','core.autocrlf=false','apply','--binary','--whitespace=nowarn',str(dest/'repair.diff')],cwd=dest/'replay',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         (dest/'apply.log').write_bytes(applied.stdout)
         if applied.returncode:raise ValueError('clean_replay_failed')
     if inventory(dest/'replay')!=inventory(candidate):raise ValueError('clean_replay_mismatch')
@@ -73,12 +74,14 @@ def export_worktree(workspace,dest):
     if dest.exists():raise ValueError('preserve_existing_export')
     dest.mkdir(parents=True);tree=workspace/'work/repo';before=inventory(tree)
     shutil.copytree(tree,dest/'repo',symlinks=True)
+    modes=workspace/'.evident-source-modes.json'
+    if modes.is_file():shutil.copyfile(modes,dest/modes.name)
     for p in (workspace/'input/source').glob('*orig*.tar.*'):shutil.copy2(p,dest/p.name)
-    fmt=tree/'debian/source/format';quilt=fmt.is_file() and fmt.read_text().strip()=='3.0 (quilt)'
+    fmt=tree/'debian/source/format';quilt=fmt.is_file() and fmt.read_text(encoding='utf-8-sig').strip()=='3.0 (quilt)'
     argv=['dpkg-source']+(['--auto-commit'] if quilt else [])+['-b','repo']
     command(argv,dest,dest/'source-build.log');dscs=list(dest.glob('*.dsc'))
     if len(dscs)!=1:raise ValueError('expected_one_export_dsc')
-    dsc=dscs[0];text=dsc.read_text();case=json.loads((workspace/'input/case.json').read_text())
+    dsc=dscs[0];text=dsc.read_text(encoding='utf-8-sig');case=json.loads((workspace/'input/case.json').read_text(encoding='utf-8-sig'))
     identity={f:re.search('^'+f+r':\s*(.+)$',text,re.M)[1].strip() for f in ('Source','Version')}
     if identity!={'Source':case['package']['name'],'Version':case['package']['version']}:raise ValueError('package_identity_changed')
     refs=[];reading=False
@@ -98,8 +101,8 @@ def export_worktree(workspace,dest):
     allowed={auto_patch,'debian/patches/series'} if quilt else set()
     if any(n not in allowed for n in changed):raise ValueError('roundtrip_file_or_mode_changed')
     if 'debian/patches/series' in changed:
-        p=tree/'debian/patches/series';old=p.read_text() if p.is_file() else ''
-        new=(dest/'roundtrip/debian/patches/series').read_text()
+        p=tree/'debian/patches/series';old=p.read_text(encoding='utf-8-sig') if p.is_file() else ''
+        new=(dest/'roundtrip/debian/patches/series').read_text(encoding='utf-8-sig')
         if not new.startswith(old) or new[len(old):].strip()!=pathlib.Path(auto_patch).name:raise ValueError('patch_sequence_changed')
     if inventory(tree)!=before:raise ValueError('model_tree_changed_during_export')
     result={'status':'verified','dsc':str(dsc),'dsc_sha256':sha(dsc),'source_files':refs,'identity':identity,
@@ -112,7 +115,7 @@ def export_original_source(workspace,dest):
     audit_path=dest/'source-audit.json'
     if dest.exists():
         if not audit_path.is_file():raise ValueError('preserve_existing_original_export')
-        audit=json.loads(audit_path.read_text())
+        audit=json.loads(audit_path.read_text(encoding='utf-8-sig'))
         if audit.get('status')!='verified' or audit.get('source_origin')!='original':raise ValueError('original_export_audit_invalid')
         expected=hashlib.sha256(json.dumps(inventory(workspace/'original-source'),sort_keys=True).encode()).hexdigest()
         dsc=pathlib.Path(audit.get('dsc',''))
@@ -128,9 +131,9 @@ def export_original_source(workspace,dest):
     dest.mkdir(parents=True)
     source=workspace/'input/source';dscs=list(source.glob('*.dsc'))
     if len(dscs)!=1:raise ValueError('expected_one_original_dsc')
-    dsc=dscs[0];shutil.copy2(dsc,dest/dsc.name);text=dsc.read_text()
+    dsc=dscs[0];shutil.copy2(dsc,dest/dsc.name);text=dsc.read_text(encoding='utf-8-sig')
     identity={f:re.search('^'+f+r':\s*(.+)$',text,re.M)[1].strip() for f in ('Source','Version')}
-    case=json.loads((workspace/'input/case.json').read_text())
+    case=json.loads((workspace/'input/case.json').read_text(encoding='utf-8-sig'))
     if identity!={'Source':case['package']['name'],'Version':case['package']['version']}:raise ValueError('original_package_identity_changed')
     refs=[];reading=False
     for line in text.splitlines():
