@@ -1,7 +1,5 @@
 # 当前执行状态
 
-当前交接：[handoff.json](handoff.json)，快照[handoff-v12.json](handoff-v12.json)。
+[当前交接](handoff.json) · [快照v14](handoff-v14.json) · [当前报告](status-v14.md) · [逐例JSON](scoped-status-v14.json) · [逐例CSV](scoped-status-v14.csv) · [材料缺口](missing-materials-v10.md)。
 
-[当前报告](status-v12.md) · [逐例状态](scoped-status-v12.json) · [材料缺口](missing-materials-v10.md)。
-
-仍9/30。024真实Smoke失败保留；025离线88项通过待新Smoke；libunwind单例官网排队，新增通过0。
+环境仍9/30；025官网模型Smoke通过，026待新测；OQS纠正验收后有效候选合计6、3待审；libunwind官网排队，新增Case通过0。旧快照保留。

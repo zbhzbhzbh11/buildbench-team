@@ -1,0 +1,3354 @@
+{
+  "schema_version": "evident.scoped-status.v1",
+  "generated_at_utc": "2026-10-16T15:52:36.862286+00:00",
+  "scope": "all30 environment/status inventory, NOT a full30 uniform-version evaluation and not Runner terminal results",
+  "not_for_runner_resume": true,
+  "counts": {
+    "official24_released": 3,
+    "official24_blocked": 21,
+    "local_riscv6_released": 6,
+    "local_riscv6_blocked": 0,
+    "total_released": 9,
+    "total_selected": 30
+  },
+  "repair_outcomes": {
+    "accepted_scoped_local": 6,
+    "review_required": 3,
+    "build_failed_effective": 0,
+    "not_run_environment_blocked": 21,
+    "note": "one accepted OQS candidate has raw model episode failed because verifier/feedback defects;derived evidence shown separately"
+  },
+  "budget": {
+    "spent_cny": 37.28412576,
+    "reserved_cny": 0.0,
+    "remaining_cny": 62.71587424,
+    "http_calls": 2138
+  },
+  "new_official_confirmations": 0,
+  "cases": [
+    {
+      "index": 1,
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "package": {
+        "name": "cysignals",
+        "version": "1.10.2+ds-3build1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96",
+      "target_failure_log_sha256": "cba792c60bd626c993601accac0e33c0d3a7f1c9ea23fac568aab8cbe2193d37",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/source/input/cysignals_1.10.2+ds-3build1.dsc",
+          "sha256": "d0f3f55d23bdcdccba5a444ed1c7f0cb0904fc740a45214622fdbeff7a254b83",
+          "bytes": 2703
+        },
+        "identity": {
+          "Source": "cysignals",
+          "Version": "1.10.2+ds-3build1"
+        },
+        "source_files": [
+          {
+            "name": "cysignals_1.10.2+ds.orig.tar.xz",
+            "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8",
+            "bytes": 49384
+          },
+          {
+            "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+            "sha256": "c9ed92058ef02e18d30f23a14d878280aeed1e77b83e2e1732bde90c178a40f0",
+            "bytes": 12744
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "6f98c066ab004934ba64d0f5c1e811e6b5b84893107edddb35629d19753eb3bd",
+          "ignored": [],
+          "entry_count": 116,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/final_source/tree"
+        },
+        "unpack_seconds": 0.3201049529016018
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "640f914f9a0403ed5682a240cb5297ca31af18abc41c2521be4d0ecae0889c04",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 2,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "package": {
+        "name": "libbpp-raa",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb",
+      "target_failure_log_sha256": "7c3f9452b8203104f5ab4851c757b290aba8e980d9d745eb064b63fae2dd5f84",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/source/input/libbpp-raa_2.4.1-5.dsc",
+          "sha256": "6845fea2665c809a21646e0f362d7a53b9ee6a1db89e2055ba93f34dad8eff4d",
+          "bytes": 2131
+        },
+        "identity": {
+          "Source": "libbpp-raa",
+          "Version": "2.4.1-5"
+        },
+        "source_files": [
+          {
+            "name": "libbpp-raa_2.4.1.orig.tar.gz",
+            "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301",
+            "bytes": 83211
+          },
+          {
+            "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+            "sha256": "a0242cb67faa46d4e73a8aef36fb3fbf1fd9d98a60e256c4941e88d8e6a856a7",
+            "bytes": 11640
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "19b198adc7d5926c9f7774f4ac2bc3a709ee4aa6523c3f375091a0a910f98ea0",
+          "ignored": [],
+          "entry_count": 48,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/final_source/tree"
+        },
+        "unpack_seconds": 0.31706908717751503
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fa69504939b695965af09a239bc1e3ed73c94564cfa990103817b77df85d4dc",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 3,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "package": {
+        "name": "libbpp-popgen",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca",
+      "target_failure_log_sha256": "f5df41c6d1bf879ae99c73ccb4e73605ea70ece174135dcde1b8eb751ccaa09d",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/source/input/libbpp-popgen_2.4.1-5.dsc",
+          "sha256": "70330627b951e0cab664e4f9219c0cd34beeadae1e8d639bc2e4113fc7bcc469",
+          "bytes": 2178
+        },
+        "identity": {
+          "Source": "libbpp-popgen",
+          "Version": "2.4.1-5"
+        },
+        "source_files": [
+          {
+            "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+            "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413",
+            "bytes": 116874
+          },
+          {
+            "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+            "sha256": "31a1492ccdab316d1ff5193a52cdd9e3b26c1294a6641480ba83dfb07d0c8e0c",
+            "bytes": 18656
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "110746c4d0b58ba60ffeba74ae65d3291363956afe2b2802d19cee5ef57be283",
+          "ignored": [],
+          "entry_count": 108,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/final_source/tree"
+        },
+        "unpack_seconds": 0.3205335568636656
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "1619b0c9c40702ca7d55efe7b1dfcbd5ea684151500c14bef0e521313558648e",
+      "local_profile": null,
+      "environment_blockers": [],
+      "known_limits": [
+        "same2 missing symbol failure reproduced; source remains unfixed",
+        "offline pool and full186-entry install/keeping version log verified, no post-cleanup filesystem payload dump",
+        "local resources/emulation and exact official timer boundary differences remain"
+      ],
+      "model_outcome": "review_required",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_failed",
+      "raw_build_status": "review_required",
+      "effective_valid_repair": false,
+      "candidate_hash": "62569fdfba3eb706766b6a4dcd85a09be2b9f777aa8d96a344af1045ac9a4ade",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-popgen-locked/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/export/libbpp-popgen_2.4.1-5.dsc",
+        "dsc_sha256": "bc1d9e6fed7999a4fbed79e25e134fd5ec2741024e2778b7c68a154aaff6b9d6",
+        "source_files": [
+          {
+            "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+            "bytes": 116874,
+            "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+          },
+          {
+            "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+            "bytes": 18748,
+            "sha256": "284602667fb548da7603619712551360a5d9dff9f19330cdec130198e3940d34"
+          }
+        ],
+        "identity": {
+          "Source": "libbpp-popgen",
+          "Version": "2.4.1-5"
+        },
+        "candidate_hash": "62569fdfba3eb706766b6a4dcd85a09be2b9f777aa8d96a344af1045ac9a4ade",
+        "metadata_changes": [],
+        "tree_files": 88
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-final-source.zip",
+        "sha256": "e0a7a9ec7087bcb0d97835c59ad52e8d35eb0d1f4a6bdd2bbbb6f1fe9d48be12",
+        "bytes": 137407,
+        "case_ids": [
+          "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824"
+        ]
+      },
+      "host_commit": "6196a66c8d4ed71e13279a8e30bd78836b9527d8",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "5989e9cd26bc296cd3ae446a3561c30df396186a0d6b1e016e1e8641cfe47936",
+          "bytes": 26283
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "638800cd0c768192f9787c7f9641c1f2124c39c935f10946e729c1e1ac84b37b",
+          "bytes": 12241
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {
+        "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824": {
+          "backend": "deb-obs-build",
+          "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+          "wrapper": "/home/han/buildbench-alignment-cache/development-v1/tools/build-case-docker",
+          "case_template": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+          "cpus": 2,
+          "memory": "8g",
+          "pids": 2048,
+          "dependency_material_count": 219,
+          "full_material_paths_reference": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-freeze.json",
+            "sha256": "08e7444eb4e814ed5c5b2da85ecf3b14a63b64f84a15b99d53f6f9083e1397e5",
+            "bytes": 47905
+          }
+        }
+      },
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-receipt.json",
+        "sha256": "ba7668b747d89c5b76db7a919f45bf1bc221c25e602f4d847806c8b4b5766c64",
+        "bytes": 9767
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-freeze.json",
+        "sha256": "08e7444eb4e814ed5c5b2da85ecf3b14a63b64f84a15b99d53f6f9083e1397e5",
+        "bytes": 47905
+      },
+      "model_calls_this_episode": 14,
+      "settled_cny_this_episode": "0.32331568",
+      "quality": {
+        "status": "review_required",
+        "findings": [
+          {
+            "path": "debian/libbpp-popgen8.symbols.amd64",
+            "code": "symbol_coverage_changed",
+            "severity": "review_required",
+            "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+          }
+        ],
+        "changed_paths": [
+          "debian/libbpp-popgen8.symbols.amd64"
+        ],
+        "net_modified": true,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "prior_interrupted_episode": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-frozen-episode-interruption-v1.json",
+        "sha256": "ff59ad6890c50207aff32a9eedb2b5660e3e1858c76a0c573a2c39bfc6240aa2",
+        "bytes": 772
+      },
+      "effective_backend_status": "succeeded",
+      "quality_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
+        "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
+        "bytes": 1883
+      },
+      "postprocessing_recovery": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-postprocessing-recovery-v1.json",
+        "sha256": "f83690d59f02cf24ee14c852d23e11d27d961f0c10d448dbd1c1af707f348178",
+        "bytes": 995
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 4,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "package": {
+        "name": "libbpp-seq",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b",
+      "target_failure_log_sha256": "386676ced4d794ddfbfc7ea49bc3187ace585328ebd7fac37053a736d379eb59",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/source/input/libbpp-seq_2.4.1-6.dsc",
+          "sha256": "fab89ac6990acde1dbcc517d549091c2e0bdb868d0d2f294ab6a2c48faff4e8d",
+          "bytes": 2125
+        },
+        "identity": {
+          "Source": "libbpp-seq",
+          "Version": "2.4.1-6"
+        },
+        "source_files": [
+          {
+            "name": "libbpp-seq_2.4.1.orig.tar.gz",
+            "sha256": "dbfcb04803e4b7f08f9f159da8a947c91906c3ca8b20683ac193f6dc524d4655",
+            "bytes": 322620
+          },
+          {
+            "name": "libbpp-seq_2.4.1-6.debian.tar.xz",
+            "sha256": "05b8225d573c2e583e171e56d6e9c17d4979da512ddd9fee4e9606f9c44e56ba",
+            "bytes": 27796
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "018bc30cbd0010e4d3514d72f7658b824f2c5d8202d98eeb2741a692d52669c5",
+          "ignored": [],
+          "entry_count": 275,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/final_source/tree"
+        },
+        "unpack_seconds": 0.33052158122882247
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5427f93e7a8244cf4d546ac175077677fe1d35789c33a8bf1c04783ad70f44ca",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 5,
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "package": {
+        "name": "libgnomecanvasmm2.6",
+        "version": "2.26.0-3build1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a",
+      "target_failure_log_sha256": "8d4aae3fa54452d89ac16b3b60762471f44a9264897119d7916780b3cc321fc2",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/source/input/libgnomecanvasmm2.6_2.26.0-3build1.dsc",
+          "sha256": "bfb2738147da48b1f8b606bc3b23a5303e3244dda303e68c309e45ed1ee8bb9c",
+          "bytes": 2151
+        },
+        "identity": {
+          "Source": "libgnomecanvasmm2.6",
+          "Version": "2.26.0-3build1"
+        },
+        "source_files": [
+          {
+            "name": "libgnomecanvasmm2.6_2.26.0.orig.tar.gz",
+            "sha256": "0fab3ea271df0c4f7b6b32c7eac5a4afb63bc40f778dd32caed31e1c4ee142a4",
+            "bytes": 494500
+          },
+          {
+            "name": "libgnomecanvasmm2.6_2.26.0-3build1.debian.tar.xz",
+            "sha256": "c1cac56726c3f8577d4cf1ee87b076b4b44ef411b3219cbf605291f8ae7bdc8d",
+            "bytes": 5816
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "67585771a4af6a60bd866361e9a278d9ab302687468c7462f9a6fac774439efd",
+          "ignored": [],
+          "entry_count": 219,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/final_source/tree"
+        },
+        "unpack_seconds": 0.32652582600712776
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "f068897f747add2b4dbb584cc7d86c58bca33b8b43d09e7ce127c39b46994580",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 6,
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "package": {
+        "name": "pyfftw",
+        "version": "0.11.1-3ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+      "target_failure_log_sha256": "384723d643168c8061833f8b25c5f8c9b2551d14cdc6d51a24160fd7c295572e",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/source/input/pyfftw_0.11.1-3ubuntu1.dsc",
+          "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586",
+          "bytes": 2441
+        },
+        "identity": {
+          "Source": "pyfftw",
+          "Version": "0.11.1-3ubuntu1"
+        },
+        "source_files": [
+          {
+            "name": "pyfftw_0.11.1.orig.tar.gz",
+            "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+            "bytes": 144055
+          },
+          {
+            "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+            "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47",
+            "bytes": 6264
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "288cf40be80356c21c747e2dc75de8cffd3c7bcbdc1a39cee7ceb2154e78795e",
+          "ignored": [],
+          "entry_count": 113,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/final_source/tree"
+        },
+        "unpack_seconds": 0.32033919962123036
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fe36163eed11526db37f9b2f433642d56e8bb269bea99e9497f5690d63d1194",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 7,
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "package": {
+        "name": "python-pysam",
+        "version": "0.15.3+ds-2",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a",
+      "target_failure_log_sha256": "c08437bb83c63dfa52793c033da8a2bb212188db5a18b2babb28cbc96d942c2b",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/source/input/python-pysam_0.15.3+ds-2.dsc",
+          "sha256": "a35498edd8034775ef701224452a51864cc2a82a11d55da5637cb2da616b5bfb",
+          "bytes": 2536
+        },
+        "identity": {
+          "Source": "python-pysam",
+          "Version": "0.15.3+ds-2"
+        },
+        "source_files": [
+          {
+            "name": "python-pysam_0.15.3+ds.orig.tar.xz",
+            "sha256": "0968a90e5b1d5418d21f94cdb6f43cd9f496f04fdfeefc8bf5b50aae8e2b950d",
+            "bytes": 1364456
+          },
+          {
+            "name": "python-pysam_0.15.3+ds-2.debian.tar.xz",
+            "sha256": "893bb5c3f3b10e389e605def891d334bc9f524ac08712336dbad82e593e5b5b0",
+            "bytes": 373252
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "71e969bdc82d8ab0fe26f477755f9c065d28771d8abfb03ea4945ef12b680990",
+          "ignored": [],
+          "entry_count": 944,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/final_source/tree"
+        },
+        "unpack_seconds": 0.5241324380040169
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "6a095ce04203d91f260f9942e661b0f9e23d7ac27889d8bb0bf2f31d6d693898",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 8,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "package": {
+        "name": "libbpp-core",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224",
+      "target_failure_log_sha256": "8e04fbd181175a35f089985bf49667b0813e519cdc39aa3f3e60958d4059c7af",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/source/input/libbpp-core_2.4.1-6.dsc",
+          "sha256": "da821a02d131172c57a9831333a07bcffa1ad3636b4cf8ed65857d22dc979926",
+          "bytes": 2119
+        },
+        "identity": {
+          "Source": "libbpp-core",
+          "Version": "2.4.1-6"
+        },
+        "source_files": [
+          {
+            "name": "libbpp-core_2.4.1.orig.tar.gz",
+            "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6",
+            "bytes": 361311
+          },
+          {
+            "name": "libbpp-core_2.4.1-6.debian.tar.xz",
+            "sha256": "dd38be550f3949bd338d1857bf48531faac6d43b520a7db1c3c6241bc938398d",
+            "bytes": 32856
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "77996356c7c5771107c36f10e252fe33c3bd79ded82fe620c9b0de46740515af",
+          "ignored": [],
+          "entry_count": 328,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/final_source/tree"
+        },
+        "unpack_seconds": 0.33208192978054285
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "3931a7fb65a5843ed0ba73a50e96208a48b624baec64cec83c671b8289de5c9d",
+      "local_profile": null,
+      "environment_blockers": [],
+      "known_limits": [],
+      "model_outcome": "review_required",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "completed",
+      "raw_build_status": "invalid_artifacts",
+      "effective_valid_repair": false,
+      "candidate_hash": "54241c65fa513aa4800be9548ecdf43d905024056e4430b6f47f3f64c55e8531",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-core-locked/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/export/libbpp-core_2.4.1-6.dsc",
+        "dsc_sha256": "d35f40b1686fbedef5edff144dd11c6cfbbf08b164ba78d317ccd68d751b2b62",
+        "source_files": [
+          {
+            "name": "libbpp-core_2.4.1.orig.tar.gz",
+            "bytes": 361311,
+            "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6"
+          },
+          {
+            "name": "libbpp-core_2.4.1-6.debian.tar.xz",
+            "bytes": 32952,
+            "sha256": "4b280f8fb5c33225a58f93ab48d460ed94785a79f07d6ab50e60223e20bd3b2d"
+          }
+        ],
+        "identity": {
+          "Source": "libbpp-core",
+          "Version": "2.4.1-6"
+        },
+        "candidate_hash": "54241c65fa513aa4800be9548ecdf43d905024056e4430b6f47f3f64c55e8531",
+        "metadata_changes": [],
+        "tree_files": 287
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-final-source.zip",
+        "sha256": "13bb19de22a8339f3e57e4ecb134867484b47e29219a511301cc43da29e00c99",
+        "bytes": 395619,
+        "case_ids": [
+          "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+        ]
+      },
+      "host_commit": "afac3b0be618cc976fe402ab2a852f7486b4c445",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {
+        "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280": {
+          "backend": "deb-obs-build",
+          "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+          "wrapper": "/home/han/buildbench-alignment-cache/development-v1/tools/build-case-docker",
+          "case_template": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+          "cpus": 2,
+          "memory": "8g",
+          "pids": 2048,
+          "dependency_material_count": 215,
+          "full_material_paths_reference": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-freeze.json",
+            "sha256": "71a6b092865aee07d3fae30a624f0bac592a0b980d25e472aab6fc0aa6204c6c",
+            "bytes": 45925
+          }
+        }
+      },
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-receipt.json",
+        "sha256": "e6203e7c162c5c2bb39910d6c9113d5a48268414df0e079f6df25d0b5bc8a6d8",
+        "bytes": 10840
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-freeze.json",
+        "sha256": "71a6b092865aee07d3fae30a624f0bac592a0b980d25e472aab6fc0aa6204c6c",
+        "bytes": 45925
+      },
+      "model_calls_this_episode": 21,
+      "settled_cny_this_episode": "1.19034940",
+      "quality": {
+        "status": "review_required",
+        "findings": [
+          {
+            "path": "debian/libbpp-core4.symbols.amd64",
+            "code": "symbol_coverage_changed",
+            "severity": "review_required",
+            "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+          }
+        ],
+        "changed_paths": [
+          "debian/libbpp-core4.symbols.amd64"
+        ],
+        "net_modified": true,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "post_audit_reclassification": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-artifact-reclassification-v2.json",
+        "sha256": "48a66a7b53c669a219bca24e5294b1d51499408f83609cdb7dc1ad3b990efbdc",
+        "bytes": 2371
+      },
+      "effective_backend_status": "succeeded",
+      "quality_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
+        "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
+        "bytes": 1883
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      },
+      "new_causal_dialect_probe": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-standard-probe.json",
+        "sha256": "fd197bf952a32ad8835f5f52863610c767c9b2e94425d805ec522948ffb49cb2",
+        "bytes": 7409
+      }
+    },
+    {
+      "index": 9,
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "package": {
+        "name": "pyml",
+        "version": "20211015-1build1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb",
+      "target_failure_log_sha256": "eb245a6b4f098d4d7a466900d0343f5369afdaea1de5dea6f62133cf695138a2",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/source/input/pyml_20211015-1build1.dsc",
+          "sha256": "ed22dc53a564bc23adf07b2c409bba71b001f07bf138d3ed726bc61066efc796",
+          "bytes": 2180
+        },
+        "identity": {
+          "Source": "pyml",
+          "Version": "20211015-1build1"
+        },
+        "source_files": [
+          {
+            "name": "pyml_20211015.orig.tar.gz",
+            "sha256": "4ef930b3ff8c7c4115b87eabd194795fa1da3aedbebbdcddf82af84eadbb94ab",
+            "bytes": 82742
+          },
+          {
+            "name": "pyml_20211015-1build1.debian.tar.xz",
+            "sha256": "f223afba4fba315ad3a0aaace8b0798a21ec3ea193a8472a04587e08e6148b3c",
+            "bytes": 3920
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "f66ac20f3824c8780b12cdcbf36204a8476aa1e38a4f9476451925f42a70614c",
+          "ignored": [],
+          "entry_count": 66,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/final_source/tree"
+        },
+        "unpack_seconds": 0.31745510594919324
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "54a54b35ea96100b47de26aaf9c04ea2735992aa284d1cc7d36d683f01315c3b",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 10,
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "package": {
+        "name": "python-reportlab",
+        "version": "3.6.6-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919",
+      "target_failure_log_sha256": "b7635ce1470fb814518c43b0c74ae79e8655ff16596bba7b792b845578f68fec",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/source/input/python-reportlab_3.6.6-1.dsc",
+          "sha256": "412efdd25f95b2d0e2f54935e1238595cd0f4643849679b9134cde7cb8765748",
+          "bytes": 2160
+        },
+        "identity": {
+          "Source": "python-reportlab",
+          "Version": "3.6.6-1"
+        },
+        "source_files": [
+          {
+            "name": "python-reportlab_3.6.6.orig.tar.gz",
+            "sha256": "dd1cdb62dc123f5859ca514eb639f70660bdc818c95fb0ee2370a175a0e20ce4",
+            "bytes": 4509457
+          },
+          {
+            "name": "python-reportlab_3.6.6-1.debian.tar.xz",
+            "sha256": "2db4f89b952e804800e4dce210d4760797dab8aebbc1787dcb0d78376304a6a0",
+            "bytes": 13152
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "f5ef2e18d449fec9540457604d0fe2c9032c491c7e6a873af0297a980c4c48ba",
+          "ignored": [],
+          "entry_count": 944,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/final_source/tree"
+        },
+        "unpack_seconds": 0.4163280799984932
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2121ccdd9c1cbb36cb4a65f24f9f78765af8053f05568f09600072a18efff934",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 11,
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "package": {
+        "name": "python-reportlab",
+        "version": "4.0.4-5",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421",
+      "target_failure_log_sha256": "a1e4b2db40c869f78d429646f3cdcda4bf9de2edfb4e28a7b81b0da1f390a99f",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/source/input/python-reportlab_4.0.4-5.dsc",
+          "sha256": "841205f3fb893d5aaa5e54b35a8791a70645ab7faa62dd0fd010d0e46eb2d0d6",
+          "bytes": 2290
+        },
+        "identity": {
+          "Source": "python-reportlab",
+          "Version": "4.0.4-5"
+        },
+        "source_files": [
+          {
+            "name": "python-reportlab_4.0.4.orig.tar.gz",
+            "sha256": "7f70b3b56aff5f11cb4136c51a0f5a56fe6e4c8fbbac7b903076db99a8ef31c1",
+            "bytes": 3132866
+          },
+          {
+            "name": "python-reportlab_4.0.4-5.debian.tar.xz",
+            "sha256": "08e89e32dd001d9673fd5f707ae6d127ab28d55f7b58c6023daa867eb3702e42",
+            "bytes": 12428
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "7c379278283099e78f012dc57cf9201fc66231e2b136651e682d0b4013887de4",
+          "ignored": [],
+          "entry_count": 604,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/final_source/tree"
+        },
+        "unpack_seconds": 0.39857209799811244
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "13dcf9dae0224942ffd14509ab8152e6fcc6f045af18328442a26427b9b0e892",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 12,
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "package": {
+        "name": "eegdev",
+        "version": "0.2-8.1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+      "target_failure_log_sha256": "3e70b149264767089514c6b1895c97ada263424dd8613a25a7e355c9decaf15e",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/source/input/eegdev_0.2-8.1.dsc",
+          "sha256": "534a08801d8f76ee326397402996ef3a367993991778517375b7b54b95319b66",
+          "bytes": 2197
+        },
+        "identity": {
+          "Source": "eegdev",
+          "Version": "0.2-8.1"
+        },
+        "source_files": [
+          {
+            "name": "eegdev_0.2.orig.tar.bz2",
+            "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+            "bytes": 687600
+          },
+          {
+            "name": "eegdev_0.2-8.1.debian.tar.xz",
+            "sha256": "710024bf943dc16f12139924c558969e9ecd6250132a027f95efb057e74b4a55",
+            "bytes": 11228
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "e602ef4aa8336618c04549ac3d6a527f9c2462962111c299088c44e97d14ad42",
+          "ignored": [],
+          "entry_count": 422,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/final_source/tree"
+        },
+        "unpack_seconds": 0.3863889607600868
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "bfe70b815621e7ac37b229e7dac11bc79eab19a6406e050865c1ab17ac37b90b",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 13,
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "package": {
+        "name": "golang-github-evanw-esbuild",
+        "version": "0.14.25-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "kinetic",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "source_input_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+      "target_failure_log_sha256": "ff1c4d146b6c4bac4133c194de38d5d44ffcd29e0dda36c451c636210a39f91a",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/source/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+          "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985",
+          "bytes": 2510
+        },
+        "identity": {
+          "Source": "golang-github-evanw-esbuild",
+          "Version": "0.14.25-1"
+        },
+        "source_files": [
+          {
+            "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+            "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+            "bytes": 1574314
+          },
+          {
+            "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+            "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58",
+            "bytes": 7844
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "695d1f83dbc6b041ae0f81aeffc3e8d129a2dbc56c258557f92fe705c31e0e11",
+          "ignored": [],
+          "entry_count": 349,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/final_source/tree"
+        },
+        "unpack_seconds": 0.33429825212806463
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "d0b22acddcb692e84066566c84ed7c8c80ca647903e5b0d28f05c56025b4cceb",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 14,
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "package": {
+        "name": "golang-v2ray-core",
+        "version": "4.34.0-3",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78",
+      "target_failure_log_sha256": "d1831d32e92442ebc5f850470d39f74848e58abe35bfb88f995761e8440e086e",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/source/input/golang-v2ray-core_4.34.0-3.dsc",
+          "sha256": "33909130663abef0967dd4953fdc3f92d90edea6565581304d5097eb0f07c3ba",
+          "bytes": 2595
+        },
+        "identity": {
+          "Source": "golang-v2ray-core",
+          "Version": "4.34.0-3"
+        },
+        "source_files": [
+          {
+            "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+            "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee",
+            "bytes": 2211084
+          },
+          {
+            "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+            "sha256": "2ced0a38ed92a854a83906cfda4ff1c68c178421f41167c784a157caf24fd1d1",
+            "bytes": 17308
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "8db2c243617ca6e593d1438c61a2ca0bfc4d471382b2fddb0e44a5ff3d5356d5",
+          "ignored": [],
+          "entry_count": 969,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/final_source/tree"
+        },
+        "unpack_seconds": 0.41557385632768273
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "fbc201098fc52b4eb4617c4bf431e01f4d2c23816f0be238c812f912459be0da",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 15,
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "package": {
+        "name": "rust-blake3",
+        "version": "1.2.0-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f",
+      "target_failure_log_sha256": "6d1a73f014f2f210a3fac70875234725cbfc2985d979839ba54b50e9e5e7301d",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/source/input/rust-blake3_1.2.0-1.dsc",
+          "sha256": "f3c93d0235918ce4e089a9d802b631491259615517208a2226f5ae10f6c0fb44",
+          "bytes": 2506
+        },
+        "identity": {
+          "Source": "rust-blake3",
+          "Version": "1.2.0-1"
+        },
+        "source_files": [
+          {
+            "name": "rust-blake3_1.2.0.orig.tar.gz",
+            "sha256": "526c210b4520e416420759af363083471656e819a75e831b8d2c9d5a584f2413",
+            "bytes": 156645
+          },
+          {
+            "name": "rust-blake3_1.2.0-1.debian.tar.xz",
+            "sha256": "372971d34a245ca4536759b58e9d32ef0cbcf76462f80e50524cdba3ebc27257",
+            "bytes": 7828
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "559ba21e0287f635c0c10dc524836ead8c233ba9905777983930635fb34ab45d",
+          "ignored": [],
+          "entry_count": 115,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/final_source/tree"
+        },
+        "unpack_seconds": 0.32057414995506406
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ac74357493339c6379b67b6569223a047d3d4879aaf9ebe2d1e94256ee471808",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 16,
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "package": {
+        "name": "node-re2",
+        "version": "1.16.0+~cs2.12.8-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493",
+      "target_failure_log_sha256": "aafe26fa39d19d2036818a820b79cc2f546c0f5eacb79dc7eee64d6df69961aa",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/source/input/node-re2_1.16.0+~cs2.12.8-1.dsc",
+          "sha256": "e3a5cfd56f4109ac103f25a12d7afc1c5d445f335631845977db16048eb513f1",
+          "bytes": 2749
+        },
+        "identity": {
+          "Source": "node-re2",
+          "Version": "1.16.0+~cs2.12.8-1"
+        },
+        "source_files": [
+          {
+            "name": "node-re2_1.16.0+~cs2.12.8.orig-install-artifact-from-github.tar.gz",
+            "sha256": "22cb08cf8d00609798e50d83104e40ac6db8d2ea1c218826894f6d130591569d",
+            "bytes": 7499
+          },
+          {
+            "name": "node-re2_1.16.0+~cs2.12.8.orig-types-re2.tar.gz",
+            "sha256": "71c7088f1520c32c663c604fa7c5941567e6164e7e608246b8e9d6e14d96e0d5",
+            "bytes": 1097
+          },
+          {
+            "name": "node-re2_1.16.0+~cs2.12.8.orig.tar.gz",
+            "sha256": "1f59293128e527942e3b5a372bcbf1f73abb3eb767b8a3958718bb67daa8e16b",
+            "bytes": 38904
+          },
+          {
+            "name": "node-re2_1.16.0+~cs2.12.8-1.debian.tar.xz",
+            "sha256": "11aaf1a8477581e878649b8203efe48592b07ef0aee3987d86900a354adc64a3",
+            "bytes": 16800
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "bec2d0a841cb475bd2e2a9c23bf92026ca99581daba3c6aafef93d0175edf174",
+          "ignored": [],
+          "entry_count": 183,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/final_source/tree"
+        },
+        "unpack_seconds": 0.424288856331259
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "cdc04749e64e92a0af51cf2be7406181c8fcad8de96533b8548cfea787491054",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 17,
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "package": {
+        "name": "lib2geom",
+        "version": "1.3-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e",
+      "target_failure_log_sha256": "6e9039443d88673fe16315b7b9b1b86451ff222a70dc54381cc360b2b1cb372c",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/source/input/lib2geom_1.3-1.dsc",
+          "sha256": "bd297a415530339236e523326ebd8a7651349c95e892adb1ebad5f84617bac8d",
+          "bytes": 2136
+        },
+        "identity": {
+          "Source": "lib2geom",
+          "Version": "1.3-1"
+        },
+        "source_files": [
+          {
+            "name": "lib2geom_1.3.orig.tar.bz2",
+            "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9",
+            "bytes": 1275751
+          },
+          {
+            "name": "lib2geom_1.3-1.debian.tar.xz",
+            "sha256": "4e26bfb337241b7c8cab8e4550b29bb32390e9259bce599dfef2ad5e9edd124b",
+            "bytes": 4280
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "5c2d04e0635193eeeb717f6af28adf6611ce3fd3ed6fedcb114d3ff6bc2db81c",
+          "ignored": [],
+          "entry_count": 545,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/final_source/tree"
+        },
+        "unpack_seconds": 0.44395300606265664
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "82ca17bf7ae0849dc9917d72c10b48e491d2265c800b8560133b64f92ec05cc2",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 18,
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "package": {
+        "name": "r-cran-digest",
+        "version": "0.6.32-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be",
+      "target_failure_log_sha256": "046784be0eaa169a4b7573a73c708684975717ffe7bcefb3fe2be8497e7e21c9",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/source/input/r-cran-digest_0.6.32-1.dsc",
+          "sha256": "69c99aa5ab4f6122a7a93879efe166e6a23853b9faae3e0c3e0d166247c65162",
+          "bytes": 1875
+        },
+        "identity": {
+          "Source": "r-cran-digest",
+          "Version": "0.6.32-1"
+        },
+        "source_files": [
+          {
+            "name": "r-cran-digest_0.6.32.orig.tar.gz",
+            "sha256": "f319ffc05f017b873ad890026e0d998bc570afe2fe8bf3a23f46e77cc44739b1",
+            "bytes": 177411
+          },
+          {
+            "name": "r-cran-digest_0.6.32-1.debian.tar.xz",
+            "sha256": "353ab674763accf4bb4c455a7b3d98f02a8e6ad2821b33543c57bbce72ae50d5",
+            "bytes": 3236
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "cc1ebd4c1ff40be40b6e88857ec5f96ab3e41769ec58c824bb36c0284fb217e1",
+          "ignored": [],
+          "entry_count": 112,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/final_source/tree"
+        },
+        "unpack_seconds": 0.3202702719718218
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "3860ab066fd63207222a0fdf282214e9c84d1a3e5dfb6cefd4b7ef8eb67eaa85",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 19,
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "package": {
+        "name": "ocaml-sedlex",
+        "version": "3.2-1build1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+      "target_failure_log_sha256": "e33d74903407add43bbf61fee0ec66f5d6b1de8aeff8a37c1107ad7fef99a3df",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/source/input/ocaml-sedlex_3.2-1build1.dsc",
+          "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20",
+          "bytes": 2421
+        },
+        "identity": {
+          "Source": "ocaml-sedlex",
+          "Version": "3.2-1build1"
+        },
+        "source_files": [
+          {
+            "name": "ocaml-sedlex_3.2.orig.tar.gz",
+            "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+            "bytes": 134560
+          },
+          {
+            "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+            "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8",
+            "bytes": 3380
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "6ae82090f922b8b8c5b280ee34583e4f31bf58d7c34f03fca2bbab8ed8e2af1c",
+          "ignored": [],
+          "entry_count": 84,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/final_source/tree"
+        },
+        "unpack_seconds": 0.3189651849679649
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ca8eddae55b7921e052541b292f657a3074f378efb1edd1c4863867954d244bb",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 20,
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "package": {
+        "name": "python-jellyfish",
+        "version": "0.10.0-2",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a",
+      "target_failure_log_sha256": "da60b526215b41385381100368774cfe2be967b342cfb79c70718ac32530c35a",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/source/input/python-jellyfish_0.10.0-2.dsc",
+          "sha256": "5ac914c3ce806493c2fcb4ac61a4a9bca58109de617b404eff4ea7207aa0b85f",
+          "bytes": 2307
+        },
+        "identity": {
+          "Source": "python-jellyfish",
+          "Version": "0.10.0-2"
+        },
+        "source_files": [
+          {
+            "name": "python-jellyfish_0.10.0.orig.tar.gz",
+            "sha256": "490266aab002c933bcd37a0c877e3e9354f6cc0f008d5322ce28f77490656da8",
+            "bytes": 126123
+          },
+          {
+            "name": "python-jellyfish_0.10.0-2.debian.tar.xz",
+            "sha256": "0036385c1a16bb783a989573d991f0965afd7a3d06d36ded162040afba89448a",
+            "bytes": 4520
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "225497dd4da9668953e2e0d0c481572d6c8d52e553425f6ac9e95fb86b5cfdd6",
+          "ignored": [],
+          "entry_count": 77,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/final_source/tree"
+        },
+        "unpack_seconds": 0.3184697520919144
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2d91df56f868bcb8a563fa42dd926099afbd455fc4fdf2206317e00572e8d2f9",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 21,
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "package": {
+        "name": "lua-struct",
+        "version": "0.3-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "oracular",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8",
+      "target_failure_log_sha256": "26da1eb6f6cbb2bc29f003e49ee02c3ed36988af9afe3c2cfb755225c383496c",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/source/input/lua-struct_0.3-1.dsc",
+          "sha256": "afc25ee48a3fff4d03fdbfd23f036351b6381bbaac8d77e2588ac540772ed233",
+          "bytes": 1404
+        },
+        "identity": {
+          "Source": "lua-struct",
+          "Version": "0.3-1"
+        },
+        "source_files": [
+          {
+            "name": "lua-struct_0.3.orig.tar.gz",
+            "sha256": "1669dda189f87cf8b180652411a9974d9327367f762c290962fa0d89530707f6",
+            "bytes": 8534
+          },
+          {
+            "name": "lua-struct_0.3-1.debian.tar.xz",
+            "sha256": "8b8ac5343b5cb261c2defe78702cbcd3c6b087541a42e49323a6a7a66d09c2ba",
+            "bytes": 2300
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "d44501007cdf4f1d811046be68286641645bd3519b126ba0b9225131d631ac28",
+          "ignored": [],
+          "entry_count": 23,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/final_source/tree"
+        },
+        "unpack_seconds": 0.31559321377426386
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5024f142a008d2b054e23b531bdd620cff80ff54a1b68f3faa60f047ada5f687",
+      "local_profile": null,
+      "environment_blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 22,
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "package": {
+        "name": "libunwind",
+        "version": "1.8.1-0.1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "plucky",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf",
+      "target_failure_log_sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/source/input/libunwind_1.8.1-0.1.dsc",
+          "sha256": "4b071876adf07c089437947f1a7241409527ed9a0558ee1efa3812eab0104309",
+          "bytes": 2888
+        },
+        "identity": {
+          "Source": "libunwind",
+          "Version": "1.8.1-0.1"
+        },
+        "source_files": [
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz",
+            "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157",
+            "bytes": 958468
+          },
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz.asc",
+            "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8",
+            "bytes": 833
+          },
+          {
+            "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+            "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9",
+            "bytes": 24308
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "e551bad02ede7b9bdd264d39765a935d3ceba5c262095c50e42a6abf7916d325",
+          "ignored": [],
+          "entry_count": 984,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/final_source/tree"
+        },
+        "unpack_seconds": 0.3633152609691024
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "87c739746c1da8c24769b91a41b2ffab238034dba280b4abdaa6da131addb394",
+      "local_profile": null,
+      "environment_blockers": [],
+      "known_limits": [],
+      "model_outcome": "accepted_scoped_local",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_verified",
+      "raw_build_status": "success",
+      "effective_valid_repair": true,
+      "candidate_hash": "ad870baf7449683980f57dae570487495dc862f0036009a8b31cbe5d5875a8a2",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.1-locked/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/export/libunwind_1.8.1-0.1.dsc",
+        "dsc_sha256": "c20572096ee62010e1819b1ef8e104cc1ce3693231c4ef7db4c2e9a1241dcee5",
+        "source_files": [
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz",
+            "bytes": 958468,
+            "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+          },
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz.asc",
+            "bytes": 833,
+            "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+          },
+          {
+            "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+            "bytes": 24508,
+            "sha256": "7ee0653822269b60b3ca883218d4d774c51bd406d20f29f08f23bac4276ef008"
+          }
+        ],
+        "identity": {
+          "Source": "libunwind",
+          "Version": "1.8.1-0.1"
+        },
+        "candidate_hash": "ad870baf7449683980f57dae570487495dc862f0036009a8b31cbe5d5875a8a2",
+        "metadata_changes": [],
+        "tree_files": 931
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-final-source.zip",
+        "sha256": "9656b569c60004196b42bfb33cb4cabb9d2815e094dd0a4d1ea3341fa3048a9c",
+        "bytes": 981040,
+        "case_ids": [
+          "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+        ]
+      },
+      "host_commit": "2588cc57c6142bf95c40134a35437a097f7bf5b9",
+      "agent_version": "0.2.1",
+      "agent_package_sha256": "c35f7b8a950d389287653aa39ba601c32a5a3ac691f2ce44b574e19ffa5b7edb",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "7dc7707d6712cbcef8e8521a19709de7e47c26eb741afd74168a072cdbfd67e3",
+          "bytes": 24597
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {
+        "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91": {
+          "backend": "deb-obs-build",
+          "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+          "wrapper": "/home/han/buildbench-alignment-cache/development-v1/tools/build-case-docker",
+          "case_template": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+          "cpus": 2,
+          "memory": "8g",
+          "pids": 2048,
+          "dependency_material_count": 283,
+          "full_material_paths_reference": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-freeze.json",
+            "sha256": "68ac08620bf6f8e31ab1b9d253a2f94f1e7bbdbea78db5640b54b8db78dc07f9",
+            "bytes": 56411
+          }
+        }
+      },
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-receipt.json",
+        "sha256": "2957486c89695aaac2af7c171b8da3e2228a9668a3aa5a906b0c3cc3661c6800",
+        "bytes": 11483
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-freeze.json",
+        "sha256": "68ac08620bf6f8e31ab1b9d253a2f94f1e7bbdbea78db5640b54b8db78dc07f9",
+        "bytes": 56411
+      },
+      "model_calls_this_episode": 8,
+      "settled_cny_this_episode": "0.04839540",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "debian/rules"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v1"
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      },
+      "official_development_validation": {
+        "run_id": "DV-20261016T145519Z-5ceb3e61",
+        "status": "queued",
+        "source_package_sha256": "9656b569c60004196b42bfb33cb4cabb9d2815e094dd0a4d1ea3341fa3048a9c",
+        "confirmed_pass": false,
+        "receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v1.json",
+          "sha256": "377bf35705c44c983bdd13ba44bbbf06580febd411cd7f18d7495744c2c82e63",
+          "bytes": 1061
+        }
+      }
+    },
+    {
+      "index": 23,
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "package": {
+        "name": "kdsoap",
+        "version": "2.2.0+dfsg-3ubuntu2",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "questing",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92",
+      "target_failure_log_sha256": "7385399e3870d707e572e5c925064508439f449eb47bf0a00e89d7d968471cb6",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/source/input/kdsoap_2.2.0+dfsg-3ubuntu2.dsc",
+          "sha256": "51beaf38980d4a054d451357e62d628667cf71b11c0f8ae906fb1eaff802a1e7",
+          "bytes": 2594
+        },
+        "identity": {
+          "Source": "kdsoap",
+          "Version": "2.2.0+dfsg-3ubuntu2"
+        },
+        "source_files": [
+          {
+            "name": "kdsoap_2.2.0+dfsg.orig.tar.xz",
+            "sha256": "d012a22424c9523d93d012f3ef0ac6745395cc34a595188e48fb5e7656c984b1",
+            "bytes": 692232
+          },
+          {
+            "name": "kdsoap_2.2.0+dfsg-3ubuntu2.debian.tar.xz",
+            "sha256": "70d48f15d32be9e18965379629ae34988e552b02a66f157b4821280160cb3e9e",
+            "bytes": 10652
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "2f4f87bcc901f5f5c567b64fe50edb97debdb623fc48110ab797256055bfeb26",
+          "ignored": [],
+          "entry_count": 411,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/final_source/tree"
+        },
+        "unpack_seconds": 0.3370658322237432
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "885c2879a2c78df27d953157070695f56365fe15c92f0161b7a8105b9638493c",
+      "local_profile": null,
+      "environment_blockers": [
+        "manifest:unavailable_or_mismatched",
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 24,
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "package": {
+        "name": "xsimd",
+        "version": "14.0.0-2ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "group": "official_fixed24",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "source_input_aggregate_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a",
+      "target_failure_log_sha256": "35165332e58d84befc4f5f905edf46058227b01c9f4c262d3e80a7d3f31f07ee",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/source/input/xsimd_14.0.0-2ubuntu1.dsc",
+          "sha256": "9b4c9ffaea4708a2b56cdb305fe96b37622042b1771a1834a38d4a0fe25f08da",
+          "bytes": 2317
+        },
+        "identity": {
+          "Source": "xsimd",
+          "Version": "14.0.0-2ubuntu1"
+        },
+        "source_files": [
+          {
+            "name": "xsimd_14.0.0.orig.tar.gz",
+            "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce",
+            "bytes": 306182
+          },
+          {
+            "name": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+            "sha256": "60f766ff22790c399741247c61503e8bfb5520fdf75bd1ce25717ce5b41aa057",
+            "bytes": 7528
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "fe77570b8fd1b9b15a2a0d7d23c8beb19d0a269feb35e00cb7a20e205dbe48f9",
+          "ignored": [],
+          "entry_count": 311,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/final_source/tree"
+        },
+        "unpack_seconds": 0.33095101080834866
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "8178b3041eb7edf336be95dfefccb9b695179cb7a4020972accba73aa07851d7",
+      "local_profile": null,
+      "environment_blockers": [
+        "manifest:unavailable_or_mismatched",
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "known_limits": [],
+      "model_outcome": "not_run_environment_blocked",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
+    },
+    {
+      "index": 25,
+      "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+      "package": {
+        "name": "wlrctl",
+        "version": "0.2.2-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "805798d1059daca70356652f642573055c9c5e6e748e1df230c00975f8e54256",
+      "target_failure_log_sha256": "1f738fe72457cb753b475a692f531302b187c7cd7bca28cca60e195afb9d041c",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/source/input/wlrctl_0.2.2-1.dsc",
+          "sha256": "565f413e743e4120102293855d34055336bdd47fc31ab2755f3de19a7eeecdfd",
+          "bytes": 1998
+        },
+        "identity": {
+          "Source": "wlrctl",
+          "Version": "0.2.2-1"
+        },
+        "source_files": [
+          {
+            "name": "wlrctl_0.2.2.orig.tar.gz",
+            "sha256": "9d0654e0a3df08162ec893cde95fb0c46a708df22f3df4629c81e0d37ca87901",
+            "bytes": 26453
+          },
+          {
+            "name": "wlrctl_0.2.2-1.debian.tar.xz",
+            "sha256": "10dee42aa0925d672d32ce47821e8d5749bdd4aff043935203d983b978b68430",
+            "bytes": 2472
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "e0977329491f319cc5149d8ca475f1a886846d024bd73d136b52ff6fcb08e0ad",
+          "ignored": [],
+          "entry_count": 50,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/final_source/tree"
+        },
+        "unpack_seconds": 0.266592079307884
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/profile.json",
+        "sha256": "f1abbce17d0deb2cedf6ba5276918f7155d529f50ea653de603d7964562640b9",
+        "bytes": 51034
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local Ubuntu Noble current frozen materialization, not official environment identity",
+        "does not exercise a full Wayland compositor session",
+        "ASCII behavior of any actual candidate needs separate semantic review; no warning-policy weakening accepted automatically"
+      ],
+      "model_outcome": "accepted_scoped_local",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_verified",
+      "raw_build_status": "success",
+      "effective_valid_repair": true,
+      "candidate_hash": "a40afe1e2d61e00b6451b6b1a38cbffd383348c75310289be8e9e9dbe6907e20",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-wlrctl-locked/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/output/delivery-001/export/wlrctl_0.2.2-1.dsc",
+        "dsc_sha256": "459a81d9cd76951e7f8eaf2d3dc9c3ea5d9c501449be42a9e2be034dffa3cbd7",
+        "source_files": [
+          {
+            "name": "wlrctl_0.2.2.orig.tar.gz",
+            "bytes": 26453,
+            "sha256": "9d0654e0a3df08162ec893cde95fb0c46a708df22f3df4629c81e0d37ca87901"
+          },
+          {
+            "name": "wlrctl_0.2.2-1.debian.tar.xz",
+            "bytes": 3152,
+            "sha256": "6b026c45fadbd0f19cbc3b2c992ffb8da5e95779e5a370b8b681ca070f8b0b41"
+          }
+        ],
+        "identity": {
+          "Source": "wlrctl",
+          "Version": "0.2.2-1"
+        },
+        "candidate_hash": "a40afe1e2d61e00b6451b6b1a38cbffd383348c75310289be8e9e9dbe6907e20",
+        "metadata_changes": [
+          "debian/patches/series",
+          "debian/patches/debian-changes-0.2.2-1"
+        ],
+        "tree_files": 35
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-final-source.zip",
+        "sha256": "b4523678a2444afa956d354e706d51895ea466f8d78c393ee3fc1040b1fa2fe9",
+        "bytes": 31287,
+        "case_ids": [
+          "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc"
+        ]
+      },
+      "host_commit": "ac54a902246d4702480bff4c3be70e4ef36b500a",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-receipt.json",
+        "sha256": "a2d69fc4162a85db3f906148403a4a9c83b3b746c306a4e64b650b007ccfb88e",
+        "bytes": 36307
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-freeze.json",
+        "sha256": "9bd86def022fba69dc07fabacba27539eaa8c8cb17caea7b656fede2f5458496",
+        "bytes": 5035
+      },
+      "model_calls_this_episode": 3,
+      "settled_cny_this_episode": "0.02953524",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "keyboard.c"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v2"
+      }
+    },
+    {
+      "index": 26,
+      "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+      "package": {
+        "name": "asmixer",
+        "version": "0.5-19",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "d808de2bb410bec893fcc0dd4069be42dccf4212a35bf3e16f08dec451f9d85a",
+      "target_failure_log_sha256": "cd2efe95ad7463523da578324d61490eb6ada32563dfac069d5d11b164d6e46d",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/source/input/asmixer_0.5-19.dsc",
+          "sha256": "1c030943114340cd89a0a9c69d201d03de1c32e94caec30db59f1daceb9aeb77",
+          "bytes": 1931
+        },
+        "identity": {
+          "Source": "asmixer",
+          "Version": "0.5-19"
+        },
+        "source_files": [
+          {
+            "name": "asmixer_0.5.orig.tar.gz",
+            "sha256": "4beb171cb371efb98f88b15bebd9866f764723fda3495d946d3544523bb24a1b",
+            "bytes": 11978
+          },
+          {
+            "name": "asmixer_0.5-19.debian.tar.xz",
+            "sha256": "f7562adfaedb6d595f47fdb05f82f58de01bef2e539dbc5d8a4eafd1d2bef563",
+            "bytes": 4272
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "7473f12e41e8a5f47219e15ec8dc8a24873b16d5b7cab5d0492ba26f4ecc9195",
+          "ignored": [],
+          "entry_count": 34,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/final_source/tree"
+        },
+        "unpack_seconds": 0.31616512313485146
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/profile.json",
+        "sha256": "c8667edf757ecbf280838f72caa455693d975d59b3e9df0ccd087cf4cc639642",
+        "bytes": 38999
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local frozen Ubuntu Resolute, not official environment identity",
+        "one-time image preparation and host verification outside local build timer",
+        "no live audio/X11 mixer session"
+      ],
+      "model_outcome": "accepted_scoped_local",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_verified",
+      "raw_build_status": "success",
+      "effective_valid_repair": true,
+      "candidate_hash": "c1d75cb4e7e24b31c0c0ebfcf5ea8a0f4fc9254b100ed0095d466a3c50c8d23e",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-asmixer-locked/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/export/asmixer_0.5-19.dsc",
+        "dsc_sha256": "e2fc8849f0c024a7bbabb8b179519fa839633f7194545c96c1f2cbac4368451e",
+        "source_files": [
+          {
+            "name": "asmixer_0.5.orig.tar.gz",
+            "bytes": 11978,
+            "sha256": "4beb171cb371efb98f88b15bebd9866f764723fda3495d946d3544523bb24a1b"
+          },
+          {
+            "name": "asmixer_0.5-19.debian.tar.xz",
+            "bytes": 4880,
+            "sha256": "6cf1a48f5a8420d3556df78ed02879240f360efefbcbb59cde0c22e76d305135"
+          }
+        ],
+        "identity": {
+          "Source": "asmixer",
+          "Version": "0.5-19"
+        },
+        "candidate_hash": "c1d75cb4e7e24b31c0c0ebfcf5ea8a0f4fc9254b100ed0095d466a3c50c8d23e",
+        "metadata_changes": [
+          "debian/patches/debian-changes-0.5-19",
+          "debian/patches/series"
+        ],
+        "tree_files": 18
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-final-source.zip",
+        "sha256": "561f8b5596d32dceff4e7fca2eef1a4f0c7fe3aacad3eccf84615b5d37f81f46",
+        "bytes": 18507,
+        "case_ids": [
+          "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4"
+        ]
+      },
+      "host_commit": "36348d562e9f5675f4b35084f0fa3dd9694c2c30",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-receipt.json",
+        "sha256": "c213ab5eb88c34cd4831ea67c19f19df93df34be510f9603def870eb4ac48515",
+        "bytes": 30375
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-freeze.json",
+        "sha256": "8473e1d47aba54c8ee35d88ae00ad7ed8307993de50731690a12981253cfa99b",
+        "bytes": 5044
+      },
+      "model_calls_this_episode": 7,
+      "settled_cny_this_episode": "0.04638656",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "Makefile"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v2"
+      }
+    },
+    {
+      "index": 27,
+      "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+      "package": {
+        "name": "libayatana-appindicator",
+        "version": "0.5.90-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "5b66f0a211bdeeb6ad25d47c3813740e47692b54907b3158d3090b740b038c91",
+      "target_failure_log_sha256": "a1a0d3fe760aa4746d18f7c38cca167940ff6d16d2eaa0d37d53d371a14df345",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/source/input/libayatana-appindicator_0.5.90-1.dsc",
+          "sha256": "2207325f6bfa19f400a74a81d4191dc6ae0b833cec74f0d28bc05e9eee6306f9",
+          "bytes": 5092
+        },
+        "identity": {
+          "Source": "libayatana-appindicator",
+          "Version": "0.5.90-1"
+        },
+        "source_files": [
+          {
+            "name": "libayatana-appindicator_0.5.90.orig.tar.gz",
+            "sha256": "9a89fd20639814cddda937a299cc885907dd21cec9b73632d9324214c33e1d81",
+            "bytes": 123642
+          },
+          {
+            "name": "libayatana-appindicator_0.5.90.orig.tar.gz.asc",
+            "sha256": "8ed497c087cb464098aed010694030ab73f63c53c1d72600875daa5c7fc2f0c2",
+            "bytes": 833
+          },
+          {
+            "name": "libayatana-appindicator_0.5.90-1.debian.tar.xz",
+            "sha256": "7eac56fd5dfda0b4897f25b3c9703885d45deb2f94344078fdf928f967bf51b1",
+            "bytes": 17368
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "8a16994d77d3db825b94bdc1ffaf369f43c7f1b1eb4d1babbb02b7060d2ebd57",
+          "ignored": [],
+          "entry_count": 127,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/final_source/tree"
+        },
+        "unpack_seconds": 0.3207722161896527
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/profile.json",
+        "sha256": "79c96fd60cb3090a5ed84fddbb3d71bea3c0688caaaaab31c69f09e416915287",
+        "bytes": 154951
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+        "one-time image preparation and host verification outside child timeout",
+        "does not exercise a live GTK desktop or Mono bindings; preserve target package architecture policy"
+      ],
+      "model_outcome": "review_required",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_failed",
+      "raw_build_status": "review_required",
+      "effective_valid_repair": false,
+      "candidate_hash": "ea414c8b1bbd977b6c89226399093678413141cc904abdf1ea0efa73a18370db",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/review-followup-0.2.2-libayatana-appindicator/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/output/delivery-003/export/libayatana-appindicator_0.5.90-1.dsc",
+        "dsc_sha256": "9b2cb8e9a323ef91d13b849eba55cfb485a2f397fc3a35e7c154797bba0a99e0",
+        "source_files": [
+          {
+            "name": "libayatana-appindicator_0.5.90.orig.tar.gz",
+            "bytes": 123642,
+            "sha256": "9a89fd20639814cddda937a299cc885907dd21cec9b73632d9324214c33e1d81"
+          },
+          {
+            "name": "libayatana-appindicator_0.5.90.orig.tar.gz.asc",
+            "bytes": 833,
+            "sha256": "8ed497c087cb464098aed010694030ab73f63c53c1d72600875daa5c7fc2f0c2"
+          },
+          {
+            "name": "libayatana-appindicator_0.5.90-1.debian.tar.xz",
+            "bytes": 18472,
+            "sha256": "590692708d2fda0d4eafbb603c975fd1dedd1d9a63ff73e4950e31a674c74a8e"
+          }
+        ],
+        "identity": {
+          "Source": "libayatana-appindicator",
+          "Version": "0.5.90-1"
+        },
+        "candidate_hash": "ea414c8b1bbd977b6c89226399093678413141cc904abdf1ea0efa73a18370db",
+        "metadata_changes": [
+          "debian/patches/series",
+          "debian/patches/debian-changes-0.5.90-1"
+        ],
+        "tree_files": 107
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-review-followup-final-source.zip",
+        "sha256": "a50e36579349ad85f09f437dcccf58c9ae25bd79e97db7fcf7f9863250ddd1e3",
+        "bytes": 145570,
+        "case_ids": [
+          "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d"
+        ]
+      },
+      "host_commit": "afac3b0be618cc976fe402ab2a852f7486b4c445",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-review-followup-receipt.json",
+        "sha256": "2d16853b483bcd906ea32b388fbc9c557adcfa56904f9758e4e5707dceac1b3f",
+        "bytes": 11601
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-review-followup-freeze.json",
+        "sha256": "625b41e5fee0da6db7136bfc04c5c9c5b0f2b957f8116008e5262fc4a32bea80",
+        "bytes": 5326
+      },
+      "model_calls_this_episode": 19,
+      "settled_cny_this_episode": "0.46911436",
+      "quality": {
+        "status": "review_required",
+        "findings": [
+          {
+            "path": "CMakeLists.txt",
+            "code": "feature_configuration_disabled",
+            "severity": "review_required",
+            "detail": "new disabled ENABLE_BINDINGS_MONO; preserve required checks and explicit feature requests, inspect supported-target behavior"
+          }
+        ],
+        "changed_paths": [
+          "CMakeLists.txt"
+        ],
+        "net_modified": true,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "prior_quality_override": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-post-quality-v1.json",
+        "sha256": "00829e035d7f5cf36297680d45e1e5b006028186191db16cb5bdf02a2e7805b9",
+        "bytes": 1703
+      },
+      "new_quality_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/ayatana-enabled-dependency-review-v1.json",
+        "sha256": "9a21ddc4ef94ad38f81aeeac147e85aac10d069592f61bb85aa22015e6a31a38",
+        "bytes": 4855
+      }
+    },
+    {
+      "index": 28,
+      "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+      "package": {
+        "name": "rust-hexyl",
+        "version": "0.16.0-3",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "2b4e9aecf26c296291a883fe6107fd43b31fca7fc90ba81bb66622bf721ccfb7",
+      "target_failure_log_sha256": "fca58781e04885d71a26239c168b5f6aa9b6d0c152f3693660f529a507854d15",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/source/input/rust-hexyl_0.16.0-3.dsc",
+          "sha256": "a067f74473185c490f66528532bd946ac76006fca6052a8769798fcce0f768e9",
+          "bytes": 2035
+        },
+        "identity": {
+          "Source": "rust-hexyl",
+          "Version": "0.16.0-3"
+        },
+        "source_files": [
+          {
+            "name": "rust-hexyl_0.16.0.orig.tar.gz",
+            "sha256": "43d56dd04872b6c6d429f18d2e03df95f853feb618c7cd8bf22d0e6851ce5ef8",
+            "bytes": 42892
+          },
+          {
+            "name": "rust-hexyl_0.16.0-3.debian.tar.xz",
+            "sha256": "f0d637ccf861b83b65e3dcfc9b295fe7321fe19854dc5f2d3234a2e5491771f5",
+            "bytes": 3592
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "40d24c9bdca09d2623ed70ac3983e48a9147310dde7f06630c285cd798f8bd04",
+          "ignored": [],
+          "entry_count": 51,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/final_source/tree"
+        },
+        "unpack_seconds": 0.3170399619266391
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/profile.json",
+        "sha256": "d56260c42d6f93b8910ece158d3cc1bf9c27f003bd9ea3d2833546938dfae30d",
+        "bytes": 88943
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local frozen Ubuntu Resolute, not official environment identity",
+        "one-time image preparation and host verification outside local build timer",
+        "CLI and deterministic ELF prefix checks; upstream package tests still preserved in build"
+      ],
+      "model_outcome": "accepted_scoped_local",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_verified",
+      "raw_build_status": "success",
+      "effective_valid_repair": true,
+      "candidate_hash": "85e73607b1e516b22d9ea29d8a1d4091d945d36fc178a86104aa999593edd975",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-rust-hexyl-locked/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/output/delivery-001/export/rust-hexyl_0.16.0-3.dsc",
+        "dsc_sha256": "b38018b0ce0c8bbc9fd133669acf73c47137f0581eddb893bb8ec04c9a8d701d",
+        "source_files": [
+          {
+            "name": "rust-hexyl_0.16.0.orig.tar.gz",
+            "bytes": 42892,
+            "sha256": "43d56dd04872b6c6d429f18d2e03df95f853feb618c7cd8bf22d0e6851ce5ef8"
+          },
+          {
+            "name": "rust-hexyl_0.16.0-3.debian.tar.xz",
+            "bytes": 3596,
+            "sha256": "4bb35a0c4f6ad37e02baa60638381d4e13490cb2ca16f00ed723f7976313019a"
+          }
+        ],
+        "identity": {
+          "Source": "rust-hexyl",
+          "Version": "0.16.0-3"
+        },
+        "candidate_hash": "85e73607b1e516b22d9ea29d8a1d4091d945d36fc178a86104aa999593edd975",
+        "metadata_changes": [],
+        "tree_files": 36
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-final-source.zip",
+        "sha256": "96631c5b3ce93a6693b6f8d9ac9d44b05b7f9ac8375b7c9026809c6a55786dcd",
+        "bytes": 48457,
+        "case_ids": [
+          "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751"
+        ]
+      },
+      "host_commit": "c316ef1ccdc417e0b79ad773ccc0853a60bdf1e4",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-receipt.json",
+        "sha256": "c0a8bc495c8743a00ec11e466942c47321cc037ee77e8d06b57be887b97660d8",
+        "bytes": 57379
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-freeze.json",
+        "sha256": "0a1d0213ccc887e61e2ff5ff3a1f4ddf734623978b97a2c4eff397f27c600c28",
+        "bytes": 5247
+      },
+      "model_calls_this_episode": 8,
+      "settled_cny_this_episode": "0.06213328",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "debian/rules"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v2"
+      }
+    },
+    {
+      "index": 29,
+      "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+      "package": {
+        "name": "liboqs",
+        "version": "0.7.0.27.gba5b61a7+dfsg-1",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "51cdb9f1b0ba866fc6d2a61e36554557c52fab65cc7fec8b83c487c84a27711a",
+      "target_failure_log_sha256": "3f8e308188ff85e222e90df021046391ae42a48074defd1f5f47f9a6946e7d75",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/source/input/liboqs_0.7.0.27.gba5b61a7+dfsg-1.dsc",
+          "sha256": "434aadaaffafdb2e8080ac6adfe2de17a9a9a8f801ad2d2e0dcfe9b653836c79",
+          "bytes": 2149
+        },
+        "identity": {
+          "Source": "liboqs",
+          "Version": "0.7.0.27.gba5b61a7+dfsg-1"
+        },
+        "source_files": [
+          {
+            "name": "liboqs_0.7.0.27.gba5b61a7+dfsg.orig.tar.xz",
+            "sha256": "e71ddd495e67bb6ed3d725eb11e6f6dbbb14211bd9ed51bafcd7de1450b7c575",
+            "bytes": 3655824
+          },
+          {
+            "name": "liboqs_0.7.0.27.gba5b61a7+dfsg-1.debian.tar.xz",
+            "sha256": "f37a8c627a126967c5228afc3dae47e1d0facd295628da8d58bb2fea5fec2fc6",
+            "bytes": 6160
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "69805a23bdcc9ffe6aa1f6d8f3f7cb5cd2470fc0951ae81634e361eb5919de44",
+          "ignored": [],
+          "entry_count": 5558,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/final_source/tree"
+        },
+        "unpack_seconds": 0.8717011283151805
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/profile.json",
+        "sha256": "89d19cc40edbb97bf75f780b83d1b51aeec4167083f99cb3a56793cd44613783",
+        "bytes": 155185
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+        "one-time image preparation and host verification outside child timeout",
+        "two runtime KEM roundtrips are additional checks, not exhaustive cryptographic correctness or security validation",
+        "original build fails in shared SIKE config; first P434/P503 source differs with parallel ordering"
+      ],
+      "model_outcome": "accepted_scoped_local_after_verifier_correction",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_failed",
+      "raw_build_status": "unverified_in_raw_final_receipt",
+      "effective_valid_repair": true,
+      "candidate_hash": "652e45d1ba9a9eb78687594cd1cf5b66d4a0163a8554f4d10545a9d24f76f9ed",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-phase2-20261016T143211Z/oqs-followup/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/output/delivery-001/export/liboqs_0.7.0.27.gba5b61a7+dfsg-1.dsc",
+        "dsc_sha256": "7cb0d5b5ad474aea58776f7e1a209f271a500e1c9263c740cf53cd5b0389eddc",
+        "source_files": [
+          {
+            "name": "liboqs_0.7.0.27.gba5b61a7+dfsg.orig.tar.xz",
+            "bytes": 3655824,
+            "sha256": "e71ddd495e67bb6ed3d725eb11e6f6dbbb14211bd9ed51bafcd7de1450b7c575"
+          },
+          {
+            "name": "liboqs_0.7.0.27.gba5b61a7+dfsg-1.debian.tar.xz",
+            "bytes": 7956,
+            "sha256": "bedc8757af517fa6dd3d3efd0d2e68b0a5b43cbc260c856818446e29b099dbb7"
+          }
+        ],
+        "identity": {
+          "Source": "liboqs",
+          "Version": "0.7.0.27.gba5b61a7+dfsg-1"
+        },
+        "candidate_hash": "652e45d1ba9a9eb78687594cd1cf5b66d4a0163a8554f4d10545a9d24f76f9ed",
+        "metadata_changes": [
+          "debian/patches/debian-changes-0.7.0.27.gba5b61a7+dfsg-1",
+          "debian/patches/series"
+        ],
+        "tree_files": 5261
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-final-source.zip",
+        "sha256": "c98849c3843ce2fc2fb51eb3399936b8d147de8e0275bc517c3d278d4fab1199",
+        "bytes": 3666680,
+        "case_ids": [
+          "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151"
+        ]
+      },
+      "host_commit": "0b57690b4384fe414a22c0f3d96516b1c1f1b534",
+      "agent_version": "0.2.5",
+      "agent_package_sha256": "d9bf3632420b64bc4b39131e3dd7c962c1991a6e02e4574a4689eae02f492453",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-followup-receipt.json",
+        "sha256": "825a12aa066a0054d04964ebce8f2217a23cd9f4b061755523bab9d771a3ca57",
+        "bytes": 88300
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-followup-freeze.json",
+        "sha256": "50d56c0fde56e4244ad953fc000478145ff4cdd69447a404846f13424d451f59",
+        "bytes": 5058
+      },
+      "model_calls_this_episode": 24,
+      "settled_cny_this_episode": "0.72253628",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          ".CMake/compiler_opts.cmake",
+          "CMakeLists.txt",
+          "src/kem/sike/CMakeLists.txt",
+          "src/kem/sike/external/P434/P434_internal.h",
+          "src/kem/sike/external/P503/P503_internal.h",
+          "src/kem/sike/external/P610/P610_internal.h",
+          "src/kem/sike/external/P751/P751_internal.h",
+          "src/kem/sike/external/config.h",
+          "src/oqsconfig.h.cmake"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "new_episode": {
+        "state": "completed_raw_failure_derived_candidate_accepted",
+        "raw_failure_retained": true,
+        "valid_repair_effective": true,
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
+          "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
+          "bytes": 10145
+        }
+      },
+      "prior_episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-pilot-receipt.json",
+        "sha256": "220530fbde6d2f46d59ac29958361c77b4623480bf8eaba9a2f08e9059eb15c7",
+        "bytes": 86482
+      },
+      "actual_delivery_build_status": "succeeded",
+      "derived_acceptance": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
+        "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
+        "bytes": 10145
+      },
+      "corrected_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/local-profiles/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/profile-v2.json",
+        "sha256": "103856cfb4351cb4ee83066f13d60e11c9425510aec898186584a49dfa49a7c7",
+        "bytes": 155980
+      },
+      "new_profile_contract_sha256": "890a90b3043c973c79646913e1851d851ea81aac3e03f7ced09db4de1fd8bbfd",
+      "profile_production_verification": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-profile-production-verification.json",
+        "sha256": "bc8b244e03639f48b3cb12b6d069958fed574ab487b17fd4aa7449e656383ddf",
+        "bytes": 74376
+      }
+    },
+    {
+      "index": 30,
+      "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+      "package": {
+        "name": "r-cran-randomfieldsutils",
+        "version": "1.0.11-3",
+        "source_format": "debian-source-package"
+      },
+      "group": "local_riscv6",
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "source_input_aggregate_sha256": "2ee3a94e75ac696e03081a7fe5c136276d5bfc0f1b083d043673e051b8624456",
+      "target_failure_log_sha256": "b7a6422063c85bb403479b3dd00fdfa952b55feaa30da3b57245c9a93b108e20",
+      "original_source": {
+        "dsc": {
+          "path": "/mnt/d/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/source/input/r-cran-randomfieldsutils_1.0.11-3.dsc",
+          "sha256": "e6ccdb4ef53e79c91845ab0886992c07fe583f963f6f26bc04789537178227b7",
+          "bytes": 2180
+        },
+        "identity": {
+          "Source": "r-cran-randomfieldsutils",
+          "Version": "1.0.11-3"
+        },
+        "source_files": [
+          {
+            "name": "r-cran-randomfieldsutils_1.0.11.orig.tar.gz",
+            "sha256": "783fd9d8ca0829dd0da63edf75065cd880eda857d6dbb5c9610dfb89ee26712c",
+            "bytes": 218732
+          },
+          {
+            "name": "r-cran-randomfieldsutils_1.0.11-3.debian.tar.xz",
+            "sha256": "ceabcc89f8ab8ba16b77bf40619d36248593feb25cad92b11c3f2628125a6244",
+            "bytes": 2576
+          }
+        ],
+        "tree": {
+          "algorithm": "all-paths-type-sha256-executable-link-v1",
+          "sha256": "c84c2302c99fe28064fddadbe2a2d6f7f7d69be872dfc1a5dc9d3c8d4786b8fc",
+          "ignored": [],
+          "entry_count": 122,
+          "full_entries_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json#local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/final_source/tree"
+        },
+        "unpack_seconds": 0.3207343891263008
+      },
+      "input_identity_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/source-identity-original30.json",
+        "sha256": "37cbed8e9274960831925d5cb3b53ea0766de98a52481d95b3343f26554c8cb9",
+        "bytes": 3386867
+      },
+      "environment_allowed": true,
+      "validation_level": "verified-local-materialization",
+      "contract_sha256": null,
+      "local_profile": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/profile.json",
+        "sha256": "f06a368268d0e20e26b81932ce5955ac764b2e65cc9f887baf2209f8fc831d6b",
+        "bytes": 154552
+      },
+      "environment_blockers": [],
+      "known_limits": [
+        "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+        "one-time image preparation and host verification outside child timeout",
+        "local dh-r automatically uses xvfb-run unlike initial wrapper; same causal SIMD error reproduced",
+        "sample algebra tests do not establish every numerical method or performance equivalence"
+      ],
+      "model_outcome": "accepted_scoped_local",
+      "new_official_status": "not_submitted",
+      "new_official_confirmation": false,
+      "raw_model_status": "build_verified",
+      "raw_build_status": "success",
+      "effective_valid_repair": true,
+      "candidate_hash": "aadee6bfd2e9e903ac6725a4ac4646ab7c95f592311514c23d4750ac0780f464",
+      "final_source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.2-r-cran-randomfieldsutils-locked/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/output/delivery-001/export/r-cran-randomfieldsutils_1.0.11-3.dsc",
+        "dsc_sha256": "a4ac4168fd6b0b5fb45e271a05de15be967519c1d1032e921cea2717d9e8a9cc",
+        "source_files": [
+          {
+            "name": "r-cran-randomfieldsutils_1.0.11.orig.tar.gz",
+            "bytes": 218732,
+            "sha256": "783fd9d8ca0829dd0da63edf75065cd880eda857d6dbb5c9610dfb89ee26712c"
+          },
+          {
+            "name": "r-cran-randomfieldsutils_1.0.11-3.debian.tar.xz",
+            "bytes": 3864,
+            "sha256": "f3d51cc402b9042c6851edc1e0b603d10e7a1c764167f157e3c674bce3983731"
+          }
+        ],
+        "identity": {
+          "Source": "r-cran-randomfieldsutils",
+          "Version": "1.0.11-3"
+        },
+        "candidate_hash": "aadee6bfd2e9e903ac6725a4ac4646ab7c95f592311514c23d4750ac0780f464",
+        "metadata_changes": [
+          "debian/patches/debian-changes-1.0.11-3",
+          "debian/patches/series"
+        ],
+        "tree_files": 108
+      },
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-final-source.zip",
+        "sha256": "49daa92fc0e6a50a7d35c992d84bc5fedcdce2c11cf244d46314930750fcc16d",
+        "bytes": 224500,
+        "case_ids": [
+          "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374"
+        ]
+      },
+      "host_commit": "01d389ade1c47ec46935b392be27d8888b6cf729",
+      "agent_version": "0.2.2",
+      "agent_package_sha256": "efe4ef630b6215b97c35efaa41c5b936cf2ef713afc23f079b3f5bad40916c1b",
+      "model_configuration": {
+        "name": "deepseek",
+        "model": "deepseek-flash",
+        "protocol": "responses",
+        "reasoning": "none"
+      },
+      "runtime_code": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+          "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+          "bytes": 26031
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+          "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+          "bytes": 13114
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+          "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+          "bytes": 9650
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+          "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+          "bytes": 6350
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+          "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+          "bytes": 8930
+        }
+      ],
+      "expected_runtime": {},
+      "episode_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-receipt.json",
+        "sha256": "22a4bd7f31ccb691da7a6323296b543cd8eefe9a1d7893115527e7b6585ec3c4",
+        "bytes": 88042
+      },
+      "episode_freeze": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-freeze.json",
+        "sha256": "ecae8719a3e9ce1e1e857b2394e4f65995a67671e44754a362ec2fb19b80d31b",
+        "bytes": 5283
+      },
+      "model_calls_this_episode": 25,
+      "settled_cny_this_episode": "0.76461964",
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "inst/include/zzz_RandomFieldsUtils.h",
+          "src/xport_import.cc",
+          "src/zzz_RandomFieldsUtils.h"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v2"
+      }
+    }
+  ],
+  "current_protocol": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/matrix-protocol-update-v3.json",
+    "sha256": "a837cc4ccb626c462e2dea508e6340dc26f3f7b874ddc9863c98de10d33db234",
+    "bytes": 2588
+  },
+  "actual_current_host_commit": "6196a66c8d4ed71e13279a8e30bd78836b9527d8",
+  "agent_current_package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.6.json",
+    "sha256": "bd161c79875e8044547becac8da07533d620284fcf4ae53720ad8ce7d7d87f09",
+    "bytes": 2807
+  },
+  "current_agent_package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.6.json",
+    "sha256": "bd161c79875e8044547becac8da07533d620284fcf4ae53720ad8ce7d7d87f09",
+    "bytes": 2807
+  },
+  "package_scope_note": "026 tested89/89,rc4 package18/18;requires its own Hosted Smoke.025 qualified ZIP retained and its exact OQS candidate accepted by corrected independent checks;raw model failure not rewritten.",
+  "phase2_tracks": {
+    "A": {
+      "status": "partial_external_material_block",
+      "released": 9,
+      "official_released": 3,
+      "local_riscv_released": 6,
+      "official_blocked": 21,
+      "missing_buildconfigs": 21,
+      "missing_manifests": [
+        "kdsoap",
+        "xsimd"
+      ],
+      "missing_exact_debs": 0,
+      "full_validation_clock": "official Development4h includes prep known;existing local child timers differ;future runs must append full host-prep/source/build/postcheck wall time"
+    },
+    "B": {
+      "status": "025_official_passed_026_offline_passed_pending_smoke",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/b1-offline-acceptance-v1.json",
+        "sha256": "01832dccbdebf9e654f3c29c9d6d8fe3b50bbd370fb551fec27589568e83deb5",
+        "bytes": 2780
+      },
+      "hosted_smoke": "not_run",
+      "bb_ready": "not_run",
+      "hosted_smoke_024": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.4-receipt.json",
+        "sha256": "21fb3bbbb6aa74cff0033c0209b7e48a0be4344150572afa06633cc188a7a46f",
+        "bytes": 1249
+      },
+      "latest_tests": 89,
+      "latest_test_log": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-functional-feedback-green.log",
+        "sha256": "530b9bc45cb57ff6e171035f49bd12cf67459f5f1f4a1f781e5df4a7ef496511",
+        "bytes": 13740
+      },
+      "red_log": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/sdk-workspace-red.log",
+        "sha256": "dfca80eaaebde2c8ec19569fa5fce26bd47ef02750e3a3c2b356b550025c6261",
+        "bytes": 3738
+      },
+      "hosted_smoke_025": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.5-receipt.json",
+        "sha256": "9155dd7e2084ed460bd8edff4c18d7ec46f105a0793f9f8e7d06958332f1bb0b",
+        "bytes": 1172
+      },
+      "official_artifact_file_limit": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-025-artifact-fetch.json",
+        "sha256": "5437b671cdc6b456430859fdffeb2e25b5fd8bea4b5a67e52609a420a4dda20b",
+        "bytes": 1203
+      },
+      "hosted_smoke_026": "not_run"
+    },
+    "C": {
+      "status": "OQS_candidate_accepted_by_corrected_verifier_other3_quality_held",
+      "accepted_historical": 5,
+      "quality_held": 3,
+      "build_failed": 1,
+      "priorities": [
+        "ayatana explicit Mono ON",
+        "core/popgen historical ABI evidence, no symbols deletion shortcut",
+        "OQS first causal failure,SIKE retained"
+      ],
+      "oqs_episode": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-followup-freeze.json",
+        "sha256": "50d56c0fde56e4244ad953fc000478145ff4cdd69447a404846f13424d451f59",
+        "bytes": 5058
+      },
+      "core_standard_probe": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-standard-probe.json",
+        "sha256": "fd197bf952a32ad8835f5f52863610c767c9b2e94425d805ec522948ffb49cb2",
+        "bytes": 7409
+      },
+      "ayatana_missing_enabled_dependencies": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/ayatana-enabled-dependency-review-v1.json",
+        "sha256": "9a21ddc4ef94ad38f81aeeac147e85aac10d069592f61bb85aa22015e6a31a38",
+        "bytes": 4855
+      },
+      "accepted_new_derived": 1,
+      "accepted_effective_total": 6,
+      "build_failed_effective": 0,
+      "oqs_raw_episode": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-followup-receipt.json",
+        "sha256": "825a12aa066a0054d04964ebce8f2217a23cd9f4b061755523bab9d771a3ca57",
+        "bytes": 88300
+      },
+      "oqs_corrected_acceptance": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
+        "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
+        "bytes": 10145
+      }
+    },
+    "D": {
+      "status": "libunwind_single_case_queued",
+      "new_official_confirmations": 0,
+      "full30": "not_completed",
+      "full24_website": "not_completed",
+      "final_irreversible_confirmation": "requires separate user action/decision",
+      "source_submissions": 1,
+      "receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-libunwind-dv-receipt-v1.json",
+        "sha256": "377bf35705c44c983bdd13ba44bbbf06580febd411cd7f18d7495744c2c82e63",
+        "bytes": 1061
+      }
+    }
+  }
+}

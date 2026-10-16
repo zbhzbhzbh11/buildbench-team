@@ -1,13 +1,21 @@
-# EvidenT第二阶段 v12
+# EvidenT第二阶段 v14
 
-环境仍只放行9/30：官方3例locked-local，本地RISC-V6例verified-local-materialization。其余21例精确buildconfig及kdsoap/xsimd manifest未取得，精确DEB缺口为0。计时/资源/仿真差异继续保留。
+|验收项|当前结论|
+|---|---|
+|验证链|两项实测缺陷先红后绿修正：目标执行失败反馈、旧候选源包误复用；Agent89项和宿主116项已验证，含4项真实Docker补跑|
+|Case环境放行|9/30：官方3/24 locked-local，本地RISC-V6/6 verified-local-materialization；21例精确buildconfig、2份manifest仍缺，DEB缺0|
+|修复候选|有效6（含OQS纠正验证后追加），core/popgen/ayatana3项待审；混合冻结不能算新版统一成功率|
+|官方模型确认|025新版Smoke1/1，模型接入、Agent、独立修复均通过；新026需新Smoke，bb ready未运行|
+|官方Case确认|libunwind单例5ceb3e61排队；新增Case通过0，完整24与统一30未完成|
 
-0.2.4真实新版Hosted Smoke已执行，提交20261016T144434Z-6d750c35，结果0/1失败：Agent退出1，最终验证未运行，模型成功没有证据。平台日志仅报ValueError。检查真实rc.4 Runner后，本地复现其task.json布局与旧case.json入口不匹配，不能将平台失败称为通过。
+OQS025新候选编译/打包成功。旧功能探针误调用该0.7源码没有的OQS_version，随后Agent未接受functional_check_failed，最终回执误引用旧5f3候选源包。三项历史错误全部保留，不重写为成功。纠正探针以同一候选DEB版本头和既有Package/Version身份核查版本，原Kyber512/SIKE-p434的启用、keypair、封装、解封装、共享秘密相等断言均保留并通过。对实际652候选追加派生验收和正确源包，不重新编译或调用模型。
 
-0.2.5支持两种输入布局，从manifest读取实际目标、recipe和写入策略；未声明源架构时保留unspecified。禁止修改配置和manifest。没有hello专用补丁。新增3项布局/策略测试红灯后通过，另增真实入口子进程适配测试；完整88项通过、无skip，rc.4 check/package成功，18文件一致。ZIP SHA为d9bf3632420b64bc4b39131e3dd7c962c1991a6e02e4574a4689eae02f492453。新版Smoke须对应025另测，bb ready未运行。
+OQS往返所有源内容、模式和链接一致，只有dpkg-source自动生成的quilt patch/series记账文件不同，已与导出时声明逐项比对。不能说整棵树字节全等。新profile-v2已通过生产材料入口复核，原profile/原构建合同保留，新合同另记，不倒填旧回执。
 
-libunwind最终源包重新检查DSC和全部附件，干净解包931文件与候选树一致，沿用本地真实构建输入包；构建输出DSC只少detached signature引用的差异单独记录。已创建单例官方任务DV-20261016T145519Z-5ceb3e61，数据集版本v0.1-target-evidence-20260912T1308Z，当前排队，Case总数1。0%不是终态。此源包来自原0.2.1修复，不计作025新成绩。
+core编译方言探针只能解释部分弱符号变化，不能证明历史ABI；core/popgen仍待审。ayatana冻结镜像缺Mono/Gtk#依赖，当前静默OFF候选不合格，不用关闭功能换通过。
 
-A：21例仍外部缺材料。B：025离线通过，继续真实Smoke。C：历史5认可、3质量待审、1OQS失败保留，继续定向首因。D：单例官网验证已提交，当前新增通过0，完整24/30未完成。
+0.2.6源码、功能失败反馈和源包身份保护已离线验证；rc.4 check/package通过，ZIP SHA097b5446a0f78c8d62a21c0e7de9ac6b6c53f10ecb67f1c1ee8721cfa038d6ff，18文件一致。025官方通过不能继承给026。正式比赛Agent和演示Agent未改，当前是独立EvidenT实现。
 
-个人账上限100元，已结算36.56158948元，预留0元。官方模型无用量诊断，不编造零费用；没有扣个人账。单执行者作者自审，不声称独立复核。不自动确认最终参赛版本。
+账本同一本，累计上限100元；已结算37.28412576元、预留0元、剩余62.71587424元，本轮OQS24次调用0.72253628元。官方通道用量未知，单独记录，不编造零费用。Development含准备4小时已知，现有本地完整阶段记录/历史子进程时钟仍不等价；资源、仿真差异保留。单执行者作者自审，不声称独立复核。
+
+继续026新Smoke、已放行范围的质量修复、libunwind官网任务及材料补齐。缺材料Case不发模型，不确认不可撤销的最终参赛版本。

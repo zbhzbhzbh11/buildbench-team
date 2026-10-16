@@ -162,6 +162,8 @@ def record_source_export(result,workspace,native,scope,cid):
         if candidate_digest(workspace/'work/repo')!=result.get('candidate_hash'):raise ValueError('validated_candidate_changed')
         export=result.get('source_export') or {'status':'failed','error':result.get('build_status','unverified')}
         if export.get('status')=='verified':
+            if export.get('candidate_hash')!=result.get('candidate_hash') or export.get('source_origin')=='original':
+                raise ValueError('validated_export_candidate_mismatch')
             observed=verify_dsc(export['dsc'])
             receipt=json.loads(pathlib.Path(result['build_receipt']).read_text())
             if observed['dsc']['sha256']!=export.get('dsc_sha256') or receipt['source_identity']['dsc']['sha256']!=export['dsc_sha256']:

@@ -7,6 +7,24 @@ from src.debian_tools import log_excerpt
 
 
 class EnvironmentFeedback(unittest.TestCase):
+    def test_target_execution_failure_reaches_controller_with_its_real_log(self):
+        import json
+        from src.case_adapter import CaseContext
+        from src.controller import AutoRepairClient
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            for name in ['input','work/repo','output']:(root/name).mkdir(parents=True)
+            (root/'input/case.json').write_text(json.dumps({'case_id':'fixture','platform':{'source_arch':'amd64','target_arch':'riscv64'}}))
+            (root/'input/initial-build.log').write_text('original error\n')
+            client=AutoRepairClient(CaseContext.load(root,'development'),None)
+            def backend(candidate):return {'candidate_hash':candidate,'status':'functional_check_failed','failure_stage':'target_execution','log_path':'actual-target.log','valid_repair':False}
+            client.backend=backend
+            result=client.dispatch('check_build_result','{}')
+            self.assertEqual(result.get('status'),'functional_check_failed')
+            self.assertEqual(client.current()['current_build_status'],'functional_check_failed')
+            self.assertEqual(client.current()['feedback']['log_path'],'actual-target.log')
+            self.assertFalse(client.current()['feedback']['valid_repair'])
+
     def test_other_environment_success_does_not_override_requested_environment(self):
         state=EvidenceState({'candidate_hash':'h','environment_hash':'A','status':'build_failed'})
         state.update_feedback({'candidate_hash':'h','environment_hash':'B','status':'success','artifacts':[{'name':'fixture.deb'}]},'h')

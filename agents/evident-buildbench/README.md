@@ -1,4 +1,4 @@
-# EvidenT Build-Bench 0.2.5
+# EvidenT Build-Bench 0.2.6
 
 Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
 BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
@@ -8,7 +8,15 @@ configuration fails. Competition mode also fails when all three settings are
 absent; it never falls back to a personal provider. Hosted calls
 have no automatic retry or invented CNY fee, and traces omit credentials and
 request/response bodies. Model failures exit nonzero and are not completed.
-Hosted Smoke qualification remains a separate, unverified platform step.
+0.2.5 passed actual new Hosted Smoke1/1, including official model access and
+independent final repair. That result applies only to its immutable ZIP.
+0.2.6's separate qualification is pending.
+
+0.2.6 accepts the development host's functional_check_failed feedback as a real
+candidate-bound failure with its target log. A failed target check is not a
+successful repair. The host separately rejects stale final source exports whose
+candidate identity differs from the final edited tree; it must not bundle an old
+source package after new edits. Historical failures and correction receipts remain.
 
 0.2.4's actual Hosted Smoke failed before model access because the official rc.4
 workspace provides input/task.json, while the development adapter required

@@ -1,6 +1,21 @@
 import pathlib,tempfile,unittest,json,hashlib
 from tools.evident_eval.runner import require_freeze, recover_completed,stage_agent
 class Resume(unittest.TestCase):
+    def test_strict_finalization_rejects_stale_export_after_new_candidate_edit(self):
+        from test_validator import toy_source
+        from tools.evident_eval.source import export_worktree,save
+        from tools.evident_eval.validator import candidate_digest
+        from tools.evident_eval.runner import record_source_export
+        with tempfile.TemporaryDirectory() as t:
+            p=pathlib.Path(t);ws=p/'workspace';repo=ws/'work/repo';repo.mkdir(parents=True);toy_source(repo,'first')
+            (ws/'input/source').mkdir(parents=True);save(ws/'input/case.json',{'package':{'name':'toy','version':'1.0'}})
+            export=export_worktree(ws,p/'old-export');receipt=p/'receipt.json';save(receipt,{'source_identity':{'dsc':{'sha256':export['dsc_sha256']}}})
+            (repo/'new-input').write_text('candidate changed after old feedback')
+            result={'validator':'final_source_locked_local','candidate_hash':candidate_digest(repo),'source_export':export,'build_receipt':str(receipt)}
+            with self.assertRaisesRegex(ValueError,'validated_export_candidate_mismatch'):
+                record_source_export(result,ws,p/'native','followup','toy')
+            self.assertNotIn('bundle_export',result)
+
     def test_strict_finalization_reuses_exact_built_source_not_a_new_export(self):
         from test_validator import toy_source
         from tools.evident_eval.source import export_worktree,save
