@@ -37,6 +37,13 @@ class Contract(unittest.TestCase):
             value = fixture(); mutate(value)
             with self.subTest(value=value), self.assertRaises(ValueError): self.load(value)
 
+    def test_invalid_root_hash_and_unsafe_dependency_filename_rejected(self):
+        for mutate in (lambda c:c.update(environment_set_sha256='bad'),
+                       lambda c:c['runtime'].update(effective_image='not-an-image-id'),
+                       lambda c:c['cases'][0]['dependencies'][0].update(filename='../escape.deb')):
+            value=fixture();mutate(value)
+            with self.assertRaises(ValueError):self.load(value)
+
     def test_epoch_and_architecture_preserved(self):
         contract = make_contract(self.load(fixture()), 'one')
         self.assertEqual(contract['target_arch'], 'amd64')

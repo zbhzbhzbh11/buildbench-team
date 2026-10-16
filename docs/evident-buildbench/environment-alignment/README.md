@@ -30,3 +30,41 @@ python3 -m unittest discover -s tools/evident_eval/tests -v
 libunwind三份配置原始SHA均匹配。core补充manifest有发布者明示的timeout-only覆盖；其manifest原始字节与官网checksum不同，因此不能假称该manifest原件已匹配。buildconfig和dependency-lock分别核验。runtime内build_case后端源码已提取并记录SHA；三个网站production编排脚本没有取得，仍为unknown。
 
 本机WSL x86_64、Docker Desktop、ARM64 QEMU执行与官网runtime同为linux/arm64是不同层级。说明页未验证本机组合；必须做本机真实构建并保留差异。
+
+## 严格构建入口
+
+`locked_builder.build_source`只接收最终DSC，先检查全部附件的名称/大小/SHA，校验归档路径和链接，再复制到唯一目录并干净解包。树身份算法`all-paths-type-sha256-executable-link-v1`包含目录、文件、可执行位、内容SHA及链接目标，不忽略文件。候选往返比较另沿用历史source.inventory逻辑（显式排除`.git/.pc`），两种算法不能直接比较hash。
+
+先保存执行锁。以下示例采用本机已取得的libunwind模板，`SOURCE`必须是已经完成候选往返的最终DSC。不要把工作目录传给构建器。
+
+```bash
+SOURCE=/最终导出目录/libunwind_1.8.1-0.1.dsc
+export SOURCE RUN
+python3 - <<'PY'
+import json, os
+from pathlib import Path
+from tools.evident_eval.environment_contract import load_catalog, make_contract
+from tools.evident_eval.environment_alignment import write_once
+from tools.evident_eval.locked_builder import runtime_code_identity
+from tools.evident_eval.source import sha
+w=Path('/mnt/d/竞赛/build-bench')
+c=make_contract(load_catalog(w/'数据集/buildbench-environment.json'), 'launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91')
+cache=Path('/home/han/buildbench-alignment-cache')
+write_once(Path(os.environ['RUN'])/'execution-lock.json', {
+ 'backend':'deb-obs-build', 'image_id':c['runtime']['effective_image'],
+ 'source_sha256':sha(Path(os.environ['SOURCE'])), 'runtime_code':runtime_code_identity(),
+ 'wrapper':str(cache/'development-v1/tools/build-case-docker'),
+ 'case_template':str(cache/'development-v1/cases'/c['case_id']),
+ 'materials':{d['sha256']:str(cache/'sha256'/d['sha256']) for d in c['dependencies']},
+ 'cpus':2, 'memory':'8g', 'pids':2048})
+PY
+python3 -m tools.evident_eval.environment_alignment build --catalog "$W/数据集/buildbench-environment.json" --selection "$W/文档/待测清单.json" --run "$RUN" --case-id launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91 --source-dsc "$SOURCE" --source-origin candidate --execution-lock "$RUN/execution-lock.json"
+```
+
+入口核验已取得的官方wrapper SHA、runtime image ID及架构、manifest/config/lock原始SHA。依赖逐文件校验SHA并用`dpkg-deb`复核含epoch的Package/Version/Architecture。执行时使用runtime内取得的OBS后端，从冻结DEB准备干净chroot；不用滚动APT，不暴露Docker socket。启动器为本地直接Docker命令，带明确CPU/内存/PID和断网配置，与官方未知资源条件分开记录。
+
+原始manifest先验SHA，执行副本只将jobs和timeout设为当前合同值（2、14400）。这份副本标记derived并另记SHA，不冒称官方manifest原件。计时记录总耗时、解包与后端执行；宿主源包核验/复制位于后端计时之前，外层保护为后端上限+120秒。官方当前说明明确四小时包含环境准备；本地计时边界差异仍保留。
+
+执行锁包含五个实际宿主模块路径/SHA。换分支、代码变化或最终DSC变化后必须新建锁。没有按包名或Agent版本复用成功结果的缓存；cache_key包含源树、合同、实际依赖、后端image、架构、命令和资源。Bundle写入前及写入后重新核验全部DSC/附件，已验字节变化即失败。`original_fallback`必须由调用者显式传入，不能记作候选成功。
+
+后端失败、超时、环境失败与产物错误分开。完整OBS构建的`.changes`可包含`source arm64`；只有DSC、附件及Source/Version一并验证后才接受source标志。微型包是构建器验收，不计入30例成绩。宿主Provider/Agent没有被此入口导入；历史offpeak复制Provider类的适配器被绕开。该适配器异常类不同的离线证据在RUN中，新的模型启动链仍需Agent阶段另验。

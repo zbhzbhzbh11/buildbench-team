@@ -26,6 +26,16 @@ def load_catalog(path):
     value = json.loads(raw)
     if value.get('schema_version') != 'buildbench.environment-description.v1':
         raise ValueError('unsupported_catalog_schema')
+    for key in ('runtime','verification'):
+        if not isinstance(value.get(key),dict):raise ValueError('invalid_'+key)
+    if not isinstance(value.get('environment_set_sha256'),str) or not HASH.fullmatch(value['environment_set_sha256']):
+        raise ValueError('invalid_environment_set_sha256')
+    for key in ('requested_image','effective_image','source_packaging_image'):
+        if key in value['runtime'] and not re.fullmatch(r'sha256:[a-f0-9]{64}',str(value['runtime'][key])):raise ValueError('invalid_image_digest')
+    for key,checksum in value['verification'].items():
+        if key.endswith('_sha256'):
+            hashes=checksum.values() if isinstance(checksum,dict) else [checksum]
+            if any(not isinstance(h,str) or not HASH.fullmatch(h) for h in hashes):raise ValueError('invalid_verification_sha256')
     cases = value.get('cases')
     if not isinstance(cases, list) or type(value.get('case_count')) is not int or len(cases) != value['case_count']:
         raise ValueError('catalog_case_count')
@@ -50,6 +60,7 @@ def load_catalog(path):
             if any(not isinstance(dep.get(k), str) or not dep[k] for k in ('package', 'version', 'arch', 'filename', 'sha256')):
                 raise ValueError('dependency_field')
             if not HASH.fullmatch(dep['sha256']): raise ValueError('dependency_sha256')
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',dep['filename']):raise ValueError('unsafe_dependency_filename')
             key = (dep['package'], architecture(dep['arch']))
             if key in identities: raise ValueError('duplicate_dependency')
             identities.add(key)
