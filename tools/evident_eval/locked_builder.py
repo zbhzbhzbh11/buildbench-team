@@ -267,7 +267,9 @@ def run_obs_backend(contract, execution, output, source, dependencies, receipt):
         receipt['observed']['backend_diagnostics_sha256'] = sha(diagnostics_path)
     receipt['build_status'] = backend_status(observed,diagnostics)
     if receipt['build_status'] == 'succeeded':
-        try: receipt['artifacts'] = verify_artifacts(result/'artifacts',contract,contract['target_arch'],output/'source/tree')
+        try:
+            receipt['artifacts'] = verify_artifacts(result/'artifacts',contract,contract['target_arch'],output/'source/tree',source_evidence_path=output/'source-changes-verification.json')
+            if (output/'source-changes-verification.json').is_file():receipt['observed']['source_changes_verification']=file_identity(output/'source-changes-verification.json')
         except (ValueError,OSError,subprocess.CalledProcessError) as exc:
             receipt['build_status']='invalid_artifacts';receipt['blockers'].append(str(exc))
 

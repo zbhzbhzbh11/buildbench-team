@@ -1,5 +1,5 @@
 """External development builder. Executes current candidate, never writes repairs."""
-import hashlib,json,pathlib,re,subprocess,time
+import hashlib,json,pathlib,re,subprocess,time,tempfile
 from email.parser import Parser
 from .source import save,sha,clean_replay,inventory
 SERIES={'focal':'20.04','jammy':'22.04','kinetic':'22.10','mantic':'23.10','noble':'24.04','oracular':'24.10','plucky':'25.04','questing':'25.10','resolute':'26.04'}
@@ -42,7 +42,38 @@ def candidate_digest(root):
     files={k:v for k,v in inventory(root).items() if '__pycache__' not in pathlib.PurePosixPath(k).parts}
     return hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
 
-def verify_artifacts(out,case,arch,repo):
+def verify_orig_only_source_refs(out,dsc,source_audit,refs,repo,evidence_path):
+    """dpkg-genchanges -si/-sd may omit orig archives, never Debian changes."""
+    from .locked_builder import attest_source,tree_manifest
+    from .environment_alignment import file_identity,write_once
+    omitted=[ref['name'] for ref in source_audit['source_files'] if ref['name'] not in refs]
+    if any(ref['name'] in refs and refs[ref['name']]!=ref['sha256'] for ref in source_audit['source_files']):
+        raise ValueError('source_package_changes_mismatch')
+    if not omitted:return
+    if any(not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*\.orig(?:-[A-Za-z0-9.+_-]+)?\.tar\.(?:gz|bz2|xz|lzma|zst)',name) for name in omitted):
+        raise ValueError('source_package_changes_mismatch')
+    text=dsc.read_text()
+    if text.startswith('-----BEGIN PGP SIGNED MESSAGE-----'):
+        text=text.split('\n\n',1)[1].split('\n-----BEGIN PGP SIGNATURE-----',1)[0]
+        text='\n'.join(line[2:] if line.startswith('- ') else line for line in text.splitlines())
+    format_file=repo/'debian/source/format';expected_format=format_file.read_text().strip() if format_file.exists() else '1.0'
+    if Parser().parsestr(text).get('Format')!=expected_format:raise ValueError('source_package_format_mismatch')
+    expected=tree_manifest(repo)
+    with tempfile.TemporaryDirectory(prefix='bb-source-equivalence-') as directory:
+        observed=attest_source(dsc,pathlib.Path(directory)/'source')['tree']
+    same=observed==expected
+    before={entry['path']:entry for entry in expected['entries']};after={entry['path']:entry for entry in observed['entries']}
+    proof={'schema_version':'buildbench.orig-source-changes-proof.v1','policy_source':'https://manpages.debian.org/trixie/dpkg-dev/dpkg-genchanges.1.en.html',
+           'basis':'orig archives may be omitted by dpkg-genchanges -si/-sd; every byte still verified by DSC plus exact full-tree equality',
+           'backend_dsc':file_identity(dsc),'source_attachments':[file_identity(out/ref['name']) for ref in source_audit['source_files']],
+           'dsc_only_attachments':sorted(omitted),'source_identity':source_audit['identity'],'source_format':expected_format,
+           'submitted_tree_sha256':expected['sha256'],'backend_tree_sha256':observed['sha256'],'same_full_tree':same,
+           'differences':[{'path':name,'submitted':before.get(name),'backend':after.get(name)} for name in sorted(set(before)|set(after)) if before.get(name)!=after.get(name)]}
+    if evidence_path is not None:write_once(evidence_path,proof)
+    if not same:raise ValueError('source_package_tree_mismatch')
+
+
+def verify_artifacts(out,case,arch,repo,*,source_evidence_path=None):
     changes=sorted(out.glob('*.changes'))
     if len(changes)!=1:raise ValueError('expected_one_changes')
     fields=Parser().parsestr(changes[0].read_text())
@@ -70,7 +101,7 @@ def verify_artifacts(out,case,arch,repo):
         if len(dscs)!=1 or dscs[0].name not in refs:raise ValueError('source_package_missing')
         source_audit=verify_dsc(dscs[0])
         if source_audit['identity']!={'Source':source,'Version':version}:raise ValueError('source_package_identity_mismatch')
-        if any(ref['name'] not in refs or refs[ref['name']]!=ref['sha256'] for ref in source_audit['source_files']):raise ValueError('source_package_changes_mismatch')
+        verify_orig_only_source_refs(out,dscs[0],source_audit,refs,repo,source_evidence_path)
     packages=sorted([*out.glob('*.deb'),*out.glob('*.ddeb')])
     if not packages or not refs:raise ValueError('missing_verified_artifacts')
     artifacts=[]

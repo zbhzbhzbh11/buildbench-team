@@ -67,6 +67,7 @@ class DeliveryBuilder:
                 if status=='success' and quality['status']=='review_required':feedback['status']='review_required'
                 feedback['valid_repair']=status=='success' and quality['status']=='clean' and quality['net_modified']
                 paths=[out/'build/receipt.json']
+                if (out/'build/source-changes-verification.json').is_file():paths.append(out/'build/source-changes-verification.json')
                 artifact_root=out/'build/obs-results/artifacts'
                 if artifact_root.is_dir():paths.extend(p for p in artifact_root.iterdir() if p.is_file())
                 else:

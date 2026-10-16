@@ -1,0 +1,2172 @@
+{
+  "generated_at_utc": "2026-10-16T13:20:41.733727+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
+  "supersedes_scope_only": "handoff-v7.json; historical receipts unchanged",
+  "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
+  "measurement_gate": {
+    "status": "passed_for_scoped_locked_local",
+    "source_identity": "30 originals verified against archive; all30 safe DSC unpacked; libunwind candidate final export and bundle bytes verified",
+    "runtime_identity": "five actual host modules pinned, acquired runtime image/wrapper SHA verified; no Provider import",
+    "strict_entry": "build_source refuses changed module/source/arch/dependency bytes; no rolling APT/fallback; actual OBS micro build and artifact verification complete",
+    "tests": {
+      "environment_tests": 39,
+      "environment_tests_passed": 39,
+      "main_agent_tests": 43,
+      "main_agent_tests_passed": 43
+    },
+    "real_build_evidence": [
+      "obs-micro-artifact-verification.json",
+      "libunwind-locked-receipt.json"
+    ],
+    "limits": [
+      "author self-review, no independent agent review per single-executor instruction",
+      "website production orchestration code/official resources unknown",
+      "representative libunwind run used verified original3600 manifest and completed1580s; new strict entry explicit derived14400 timeout independently regression tested",
+      "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
+    ],
+    "latest_host_regressions": 115,
+    "latest_agent_regressions": 65,
+    "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
+    "timeout_scope_clarification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "sha256": "4518819439ccd6d144c2936b2a6ed5f7f8f3ecb632a6cda1d3dffcee3076bca8",
+      "bytes": 5352
+    },
+    "timer_equivalence": "not established; published policy known, local stages differ",
+    "production_local_entry_evidence": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-production-entry-integration.json",
+      "sha256": "a94020872b476660311c4c77020a67e21a41517675c926c71c53ad2110f14701",
+      "bytes": 3630
+    },
+    "additional_materialization_reviews": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-resolute-materialization-review.json",
+        "sha256": "034a778817104dfaef5d5bda2848a0072bae4f40beb86b31f50c65cde4c4324e",
+        "bytes": 1744
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-materialization-review.json",
+        "sha256": "da5b395e592024befc0f8ed9adfdd1c2290cc6fccde339d4782bf09403b3fa01",
+        "bytes": 1206
+      }
+    ],
+    "local_shared_library_chain": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-library-entry-integration.json",
+      "sha256": "89de643f1fadbf44af4ffec07e1f065ed513a0b1a726fdf51d4778e3495f3b13",
+      "bytes": 5222
+    },
+    "six_profile_reverification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+      "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+      "bytes": 378285
+    },
+    "popgen_original_reproduction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-original-error-comparison.json",
+      "sha256": "b82f3205cb938c91839f937ae5b7c2f609abfa7ebac271e4f962a15f29bf13bc",
+      "bytes": 1921
+    },
+    "latest_material_recovery": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+      "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+      "bytes": 1235761
+    },
+    "current_riscv_emulator_observation": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-live-interpreter-observation.json",
+      "sha256": "438a682983019d28798c1b82f1e9a5e421d58a3fc22f6f4432b3d13c09e2dca3",
+      "bytes": 915
+    },
+    "emulator_observation_limit": "current live10.2.3 executable hash only, not a retrospective observation for every original control",
+    "candidate_quality_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/quality.py",
+      "sha256": "4361f561db86c56d5e1c955a1a0c6e63a03a4e419139764fdd010d4a750c1fb3",
+      "bytes": 8698
+    },
+    "quality_replay": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/current-pilots-quality-replay-v3.json",
+      "sha256": "7004068288dd532d511e3bfb6eb0865244e04e01d949ca22b16fb6ab69925b54",
+      "bytes": 6274
+    },
+    "source_changes_protocol": {
+      "status": "verified with real source fixtures and immutable Case artifacts",
+      "policy": "dpkg-genchanges may omit unchanged orig archives; DSC checksums, source format and exact complete tree equality remain mandatory",
+      "tests": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/test-evidence-archive-index-v3.json",
+        "sha256": "b54cf93e833c3e58b2f3f58d0d5746aafef7f6a27d1b7343dd45016b57a797e4",
+        "bytes": 5873
+      },
+      "evidence": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-artifact-reclassification-v2.json",
+          "sha256": "48a66a7b53c669a219bca24e5294b1d51499408f83609cdb7dc1ad3b990efbdc",
+          "bytes": 2371
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-pre-resume-verification.json",
+          "sha256": "af7efac6267dbb169d09f1f48c763291b723952b1874e4955f2eab9c5512630a",
+          "bytes": 3987
+        }
+      ]
+    },
+    "installed_candidate_observations": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/obs-live-core-candidate-installation-v1.json",
+        "sha256": "030dfee7a93917c3d62986fdfcba12a6ee3faed0189cf01de9bd5254e8331236",
+        "bytes": 28196
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/obs-live-popgen-candidate-installation-v1.json",
+        "sha256": "0b1d87fa82d24b79681cbc7b607afa79a8944fb272198394361cac12555e8903",
+        "bytes": 28203
+      }
+    ]
+  },
+  "official24_gate": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "640f914f9a0403ed5682a240cb5297ca31af18abc41c2521be4d0ecae0889c04",
+      "dependency_count": 304,
+      "verified_dependency_count": 2,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 302 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "7170f819448e404339958af675ff538ab497e944141fbc43eb67aae391263408",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/manifest.json",
+            "sha256": "7170f819448e404339958af675ff538ab497e944141fbc43eb67aae391263408",
+            "bytes": 915
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "04667e3e435df446821627646e7f71e325d5c6d9f6000ffd1e06d421810a45b9"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "abc2ef6525a21d23cefab5af65ba764a55d84631363a987adac207323328e3ac",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/config/dependency-lock.json",
+            "sha256": "abc2ef6525a21d23cefab5af65ba764a55d84631363a987adac207323328e3ac",
+            "bytes": 73013
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fa69504939b695965af09a239bc1e3ed73c94564cfa990103817b77df85d4dc",
+      "dependency_count": 223,
+      "verified_dependency_count": 217,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 6 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "b6e887d2c82179439298f1a2e0a9f76d1964f111dded491ddfd1e9ab8541eb6a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/manifest.json",
+            "sha256": "b6e887d2c82179439298f1a2e0a9f76d1964f111dded491ddfd1e9ab8541eb6a",
+            "bytes": 900
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "2e44de490d455900210959447e130e7877b6cb80a2227c8592655c0cf57474b5"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "5bb3e722742d4cfeda2803b969baffbddde458e4964524ad55426d0a2673b345",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/config/dependency-lock.json",
+            "sha256": "5bb3e722742d4cfeda2803b969baffbddde458e4964524ad55426d0a2673b345",
+            "bytes": 53384
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "build_failed",
+      "case_agent_run_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "1619b0c9c40702ca7d55efe7b1dfcbd5ea684151500c14bef0e521313558648e",
+      "dependency_count": 219,
+      "verified_dependency_count": 219,
+      "blockers": [],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "a18eacf4638d264c15f4c8315fed1b58736346b52394ccbaeea17e68039cc587",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/manifest.json",
+            "sha256": "a18eacf4638d264c15f4c8315fed1b58736346b52394ccbaeea17e68039cc587",
+            "bytes": 912
+          }
+        },
+        "buildconfig": {
+          "status": "verified",
+          "expected_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          }
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "6fa5208e8ebe84f6a2aa76552cf06c16724707bce217b2de4700629a3364f591",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/config/dependency-lock.json",
+            "sha256": "6fa5208e8ebe84f6a2aa76552cf06c16724707bce217b2de4700629a3364f591",
+            "bytes": 52385
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "original_reproduction": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-original-error-comparison.json",
+        "sha256": "b82f3205cb938c91839f937ae5b7c2f609abfa7ebac271e4f962a15f29bf13bc",
+        "bytes": 1921
+      },
+      "original_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-original-control-receipt.json",
+        "sha256": "5f89fd40a51c3dbe6cb0cf142468351c426b4cfb969bbf21ecaa8003d3c277f2",
+        "bytes": 95879
+      },
+      "installed_version_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-observed-installation-comparison-v2.json",
+        "sha256": "f3fd645663338b4cdc09147370fa4a65c4f8d631349d23aa74e8996ddc2425f7",
+        "bytes": 59271
+      },
+      "execution_template": {
+        "backend": "deb-obs-build",
+        "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+        "wrapper": "/home/han/buildbench-alignment-cache/development-v1/tools/build-case-docker",
+        "case_template": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+        "materials": {
+          "53c30389227d4d16f1108a1df7ae1540c890378318335d1dc7ee95b7257f1f17": "/home/han/buildbench-alignment-cache/sha256/53c30389227d4d16f1108a1df7ae1540c890378318335d1dc7ee95b7257f1f17",
+          "1122c5bab1bdfd046735da1655e7dfe469a115885b6591d77c9ee2df79af5b6d": "/home/han/buildbench-alignment-cache/sha256/1122c5bab1bdfd046735da1655e7dfe469a115885b6591d77c9ee2df79af5b6d",
+          "96b528889794c4134015a63c75050f93d8aecdf5e3f2a20993c1433f4c61b80e": "/home/han/buildbench-alignment-cache/sha256/96b528889794c4134015a63c75050f93d8aecdf5e3f2a20993c1433f4c61b80e",
+          "8d75c9908ab1355524f7b93caf14c6eb5901f92d7bfcc15a919a81bb50a92ca3": "/home/han/buildbench-alignment-cache/sha256/8d75c9908ab1355524f7b93caf14c6eb5901f92d7bfcc15a919a81bb50a92ca3",
+          "200e9d890d9f9975cca9e0110ddad3d7f1336a357cee17922893742c91053114": "/home/han/buildbench-alignment-cache/sha256/200e9d890d9f9975cca9e0110ddad3d7f1336a357cee17922893742c91053114",
+          "9980de14e663e137c3111f339b8e4b10912167e65223b4ab395fc6137db92a57": "/home/han/buildbench-alignment-cache/sha256/9980de14e663e137c3111f339b8e4b10912167e65223b4ab395fc6137db92a57",
+          "e692a0bf2e709b8a46c582a37aed657a03549539e015944987201fc0eeed14e0": "/home/han/buildbench-alignment-cache/sha256/e692a0bf2e709b8a46c582a37aed657a03549539e015944987201fc0eeed14e0",
+          "b82ef485b59eb330ed56bc4afc54c6bd809e158da0019788ff0ba3cbab9d7bf9": "/home/han/buildbench-alignment-cache/sha256/b82ef485b59eb330ed56bc4afc54c6bd809e158da0019788ff0ba3cbab9d7bf9",
+          "543fc0be88d2cf33ada88fe0cf82e1ec3fdcdd56e411dd2958eb3ef6e1a3d2fa": "/home/han/buildbench-alignment-cache/sha256/543fc0be88d2cf33ada88fe0cf82e1ec3fdcdd56e411dd2958eb3ef6e1a3d2fa",
+          "0130c483679210d7dcd1095f6757fed4e499ccb23e243717cdc7c54fc39292e5": "/home/han/buildbench-alignment-cache/sha256/0130c483679210d7dcd1095f6757fed4e499ccb23e243717cdc7c54fc39292e5",
+          "721fcaea1cd4f6748cd3c35b6a16391d164df3882ed55347c5322798ca0d7427": "/home/han/buildbench-alignment-cache/sha256/721fcaea1cd4f6748cd3c35b6a16391d164df3882ed55347c5322798ca0d7427",
+          "377418492b8f90a76245200fdede3a72f9e34149cb71028493ed0cb3e298f265": "/home/han/buildbench-alignment-cache/sha256/377418492b8f90a76245200fdede3a72f9e34149cb71028493ed0cb3e298f265",
+          "09ca4e6efa467e267616d0dbf8586cecc86444860eeabf73353e919a6379c431": "/home/han/buildbench-alignment-cache/sha256/09ca4e6efa467e267616d0dbf8586cecc86444860eeabf73353e919a6379c431",
+          "cc6e99e2eed030867f9d36d867c82ce05c8a00701794c4e19f76ae34cb41e68e": "/home/han/buildbench-alignment-cache/sha256/cc6e99e2eed030867f9d36d867c82ce05c8a00701794c4e19f76ae34cb41e68e",
+          "1e464c41488d154b9f5ca19d2e9ac8b18913ae16e3dca713c3ba0223fae2cccc": "/home/han/buildbench-alignment-cache/sha256/1e464c41488d154b9f5ca19d2e9ac8b18913ae16e3dca713c3ba0223fae2cccc",
+          "1b42d0a7f6c01569ddd9e8e13b25664ff9a038c35b688c8e9f12c476d1b39cfd": "/home/han/buildbench-alignment-cache/sha256/1b42d0a7f6c01569ddd9e8e13b25664ff9a038c35b688c8e9f12c476d1b39cfd",
+          "1eb968fb717640d4661f777a3e1ffb4c4fef956bcd24e1084ff1a7e5ee2f4a03": "/home/han/buildbench-alignment-cache/sha256/1eb968fb717640d4661f777a3e1ffb4c4fef956bcd24e1084ff1a7e5ee2f4a03",
+          "28c8f4b7d4f719dae9d59b3abd8a4a4bc5ac3317be43d86a0caea9c1a36411bd": "/home/han/buildbench-alignment-cache/sha256/28c8f4b7d4f719dae9d59b3abd8a4a4bc5ac3317be43d86a0caea9c1a36411bd",
+          "90f1b6946837071e48938af3c8ad8ed9c4b0b5a04f1c26735540eea4e940cfe1": "/home/han/buildbench-alignment-cache/sha256/90f1b6946837071e48938af3c8ad8ed9c4b0b5a04f1c26735540eea4e940cfe1",
+          "b4bef42afe93036b1010a8b4cb03f0d3e715eed64d0cd88f7a945be40d0316f6": "/home/han/buildbench-alignment-cache/sha256/b4bef42afe93036b1010a8b4cb03f0d3e715eed64d0cd88f7a945be40d0316f6",
+          "44f881cf66bfaac163a6c45b4bfb5e79a40780b96af78bec6e9c58f973b8d7bd": "/home/han/buildbench-alignment-cache/sha256/44f881cf66bfaac163a6c45b4bfb5e79a40780b96af78bec6e9c58f973b8d7bd",
+          "e4f6156b4a6227a5b51882102ae057b53ef5dfb8665894630cb14d5a6b0e6345": "/home/han/buildbench-alignment-cache/sha256/e4f6156b4a6227a5b51882102ae057b53ef5dfb8665894630cb14d5a6b0e6345",
+          "1cdb100746acfe52a41986f289a2cf6f6436749138645e8f5af3ce9fde27defa": "/home/han/buildbench-alignment-cache/sha256/1cdb100746acfe52a41986f289a2cf6f6436749138645e8f5af3ce9fde27defa",
+          "9eef554a5cb2d5a2c68a34efafe47551cfd5f20575c62b617ffb5060953918c2": "/home/han/buildbench-alignment-cache/sha256/9eef554a5cb2d5a2c68a34efafe47551cfd5f20575c62b617ffb5060953918c2",
+          "9d2b4155e35b81710fa183ea4b494da64126d3fc2b11a97c3ed07dfe1455684c": "/home/han/buildbench-alignment-cache/sha256/9d2b4155e35b81710fa183ea4b494da64126d3fc2b11a97c3ed07dfe1455684c",
+          "724d2353fdb85a103019c39487e6e4143874842a194d1e4e17eb9f9440c9c414": "/home/han/buildbench-alignment-cache/sha256/724d2353fdb85a103019c39487e6e4143874842a194d1e4e17eb9f9440c9c414",
+          "0fdc35167a866eb08ebc40eb81904c19f319de19a6c23a20c44fee8bb41f2e6c": "/home/han/buildbench-alignment-cache/sha256/0fdc35167a866eb08ebc40eb81904c19f319de19a6c23a20c44fee8bb41f2e6c",
+          "cffb4a2fb8381a77200a6bfcf3fe5d550bff872daa945ca359b7ee5075418756": "/home/han/buildbench-alignment-cache/sha256/cffb4a2fb8381a77200a6bfcf3fe5d550bff872daa945ca359b7ee5075418756",
+          "948794af56f3f9d4584b78c21c54842b7227fbdb0a38b694ca7664c146a26a79": "/home/han/buildbench-alignment-cache/sha256/948794af56f3f9d4584b78c21c54842b7227fbdb0a38b694ca7664c146a26a79",
+          "74230a67249bd81829a52387cd6874b8ec4b36cda59e1457243c32e041637b59": "/home/han/buildbench-alignment-cache/sha256/74230a67249bd81829a52387cd6874b8ec4b36cda59e1457243c32e041637b59",
+          "7569c7b4ee2f636c2640aa71ea9918d9e7152da86750ec015b4507dc0fa21605": "/home/han/buildbench-alignment-cache/sha256/7569c7b4ee2f636c2640aa71ea9918d9e7152da86750ec015b4507dc0fa21605",
+          "12e73f3c340eda36885b68864b84346bc24b1b60b60a019721d722a04f19633b": "/home/han/buildbench-alignment-cache/sha256/12e73f3c340eda36885b68864b84346bc24b1b60b60a019721d722a04f19633b",
+          "521bdc309168c15662347d4a861ece04d85745dbf9237b1e166d4f90f35c1bb5": "/home/han/buildbench-alignment-cache/sha256/521bdc309168c15662347d4a861ece04d85745dbf9237b1e166d4f90f35c1bb5",
+          "aea80822f615d96234179b948d4f9934950f1e03b4c8676ca0b97caa8e6e581c": "/home/han/buildbench-alignment-cache/sha256/aea80822f615d96234179b948d4f9934950f1e03b4c8676ca0b97caa8e6e581c",
+          "457a683c3209ac30338461b0f3f7641879a4ce15adff15fbcbc20f3430d0c84b": "/home/han/buildbench-alignment-cache/sha256/457a683c3209ac30338461b0f3f7641879a4ce15adff15fbcbc20f3430d0c84b",
+          "a55a14586b7d577f47dab685e386395d92f1ad7522738dcb0636e29dca366601": "/home/han/buildbench-alignment-cache/sha256/a55a14586b7d577f47dab685e386395d92f1ad7522738dcb0636e29dca366601",
+          "1eaaa345f08016adfbb5d28877e06dcd9aee76d2e03592dcc692bf42ab86ff2d": "/home/han/buildbench-alignment-cache/sha256/1eaaa345f08016adfbb5d28877e06dcd9aee76d2e03592dcc692bf42ab86ff2d",
+          "3563c905c330851ebe707ec3ed0604b681e9e76e6c31b86fd913155ab138f98d": "/home/han/buildbench-alignment-cache/sha256/3563c905c330851ebe707ec3ed0604b681e9e76e6c31b86fd913155ab138f98d",
+          "94c0ea402b2e7a0332c8c4e6f6169446bed408276d2725b5832faa9ee3ec5a23": "/home/han/buildbench-alignment-cache/sha256/94c0ea402b2e7a0332c8c4e6f6169446bed408276d2725b5832faa9ee3ec5a23",
+          "36b82c9455c45b4f1b88d07bdf30a1b62a4ad6164595b55254c0def2265ff4d6": "/home/han/buildbench-alignment-cache/sha256/36b82c9455c45b4f1b88d07bdf30a1b62a4ad6164595b55254c0def2265ff4d6",
+          "693080e6d1648f521183c1fa5fcfdd2d357a87f5872511ec12792d9dfe1effdb": "/home/han/buildbench-alignment-cache/sha256/693080e6d1648f521183c1fa5fcfdd2d357a87f5872511ec12792d9dfe1effdb",
+          "28089de02f09dc8910ad0b2fda533bafb11ac731cf2438c172f7738cb5c948a5": "/home/han/buildbench-alignment-cache/sha256/28089de02f09dc8910ad0b2fda533bafb11ac731cf2438c172f7738cb5c948a5",
+          "be895c1a9611905254f818c41092f147f5f2a566f87f1817b5c36d977020bea7": "/home/han/buildbench-alignment-cache/sha256/be895c1a9611905254f818c41092f147f5f2a566f87f1817b5c36d977020bea7",
+          "e9d4c70f5542c94099394c1fb4dfa4982d97da5b26be55b5c469e8d78f542cd7": "/home/han/buildbench-alignment-cache/sha256/e9d4c70f5542c94099394c1fb4dfa4982d97da5b26be55b5c469e8d78f542cd7",
+          "c95cd3dfc71e4fd7501dfc05fce69ef6d6d081e5cfb5f58ed831489445884ecc": "/home/han/buildbench-alignment-cache/sha256/c95cd3dfc71e4fd7501dfc05fce69ef6d6d081e5cfb5f58ed831489445884ecc",
+          "acd52af9a91114f9398a1ae2d5f444689c45605aa9a80b50cfef8349b9d17c15": "/home/han/buildbench-alignment-cache/sha256/acd52af9a91114f9398a1ae2d5f444689c45605aa9a80b50cfef8349b9d17c15",
+          "ff6cdfe734b5bddf6b2d5e3f20d5f2c2196325cb8dfcb57e4e286dfbcff406b1": "/home/han/buildbench-alignment-cache/sha256/ff6cdfe734b5bddf6b2d5e3f20d5f2c2196325cb8dfcb57e4e286dfbcff406b1",
+          "0fcf296b1b63872b99b80191ff748a40a765a90bc615b3d43274f065247fce63": "/home/han/buildbench-alignment-cache/sha256/0fcf296b1b63872b99b80191ff748a40a765a90bc615b3d43274f065247fce63",
+          "877e84e477580bf94e966b3ec66e245233cfc26d1b60c8264c9f5358868a3633": "/home/han/buildbench-alignment-cache/sha256/877e84e477580bf94e966b3ec66e245233cfc26d1b60c8264c9f5358868a3633",
+          "fceae711c92bf1bfbc8bb51a8aedec08664c7dda78a29699ae5ad86a3128c9c3": "/home/han/buildbench-alignment-cache/sha256/fceae711c92bf1bfbc8bb51a8aedec08664c7dda78a29699ae5ad86a3128c9c3",
+          "6d20eef7ea5fdb1e678dc650e5e1068d6d1a09a74274d3f22481c9c9be7a2335": "/home/han/buildbench-alignment-cache/sha256/6d20eef7ea5fdb1e678dc650e5e1068d6d1a09a74274d3f22481c9c9be7a2335",
+          "810bc27b9b3cecab056d80d726de535ca68f00fcd955683bf46674d779f4e710": "/home/han/buildbench-alignment-cache/sha256/810bc27b9b3cecab056d80d726de535ca68f00fcd955683bf46674d779f4e710",
+          "697b4fb9d5380cd63fc03106ecafa8bbcf0f26547421007c11b81b4f2e0ebf1a": "/home/han/buildbench-alignment-cache/sha256/697b4fb9d5380cd63fc03106ecafa8bbcf0f26547421007c11b81b4f2e0ebf1a",
+          "4db2c64ec74f673ed022e92cce7b83d0cbe0b779e02ca60a56ba59ae07754e05": "/home/han/buildbench-alignment-cache/sha256/4db2c64ec74f673ed022e92cce7b83d0cbe0b779e02ca60a56ba59ae07754e05",
+          "eb700292a57bd8ebd0b97cf6163d4a0b1ddff81f62077c8ff684697166a3b5b4": "/home/han/buildbench-alignment-cache/sha256/eb700292a57bd8ebd0b97cf6163d4a0b1ddff81f62077c8ff684697166a3b5b4",
+          "4980417aa60e2a6ca85499d2344843727d985a04b10562c446234037e229054c": "/home/han/buildbench-alignment-cache/sha256/4980417aa60e2a6ca85499d2344843727d985a04b10562c446234037e229054c",
+          "44273c5a4315f3ef76c43d6cf15ff40f4075a787d8d6005d81275c2dc88035e2": "/home/han/buildbench-alignment-cache/sha256/44273c5a4315f3ef76c43d6cf15ff40f4075a787d8d6005d81275c2dc88035e2",
+          "8a027ef1e94c32ec53d11e85953468c4c1bd26cc312d6ada0f7ab37670a9056b": "/home/han/buildbench-alignment-cache/sha256/8a027ef1e94c32ec53d11e85953468c4c1bd26cc312d6ada0f7ab37670a9056b",
+          "a49195147358e6f225c8653cf3a3b42da9aa656c516d1e7a73eeea7b92622183": "/home/han/buildbench-alignment-cache/sha256/a49195147358e6f225c8653cf3a3b42da9aa656c516d1e7a73eeea7b92622183",
+          "c65858cfbe09e19955ebaaf30887cad94be2cb5a931faa5982a6c6389402e7fe": "/home/han/buildbench-alignment-cache/sha256/c65858cfbe09e19955ebaaf30887cad94be2cb5a931faa5982a6c6389402e7fe",
+          "d5383ff032ae5b0dc1434808a0f1814838d0e8fb406b5bb6f3043b4d27f29394": "/home/han/buildbench-alignment-cache/sha256/d5383ff032ae5b0dc1434808a0f1814838d0e8fb406b5bb6f3043b4d27f29394",
+          "86697036d05c956b5b42339bf61ecf3743f7c6fd4d59a67ab16add9a2cd7802a": "/home/han/buildbench-alignment-cache/sha256/86697036d05c956b5b42339bf61ecf3743f7c6fd4d59a67ab16add9a2cd7802a",
+          "36710fbc49150a13f14f1f9c2c8288ee840cf9425f8a609c22fefa6b64eb51c1": "/home/han/buildbench-alignment-cache/sha256/36710fbc49150a13f14f1f9c2c8288ee840cf9425f8a609c22fefa6b64eb51c1",
+          "c21d6b82049c1d4e435264f03edae57dd9f200b571cd1170613deeb6649e75b9": "/home/han/buildbench-alignment-cache/sha256/c21d6b82049c1d4e435264f03edae57dd9f200b571cd1170613deeb6649e75b9",
+          "00d4b7665dd203d637c0a4b76ec7c2f0ae326fa58d48550ebf1143380c82b9ec": "/home/han/buildbench-alignment-cache/sha256/00d4b7665dd203d637c0a4b76ec7c2f0ae326fa58d48550ebf1143380c82b9ec",
+          "19f245320ef4554b205b9607ec24d2d698c8e7f26b7fa716c695e9f0063a24a1": "/home/han/buildbench-alignment-cache/sha256/19f245320ef4554b205b9607ec24d2d698c8e7f26b7fa716c695e9f0063a24a1",
+          "66dbc79b935315b90a201ed3d34a251a61ac67d9fc189092148f1454a5f790dc": "/home/han/buildbench-alignment-cache/sha256/66dbc79b935315b90a201ed3d34a251a61ac67d9fc189092148f1454a5f790dc",
+          "b68860cde7452fc749705653474401d86b471da04536ecff8cb51b32f4712613": "/home/han/buildbench-alignment-cache/sha256/b68860cde7452fc749705653474401d86b471da04536ecff8cb51b32f4712613",
+          "2311de8b66e8b7831f6c984090ed2138eb112c52bfe4a4aa1e9f8110e1ad9353": "/home/han/buildbench-alignment-cache/sha256/2311de8b66e8b7831f6c984090ed2138eb112c52bfe4a4aa1e9f8110e1ad9353",
+          "f63d8f4442ec4d5282b58cc643e57cc2a20ffc06b84e660f8306661c6d523cb2": "/home/han/buildbench-alignment-cache/sha256/f63d8f4442ec4d5282b58cc643e57cc2a20ffc06b84e660f8306661c6d523cb2",
+          "3bfeaf4259eadbb7faa09feee86cd6cad172cd95907d7465afd0eb5aebb5433f": "/home/han/buildbench-alignment-cache/sha256/3bfeaf4259eadbb7faa09feee86cd6cad172cd95907d7465afd0eb5aebb5433f",
+          "0fbbb920bb9b3b24c357cca9035671fcfee5f9ed49175f6145db979406dbc532": "/home/han/buildbench-alignment-cache/sha256/0fbbb920bb9b3b24c357cca9035671fcfee5f9ed49175f6145db979406dbc532",
+          "cddecdf2fd0c1632295cb44b5031ae5f0d992541c7dc0ff7b62a5eea61dc2a05": "/home/han/buildbench-alignment-cache/sha256/cddecdf2fd0c1632295cb44b5031ae5f0d992541c7dc0ff7b62a5eea61dc2a05",
+          "ea9a27e0ebdd0cfc9c750d94f8074f3a35d1f97dcc77ae04c370fb498a6b6db2": "/home/han/buildbench-alignment-cache/sha256/ea9a27e0ebdd0cfc9c750d94f8074f3a35d1f97dcc77ae04c370fb498a6b6db2",
+          "cc37cab5c60bcfe4bbf289a8002f369949a41ed46e8b51a0503a001099370c56": "/home/han/buildbench-alignment-cache/sha256/cc37cab5c60bcfe4bbf289a8002f369949a41ed46e8b51a0503a001099370c56",
+          "124d0c8748a841f279e996298ef8aac69a249e294792f4b5e16dc00496f1d3ac": "/home/han/buildbench-alignment-cache/sha256/124d0c8748a841f279e996298ef8aac69a249e294792f4b5e16dc00496f1d3ac",
+          "b772624a0c82a7b748290efcfd6ebd3ce733e6f9a5a552ebe9dadd828be1caee": "/home/han/buildbench-alignment-cache/sha256/b772624a0c82a7b748290efcfd6ebd3ce733e6f9a5a552ebe9dadd828be1caee",
+          "881171f480dd4f3b939359162214716d29eb135a60604905c0077ccc59153685": "/home/han/buildbench-alignment-cache/sha256/881171f480dd4f3b939359162214716d29eb135a60604905c0077ccc59153685",
+          "fee39a879c6f2f08a7f522c75ad71e18ee6ffafe056fb781336a7dd001ecd7a4": "/home/han/buildbench-alignment-cache/sha256/fee39a879c6f2f08a7f522c75ad71e18ee6ffafe056fb781336a7dd001ecd7a4",
+          "a79be2f6e45823dcc09e04d5e98c88ec88d07d5b8895d05b875a8ade8b345efa": "/home/han/buildbench-alignment-cache/sha256/a79be2f6e45823dcc09e04d5e98c88ec88d07d5b8895d05b875a8ade8b345efa",
+          "3fa566e9f861a08736cbc5a97562d9d6e4f0c00450fbeafcb6d7583423b04a98": "/home/han/buildbench-alignment-cache/sha256/3fa566e9f861a08736cbc5a97562d9d6e4f0c00450fbeafcb6d7583423b04a98",
+          "3f41643a73d2659052c00d1d9c1224a37d4da8660f87efbf5f886ac1b0fa1c04": "/home/han/buildbench-alignment-cache/sha256/3f41643a73d2659052c00d1d9c1224a37d4da8660f87efbf5f886ac1b0fa1c04",
+          "aacfaef0eb68c2a35e54dc1870a89d66694fdf8664f1b20c5ef3c956cd431659": "/home/han/buildbench-alignment-cache/sha256/aacfaef0eb68c2a35e54dc1870a89d66694fdf8664f1b20c5ef3c956cd431659",
+          "44714636901898061c57118646568e3b8c333e7d17a1d40454da1bee84101e9f": "/home/han/buildbench-alignment-cache/sha256/44714636901898061c57118646568e3b8c333e7d17a1d40454da1bee84101e9f",
+          "ce60e446c9cb0e94bb4b4d0fe4f969e772edec250deb186bacf955e4d196548b": "/home/han/buildbench-alignment-cache/sha256/ce60e446c9cb0e94bb4b4d0fe4f969e772edec250deb186bacf955e4d196548b",
+          "508d09720201f533ee98fa139dbf49d7d980a053693809be11609559f81eb2c0": "/home/han/buildbench-alignment-cache/sha256/508d09720201f533ee98fa139dbf49d7d980a053693809be11609559f81eb2c0",
+          "6cd6ffc67c3e0f0ce006e9009dab7ed051d325dd8e49bc69f758d3e514505b0b": "/home/han/buildbench-alignment-cache/sha256/6cd6ffc67c3e0f0ce006e9009dab7ed051d325dd8e49bc69f758d3e514505b0b",
+          "7f79b318fa237d714a436c6bd1d7234c182e7029500d0d59cd34c631ee53af79": "/home/han/buildbench-alignment-cache/sha256/7f79b318fa237d714a436c6bd1d7234c182e7029500d0d59cd34c631ee53af79",
+          "9f94e5f7a93b8fb9ac6beabe8cb5028fe32128846ba4d2c221de433eef34294d": "/home/han/buildbench-alignment-cache/sha256/9f94e5f7a93b8fb9ac6beabe8cb5028fe32128846ba4d2c221de433eef34294d",
+          "738b47dff30c894b468ea82e08e0943fb4bc57be30184c8a0e5afebce4b08229": "/home/han/buildbench-alignment-cache/sha256/738b47dff30c894b468ea82e08e0943fb4bc57be30184c8a0e5afebce4b08229",
+          "77bc7ff3c24fe90a2dd0359ac666931d75d3a0a3170194cd5ffd4c33f1787475": "/home/han/buildbench-alignment-cache/sha256/77bc7ff3c24fe90a2dd0359ac666931d75d3a0a3170194cd5ffd4c33f1787475",
+          "b4f88c91fa6f4c942097be6abfc365fb133c5e147640168cbb7704fd855eac10": "/home/han/buildbench-alignment-cache/sha256/b4f88c91fa6f4c942097be6abfc365fb133c5e147640168cbb7704fd855eac10",
+          "61f1a8ef745643206e6180c7ce68e0717d90cc75ff4116354884b3229aeaffe0": "/home/han/buildbench-alignment-cache/sha256/61f1a8ef745643206e6180c7ce68e0717d90cc75ff4116354884b3229aeaffe0",
+          "b528df40abd889c86134235221bf8f9e2d8c3781cddb1ee29596774bab5d4939": "/home/han/buildbench-alignment-cache/sha256/b528df40abd889c86134235221bf8f9e2d8c3781cddb1ee29596774bab5d4939",
+          "246a7b58094c75d0866d4a2b9fc850b7c19e11ef199944554ea76085b8d2daf6": "/home/han/buildbench-alignment-cache/sha256/246a7b58094c75d0866d4a2b9fc850b7c19e11ef199944554ea76085b8d2daf6",
+          "fe7d7e9f83b280f4fafaaa3852e462f43a9e854bc268e06667da2bf1b3e9d658": "/home/han/buildbench-alignment-cache/sha256/fe7d7e9f83b280f4fafaaa3852e462f43a9e854bc268e06667da2bf1b3e9d658",
+          "55a3127780bff49ce4f5ce18c6aa20e040a4b774dae2fbf9ab38acffaddab3d1": "/home/han/buildbench-alignment-cache/sha256/55a3127780bff49ce4f5ce18c6aa20e040a4b774dae2fbf9ab38acffaddab3d1",
+          "8f7b54340f046af682fc0168723031e6f7cf39694dac172b82cd4e9ec98f98fb": "/home/han/buildbench-alignment-cache/sha256/8f7b54340f046af682fc0168723031e6f7cf39694dac172b82cd4e9ec98f98fb",
+          "d199a77e11701d4d620dd4f62e05740e3072dce893856ea3bbaa6ae9fa19fef1": "/home/han/buildbench-alignment-cache/sha256/d199a77e11701d4d620dd4f62e05740e3072dce893856ea3bbaa6ae9fa19fef1",
+          "8d79d5790deb88b0746d6ba59be782227c1250396879e0095e7bdbb269af7bbb": "/home/han/buildbench-alignment-cache/sha256/8d79d5790deb88b0746d6ba59be782227c1250396879e0095e7bdbb269af7bbb",
+          "845ad3e47bc5f69ce34eaca37db427c125e6d5adc9e6b20bedd6b53926392503": "/home/han/buildbench-alignment-cache/sha256/845ad3e47bc5f69ce34eaca37db427c125e6d5adc9e6b20bedd6b53926392503",
+          "c736191ac68a5400eb75fbb8fe27d13119ba996ea14141feb39f945e35725c04": "/home/han/buildbench-alignment-cache/sha256/c736191ac68a5400eb75fbb8fe27d13119ba996ea14141feb39f945e35725c04",
+          "cb26a66febdb1906b37235cc50a2e8bc73298b4ebf09af89eba976c802084c86": "/home/han/buildbench-alignment-cache/sha256/cb26a66febdb1906b37235cc50a2e8bc73298b4ebf09af89eba976c802084c86",
+          "2402ac51ebc760799b01f3fd4933126c5eb446e5b043832601fb589f5e50c363": "/home/han/buildbench-alignment-cache/sha256/2402ac51ebc760799b01f3fd4933126c5eb446e5b043832601fb589f5e50c363",
+          "1191622e56aca7f62c2610d988e3788823f929c91253f59c2d5daebde0619e28": "/home/han/buildbench-alignment-cache/sha256/1191622e56aca7f62c2610d988e3788823f929c91253f59c2d5daebde0619e28",
+          "8aa700e02a1cc1b6ef52ae0407280748a68b4aedcd0eb849ca5d3870ef0a3978": "/home/han/buildbench-alignment-cache/sha256/8aa700e02a1cc1b6ef52ae0407280748a68b4aedcd0eb849ca5d3870ef0a3978",
+          "64a5e269e6174e8eee702052a6d8fa8760e307bb6cf37ed1bf05c3ef7159adde": "/home/han/buildbench-alignment-cache/sha256/64a5e269e6174e8eee702052a6d8fa8760e307bb6cf37ed1bf05c3ef7159adde",
+          "f9102fef05bbb924419184334de7fde3f6397e4effef4fecdc9fbfdba9974f1d": "/home/han/buildbench-alignment-cache/sha256/f9102fef05bbb924419184334de7fde3f6397e4effef4fecdc9fbfdba9974f1d",
+          "da1da9da633a87e5182bc0240899456f622bd69fc436b0000bd5b3a1d1be649c": "/home/han/buildbench-alignment-cache/sha256/da1da9da633a87e5182bc0240899456f622bd69fc436b0000bd5b3a1d1be649c",
+          "c6dfd3e532a002e28a47a87a5c79b1173d63574f9392267dab97c3ec7a5c08ae": "/home/han/buildbench-alignment-cache/sha256/c6dfd3e532a002e28a47a87a5c79b1173d63574f9392267dab97c3ec7a5c08ae",
+          "940daf78ee0229549b4eabc92ffd79dd038ed96a44e2e912305a23540cf22a0a": "/home/han/buildbench-alignment-cache/sha256/940daf78ee0229549b4eabc92ffd79dd038ed96a44e2e912305a23540cf22a0a",
+          "f36adb2eae9c28254b5a36e53e7d2db32cc89d7527608ae026b98377b867c3ef": "/home/han/buildbench-alignment-cache/sha256/f36adb2eae9c28254b5a36e53e7d2db32cc89d7527608ae026b98377b867c3ef",
+          "cfd1409fff54f3c95d75a867ef1bb78bbab6b703488b357edc55bcd21c6f4e1b": "/home/han/buildbench-alignment-cache/sha256/cfd1409fff54f3c95d75a867ef1bb78bbab6b703488b357edc55bcd21c6f4e1b",
+          "49f70885e61380eb0aa9bb4809801d97426e208359863000777a192011433e19": "/home/han/buildbench-alignment-cache/sha256/49f70885e61380eb0aa9bb4809801d97426e208359863000777a192011433e19",
+          "2ce458967d6769373eeffce40b7031772078bbb1e0a6dcb5f381f4de089fb1d7": "/home/han/buildbench-alignment-cache/sha256/2ce458967d6769373eeffce40b7031772078bbb1e0a6dcb5f381f4de089fb1d7",
+          "fc241318ebeaacd8a6d4fe27ac877596296946e17b4a95dd517f3c159150997f": "/home/han/buildbench-alignment-cache/sha256/fc241318ebeaacd8a6d4fe27ac877596296946e17b4a95dd517f3c159150997f",
+          "2d53eaff059eff15e2df772b122c16948dc5e941401262860cc4f9bc156f72ae": "/home/han/buildbench-alignment-cache/sha256/2d53eaff059eff15e2df772b122c16948dc5e941401262860cc4f9bc156f72ae",
+          "ac9b54d0feb840345060c74fb687675c5e1eb2b195effafae38c5f9991041e98": "/home/han/buildbench-alignment-cache/sha256/ac9b54d0feb840345060c74fb687675c5e1eb2b195effafae38c5f9991041e98",
+          "8f1c46e7d3f5102a5e4fdca7c949728a343ba71c2a7c124118df2c13d4c444f7": "/home/han/buildbench-alignment-cache/sha256/8f1c46e7d3f5102a5e4fdca7c949728a343ba71c2a7c124118df2c13d4c444f7",
+          "f8df6b8178144608fc3450b262482a9e7dd58ed0d63cdcb5e610f78dbee722e6": "/home/han/buildbench-alignment-cache/sha256/f8df6b8178144608fc3450b262482a9e7dd58ed0d63cdcb5e610f78dbee722e6",
+          "8d3647a69c054a1fb248297ea324e70fe9fdead4b47c78129d06a832865562c6": "/home/han/buildbench-alignment-cache/sha256/8d3647a69c054a1fb248297ea324e70fe9fdead4b47c78129d06a832865562c6",
+          "ff6df9a35cf99eb009c707faa825901c09ef59da95599f9af94a7f3824d40cb3": "/home/han/buildbench-alignment-cache/sha256/ff6df9a35cf99eb009c707faa825901c09ef59da95599f9af94a7f3824d40cb3",
+          "6b2f438231dec9e15622f5608b7925489c0f7489b61621d75176ffe85d3bcafd": "/home/han/buildbench-alignment-cache/sha256/6b2f438231dec9e15622f5608b7925489c0f7489b61621d75176ffe85d3bcafd",
+          "941ca0b2e73d26522f75a801b1bf529afa5ceb2ac9b00cbf324b59f474cae813": "/home/han/buildbench-alignment-cache/sha256/941ca0b2e73d26522f75a801b1bf529afa5ceb2ac9b00cbf324b59f474cae813",
+          "ffdc36247e5fc96ba3fca5a9448856c9327e93631ce5646acd9fffd286d10de3": "/home/han/buildbench-alignment-cache/sha256/ffdc36247e5fc96ba3fca5a9448856c9327e93631ce5646acd9fffd286d10de3",
+          "624e72cf7eb627a9531f5fe9891ba09bb6124f7a8a16769a263bc8609dd270a0": "/home/han/buildbench-alignment-cache/sha256/624e72cf7eb627a9531f5fe9891ba09bb6124f7a8a16769a263bc8609dd270a0",
+          "88a1b3ddab07eed68b7c018c25b0a0127f3bc4767e16192f6ff7fb95ddc2b98f": "/home/han/buildbench-alignment-cache/sha256/88a1b3ddab07eed68b7c018c25b0a0127f3bc4767e16192f6ff7fb95ddc2b98f",
+          "6da09e685e5587f8873f662b007de45f75424fb33d2c4a51837380e683d33c7e": "/home/han/buildbench-alignment-cache/sha256/6da09e685e5587f8873f662b007de45f75424fb33d2c4a51837380e683d33c7e",
+          "7657e7b4be5ca352a0e5c8a48c45e2e7872849cb0a0bccc8e0bd1d91ffdef197": "/home/han/buildbench-alignment-cache/sha256/7657e7b4be5ca352a0e5c8a48c45e2e7872849cb0a0bccc8e0bd1d91ffdef197",
+          "e93aa448fe708a4bbfcc40b2a8cab6f5f88896174a301caab2719f734e08a621": "/home/han/buildbench-alignment-cache/sha256/e93aa448fe708a4bbfcc40b2a8cab6f5f88896174a301caab2719f734e08a621",
+          "cfeef478f96ace59617f4f93c2497776b98a33c99bf3602af46844ccf9cba9d3": "/home/han/buildbench-alignment-cache/sha256/cfeef478f96ace59617f4f93c2497776b98a33c99bf3602af46844ccf9cba9d3",
+          "72de788f01dd3fe3fe874efd48d12c681b0decad0d4e1efbe9127e5b6fef4159": "/home/han/buildbench-alignment-cache/sha256/72de788f01dd3fe3fe874efd48d12c681b0decad0d4e1efbe9127e5b6fef4159",
+          "71f220f798edc1e80f58645bdfb813d0edb98e81556b38823bc18908536ca022": "/home/han/buildbench-alignment-cache/sha256/71f220f798edc1e80f58645bdfb813d0edb98e81556b38823bc18908536ca022",
+          "762a417d0d7333c40f31d465689fb57d002bf50212347448f1b487058076052f": "/home/han/buildbench-alignment-cache/sha256/762a417d0d7333c40f31d465689fb57d002bf50212347448f1b487058076052f",
+          "6e2741ffee20063046690ad9dfc6612928b743723628f0731cc9df4da5b2d604": "/home/han/buildbench-alignment-cache/sha256/6e2741ffee20063046690ad9dfc6612928b743723628f0731cc9df4da5b2d604",
+          "8a9974ac520f67c561301ad0fa51d7d8ba635f307ff765579dbd34097260a3a2": "/home/han/buildbench-alignment-cache/sha256/8a9974ac520f67c561301ad0fa51d7d8ba635f307ff765579dbd34097260a3a2",
+          "166e1162c3e86facf11bd31a3e10ffa67641f9ac295bc8e72e6cdfc494fc64c3": "/home/han/buildbench-alignment-cache/sha256/166e1162c3e86facf11bd31a3e10ffa67641f9ac295bc8e72e6cdfc494fc64c3",
+          "d965c9aaf316da69ce7d74697cd606263b7acbefe7602a86671cafc4c9d28162": "/home/han/buildbench-alignment-cache/sha256/d965c9aaf316da69ce7d74697cd606263b7acbefe7602a86671cafc4c9d28162",
+          "c11899f1b516ba8ddf6d590af2bea4adf4e97863347af2c115a41c6a03e0a748": "/home/han/buildbench-alignment-cache/sha256/c11899f1b516ba8ddf6d590af2bea4adf4e97863347af2c115a41c6a03e0a748",
+          "3155f3d4cabd46f11d7bb1f1427ad76bd62abcc51ca4afef18760bd998dc95fc": "/home/han/buildbench-alignment-cache/sha256/3155f3d4cabd46f11d7bb1f1427ad76bd62abcc51ca4afef18760bd998dc95fc",
+          "704dc7268f7751e3ae34db684dd0ac4dbb1578b7ab677cc8b650781888505900": "/home/han/buildbench-alignment-cache/sha256/704dc7268f7751e3ae34db684dd0ac4dbb1578b7ab677cc8b650781888505900",
+          "63b000454552231851faf6d94db7ea1b66db6c67496872c384e846371c1c3348": "/home/han/buildbench-alignment-cache/sha256/63b000454552231851faf6d94db7ea1b66db6c67496872c384e846371c1c3348",
+          "82feb27c5a3753d1252c607d3db6b59185a429e39de4a821feb812c59165d412": "/home/han/buildbench-alignment-cache/sha256/82feb27c5a3753d1252c607d3db6b59185a429e39de4a821feb812c59165d412",
+          "e83f695339a6b6b691ccfe11e50a54693606371d294351bdeaaedf2fcc1ba09a": "/home/han/buildbench-alignment-cache/sha256/e83f695339a6b6b691ccfe11e50a54693606371d294351bdeaaedf2fcc1ba09a",
+          "9f631dd658cf253c4a0016d17072056218d8f839383fb41c28fbba1f860364d4": "/home/han/buildbench-alignment-cache/sha256/9f631dd658cf253c4a0016d17072056218d8f839383fb41c28fbba1f860364d4",
+          "06520f031a2d209161dde39c0bf532029cf8fc9db68b6ea2d1dead65c1b94693": "/home/han/buildbench-alignment-cache/sha256/06520f031a2d209161dde39c0bf532029cf8fc9db68b6ea2d1dead65c1b94693",
+          "51fd16f608efa710c987e4b071ffba0bec63a9ac8e55eddd5770f5e5252edc09": "/home/han/buildbench-alignment-cache/sha256/51fd16f608efa710c987e4b071ffba0bec63a9ac8e55eddd5770f5e5252edc09",
+          "88c2002dc120e663d20d10600c3a073ac30fbfdb869aeb7d10417133330b1316": "/home/han/buildbench-alignment-cache/sha256/88c2002dc120e663d20d10600c3a073ac30fbfdb869aeb7d10417133330b1316",
+          "dfade840c92b25902f49a469aff7fd154a596858b32b3ec9c1feb1b609f55099": "/home/han/buildbench-alignment-cache/sha256/dfade840c92b25902f49a469aff7fd154a596858b32b3ec9c1feb1b609f55099",
+          "0d3325d0aba94c076e65ee9cca9aa2964bf45ef52e2730e6e8a7616237950f09": "/home/han/buildbench-alignment-cache/sha256/0d3325d0aba94c076e65ee9cca9aa2964bf45ef52e2730e6e8a7616237950f09",
+          "1eadb4950d166766b974bc98f8167cd94705503aa73d2ad3b1543d802892967c": "/home/han/buildbench-alignment-cache/sha256/1eadb4950d166766b974bc98f8167cd94705503aa73d2ad3b1543d802892967c",
+          "e4b9659ec7ba5c8d15fc12514589ed9b79c71ce1e9d81d2bd2b9bff320bf7b96": "/home/han/buildbench-alignment-cache/sha256/e4b9659ec7ba5c8d15fc12514589ed9b79c71ce1e9d81d2bd2b9bff320bf7b96",
+          "b96c6b40ee2388bd51341cb11c0f1d5bcca29b9180b6e3a77a06b881f2913f7e": "/home/han/buildbench-alignment-cache/sha256/b96c6b40ee2388bd51341cb11c0f1d5bcca29b9180b6e3a77a06b881f2913f7e",
+          "bb60d1049ed3d7838b395785cab09f2210c04878fcae9391ea3499f62d04ec2d": "/home/han/buildbench-alignment-cache/sha256/bb60d1049ed3d7838b395785cab09f2210c04878fcae9391ea3499f62d04ec2d",
+          "0ab2748fce09293ca2c4c1214460409f834be1736ec1b1841927302efd8fa9da": "/home/han/buildbench-alignment-cache/sha256/0ab2748fce09293ca2c4c1214460409f834be1736ec1b1841927302efd8fa9da",
+          "d47b019f21865a9692e361d260e96a3234fd934cee37026dad8f41228d9363d8": "/home/han/buildbench-alignment-cache/sha256/d47b019f21865a9692e361d260e96a3234fd934cee37026dad8f41228d9363d8",
+          "bc5ee97d14957c5f1dda584a46675b6abba444a012537054c9796c2d8f5f4a46": "/home/han/buildbench-alignment-cache/sha256/bc5ee97d14957c5f1dda584a46675b6abba444a012537054c9796c2d8f5f4a46",
+          "c9ade97d30da523da030c3b68301e68f8e6b99544d6840456c57bb1d2519eef1": "/home/han/buildbench-alignment-cache/sha256/c9ade97d30da523da030c3b68301e68f8e6b99544d6840456c57bb1d2519eef1",
+          "69add85ae2ec752ec7fd1551632da8ad29a8e54db6737f27318bda1bf8701992": "/home/han/buildbench-alignment-cache/sha256/69add85ae2ec752ec7fd1551632da8ad29a8e54db6737f27318bda1bf8701992",
+          "403a6e2dcf15b8b5bd62eb62eb95166a842f7c7222f7f6e546a169d0977cff0d": "/home/han/buildbench-alignment-cache/sha256/403a6e2dcf15b8b5bd62eb62eb95166a842f7c7222f7f6e546a169d0977cff0d",
+          "09ee28588a1fb5613ddc6c26a992d5a76931b3cf22c022930da413a5e580599e": "/home/han/buildbench-alignment-cache/sha256/09ee28588a1fb5613ddc6c26a992d5a76931b3cf22c022930da413a5e580599e",
+          "11a83260542e05aebbbafce9164d594287d2584be80972e08708528fe06f80d3": "/home/han/buildbench-alignment-cache/sha256/11a83260542e05aebbbafce9164d594287d2584be80972e08708528fe06f80d3",
+          "67d95fddd478ae21a61413ddb9ead2c1cbac69bfdadd60e615b73ccf684a793f": "/home/han/buildbench-alignment-cache/sha256/67d95fddd478ae21a61413ddb9ead2c1cbac69bfdadd60e615b73ccf684a793f",
+          "6c8f3a7d3e112aeb44915950effaa62bfbb6f5ec3d28bb836c0523ae94588b48": "/home/han/buildbench-alignment-cache/sha256/6c8f3a7d3e112aeb44915950effaa62bfbb6f5ec3d28bb836c0523ae94588b48",
+          "3d3cf778557b21d2f8d790887911b12e91b7c47ece7418ddc28b2201449df97b": "/home/han/buildbench-alignment-cache/sha256/3d3cf778557b21d2f8d790887911b12e91b7c47ece7418ddc28b2201449df97b",
+          "bc6a7bf1d5122b80b409bf63e38c2cfaa149028eaac8110d57e1f255337de10c": "/home/han/buildbench-alignment-cache/sha256/bc6a7bf1d5122b80b409bf63e38c2cfaa149028eaac8110d57e1f255337de10c",
+          "484f18efb58fbfb74e0f91c662efc70d05e449ae0aeb298630e642aab2f01836": "/home/han/buildbench-alignment-cache/sha256/484f18efb58fbfb74e0f91c662efc70d05e449ae0aeb298630e642aab2f01836",
+          "ceba8af1c24b33c5000c4d3165de1ed9597a88a0f16eeceb00d518dc5e599d31": "/home/han/buildbench-alignment-cache/sha256/ceba8af1c24b33c5000c4d3165de1ed9597a88a0f16eeceb00d518dc5e599d31",
+          "a2746e8c1ae8b1ced2312304e8bd5e3aaabd504377480e743b0edff7b96da6fa": "/home/han/buildbench-alignment-cache/sha256/a2746e8c1ae8b1ced2312304e8bd5e3aaabd504377480e743b0edff7b96da6fa",
+          "771c4e77f06c306b55759d88d5efc64fd438e79a8001a6e107311b193b065564": "/home/han/buildbench-alignment-cache/sha256/771c4e77f06c306b55759d88d5efc64fd438e79a8001a6e107311b193b065564",
+          "e5af8cc79ce2cd14a716922f7936d2a7c26d1e90642aaa7810afe4fcdc1cf2dc": "/home/han/buildbench-alignment-cache/sha256/e5af8cc79ce2cd14a716922f7936d2a7c26d1e90642aaa7810afe4fcdc1cf2dc",
+          "736ea1f54f5a25b770f18135560c4d1c346c2943e0a431d1d3ee09ee1a9d60e9": "/home/han/buildbench-alignment-cache/sha256/736ea1f54f5a25b770f18135560c4d1c346c2943e0a431d1d3ee09ee1a9d60e9",
+          "7456eb72e9a63673a47e3940527dbdc97838c3ae25ffc70a8f16767d2a8f1229": "/home/han/buildbench-alignment-cache/sha256/7456eb72e9a63673a47e3940527dbdc97838c3ae25ffc70a8f16767d2a8f1229",
+          "32ebc6e37ef24f31d92add8f10e52ff7fe7356bb63ec83cc12f4fe7d12cd3fc8": "/home/han/buildbench-alignment-cache/sha256/32ebc6e37ef24f31d92add8f10e52ff7fe7356bb63ec83cc12f4fe7d12cd3fc8",
+          "95d69d72bfe9820af5861efb3a3f79f3de9a20bfc6fa1781db916f05b064ea28": "/home/han/buildbench-alignment-cache/sha256/95d69d72bfe9820af5861efb3a3f79f3de9a20bfc6fa1781db916f05b064ea28",
+          "289e2ba75f458b489435530e6c17e45101556330f1e74adb8ae3da3674419b15": "/home/han/buildbench-alignment-cache/sha256/289e2ba75f458b489435530e6c17e45101556330f1e74adb8ae3da3674419b15",
+          "988fb59de6a0a313844277e8a6e45d3dc16f5ea75a603a46b16b936426f0ac65": "/home/han/buildbench-alignment-cache/sha256/988fb59de6a0a313844277e8a6e45d3dc16f5ea75a603a46b16b936426f0ac65",
+          "2e592c764997ee7115aa7bc0de1368a41722de0655cb9c637b041011931b5d07": "/home/han/buildbench-alignment-cache/sha256/2e592c764997ee7115aa7bc0de1368a41722de0655cb9c637b041011931b5d07",
+          "fea596011f58fb8c62c57abdab201d3b0fd8fa43b620654179151e3dd93b93f2": "/home/han/buildbench-alignment-cache/sha256/fea596011f58fb8c62c57abdab201d3b0fd8fa43b620654179151e3dd93b93f2",
+          "b26ea1af3290cde59c4c4d321be22c78c7de8976b6f0421b6c041be980308d0d": "/home/han/buildbench-alignment-cache/sha256/b26ea1af3290cde59c4c4d321be22c78c7de8976b6f0421b6c041be980308d0d",
+          "71cf4300213c7ce65deadf37a21dc250d8162cdf1e41d7fda1e279a390051169": "/home/han/buildbench-alignment-cache/sha256/71cf4300213c7ce65deadf37a21dc250d8162cdf1e41d7fda1e279a390051169",
+          "be922c97f18e2a213a5cfbe7f802b0b7aad17af434b2404b527ad4dfa5d3ec19": "/home/han/buildbench-alignment-cache/sha256/be922c97f18e2a213a5cfbe7f802b0b7aad17af434b2404b527ad4dfa5d3ec19",
+          "1b2a93020593c9e94a25f750ce442da5a6e8ff48a20f52cec92dfc3fa35336d8": "/home/han/buildbench-alignment-cache/sha256/1b2a93020593c9e94a25f750ce442da5a6e8ff48a20f52cec92dfc3fa35336d8",
+          "0a94a614f3bbfbc6169c2a8d9150e4881915f86d1a29856d4881c95c79523bfd": "/home/han/buildbench-alignment-cache/sha256/0a94a614f3bbfbc6169c2a8d9150e4881915f86d1a29856d4881c95c79523bfd",
+          "23ac3e99b0c2cd0179a7f40fa5a24248345e16c515f222164dad2a638b4f04cf": "/home/han/buildbench-alignment-cache/sha256/23ac3e99b0c2cd0179a7f40fa5a24248345e16c515f222164dad2a638b4f04cf",
+          "184a61e14c3008a250aa639df938331e38d94778ddf5e8f8bb9182c76fee846c": "/home/han/buildbench-alignment-cache/sha256/184a61e14c3008a250aa639df938331e38d94778ddf5e8f8bb9182c76fee846c",
+          "c7fed2763b58cec1bc2749e696629ea57aac1d2aa2e231f90ccb16a8a61b16a6": "/home/han/buildbench-alignment-cache/sha256/c7fed2763b58cec1bc2749e696629ea57aac1d2aa2e231f90ccb16a8a61b16a6",
+          "2472fb67f967e00f25ddcd2ce078a6ade57abcf560aed0a9b2754d888439c12f": "/home/han/buildbench-alignment-cache/sha256/2472fb67f967e00f25ddcd2ce078a6ade57abcf560aed0a9b2754d888439c12f",
+          "78ec73870341e522ea771dc34278b68019d5ca604589e4dc77a9b66fc06eadb9": "/home/han/buildbench-alignment-cache/sha256/78ec73870341e522ea771dc34278b68019d5ca604589e4dc77a9b66fc06eadb9",
+          "d6971244e4bd4518e0456305d6f4c1e02e2c8097181eecf316facc9f2ac8e1e7": "/home/han/buildbench-alignment-cache/sha256/d6971244e4bd4518e0456305d6f4c1e02e2c8097181eecf316facc9f2ac8e1e7",
+          "73aea4eef18e9960e04ea2de58c3ee1bb552af6c1dc889ab33c6c896d3387c97": "/home/han/buildbench-alignment-cache/sha256/73aea4eef18e9960e04ea2de58c3ee1bb552af6c1dc889ab33c6c896d3387c97",
+          "a993af16a8ccdcefaf75eef360f295f8a3a91a78fd5e5ea1e3fd4f2376df6615": "/home/han/buildbench-alignment-cache/sha256/a993af16a8ccdcefaf75eef360f295f8a3a91a78fd5e5ea1e3fd4f2376df6615",
+          "d1f35ba9cc2b1a12d8b85aae2c8262ecef4d2cee09c56e6f9305efbcdf5b8ef8": "/home/han/buildbench-alignment-cache/sha256/d1f35ba9cc2b1a12d8b85aae2c8262ecef4d2cee09c56e6f9305efbcdf5b8ef8",
+          "78b63b1f3a106f5fcef3a9956ac9e23f051339ad5786bee461d19ef449836ff5": "/home/han/buildbench-alignment-cache/sha256/78b63b1f3a106f5fcef3a9956ac9e23f051339ad5786bee461d19ef449836ff5",
+          "add0facab80cf1ddbca2ed8f314edb51fa521061e0cfcfab65b3236956006572": "/home/han/buildbench-alignment-cache/sha256/add0facab80cf1ddbca2ed8f314edb51fa521061e0cfcfab65b3236956006572",
+          "ade3df4e82f3e13b6f0248d06d0652646c39f4dbb97b2cf470d04fbec30acb2a": "/home/han/buildbench-alignment-cache/sha256/ade3df4e82f3e13b6f0248d06d0652646c39f4dbb97b2cf470d04fbec30acb2a",
+          "f01db9b073c3fbbab986247184cb8f6f5480424b4a7d0f096e200953a54ca3d1": "/home/han/buildbench-alignment-cache/sha256/f01db9b073c3fbbab986247184cb8f6f5480424b4a7d0f096e200953a54ca3d1",
+          "e39822d3f8633220093c0353e9aa92caba541e282aef9214fa85e2f107a4b397": "/home/han/buildbench-alignment-cache/sha256/e39822d3f8633220093c0353e9aa92caba541e282aef9214fa85e2f107a4b397",
+          "3deb4c4b2ba558e494f2a86ca4d04545b261f295bd5816d939060864355f8962": "/home/han/buildbench-alignment-cache/sha256/3deb4c4b2ba558e494f2a86ca4d04545b261f295bd5816d939060864355f8962",
+          "1af46dbc6b00bbcff8b5e72eeedbb2bafdec48bf0d470ce461c1e453c2ecdfe8": "/home/han/buildbench-alignment-cache/sha256/1af46dbc6b00bbcff8b5e72eeedbb2bafdec48bf0d470ce461c1e453c2ecdfe8",
+          "ef70b4a8cccf414f4485b07474a1eba683b5906cb0bff98034f566c035f8cc4a": "/home/han/buildbench-alignment-cache/sha256/ef70b4a8cccf414f4485b07474a1eba683b5906cb0bff98034f566c035f8cc4a",
+          "ddcc43ce1ca6436b7b7f4a8078aa019f9547539d346c8a0716e134ff37274edd": "/home/han/buildbench-alignment-cache/sha256/ddcc43ce1ca6436b7b7f4a8078aa019f9547539d346c8a0716e134ff37274edd",
+          "0765957cb0d39763fdb3fce1f097f41096eee13bdeed5e346f49ebe0ea24832b": "/home/han/buildbench-alignment-cache/sha256/0765957cb0d39763fdb3fce1f097f41096eee13bdeed5e346f49ebe0ea24832b",
+          "50769946d1849fedae36244684a876e7af890d1c3d5632c916c0fd31f3286dcf": "/home/han/buildbench-alignment-cache/sha256/50769946d1849fedae36244684a876e7af890d1c3d5632c916c0fd31f3286dcf",
+          "1df0c7cac8217b3316782d2dcfae8bd66700d34fe0eb8f08baae83e6fe74ec7d": "/home/han/buildbench-alignment-cache/sha256/1df0c7cac8217b3316782d2dcfae8bd66700d34fe0eb8f08baae83e6fe74ec7d",
+          "1962234c57e9ea17733b9222068c25926bdc558a2ecbded018eabf980d613d9d": "/home/han/buildbench-alignment-cache/sha256/1962234c57e9ea17733b9222068c25926bdc558a2ecbded018eabf980d613d9d",
+          "beb041e53740a7720e4289f0caf3e418469951cd66bb5efbefb298e6b016a187": "/home/han/buildbench-alignment-cache/sha256/beb041e53740a7720e4289f0caf3e418469951cd66bb5efbefb298e6b016a187",
+          "a78d02935f6107a12d3d349c25ce4f92fcdcbf6b65e37f1f5a13a9054b5b9e94": "/home/han/buildbench-alignment-cache/sha256/a78d02935f6107a12d3d349c25ce4f92fcdcbf6b65e37f1f5a13a9054b5b9e94",
+          "447c6d8f7624a3d728a12232440d3f10e6e53bbf60cc202b7beb8a3bc9f7acc9": "/home/han/buildbench-alignment-cache/sha256/447c6d8f7624a3d728a12232440d3f10e6e53bbf60cc202b7beb8a3bc9f7acc9",
+          "cb871eba3078dbfe67770e9b8c2087cf568f06769611360a7de293a806f266c5": "/home/han/buildbench-alignment-cache/sha256/cb871eba3078dbfe67770e9b8c2087cf568f06769611360a7de293a806f266c5",
+          "68fa82f5a319ffe48f51ea874117be3d6781c5f6b2ac4f172485fa690ebde4a3": "/home/han/buildbench-alignment-cache/sha256/68fa82f5a319ffe48f51ea874117be3d6781c5f6b2ac4f172485fa690ebde4a3",
+          "d6e4ef9e5793a271764209047ebb78970404b035fd1490cb513302744cfe9a25": "/home/han/buildbench-alignment-cache/sha256/d6e4ef9e5793a271764209047ebb78970404b035fd1490cb513302744cfe9a25",
+          "acc4bbd9d9ad25c9cef9334d9ecefbfae690f80ee15bbea941076e01cb0026ac": "/home/han/buildbench-alignment-cache/sha256/acc4bbd9d9ad25c9cef9334d9ecefbfae690f80ee15bbea941076e01cb0026ac",
+          "0d0e7ed6b112f5d03eabf3c7eb01ebdacf9c57714b279e90495cfc58c8c4520f": "/home/han/buildbench-alignment-cache/sha256/0d0e7ed6b112f5d03eabf3c7eb01ebdacf9c57714b279e90495cfc58c8c4520f",
+          "43bed2d23b2005c0690017d7bf8c332d0fd73fea18be245bd838a3fe104c93ad": "/home/han/buildbench-alignment-cache/sha256/43bed2d23b2005c0690017d7bf8c332d0fd73fea18be245bd838a3fe104c93ad",
+          "6b18d7a41d201b3c0a84f1d93fa46e9024503ff6c83738f1dcbd0eec34e50466": "/home/han/buildbench-alignment-cache/sha256/6b18d7a41d201b3c0a84f1d93fa46e9024503ff6c83738f1dcbd0eec34e50466",
+          "92f3521e432fd474a1ab814dca3799ea227e0ef8695e1336b2a3ccc6a6e55afd": "/home/han/buildbench-alignment-cache/sha256/92f3521e432fd474a1ab814dca3799ea227e0ef8695e1336b2a3ccc6a6e55afd",
+          "6b5dff988d74cc9b52eaca0c2f843f2330dcdccf981f88d8181009dd3881a7ba": "/home/han/buildbench-alignment-cache/sha256/6b5dff988d74cc9b52eaca0c2f843f2330dcdccf981f88d8181009dd3881a7ba",
+          "52449467942cc943d651fd16867014e9339f3657935fc09b75b3347aa5a78066": "/home/han/buildbench-alignment-cache/sha256/52449467942cc943d651fd16867014e9339f3657935fc09b75b3347aa5a78066"
+        },
+        "cpus": 2,
+        "memory": "8g",
+        "pids": 2048,
+        "runtime_code": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+            "sha256": "adf30dbf7a195fc6eee767bf39dbcea5a5f58266935ad6be0c35404b8cc09786",
+            "bytes": 26031
+          },
+          {
+            "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+            "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+            "bytes": 13114
+          },
+          {
+            "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+            "sha256": "4de09e81eef52373881aeaf0ba565faa45c514e99cb8db3848b53bb92ce03768",
+            "bytes": 9650
+          },
+          {
+            "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+            "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+            "bytes": 6350
+          },
+          {
+            "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+            "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+            "bytes": 8930
+          }
+        ],
+        "source_sha256": "70330627b951e0cab664e4f9219c0cd34beeadae1e8d639bc2e4113fc7bcc469"
+      },
+      "limits": [
+        "same2 missing symbol failure reproduced; source remains unfixed",
+        "offline pool and full186-entry install/keeping version log verified, no post-cleanup filesystem payload dump",
+        "local resources/emulation and exact official timer boundary differences remain"
+      ],
+      "model_repair_status": "interrupted_host_audit_artifacts_verified_quality_review_required",
+      "candidate_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
+        "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
+        "bytes": 1883
+      },
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5427f93e7a8244cf4d546ac175077677fe1d35789c33a8bf1c04783ad70f44ca",
+      "dependency_count": 215,
+      "verified_dependency_count": 171,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 44 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "d7b5bdbf7e1c9c5eb9405d61ff87cfd5a5790ecbfd2e6c3a7cf7d4ac01e8fe5f",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/manifest.json",
+            "sha256": "d7b5bdbf7e1c9c5eb9405d61ff87cfd5a5790ecbfd2e6c3a7cf7d4ac01e8fe5f",
+            "bytes": 900
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "37b1486448cf6cab07b4fe1b4d5ce6dea40d1284cfcfb9f41eb41c95c1385902"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "4c740481c5361017a02bdafab17d3425acb2d0bfd072d986fd23ce6d753cd3ff",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/config/dependency-lock.json",
+            "sha256": "4c740481c5361017a02bdafab17d3425acb2d0bfd072d986fd23ce6d753cd3ff",
+            "bytes": 51590
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "f068897f747add2b4dbb584cc7d86c58bca33b8b43d09e7ce127c39b46994580",
+      "dependency_count": 423,
+      "verified_dependency_count": 3,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 420 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "1104c29b8094f251e56145171ef272c4902254e266b7619f55f9ae1b81fa6799",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/manifest.json",
+            "sha256": "1104c29b8094f251e56145171ef272c4902254e266b7619f55f9ae1b81fa6799",
+            "bytes": 944
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "0b71302069208c25d6f94572813deb47d04a94126c51aec9a217c1af1e51d92f"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "ef484247f705a12438e9f4f78b72764fce36e6ec11a0b01dc77c9bb9ffde66cb",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/config/dependency-lock.json",
+            "sha256": "ef484247f705a12438e9f4f78b72764fce36e6ec11a0b01dc77c9bb9ffde66cb",
+            "bytes": 102187
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "1fe36163eed11526db37f9b2f433642d56e8bb269bea99e9497f5690d63d1194",
+      "dependency_count": 274,
+      "verified_dependency_count": 7,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 267 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "698f7502905ef67d1ed84bc9dac7ee59888a7ccde89c06f88f62e3a844a21e19",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/manifest.json",
+            "sha256": "698f7502905ef67d1ed84bc9dac7ee59888a7ccde89c06f88f62e3a844a21e19",
+            "bytes": 896
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "c225b3c65e60f0d2efa1a51763282446ebd3b74cb4d18a2bbcfa43fdd01518ae",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/config/dependency-lock.json",
+            "sha256": "c225b3c65e60f0d2efa1a51763282446ebd3b74cb4d18a2bbcfa43fdd01518ae",
+            "bytes": 65482
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "6a095ce04203d91f260f9942e661b0f9e23d7ac27889d8bb0bf2f31d6d693898",
+      "dependency_count": 316,
+      "verified_dependency_count": 7,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 309 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "d5df9e74edfdd8a806eafd6752b2a37d5110d0bb62fa9215a6198466f296783d",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/manifest.json",
+            "sha256": "d5df9e74edfdd8a806eafd6752b2a37d5110d0bb62fa9215a6198466f296783d",
+            "bytes": 908
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "4b264865ff30e0005b14f9d86ba053e8e419392c8792dbddbf8411be65d19939"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "78fd1b7be3a9d2802e22950d1f7475c77f059d75c344b52bb3dbb8be07bc3189",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/config/dependency-lock.json",
+            "sha256": "78fd1b7be3a9d2802e22950d1f7475c77f059d75c344b52bb3dbb8be07bc3189",
+            "bytes": 75690
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "build_failed",
+      "case_agent_run_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "3931a7fb65a5843ed0ba73a50e96208a48b624baec64cec83c671b8289de5c9d",
+      "dependency_count": 215,
+      "verified_dependency_count": 215,
+      "blockers": [],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "material_evidence": "core-manifest-recovery.json",
+      "reproduction_evidence": [
+        "core-original-control-receipt.json",
+        "core-original-error-comparison.json"
+      ],
+      "source": "original",
+      "note": "same12 missing symbols reproduced; not a repaired success",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "0b30a5eac8c0005460e206bc3c444bd9c3e97e898df6ac921784429ae92d21f3",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/manifest.json",
+            "sha256": "0b30a5eac8c0005460e206bc3c444bd9c3e97e898df6ac921784429ae92d21f3",
+            "bytes": 904
+          }
+        },
+        "buildconfig": {
+          "status": "verified",
+          "expected_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          }
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "ea68dcfb0304c614b64774c0c8544518edf5600655bc470a9cf3beb4846fbcaa",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/dependency-lock.json",
+            "sha256": "ea68dcfb0304c614b64774c0c8544518edf5600655bc470a9cf3beb4846fbcaa",
+            "bytes": 51445
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "artifacts_verified_quality_review_required",
+      "candidate_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
+        "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
+        "bytes": 1883
+      },
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "54a54b35ea96100b47de26aaf9c04ea2735992aa284d1cc7d36d683f01315c3b",
+      "dependency_count": 248,
+      "verified_dependency_count": 101,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 147 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "71ef93d074f2705d5cc5c8377dea8702fb8295519d06b48dc5aeb9f0d4df6a53",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/manifest.json",
+            "sha256": "71ef93d074f2705d5cc5c8377dea8702fb8295519d06b48dc5aeb9f0d4df6a53",
+            "bytes": 894
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "afc352987641a9133ed8e237232fb42c1d80d1ee6a6755ee8d447de2153385f7"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "6ef216cfd5e7a24296a58cfbfebaf553a69ac31f7f1879416f14a3fd6bfe899b",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/config/dependency-lock.json",
+            "sha256": "6ef216cfd5e7a24296a58cfbfebaf553a69ac31f7f1879416f14a3fd6bfe899b",
+            "bytes": 59342
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2121ccdd9c1cbb36cb4a65f24f9f78765af8053f05568f09600072a18efff934",
+      "dependency_count": 321,
+      "verified_dependency_count": 87,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 234 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "a9d4e6b022d640aac2a481116aadf460351f17198decdf19448429eea1a6733a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/manifest.json",
+            "sha256": "a9d4e6b022d640aac2a481116aadf460351f17198decdf19448429eea1a6733a",
+            "bytes": 927
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "013de02e8a511dbef533dfdd8737141ba887601f75ac7129373890c6794bdc8a"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "5d160562e0b5c2d01abb253f2da16b33e345051fd45b21866a52dca5c374cfd4",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/config/dependency-lock.json",
+            "sha256": "5d160562e0b5c2d01abb253f2da16b33e345051fd45b21866a52dca5c374cfd4",
+            "bytes": 76654
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "13dcf9dae0224942ffd14509ab8152e6fcc6f045af18328442a26427b9b0e892",
+      "dependency_count": 305,
+      "verified_dependency_count": 244,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 61 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "26f101584a7a68e41d7f4207172de2adbcecb87851f472f5ddbe9c42f7a8854b",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/manifest.json",
+            "sha256": "26f101584a7a68e41d7f4207172de2adbcecb87851f472f5ddbe9c42f7a8854b",
+            "bytes": 932
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "906803d81f527530393d82ba2e1623b47f53e8e959a8385aeea43745280b468e"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "80f8b5ff16ef37b613b32bdc4fe37066acfe28cd2d1a749420c25c6802be9f5b",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/config/dependency-lock.json",
+            "sha256": "80f8b5ff16ef37b613b32bdc4fe37066acfe28cd2d1a749420c25c6802be9f5b",
+            "bytes": 72674
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "bfe70b815621e7ac37b229e7dac11bc79eab19a6406e050865c1ab17ac37b90b",
+      "dependency_count": 250,
+      "verified_dependency_count": 77,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 173 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "1bb11eea9824852c0361c8b58d17c22cffd88148bb61b0fa1185dde941e6afa8",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/manifest.json",
+            "sha256": "1bb11eea9824852c0361c8b58d17c22cffd88148bb61b0fa1185dde941e6afa8",
+            "bytes": 887
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "a7683a4257baca23b754178aa0abd3798e745bf4ba9e36512ef645a9e969f929",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/config/dependency-lock.json",
+            "sha256": "a7683a4257baca23b754178aa0abd3798e745bf4ba9e36512ef645a9e969f929",
+            "bytes": 60210
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "d0b22acddcb692e84066566c84ed7c8c80ca647903e5b0d28f05c56025b4cceb",
+      "dependency_count": 354,
+      "verified_dependency_count": 34,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 320 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "d4ad8c204a68527cd3d017ee88ffd17a6c962981ca320994bab25012f5829355",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/manifest.json",
+            "sha256": "d4ad8c204a68527cd3d017ee88ffd17a6c962981ca320994bab25012f5829355",
+            "bytes": 954
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "d6ab465f88b08151ea7d0ceded714ed614396330abe33a242bff4360fc977154",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/config/dependency-lock.json",
+            "sha256": "d6ab465f88b08151ea7d0ceded714ed614396330abe33a242bff4360fc977154",
+            "bytes": 84989
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "fbc201098fc52b4eb4617c4bf431e01f4d2c23816f0be238c812f912459be0da",
+      "dependency_count": 304,
+      "verified_dependency_count": 32,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 272 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "20c7e635ed721210b809ecaa90b648057d700e87f92abf56785e865c91a24887",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/manifest.json",
+            "sha256": "20c7e635ed721210b809ecaa90b648057d700e87f92abf56785e865c91a24887",
+            "bytes": 914
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "f2bcc6cebaeb919e38c112105a1e87e7e5cc7e3790d1311eea917299fb03b7f5",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/config/dependency-lock.json",
+            "sha256": "f2bcc6cebaeb919e38c112105a1e87e7e5cc7e3790d1311eea917299fb03b7f5",
+            "bytes": 75488
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ac74357493339c6379b67b6569223a047d3d4879aaf9ebe2d1e94256ee471808",
+      "dependency_count": 245,
+      "verified_dependency_count": 33,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 212 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "22ccf8489f93a162313de27af617cbdb66a48d2360188a15ceaaea0384a4eea7",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/manifest.json",
+            "sha256": "22ccf8489f93a162313de27af617cbdb66a48d2360188a15ceaaea0384a4eea7",
+            "bytes": 908
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "229dfff2c7cfa94df681930507f5175db4661605260a7078fc04345e12789cf5"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "1bad9173b8a4875809483697f7a953f1e4dc5bcf701caa4cfe2456b454c12fe3",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/config/dependency-lock.json",
+            "sha256": "1bad9173b8a4875809483697f7a953f1e4dc5bcf701caa4cfe2456b454c12fe3",
+            "bytes": 58772
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "cdc04749e64e92a0af51cf2be7406181c8fcad8de96533b8548cfea787491054",
+      "dependency_count": 315,
+      "verified_dependency_count": 42,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 273 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "0c4b9774ffb4f497fdf697528aa6c46520012c9389e8de2bd7cf358e02eaba01",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/manifest.json",
+            "sha256": "0c4b9774ffb4f497fdf697528aa6c46520012c9389e8de2bd7cf358e02eaba01",
+            "bytes": 900
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "8e53d1928e230702cd0ad24e2b10f7f8635d3b4e50ef240f25b30ffa964ef835"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "beacefb72aa8f5ee948141e24e6dbb7f846552806936abe3153934a40d454056",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/config/dependency-lock.json",
+            "sha256": "beacefb72aa8f5ee948141e24e6dbb7f846552806936abe3153934a40d454056",
+            "bytes": 75139
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "82ca17bf7ae0849dc9917d72c10b48e491d2265c800b8560133b64f92ec05cc2",
+      "dependency_count": 489,
+      "verified_dependency_count": 156,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 333 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "3dd07481b93988a9f36b13884b3754e79ba34f9c6fc9df8904e887add4dcf354",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/manifest.json",
+            "sha256": "3dd07481b93988a9f36b13884b3754e79ba34f9c6fc9df8904e887add4dcf354",
+            "bytes": 896
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "fe7559725d17abd5db8d9037955fb0968bac0f562ee8faee146f2142190456d9"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "1f439ecc09d57fde91a941913ac6eb5fc76df16fc712e488e96ad81a240a349a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/config/dependency-lock.json",
+            "sha256": "1f439ecc09d57fde91a941913ac6eb5fc76df16fc712e488e96ad81a240a349a",
+            "bytes": 116856
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "3860ab066fd63207222a0fdf282214e9c84d1a3e5dfb6cefd4b7ef8eb67eaa85",
+      "dependency_count": 361,
+      "verified_dependency_count": 361,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "additional_evidence": "digest-config-reconstruction-observation.json",
+      "dependency_lock": "recovered exact current SHA from unchanged entries sorted arch,filename",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "configuration_investigation": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-buildconfig-content-investigation.json",
+          "sha256": "46584ffb08b62630e0d60d55a319a43e023db5490fbdaa50fb4865ccd071a062",
+          "bytes": 2974
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-direct-config-availability.json",
+          "sha256": "9782ebdb2abd7be27a76aa89694d6690f8f649df1c3b5c0ebcff08c58517e163",
+          "bytes": 5889
+        }
+      ],
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "4b999ed1cfb8de31eac73ea9b7db2795e2a40cc80430a557577259f3fa95ca0a",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/manifest.json",
+            "sha256": "4b999ed1cfb8de31eac73ea9b7db2795e2a40cc80430a557577259f3fa95ca0a",
+            "bytes": 914
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "2a8688047d25e0f545201e2aaf9573152df90ef54e50f0fde7328944952e7778"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "ab225254029b7b4884681442dd3cb30304516ca90d17df1a6196389314e272c4",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/config/dependency-lock.json",
+            "sha256": "ab225254029b7b4884681442dd3cb30304516ca90d17df1a6196389314e272c4",
+            "bytes": 86407
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "ca8eddae55b7921e052541b292f657a3074f378efb1edd1c4863867954d244bb",
+      "dependency_count": 238,
+      "verified_dependency_count": 106,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 132 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "37f4385589e23ef2497b25f7511025ca94df10831c3c1f88bd119d8636db7700",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/manifest.json",
+            "sha256": "37f4385589e23ef2497b25f7511025ca94df10831c3c1f88bd119d8636db7700",
+            "bytes": 912
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "294fbf8f87ac340ef9739d3fe44bc1bf01ce99a4d85dfa3050f7fa1109b75896",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/config/dependency-lock.json",
+            "sha256": "294fbf8f87ac340ef9739d3fe44bc1bf01ce99a4d85dfa3050f7fa1109b75896",
+            "bytes": 57835
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "2d91df56f868bcb8a563fa42dd926099afbd455fc4fdf2206317e00572e8d2f9",
+      "dependency_count": 286,
+      "verified_dependency_count": 170,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 116 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "61ec9d116d16bdb82ebe3da4494be86fe7dd7ea1bbdc265d349bb0638ee65105",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/manifest.json",
+            "sha256": "61ec9d116d16bdb82ebe3da4494be86fe7dd7ea1bbdc265d349bb0638ee65105",
+            "bytes": 923
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "215391564f2735377cca4af36a2fc8cff8dd3e52da3c3087d7d4b5c97780a605"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "a1e54e29d4ec6f616b104be17898b397e30ea2b0af3a7afad01918d463ed1d9b",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/config/dependency-lock.json",
+            "sha256": "a1e54e29d4ec6f616b104be17898b397e30ea2b0af3a7afad01918d463ed1d9b",
+            "bytes": 68649
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "5024f142a008d2b054e23b531bdd620cff80ff54a1b68f3faa60f047ada5f687",
+      "dependency_count": 270,
+      "verified_dependency_count": 70,
+      "blockers": [
+        "buildconfig:unavailable_or_mismatched",
+        "missing 200 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "0e76c4f663b48cc1fed9d4f164c131f83ae044b0a379ec74a49c1208c9b42825",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/manifest.json",
+            "sha256": "0e76c4f663b48cc1fed9d4f164c131f83ae044b0a379ec74a49c1208c9b42825",
+            "bytes": 907
+          }
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "0999598f003733b144cd451da8a9b14f34747933b441be81fa168825d743539f"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "5a4b9d50d034dfbea6b59cb31d3c2ff5e2b79605d0b4b17f3cccade5c2e814cf",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/config/dependency-lock.json",
+            "sha256": "5a4b9d50d034dfbea6b59cb31d3c2ff5e2b79605d0b4b17f3cccade5c2e814cf",
+            "bytes": 64896
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "succeeded",
+      "case_agent_run_allowed": true,
+      "validation_level": "locked-local",
+      "contract_sha256": "87c739746c1da8c24769b91a41b2ffab238034dba280b4abdaa6da131addb394",
+      "dependency_count": 283,
+      "verified_dependency_count": 283,
+      "blockers": [],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "verified",
+          "expected_sha256": "58dbde97de6f56fdac7fba39b92ff63ae244922767b99615f25905a745677abb",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/manifest.json",
+            "sha256": "58dbde97de6f56fdac7fba39b92ff63ae244922767b99615f25905a745677abb",
+            "bytes": 903
+          }
+        },
+        "buildconfig": {
+          "status": "verified",
+          "expected_sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/shared-config-by-sha256/9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+            "sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+            "bytes": 1986
+          }
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "612e3db1c613de395386f13b1a9d9ab2db6feb7822654f159133a7731b6edf67",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/config/dependency-lock.json",
+            "sha256": "612e3db1c613de395386f13b1a9d9ab2db6feb7822654f159133a7731b6edf67",
+            "bytes": 68259
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "accepted_scoped_local",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "885c2879a2c78df27d953157070695f56365fe15c92f0161b7a8105b9638493c",
+      "dependency_count": 537,
+      "verified_dependency_count": 89,
+      "blockers": [
+        "manifest:unavailable_or_mismatched",
+        "buildconfig:unavailable_or_mismatched",
+        "missing 448 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "c31569e735e889f0b593e2973e653d75920c1ce1465000ee79b256ffb54887cd"
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "f8fd0239cfc34809bd536c300837a18f92968b31ecf5e40c09337df431a8c9e4"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "2d86b7cf90a1b21e7e516bee2154aa8c35667e58c60a64ff01a2ed20e90f5366",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/config/dependency-lock.json",
+            "sha256": "2d86b7cf90a1b21e7e516bee2154aa8c35667e58c60a64ff01a2ed20e90f5366",
+            "bytes": 130440
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "group": "official_fixed24",
+      "input_verification": "verified",
+      "official_coverage": "covered",
+      "build_status": "not_run",
+      "case_agent_run_allowed": false,
+      "validation_level": "exploratory",
+      "contract_sha256": "8178b3041eb7edf336be95dfefccb9b695179cb7a4020972accba73aa07851d7",
+      "dependency_count": 344,
+      "verified_dependency_count": 160,
+      "blockers": [
+        "manifest:unavailable_or_mismatched",
+        "buildconfig:unavailable_or_mismatched",
+        "missing 184 exact DEBs"
+      ],
+      "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "metadata_progress": {
+        "manifest": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "b4780957277008d5fbdd7c860a71ffac0bc365699ace9163ed64f0277c3587e9"
+        },
+        "buildconfig": {
+          "status": "unavailable_or_mismatched",
+          "expected_sha256": "971b2e4909760095a6427e9083f7ffca32df82aea12551cb774c339729958607"
+        },
+        "dependency_lock": {
+          "status": "verified",
+          "expected_sha256": "3294a1a160b96e976e08e356ef3ab465a95bd253467868c9f4c3c01d2fa4a0f8",
+          "file": {
+            "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/config/dependency-lock.json",
+            "sha256": "3294a1a160b96e976e08e356ef3ab465a95bd253467868c9f4c3c01d2fa4a0f8",
+            "bytes": 83353
+          }
+        }
+      },
+      "latest_material_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-material-progress-v6.json",
+        "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
+        "bytes": 1235761
+      },
+      "model_repair_status": "not_run_environment_blocked",
+      "new_official_confirmation": false
+    }
+  ],
+  "riscv6_gate": {
+    "status": "all6_scoped_local_profiles_released_not_official_equivalence",
+    "case_count": 6,
+    "released_count": 6,
+    "cases": [
+      {
+        "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "blockers": [],
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/profile.json",
+          "sha256": "f1abbce17d0deb2cedf6ba5276918f7155d529f50ea653de603d7964562640b9",
+          "bytes": 51034
+        },
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-production-entry-acceptance.json",
+          "sha256": "9deedb1093f39cc09676c82b5ae1cd3b574f05b16dd37fbef34a67ecfa1563e9",
+          "bytes": 28226
+        },
+        "limits": [
+          "local Ubuntu Noble current frozen materialization, not official environment identity",
+          "does not exercise a full Wayland compositor session",
+          "ASCII behavior of any actual candidate needs separate semantic review; no warning-policy weakening accepted automatically"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "latest_model_observation": {
+          "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-receipt.json",
+            "sha256": "a2d69fc4162a85db3f906148403a4a9c83b3b746c306a4e64b650b007ccfb88e",
+            "bytes": 36307
+          },
+          "candidate_hash": "a40afe1e2d61e00b6451b6b1a38cbffd383348c75310289be8e9e9dbe6907e20",
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "keyboard.c"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "success",
+          "post_quality_valid_repair": true
+        },
+        "model_repair_status": "accepted_scoped_local",
+        "new_official_confirmation": false
+      },
+      {
+        "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-asmixer-original-receipt.json",
+          "sha256": "f03f1c558c03f0ed80ff9804e396cb0db8a3a7f69539e0e2e39734beafbb97a0",
+          "bytes": 33249
+        },
+        "blockers": [],
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-production-entry-acceptance.json",
+          "sha256": "f7e2c4790260795c71596e1390de8bb9d57d555f2aeb2a180b22289496e78951",
+          "bytes": 23219
+        },
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/profile.json",
+          "sha256": "c8667edf757ecbf280838f72caa455693d975d59b3e9df0ccd087cf4cc639642",
+          "bytes": 38999
+        },
+        "limits": [
+          "local frozen Ubuntu Resolute, not official environment identity",
+          "one-time image preparation and host verification outside local build timer",
+          "no live audio/X11 mixer session"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "latest_model_observation": {
+          "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-receipt.json",
+            "sha256": "c213ab5eb88c34cd4831ea67c19f19df93df34be510f9603def870eb4ac48515",
+            "bytes": 30375
+          },
+          "candidate_hash": "c1d75cb4e7e24b31c0c0ebfcf5ea8a0f4fc9254b100ed0095d466a3c50c8d23e",
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "Makefile"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "success",
+          "post_quality_valid_repair": true
+        },
+        "model_repair_status": "accepted_scoped_local",
+        "new_official_confirmation": false
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "blockers": [],
+        "materialization_review": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-materialization-review.json",
+          "sha256": "da5b395e592024befc0f8ed9adfdd1c2290cc6fccde339d4782bf09403b3fa01",
+          "bytes": 1206
+        },
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-libayatana-appindicator-original-receipt.json",
+          "sha256": "eb7d629750048a6d53704b07e4facec025ccec3356eec47a8fb6f27124f66387",
+          "bytes": 103745
+        },
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/profile.json",
+          "sha256": "79c96fd60cb3090a5ed84fddbb3d71bea3c0688caaaaab31c69f09e416915287",
+          "bytes": 154951
+        },
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-production-entry-acceptance.json",
+          "sha256": "b49ef875cb7772fb48c6cb2ff32c038bc66657d76a8f7416dad977337e7121b0",
+          "bytes": 73786
+        },
+        "limits": [
+          "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+          "one-time image preparation and host verification outside child timeout",
+          "does not exercise a live GTK desktop or Mono bindings; preserve target package architecture policy"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "original_comparison": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-original-comparison.json",
+          "sha256": "6ea37b740f3851b7cce8d70e284da3cbce64c71307b8d6934199c1c7ae65dd82",
+          "bytes": 7794
+        },
+        "latest_model_observation": {
+          "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-pilot-receipt.json",
+            "sha256": "1552af29bbbc81f54a40f4755525284a881908f28075a12fe2913efb8acbfac0",
+            "bytes": 90960
+          },
+          "candidate_hash": "5921ed94429665894ce7db3017d52d6ced6188a1fae0ea2221f87fa81ed65571",
+          "quality": {
+            "status": "review_required",
+            "findings": [
+              {
+                "path": "CMakeLists.txt",
+                "code": "feature_configuration_disabled",
+                "severity": "review_required",
+                "detail": "new disabled ENABLE_BINDINGS_MONO; preserve required checks and explicit feature requests, inspect supported-target behavior"
+              }
+            ],
+            "changed_paths": [
+              "CMakeLists.txt"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "success",
+          "post_quality_valid_repair": false
+        },
+        "model_repair_status": "review_required_after_bounded_followup",
+        "new_official_confirmation": false
+      },
+      {
+        "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-rust-hexyl-original-receipt.json",
+          "sha256": "e8a1fbefa221fbaf667a57934413de3b80a09e7310cde3772acb25568ee847c8",
+          "bytes": 57447
+        },
+        "blockers": [],
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-production-entry-acceptance.json",
+          "sha256": "c766f57589b037ae70d51410fd85b37a591de0d94adb8365beaa948065c9a7f3",
+          "bytes": 44323
+        },
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/profile.json",
+          "sha256": "d56260c42d6f93b8910ece158d3cc1bf9c27f003bd9ea3d2833546938dfae30d",
+          "bytes": 88943
+        },
+        "limits": [
+          "local frozen Ubuntu Resolute, not official environment identity",
+          "one-time image preparation and host verification outside local build timer",
+          "CLI and deterministic ELF prefix checks; upstream package tests still preserved in build"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "latest_model_observation": {
+          "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-receipt.json",
+            "sha256": "c0a8bc495c8743a00ec11e466942c47321cc037ee77e8d06b57be887b97660d8",
+            "bytes": 57379
+          },
+          "candidate_hash": "85e73607b1e516b22d9ea29d8a1d4091d945d36fc178a86104aa999593edd975",
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "success",
+          "post_quality_valid_repair": true
+        },
+        "model_repair_status": "accepted_scoped_local",
+        "new_official_confirmation": false
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "blockers": [],
+        "materialization_review": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-materialization-review.json",
+          "sha256": "da5b395e592024befc0f8ed9adfdd1c2290cc6fccde339d4782bf09403b3fa01",
+          "bytes": 1206
+        },
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-liboqs-original-receipt.json",
+          "sha256": "406922bd25eaff58f22ee4f107b57f17a4eea33163cbd6a5c46b4c98a6eed824",
+          "bytes": 1416868
+        },
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/profile.json",
+          "sha256": "89d19cc40edbb97bf75f780b83d1b51aeec4167083f99cb3a56793cd44613783",
+          "bytes": 155185
+        },
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-production-entry-acceptance.json",
+          "sha256": "2108724a31d221c63b165bf5689ba16891889a72a1c0d3fea82e86b3e9fa84ff",
+          "bytes": 74097
+        },
+        "limits": [
+          "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+          "one-time image preparation and host verification outside child timeout",
+          "two runtime KEM roundtrips are additional checks, not exhaustive cryptographic correctness or security validation",
+          "original build fails in shared SIKE config; first P434/P503 source differs with parallel ordering"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "original_comparison": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-original-comparison.json",
+          "sha256": "6ea37b740f3851b7cce8d70e284da3cbce64c71307b8d6934199c1c7ae65dd82",
+          "bytes": 7794
+        },
+        "latest_model_observation": {
+          "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-pilot-receipt.json",
+            "sha256": "220530fbde6d2f46d59ac29958361c77b4623480bf8eaba9a2f08e9059eb15c7",
+            "bytes": 86482
+          },
+          "candidate_hash": "5f3d406f024174737f382cc5ada7c1566e61ce0a2e0e29fe7dc490295b333abd",
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              ".CMake/compiler_opts.cmake",
+              "CMakeLists.txt",
+              "src/kem/sike/CMakeLists.txt",
+              "src/kem/sike/external/config.h",
+              "src/oqsconfig.h.cmake"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "build_failed",
+          "post_quality_valid_repair": false
+        },
+        "model_repair_status": "build_failed",
+        "new_official_confirmation": false
+      },
+      {
+        "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+        "group": "local_riscv6",
+        "input_verification": "verified",
+        "official_coverage": "not_in_official_catalog",
+        "case_agent_run_allowed": true,
+        "validation_level": "verified-local-materialization",
+        "build_status": "build_failed",
+        "blockers": [],
+        "materialization_review": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-materialization-review.json",
+          "sha256": "da5b395e592024befc0f8ed9adfdd1c2290cc6fccde339d4782bf09403b3fa01",
+          "bytes": 1206
+        },
+        "baseline_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-r-cran-randomfieldsutils-original-receipt.json",
+          "sha256": "77336c636276ab5d0653adbc44176742b9a8024bb4759129eeb1d8b371f219c1",
+          "bytes": 101322
+        },
+        "profile": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/local-profiles/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/profile.json",
+          "sha256": "f06a368268d0e20e26b81932ce5955ac764b2e65cc9f887baf2209f8fc831d6b",
+          "bytes": 154552
+        },
+        "acceptance": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-production-entry-acceptance.json",
+          "sha256": "4656a571e946722b520569afcec589344945c252e26d9d74cec282a184237b8d",
+          "bytes": 73374
+        },
+        "limits": [
+          "local frozen Jammy rootfs/DEB closure, no official RISC-V environment identity",
+          "one-time image preparation and host verification outside child timeout",
+          "local dh-r automatically uses xvfb-run unlike initial wrapper; same causal SIMD error reproduced",
+          "sample algebra tests do not establish every numerical method or performance equivalence"
+        ],
+        "candidate_functional_checks": "defined and enforced on every future successful candidate, not already passed by unfixed source",
+        "abi_reverification": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-six-profile-strengthened-verification.json",
+          "sha256": "0aa663ff915ef80d336e2e7957d976501899b238975e90a426598b26222fa7b5",
+          "bytes": 378285
+        },
+        "original_comparison": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/riscv-jammy-original-comparison.json",
+          "sha256": "6ea37b740f3851b7cce8d70e284da3cbce64c71307b8d6934199c1c7ae65dd82",
+          "bytes": 7794
+        },
+        "latest_model_observation": {
+          "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+          "raw_result": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-receipt.json",
+            "sha256": "22a4bd7f31ccb691da7a6323296b543cd8eefe9a1d7893115527e7b6585ec3c4",
+            "bytes": 88042
+          },
+          "candidate_hash": "aadee6bfd2e9e903ac6725a4ac4646ab7c95f592311514c23d4750ac0780f464",
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "inst/include/zzz_RandomFieldsUtils.h",
+              "src/xport_import.cc",
+              "src/zzz_RandomFieldsUtils.h"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "raw_build_status": "success",
+          "post_quality_valid_repair": true
+        },
+        "model_repair_status": "accepted_scoped_local",
+        "new_official_confirmation": false
+      }
+    ],
+    "note": "raw exploratory receipts preserved; composed verifier creates separate acceptance, never relabels historical runs"
+  },
+  "next_agent_work_allowed": {
+    "proceed": true,
+    "allowed": [
+      "offline public mechanisms: candidate quality review/source delivery loop",
+      "protected local edit/protocol recovery offline regression",
+      "environment feedback/progress-stop rules offline replay",
+      "locked-local libunwind targeted runs after current budget/pricing/ledger verification",
+      "locked-local core targeted run after recovered manifest identity and same12 symbol failure reproduction",
+      "wlrctl targeted model run with exact verified local profile after live budget/pricing checks; candidate checks and semantic review required",
+      "asmixer and rust-hexyl targeted local runs; full signed closure and actual original source entry verified",
+      "all6 selected local RISC-V profiles: target ELF64/lp64d and declared functional checks enforced, preserve per-Case limits",
+      "locked-local popgen targeted run after exact219-pool, all3 metadata SHA and same2 missing-symbol reproduction; retain timing/provenance limits"
+    ],
+    "case_runs_allowed": [
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+      "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+      "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+      "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+      "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+      "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+      "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824"
+    ],
+    "not_allowed": [
+      "full30 evaluation",
+      "claiming all24 official environments aligned",
+      "new24 official website validation before source/environment gates for selected24 are satisfied",
+      "model calls before live budget and current pricing verification",
+      "model repair for any of21 unreleased official Cases; no current timer/production equivalence claim"
+    ],
+    "required_environment_commits": [
+      "d7266f29eed808fc5456a5f0902746889921f533",
+      "3354357c76f5697959aa8e5e47ad496b31d373d2",
+      "9cc8df15155d9dd3c2b5f8c166e22cea583e4bb6",
+      "3afd659f5b64c8d6a36f11fd30cdb8c944716b5c",
+      "756409b9aafbbd1649b42a6c21c01da6d5bb0982"
+    ],
+    "required_contracts": "RUN/contracts/<exact case_id>.json",
+    "instructions": "Enter evident-baseline branch with clean tree, import verified environment files with source commit provenance; do not repeat completed environment experiments. User explicitly authorized continuation after scoped gate."
+  },
+  "models": {
+    "provider": "deepseek",
+    "actual_model": "deepseek-flash",
+    "protocol": "responses",
+    "reasoning": "none",
+    "cumulative_authorized_limit_cny": 100,
+    "authorization_record": "budget-authorization-100.json",
+    "latest_ledger_summary": {
+      "spent_cny": 36.2382738,
+      "reserved_cny": 0.0,
+      "remaining_cny": 63.7617262,
+      "http_calls": 2100
+    }
+  },
+  "authority": "current matrix official pages/versioned assets; preview historical only",
+  "new_official_website_confirmation": {
+    "submitted_cases": 0,
+    "confirmed_cases": 0,
+    "history_unchanged": true
+  },
+  "counts": {
+    "official24_released": 3,
+    "official24_blocked": 21,
+    "local_riscv6_released": 6,
+    "local_riscv6_blocked": 0,
+    "total_released": 9,
+    "total_selected": 30
+  },
+  "current_host_modules": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/runner.py",
+      "sha256": "3d42a3cfa5a2b66b7a50d17404e5397592ec7625dad40dbda222d6b1af86a8df",
+      "bytes": 22132
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/delivery.py",
+      "sha256": "a9d94a54bf2108bb1d5490bb70025381e41968f27fecfbdbf930c2fef024cad4",
+      "bytes": 7762
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/local_profile.py",
+      "sha256": "4f30092640531e1b2b7b651a5bf68e13103adcc7c2681c2ed39a35e831b8c5c6",
+      "bytes": 21487
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+      "sha256": "5989e9cd26bc296cd3ae446a3561c30df396186a0d6b1e016e1e8641cfe47936",
+      "bytes": 26283
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+      "sha256": "638800cd0c768192f9787c7f9641c1f2124c39c935f10946e729c1e1ac84b37b",
+      "bytes": 12241
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/quality.py",
+      "sha256": "4361f561db86c56d5e1c955a1a0c6e63a03a4e419139764fdd010d4a750c1fb3",
+      "bytes": 8698
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/selection.py",
+      "sha256": "4893b13f26decef469ef765b622235420bf272c39792a08ea0908fdaac8f550b",
+      "bytes": 3457
+    }
+  ],
+  "completed_scoped_model_results": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-comparison.json",
+      "sha256": "9f172aef5250005aef78704ec6c8867e36c5af64503101889756041bcc3fac26",
+      "bytes": 1935
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-comparison.json",
+      "sha256": "878ab74b9e4311f33304de625589febd9b16032f48d8d6ac118e0ab8823a6dd4",
+      "bytes": 10637
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-comparison.json",
+      "sha256": "2d7d652a1872c1ba41a238c8bf79e73ba0843d89697b60d6de2b3e9c5ab74e1c",
+      "bytes": 3364
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-comparison.json",
+      "sha256": "1261b9e056c36888ef02c818e9e3c82eba20de07b8348e2525c10bcc20cfe141",
+      "bytes": 7585
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-comparison.json",
+      "sha256": "af6d4cdb2da3ef8a3e7819163b13abf1d6cf4015afe2e35499908e251e2d7748",
+      "bytes": 4425
+    }
+  ],
+  "provisional_result_overrides": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-post-quality-v1.json",
+      "sha256": "00829e035d7f5cf36297680d45e1e5b006028186191db16cb5bdf02a2e7805b9",
+      "bytes": 1703
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-artifact-reclassification-v2.json",
+      "sha256": "48a66a7b53c669a219bca24e5294b1d51499408f83609cdb7dc1ad3b990efbdc",
+      "bytes": 2371
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-pre-resume-verification.json",
+      "sha256": "af7efac6267dbb169d09f1f48c763291b723952b1874e4955f2eab9c5512630a",
+      "bytes": 3987
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
+      "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
+      "bytes": 1883
+    }
+  ],
+  "scoped_results_note": "nine released environments, five accepted scoped repairs; ayatana/core require review; OQS failed; popgen interrupted for host audit and pending bounded continuation. Mixed frozen episodes, no full30 rate.",
+  "corrections": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-attempt-count-clarification.json",
+      "sha256": "3fb162c17b36d5054b9d0cfcd9fe1dea082f0897cd6298aba26b6a0383ac0a80",
+      "bytes": 2133
+    }
+  ]
+}

@@ -83,3 +83,17 @@ liboqs本轮24次调用、0.48457424元，两个新候选实际构建均失败�
 R包25次调用、0.76461964元后通过目标构建与声明的R检查。模型让非CPUID平台返回“不支持x86 SIMD”，使用既有通用路径，并把只适用x86的最低SSE检查放回CPUID条件；两份安装/源码头文件同步，其他数值断言和容差未改。额外在目标环境按固定种子检查1/2/7/64维正定矩阵求逆和交叉乘积及排序，求逆最大误差7.72e-16，小于新增检查1e-10。结果仍只支持所测数值路径，不代表所有算法或性能。最终DSC/构建/Bundle同一，见r-cran-randomfieldsutils-pilot-comparison.json。
 
 当前七例模型试跑分属多个明确冻结：5例获本地构建修复证据、1例需审查、1例失败；这是分期定向结果，不是完整30例统一修复率。当前同一本账累计34.28096164元、预留0、剩余65.71903836元。新官网确认0例。
+
+## 追加验收v8：源包协议与中断恢复
+
+当前以`handoff-v8.json`逐例状态为准，放行仍为官方3/24 locked-local及本地RISC-V六例，合计9/30。其余21例不发模型；没有新官网确认。宿主新增五项真实Debian源包回归，先失败后通过，完整115项通过。日志另存test-evidence-archive-index-v3.json；既有Agent65项不重跑。
+
+core和popgen首个候选后端均构建成功，但旧宿主误把`.changes`省略未变orig归档判为错误。Debian dpkg-genchanges默认-si或-sd允许此情形。现仅允许orig附件省略，仍核DSC全部附件字节、源格式和完整解包树（路径、类型、内容、执行位及链接）。非orig缺失、字节缺失、源码树不同均拒绝。core的Debian tar解压后字节完全相同，差异来自XZ编码。两例既有产物均重新读验，无Case构建重跑；旧回执不覆盖，证据见core-artifact-reclassification-v2和popgen-pre-resume-verification。
+
+实际候选chroot各186包均来自精确池，dpkg --verify无差异。两例只改amd64 symbols文件，剩余4132/1356条要求均有导出；core相对冻结旧二进制的1068个强Bpp符号保留，149个公开头文件相同。冻结g++11、目标候选库上的模板/内联和动态API探针通过。但12个旧弱符号确实曾导出，重新编译的客户端不能证明历史二进制ABI。两例继续review_required，valid_repair=false；不以元数据修改构建成功直接放行质量。
+
+popgen控制器在发现宿主误判后停住，必要构建及只读取证继续；构建结束后旧控制器终止，没有在旧验证器下继续付费，没有伪造finish。保留16次调用、轨迹和中断回执，随后在已提交修正上受限续跑。libayatana受限修订仍会把显式ON改OFF，继续不认可。core既有模型轮次保留为质量待审。
+
+更正v7关于liboqs计数的解释：原树反馈只更新EvidenceState，不占client.builds。实际三个外层尝试分别为8/9/7轮，第一轮finish但未构建，后两轮各构建一次，故实际两次新构建。旧解释保留，追加liboqs-attempt-count-clarification.json。
+
+官网四小时含环境准备的政策已知，本地计时边界仍未证明一致。digest仍缺当前Mantic精确buildconfig，不能当作格式差异；已匹配依赖不重复安装。全30统一评估、官网24新验证和bb ready均未执行。
