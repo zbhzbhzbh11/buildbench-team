@@ -1,0 +1,24 @@
+{
+  "branch": "evident-baseline",
+  "base_agent_commit": "45700afc59d10f233dedb25fa9db499eea0a99c5",
+  "environment_head": "7eb89e428ee1a55b4221f37f564542c99cf77813",
+  "environment_commits": [
+    "d7266f29eed808fc5456a5f0902746889921f533",
+    "3354357c76f5697959aa8e5e47ad496b31d373d2",
+    "9cc8df15155d9dd3c2b5f8c166e22cea583e4bb6",
+    "3afd659f5b64c8d6a36f11fd30cdb8c944716b5c",
+    "756409b9aafbbd1649b42a6c21c01da6d5bb0982",
+    "7eb89e428ee1a55b4221f37f564542c99cf77813"
+  ],
+  "import_method": "git restore exact verified environment paths; runner and Agent modules preserved, no merge of main or other Agent branches",
+  "environment_handoff": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json",
+  "allowed_case_ids": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+  ],
+  "model_calls": 0,
+  "budget_status": "not yet authorized for this new run; inspect current ledger before any paid call",
+  "tests": {
+    "host": 52,
+    "agent": 49
+  }
+}

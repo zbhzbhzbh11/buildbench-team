@@ -1,0 +1,839 @@
+{
+  "schema_version": "buildbench.local-test-plan.1",
+  "name": "30例待测清单",
+  "created_at_utc": "2026-10-16T07:41:27.373110+00:00",
+  "execution_status": "not_started",
+  "case_count": 30,
+  "group_counts": {
+    "official_fixed24": 24,
+    "local_riscv6": 6
+  },
+  "direction_counts": {
+    "aarch64-to-x86_64": 12,
+    "x86_64-to-aarch64": 12,
+    "x86_64-to-riscv64": 6
+  },
+  "status_labels": {
+    "pending_next_run": "待新一轮测试",
+    "pending_baseline_reproduction": "待基线复现及宿主适配"
+  },
+  "notes": [
+    "原24例沿用regression/suite.json的ID与顺序，并已与本次LongCat固定24例配置核对。",
+    "新增6例为本地RISC-V源码或打包修复候选，尚未在我们的Runner中完成基线重跑及修复验证。",
+    "原24例与本地RISC-V 6例分别统计；本地扩展Case尚无官方Case身份。",
+    "这是下一轮待测选择，不修改旧实验结果、冻结配置、官方24例清单或已提交任务。",
+    "模型、预算和运行参数在实际执行前另行冻结，本次只登记清单。"
+  ],
+  "source_references": [
+    {
+      "dataset": "buildbench-development-cases-v0.1",
+      "root_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1",
+      "archive_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1.zip",
+      "archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+      "manifest_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/manifest.json",
+      "manifest_sha256": "375ce50f7a7ea1ae2d6ff868d0b82ff4564c447db05abbdcb2b24d6aec9351c3",
+      "selection_source_path": "D:/竞赛/build-bench/buildbench-team/regression/suite.json",
+      "selection_source_sha256": "047fffce69666c2d7711acf25180b4675718f16e375a04c7ca9084e1d33570bc"
+    },
+    {
+      "dataset": "buildbench-local-failures-v0.1",
+      "root_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1",
+      "archive_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1.zip",
+      "archive_sha256": "b871afb3a10183d803a0d7d0d00fa602e2e1166035e782efdcf2c9cbb8f1df61",
+      "manifest_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/manifest.json",
+      "manifest_sha256": "c875ac51f7a468b57641e1a80acf70113f7f142623bd3b17bd11b8ba636dadf0",
+      "selection_source_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/manifest.json",
+      "selection_source_sha256": "c875ac51f7a468b57641e1a80acf70113f7f142623bd3b17bd11b8ba636dadf0"
+    }
+  ],
+  "cases": [
+    {
+      "index": 1,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "package": {
+        "name": "cysignals",
+        "version": "1.10.2+ds-3build1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/logs/target-failure.log",
+      "source_input_aggregate_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96",
+      "target_failure_log_sha256": "cba792c60bd626c993601accac0e33c0d3a7f1c9ea23fac568aab8cbe2193d37"
+    },
+    {
+      "index": 2,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "package": {
+        "name": "libbpp-raa",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/logs/target-failure.log",
+      "source_input_aggregate_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb",
+      "target_failure_log_sha256": "7c3f9452b8203104f5ab4851c757b290aba8e980d9d745eb064b63fae2dd5f84"
+    },
+    {
+      "index": 3,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "package": {
+        "name": "libbpp-popgen",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/logs/target-failure.log",
+      "source_input_aggregate_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca",
+      "target_failure_log_sha256": "f5df41c6d1bf879ae99c73ccb4e73605ea70ece174135dcde1b8eb751ccaa09d"
+    },
+    {
+      "index": 4,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "package": {
+        "name": "libbpp-seq",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/logs/target-failure.log",
+      "source_input_aggregate_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b",
+      "target_failure_log_sha256": "386676ced4d794ddfbfc7ea49bc3187ace585328ebd7fac37053a736d379eb59"
+    },
+    {
+      "index": 5,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "package": {
+        "name": "libgnomecanvasmm2.6",
+        "version": "2.26.0-3build1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/logs/target-failure.log",
+      "source_input_aggregate_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a",
+      "target_failure_log_sha256": "8d4aae3fa54452d89ac16b3b60762471f44a9264897119d7916780b3cc321fc2"
+    },
+    {
+      "index": 6,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "package": {
+        "name": "pyfftw",
+        "version": "0.11.1-3ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/logs/target-failure.log",
+      "source_input_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+      "target_failure_log_sha256": "384723d643168c8061833f8b25c5f8c9b2551d14cdc6d51a24160fd7c295572e"
+    },
+    {
+      "index": 7,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "package": {
+        "name": "python-pysam",
+        "version": "0.15.3+ds-2",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "focal",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/logs/target-failure.log",
+      "source_input_aggregate_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a",
+      "target_failure_log_sha256": "c08437bb83c63dfa52793c033da8a2bb212188db5a18b2babb28cbc96d942c2b"
+    },
+    {
+      "index": 8,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "package": {
+        "name": "libbpp-core",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/logs/target-failure.log",
+      "source_input_aggregate_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224",
+      "target_failure_log_sha256": "8e04fbd181175a35f089985bf49667b0813e519cdc39aa3f3e60958d4059c7af"
+    },
+    {
+      "index": 9,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "package": {
+        "name": "pyml",
+        "version": "20211015-1build1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/logs/target-failure.log",
+      "source_input_aggregate_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb",
+      "target_failure_log_sha256": "eb245a6b4f098d4d7a466900d0343f5369afdaea1de5dea6f62133cf695138a2"
+    },
+    {
+      "index": 10,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "package": {
+        "name": "python-reportlab",
+        "version": "3.6.6-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/logs/target-failure.log",
+      "source_input_aggregate_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919",
+      "target_failure_log_sha256": "b7635ce1470fb814518c43b0c74ae79e8655ff16596bba7b792b845578f68fec"
+    },
+    {
+      "index": 11,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "package": {
+        "name": "python-reportlab",
+        "version": "4.0.4-5",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/logs/target-failure.log",
+      "source_input_aggregate_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421",
+      "target_failure_log_sha256": "a1e4b2db40c869f78d429646f3cdcda4bf9de2edfb4e28a7b81b0da1f390a99f"
+    },
+    {
+      "index": 12,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "package": {
+        "name": "eegdev",
+        "version": "0.2-8.1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/logs/target-failure.log",
+      "source_input_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+      "target_failure_log_sha256": "3e70b149264767089514c6b1895c97ada263424dd8613a25a7e355c9decaf15e"
+    },
+    {
+      "index": 13,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "package": {
+        "name": "golang-github-evanw-esbuild",
+        "version": "0.14.25-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "kinetic",
+        "source_arch": "aarch64",
+        "target_arch": "x86_64",
+        "direction": "aarch64-to-x86_64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/aarch64-to-x86_64/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/logs/target-failure.log",
+      "source_input_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+      "target_failure_log_sha256": "ff1c4d146b6c4bac4133c194de38d5d44ffcd29e0dda36c451c636210a39f91a"
+    },
+    {
+      "index": 14,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "package": {
+        "name": "golang-v2ray-core",
+        "version": "4.34.0-3",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/logs/target-failure.log",
+      "source_input_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78",
+      "target_failure_log_sha256": "d1831d32e92442ebc5f850470d39f74848e58abe35bfb88f995761e8440e086e"
+    },
+    {
+      "index": 15,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "package": {
+        "name": "rust-blake3",
+        "version": "1.2.0-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/logs/target-failure.log",
+      "source_input_aggregate_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f",
+      "target_failure_log_sha256": "6d1a73f014f2f210a3fac70875234725cbfc2985d979839ba54b50e9e5e7301d"
+    },
+    {
+      "index": 16,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "package": {
+        "name": "node-re2",
+        "version": "1.16.0+~cs2.12.8-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/logs/target-failure.log",
+      "source_input_aggregate_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493",
+      "target_failure_log_sha256": "aafe26fa39d19d2036818a820b79cc2f546c0f5eacb79dc7eee64d6df69961aa"
+    },
+    {
+      "index": 17,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "package": {
+        "name": "lib2geom",
+        "version": "1.3-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/logs/target-failure.log",
+      "source_input_aggregate_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e",
+      "target_failure_log_sha256": "6e9039443d88673fe16315b7b9b1b86451ff222a70dc54381cc360b2b1cb372c"
+    },
+    {
+      "index": 18,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "package": {
+        "name": "r-cran-digest",
+        "version": "0.6.32-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "mantic",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/logs/target-failure.log",
+      "source_input_aggregate_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be",
+      "target_failure_log_sha256": "046784be0eaa169a4b7573a73c708684975717ffe7bcefb3fe2be8497e7e21c9"
+    },
+    {
+      "index": 19,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "package": {
+        "name": "ocaml-sedlex",
+        "version": "3.2-1build1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/logs/target-failure.log",
+      "source_input_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+      "target_failure_log_sha256": "e33d74903407add43bbf61fee0ec66f5d6b1de8aeff8a37c1107ad7fef99a3df"
+    },
+    {
+      "index": 20,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "package": {
+        "name": "python-jellyfish",
+        "version": "0.10.0-2",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/logs/target-failure.log",
+      "source_input_aggregate_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a",
+      "target_failure_log_sha256": "da60b526215b41385381100368774cfe2be967b342cfb79c70718ac32530c35a"
+    },
+    {
+      "index": 21,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "package": {
+        "name": "lua-struct",
+        "version": "0.3-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "oracular",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/logs/target-failure.log",
+      "source_input_aggregate_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8",
+      "target_failure_log_sha256": "26da1eb6f6cbb2bc29f003e49ee02c3ed36988af9afe3c2cfb755225c383496c"
+    },
+    {
+      "index": 22,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "package": {
+        "name": "libunwind",
+        "version": "1.8.1-0.1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "plucky",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/logs/target-failure.log",
+      "source_input_aggregate_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf",
+      "target_failure_log_sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b"
+    },
+    {
+      "index": 23,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "package": {
+        "name": "kdsoap",
+        "version": "2.2.0+dfsg-3ubuntu2",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "questing",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/logs/target-failure.log",
+      "source_input_aggregate_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92",
+      "target_failure_log_sha256": "7385399e3870d707e572e5c925064508439f449eb47bf0a00e89d7d968471cb6"
+    },
+    {
+      "index": 24,
+      "group": "official_fixed24",
+      "status": "pending_next_run",
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "package": {
+        "name": "xsimd",
+        "version": "14.0.0-2ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "aarch64",
+        "direction": "x86_64-to-aarch64"
+      },
+      "dataset": "buildbench-development-cases-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-development-cases-v0.1-full/buildbench-development-cases-v0.1/cases/x86_64-to-aarch64/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/logs/target-failure.log",
+      "source_input_aggregate_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a",
+      "target_failure_log_sha256": "35165332e58d84befc4f5f905edf46058227b01c9f4c262d3e80a7d3f31f07ee"
+    },
+    {
+      "index": 25,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+      "package": {
+        "name": "wlrctl",
+        "version": "0.2.2-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "noble",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/logs/target-failure.log",
+      "source_input_aggregate_sha256": "805798d1059daca70356652f642573055c9c5e6e748e1df230c00975f8e54256",
+      "target_failure_log_sha256": "1f738fe72457cb753b475a692f531302b187c7cd7bca28cca60e195afb9d041c",
+      "priority": "first_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    },
+    {
+      "index": 26,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+      "package": {
+        "name": "asmixer",
+        "version": "0.5-19",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/logs/target-failure.log",
+      "source_input_aggregate_sha256": "d808de2bb410bec893fcc0dd4069be42dccf4212a35bf3e16f08dec451f9d85a",
+      "target_failure_log_sha256": "cd2efe95ad7463523da578324d61490eb6ada32563dfac069d5d11b164d6e46d",
+      "priority": "first_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    },
+    {
+      "index": 27,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+      "package": {
+        "name": "libayatana-appindicator",
+        "version": "0.5.90-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/logs/target-failure.log",
+      "source_input_aggregate_sha256": "5b66f0a211bdeeb6ad25d47c3813740e47692b54907b3158d3090b740b038c91",
+      "target_failure_log_sha256": "a1a0d3fe760aa4746d18f7c38cca167940ff6d16d2eaa0d37d53d371a14df345",
+      "priority": "first_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    },
+    {
+      "index": 28,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+      "package": {
+        "name": "rust-hexyl",
+        "version": "0.16.0-3",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "resolute",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/logs/target-failure.log",
+      "source_input_aggregate_sha256": "2b4e9aecf26c296291a883fe6107fd43b31fca7fc90ba81bb66622bf721ccfb7",
+      "target_failure_log_sha256": "fca58781e04885d71a26239c168b5f6aa9b6d0c152f3693660f529a507854d15",
+      "priority": "first_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    },
+    {
+      "index": 29,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+      "package": {
+        "name": "liboqs",
+        "version": "0.7.0.27.gba5b61a7+dfsg-1",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/logs/target-failure.log",
+      "source_input_aggregate_sha256": "51cdb9f1b0ba866fc6d2a61e36554557c52fab65cc7fec8b83c487c84a27711a",
+      "target_failure_log_sha256": "3f8e308188ff85e222e90df021046391ae42a48074defd1f5f47f9a6946e7d75",
+      "priority": "second_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    },
+    {
+      "index": 30,
+      "group": "local_riscv6",
+      "status": "pending_baseline_reproduction",
+      "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+      "package": {
+        "name": "r-cran-randomfieldsutils",
+        "version": "1.0.11-3",
+        "source_format": "debian-source-package"
+      },
+      "platform": {
+        "distribution": "ubuntu",
+        "series": "jammy",
+        "source_arch": "x86_64",
+        "target_arch": "riscv64",
+        "direction": "x86_64-to-riscv64"
+      },
+      "dataset": "buildbench-local-failures-v0.1",
+      "dataset_version": "v0.1",
+      "case_json_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/case.json",
+      "source_input_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/source/input",
+      "target_failure_log_path": "D:/竞赛/build-bench/数据集/buildbench-local-failures-v0.1/buildbench-local-failures-v0.1/cases/x86_64-to-riscv64/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/logs/target-failure.log",
+      "source_input_aggregate_sha256": "2ee3a94e75ac696e03081a7fe5c136276d5bfc0f1b083d043673e051b8624456",
+      "target_failure_log_sha256": "b7a6422063c85bb403479b3dd00fdfa952b55feaa30da3b57245c9a93b108e20",
+      "priority": "second_batch",
+      "prerequisites": [
+        "riscv64_host_validation_adapter",
+        "recover_and_freeze_build_environment",
+        "reproduce_original_failure"
+      ]
+    }
+  ],
+  "source_json_sha256": "abe23894b0b05650c1e3916c9e5e197c19c6c6b2a822544d197676f7584582b6",
+  "execution_scope": "offline common mechanisms; case execution only per environment handoff"
+}

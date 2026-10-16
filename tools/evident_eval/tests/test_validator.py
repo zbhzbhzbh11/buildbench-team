@@ -48,6 +48,18 @@ class Validator(unittest.TestCase):
         self.artifacts();result=self.verify()
         self.assertEqual(result['status'],'success')
         self.assertEqual([x['name'] for x in result['artifacts']],['toy-bin_1.0_amd64.deb'])
+    def test_full_source_and_binary_changes_need_a_verified_source_package(self):
+        _,changes=self.artifacts()
+        payload=self.out/'toy_1.0.tar.xz';payload.write_bytes(b'fixture source bytes')
+        checksum=hashlib.sha256(payload.read_bytes()).hexdigest()
+        dsc=self.out/'toy_1.0.dsc';dsc.write_text('Source: toy\nVersion: 1.0\nChecksums-Sha256:\n '+checksum+' '+str(payload.stat().st_size)+' '+payload.name+'\n')
+        text=changes.read_text().replace('Architecture: amd64','Architecture: source amd64')
+        for path in (dsc,payload):text+=' '+hashlib.sha256(path.read_bytes()).hexdigest()+' '+str(path.stat().st_size)+' '+path.name+'\n'
+        changes.write_text(text)
+        self.assertEqual(self.verify()['status'],'success')
+    def test_source_architecture_without_dsc_is_rejected(self):
+        _,changes=self.artifacts();changes.write_text(changes.read_text().replace('Architecture: amd64','Architecture: source amd64'))
+        self.rejected('source_package_missing')
     def test_stale_binary_source_cannot_pass_with_correct_changes_header(self):
         self.artifacts(source='old-core')
         self.rejected('binary_identity_mismatch')

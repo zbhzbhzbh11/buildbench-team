@@ -49,7 +49,7 @@ def verify_artifacts(out,case,arch,repo):
     source=case['package']['name'];version=case['package']['version']
     source_field=fields.get('Source','').split()
     architectures=set(fields.get('Architecture','').split())
-    if not source_field or source_field[0]!=source or fields.get('Version')!=version or not architectures or not architectures<={arch,'all'}:
+    if not source_field or source_field[0]!=source or fields.get('Version')!=version or not architectures or not architectures<={arch,'all','source'} or not architectures&{arch,'all'}:
         raise ValueError('changes_identity_mismatch')
     declared=set(re.findall(r'^Package:\s*(\S+)\s*$',(repo/'debian/control').read_text(),re.M))
     listed=set(fields.get('Binary','').replace(',',' ').split());refs={}
@@ -64,6 +64,13 @@ def verify_artifacts(out,case,arch,repo):
         if p.is_symlink() or not p.is_file() or p.stat().st_size!=int(size) or sha(p)!=digest.lower():
             raise ValueError('changes_checksum_mismatch')
         refs[name]=digest.lower()
+    if 'source' in architectures:
+        from .locked_builder import verify_dsc
+        dscs=list(out.glob('*.dsc'))
+        if len(dscs)!=1 or dscs[0].name not in refs:raise ValueError('source_package_missing')
+        source_audit=verify_dsc(dscs[0])
+        if source_audit['identity']!={'Source':source,'Version':version}:raise ValueError('source_package_identity_mismatch')
+        if any(ref['name'] not in refs or refs[ref['name']]!=ref['sha256'] for ref in source_audit['source_files']):raise ValueError('source_package_changes_mismatch')
     packages=sorted([*out.glob('*.deb'),*out.glob('*.ddeb')])
     if not packages or not refs:raise ValueError('missing_verified_artifacts')
     artifacts=[]
