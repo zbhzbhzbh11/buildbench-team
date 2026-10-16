@@ -23,6 +23,7 @@ class OfficialEntrypoint(unittest.TestCase):
         process,receipt=self.run_entry('401')
         self.assertNotEqual(process.returncode,0);self.assertEqual(len(self.observed),1)
         self.assertIn('hosted_http_error',receipt['message'])
+        self.assertIn('HTTP 401',receipt['message'])
         details=json.loads((self.root/'output/case-result.json').read_text())
         self.assertEqual(details['stop_reason'],'hosted_http_error')
         self.assertEqual(details['model_access']['last_error']['http_status'],401)

@@ -48,7 +48,11 @@ def main(argv=()):
                       timer_scope='entrypoint start through initialization, model, tools and controller; final receipt serialization follows')
         (ctx.output/'case-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         completed=result['model_status'] in ('completed','build_verified')
-        protocol={'schema_version':'0.1','status':'completed' if completed else 'failed','message':result['model_status']+': '+result['stop_reason'],
+        message=result['model_status']+': '+result['stop_reason']
+        failure=result.get('model_access',{}).get('last_error') or {}
+        http_status=failure.get('http_status')
+        if type(http_status) is int and 100<=http_status<=599:message+=' (HTTP '+str(http_status)+')'
+        protocol={'schema_version':'0.1','status':'completed' if completed else 'failed','message':message,
                   'modified_paths':result['changed_paths']}
     except Exception as exc:
         changed=[]
