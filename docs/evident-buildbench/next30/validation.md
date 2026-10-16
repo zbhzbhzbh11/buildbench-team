@@ -86,3 +86,15 @@ Jammy三例原树分别复现GTK Mono依赖配置错误、SIKE架构配置错误
 另收紧微型证据复核：源DSC及附件、完整解包树、实际DEB、已执行程序字节均重新核对，ELF浮点ABI必须lp64d。六例已有产物读验通过，无源码构建重跑；后续候选也强制该ABI并记录e_flags。相同machine但错误浮点ABI、DEB字节变化、错误非零退出码均有红绿回归。宿主105项通过，无跳过；Agent仍为已打包验证的0.2.2。
 
 asmixer定向修复7次调用、0.04638656元，一次构建及帮助命令检查通过。模型只改Makefile，去除伪造的__i386__并改用_DEFAULT_SOURCE；源码逻辑、测试及断言未变。最终DSC/构建/Bundle同一，ELF64/lp64d；完整X11/OSS音频会话未覆盖。证据asmixer-pilot-comparison.json。本轮新22次付费调用；同一累计账本32.88172672元，预留0，余67.11827328元，上限100元。新官网确认仍0例。
+
+## 追加验收v6：popgen与元数据恢复
+
+最新`handoff-v6.json`放行9/30：官方3例（libunwind、libbpp-core、libbpp-popgen）为locked-local；本地六例RISC-V为verified-local-materialization。其余21例官方环境不发模型。此版本逐例替换旧的“manifest/lock均缺失”标签：22/24 manifest、24/24 lock的原字节已按当前官网SHA恢复。另两份manifest仍未恢复，buildconfig当前只覆盖三例；digest的361包与精确manifest/lock均匹配，当前Mantic buildconfig仍不匹配，未重新装依赖或放行。
+
+popgen与core使用同一SHA的公开buildconfig。仅补四个缺失DEB，均从主档案取得并核对当前官方SHA及包身份；219包齐全。原树OBS后端545秒复现同样的符号检查失败，消失的2个符号集合与初始日志完全一致。186条installing/keeping版本记录全部对应精确离线池，没有未知包版本。首次日志解析只统计installing漏掉一条keeping dpkg，旧解析保留并追加v2；未重跑构建。此处为完整安装版本日志取证，没有事后导出被清理的chroot文件，不将其称为独立的已安装payload快照。
+
+实际RISC-V解释器从本任务运行进程读得QEMU10.2.3、SHA`3ddd4d6ec959cbf040176a335e33fd6c21d1097073d686b8fff02cd516e083b4`。WSL中解释器路径不可见，binfmt的POCF注册已记录；当前进程观察不回填过去的身份。本地/官网资源、仿真和精确计时起止差异继续保留。
+
+rust-hexyl定向模型8次调用、0.06213328元，一次构建及3个目标程序检查通过。模型只为dh_strip排除Cargo源码注册表子树；原有四个跨架构二进制样例仍在最终开发包中，逐字节与原输入相同。实际hexyl程序仍参与strip和执行检查，未删测试或断言。最终DSC/构建/Bundle相同，详细见rust-hexyl-pilot-comparison.json。
+
+本阶段仍在串行运行其他已放行Case。各Case冻结自己的包、宿主提交、材料和价格；本次提交只更新验收/报告，宿主执行代码仍与c316ef1逐字相同。不把这些分阶段结果当作同一冻结的完整30例测试。新官网确认仍0例。
