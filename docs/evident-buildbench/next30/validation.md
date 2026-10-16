@@ -130,3 +130,9 @@ popgen控制器在发现宿主误判后停住，必要构建及只读取证继�
 当前以handoff.json及handoff-v9.json为准，逐例scoped-status包含全部30个环境/模型状态，不是Runner终态文件。仍放行9/30，定向结果5认可、3待审、1失败；21官方Case未运行模型。popgen14次续跑无新构建，仍需审查；归档适配脚本错误仅追加离线修正。宿主115项及Agent65项既有日志保留。
 
 官网环境目录和已有包说明未变；提交协议出现rc.4及官方注入模型/Hosted Smoke要求，但下载链接仍rc.2、当前模型指南404。新协议不冒称已实现。matrix-protocol-update-v2及status.md记录差异。全30统一评估、官网24新验证、Hosted Smoke和bb ready均未完成，新官网确认0。
+
+## 追加验收v10：继续推进与材料可用性纠正
+
+上次阶段报告后过早结束，继续后新增3628个精确DEB；官方24例4911个去重DEB和7339引用均经生产verify_materials通过，无安装/Case重编译。仍放行9/30，其余21缺精确buildconfig、两份manifest仍缺，逐例handoff-v10已删除过期DEB缺失标签而保留硬阻塞。
+
+官网实际版本目录提供模型接入v0.1和rc.4，均已核SHA；旧直链404观察保留，可用性推断已纠正。EvidenT0.2.3托管Chat适配及错误非零退出完成，7项RED、8项协议/实际本地HTTP入口和完整73项Python3.11回归通过；rc.4 check/package及17文件一致性通过。新包没有Case成绩或官方模型调用，旧9例结果不迁移为新版成绩。详见status-v10与matrix-protocol-update-v3。

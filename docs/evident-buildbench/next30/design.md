@@ -2,6 +2,8 @@
 
 当前状态见[status.md](status.md)和[handoff.json](handoff.json)。以下保留阶段初始设计/预检历史，范围与余额以最新交接为准。
 
+2026-10-16追加设计：官网公开版本目录已找到模型接入v0.1和rc.4，不能因旧直链404认定文件不存在。增加独立托管Chat协议适配器，读取BB_MODEL_BASE_URL、BB_MODEL_NAME、BB_MODEL_TOKEN_FILE，注入配置优先且缺项即失败；不回退个人端点。保留当前私有DeepSeek Responses及共享累计账本。托管适配器只转换现有单控制循环的消息和工具格式，不新增修复策略；工具结果仍使用原call ID和现有参数/路径保护。按规范关闭代理环境继承和自动重试，不发推理/采样/Responses字段；store=false、n=1、parallel_tool_calls=false，非流式检查完整finish_reason及usage。托管用量独立记录，人民币费用未知不填零。模型错误非零退出，不标completed。先做离线红绿协议测试，再用rc.4检查/打包；官方调用和修复确认另外记录，不冒充30例环境放行。
+
 本轮按已有《EvidenT下一步修复与30例验证执行方案》实施，用户已授权环境限定验收后继续。保留一个模型决策循环，既有完整文件编辑与路径/版本/原子写入保护。局部编辑是新增方法，不称原始FullFile复现。
 
 环境来源提交完整保存在`preflight.json`。先从`evident-baseline`远端45700af继续，精确移植环境7eb89e4的宿主工具，不合并Generic/LongCat策略分支。当前只放行libunwind Case锁定定向运行；公共离线机制可开发，其余23个官方Case和RISC-V六例仍阻塞。所有后续模型/网站测试必须遵守handoff。

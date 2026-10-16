@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-16T13:29:28.628883+00:00",
+  "generated_at_utc": "2026-10-16T14:22:42.443017+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "handoff-v8.json; append current model/protocol outcomes, all prior evidence retained",
+  "supersedes_scope_only": "handoff-v9.json; release scope unchanged, dependency availability and protocol evidence advanced",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -25,7 +25,7 @@
       "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
     ],
     "latest_host_regressions": 115,
-    "latest_agent_regressions": 65,
+    "latest_agent_regressions": 73,
     "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
     "timeout_scope_clarification": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -118,7 +118,17 @@
         "sha256": "0b1d87fa82d24b79681cbc7b607afa79a8944fb272198394361cac12555e8903",
         "bytes": 28203
       }
-    ]
+    ],
+    "agent_regression_evidence": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/agent-0.2.3-python311-final-tests.log",
+      "sha256": "00f84727701d102be7c0b582c272418989024f831cefa903e9b5f9aa1478d27e",
+      "bytes": 10858
+    },
+    "all_official24_dependency_bytes_verified": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+      "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+      "bytes": 1810070
+    }
   },
   "official24_gate": [
     {
@@ -131,10 +141,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "640f914f9a0403ed5682a240cb5297ca31af18abc41c2521be4d0ecae0889c04",
       "dependency_count": 304,
-      "verified_dependency_count": 2,
+      "verified_dependency_count": 304,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 302 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -160,6 +169,16 @@
             "sha256": "abc2ef6525a21d23cefab5af65ba764a55d84631363a987adac207323328e3ac",
             "bytes": 73013
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 304,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -169,7 +188,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
@@ -181,10 +205,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "1fa69504939b695965af09a239bc1e3ed73c94564cfa990103817b77df85d4dc",
       "dependency_count": 223,
-      "verified_dependency_count": 217,
+      "verified_dependency_count": 223,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 6 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -210,6 +233,16 @@
             "sha256": "5bb3e722742d4cfeda2803b969baffbddde458e4964524ad55426d0a2673b345",
             "bytes": 53384
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 223,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -219,7 +252,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
@@ -261,6 +299,16 @@
             "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/config/dependency-lock.json",
             "sha256": "6fa5208e8ebe84f6a2aa76552cf06c16724707bce217b2de4700629a3364f591",
             "bytes": 52385
+          }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 219,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
           }
         }
       },
@@ -559,6 +607,11 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-receipt.json",
         "sha256": "ba7668b747d89c5b76db7a919f45bf1bc221c25e602f4d847806c8b4b5766c64",
         "bytes": 9767
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
       }
     },
     {
@@ -571,10 +624,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "5427f93e7a8244cf4d546ac175077677fe1d35789c33a8bf1c04783ad70f44ca",
       "dependency_count": 215,
-      "verified_dependency_count": 171,
+      "verified_dependency_count": 215,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 44 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -600,6 +652,16 @@
             "sha256": "4c740481c5361017a02bdafab17d3425acb2d0bfd072d986fd23ce6d753cd3ff",
             "bytes": 51590
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 215,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -609,7 +671,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
@@ -621,10 +688,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "f068897f747add2b4dbb584cc7d86c58bca33b8b43d09e7ce127c39b46994580",
       "dependency_count": 423,
-      "verified_dependency_count": 3,
+      "verified_dependency_count": 423,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 420 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -650,6 +716,16 @@
             "sha256": "ef484247f705a12438e9f4f78b72764fce36e6ec11a0b01dc77c9bb9ffde66cb",
             "bytes": 102187
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 423,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -659,7 +735,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
@@ -671,10 +752,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "1fe36163eed11526db37f9b2f433642d56e8bb269bea99e9497f5690d63d1194",
       "dependency_count": 274,
-      "verified_dependency_count": 7,
+      "verified_dependency_count": 274,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 267 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -700,6 +780,16 @@
             "sha256": "c225b3c65e60f0d2efa1a51763282446ebd3b74cb4d18a2bbcfa43fdd01518ae",
             "bytes": 65482
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 274,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -709,7 +799,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
@@ -721,10 +816,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "6a095ce04203d91f260f9942e661b0f9e23d7ac27889d8bb0bf2f31d6d693898",
       "dependency_count": 316,
-      "verified_dependency_count": 7,
+      "verified_dependency_count": 316,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 309 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -750,6 +844,16 @@
             "sha256": "78fd1b7be3a9d2802e22950d1f7475c77f059d75c344b52bb3dbb8be07bc3189",
             "bytes": 75690
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 316,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -759,7 +863,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
@@ -809,6 +918,16 @@
             "sha256": "ea68dcfb0304c614b64774c0c8544518edf5600655bc470a9cf3beb4846fbcaa",
             "bytes": 51445
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 215,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -828,6 +947,11 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-receipt.json",
         "sha256": "e6203e7c162c5c2bb39910d6c9113d5a48268414df0e079f6df25d0b5bc8a6d8",
         "bytes": 10840
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
       }
     },
     {
@@ -840,10 +964,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "54a54b35ea96100b47de26aaf9c04ea2735992aa284d1cc7d36d683f01315c3b",
       "dependency_count": 248,
-      "verified_dependency_count": 101,
+      "verified_dependency_count": 248,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 147 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -869,6 +992,16 @@
             "sha256": "6ef216cfd5e7a24296a58cfbfebaf553a69ac31f7f1879416f14a3fd6bfe899b",
             "bytes": 59342
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 248,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -878,7 +1011,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
@@ -890,10 +1028,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "2121ccdd9c1cbb36cb4a65f24f9f78765af8053f05568f09600072a18efff934",
       "dependency_count": 321,
-      "verified_dependency_count": 87,
+      "verified_dependency_count": 321,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 234 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -919,6 +1056,16 @@
             "sha256": "5d160562e0b5c2d01abb253f2da16b33e345051fd45b21866a52dca5c374cfd4",
             "bytes": 76654
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 321,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -928,7 +1075,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
@@ -940,10 +1092,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "13dcf9dae0224942ffd14509ab8152e6fcc6f045af18328442a26427b9b0e892",
       "dependency_count": 305,
-      "verified_dependency_count": 244,
+      "verified_dependency_count": 305,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 61 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -969,6 +1120,16 @@
             "sha256": "80f8b5ff16ef37b613b32bdc4fe37066acfe28cd2d1a749420c25c6802be9f5b",
             "bytes": 72674
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 305,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -978,7 +1139,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
@@ -990,10 +1156,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "bfe70b815621e7ac37b229e7dac11bc79eab19a6406e050865c1ab17ac37b90b",
       "dependency_count": 250,
-      "verified_dependency_count": 77,
+      "verified_dependency_count": 250,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 173 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1019,6 +1184,16 @@
             "sha256": "a7683a4257baca23b754178aa0abd3798e745bf4ba9e36512ef645a9e969f929",
             "bytes": 60210
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 250,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1028,7 +1203,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
@@ -1040,10 +1220,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "d0b22acddcb692e84066566c84ed7c8c80ca647903e5b0d28f05c56025b4cceb",
       "dependency_count": 354,
-      "verified_dependency_count": 34,
+      "verified_dependency_count": 354,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 320 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1069,6 +1248,16 @@
             "sha256": "d6ab465f88b08151ea7d0ceded714ed614396330abe33a242bff4360fc977154",
             "bytes": 84989
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 354,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1078,7 +1267,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
@@ -1090,10 +1284,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "fbc201098fc52b4eb4617c4bf431e01f4d2c23816f0be238c812f912459be0da",
       "dependency_count": 304,
-      "verified_dependency_count": 32,
+      "verified_dependency_count": 304,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 272 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1119,6 +1312,16 @@
             "sha256": "f2bcc6cebaeb919e38c112105a1e87e7e5cc7e3790d1311eea917299fb03b7f5",
             "bytes": 75488
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 304,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1128,7 +1331,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
@@ -1140,10 +1348,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "ac74357493339c6379b67b6569223a047d3d4879aaf9ebe2d1e94256ee471808",
       "dependency_count": 245,
-      "verified_dependency_count": 33,
+      "verified_dependency_count": 245,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 212 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1169,6 +1376,16 @@
             "sha256": "1bad9173b8a4875809483697f7a953f1e4dc5bcf701caa4cfe2456b454c12fe3",
             "bytes": 58772
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 245,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1178,7 +1395,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
@@ -1190,10 +1412,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "cdc04749e64e92a0af51cf2be7406181c8fcad8de96533b8548cfea787491054",
       "dependency_count": 315,
-      "verified_dependency_count": 42,
+      "verified_dependency_count": 315,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 273 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1219,6 +1440,16 @@
             "sha256": "beacefb72aa8f5ee948141e24e6dbb7f846552806936abe3153934a40d454056",
             "bytes": 75139
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 315,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1228,7 +1459,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
@@ -1240,10 +1476,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "82ca17bf7ae0849dc9917d72c10b48e491d2265c800b8560133b64f92ec05cc2",
       "dependency_count": 489,
-      "verified_dependency_count": 156,
+      "verified_dependency_count": 489,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 333 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1269,6 +1504,16 @@
             "sha256": "1f439ecc09d57fde91a941913ac6eb5fc76df16fc712e488e96ad81a240a349a",
             "bytes": 116856
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 489,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1278,7 +1523,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
@@ -1332,6 +1582,16 @@
             "sha256": "ab225254029b7b4884681442dd3cb30304516ca90d17df1a6196389314e272c4",
             "bytes": 86407
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 361,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1341,7 +1601,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
@@ -1353,10 +1618,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "ca8eddae55b7921e052541b292f657a3074f378efb1edd1c4863867954d244bb",
       "dependency_count": 238,
-      "verified_dependency_count": 106,
+      "verified_dependency_count": 238,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 132 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1382,6 +1646,16 @@
             "sha256": "294fbf8f87ac340ef9739d3fe44bc1bf01ce99a4d85dfa3050f7fa1109b75896",
             "bytes": 57835
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 238,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1391,7 +1665,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
@@ -1403,10 +1682,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "2d91df56f868bcb8a563fa42dd926099afbd455fc4fdf2206317e00572e8d2f9",
       "dependency_count": 286,
-      "verified_dependency_count": 170,
+      "verified_dependency_count": 286,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 116 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1432,6 +1710,16 @@
             "sha256": "a1e54e29d4ec6f616b104be17898b397e30ea2b0af3a7afad01918d463ed1d9b",
             "bytes": 68649
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 286,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1441,7 +1729,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
@@ -1453,10 +1746,9 @@
       "validation_level": "exploratory",
       "contract_sha256": "5024f142a008d2b054e23b531bdd620cff80ff54a1b68f3faa60f047ada5f687",
       "dependency_count": 270,
-      "verified_dependency_count": 70,
+      "verified_dependency_count": 270,
       "blockers": [
-        "buildconfig:unavailable_or_mismatched",
-        "missing 200 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1482,6 +1774,16 @@
             "sha256": "5a4b9d50d034dfbea6b59cb31d3c2ff5e2b79605d0b4b17f3cccade5c2e814cf",
             "bytes": 64896
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 270,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1491,7 +1793,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
@@ -1534,6 +1841,16 @@
             "sha256": "612e3db1c613de395386f13b1a9d9ab2db6feb7822654f159133a7731b6edf67",
             "bytes": 68259
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 283,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1548,6 +1865,11 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-receipt.json",
         "sha256": "2957486c89695aaac2af7c171b8da3e2228a9668a3aa5a906b0c3cc3661c6800",
         "bytes": 11483
+      },
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
       }
     },
     {
@@ -1560,11 +1882,10 @@
       "validation_level": "exploratory",
       "contract_sha256": "885c2879a2c78df27d953157070695f56365fe15c92f0161b7a8105b9638493c",
       "dependency_count": 537,
-      "verified_dependency_count": 89,
+      "verified_dependency_count": 537,
       "blockers": [
         "manifest:unavailable_or_mismatched",
-        "buildconfig:unavailable_or_mismatched",
-        "missing 448 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1585,6 +1906,16 @@
             "sha256": "2d86b7cf90a1b21e7e516bee2154aa8c35667e58c60a64ff01a2ed20e90f5366",
             "bytes": 130440
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 537,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1594,7 +1925,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     },
     {
       "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
@@ -1606,11 +1942,10 @@
       "validation_level": "exploratory",
       "contract_sha256": "8178b3041eb7edf336be95dfefccb9b695179cb7a4020972accba73aa07851d7",
       "dependency_count": 344,
-      "verified_dependency_count": 160,
+      "verified_dependency_count": 344,
       "blockers": [
         "manifest:unavailable_or_mismatched",
-        "buildconfig:unavailable_or_mismatched",
-        "missing 184 exact DEBs"
+        "buildconfig:unavailable_or_mismatched"
       ],
       "original_details_reference": "/mnt/d/竞赛/build-bench/测试结果/evident-environment-alignment-20261016T082529Z/handoff.json#official24_gate/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
       "timeout_scope_clarification": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -1631,6 +1966,16 @@
             "sha256": "3294a1a160b96e976e08e356ef3ab465a95bd253467868c9f4c3c01d2fa4a0f8",
             "bytes": 83353
           }
+        },
+        "dependency_pool": {
+          "status": "verified_bytes_and_package_version_arch",
+          "verified_count": 344,
+          "missing_count": 0,
+          "evidence": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+            "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+            "bytes": 1810070
+          }
         }
       },
       "latest_material_evidence": {
@@ -1640,7 +1985,12 @@
       },
       "model_repair_status": "not_run_environment_blocked",
       "new_official_confirmation": false,
-      "effective_valid_repair": false
+      "effective_valid_repair": false,
+      "complete_dependency_pool": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
+        "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
+        "bytes": 1810070
+      }
     }
   ],
   "riscv6_gate": {
@@ -2250,22 +2600,59 @@
     }
   ],
   "current_protocol": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/matrix-protocol-update-v2.json",
-    "sha256": "34fe024808143f9f7284fabfd36d7a5adaff8a6906358f70d7277c3fc83975f4",
-    "bytes": 3008
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/matrix-protocol-update-v3.json",
+    "sha256": "a837cc4ccb626c462e2dea508e6340dc26f3f7b874ddc9863c98de10d33db234",
+    "bytes": 2588
   },
   "scoped_status": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/scoped-status.json",
-    "sha256": "e88ad1b228547ab6befad6da29fd96d1fe5d2b5ade11d549086d1f659c064a21",
-    "bytes": 136736
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/scoped-status-v10.json",
+    "sha256": "429f12e4e9c40b3b6670927066d1217b83b0303657586b1ea798542f4473d404",
+    "bytes": 143694
   },
   "official_submission_gate": {
     "status": "blocked",
     "environment_released_official_cases": 3,
     "missing_environment_cases": 21,
-    "model_access_protocol": "current linked guide404, rc.4 not available through observed links; injected-model integration unverified",
+    "model_access_protocol": "versioned v0.1 and rc4 retrieved/verified;0.2.3 adapter offline-tested; actual Hosted Smoke not yet run",
     "hosted_smoke": "not_run",
     "bb_ready": "not_run",
     "new_development_validation_cases": 0
-  }
+  },
+  "current_agent_package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/package-identity-0.2.3.json",
+    "sha256": "8b39d66acc62d3638c89c23fa4f9f006adb7f3ea206f25f7dddd988b32175305",
+    "bytes": 2893
+  },
+  "current_agent_note": "0.2.3 offline-tested/rc4-packaged; existing nine Case pilot outcomes keep their original0.2.1/0.2.2 source/package/host bindings; no0.2.3 Case score or official model success claimed",
+  "remaining_hard_environment_materials": {
+    "exact_buildconfig_cases": 21,
+    "exact_original_manifest_cases": [
+      "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+    ],
+    "missing_exact_debs": 0,
+    "public_search_evidence": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/public-release-directory-observations.json",
+        "sha256": "0a68d9f2f96d0b796c050c312af9b93f9af515a53b1469f7d9e11ff20ce53a75",
+        "bytes": 951
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/public-resource-directory-extra-observations.json",
+        "sha256": "54896202de05bc3c27bf09cf5db4767fa496e5ef9e42ab111683643d2050d3b0",
+        "bytes": 908
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/existing-native-buildconfig-inventory-v1.json",
+        "sha256": "27ffb640c9a54ce24e6d6b620f83762f7d98c781776a8270b518d602ccf24762",
+        "bytes": 15066
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official-two-manifest-recovery-v3.json",
+        "sha256": "6f1e64a45a41da893a4822598bd6465b0538dec98d416526fd66489b1d9a350e",
+        "bytes": 986
+      }
+    ]
+  },
+  "continuation_note": "previous final message was premature while independent acquisition/protocol discovery remained; continued without new authorization. Further21 Case repair still requires exact configs, not a dependency-download-only release."
 }

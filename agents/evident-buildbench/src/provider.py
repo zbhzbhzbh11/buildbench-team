@@ -13,6 +13,9 @@ class IncompleteResponse(ValueError):
 
 def provider_from_environment(ledger,trace,environ=None):
     env=os.environ if environ is None else environ
+    if any(key in env for key in ('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')):
+        from .hosted_chat import HostedChatProvider
+        return HostedChatProvider(env,trace)
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
         return Provider(env.get('DEEPSEEK_API_KEY',''),ledger,trace,

@@ -1,4 +1,13 @@
-# EvidenT Build-Bench 0.2.1
+# EvidenT Build-Bench 0.2.3
+
+Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
+BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
+non-streaming Chat Completions, preserves assistant tool calls and result IDs,
+and retains the same guarded single repair controller. Partial injected
+configuration fails; it never falls back to a personal provider. Hosted calls
+have no automatic retry or invented CNY fee, and traces omit credentials and
+request/response bodies. Model failures exit nonzero and are not completed.
+Hosted Smoke qualification remains a separate, unverified platform step.
 
 Feedback is scoped to both candidate and environment. Historical logs remain
 available without overwriting the requested environment's current status.
@@ -30,9 +39,10 @@ The existing repository Agent and Hello example are separate implementations.
 Python3.11 standard library only; entrypoint `python -m src.main`.
 Reads BB_WORKSPACE/input; edits BB_WORKSPACE/work/repo; writes output including
 agent-result.json, case-result.json and candidate-bound evidence/trajectory.
-Supply DEEPSEEK_API_KEY in runtime environment and explicitly enable external
-model connectivity through competition policy. Endpoint/model are the configured
-official DeepSeek Responses deepseek-flash, reasoning effort none.
+Local development without injected hosted settings can supply DEEPSEEK_API_KEY.
+Its separate, explicitly configured Responses profile remains deepseek-flash,
+reasoning effort none, with the persistent metered personal ledger. This private
+development endpoint is not the organizer's hosted model interface.
 
 EVIDENT_LEDGER optionally points to one persistent external ledger shared across
 smoke, pilots and evaluation. Default limit30CNY, peak no-cache input2/output8
