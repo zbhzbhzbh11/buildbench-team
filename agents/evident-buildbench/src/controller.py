@@ -16,6 +16,7 @@ PARAMETERS={
  'get_structure_of_files':{'path':'string'},
  'search_files':{'query':'string','path':'string'},
  'modify_file_tool':{'file_path':'string','new_content':'string','expected_hash':'string'},
+ 'apply_edits':{'file_path':'string','expected_hash':'string','edits':'array'},
  'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
  'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
  'check_build_result':{},'finish':{'summary':'string'}}
@@ -24,6 +25,7 @@ DESCRIPTIONS={
  'get_structure_of_files':'List immediate directory entries; paths relative to source root.',
  'search_files':'Find literal text with file and line references, returns at most100 hits.',
  'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality. Blank content or suspicious large shrinkage is rejected; reread and provide the entire file.',
+ 'apply_edits':'For a large existing UTF8 file, replace a few exact unique old_text spans with new_text. Supply current expected_hash. All spans refer to the original text, must not overlap, and are committed atomically. Read current file after stale/ambiguous errors. Preserve tests and functionality.',
  'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',
  'read_log':'Read exact original log lines by one-based inclusive range, up to2001 lines.',
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
@@ -31,7 +33,10 @@ DESCRIPTIONS={
  'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
  'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.'}
 def specs(names=None):
-    return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
+    def property_schema(kind):
+        if kind=='array':return {'type':'array','minItems':1,'items':{'type':'object','properties':{'old_text':{'type':'string'},'new_text':{'type':'string'}},'required':['old_text','new_text'],'additionalProperties':False}}
+        return {'type':kind}
+    return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:property_schema(v) for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
 class AutoRepairClient:
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
@@ -53,7 +58,7 @@ class AutoRepairClient:
             args=json.loads(raw)
             if name not in PARAMETERS or not isinstance(args,dict) or set(args)!=set(PARAMETERS[name]):raise ValueError('schema_mismatch')
             for k,v in args.items():
-                if type(v)!=({'string':str,'integer':int}[PARAMETERS[name][k]]):raise ValueError('invalid_type')
+                if type(v)!=({'string':str,'integer':int,'array':list}[PARAMETERS[name][k]]):raise ValueError('invalid_type')
         except (ValueError,TypeError):return {'success':False,'error':'invalid_arguments','required':PARAMETERS.get(name)}
         try:
             if name=='get_file_content_tool':r=self.files.read(args['file_path'])
@@ -61,6 +66,8 @@ class AutoRepairClient:
             elif name=='search_files':r=self.files.search(**args)
             elif name=='modify_file_tool':
                 r=self.files.replace(args['file_path'],args['new_content'],args['expected_hash']);self.state.edited(r,tree_hash(self.context.repo))
+            elif name=='apply_edits':
+                r=self.files.apply_edits(args['file_path'],args['expected_hash'],args['edits']);self.state.edited(r,tree_hash(self.context.repo))
             elif name=='dependency_constrain_tool':r=metadata(self.files)
             elif name=='arch_knowledge_search_tool':r={'matches':self.state.knowledge,'history_case_library':'disabled_pending_overlap_review'}
             elif name in ('log_anomaly_detection_tool','read_log'):
@@ -96,7 +103,7 @@ class AutoRepairClient:
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
                     else:result=self.dispatch(c['name'],c['arguments'])
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
-                    if c['name'] not in ('finish','modify_file_tool','check_build_result') and not (isinstance(result,dict) and result.get('success') is False):
+                    if c['name'] not in ('finish','modify_file_tool','apply_edits','check_build_result') and not (isinstance(result,dict) and result.get('success') is False):
                         observation=json.dumps({'tool':c['name'],'result':result},sort_keys=True,ensure_ascii=False)
                         if observation not in observations:new_evidence=True;observations.add(observation)
                     items.append({'type':'function_call_output','call_id':c['call_id'],'output':json.dumps(result,ensure_ascii=False)})

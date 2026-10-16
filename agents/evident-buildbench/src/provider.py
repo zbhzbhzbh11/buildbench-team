@@ -16,7 +16,10 @@ def provider_from_environment(ledger,trace,environ=None):
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
         return Provider(env.get('DEEPSEEK_API_KEY',''),ledger,trace,
-            endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash')
+            endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash',
+            input_cny_per_m=env.get('DEEPSEEK_INPUT_CNY_PER_M','2'),
+            cached_input_cny_per_m=env.get('DEEPSEEK_CACHED_INPUT_CNY_PER_M','0.04'),
+            output_cny_per_m=env.get('DEEPSEEK_OUTPUT_CNY_PER_M','8'))
     if name=='longcat':
         endpoint=env.get('LONGCAT_RESPONSES_URL',LONGCAT_ENDPOINT)
         model=env.get('LONGCAT_MODEL','LongCat-2.0')
@@ -63,7 +66,8 @@ class Provider:
         try:return self._request(items,tools,stage,force)
         except IncompleteResponse as exc:
             if exc.code!='response_output_limit':raise
-        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. For modify_file_tool provide the ENTIRE updated file, never a fragment. If the full file cannot fit, call finish honestly with the unresolved limitation.'}
+        partial=any(tool.get('name')=='apply_edits' for tool in tools)
+        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. '+('Use apply_edits for small changes to a large file, with current hash and exact unique context; reread if needed. ' if partial else '')+'For modify_file_tool provide the ENTIRE updated file, never a fragment. If no complete edit can fit, call finish honestly with the unresolved limitation.'}
         return self._request([*items,recovery],tools,stage,force)
     def _request(self,items,tools,stage,force=None):
         payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,

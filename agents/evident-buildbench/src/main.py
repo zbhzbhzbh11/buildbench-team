@@ -8,7 +8,7 @@ def main():
     root=pathlib.Path(os.environ.get('BB_WORKSPACE','/workspace'))
     try:
         ctx=CaseContext.load(root)
-        ledger=Ledger(os.environ.get('EVIDENT_LEDGER',str(ctx.output/'model-ledger.json')),limit=30)
+        ledger=Ledger(os.environ.get('EVIDENT_LEDGER',str(ctx.output/'model-ledger.json')),limit=os.environ.get('EVIDENT_BUDGET_LIMIT_CNY','30'))
         provider=provider_from_environment(ledger,ctx.output/'wire')
         result=AutoRepairClient(ctx,provider).run();result['budget']=ledger.summary()
         (ctx.output/'case-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -1,4 +1,20 @@
-# EvidenT Build-Bench 0.1.3
+# EvidenT Build-Bench 0.2.0
+
+Guarded local `apply_edits` changes small spans in large existing UTF8 files.
+Every old_text matches uniquely in the original current hash. Ambiguous, stale
+or overlapping edits fail without writes. Whole-file editing, path/mode guards
+and atomic replacement remain. This is a method change from the original
+full-file baseline, not a claim of original-method reproduction.
+
+Locked-local development explicitly selects host candidate review and final-DSC
+export/build feedback. Source fallback is never a verified candidate repair.
+
+`EVIDENT_BUDGET_LIMIT_CNY` selects an already-authorized persistent ledger limit
+(legacy default30); it does not create authorization. DeepSeek prices may be
+configured through `DEEPSEEK_INPUT_CNY_PER_M`, `DEEPSEEK_CACHED_INPUT_CNY_PER_M`
+and `DEEPSEEK_OUTPUT_CNY_PER_M`. Provider/IncompleteResponse class identities are
+preserved. Peak defaults remain2/0.04/8. Truncation recovery can request local
+edits instead of repeatedly asking for a large whole file.
 
 Independent Debian competition adaptation of zcyyc/EvidenT, upstream commit
 5eb128f95159edd91aa86ec0c02c7828f03b70ac (MIT; license in src/LICENSE).

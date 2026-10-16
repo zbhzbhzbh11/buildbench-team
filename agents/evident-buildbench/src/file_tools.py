@@ -29,6 +29,27 @@ class Files:
     def read(self,path):
         raw=self.path(path).read_bytes()
         return {'path':path,'content':raw.decode('utf-8'),'sha256':digest(raw),'bytes':len(raw),'complete':True}
+    def apply_edits(self,path,expected_hash,edits):
+        p=self.path(path);raw=p.read_bytes()
+        if digest(raw)!=expected_hash:raise ValueError('stale_hash_read_current_file')
+        if not isinstance(edits,list) or not edits:raise ValueError('nonempty_edits_required')
+        text=raw.decode('utf-8');spans=[]
+        for edit in edits:
+            if not isinstance(edit,dict) or set(edit)!={'old_text','new_text'} or any(not isinstance(edit[k],str) for k in edit):
+                raise ValueError('edit_requires_old_text_new_text')
+            old=edit['old_text']
+            if not old:raise ValueError('empty_old_text_not_allowed')
+            first=text.find(old)
+            if first<0:raise ValueError('old_text_not_found_read_current_file')
+            if text.find(old,first+1)>=0:raise ValueError('ambiguous_old_text_include_unique_context')
+            spans.append((first,first+len(old),edit['new_text']))
+        spans.sort()
+        if any(left[1]>right[0] for left,right in zip(spans,spans[1:])):raise ValueError('overlapping_edits_not_allowed')
+        updated=text
+        for start,end,replacement in reversed(spans):updated=updated[:start]+replacement+updated[end:]
+        # Reuse atomic replacement, path/mode/version checks and shrink guard.
+        result=self.replace(path,updated,expected_hash);result['edits_applied']=len(edits)
+        return result
     def replace(self,path,new_content,expected_hash):
         if not isinstance(new_content,str):raise ValueError('content_must_be_string')
         p=self.path(path);old=p.read_bytes()
