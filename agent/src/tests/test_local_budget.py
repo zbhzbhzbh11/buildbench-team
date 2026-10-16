@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from src.budget import CaseBudget
+from src.budget import CaseBudget, DEFAULT_CASE_TOKEN_LIMIT, MAX_CASE_TOKEN_LIMIT
 from src.common import AgentError
 from src.runtime_config import RuntimeConfig
 
@@ -22,18 +22,19 @@ class LocalBudgetTests(unittest.TestCase):
             reduced = CaseBudget(token_limit=80000, state_path=path)
             self.assertEqual(reduced.summary()['token_limit'], 80000)
             self.assertEqual(CaseBudget(token_limit=120000, state_path=path).summary()['token_limit'], 80000)
+        self.assertEqual(CaseBudget(token_limit=MAX_CASE_TOKEN_LIMIT).summary()["token_limit"], MAX_CASE_TOKEN_LIMIT)
         with self.assertRaises(ValueError):
-            CaseBudget(token_limit=120001)
-        self.assertEqual(CaseBudget().summary()['token_limit'], 80000)
+            CaseBudget(token_limit=MAX_CASE_TOKEN_LIMIT + 1)
+        self.assertEqual(CaseBudget().summary()['token_limit'], DEFAULT_CASE_TOKEN_LIMIT)
 
-    def test_runtime_requires_explicit_increase_and_caps_it_at_120000(self):
+    def test_runtime_defaults_to_general_budget_and_enforces_configurable_ceiling(self):
         env = {'BB_AGENT_ALLOW_NETWORK': '1', 'BB_AGENT_PROVIDER': 'deepseek',
                'DEEPSEEK_API_KEY': 'synthetic-key', 'BB_AGENT_INPUT_CNY_PER_M': '2',
                'BB_AGENT_OUTPUT_CNY_PER_M': '8', 'BB_AGENT_PRICING_BASIS': 'test'}
         with patch.dict(os.environ, env, clear=True):
-            self.assertEqual(RuntimeConfig.from_env().token_limit, 80000)
+            self.assertEqual(RuntimeConfig.from_env().token_limit, DEFAULT_CASE_TOKEN_LIMIT)
             os.environ['BB_AGENT_TOKEN_LIMIT'] = '120000'
             self.assertEqual(RuntimeConfig.from_env().token_limit, 120000)
-            os.environ['BB_AGENT_TOKEN_LIMIT'] = '120001'
+            os.environ['BB_AGENT_TOKEN_LIMIT'] = str(MAX_CASE_TOKEN_LIMIT + 1)
             with self.assertRaises(AgentError):
                 RuntimeConfig.from_env()

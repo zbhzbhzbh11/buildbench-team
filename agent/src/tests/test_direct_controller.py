@@ -165,11 +165,18 @@ class DirectTests(unittest.TestCase):
         self.assertEqual([x['path'] for x in receipt['matches']], ['input/src/nested/value.c'])
         self.assertEqual(receipt['pattern'], 'input/src/*')
 
-    def test_default_read_keeps_medium_source_complete_without_extra_turn(self):
+    def test_default_read_pages_medium_source_and_can_explicitly_finish_reading(self):
         self.file.write_bytes(b'/* medium sized source */\n' * 400)
-        report, _, _ = self.run_script([{'action': 'read_file', 'path': 'input/value.c'}, {'action': 'finish'}])
-        self.assertTrue(report['tool_results'][0]['complete'])
-        self.assertEqual(report['tool_results'][0]['content'].encode(), self.file.read_bytes())
+        report, _, _ = self.run_script([
+            {'action': 'read_file', 'path': 'input/value.c'},
+            {'action': 'read_file', 'path': 'input/value.c', 'offset': 4096, 'limit': 65536},
+            {'action': 'finish'}])
+        first, second = report['tool_results'][:2]
+        self.assertFalse(first['complete'])
+        self.assertEqual(first['next_offset'], 4096)
+        self.assertEqual(len(first['content']), 4096)
+        self.assertTrue(second['complete'])
+        self.assertEqual((first['content'] + second['content']).encode(), self.file.read_bytes())
 
     def test_initial_knowledge_is_general_reference_and_does_not_authorize_unread_edit(self):
         (self.root / 'input/initial-build.log').write_text('dpkg-gensymbols: error: some symbols or patterns disappeared\n')

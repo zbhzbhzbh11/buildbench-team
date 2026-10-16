@@ -88,7 +88,7 @@ class RuntimeTests(unittest.TestCase):
         workspace=Workspace.load(self.root,development=False)
         workspace.development=development
         report = run(workspace, provider, ledger,
-                     case_budget_override or CaseBudget(), self.output, stage='case1', input_price=2, output_price=10,
+                     case_budget_override or CaseBudget(token_limit=80000), self.output, stage='case1', input_price=2, output_price=10,
                      pricing_basis='synthetic conservative price', **options)
         return report, provider, ledger
 
@@ -270,7 +270,7 @@ class RuntimeTests(unittest.TestCase):
         # Even the permitted finish subset must exceed the real hard cap.
         # A large read schema can now be omitted by a legal finish-only request.
         next(x for x in definitions if x['name']=='finish')['description']='界'*30000
-        budget=CaseBudget()
+        budget=CaseBudget(token_limit=80000)
         report, provider, ledger=self.run_script([],provider_specs=definitions,case_budget_override=budget)
         self.assertEqual(ledger.summary()['attempts'],0)
         self.assertEqual(budget.calls,0)

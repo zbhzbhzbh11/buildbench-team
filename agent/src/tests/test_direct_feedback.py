@@ -14,6 +14,22 @@ class DirectFeedbackTests(unittest.TestCase):
         outputs = [item for item in history if item.get('type') == 'function_call_output']
         return json.loads(outputs[-1]['output'])
 
+    def test_unmatched_edit_has_recovery_without_granting_observation(self):
+        invalid = self.edit()
+        invalid['edits'][0]['old_text'] = 'invented missing source'
+        def inspect(history):
+            receipt = self.latest_receipt(history)
+            self.assertFalse(receipt['ok'])
+            self.assertEqual(receipt['error_code'], 'source_edit_match_not_unique')
+            self.assertEqual(receipt['match_count'], 0)
+            self.assertEqual(receipt['recovery']['tool'], 'read_file')
+            self.assertEqual(receipt['recovery']['arguments']['path'], 'input/value.c')
+            self.assertEqual(self.file.read_bytes(), b'int value = 1;\n')
+            return self.edit()
+        report, _, _ = self.run_script([
+            {'action': 'read_file', 'path': 'input/value.c'}, invalid, inspect, {'action': 'finish'}])
+        self.assertEqual(self.file.read_bytes(), b'int value = 2;\n')
+
     def test_missing_edit_reason_is_visible_and_correctable_without_applying_rejected_edit(self):
         rejected = self.edit()
         del rejected['edits'][0]['reason']

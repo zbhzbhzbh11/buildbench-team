@@ -4,6 +4,7 @@ import math
 import os
 from dataclasses import dataclass, field
 from .common import AgentError, strict_json
+from .budget import DEFAULT_CASE_TOKEN_LIMIT, MAX_CASE_TOKEN_LIMIT
 
 PROFILES = {
     'openai': ('https://ai.novacode.top/v1', 'gpt-5.6-luna', 'responses', 'native', 'LUNA_API_KEY', {'reasoning':{'effort':'none'}}),
@@ -23,7 +24,7 @@ class RuntimeConfig:
     max_output: int = 4096
     max_attempts: int = 12
     max_seconds: int = 600
-    token_limit: int = 80000
+    token_limit: int = DEFAULT_CASE_TOKEN_LIMIT
     input_price: float = 0
     output_price: float = 0
     pricing_basis: str = ''
@@ -52,7 +53,7 @@ class RuntimeConfig:
             values = dict(max_output=int(os.environ.get('BB_AGENT_MAX_OUTPUT','4096')),
                 max_attempts=int(os.environ.get('BB_AGENT_MAX_ATTEMPTS','12')),
                 max_seconds=int(os.environ.get('BB_AGENT_MAX_SECONDS','600')),
-                token_limit=int(os.environ.get('BB_AGENT_TOKEN_LIMIT','80000')),
+                token_limit=int(os.environ.get('BB_AGENT_TOKEN_LIMIT',str(DEFAULT_CASE_TOKEN_LIMIT))),
                 input_price=float(os.environ.get('BB_AGENT_INPUT_CNY_PER_M','0')),
                 output_price=float(os.environ.get('BB_AGENT_OUTPUT_CNY_PER_M','0')),
                 max_cny=float(os.environ.get('BB_AGENT_MAX_CNY','10')),
@@ -61,7 +62,7 @@ class RuntimeConfig:
         except ValueError:
             raise AgentError('invalid_numeric_runtime_config') from None
         if not (512 <= values['max_output'] <= 16000 and 1 <= values['max_attempts'] <= 30 and
-                1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= 120000 and
+                1 <= values['max_seconds'] <= 600 and 1 <= values['token_limit'] <= MAX_CASE_TOKEN_LIMIT and
                 0 < values['max_cny'] <= 10 and 1<=values['checkpoint_rounds']<=30 and
                 math.isfinite(values['convergence_fraction']) and .1<=values['convergence_fraction']<=.8):
             raise AgentError('runtime_limit_out_of_range')

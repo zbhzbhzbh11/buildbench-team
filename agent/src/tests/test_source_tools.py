@@ -25,6 +25,18 @@ def sha(data):
 
 
 class SourceToolTests(unittest.TestCase):
+    def test_search_pages_grant_coverage_only_for_returned_matches(self):
+        (self.repo / 'many.c').write_text(''.join(f'int key{i} = 0;\n' for i in range(50)), encoding='utf-8')
+        first = self.tools.search_text('key', pattern='many.c', limit=3)
+        self.assertEqual(len(first['matches']), 3)
+        self.assertEqual(first['next_offset'], 3)
+        ranges = self.tools._observed['many.c']['ranges']
+        end = first['matches'][-1]['end_offset']
+        self.assertFalse(any(right > end for left, right in ranges))
+        second = self.tools.search_text('key', pattern='many.c', offset=3, limit=3)
+        self.assertEqual(second['matches'][0]['line'], 4)
+        self.assertEqual(second['next_offset'], 6)
+
     def test_directory_prefix_lists_only_matching_paths(self):
         (self.repo / 'build').mkdir()
         (self.repo / 'build' / 'Makefile').write_text('all:\n',encoding='utf-8')

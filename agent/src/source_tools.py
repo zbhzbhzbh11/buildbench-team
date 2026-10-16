@@ -28,6 +28,21 @@ TEXT_NAMES = {"makefile", "gnumakefile", "cmakelists.txt", "configure", "rules",
 MAX_PAGE_CHARS = 65536
 
 
+class SourceEditError(AgentError):
+    """Return locations and recovery instructions without granting read coverage."""
+    def __init__(self, message, *, code, path, version, ranges, offset=0, matches=None):
+        super().__init__(message)
+        self.refusal = {"error_code": code, "retryable": True, "path": path,
+            "sha256": version, "observed_ranges": [list(r) for r in ranges],
+            "recovery": {"tool": "read_file", "arguments": {"path": path, "offset": offset, "limit": 4096}},
+            "suggested_next_action": "Read the indicated current source page and check complete/next_offset. "
+                "For no or multiple matches, search_text within this exact path using a short observed fragment, "
+                "then read enough surrounding text for one unique exact old_text. Preserve whitespace and line endings. "
+                "Location hints grant no source observation; do not repeat the same rejected edit."}
+        if matches is not None:
+            self.refusal["match_count"] = matches
+
+
 class SourcePathError(AgentError):
     """Safe recovery facts; submitted paths are never copied into feedback."""
     def __init__(self, message, *, code, field, allowed_prefix, category="request"):
@@ -167,11 +182,13 @@ class SourceTools:
                 "next_offset": end if end < len(text) else None, "total": len(text), "complete": end == len(text),
                 "observed_ranges": [list(item) for item in self._observed[path]["ranges"]]}
 
-    def search_text(self, query, pattern="*"):
+    def search_text(self, query, pattern="*", offset=0, limit=200):
         self._ready()
         if not isinstance(query, str) or not query or len(query) > 1024 or not isinstance(pattern, str) or not pattern or len(pattern) > 512:
             raise AgentError("Invalid source search")
-        matches, truncated = [], False
+        integer(offset, "offset")
+        integer(limit, "limit", 1, 200)
+        matches, truncated, matched = [], False, 0
         entries = inventory(self.repo, self.prefix)
         for path in sorted(entries):
             if not fnmatch.fnmatchcase(path, pattern):
@@ -180,23 +197,28 @@ class SourceTools:
                 _, text, version = self._text(path)
             except AgentError:
                 continue  # Inventory can include binary/large files, not search evidence.
-            offset = 0
+            source_offset = 0
             for line, content in enumerate(text.splitlines(keepends=True), 1):
                 found = content.find(query)
                 if found >= 0:
-                    start = offset + max(0, found - 200)
-                    end = min(offset + len(content), start + max(512, len(query)))
+                    matched += 1
+                    if matched <= offset:
+                        source_offset += len(content)
+                        continue
+                    if len(matches) >= limit:
+                        truncated = True
+                        break
+                    start = source_offset + max(0, found - 200)
+                    end = min(source_offset + len(content), start + max(512, len(query)))
                     shown = text[start:end]
                     self._observe(path, version, start, end)
                     matches.append({"path": path, "line": line, "text": shown, "sha256": version,
                                     "offset": start, "end_offset": end})
-                    if len(matches) >= 200:
-                        truncated = True
-                        break
-                offset += len(content)
+                source_offset += len(content)
             if truncated:
                 break
-        return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated}
+        return {"query": query, "pattern": pattern, "matches": matches, "truncated": truncated,
+                "offset": offset, "next_offset": offset + len(matches) if truncated else None}
 
     def validate_edits(self, edits):
         """Pure preflight; transaction publication independently rechecks disk."""
@@ -255,10 +277,15 @@ class SourceTools:
                 else:
                     old_text, new_text = edit.get("old_text"), edit.get("new_text")
                     if not isinstance(old_text, str) or not old_text or not isinstance(new_text, str) or old.count(old_text) != 1:
-                        raise AgentError("Local edit requires one exact unique nonempty match")
+                        raise SourceEditError("Local edit requires one exact unique nonempty match",
+                            code="source_edit_match_not_unique", path=path, version=version,
+                            ranges=self._observed.get(path, {}).get("ranges", []),
+                            matches=old.count(old_text) if isinstance(old_text, str) and old_text else 0)
                     start = old.index(old_text)
                     if not self._covered(path, version, start, start + len(old_text)):
-                        raise AgentError("Local edit lacks observation of matching current source")
+                        raise SourceEditError("Local edit lacks observation of matching current source",
+                            code="source_edit_range_unobserved", path=path, version=version,
+                            ranges=self._observed.get(path, {}).get("ranges", []), offset=start)
                     content = old[:start] + new_text + old[start + len(old_text):]
             if not isinstance(content, str) or "\0" in content:
                 raise AgentError("Source content must be text without NUL bytes")
