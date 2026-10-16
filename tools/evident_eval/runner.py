@@ -2,14 +2,17 @@
 import argparse, csv, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, zipfile
 from .source import prepare_case, export_worktree, export_original_source, make_bundle, save, sha, inventory, clean_replay
 REPO=pathlib.Path(__file__).resolve().parents[2]
-ROOT=REPO.parents[1]
+def workspace_root(repo):
+    repo=pathlib.Path(repo)
+    return next((p for p in repo.parents if (p/'数据集').is_dir() and (p/'文档').is_dir()),repo.parent)
+ROOT=workspace_root(REPO)
 SOURCE_EXPORT_CASE_FAILURES={
     'source_command_failed','expected_one_export_dsc','package_identity_changed','dsc_checksum_mismatch',
     'missing_source_files','roundtrip_file_or_mode_changed','patch_sequence_changed'
 }
 
 def git(*args):
-    marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1]
+    marker=REPO/'.git';d=marker.read_text().strip().split(': ',1)[1] if marker.is_file() else str(marker)
     if d.startswith('D:'):d='/mnt/d'+d[2:]
     return subprocess.check_output(['git','--git-dir='+d,'--work-tree='+str(REPO),*args],cwd=REPO).decode().strip()
 def selected_provider(config):
@@ -181,7 +184,11 @@ def run_cases(run,native,ids,pilot=False):
             prepare_case(ROOT/'数据集/buildbench-development-cases-v0.1.zip',cases[cid],workspace)
             before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
             save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
-            context=CaseContext.load(workspace,mode);builder=Builder(workspace,cases[cid],run,timeout=config.get('build_timeout_seconds',3600)) if mode=='development' else None
+            context=CaseContext.load(workspace,mode)
+            if mode=='development' and config.get('validation_mode')=='locked-local':
+                from .delivery import from_run
+                builder=from_run(workspace,cases[cid],run,config)
+            else:builder=Builder(workspace,cases[cid],run,timeout=config.get('build_timeout_seconds',3600)) if mode=='development' else None
             provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
             client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
             result=client.run()

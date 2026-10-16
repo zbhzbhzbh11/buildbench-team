@@ -122,7 +122,9 @@ class AutoRepairClient:
         result={'case_id':self.context.case_id,'mode':self.context.mode,'model_status':status,
                 'candidate_status':'modified' if changed else 'unchanged','changed_paths':changed,'candidate_hash':tree_hash(self.context.repo),
                 'initial_hash':self.initial_hash,'build_status':self.state.current(tree_hash(self.context.repo))['current_build_status'] if changed or self.builds else 'unverified',
-                'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(time.monotonic()-start,3),'worktree':str(self.context.repo)}
+                'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(time.monotonic()-start,3),'worktree':str(self.context.repo),
+                'valid_repair':self.state.feedback.get('valid_repair',False),'candidate_quality':self.state.feedback.get('quality',{}),
+                'environment_hash':self.state.feedback.get('environment_hash'),'source_export':self.state.feedback.get('source_export')}
         self.context.output.mkdir(parents=True,exist_ok=True)
         for name,value in [('case-result.json',result),('evidence-state.json',self.state.current(tree_hash(self.context.repo))),('trajectory.json',self.events)]:
             (self.context.output/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
