@@ -1,5 +1,7 @@
 # 下一轮实际设计与范围
 
+当前状态见[status.md](status.md)和[handoff.json](handoff.json)。以下保留阶段初始设计/预检历史，范围与余额以最新交接为准。
+
 本轮按已有《EvidenT下一步修复与30例验证执行方案》实施，用户已授权环境限定验收后继续。保留一个模型决策循环，既有完整文件编辑与路径/版本/原子写入保护。局部编辑是新增方法，不称原始FullFile复现。
 
 环境来源提交完整保存在`preflight.json`。先从`evident-baseline`远端45700af继续，精确移植环境7eb89e4的宿主工具，不合并Generic/LongCat策略分支。当前只放行libunwind Case锁定定向运行；公共离线机制可开发，其余23个官方Case和RISC-V六例仍阻塞。所有后续模型/网站测试必须遵守handoff。

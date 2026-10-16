@@ -18,3 +18,7 @@ digest rcran-v1的runtime为历史image ID `sha256:5d7c27e0ee1e62d90d88e5170f3fa
 上传Bundle不带Case级manifest、config、dependencies、日志、repair.diff、.git、密钥或构建产物。ZIP符号链接不受支持，因此需保持链接时使用源包输入。必须保留正式包名、版本、source format，上传完整输入。原始数据集ZIP、可运行Agent ZIP、开发验证Worktree Bundle是三个不同交付物。源包打包镜像与构建runtime仍分别记录。
 
 本轮仅核对协议，不重新上传历史包，不创建网站任务。后续新一轮官方验证受环境逐例放行和有效预算约束。
+
+## 后续核对：2026-10-16 13时UTC
+
+最新协议更新及逐例状态见../next30/status.md和../next30/handoff.json。digest锁文件现已精确恢复，buildconfig仍未匹配；popgen共享配置和依赖恢复后已逐例放行。当前环境JSON和两份包README未变。提交页新增rc.4、官方模型接入和Hosted Smoke要求；下载链接/公开发布列表/指南存在不一致，未声称当前Agent已满足新增协议。证据matrix-current-refresh-v1和matrix-protocol-update-v2追加保留，不覆盖本页初始审计。

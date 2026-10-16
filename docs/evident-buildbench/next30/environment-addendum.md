@@ -97,3 +97,9 @@ popgen控制器在发现宿主误判后停住，必要构建及只读取证继�
 更正v7关于liboqs计数的解释：原树反馈只更新EvidenceState，不占client.builds。实际三个外层尝试分别为8/9/7轮，第一轮finish但未构建，后两轮各构建一次，故实际两次新构建。旧解释保留，追加liboqs-attempt-count-clarification.json。
 
 官网四小时含环境准备的政策已知，本地计时边界仍未证明一致。digest仍缺当前Mantic精确buildconfig，不能当作格式差异；已匹配依赖不重复安装。全30统一评估、官网24新验证和bb ready均未执行。
+
+## 追加验收v9：当前交接与协议变更
+
+当前以handoff.json及handoff-v9.json为准，逐例scoped-status包含全部30个环境/模型状态，不是Runner终态文件。仍放行9/30，定向结果5认可、3待审、1失败；21官方Case未运行模型。popgen14次续跑无新构建，仍需审查；归档适配脚本错误仅追加离线修正。宿主115项及Agent65项既有日志保留。
+
+官网环境目录和已有包说明未变；提交协议出现rc.4及官方注入模型/Hosted Smoke要求，但下载链接仍rc.2、当前模型指南404。新协议不冒称已实现。matrix-protocol-update-v2及status.md记录差异。全30统一评估、官网24新验证、Hosted Smoke和bb ready均未完成，新官网确认0。
