@@ -12,6 +12,7 @@ import urllib.request
 import uuid
 
 from .provider import IncompleteResponse, parse_response
+from .deadline import Deadline
 
 CONFIG_KEYS=('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')
 
@@ -26,28 +27,47 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def chat_messages(items):
-    messages=[];paired=set()
+    messages=[];paired=set();pending=set()
     for item in items:
         kind=item.get('type')
         if kind=='chat_assistant':
+            if pending:raise ValueError('hosted_missing_tool_result')
             message=copy.deepcopy(item['message']);messages.append(message)
             for call in message.get('tool_calls',[]):
                 if call['id'] in paired:raise ValueError('hosted_duplicate_call_id')
                 paired.add(call['id'])
+                pending.add(call['id'])
         elif kind=='function_call':
             if item.get('call_id') not in paired:raise ValueError('hosted_missing_assistant_tool_call')
         elif kind=='function_call_output':
-            if item.get('call_id') not in paired:raise ValueError('hosted_unpaired_tool_result')
+            if item.get('call_id') not in pending:raise ValueError('hosted_unpaired_tool_result')
+            pending.remove(item['call_id'])
             messages.append({'role':'tool','tool_call_id':item['call_id'],'content':item['output']})
         elif item.get('role') in ('system','user','assistant'):
+            if pending:raise ValueError('hosted_missing_tool_result')
             messages.append({'role':item['role'],'content':item['content']})
         else:raise ValueError('hosted_invalid_message')
+    if pending:raise ValueError('hosted_missing_tool_result')
     if not messages:raise ValueError('hosted_empty_messages')
     return messages
 
 
+def validate_arguments(value,schema):
+    kind=schema.get('type');types={'object':dict,'array':list,'string':str,'integer':int,'boolean':bool}
+    if kind in types and type(value) is not types[kind]:raise ValueError('hosted_invalid_tool_arguments')
+    if kind=='object':
+        props=schema.get('properties',{})
+        if not set(schema.get('required',[]))<=set(value) or schema.get('additionalProperties') is False and not set(value)<=set(props):
+            raise ValueError('hosted_invalid_tool_arguments')
+        for key,item in value.items():
+            if key in props:validate_arguments(item,props[key])
+    if kind=='array':
+        if len(value)<schema.get('minItems',0):raise ValueError('hosted_invalid_tool_arguments')
+        for item in value:validate_arguments(item,schema.get('items',{}))
+
+
 class HostedChatProvider:
-    def __init__(self,env,trace):
+    def __init__(self,env,trace,deadline=None):
         if any(not env.get(key) for key in CONFIG_KEYS):raise ValueError('hosted_configuration_incomplete')
         base=env['BB_MODEL_BASE_URL'].rstrip('/');url=urllib.parse.urlsplit(base)
         if url.scheme not in ('http','https') or not url.netloc or url.username or url.query or url.fragment or not url.path.endswith('/v1'):
@@ -57,14 +77,19 @@ class HostedChatProvider:
         if not key:raise ValueError('hosted_credential_unavailable')
         self.key=key;self.endpoint=base+'/chat/completions';self.model=env['BB_MODEL_NAME'];self.trace=pathlib.Path(trace)
         self.calls=0;self.successful=0;self.last_error=None;self.max_output=16000;self.timeout=600
+        self.deadline=deadline or Deadline(1200);self.seen_call_ids=set()
 
     def http(self,raw):
         request=urllib.request.Request(self.endpoint,data=raw,headers={
             'Authorization':'Bearer '+self.key,'Content-Type':'application/json','Accept-Encoding':'identity'})
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
-        with opener.open(request,timeout=self.timeout) as response:return json.loads(response.read())
+        with self.deadline.guard(min(self.timeout,600)):
+            with opener.open(request,timeout=self.deadline.remaining(min(self.timeout,600))) as response:return json.loads(response.read())
 
     def request(self,items,tools,stage,force=None):
+        if self.last_error:raise HostedModelError('hosted_previous_request_failed')
+        self.deadline.remaining()
+        if type(self.max_output) is not int or not 1<=self.max_output<=32768:raise ValueError('hosted_invalid_output_limit')
         payload={'model':self.model,'messages':chat_messages(items),'tools':[{'type':'function','function':{
             key:tool[key] for key in ('name','description','parameters') if key in tool}} for tool in tools],
             'max_completion_tokens':self.max_output,'store':False,'n':1,'stream':False,'parallel_tool_calls':False}
@@ -91,12 +116,18 @@ class HostedChatProvider:
                 if call.get('type')!='function' or not isinstance(call.get('function'),dict):raise ValueError('hosted_invalid_tool_call')
                 function=call['function'];output.append({'type':'function_call','call_id':call.get('id'),
                     'name':function.get('name'),'arguments':function.get('arguments')})
-            normalized={'status':'completed','output':output};parse_response(normalized)
+            normalized={'status':'completed','output':output};parsed=parse_response(normalized)
+            schemas={tool['name']:tool['parameters'] for tool in tools}
+            for call in parsed:
+                if call['call_id'] in self.seen_call_ids:raise ValueError('hosted_duplicate_call_id')
+                if call['name'] not in schemas:raise ValueError('hosted_unknown_tool')
+                validate_arguments(json.loads(call['arguments']),schemas[call['name']])
             usage=response.get('usage')
             if not isinstance(usage,dict) or any(type(usage.get(key)) is not int or usage[key]<0 for key in ('prompt_tokens','completion_tokens')):
                 raise HostedModelError('hosted_usage_unconfirmed')
             normalized['usage']={'input_tokens':usage['prompt_tokens'],'output_tokens':usage['completion_tokens']}
-            audit.update(status='completed',finish_reason=reason,usage=usage);self.successful+=1
+            audit.update(status='completed',finish_reason=reason,usage=normalized['usage']);self.successful+=1
+            self.seen_call_ids.update(call['call_id'] for call in parsed)
             return normalized
         except Exception as exc:
             status=exc.code if isinstance(exc,urllib.error.HTTPError) else getattr(exc,'http_status',None)

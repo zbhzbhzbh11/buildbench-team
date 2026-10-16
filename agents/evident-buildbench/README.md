@@ -1,13 +1,32 @@
-# EvidenT Build-Bench 0.2.3
+# EvidenT Build-Bench 0.2.4
 
 Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
 BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
 non-streaming Chat Completions, preserves assistant tool calls and result IDs,
 and retains the same guarded single repair controller. Partial injected
-configuration fails; it never falls back to a personal provider. Hosted calls
+configuration fails. Competition mode also fails when all three settings are
+absent; it never falls back to a personal provider. Hosted calls
 have no automatic retry or invented CNY fee, and traces omit credentials and
 request/response bodies. Model failures exit nonzero and are not completed.
 Hosted Smoke qualification remains a separate, unverified platform step.
+
+The default entrypoint budget follows Hosted Smoke:1200 seconds for initialization,
+model and tools, with each model call capped at600 seconds and the remaining Agent
+time. Linux SIGALRM/ITIMER_REAL cancels the absolute wall-clock deadline, including
+dripping socket responses; a socket inactivity timeout alone is insufficient.
+Initialization and tool time count from the first Python entrypoint statement.
+Interpreter startup and final timing-file write/exit are outside the recorded
+application clock and remain subject to the platform's own process timer.
+Other evaluation budgets must be explicit: `python -m src.main --run-config FILE`.
+FILE is JSON with `mode` (competition or development), `agent_timeout_seconds`
+and `model_timeout_seconds` (positive, at most600). No unannounced platform
+environment variables are assumed. Cancellation is required; unsupported platforms
+or non-main-thread entry fail rather than silently lose this protection.
+The factory accepts optional `deadline` and explicit `mode='development'` for
+personal Provider use. Hosted accounting remains separate from the CNY ledger.
+Repeated tool IDs, unknown tools, malformed arguments, missing/duplicate results
+and incomplete replies fail before tool execution. A fatal model failure forbids
+another request from that provider instance. Already applied edits remain auditable.
 
 Feedback is scoped to both candidate and environment. Historical logs remain
 available without overwriting the requested environment's current status.
@@ -39,7 +58,7 @@ The existing repository Agent and Hello example are separate implementations.
 Python3.11 standard library only; entrypoint `python -m src.main`.
 Reads BB_WORKSPACE/input; edits BB_WORKSPACE/work/repo; writes output including
 agent-result.json, case-result.json and candidate-bound evidence/trajectory.
-Local development without injected hosted settings can supply DEEPSEEK_API_KEY.
+Only explicit development mode without injected hosted settings can supply DEEPSEEK_API_KEY.
 Its separate, explicitly configured Responses profile remains deepseek-flash,
 reasoning effort none, with the persistent metered personal ledger. This private
 development endpoint is not the organizer's hosted model interface.

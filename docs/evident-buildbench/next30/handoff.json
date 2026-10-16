@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-16T14:22:42.443017+00:00",
+  "generated_at_utc": "2026-10-16T14:41:16.798699+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "handoff-v9.json; release scope unchanged, dependency availability and protocol evidence advanced",
+  "supersedes_scope_only": "handoff-v10 retained; same9 environment releases, v024 official model entry/deadlines and targeted website policy advanced",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -25,7 +25,7 @@
       "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
     ],
     "latest_host_regressions": 115,
-    "latest_agent_regressions": 73,
+    "latest_agent_regressions": 84,
     "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
     "timeout_scope_clarification": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -2442,7 +2442,9 @@
       "wlrctl targeted model run with exact verified local profile after live budget/pricing checks; candidate checks and semantic review required",
       "asmixer and rust-hexyl targeted local runs; full signed closure and actual original source entry verified",
       "all6 selected local RISC-V profiles: target ELF64/lp64d and declared functional checks enforced, preserve per-Case limits",
-      "locked-local popgen targeted run after exact219-pool, all3 metadata SHA and same2 missing-symbol reproduction; retain timing/provenance limits"
+      "locked-local popgen targeted run after exact219-pool, all3 metadata SHA and same2 missing-symbol reproduction; retain timing/provenance limits",
+      "upload v024 immutable Agent and run new Hosted Smoke;do not confirm irreversible final participation version",
+      "targeted Development Validation of ready source packages, same verified final DSC/attachments/tree;not blocked by other21 materials"
     ],
     "case_runs_allowed": [
       "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
@@ -2458,7 +2460,6 @@
     "not_allowed": [
       "full30 evaluation",
       "claiming all24 official environments aligned",
-      "new24 official website validation before source/environment gates for selected24 are satisfied",
       "model calls before live budget and current pricing verification",
       "model repair for any of21 unreleased official Cases; no current timer/production equivalence claim"
     ],
@@ -2605,25 +2606,26 @@
     "bytes": 2588
   },
   "scoped_status": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/scoped-status-v10.json",
-    "sha256": "429f12e4e9c40b3b6670927066d1217b83b0303657586b1ea798542f4473d404",
-    "bytes": 143694
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/scoped-status-v11.json",
+    "sha256": "b8c6f048c6cd480d07e45ae70426977c8e0aeb5528b2a9e1a76e10ba51eedfa1",
+    "bytes": 145202
   },
   "official_submission_gate": {
-    "status": "blocked",
+    "status": "scoped_execution_allowed",
     "environment_released_official_cases": 3,
     "missing_environment_cases": 21,
-    "model_access_protocol": "versioned v0.1 and rc4 retrieved/verified;0.2.3 adapter offline-tested; actual Hosted Smoke not yet run",
+    "model_access_protocol": "v024 B1 offline acceptance passed;actual Hosted Smoke pending",
     "hosted_smoke": "not_run",
     "bb_ready": "not_run",
-    "new_development_validation_cases": 0
+    "new_development_validation_cases": 0,
+    "targeted_development_validation": "allowed for individually verified final source packages before all24/30 or Hosted Smoke;not a blanket24 environment release"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/package-identity-0.2.3.json",
-    "sha256": "8b39d66acc62d3638c89c23fa4f9f006adb7f3ea206f25f7dddd988b32175305",
-    "bytes": 2893
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.4.json",
+    "sha256": "814f8c1f6a0e688f9b4be9ee59b460bd233c138e61c70b7966c1a0fb5babdd0a",
+    "bytes": 2807
   },
-  "current_agent_note": "0.2.3 offline-tested/rc4-packaged; existing nine Case pilot outcomes keep their original0.2.1/0.2.2 source/package/host bindings; no0.2.3 Case score or official model success claimed",
+  "current_agent_note": "0.2.4 B1 offline84/84 and rc4 package18/18. Historical v021/v022 Case results retain their own source/package/host identity. No new model Case score or Hosted Smoke qualification.",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -2654,5 +2656,50 @@
       }
     ]
   },
-  "continuation_note": "previous final message was premature while independent acquisition/protocol discovery remained; continued without new authorization. Further21 Case repair still requires exact configs, not a dependency-download-only release."
+  "continuation_note": "User phase2 plan explicitly requires continued A/B/C/D progress. Prior final message was premature;dependency acquisition/protocol adaptation continued. Current rc4/model assets verified, no protocol-guide availability blocker. Remaining exact configs do not stop B/C/released-source D.",
+  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z",
+  "phase2_tracks": {
+    "A": {
+      "status": "partial_external_material_block",
+      "released": 9,
+      "official_released": 3,
+      "local_riscv_released": 6,
+      "official_blocked": 21,
+      "missing_buildconfigs": 21,
+      "missing_manifests": [
+        "kdsoap",
+        "xsimd"
+      ],
+      "missing_exact_debs": 0,
+      "full_validation_clock": "official Development4h includes prep known;existing local child timers differ;future runs must append full host-prep/source/build/postcheck wall time"
+    },
+    "B": {
+      "status": "B1_offline_passed_B2_pending",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/b1-offline-acceptance-v1.json",
+        "sha256": "01832dccbdebf9e654f3c29c9d6d8fe3b50bbd370fb551fec27589568e83deb5",
+        "bytes": 2780
+      },
+      "hosted_smoke": "not_run",
+      "bb_ready": "not_run"
+    },
+    "C": {
+      "status": "scoped_continuation",
+      "accepted_historical": 5,
+      "quality_held": 3,
+      "build_failed": 1,
+      "priorities": [
+        "ayatana explicit Mono ON",
+        "core/popgen historical ABI evidence, no symbols deletion shortcut",
+        "OQS first causal failure,SIKE retained"
+      ]
+    },
+    "D": {
+      "status": "targeted_website_validation_allowed",
+      "new_official_confirmations": 0,
+      "full30": "not_completed",
+      "full24_website": "not_completed",
+      "final_irreversible_confirmation": "requires separate user action/decision"
+    }
+  }
 }

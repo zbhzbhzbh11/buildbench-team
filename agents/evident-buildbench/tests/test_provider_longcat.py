@@ -57,7 +57,7 @@ class LongCatProviderTests(unittest.TestCase):
             "LONGCAT_CACHED_INPUT_CNY_PER_M": "0.04",
             "LONGCAT_OUTPUT_CNY_PER_M": "8",
         }
-        p = provider_from_environment(Ledger(self.root / "ledger.json", 30), self.root / "trace", env)
+        p = provider_from_environment(Ledger(self.root / "ledger.json", 30), self.root / "trace", env,mode='development')
         self.assertEqual(p.endpoint, ENDPOINT)
         self.assertEqual(p.model, "LongCat-2.0")
         self.assertEqual(p.input_cny_per_m, Decimal("2"))
@@ -66,7 +66,7 @@ class LongCatProviderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "credential_unavailable"):
             provider_from_environment(Ledger(self.root / "ledger2.json", 30), self.root / "trace2", {
                 **env, "LONGCAT_API_KEY": "", "DEEPSEEK_API_KEY": "must-not-fallback"
-            })
+            },mode='development')
 
     def test_real_http_uses_responses_endpoint_and_longcat_model(self):
         ledger = Ledger(self.root / "ledger.json", 30)

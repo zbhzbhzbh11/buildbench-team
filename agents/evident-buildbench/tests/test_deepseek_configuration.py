@@ -11,7 +11,7 @@ class DeepSeekConfiguration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             provider=provider_from_environment(None,pathlib.Path(directory),{
                 'EVIDENT_PROVIDER':'deepseek','DEEPSEEK_API_KEY':'offline-fixture',
-                'DEEPSEEK_INPUT_CNY_PER_M':'1','DEEPSEEK_CACHED_INPUT_CNY_PER_M':'0.02','DEEPSEEK_OUTPUT_CNY_PER_M':'4'})
+                'DEEPSEEK_INPUT_CNY_PER_M':'1','DEEPSEEK_CACHED_INPUT_CNY_PER_M':'0.02','DEEPSEEK_OUTPUT_CNY_PER_M':'4'},mode='development')
             self.assertIs(type(provider),Provider)
             self.assertEqual(provider.input_cny_per_m,Decimal('1'))
             self.assertEqual(provider.cached_input_cny_per_m,Decimal('0.02'))

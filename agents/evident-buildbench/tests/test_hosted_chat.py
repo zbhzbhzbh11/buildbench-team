@@ -22,7 +22,7 @@ def chat_response(name='finish', arguments='{"summary":"done"}', finish='tool_ca
 
 
 TOOLS=[{'type':'function','name':'finish','description':'Finish honestly',
-        'parameters':{'type':'object','properties':{'summary':{'type':'string'}},'required':['summary']}}]
+        'parameters':{'type':'object','properties':{'summary':{'type':'string'}},'required':['summary'],'additionalProperties':False}}]
 
 
 class HostedChat(unittest.TestCase):
@@ -53,7 +53,8 @@ class HostedChat(unittest.TestCase):
             def do_POST(self):
                 observed.append({'path':self.path,'authorization':self.headers.get('Authorization'),
                                  'body':json.loads(self.rfile.read(int(self.headers['Content-Length'])))})
-                body=json.dumps(chat_response()).encode();self.send_response(200)
+                response=chat_response();response['choices'][0]['message']['tool_calls'][0]['id']='tool-'+str(len(observed))
+                body=json.dumps(response).encode();self.send_response(200)
                 self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
