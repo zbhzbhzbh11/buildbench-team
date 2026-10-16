@@ -1,0 +1,287 @@
+{
+  "run_id": "DV-20261016T010744Z-d6e81be2",
+  "generated_at": "2026-10-16T05:48:52.843569Z",
+  "files": [
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/case-results.json",
+      "bytes": 11881,
+      "sha256": "a0c3deb82d6f2fec66d2f6a190094dad9ed00fd8276f495bd31ab0fbc0f06957"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/closure-verification.json",
+      "bytes": 9235,
+      "sha256": "c09eb49a828d9040c2d9833231edfc0888d35330f1c40c1882d9bd5bd48eceb0"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/collection-state.json",
+      "bytes": 486,
+      "sha256": "c26bf6b79c2a16d2ccaeab03e4f5760a8721d4c7e52dcdecced389daa594d5ab"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9-build.log",
+      "bytes": 165262,
+      "sha256": "0abe8c66973dc59e29b670144b6e8c7eb7c32b15faaa75175bfb46971b6b05b6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9-detail.json",
+      "bytes": 1228,
+      "sha256": "9288bfa3472dc974e05d3c2d716f5ce2abb5c3665441d66e00e5c07bb2b48e00"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-build.log",
+      "bytes": 262144,
+      "sha256": "3e82633d188c264a540117eb739c94392fcb38cf41b986f08c7306c5f9e2188b"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-detail.json",
+      "bytes": 1325,
+      "sha256": "a5de173a87e5f8255eadb3e43926d38ea5e318db109dbd2c7ee27a3f1e691529"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-build.log",
+      "bytes": 262144,
+      "sha256": "c7c3251dfbab179e06dab90dff20345b2e1e88a9244ff1294ff2f71b034a70f6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-detail.json",
+      "bytes": 1218,
+      "sha256": "0f701c9a027f519b6293b4455d3c067400c5c3748b40f19f3802904e3065960f"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4-build.log",
+      "bytes": 262144,
+      "sha256": "0ff054389514862dbdc4c45dd94e8845c6dcb5404ae293e45521eb18a1514de6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4-detail.json",
+      "bytes": 1270,
+      "sha256": "eba9573609627fc972cc286fe6aa619d4aa13d013d873d88d930ae88c6c2beb8"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30-build.log",
+      "bytes": 4476,
+      "sha256": "6abf30abf1bc219c08254241d4498826a89a9e34d9de039085cf8e62f1cdf3af"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30-detail.json",
+      "bytes": 1391,
+      "sha256": "5b3a15c0aa564e9bc779ad046ab95a4b22b7c24950d5b99d07e9545e67c490a6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33-build.log",
+      "bytes": 98633,
+      "sha256": "23fd755c8631264fbd020b71bb8cacd8da0d5ee4396a2b97de7b04ac0cb9d9be"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33-detail.json",
+      "bytes": 1241,
+      "sha256": "2ac979751ad814db86c60369b9c369e9a3726b54cae9d8f143d7df91bfc2cbfc"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be-build.log",
+      "bytes": 136151,
+      "sha256": "26c9c08a5cce3572ad51c691eeee78d0e4a976527f9f8544ddd1f3d6c5d50af3"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be-detail.json",
+      "bytes": 1265,
+      "sha256": "43336a2b850f1d6c7a47f45af65e9e4df9ac2d41fcdb0f5f4c19f4fee59d40b8"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-build.log",
+      "bytes": 262144,
+      "sha256": "8a3c89b19fe808b633c0401b12eff1f75b75bf34415e51b1407aea7a5bb18740"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-detail.json",
+      "bytes": 1250,
+      "sha256": "1b084c7247b9c869d4f8d6e40cbda7226ebdc7a85a16d3ee0ee9dc639ed1fea7"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+      "bytes": 132202,
+      "sha256": "169847e2fd03e6935cdc5c76d36d7e10468388e6a54f0598d56373463bbb8b4d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-detail.json",
+      "bytes": 1266,
+      "sha256": "d946f4b30682c02a11f34c0dcdc789bd04fc6d869690285bd6d5d5340027fd8c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-build.log",
+      "bytes": 92781,
+      "sha256": "bc1636144d18f080d0180d35d44ada458ffd116723709b8b1573d936c60ace18"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-detail.json",
+      "bytes": 1256,
+      "sha256": "a28f4acc7b83ee8ae83cb989845e6f716cbb65c694a4273e64101844d9049c96"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-build.log",
+      "bytes": 209266,
+      "sha256": "9e0433e56e391fb1030bbb9f5150f38cd202836e3f85cfc853666b3698626ce2"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-detail.json",
+      "bytes": 1244,
+      "sha256": "2bbf46aaaa4d1a44242d96257ab5b7502d57091bc40da97a1913fa83653a5988"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95-build.log",
+      "bytes": 81964,
+      "sha256": "ac601ad23f0275efa5474ea20fe3dbdef23c76d2b5e592c959817220901054fc"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95-detail.json",
+      "bytes": 1214,
+      "sha256": "4bc9b29fbae467492c2d65325a27faf8ea615e20f385acc8dc59f55bfe71f63c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3-build.log",
+      "bytes": 256054,
+      "sha256": "5e5021997cf37a571c40a1bbee14c24a2766fd809bf950243072ff8321cedf63"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3-detail.json",
+      "bytes": 1301,
+      "sha256": "066c762b70ad3fe194062baeb11eb0f755551926e726b367c76db73da9617aa7"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+      "bytes": 137237,
+      "sha256": "55ad72da46cc6b3fd5ac4d213f18af56b37138815d3c4cb8c7d49742ae71d319"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-detail.json",
+      "bytes": 1374,
+      "sha256": "96b8a203374325260d4b91e1a266a0ad14b1564176e76be95fb7f7f9c42e7a9f"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-build.log",
+      "bytes": 262144,
+      "sha256": "a9f01aea73132bdde46e63816aebdf1d71efbe30e7301f6fbb8a3ec16ef78634"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-detail.json",
+      "bytes": 1234,
+      "sha256": "01b78469499c8dfb4fbc7d2998908187b31d278988f5a7cc7e1d47bb5383b29a"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a-build.log",
+      "bytes": 147062,
+      "sha256": "6d35edfd3f65c71a3815d567513a11761c5ec05dabebd7ac7dbdeeac54d1b6d6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a-detail.json",
+      "bytes": 1305,
+      "sha256": "c5986353f4d4e44ddc1ca429dcdf68fbc3913868d43d67fd992923fb37db5139"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f-build.log",
+      "bytes": 106181,
+      "sha256": "05d4d3fe93abfbd3ae90df089d82c75f342142db8e3505975aa2e927ee42e0c8"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f-detail.json",
+      "bytes": 1284,
+      "sha256": "f631d0ae8832dda06e41ba41564c0198b4b69338dc856ad7c482719080e1ed6c"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-build.log",
+      "bytes": 74624,
+      "sha256": "4c9c57f235fef09c7737d730b1485ade62ef2b208f10bee77863b85bc1c1bae1"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-detail.json",
+      "bytes": 1256,
+      "sha256": "5d8fc481117dbf983783800b3cc242e950e341b34047deaf352f4d01b1894ebe"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736-build.log",
+      "bytes": 137384,
+      "sha256": "75defd7f35d13f3cfc45e0d817fadc7ebcb666bf241e15ac8257a4c6423adc41"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736-detail.json",
+      "bytes": 1300,
+      "sha256": "7125587f715df939fc0c46ef8c0498b8e863e2942ca4a2839d1f15c2cab848a4"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-build.log",
+      "bytes": 255861,
+      "sha256": "aa96cc23ec44da61049533119a9b1446e3a61ebddb07c9803289af2e8eef3cfa"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-detail.json",
+      "bytes": 1230,
+      "sha256": "bd32ee6c672853c23226c1c36382d921378900f65c63b5e80039a9a1791068c3"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d-build.log",
+      "bytes": 134257,
+      "sha256": "929b01fe0b824e6185c9fccbd45bed51b87dd548c23d1de930a94248c0db6125"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d-detail.json",
+      "bytes": 1273,
+      "sha256": "ec96964f788e8687c24d439191ee48640466d3e0fefa1dcd875100237000ad98"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-build.log",
+      "bytes": 262144,
+      "sha256": "3d2d9590f1f8f5fc68a43a71ab1677231ee2fba1b303a25cdd0b1ba7b0cb9486"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-detail.json",
+      "bytes": 1241,
+      "sha256": "ffd56cec388abf35420967bb5db99d3279180b95de2d6ef3a5e36c34b1d35205"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7-build.log",
+      "bytes": 262144,
+      "sha256": "f21f708312924322e81d0cc5e3d5018f8fd8323a3148c5a11e6f9e12cd5168d7"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7-detail.json",
+      "bytes": 1242,
+      "sha256": "7c5cbb5d6facfbfea35da9623562b7136338c4c229ec066346522f266cbda199"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889-build.log",
+      "bytes": 262144,
+      "sha256": "549438758e205cad54b86a4bf7abb75ec1362fe63746547fa00106c575909e3d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889-detail.json",
+      "bytes": 1224,
+      "sha256": "c1f9aed196f0d679c0ff31dd3c6ae24953c8a7aa203308e476d95d51fa134317"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/local-official-comparison.json",
+      "bytes": 41208,
+      "sha256": "40db30b48149c0cfed9f14eba668fd812b24d86615b0d57c8f52c403f97d129d"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/official-final-run-dom.txt",
+      "bytes": 25898,
+      "sha256": "eb7338ce86e9d5b20da4d3485315b5261146e23bf7b5b721e6ab1dc8c26ee4e6"
+    },
+    {
+      "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/official-final-run.png",
+      "bytes": 100362,
+      "sha256": "d36b177719c1ee36a84211ea4f01ea68eab642920faa4493a005a39245224033"
+    }
+  ],
+  "file_count": 54,
+  "primary_log_fragments": 24,
+  "case_details": 24,
+  "truncated_log_fragments": 8,
+  "log_scope": "current platform-visible fragments only; omitted/truncated content cannot be recovered from this interface",
+  "no_raw_logs_in_git": true,
+  "verification": {
+    "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/closure-verification.json",
+    "bytes": 9235,
+    "sha256": "c09eb49a828d9040c2d9833231edfc0888d35330f1c40c1882d9bd5bd48eceb0"
+  }
+}

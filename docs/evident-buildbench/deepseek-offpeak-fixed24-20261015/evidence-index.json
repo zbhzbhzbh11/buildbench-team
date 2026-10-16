@@ -127,8 +127,18 @@
     "model_http_calls": 0,
     "relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/closure-verification.json"
   },
-  "current_official_status": "submitted_running",
+  "current_official_status": "completed",
   "current_official_run_id": "DV-20261016T010744Z-d6e81be2",
   "current_official_submission_index": "development-validation.json",
-  "current_official_submission_authorized": true
+  "current_official_submission_authorized": true,
+  "current_official_results": "official-results.json",
+  "current_official_evidence_index": "official-evidence-index.json",
+  "current_official_counts": {
+    "通过": 14,
+    "超时": 1,
+    "失败": 8,
+    "系统错误": 1
+  },
+  "current_official_page_pass_rate_percent": 60.9,
+  "current_official_fixed24_pass_rate_percent": 58.3333
 }

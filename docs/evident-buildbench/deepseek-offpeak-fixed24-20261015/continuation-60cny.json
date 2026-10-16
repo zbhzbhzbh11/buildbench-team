@@ -228,7 +228,7 @@
   "verified_new_source_exports": 10,
   "failed_new_source_exports": 1,
   "archived_new_binary_artifacts": 45,
-  "official_status": "submitted_running",
+  "official_status": "completed",
   "monitor_stop_policy": "Pause evident-24 after archive verification and successful ordinary push.",
   "combined_results": "combined-final-results.json",
   "local_verified_pass_rate_percent": "62.5",
@@ -242,5 +242,14 @@
   "official_run_id": "DV-20261016T010744Z-d6e81be2",
   "official_submission_index": "development-validation.json",
   "website_candidate_count": 22,
-  "website_original_fallback_count": 2
+  "website_original_fallback_count": 2,
+  "official_results": "official-results.json",
+  "official_counts": {
+    "通过": 14,
+    "超时": 1,
+    "失败": 8,
+    "系统错误": 1
+  },
+  "official_page_pass_rate_percent": 60.9,
+  "official_fixed24_pass_rate_percent": 58.3333
 }

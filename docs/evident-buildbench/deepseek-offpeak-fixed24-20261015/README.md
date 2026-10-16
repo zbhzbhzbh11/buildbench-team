@@ -1,6 +1,6 @@
 # EvidenT 0.1.3 DeepSeek off-peak fixed-24 rerun
 
-最新合并结果（2026-10-16）：**24例全部终态，15/24通过本地构建及源包校验（62.5%），9例未通过完整验证**。复用父段13例，新增11例；v2ray-core包含一次明确单列的追加尝试，共25次Case尝试。两段实验费用估算¥9.68912440，共享累计¥32.72636384/¥60，预留0。官网开发验证已于2026-10-16追加授权并创建，Run为DV-20261016T010744Z-d6e81be2，尚无终态成绩。下方30元和60元本地阶段保留历史结论，当前官网状态见末尾提交章节。
+最新结果（2026-10-16）：本地15/24（62.5%）；官网24例全部终态，14通过、8失败、1超时、1系统错误。固定24例通过14/24（58.3%），官网可计分页面为14/23（60.9%）。两份原始源包回退分别超时和失败。完整逐例对照、失败原因和证据索引见末尾“官网24例完成归档”章节。下方原30元、60元及提交阶段均保留为历史记录。
 
 - Run: `evident-deepseek-offpeak-fixed24-20261015T111018Z`.
 - Agent baseline: `8056ca4e78f1dd1fe65016e9621db643bcb63bbc`, EvidenT 0.1.3. The Agent ZIP is byte-identical to the baseline, SHA-256 `5dc5bf60502f12272d6b3045667b165fc825bbc9c41303481013466e10e3e62d`.
@@ -209,3 +209,76 @@ Bundle名称为`evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip`，1
 ### 下一步
 
 每30分钟读取官方状态，重要进展或异常时通知；全部终态后归档日志/片段及哈希，分别对照候选提交和原包回退，更新报告及仓库外开发进度并普通提交推送，然后停止监控。保持冻结代码、旧实验与账本不变，不追加模型请求。
+
+## 官网24例完成归档（2026-10-16）
+
+### 已完成
+
+官方唯一Run [DV-20261016T010744Z-d6e81be2](https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261016T010744Z-d6e81be2&lang=zh) 已全部终态：**14通过、8失败、1超时、1系统错误**。按冻结24例计算为**14/24（58.3%）**；页面显示**60.9%（14/23）**，因平台将v2ray系统错误排除出可计分分母，超时仍计入。两个方向各通过7例：aarch64→x86_64为7/12，x86_64→aarch64为7/11可计分（完整方向清单为12例）。两种分母明确区分，不能把60.9%写成固定24例通过率。
+
+本地结果仍为**15/24（62.5%）**。本地与官网通过/未通过判定23例一致，唯一差异为sedlex本地通过、官网失败。pyfftw和libunwind仍为原始源包回退，分别官网超时和失败，本地候选导出失败结论保持不变。jellyfish无源码净修改通过、mantic reportlab架构安装规则人工审查标记均保留；构建通过不等于修复因果贡献或比赛合规。
+
+已保全24份逐例详情、24份可取日志片段、最终状态和截图，以及逐例对照、诊断、大小与SHA索引。原始证据位于仓库外`测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive`，索引见 [official-evidence-index.json](official-evidence-index.json)。其中**8份日志被截断或显示省略早期输出**；平台只开放当前片段，不能称完整后台日志。cysignals下载控件取得的日志与页面文字对应，其余片段从已显示的构建日志分块完整提取，逐份校验传输长度、Case、Run和SHA。没有重新提交、取消或修改官方任务，也没有新的模型请求。
+
+脱敏逐例对照见 [official-results.json](official-results.json)，当前官网状态及提交身份见 [development-validation.json](development-validation.json)。旧本地阶段combined-final-results.json的not_submitted为当时封存快照，不覆盖历史。
+
+| Case ID | 本地完整验证 | 官网终态 | 官网输入来源 |
+| --- | --- | --- | --- |
+| `launchpad-focal-arm64-amd64-cysignals-efa90da21cf9` | 通过 | 通过 | 候选来源 |
+| `launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203` | 通过 | 通过 | 候选来源 |
+| `launchpad-focal-arm64-amd64-pyfftw-f9b533c96808` | 未通过完整验证 | 超时 | 原始源包回退 |
+| `launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4` | 通过 | 通过 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280` | 未通过完整验证 | 失败 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824` | 未通过完整验证 | 失败 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0` | 通过 | 通过 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502` | 未通过完整验证 | 失败 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-pyml-d615cc69fb95` | 通过 | 通过 | 候选来源 |
+| `launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3` | 通过 | 通过 | 候选来源 |
+| `launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290` | 未通过完整验证 | 失败 | 候选来源 |
+| `launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17` | 通过 | 通过 | 候选来源 |
+| `launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30` | 未通过完整验证 | 系统错误 | 候选来源 |
+| `launchpad-jammy-amd64-arm64-node-re2-836a739b9d33` | 通过 | 通过 | 候选来源 |
+| `launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be` | 通过 | 通过 | 候选来源 |
+| `launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3` | 未通过完整验证 | 失败 | 候选来源 |
+| `launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a` | 通过 | 通过 | 候选来源 |
+| `launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f` | 通过 | 通过 | 候选来源 |
+| `launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12` | 通过 | 失败 | 候选来源 |
+| `launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736` | 通过 | 通过 | 候选来源 |
+| `launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d` | 通过 | 通过 | 候选来源 |
+| `launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91` | 未通过完整验证 | 失败 | 原始源包回退 |
+| `launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7` | 通过 | 通过 | 候选来源 |
+| `launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889` | 未通过完整验证 | 失败 | 候选来源 |
+
+10例官网未通过的具体原因：
+
+| 软件包 | 官网状态 | 日志结论与解释边界 |
+| --- | --- | --- |
+| pyfftw | 超时 | 原始源包回退在目标构建/测试中达到4小时上限；该结果不验证导出失败的候选。 |
+| libbpp-core | 失败 | dpkg-gensymbols检出符号或模式消失，dh_makeshlibs失败。 |
+| libbpp-popgen | 失败 | dpkg-gensymbols检出符号或模式消失，dh_makeshlibs失败；本地因模型响应不完整而未构建。 |
+| libbpp-seq | 失败 | dpkg-gensymbols检出符号或模式消失，dh_makeshlibs失败；本地模型结束时无修改、无构建。 |
+| golang-github-evanw-esbuild | 失败 | 官网Go构建期间发生fatal error: lfstack.push；本地记录为Wasm shim测试失败，两种症状分别保留。 |
+| golang-v2ray-core | 系统错误 | 官方依赖解析缺少golang-github-marten-seemann-qtls-go1-18-dev，尚未开始源码编译。该依赖由候选新增；保留系统错误分类，不简单归因于独立平台故障。 |
+| lib2geom | 失败 | CTest共24项，ellipse-test和elliptical-arc-test失败，其余22项通过；与本地症状一致。 |
+| ocaml-sedlex | 失败 | dune runtest报告jane_street_headers.cma不是字节码对象文件，dh_auto_test失败；这是唯一的本地通过、官网未通过Case。 |
+| libunwind | 失败 | 原始源包回退链接失败：libgcc隐藏符号__aarch64_cas8_acq_rel被DSO引用。与本地候选构建通过但源包往返失败分开记录。 |
+| xsimd | 失败 | doctest共343项，333通过、10失败；8814个断言中49个失败，dh_auto_test失败。本地响应不完整且没有执行构建。 |
+
+v2ray的官方诊断为dependency_resolution/unresolvable、reached_real_build=false，尚未执行源码编译；该候选新增了平台无法解析的qtls-go1-18开发依赖。因此保留“系统错误”的官方分类，同时记录候选依赖修改，不将其简单归因于独立平台故障，也不重新上传或擅自联系组委会。
+
+本轮两段真实模型实验仍为859次请求、输入60,392,442 token（其中缓存54,686,720）、输出722,417，总61,114,859 token，估算¥9.68912440。它已包含在共享累计**¥32.72636384/¥60**内，预留0、余额¥27.27363616。旧记录、父段及续测快照未重估或覆盖；官网监控与归档不调用模型。费用是配置费率估算，以供应商账单为准。
+
+### 进行中
+
+24例及可取日志、逐例对照与报告已完成，65项证据/账本/逐例一致性核验通过。提交、普通push和停止evident-24监控的最终状态以仓库外monitoring/official-closure-receipt.json为准；只有确认本地和远端SHA一致后才停止监控。
+
+### 未完成
+
+- sedlex本地/官网环境差异的受控复现尚未进行。libbpp符号校验、Go运行时、几何/SIMD测试及源包导出问题仍保留为后续工作。
+- 原始回退不能验证失败候选。jellyfish无净修改通过和reportlab审查标记不能抹去；本轮不证明所有通过均由Agent修复造成。
+- 旧DeepSeek使用Agent0.1.2，本轮为0.1.3，v2ray有独立追加尝试。版本、模型、重试和环境差异不能当作单因素提升或退化证据。LongCat独立官网为14/24，与本轮相同的通过数不意味着逐例相同。
+- bb ready尚未执行，不能称比赛就绪。200例未启动，没有追加模型调用或补跑。
+
+### 下一步
+
+提交并普通push脱敏报告与索引到evident-baseline，核对远端SHA后停止本条定时监控。保留现有Run、全部本地/官网证据和冻结源码；后续先依据共同失败机制和sedlex差异设计受控复现，再决定修复或扩大规模。

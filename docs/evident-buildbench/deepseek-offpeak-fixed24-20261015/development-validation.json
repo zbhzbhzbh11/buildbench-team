@@ -198,13 +198,13 @@
       "dsc_sha256": "70ab3e08e22aca5ce73445a21b93359bcffc013f3f0e1fc5078a4b0629ea3533"
     }
   ],
-  "status": "running",
+  "status": "completed",
   "initial_observed_at_utc": "2026-10-16T01:09:26.623Z",
   "initial_counts": {
     "构建中": 8,
     "等待中": 16
   },
-  "official_pass_rate": null,
+  "official_pass_rate": 60.9,
   "local_verified_passes": 15,
   "local_total": 24,
   "local_pass_rate_percent": 62.5,
@@ -291,5 +291,28 @@
   "monitor_interval_minutes": 30,
   "monitor_notification_policy": "quiet unless meaningful progress, failure, completion or required user action",
   "monitor_stop_condition": "all24 terminal, official logs and local comparison archived, reports updated and ordinarily pushed",
-  "screenshot_relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.png"
+  "screenshot_relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.png",
+  "observed_final_at_utc": "2026-10-16T05:13:45.815Z",
+  "final_counts": {
+    "通过": 14,
+    "超时": 1,
+    "失败": 8,
+    "系统错误": 1
+  },
+  "official_pass_rate_percent": 60.9,
+  "official_score_eligible_cases": 23,
+  "official_rate_definition": "14/(14+8+1)=14/23; platform excludes 1 system error and includes timeout",
+  "fixed24_pass_rate_percent": 58.3333,
+  "local_official_pass_agree": 23,
+  "local_official_pass_disagree": 1,
+  "official_results": "official-results.json",
+  "official_evidence_index": "official-evidence-index.json",
+  "archived_log_fragments": 24,
+  "truncated_log_fragments": 8,
+  "archived_case_details": 24,
+  "full_backend_logs_available": false,
+  "monitor_model_http_calls": 0,
+  "closure_checks_passed": 65,
+  "final_screenshot_relative_path": "测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/official-final-run.png",
+  "monitor_stop_pending_verified_push": true
 }
