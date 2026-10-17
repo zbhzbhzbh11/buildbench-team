@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T13:13:26.296784+00:00",
+  "generated_at_utc": "2026-10-17T13:20:03.651890+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -9540,7 +9540,8 @@
     "Agent_upload": false,
     "Hosted_Smoke": false,
     "final_competition_confirmation": false,
-    "latest_user_override": "Pause new Cases; safely finish current libbpp-seq and preserve evidence. No new Case or upload while paused."
+    "latest_user_override": "Pause new Cases; safely finish current libbpp-seq and preserve evidence. No new Case or upload while paused.",
+    "additional_acceptance_requirement": "All subsequent Agent changes require 0.1.3+LongCat regression, at least14/24 official build passes, per-old-success comparison and regression explanation; independent quality unchanged. Incomplete/below gate stays experimental, no superiority or baseline replacement claim."
   },
   "current_longcat24_evaluation": {
     "phase": "user-paused",
@@ -9685,5 +9686,19 @@
         "Official Development Validation remains authorized only after all local24 complete, using exactly locally accepted source bytes; do not upload while paused."
       ]
     }
+  },
+  "hard_agent_regression_gate": {
+    "policy": {
+      "path": "docs/evident-buildbench/next30/agent-regression-gate-013-longcat-v1.json",
+      "sha256": "50f8ee440bc905aff62afe111f4d7206e45f7dbb77a9657c1aaed91b626b9c77",
+      "bytes": 30880
+    },
+    "reference": "0.1.3 + LongCat-2.0",
+    "minimum_official_build_passes": "14/24",
+    "old_success_case_count": 14,
+    "full_regression_and_individual_regression_explanations_required": true,
+    "independent_quality_review_retained": true,
+    "current_agent_promotion_status": "experimental_not_verified",
+    "does_not_resume_paused_work": true
   }
 }
