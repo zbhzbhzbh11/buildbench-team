@@ -1,0 +1,87 @@
+{
+  "at_utc": "2026-10-17T13:13:26.296784+00:00",
+  "phase": "user-paused",
+  "complete_local_baseline": false,
+  "independent_cases": 24,
+  "local_terminal": 5,
+  "package_build_succeeded": 2,
+  "valid_repair_pending_final_functional_review": 1,
+  "no_official_result_for_this_baseline_yet": true,
+  "fee": {
+    "limit_cny": "100",
+    "spent_cny": "44.65802360",
+    "reserved_cny": "5.781566",
+    "remaining_cny": "49.56041040",
+    "new_settled_cny": "1.79242400",
+    "ledger_sha256": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+    "private_snapshot": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/fee-snapshots/user-paused-2026-10-17T131326.296784_0000.json",
+      "sha256": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+      "bytes": 1219312
+    },
+    "unknown_usage_not_zero": true
+  },
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/freeze.json",
+    "sha256": "25ce8b1160f2da78901f54f19caacc28e9bafd4b5e7af3127a37f97c1c6dd896",
+    "bytes": 3826
+  },
+  "execution_identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/execution-identity.json",
+    "sha256": "6a978d511a8e3b2de7b0e54472f08ff706f947e1492b24da6b81e4e118220a6c",
+    "bytes": 4322
+  },
+  "known_limits": "17 positive-supported,5 negative-only,pyfftw timeout risk,esbuild first-error/new-positive risk; no official accuracy claim",
+  "new_official_models": 0,
+  "new_Agent_uploads": 0,
+  "new_Smoke": 0,
+  "Development_Validation_authorized_after_local24": true,
+  "state": "user_paused",
+  "not_started": 19,
+  "active_cases": 0,
+  "pause": {
+    "requested_at_utc": "2026-10-17T13:09:57.043531+00:00",
+    "confirmed_at_utc": "2026-10-17T13:13:26.251626+00:00",
+    "state": "user_paused",
+    "safe_finish_case": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "next_case_not_started": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "admission_interlock_path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "closeout_audit": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/pause-closeout-audit.json",
+      "bytes": 5308,
+      "sha256": "949e54f1d791a8f768ce7b59907543ea9701c4a47977b7c2d79c763a53263b9c"
+    },
+    "no_new_cases_until_explicit_resume": true,
+    "no_official_upload_while_paused": true,
+    "remaining_case_ids": [
+      "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+    ],
+    "resume_conditions": [
+      "Explicit user resume; recheck worktree, frozen execution identity, ledger including unknown holds and active tasks.",
+      "Verify marker-only interlock; archive/move this marker-only directory outside fixed24 before resuming next Case. Do not remove real partial workspaces.",
+      "Keep same episode results and freeze; no repeats of completed Cases. New code/config requires a distinct freeze.",
+      "Official Development Validation remains authorized only after all local24 complete, using exactly locally accepted source bytes; do not upload while paused."
+    ]
+  },
+  "effective_repairs_confirmed": 1,
+  "baseline_complete": false,
+  "Development_Validation_scheduling": "paused; prior authorization retained, no upload in this pause closeout"
+}
