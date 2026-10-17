@@ -1,27 +1,15 @@
-# EvidenT0.2.9 本地统一9例基线
+# EvidenT0.2.10 机制修复与离线验收v20
 
-完成9/9，有效修复2/9。个人DeepSeek deepseek-flash，显式development模式，使用构建反馈。Agent a6c37e7/0.2.9，宿主f82a457817314e6736e10b59dd7f2fc245028d2f；每例一次有记录的基线尝试，不含历史补丁。
+0.2.9统一基线保持9/9完成、有效2/9，详见[完整9例表](status-v19.md)、[CSV](uniform029-cases-v19.csv)和[30例状态](scoped-status-v19.json)。本阶段没有新的模型调用，没有官网操作。
 
-|Case ID|组|模型|构建|交付|质量|有效|本轮元|秒|根因|源包／证据|
-|---|---|---|---|---|---|---|---|---|---|---|
-|launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91|official_fixed24|completed|unverified|verified|clean|False|0.74316588|64.152|未形成编辑；参数误用old_string/new_string后，停滞边界强制finish，不能更正|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-evidence-index.json)|
-|local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4|local_riscv6|build_failed|source_export_failed|failed|clean|False|0.17778112|45.725|模型生成的quilt diff格式损坏；dpkg-source拒绝，无可交付候选源包|无可交付候选源包 / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-evidence-index.json)|
-|launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824|official_fixed24|build_failed|build_failed|verified|clean|False|0.33380856|1148.318|恢复symbols约束后仍缺2个历史导出，dh_makeshlibs失败|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-evidence-index.json)|
-|launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280|official_fixed24|completed|build_failed|verified|clean|False|0.39965900|642.958|只修改已应用patch元数据；实际构建仍缺历史symbols导出|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-evidence-index.json)|
-|local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc|local_riscv6|build_verified|success|verified|clean|True|0.03179540|64.959|unsigned char ASCII判断修复；目标检查及65536对乘2字符模式通过|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc-evidence-index.json)|
-|local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d|local_riscv6|build_verified|success|verified|review_required|False|0.67170968|389.491|质量待审/拒绝：explicit_enabled_feature_dependency_bypassed|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d-evidence-index.json)|
-|local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751|local_riscv6|build_verified|success|verified|clean|True|0.07703180|921.097|Cargo源码测试夹具免strip且原样保留；目标CLI/ELF检查通过|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751-evidence-index.json)|
-|local-jammy-x86_64-riscv64-liboqs-df7b6ca57151|local_riscv6|completed|build_failed|verified|clean|False|0.74244776|212.404|SIKE P503的NWORDS_FIELD未定义；后续类型错误为连锁，算法未关闭|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151-evidence-index.json)|
-|local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374|local_riscv6|build_failed|build_failed|verified|clean|False|0.65209704|140.796|无SIMD探测统一返回false，R包加载仍要求SSE并失败|[候选源包](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374-candidate-source.zip) / [证据索引](D:/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374-evidence-index.json)|
+- 修复参数更正被停滞收口截断：只对被拒绝的编辑参数提供一次edit-or-finish机会。轮次上限、路径/哈希/类型校验、重复错误收口和时限继续有效；不同读操作仍受原停滞规则约束。
+- 修复显式功能依赖绕过漏报：已有ENABLE/BUILD/WITH功能子目录新增依赖_FOUND门控时进入质量复核。实际ayatana“MonoON却静默跳过”的候选已被新规则识别。补充了重复条件路径防误报控制。检查属于保守源模式审查，不能替代完整功能和ABI人工审查。
+- 通用quilt指引：修改已应用的上游源码，由既有导出器自动记录附加补丁；不能只重写已应用patch元数据或生成损坏diff。没有嵌入Case历史答案。
 
-累计42.42957092元，未结算预留0元，余额57.57042908元。baseline源包、证据索引、模型和宿主SHA在逐例JSON。其余21例材料阻塞，未付费执行。官网接口只复用同源93项离线模拟证据，未调用官方模型、未上传Agent、未创建Smoke或正式提交。
+新增9项回归由失败转通过。完整Agent97/97、宿主121/121，无skip，包含既有实际Docker回归。官方接口相关测试均为假传输或本地模拟，无官方模型调用。9份旧候选只做新质量规则的离线派生复核，不计新版本模型结果。
 
-历史候选与本轮结果分别保留。原始源码未变时未重复原树构建；候选交付失败、质量待审和未修改不计有效修复。
+0.2.10确切ZIP SHA：9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b，18文件；本地rc4 check/package通过。bb ready、Hosted Smoke和上传均未执行。ZIP无自身官网资格，本轮也不需要这类操作。
 
-基线验收：9例均从干净原始失败源码启动，同一029源码/ZIP、宿主f82a457、个人DeepSeek和环境配置；21例没有付费运行。源码/费用/运行身份逐例复核见外部uniform029-postflight-verification.json。官方接口只复用同源93项离线模拟测试，没有官网模型实测或上传。开发构建反馈与正式无反馈运行不同。
+作者按单执行者约束自审，未声称独立审查。测试源码、回执、封包身份和自审记录保存在本轮结果目录的mechanism-fix010子目录。代码普通提交后再绑定提交SHA并冻结两例定向回归。010尚无统一9例或真实模型结果，不能继承029或历史最好结果。
 
-已定位待修复：工具参数错误恰好到达停滞边界时无法更正（免费回放3项失败）；显式MonoON被依赖_FOUND条件绕过但自动扫描漏报（2项失败、2控制通过）。ayatana原始自动通过保留，人工质量扣留。该漏报不计有效修复。基线未中途修改Agent或宿主。原运行脚本的包装错误归类修正仅影响事后报告，逐例启动记录保留脚本哈希；asmixer损坏补丁是候选交付失败，不是环境故障。
-
-下一步：先将已复现问题RED->GREEN，保留旧停滞、参数哈希、测试及质量约束；补充通用quilt已应用源码的编辑指引；建立新冻结，仅对受影响Case定向验证。core/popgen不删symbols要求，ayatana不接受静默跳过显式开启功能。不把不同版本最好结果拼成9例通过率。
-
-历史6个有效候选来自混合冻结，仍保留用于对照。libunwind历史021官网源包通过也不转移给本轮029候选。当前环境放行仍官方3+本地RISC-V6，其余21缺精确材料；不称全部环境对齐或正式参赛就绪。
+下一步仅对libunwind与asmixer各做一次新冻结的定向验证，从干净原始源码开始。实际Mono绕过只做离线门禁回放，不重复付费尝试；core/popgen历史ABI要求不降低。累计费用仍42.42957092元、预留0、余额57.57042908元，上限100元，沿用原账。

@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T03:13:43.069742+00:00",
+  "generated_at_utc": "2026-10-17T03:23:32.149664+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v19 uniform local029 nineCase baseline;prior v18 website/history retained;current task forbids all website submissions/model calls",
+  "supersedes_scope_only": "v20 code fixes and offline validation;029uniform9results unchanged;010targeted tests not yet run",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -24,8 +24,8 @@
       "representative libunwind run used verified original3600 manifest and completed1580s; new strict entry explicit derived14400 timeout independently regression tested",
       "artifact verifier source+binary change verified on same immutable micro artifacts, no duplicate compilation"
     ],
-    "latest_host_regressions": 116,
-    "latest_agent_regressions": 93,
+    "latest_host_regressions": 121,
+    "latest_agent_regressions": 97,
     "additional_original_reproduction": "core same12 missing symbols; manifest recovered exact official SHA, source/deps/runtime pinned",
     "timeout_scope_clarification": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
@@ -135,15 +135,20 @@
       "bytes": 1881
     },
     "latest_agent_log": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-0.2.9-final-tests.log",
-      "sha256": "f5ceca4089b373f4794a55b7d66b54d65e6f4a7c979497c4ccb9feababcdb022",
-      "bytes": 14364
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/agent-full-tests.log",
+      "sha256": "d66d0d18320b927fcc4fb951501acdfa9c9a61aa7d211cd3df0c5f829e0fa623",
+      "bytes": 14992
     },
     "verification_chain_assessment": "reliable within9 scoped local contracts with stated timer/resource/emulation limits;not all30 aligned",
     "latest_official_comparison": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/libunwind-local-official-comparison.json",
       "sha256": "1bcf5e568b9044291e9438d6da2030536ace64618199f0810d72e324d43bec76",
       "bytes": 1818
+    },
+    "latest_host_log": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/host-final-full-tests.log",
+      "sha256": "9666ec54e60266d2da728f5c252702948e6b98dbd5cb4158627964c3e6c1619f",
+      "bytes": 18508
     }
   },
   "official24_gate": [
@@ -3723,7 +3728,7 @@
     ],
     "required_contracts": "RUN/contracts/<exact case_id>.json",
     "instructions": "Enter evident-baseline branch with clean tree, import verified environment files with source commit provenance; do not repeat completed environment experiments. User explicitly authorized continuation after scoped gate.",
-    "current_execution_conditions": "029baseline completed9;do not rerun;mechanism fixes pending RED->GREEN,newfreeze required;21materialsblocked"
+    "current_execution_conditions": "029baseline complete,no rerun;010offline fixes verified;freeze committedsource+host+sameledger before two targeted personalDeepSeek runs;official actions forbidden"
   },
   "models": {
     "provider": "deepseek",
@@ -3821,8 +3826,8 @@
     },
     {
       "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/quality.py",
-      "sha256": "4361f561db86c56d5e1c955a1a0c6e63a03a4e419139764fdd010d4a750c1fb3",
-      "bytes": 8698
+      "sha256": "7536a3d2e04a33096216f986222d652eee723a89422448b93c7ba87e8f68b4e4",
+      "bytes": 10539
     },
     {
       "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/selection.py",
@@ -3937,14 +3942,15 @@
     "new_development_validation_cases": 1,
     "targeted_development_validation": "forbidden in this local-only round",
     "confirmed_official_source_cases": 1,
-    "current029_smoke": "not_run_by_user_scope"
+    "current029_smoke": "not_run_by_user_scope",
+    "current010_smoke": "not_run_forbidden_this_round"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.9.json",
-    "sha256": "66a792306da66185724079db20111599d73df2222cb523853fe402c5a1e62dd7",
-    "bytes": 2807
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
+    "sha256": "032ee4d345c0ce913f05ea78ac76c658119cc0e473706ba77a5cebc913521695",
+    "bytes": 2961
   },
-  "current_agent_note": "02993/93 offline,rc4check/package18files exact;not Hosted-Smoke-qualified;025 remains exact historical qualified ZIP",
+  "current_agent_note": "0.2.10 local candidate:97Agent/121host,no skips,rc4check/package18files;no ownSmoke,no new010modelresults",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -3990,7 +3996,7 @@
       "bytes": 295
     }
   },
-  "continuation_note": "Continue local-only code fixes from reproduced RED evidence,then newfreeze affected-case regression;do not repeat029baseline or waitwebsite;do not combine versions into one9-case score",
+  "continuation_note": "Next:ordinarypush code,test package/commit binding,new010freeze andtwoaffectedCase runs frompristineoriginal;do not combine029baseline and010targeted outcomes",
   "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z",
   "phase2_tracks": {
     "A": {
@@ -4125,7 +4131,7 @@
       }
     },
     "C": {
-      "status": "uniform029_local_baseline_completed_pending_mechanism_fixes",
+      "status": "010mechanisms_offline_verified_targeted2pending",
       "accepted_historical": 5,
       "quality_held": 3,
       "priorities": [
@@ -4179,7 +4185,10 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/uniform029-summary.json",
         "sha256": "97af5ab711ac292f0119c8bb5ea4bc16ba5e3bb3cbe63cd5ebaaad014308f6f5",
         "bytes": 35789
-      }
+      },
+      "new_agent_version": "0.2.10",
+      "new_agent_tests": 97,
+      "new_host_tests": 121
     },
     "D": {
       "status": "libunwind_single_case_passed",
@@ -4237,11 +4246,11 @@
     "sha256": "850c790a57f1aab7e3f93cdfec9bdc48eb9140f5c9450d64f74b0db502e0e4b4",
     "bytes": 567
   },
-  "current_host_commit_binding": "029 baseline executed hostf82a457,Agenta6c37e7;v19documentation commit/push binding saved externally;future code fix requires newfreeze",
+  "current_host_commit_binding": "new010package/source map andtestbinding sealed;ordinarycodecommit/push binding written externally aftercommit;not an execution claim",
   "external_blockers_and_resume": {
     "A": "21 exactbuildconfigs and2manifests;existing exact dependency pool complete;resume only matching published bytes",
     "B": "official channel is outside current scope,not a local evaluation blocker;never wait for502",
-    "C": "029uniform baseline9 complete;tool-boundary recovery and feature bypass guard require code fix,newfreeze and affected-case regression;quality holds retained",
+    "C": "010protocol andquality fixes offlineverified97/121;nextfreeze onlylibunwind/asmixer targeted;core/popgenABI andenabledMono remain unresolved,no repeatedpaidattemptwithoutnewhypothesis",
     "D": "no new website action this local round;historical libunwind confirmation retained",
     "authorized_continuation": "resume relevant branch without renewed permission when missing inputs/platform state change;budget remains cumulative100,no new authorization/reset",
     "all_work_complete": false
@@ -4308,7 +4317,7 @@
         "sha256": "5984810ff1ffc05023eba2517d49d57cd71a4e22e1c064f000ddb4f4d59d4055",
         "bytes": 413
       },
-      "status": "pending_fix_after_baseline"
+      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
     },
     {
       "name": "enabled feature skipped under dependency_FOUND guard",
@@ -4322,7 +4331,42 @@
         "sha256": "97ef0eb14811f71302f764ea37c5c436560a8c3c7c339122af60045e15ffd137",
         "bytes": 5462
       },
-      "status": "pending_fix;manual hold applied,not accepted"
+      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
     }
-  ]
+  ],
+  "current_execution_source_commit_scope": "last completeduniform029 sourceA6;next010execution source is bound after thiscommit in newfreeze",
+  "new_code_candidate_010": {
+    "package_identity": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
+      "sha256": "032ee4d345c0ce913f05ea78ac76c658119cc0e473706ba77a5cebc913521695",
+      "bytes": 2961
+    },
+    "tests": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/final-test-code-binding.json",
+      "sha256": "00679a9c43c0bb57fa300f882dcaab2741c87f6d710d11aa423e3952869c387c",
+      "bytes": 818
+    },
+    "red_to_green": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/integrated-green-final-recovery-tests.log",
+      "sha256": "60a37f58afe6db7119993ab02e33a91d899259cdb863924fa62a09c420bcac48",
+      "bytes": 1636
+    },
+    "quality_replay": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/actual-candidate-quality-replay-v2.json",
+      "sha256": "23bd28c916baf460a9e046a5721439bc654991050dc68e74ac872fda7064d142",
+      "bytes": 5061
+    },
+    "self_review": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/self-review.json",
+      "sha256": "e4d1c9408df024798830ed9fc9d54e504a8af12333ac185f5723f9e83e7f1079",
+      "bytes": 954
+    },
+    "next_target_case_ids": [
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4"
+    ],
+    "targeted_model_status": "not_run_yet",
+    "uniform9_status": "not_run_for010",
+    "commit_binding_after_push_path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/code-commit-binding.json"
+  }
 }

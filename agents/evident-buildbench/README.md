@@ -1,4 +1,16 @@
-# EvidenT Build-Bench 0.2.6
+# EvidenT Build-Bench 0.2.10
+
+This version allows one guarded edit-argument correction when a rejected edit
+reaches the stagnation boundary. Only edit tools and finish are available in
+that extra response. Repeated schema errors or new reads cannot extend it;
+the existing round limit, hash guards and deadlines still take priority.
+For applied Debian quilt trees, upstream edits belong in the applied source;
+the development exporter records the additional patch and verifies its unpack.
+The host also flags existing enabled CMake feature subdirectories newly hidden
+behind dependency_FOUND conditions; keeping an option ON must not silently skip
+the requested feature. Build success alone does not resolve that quality hold.
+This ZIP has no Hosted Smoke qualification. The current evaluation scope is
+personal DeepSeek development only; official interfaces are tested offline.
 
 Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
 BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
@@ -10,7 +22,8 @@ have no automatic retry or invented CNY fee, and traces omit credentials and
 request/response bodies. Model failures exit nonzero and are not completed.
 0.2.5 passed actual new Hosted Smoke1/1, including official model access and
 independent final repair. That result applies only to its immutable ZIP.
-0.2.6's separate qualification is pending.
+0.2.6's separate failed receipt remains historical; no qualification transfers
+to later ZIPs.
 
 0.2.6 accepts the development host's functional_check_failed feedback as a real
 candidate-bound failure with its target log. A failed target check is not a

@@ -51,6 +51,31 @@ def _symbol_coverage(text):
     return result
 
 
+def _cmake_subdirectory_conditions(text):
+    """Track simple CMake feature scopes for conservative dependency-gate review."""
+    scopes=[];calls={}
+    for line in text.splitlines():
+        line=line.split('#',1)[0].strip()
+        statement=re.match(r'(if|elseif|else|endif|add_subdirectory)\s*\((.*)\)\s*$',line,re.I)
+        if not statement:continue
+        name,argument=statement.groups();name=name.lower();argument=' '.join(argument.split())
+        if name=='if':scopes.append(argument)
+        elif name=='elseif' and scopes:scopes[-1]=argument
+        elif name=='else' and scopes:scopes[-1]='NOT ('+scopes[-1]+')'
+        elif name=='endif' and scopes:scopes.pop()
+        elif name=='add_subdirectory':calls.setdefault(argument.strip().strip('"'),[]).append(tuple(scopes))
+    return calls
+
+
+def _new_enabled_dependency_gates(before,after):
+    old,new=_cmake_subdirectory_conditions(before),_cmake_subdirectory_conditions(after)
+    found=lambda scopes:set(re.findall(r'\b[A-Za-z_]\w*_FOUND\b',' '.join(scopes)))
+    requested=lambda scopes:any(re.search(r'(?:^|_)(?:ENABLE|BUILD|WITH)(?:_|$)',token,re.I) for token in re.findall(r'\b[A-Za-z_]\w*\b',' '.join(scopes)))
+    return sorted(name for name in old.keys()&new.keys() if any(
+        requested(previous) and any(current not in old[name] and found(current)-found(previous) for current in new[name])
+        for previous in old[name]))
+
+
 def review_candidate(original,candidate):
     original=pathlib.Path(original);candidate=pathlib.Path(candidate)
     before=inventory(original);after=inventory(candidate);findings=[]
@@ -70,6 +95,10 @@ def review_candidate(original,candidate):
             active=lambda text:'\n'.join(line for line in text.splitlines() if not line.lstrip().startswith('#'))
             flags=r'(?<!\S)-Wno-[a-zA-Z0-9=-]+|(?<!\S)-w(?!\S)|\bwerror\s*[:=]\s*false\b'
             old_active,new_active=active(old),active(new)
+            if pathlib.PurePosixPath(name).name=='CMakeLists.txt' or name.endswith('.cmake'):
+                for directory in _new_enabled_dependency_gates(old_active,new_active):
+                    flag(name,'enabled_feature_dependency_gated','review_required',
+                         'existing enabled feature subdirectory '+directory+' gained a dependency_FOUND gate; explicit ON must not silently skip its required build')
             for feature in sorted(_disabled_features(new_active)-_disabled_features(old_active)):
                 testing=bool(re.search(r'TEST|CHECK',feature))
                 flag(name,'test_configuration_disabled' if testing else 'feature_configuration_disabled',

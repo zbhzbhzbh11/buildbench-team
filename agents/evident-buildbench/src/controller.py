@@ -97,22 +97,27 @@ class AutoRepairClient:
                 'build_recipe':self.context.raw.get('build',{}).get('recipe'),
                 'patch_policy':self.context.raw.get('patch_policy'),
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.current()},ensure_ascii=False)}]
-            stagnant=0;force_finish=False;observations=set()
+            stagnant=0;force_finish=False;observations=set();correction_pending=False;correction_used=False
             for turn in range(self.max_rounds+1):
                 if turn==self.max_rounds:force_finish=True
+                correction_only=correction_pending and not force_finish;correction_pending=False
                 if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
+                elif correction_only:items.append({'role':'user','content':'The last edit had invalid arguments and wrote nothing. One correction is available before finish. Use modify_file_tool with file_path, ENTIRE new_content and expected_hash, or apply_edits with file_path, expected_hash and edits containing old_text/new_text. old_string/new_string are not this tool contract. Use the hash from the previous full read. No new reads or build requests are available in this correction; finish honestly if you cannot correct it safely.'})
                 try:
-                    response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
+                    names=['finish'] if force_finish else ['modify_file_tool','apply_edits','finish'] if correction_only else None
+                    response=self.provider.request(items,specs(names),self.context.case_id,force='finish' if force_finish else None)
                     calls=parse_response(response)
                 except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
                 except IncompleteResponse as e:status='model_error';reason=e.code;stop=True;break
                 except Exception as e:status='model_error';reason=getattr(e,'safe_code',type(e).__name__);stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
-                finish=False;built=False;new_evidence=False
+                finish=False;built=False;new_evidence=False;malformed_edit=False
                 for c in calls:
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
+                    elif correction_only and c['name'] not in ('modify_file_tool','apply_edits','finish'):result={'success':False,'error':'edit_correction_only_required'}
                     else:result=self.dispatch(c['name'],c['arguments'])
+                    if c['name'] in ('modify_file_tool','apply_edits') and isinstance(result,dict) and result.get('error')=='invalid_arguments':malformed_edit=True
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
                     if c['name'] not in ('finish','modify_file_tool','apply_edits','check_build_result') and not (isinstance(result,dict) and result.get('success') is False):
                         observation=json.dumps({'tool':c['name'],'result':result},sort_keys=True,ensure_ascii=False)
@@ -133,7 +138,10 @@ class AutoRepairClient:
                 stagnant=stagnant+1 if before==tree_hash(self.context.repo) and not built else 0
                 if stagnant==max(1,self.stagnation-2):
                     items.append({'role':'user','content':'New reads add information but do not validate a repair. Briefly state known facts, unresolved questions and the next concrete edit or experiment; then act or finish honestly. Different-environment logs remain historical references.'})
-                if stagnant>=self.stagnation:force_finish=True
+                if stagnant>=self.stagnation:
+                    if malformed_edit and not correction_used and turn+1<self.max_rounds:
+                        correction_used=True;correction_pending=True
+                    else:force_finish=True
                 if not calls:items.append({'role':'user','content':'Return an actual declared tool call or finish; prose does not complete the run.'})
             current=self.current()
             if stop or current['current_build_status']=='success' or self.context.mode!='development' or self.builds>=self.max_builds:break
