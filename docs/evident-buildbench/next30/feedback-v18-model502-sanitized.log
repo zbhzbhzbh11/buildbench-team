@@ -1,0 +1,11 @@
+[Source: current participant-visible 0.2.8 execution dialog]
+Submission: 20261016T163654Z-dae97b69
+Run: hosted-20261016T163654Z-dae97b69-588ea2bbf586
+Initial build failure reproduced
+model_error: hosted_http_error (HTTP 502)
+Agent exited with code 1
+Passed: 0/1
+Independent final validation: not run
+Failed request index: unknown
+Successful/total HTTP request counts: unknown
+Official usage/cost: unknown

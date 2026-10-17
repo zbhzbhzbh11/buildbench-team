@@ -1,0 +1,3 @@
+﻿case_id,material,expected_sha256
+launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7,manifest.json,c31569e735e889f0b593e2973e653d75920c1ce1465000ee79b256ffb54887cd
+launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889,manifest.json,b4780957277008d5fbdd7c860a71ffac0bc365699ace9163ed64f0277c3587e9
