@@ -1,0 +1,39 @@
+{
+  "at_utc": "2026-10-17T12:27:48.691735+00:00",
+  "phase": "representatives",
+  "complete_local_baseline": false,
+  "independent_cases": 24,
+  "local_terminal": 2,
+  "package_build_succeeded": 1,
+  "valid_repair_pending_final_functional_review": 1,
+  "no_official_result_for_this_baseline_yet": true,
+  "fee": {
+    "limit_cny": "100",
+    "spent_cny": "43.03793304",
+    "reserved_cny": "1.471894",
+    "remaining_cny": "55.49017296",
+    "new_settled_cny": "0.17233344",
+    "ledger_sha256": "e0d0380576fb05008a207b5ca73be05abc307152b8e17fcf5a3fa3f5bbb2ea8e",
+    "private_snapshot": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/fee-snapshots/representatives-2026-10-17T122748.691735_0000.json",
+      "sha256": "e0d0380576fb05008a207b5ca73be05abc307152b8e17fcf5a3fa3f5bbb2ea8e",
+      "bytes": 1203301
+    },
+    "unknown_usage_not_zero": true
+  },
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/freeze.json",
+    "sha256": "25ce8b1160f2da78901f54f19caacc28e9bafd4b5e7af3127a37f97c1c6dd896",
+    "bytes": 3826
+  },
+  "execution_identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/execution-identity.json",
+    "sha256": "6a978d511a8e3b2de7b0e54472f08ff706f947e1492b24da6b81e4e118220a6c",
+    "bytes": 4322
+  },
+  "known_limits": "17 positive-supported,5 negative-only,pyfftw timeout risk,esbuild first-error/new-positive risk; no official accuracy claim",
+  "new_official_models": 0,
+  "new_Agent_uploads": 0,
+  "new_Smoke": 0,
+  "Development_Validation_authorized_after_local24": true
+}

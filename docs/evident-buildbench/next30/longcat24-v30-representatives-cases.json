@@ -1,0 +1,988 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "d49c76cc563d7022852d49cf33512bfe4dafadd96b6fd715a86d1a7b44ed3480",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "build_verified",
+    "source_delivery": "verified",
+    "package_build_status": "succeeded",
+    "quality_status": "clean",
+    "valid_repair": true,
+    "status": "local_terminal",
+    "official_task_id": null,
+    "model_stop_reason": "external_build_artifacts_verified",
+    "candidate_status": "modified",
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/delivery-001/export/cysignals_1.10.2+ds-3build1.dsc",
+      "dsc_sha256": "fd4de7a430446f3b302369b6cb3e987d7f552933a89b7ad44fffbcd896349ae8",
+      "source_files": [
+        {
+          "name": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        },
+        {
+          "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12744,
+          "sha256": "5d7ac7de4bfa5e7fae39c46fcaed4ef53b141df79d62f96deb8049bd424416c2"
+        }
+      ],
+      "identity": {
+        "Source": "cysignals",
+        "Version": "1.10.2+ds-3build1"
+      },
+      "candidate_hash": "402f3ad4324dd07b46703ea50bfe5384a7e8d2d802d6fd9d4145fc0cdf45178c",
+      "metadata_changes": [],
+      "tree_files": 79
+    },
+    "candidate_hash": "402f3ad4324dd07b46703ea50bfe5384a7e8d2d802d6fd9d4145fc0cdf45178c",
+    "initial_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+    "changed_paths": [
+      "debian/adhoc/wrappers/cysignals-CSI"
+    ],
+    "quality_findings": [],
+    "raw_validator_valid_repair": true,
+    "http_calls": 10,
+    "cost_cny": 0.03912136,
+    "reserved_cny": 0.804216,
+    "agent_elapsed_seconds": 687.25,
+    "build_attempts": 1,
+    "evidence": {
+      "case_result": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/case-result.json",
+        "sha256": "b9eb67e49997e9b78496274a9fefeb57f29278195db6e252797eed6edf99fe93",
+        "bytes": 111931
+      },
+      "build_receipt": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/delivery-001/build/receipt.json",
+        "sha256": "5d00ed67a8979792d7e5b036682518676715189a60c1e30d3c86cc26827711d1",
+        "bytes": 267658
+      },
+      "extra_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/postflight/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/extra-artifact-review.json",
+        "sha256": "3ba54ee6e2b17c7ab4b8cb4ac742c85ba37d17eb8de257c652243d78fc2096ab",
+        "bytes": 8558
+      }
+    },
+    "final_acceptance_status": "success",
+    "whole_episode_wall_seconds": 687.389,
+    "functional_quality": "separate actual test/ABI review; generic clean is not complete functional proof",
+    "whole_episode_timer_note": "host-start to finalized case-result filesystem timestamps; not official clock equivalence; Agent elapsed excludes any independent final acceptance after model finish"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "de56e9f8faf450549bbf2af86107b1b6f9c17057a8b3b4bce38b78100380ce98",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "running",
+    "source_delivery": "pending_final",
+    "package_build_status": "pending_final",
+    "quality_status": "pending_final",
+    "valid_repair": false,
+    "status": "running",
+    "official_task_id": null,
+    "candidate_status": "not_final"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "68e6fb0da1c9a25c64c85fa17d7c788fd4e5e1bb0eb8b413aacb83e68c52483f",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可运行但尚未校准",
+    "prediction_limit": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "f4458c32ae9d58b8bdbed2dcba55f8846419fce513a00b52a4511b15756ce980",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可运行但尚未校准",
+    "prediction_limit": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "94e416c0d4a27126569339ca25fd3e09ff291d870db55f5b190e7a5a2b52ac2a",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "cf38113f07f13303001224bc54800052fe1029051d8df5704be56da64deb052d",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "已知需官网复核",
+    "prediction_limit": "本地功能通过、官网超时风险未解决；其中一份原外层总计时缺口仍保留。",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "f8830a26f9d3cc4618d59a46ec340b316a39344c8203f312d2c8b98bb8f6cddf",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "3cf8d88d29c5c6631cac5d67809ce6fcbfc13ec1388aefeb02124d6e93821c62",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "88d1d0ec5239bd98c389c4929d552a3521519cb3dfae2ebc741a7518aed497c7",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "5c55a41a49aa2c0ae016c5e7d807832d80bed63cb4e4c50ed172c88182841a19",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "b54e1e5c0e29e53d377ac71e5a5c3739c06547f926ca91dfd4b437eef5be2e4f",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "16beec0d95940569c20368e839e943eb94b996414b818555712a8e1088ba51ba",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "c8247faf5e75bee3ece1fd06247c13f628cee41e58764df742a45a4e96b47877",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "已知需官网复核",
+    "prediction_limit": "旧负例判定一致、新通过候选仍需复核。旧负例当前首错不同；没有可核验官网通过候选，本轮不无限追查。",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "0775e33c54c08c55288d0d9012314dac6652efd5cda2a3c7530357af382213f1",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "3f7a7664ed92341025d8b39c4d168a3035dd77ff1b421af6341439786ea8bf2f",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "3a51a1bad88d270f6798c6be68a596669776f7d23fc4cc0c34063b029bd3f2f3",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "5d529c98a0df95abb5ccf34169c9fcd9534c1d16c4d72939992dcb95ccc61814",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可运行但尚未校准",
+    "prediction_limit": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "8299de2543592db4c546749944237878eff0b6157950c6ebf5bc57d2d7ef6138",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "68e4a9c39dec3e640483b9b26935e5161c2877a8920e5968599b233a04ff9dde",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可运行但尚未校准",
+    "prediction_limit": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "1f515c4a97424eed9acf7e240b351c3f0e6d82a6b1ef4dda75ebdb348d39a896",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "e0bf4e50ef1cf5af4cdbf1d82481764d194d7700b95426aad46e18228e8569c9",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "5c788a52f042dcde9ccabe2b82d930d699084bd11d27ac8cc5d39ad43ad7d0f7",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "completed",
+    "source_delivery": "verified",
+    "package_build_status": "build_failed",
+    "quality_status": "clean",
+    "valid_repair": false,
+    "status": "local_terminal",
+    "official_task_id": null,
+    "model_stop_reason": "model_finish",
+    "candidate_status": "unchanged",
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/export/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 24308,
+          "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "metadata_changes": [],
+      "tree_files": 931
+    },
+    "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "changed_paths": [],
+    "quality_findings": [],
+    "raw_validator_valid_repair": false,
+    "http_calls": 11,
+    "cost_cny": 0.09335168,
+    "reserved_cny": 0.667678,
+    "agent_elapsed_seconds": 52.589,
+    "build_attempts": 0,
+    "evidence": {
+      "case_result": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/case-result.json",
+        "sha256": "9ac1fc3b6921f81bf2e3a968effbc41dd40e009de8dad92d34529d27ddd1ca43",
+        "bytes": 97015
+      },
+      "build_receipt": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/receipt.json",
+        "sha256": "be6a135b3042b1786361c276f490e4b7c5fde039d63b7a7feefb8e8059a3a532",
+        "bytes": 427877
+      },
+      "extra_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/postflight/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/extra-artifact-review.json",
+        "sha256": "31e134918ffbf828a0d6cfffb8bb4a441682e8933823a5a4a17c5184591ded2d",
+        "bytes": 1987
+      }
+    },
+    "final_acceptance_status": "build_failed",
+    "whole_episode_wall_seconds": 1471.297,
+    "functional_quality": "separate actual test/ABI review; generic clean is not complete functional proof",
+    "whole_episode_timer_note": "host-start to finalized case-result filesystem timestamps; not official clock equivalence; Agent elapsed excludes any independent final acceptance after model finish"
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "8b18461b9970d486e99809a864031d06d1f6e834ff11c388689b897a52f0eed1",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可作为本地开发依据",
+    "prediction_limit": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "group": "official_original24",
+    "agent_version": "0.2.10",
+    "agent_package_sha256": "9a64bb6445791b12cc52da37da4f944936bb0912a7f9e5e894a6bdab272e8b9b",
+    "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+    "host_commit": "2c2ddaf1498d454a912a7ef62a5f14f422645c63",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "mode": "development",
+    "validation_level": "practical-v29",
+    "environment_profile_sha256": "e0eaf9cb3ffbaf7be143ece24f011411d7679e41980a0ace0e0134f4e320d503",
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "v29_category": "可运行但尚未校准",
+    "prediction_limit": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "test_scope_reference": "precheck24-cases-v29.json; actual new test scope reviewed separately",
+    "official_status": "not_submitted",
+    "model_execution": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "quality_status": "not_run",
+    "valid_repair": false,
+    "status": "pending",
+    "official_task_id": null
+  }
+]
