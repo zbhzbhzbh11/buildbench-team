@@ -12113,5 +12113,21 @@
     "current_agent_note": "Active experimental checkout is0.2.11 with this DeepSeek diagnostic result. evident-baseline stays exact historical0.1.3+LongCat at31e7d00. No promotion or official qualification claimed.",
     "current_execution_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
     "current_execution_source_commit_scope": "Actual v34 execution of frozenAgent011/host28b98ee; active baseline branch013 is a separate binding under active_branch_policy."
+  },
+  "publication_v35": {
+    "status": "local_commits_saved_remote_push_blocked",
+    "branch": "experiment/evident-0.2.12-offline-diagnosis",
+    "code_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+    "report_commit": "c028460c8ea9da35c1022208200983486c741b99",
+    "attempt_http_statuses": [
+      408,
+      408,
+      502
+    ],
+    "last_adjustment": "process-only HTTP/1.1 and postBuffer; no credential change or force",
+    "remote_experiment_branch_exists_at_last_check": false,
+    "baseline_remote_sha": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+    "next_step": "normal push of saved experiment branch after GitHub transport recovers; no test/model rerun required",
+    "final_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/publication-final.json"
   }
 }
