@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T03:35:54.845584+00:00",
+  "generated_at_utc": "2026-10-17T03:41:08.031858+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v21 local scope complete:029uniform9/2valid,010directed2/1valid;history andfailuresretained;noall30orofficialsubmissionclaim",
+  "supersedes_scope_only": "v22 metadata-only reconciliation;all v21 Case outcomes andfee evidence unchanged",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -4091,7 +4091,7 @@
     "sha256": "032ee4d345c0ce913f05ea78ac76c658119cc0e473706ba77a5cebc913521695",
     "bytes": 2961
   },
-  "current_agent_note": "0.2.10 local candidate:97Agent/121host,no skips,rc4check/package18files;no ownSmoke,no new010modelresults",
+  "current_agent_note": "0.2.10 committedsource4724a6b,97Agent/121host no skips,rc4check/package18files;actual directed2completed/1valid(asmixer),libunwind unmodified;no010uniform9 or HostedSmoke;029uniform9/2valid retained separately",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -4533,5 +4533,11 @@
     "completed": 2,
     "effective_valid_repairs": 1,
     "not_uniform9": true
+  },
+  "metadata_corrections_v22": {
+    "field": "current_agent_note",
+    "reason": "v21 inherited pre-targeted note despite correct per-Case directed010 results;reconciled to current actual2completed1valid",
+    "new_model_calls": 0,
+    "case_outcomes_changed": false
   }
 }
