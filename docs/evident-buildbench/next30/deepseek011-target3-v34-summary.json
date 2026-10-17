@@ -1,0 +1,73 @@
+{
+  "at_utc": "2026-10-17T15:25:28.038100+00:00",
+  "phase": "v34 DeepSeek targeted diagnostic",
+  "agent_version": "0.2.11",
+  "experimental": true,
+  "authorized": 3,
+  "completed_episodes": 3,
+  "not_run": 0,
+  "package_build_passed": 1,
+  "valid_repairs": 1,
+  "authorized_denominator": 3,
+  "completed_denominator": 3,
+  "http_status_counts": {
+    "200": 87
+  },
+  "http_transport_error_count": 0,
+  "provider": {
+    "name": "deepseek",
+    "model": "deepseek-flash",
+    "protocol": "responses",
+    "endpoint": "https://api.deepseek.com/responses",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 1,
+    "cached_input_cny_per_m": 0.02,
+    "output_cny_per_m": 4,
+    "period": "OFF-PEAK",
+    "checked_at_utc": "20261017T142104Z",
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "reported_model_version": "DeepSeek-V4.1-Flash-1017",
+    "schedule": "Beijing weekdays9-12/14-18 peak; other hours/weekends off-peak. This freeze starts Saturday22h; Sunday also off-peak.",
+    "settlement": "usage estimate; platform invoice authoritative; historical records never revalued"
+  },
+  "budget": {
+    "limit_cny": "100",
+    "http_calls": 2578,
+    "settled_cny": "45.46210568",
+    "unknown_reserved_cny": "8.344302",
+    "available_cny": "46.19359232",
+    "this_run": {
+      "http_calls": 87,
+      "settled_cny": "0.63511416",
+      "unknown_reserved_cny": "0"
+    },
+    "old_unknown_preserved": true,
+    "invoice_not_available": true
+  },
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek011-v29-target3-20261017T142104Z/freeze.json",
+    "sha256": "c21d09c6cb2b764a20906a9499856862672c892d972ac4e09ae6f39ddac1d35f",
+    "bytes": 4792
+  },
+  "interpretation": "DeepSeek success shows that endpoint/session handled this run. Different models produced different histories; no identical failing LongCat request was replayed, so the old HTTPError cause remains unknown. Repair failures despite successful HTTP are Agent/model/episode outcomes, not proven API failures.",
+  "no_agent_or_validator_change": true,
+  "diagnostic_layer": "Run-layer observer records HTTP open status/hash/bytes/time, leaves request/response/exception/retry behavior unchanged. Tests4pass.",
+  "timing_scope": "HTTP sidecar time ends when response headers open; excludes body read. Agent wall includes tools/build feedback; whole episode includes independent final acceptance. None is asserted equivalent to official DV timer.",
+  "old_LongCat_unstarted2_remain_paused": true,
+  "old010_19_remain_paused": true,
+  "new_official_models": 0,
+  "official_uploads": 0,
+  "Hosted_Smoke": 0,
+  "baseline_replacement": false,
+  "baseline_branch": "evident-baseline",
+  "baseline_head": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+  "baseline_agent": "0.1.3 + LongCat",
+  "experiment_branch": "experiment/evident-0.2.11-deepseek-target3",
+  "promotion_gate": "Still requires original24 official>=14, individual old-success comparison and independent quality. Diagnostic3 is not the LongCat regression baseline.",
+  "next_action": "Stop after scoped diagnostic3. No queue expansion, blind retry, upload or promotion. Use trace evidence to distinguish investigation policy from Provider transport; future paid scope requires explicit authorization."
+}

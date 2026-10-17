@@ -1,0 +1,181 @@
+{
+  "at_utc": "2026-10-17T15:24:14.298403+00:00",
+  "cases": [
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "agent_model_phase_status": "completed",
+      "stop_reason": "forced_finish_round_limit",
+      "candidate_status": "unchanged",
+      "changed_paths": [],
+      "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "initial_hash_matches010": true,
+      "successful_model_turns": 31,
+      "last_model_turn": 30,
+      "tool_count": 44,
+      "tool_counts": {
+        "log_anomaly_detection_tool": 1,
+        "dependency_constrain_tool": 1,
+        "read_log": 2,
+        "get_structure_of_files": 2,
+        "arch_knowledge_search_tool": 1,
+        "search_files": 17,
+        "get_file_content_tool": 18,
+        "finish": 1
+      },
+      "progress_new_evidence_turns": 26,
+      "maximum_consecutive_no_progress": 1,
+      "forced_finish_events": [],
+      "actual_forced_finish_reason_from_result": "forced_finish_round_limit",
+      "finish_tool_calls": 1,
+      "finish_event_note": "A finish on its own turn exits before the non-finish progress event. Empty forced_finish_events alone does not establish no forced finish; inspect actual result stop_reason.",
+      "evidence_based_progress_beyond7": true,
+      "new_http_calls": 31,
+      "settled_cny": "0.26119324",
+      "new_unknown_reserved_cny": "0",
+      "http_errors": [],
+      "tokens_from_trustworthy_responses": {
+        "input": 2041171,
+        "cached_input": 1827712,
+        "output": 2795
+      },
+      "requested_model": "deepseek-flash",
+      "actual_response_model_fields": [
+        "deepseek-flash"
+      ],
+      "all_successful_history_pairs_unique_and_complete": true,
+      "old010_comparison": {
+        "model_status": "completed",
+        "candidate_status": "unchanged",
+        "build_status": "build_failed",
+        "package_build_status": "build_failed",
+        "stop_reason": "model_finish",
+        "http_calls": 11,
+        "cost_cny": 0.09335168,
+        "reserved_cny": 0.667678
+      },
+      "baseline013_official": "通过",
+      "causal_scope": "This is a separate DeepSeek diagnostic episode, not a repeated LongCat payload. API success is distinct from tool/repair/build/quality success; cannot identify the past LongCat HTTP cause from provider substitution alone."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "agent_model_phase_status": "build_verified",
+      "stop_reason": "external_build_artifacts_verified",
+      "candidate_status": "modified",
+      "changed_paths": [
+        "debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "initial_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+      "initial_hash_matches010": true,
+      "successful_model_turns": 13,
+      "last_model_turn": 12,
+      "tool_count": 20,
+      "tool_counts": {
+        "log_anomaly_detection_tool": 1,
+        "get_structure_of_files": 5,
+        "get_file_content_tool": 6,
+        "dependency_constrain_tool": 1,
+        "search_files": 2,
+        "read_log": 1,
+        "arch_knowledge_search_tool": 1,
+        "apply_edits": 1,
+        "check_build_result": 1
+      },
+      "progress_new_evidence_turns": 10,
+      "maximum_consecutive_no_progress": 1,
+      "forced_finish_events": [],
+      "actual_forced_finish_reason_from_result": null,
+      "finish_tool_calls": 0,
+      "finish_event_note": "A finish on its own turn exits before the non-finish progress event. Empty forced_finish_events alone does not establish no forced finish; inspect actual result stop_reason.",
+      "evidence_based_progress_beyond7": true,
+      "new_http_calls": 13,
+      "settled_cny": "0.03661484",
+      "new_unknown_reserved_cny": "0",
+      "http_errors": [],
+      "tokens_from_trustworthy_responses": {
+        "input": 253691,
+        "cached_input": 225792,
+        "output": 1050
+      },
+      "requested_model": "deepseek-flash",
+      "actual_response_model_fields": [
+        "deepseek-flash"
+      ],
+      "all_successful_history_pairs_unique_and_complete": true,
+      "old010_comparison": {
+        "model_status": "build_verified",
+        "candidate_status": "modified",
+        "build_status": "success",
+        "package_build_status": "succeeded",
+        "stop_reason": "external_build_artifacts_verified",
+        "http_calls": 10,
+        "cost_cny": 0.03912136,
+        "reserved_cny": 0.804216
+      },
+      "baseline013_official": "通过",
+      "causal_scope": "This is a separate DeepSeek diagnostic episode, not a repeated LongCat payload. API success is distinct from tool/repair/build/quality success; cannot identify the past LongCat HTTP cause from provider substitution alone."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "agent_model_phase_status": "build_failed",
+      "stop_reason": "external_build_failed",
+      "candidate_status": "modified",
+      "changed_paths": [
+        "CMakeLists.txt",
+        "debian/libbpp-raa4.symbols.amd64"
+      ],
+      "initial_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+      "initial_hash_matches010": true,
+      "successful_model_turns": 43,
+      "last_model_turn": 9,
+      "tool_count": 76,
+      "tool_counts": {
+        "log_anomaly_detection_tool": 3,
+        "get_structure_of_files": 8,
+        "dependency_constrain_tool": 2,
+        "get_file_content_tool": 19,
+        "read_log": 12,
+        "arch_knowledge_search_tool": 3,
+        "search_files": 12,
+        "apply_edits": 5,
+        "check_build_result": 3,
+        "modify_file_tool": 1
+      },
+      "progress_new_evidence_turns": 26,
+      "maximum_consecutive_no_progress": 5,
+      "forced_finish_events": [],
+      "actual_forced_finish_reason_from_result": null,
+      "finish_tool_calls": 0,
+      "finish_event_note": "A finish on its own turn exits before the non-finish progress event. Empty forced_finish_events alone does not establish no forced finish; inspect actual result stop_reason.",
+      "evidence_based_progress_beyond7": true,
+      "new_http_calls": 43,
+      "settled_cny": "0.33730608",
+      "new_unknown_reserved_cny": "0",
+      "http_errors": [],
+      "tokens_from_trustworthy_responses": {
+        "input": 3117284,
+        "cached_input": 2875904,
+        "output": 9602
+      },
+      "requested_model": "deepseek-flash",
+      "actual_response_model_fields": [
+        "deepseek-flash"
+      ],
+      "all_successful_history_pairs_unique_and_complete": true,
+      "old010_comparison": {
+        "model_status": "completed",
+        "candidate_status": "unchanged",
+        "build_status": "build_failed",
+        "package_build_status": "build_failed",
+        "stop_reason": "model_finish",
+        "http_calls": 8,
+        "cost_cny": 0.0398604,
+        "reserved_cny": 0.0
+      },
+      "baseline013_official": "通过",
+      "causal_scope": "This is a separate DeepSeek diagnostic episode, not a repeated LongCat payload. API success is distinct from tool/repair/build/quality success; cannot identify the past LongCat HTTP cause from provider substitution alone."
+    }
+  ],
+  "ledger_prefix_retained": true,
+  "no_model_calls_in_audit": true,
+  "no_cancellation_or_retry": true
+}
