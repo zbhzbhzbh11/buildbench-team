@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-17T13:33:31.980290+00:00",
+  "status": "experimental_offline_only",
+  "execution_enabled": false,
+  "agent_version": "0.2.11",
+  "source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+  "host_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+  "package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/agent-0.2.11.zip",
+    "sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+    "bytes": 28566
+  },
+  "package_identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/package-identity-0.2.11.json",
+    "sha256": "e624ac6859d7e1e729d8a91a1ebbcc09ffcf9ab862a86d23b7a8324530963139",
+    "bytes": 2885
+  },
+  "submission_files": {
+    "agent.yaml": "0dc090839b2dd39990ab3bd6e472dfd5df76f59557bf1d7aeb27d104d11caacc",
+    "requirements.lock": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+    "README.md": "1000bd92ae5db1e0c0c1cf19cf013817aab83a7fb7785324bec5e70bb807fa8e",
+    "src/__init__.py": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+    "src/prompt.txt": "e8b7b5700875615c0d003f91ae7f4c2606ccb3998b8c33a24bf58e53c12eaf1e",
+    "src/case_adapter.py": "4fed15e1c567298aa08ba6372f1b652d13cbb7fd68399e8da140225dc71e1f98",
+    "src/controller.py": "b34efa734c4300dbd8ba0840c65e4b245b49c415570afd15958a89c72c39da44",
+    "src/main.py": "cf0f31149618589f793abeb4f53582174e9466f968183ebd8aa8b2e0dccb0c1b",
+    "src/evidence.py": "12d3fd7d4a52976131a4d2308bc2a8e8a396e3fdbb30ea831a5457de76c7d546",
+    "src/provider.py": "509ffb5329ce80e611211dba640d6042d81b857a975327928630d5251602452a",
+    "src/architectures.py": "9a311cbdcc631826eff19693c4a179185e16c9ab4ab65c827e48210bf88daa7a",
+    "src/hosted_chat.py": "b7a6535363632136c14ef62c890a72b056f3d35c9fe8fb2db5d813de6d30949d",
+    "src/file_tools.py": "5c22f29101be2acf8c00b81b9760c685ae2722efe1c45a4d4510b79ef8ee3f6f",
+    "src/debian_tools.py": "42079757c290297e1bff72e293c2a8f13d7a4e449deea1b4dc6cd9ec2d4b7d4d",
+    "src/feedback.py": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+    "src/deadline.py": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+    "src/budget.py": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+    "src/LICENSE": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+  },
+  "prompt": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/agents/evident-buildbench/src/prompt.txt",
+    "sha256": "e8b7b5700875615c0d003f91ae7f4c2606ccb3998b8c33a24bf58e53c12eaf1e",
+    "bytes": 4032
+  },
+  "tool_specs_sha256": "fb6069bae83358bf440d284cbf82d5645fd631ca42e4d9391a3f3ff56f2f496e",
+  "original24_selection": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/selection24.json",
+    "sha256": "b584381a20e060f8fbb1770ae6c6151cad7f8d87aa6ff55721df99333c39ff67",
+    "bytes": 32145
+  },
+  "v29_environment_catalog": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+    "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+    "bytes": 1450841
+  },
+  "environment_modified": false,
+  "strict_source_delivery_quality_guards_modified": false,
+  "provider": {
+    "name": "longcat",
+    "model": "LongCat-2.0",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "model_config_provenance": "Reuses v30 sanitized actual LongCat configuration; no live provider or credential access in this phase. Recheck before authorized paid execution.",
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 2,
+    "cached_input_cny_per_m": 0.04,
+    "output_cny_per_m": 8
+  },
+  "mode": "development",
+  "max_tool_rounds_per_attempt": 30,
+  "stagnation_rounds": 7,
+  "max_build_attempts": 3,
+  "max_output_tokens": 16000,
+  "request_timeout_seconds": 180,
+  "transport_retries": 2,
+  "http_total_cap": null,
+  "progress_algorithm": "successful observed fact deduplication; source change or new fact resets consecutive no-progress; round limit unchanged",
+  "runtime311_image": {
+    "id": "sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317",
+    "architecture": "amd64",
+    "repo_digests": [
+      "python@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317"
+    ],
+    "no_pull": true
+  },
+  "budget": {
+    "limit_cny": "100",
+    "spent_cny": "44.65802360",
+    "reserved_cny": "5.781566",
+    "available_cny": "49.56041040",
+    "ledger_sha256_unchanged": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+    "new_paid_calls": 0,
+    "new_real_model_cost_cny": "0",
+    "unknown_usage_not_zero": true
+  },
+  "no_BB_MODEL_injection_in_tests": true,
+  "real_model_or_Case_evaluation_count": 0,
+  "official_uploads": 0,
+  "Hosted_Smoke": "not_run",
+  "bb_ready": "not_run",
+  "baseline_promotion_gate": "0.1.3+LongCat, original24 official passes >=14, individual old-success comparison and regression explanation; independent quality review; no automatic promotion"
+}

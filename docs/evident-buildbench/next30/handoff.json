@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T13:20:03.651890+00:00",
+  "generated_at_utc": "2026-10-17T13:33:31.980290+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -9700,5 +9700,35 @@
     "independent_quality_review_retained": true,
     "current_agent_promotion_status": "experimental_not_verified",
     "does_not_resume_paused_work": true
+  },
+  "current_offline_agent_experiment": {
+    "version": "0.2.11",
+    "source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "status": "experimental",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-freeze-v31.json",
+      "sha256": "70ac2d9568683f88d2a4cb103ab35056c403774ff2ea337daec4b8c4786fbeb5",
+      "bytes": 5232
+    },
+    "validation": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-validation-v31.json",
+      "sha256": "c1a63eee5df4ba51c1c0cd842b7af5f746218ac8cccd571cbd6f6c64c3021ddc",
+      "bytes": 12157
+    },
+    "targeted_regression_plan": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/agent011-regression-plan-v31.json",
+      "sha256": "58c40a5b78bbbf996c99debe45dff42b58e2d8746de4d2cef16055fab9de9e05",
+      "bytes": 13256
+    },
+    "fee_audit": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat-http-unknown-usage-v31.json",
+      "sha256": "51510d3b32349fbb841833e236cb6f76f4e8a494aa91f8b487ab2d53b7472ddc",
+      "bytes": 17528
+    },
+    "paid_queue_state": "user_paused",
+    "paid_tests_run": 0,
+    "official_results": 0,
+    "promote_baseline": false,
+    "next_action": "Stop. Wait for explicit user authorization to resume paid tests; retain old010 paused episode results."
   }
 }

@@ -1,0 +1,229 @@
+{
+  "at_utc": "2026-10-17T13:33:31.980290+00:00",
+  "source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+  "agent_version": "0.2.11",
+  "state": "offline_complete_paid_paused",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-freeze-v31.json",
+    "sha256": "70ac2d9568683f88d2a4cb103ab35056c403774ff2ea337daec4b8c4786fbeb5",
+    "bytes": 5232
+  },
+  "root_cause": "4724a6b changed stagnation reset from new_evidence to source changes only; new_evidence was computed but unused.",
+  "code_diff_scope": "controller evidence accounting and stop-reason observability; YAML/README version; tests. No Provider, source, delivery, quality, environment or runtime dependency changes.",
+  "red": {
+    "tests": 12,
+    "failures": 10,
+    "archived_libunwind_raa_failed_to_reach_guarded_synthetic_edit": true
+  },
+  "green_new_tests": 12,
+  "tests": {
+    "agent-wsl-offline-final.json": {
+      "kind": "agent",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 109,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/agent-wsl-offline-final.log"
+    },
+    "agent-python311-linux.json": {
+      "kind": "agent",
+      "python": "3.11.9 (main, Sep  4 2024, 23:15:21) [GCC 12.2.0]",
+      "tests_run": 109,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/evidence/agent-python311-linux.log"
+    },
+    "host-wsl-offline.json": {
+      "kind": "host",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 138,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        [
+          "test_offline_provider_edit_export_build_and_bundle_share_the_exact_source (test_delivery_integration.FullDelivery.test_offline_provider_edit_export_build_and_bundle_share_the_exact_source)",
+          "real tiny Docker delivery loop"
+        ],
+        [
+          "test_wrong_image_architecture_is_rejected_without_building (test_locked_builder.Locked.test_wrong_image_architecture_is_rejected_without_building)",
+          "real immutable Docker image architecture check"
+        ],
+        [
+          "test_old_cached_repo_and_artifacts_do_not_replace_current_candidate (test_validator.CachedBuild.test_old_cached_repo_and_artifacts_do_not_replace_current_candidate)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ],
+        [
+          "test_unprivileged_build_helpers_can_read_candidate_source (test_validator.CachedBuild.test_unprivileged_build_helpers_can_read_candidate_source)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ]
+      ],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/host-wsl-offline.log"
+    },
+    "baseline013-controller-prefix-comparison-r2.json": {
+      "kind": "baseline013",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/baseline013-controller-prefix-comparison-r2.log"
+    },
+    "agent-python311-windows.json": {
+      "kind": "agent",
+      "python": "3.11.7 | packaged by Anaconda, Inc. | (main, Dec 15 2023, 18:05:47) [MSC v.1916 64 bit (AMD64)]",
+      "tests_run": 109,
+      "failures": 12,
+      "errors": 3,
+      "skipped": [
+        [
+          "test_symlink_escape_rejected (test_boundaries.Boundaries.test_symlink_escape_rejected)",
+          "link permission tested on Linux"
+        ]
+      ],
+      "external_network_attempts": [],
+      "passed": false,
+      "log": "D:\\竞赛\\build-bench\\测试结果\\evident-offline011-20261017T132319Z\\agent-python311-windows.log"
+    },
+    "old010-python311-windows-control.json": {
+      "kind": "agent",
+      "python": "3.11.7 | packaged by Anaconda, Inc. | (main, Dec 15 2023, 18:05:47) [MSC v.1916 64 bit (AMD64)]",
+      "tests_run": 97,
+      "failures": 12,
+      "errors": 3,
+      "skipped": [
+        [
+          "test_symlink_escape_rejected (test_boundaries.Boundaries.test_symlink_escape_rejected)",
+          "link permission tested on Linux"
+        ]
+      ],
+      "external_network_attempts": [],
+      "passed": false,
+      "log": "D:\\竞赛\\build-bench\\测试结果\\evident-offline011-20261017T132319Z\\old010-python311-windows-control.log"
+    },
+    "windows-control-comparison.json": {
+      "new_version_tests": 109,
+      "old_version_tests": 97,
+      "windows_failures_unchanged": true,
+      "failures": [
+        "ERROR: test_real_local_http_preserves_chat_tool_pairing_and_supported_fields (test_hosted_chat.HostedChat.test_real_local_http_preserves_chat_tool_pairing_and_supported_fields)",
+        "ERROR: test_dripping_response_cannot_extend_absolute_model_deadline (test_official_deadline.OfficialDeadline.test_dripping_response_cannot_extend_absolute_model_deadline)",
+        "ERROR: test_missing_or_symlinked_manifest_and_unsupported_target_remain_rejected (test_starter_workspace.StarterWorkspace.test_missing_or_symlinked_manifest_and_unsupported_target_remain_rejected)",
+        "FAIL: test_large_file_small_edit_preserves_other_bytes_and_mode (test_apply_edits.LocalEdits.test_large_file_small_edit_preserves_other_bytes_and_mode)",
+        "FAIL: test_schema_error_at_stagnation_boundary_allows_one_guarded_correction (test_edit_recovery.EditRecovery.test_schema_error_at_stagnation_boundary_allows_one_guarded_correction)",
+        "FAIL: test_entrypoint_real_finish_records_platform_usage_separately_from_cny (test_hosted_chat.HostedChat.test_entrypoint_real_finish_records_platform_usage_separately_from_cny)",
+        "FAIL: test_real_chat_entrypoint_reads_edits_and_finishes_through_existing_guards (test_hosted_chat.HostedChat.test_real_chat_entrypoint_reads_edits_and_finishes_through_existing_guards)",
+        "FAIL: test_actual_entry_401_and_429_stop_after_one_request (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_401_and_429_stop_after_one_request) (code='401')",
+        "FAIL: test_actual_entry_401_and_429_stop_after_one_request (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_401_and_429_stop_after_one_request) (code='429')",
+        "FAIL: test_actual_entry_accepts_published_starter_task_layout (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_accepts_published_starter_task_layout)",
+        "FAIL: test_actual_entry_keeps_completed_edit_when_later_request_fails (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_keeps_completed_edit_when_later_request_fails)",
+        "FAIL: test_actual_entry_preserves_safe_http_failure_code (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_preserves_safe_http_failure_code)",
+        "FAIL: test_actual_entry_success_preserves_three_round_tool_history (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_success_preserves_three_round_tool_history)",
+        "FAIL: test_actual_entry_timeout_stops_without_retry (test_official_entrypoint.OfficialEntrypoint.test_actual_entry_timeout_stops_without_retry)",
+        "FAIL: test_truncated_response_recovers_through_actual_provider_and_controller_classes (test_partial_protocol.PartialProtocol.test_truncated_response_recovers_through_actual_provider_and_controller_classes)"
+      ],
+      "note": "Same Windows failure/error names on old010 and new011. Linux311 and WSL full suites passed; Windows limitations retained, not counted as passing."
+    }
+  },
+  "evidence": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/red-progress-tests.log",
+      "sha256": "0ee0800b8c9e0df3e1b2768913971aeace0eaf728c18a6a56443f3bc006fbc7a",
+      "bytes": 9567
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/green-progress-tests.log",
+      "sha256": "530974d17295e95c42e04ecf3fd97074274659ad3fa1c324278523245345f6ca",
+      "bytes": 2171
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/agent-wsl-offline-final.log",
+      "sha256": "2d78cc0ef4bd816ff89f85b066e64a6ac10d5d23b15597c4c27c0aa3197a1197",
+      "bytes": 16947
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/agent-python311-linux.log",
+      "sha256": "126d9c7222ce02bc3081418fead881b53286f69fd67ffba41b3916eda7dad7c0",
+      "bytes": 16947
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/host-wsl-offline.log",
+      "sha256": "16957aab1dacfd53a767c475e37790fd24e434324658da339fb6ad3886c71650",
+      "bytes": 21245
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/delivery-integration-current-agent.log",
+      "sha256": "4f85f63f41236f82b1d19125b4f1083f0c00f363e6e1d20e87b81921a4f49d6d",
+      "bytes": 293
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/baseline013-controller-prefix-comparison-r2.log",
+      "sha256": "7b78748b36ce4e1a34a5f76521f035ae94f861d4bb3358bccbf223340d17320f",
+      "bytes": 631
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/baseline013-controller-prefix-comparison.log",
+      "sha256": "4b2ca474c583069cff9ac23e5f100ae913b8ccf1f1e6acc289bc5b5065154fe9",
+      "bytes": 3164
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/agent-python311-windows.log",
+      "sha256": "f384498f68dce83267e5f050f0274167255f73bdeb4dfd5ce9726188bce65860",
+      "bytes": 30349
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/old010-python311-windows-control.log",
+      "sha256": "abf4bdf77424d8a70eaeed83083c9bef2baef0eefdbe44fc3c090dceb2b3ebb1",
+      "bytes": 28704
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/windows-control-comparison.json",
+      "sha256": "a0cdf781b44ae6a92bb4311a4f43e7df9241b3580196f1ce3c52853ee0de4917",
+      "bytes": 2987
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/unknown-usage-audit.json",
+      "sha256": "51510d3b32349fbb841833e236cb6f76f4e8a494aa91f8b487ab2d53b7472ddc",
+      "bytes": 17528
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/sdk-rc4-check.log",
+      "sha256": "beed81247d40a254a09737de2f279e2c421f64d3c5d6bfb6b44d2866689ba687",
+      "bytes": 117
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/sdk-rc4-package.log",
+      "sha256": "6fea7cca01fca63b373504979da0df7ded5633ed89afffa9d4af6a8b6f2fceb6",
+      "bytes": 253
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline011-20261017T132319Z/package-identity-0.2.11.json",
+      "sha256": "e624ac6859d7e1e729d8a91a1ebbcc09ffcf9ab862a86d23b7a8324530963139",
+      "bytes": 2885
+    }
+  ],
+  "budget": {
+    "limit_cny": "100",
+    "spent_cny": "44.65802360",
+    "reserved_cny": "5.781566",
+    "available_cny": "49.56041040",
+    "ledger_sha256_unchanged": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+    "new_paid_calls": 0,
+    "new_real_model_cost_cny": "0",
+    "unknown_usage_not_zero": true
+  },
+  "self_review_only": true,
+  "real_Case_fix_claimed": false,
+  "old010_results_unchanged": "5 local terminal,19 paused not started; same freeze retained. Do not pool with new011.",
+  "official_regression_gate": "not_verified; experimental; not superior or replacement for013 reference",
+  "complete_stop_after_delivery": true
+}

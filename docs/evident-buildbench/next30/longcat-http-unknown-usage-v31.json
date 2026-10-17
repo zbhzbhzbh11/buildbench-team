@@ -1,0 +1,341 @@
+{
+  "at_utc": "20261017T132319Z",
+  "new_requests": 61,
+  "unknown_requests": 13,
+  "reserved_cny": "5.781566",
+  "errors": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "ticket": "fdc0336cd92349bb8e91f29627a7eaad",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/fdc0336cd92349bb8e91f29627a7eaad-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/fdc0336cd92349bb8e91f29627a7eaad-request.json",
+        "sha256": "f4fdd4b349dd429a479fbf704db0a83ef516a01fa936ebbc795e9ec39fa2854c",
+        "bytes": 13615
+      },
+      "reservation_cny": "0.171614",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "4c72aee9c9494ffc8c902742f5499b4b"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "ticket": "9161c48bd60749c486157ea742746cc0",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/9161c48bd60749c486157ea742746cc0-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/9161c48bd60749c486157ea742746cc0-request.json",
+        "sha256": "f4fdd4b349dd429a479fbf704db0a83ef516a01fa936ebbc795e9ec39fa2854c",
+        "bytes": 13615
+      },
+      "reservation_cny": "0.171614",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "4c72aee9c9494ffc8c902742f5499b4b"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "ticket": "dd9e9d3e41984a38bc576e9cc0f64d49",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/dd9e9d3e41984a38bc576e9cc0f64d49-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/dd9e9d3e41984a38bc576e9cc0f64d49-request.json",
+        "sha256": "bba8b58f4b9ba67d278f89b22e2416130c8553a7f9ad5a5be41734716d1de50d",
+        "bytes": 41460
+      },
+      "reservation_cny": "0.227304",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "7cea1a21861c4640b00bcdf15f35a7bf"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "ticket": "c8eba2fd62554da4a80ce3039de58f3c",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/c8eba2fd62554da4a80ce3039de58f3c-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/wire/c8eba2fd62554da4a80ce3039de58f3c-request.json",
+        "sha256": "04d123c10fb9e99079864f992a03703138d6258c813afd151720b4c6e36e091f",
+        "bytes": 44650
+      },
+      "reservation_cny": "0.233684",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "67bc5d5f6f234d95b9f9743374187d47"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "ticket": "7bbf58477a984414889cabde505a34b1",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/7bbf58477a984414889cabde505a34b1-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/7bbf58477a984414889cabde505a34b1-request.json",
+        "sha256": "0a98d78f36f7493caec7cb0d53d3cb43829cb8a94e6b9a9ddb32c4a5abcfcab3",
+        "bytes": 25100
+      },
+      "reservation_cny": "0.194584",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "9e6a8ec9e21846ba9d5c897a94b938ae"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "ticket": "135081ee4a5f40dabcaca8ad4043c0ee",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/135081ee4a5f40dabcaca8ad4043c0ee-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/135081ee4a5f40dabcaca8ad4043c0ee-request.json",
+        "sha256": "0a98d78f36f7493caec7cb0d53d3cb43829cb8a94e6b9a9ddb32c4a5abcfcab3",
+        "bytes": 25100
+      },
+      "reservation_cny": "0.194584",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "9e6a8ec9e21846ba9d5c897a94b938ae"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "ticket": "0b389c1c4af34158847c0dad6b8b5cc2",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/0b389c1c4af34158847c0dad6b8b5cc2-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/wire/0b389c1c4af34158847c0dad6b8b5cc2-request.json",
+        "sha256": "7748112fa48549851ba5ec1625e41332370d542f0396a630ac48e8a77e9e2a55",
+        "bytes": 67063
+      },
+      "reservation_cny": "0.27851",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "a0a2844d824b46a5b144e994d8f4b110"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "ticket": "0780c9f10afb4c61931d7b078d4fc347",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/wire/0780c9f10afb4c61931d7b078d4fc347-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/wire/0780c9f10afb4c61931d7b078d4fc347-request.json",
+        "sha256": "93353c4ef8bbed4bc7ef48198e6cbc4fe619657b10c627c66fbb9ff32e2f1e79",
+        "bytes": 22506
+      },
+      "reservation_cny": "0.189396",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "ce147d9761e14bceb5cfdeedebc3ea16"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "ticket": "317211d5eb124ba299c27bfcc03c5d8f",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/317211d5eb124ba299c27bfcc03c5d8f-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/317211d5eb124ba299c27bfcc03c5d8f-request.json",
+        "sha256": "c5f8042ecbdeab29367ea2bd4c32331eb811c9b060b9865fb7ac7cff91ee7a6e",
+        "bytes": 257609
+      },
+      "reservation_cny": "0.659602",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "8ff4e564bccf48df9803323ad6d5b74c"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "ticket": "6e955946ba6c4bbdb8dfbfebf84a49d0",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/6e955946ba6c4bbdb8dfbfebf84a49d0-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/6e955946ba6c4bbdb8dfbfebf84a49d0-request.json",
+        "sha256": "5183a404f0a236f72565f2f6a7235f7b89e71daee144449a540803565a6d2e97",
+        "bytes": 262784
+      },
+      "reservation_cny": "0.669952",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "4b23180b370b47889edc24f3d56dc813"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "ticket": "8d51204d2a6c4510a65c9b4f33996dcc",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/8d51204d2a6c4510a65c9b4f33996dcc-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/8d51204d2a6c4510a65c9b4f33996dcc-request.json",
+        "sha256": "5f4b085b925ddceeaaf813b81f98ee74c5380d1ff65979e9c4eb50a1f60bedf2",
+        "bytes": 506680
+      },
+      "reservation_cny": "1.157744",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "92b558ce0fdf49afa27f30f5f74cc89e"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "ticket": "4a035986d82d4e6aab26d23b41d89907",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/4a035986d82d4e6aab26d23b41d89907-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/4a035986d82d4e6aab26d23b41d89907-request.json",
+        "sha256": "68df31e30fe9182175633f74309936a4fe6571b2009276b909ed5d9f75e1302b",
+        "bytes": 216789
+      },
+      "reservation_cny": "0.577962",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "bb5eb73e78674c5ab34f29ccb461ca81"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "ticket": "a31282d9e71b4d0eaf788c57d7bf2262",
+      "error": {
+        "type": "HTTPError",
+        "usage": "unknown_reservation_retained"
+      },
+      "error_evidence": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/a31282d9e71b4d0eaf788c57d7bf2262-error.json",
+        "sha256": "00d1780c935e21893a14cc271b157544a4552fd136990c910aede7ed373901ca",
+        "bytes": 62
+      },
+      "request": {
+        "path": "/home/han/evident-longcat010-v29-fixed24-20261017T113950Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/output/wire/a31282d9e71b4d0eaf788c57d7bf2262-request.json",
+        "sha256": "3ec13fcdb7a6665a472ab6cb765848b94f6e6eaa61b2ef57aa9abfb1f01405e6",
+        "bytes": 455316
+      },
+      "reservation_cny": "1.055016",
+      "response_saved": false,
+      "http_status": "unknown; frozen Provider only recorded exception class",
+      "same_payload_other_response_tickets": [
+        "4307b4b35cd7491d996f687ec78c8227"
+      ],
+      "billing_inference": "Another successful request cannot settle this ticket; no trustworthy usage or invoice for failed request. Keep full reservation."
+    }
+  ],
+  "ledger_before": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+    "sha256": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+    "bytes": 1219312
+  },
+  "ledger_modified": false,
+  "model_or_billing_endpoint_called": false,
+  "status_codes_and_response_bodies_unavailable": true
+}

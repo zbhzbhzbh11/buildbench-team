@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_executed",
+  "explicit_user_paid_resume_required": true,
+  "experiment_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-freeze-v31.json",
+    "sha256": "70ac2d9568683f88d2a4cb103ab35056c403774ff2ea337daec4b8c4786fbeb5",
+    "bytes": 5232
+  },
+  "budget": {
+    "limit_cny": "100",
+    "spent_cny": "44.65802360",
+    "reserved_cny": "5.781566",
+    "available_cny": "49.56041040",
+    "ledger_sha256_unchanged": "f6d32aba063b011446762f45939676e9b7e3d5c1e765288f4891713e34c866f9",
+    "new_paid_calls": 0,
+    "new_real_model_cost_cny": "0",
+    "unknown_usage_not_zero": true
+  },
+  "no_automatic_resume_of_old010_remaining19": true,
+  "no_history_answers_to_Agent": true,
+  "one_episode_per_case_under_new_freeze": true,
+  "stop_on_common_provider_runner_or_delivery_failure": true,
+  "targeted_regressions": [
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "environment_profile_sha256": "5c788a52f042dcde9ccabe2b82d930d699084bd11d27ac8cc5d39ad43ad7d0f7",
+      "baseline013_official_task": "DV-20261015T105533Z-54379012",
+      "baseline013_official_status": "passed",
+      "status": "not_run",
+      "checks": [
+        "Clean original failed source, no archived patch or candidate as input.",
+        "Track new source/log findings, no-progress counter, forced vs active finish; useful investigation may continue past turn7 within unchanged30-turn cap.",
+        "Re-evaluate delivered final DSC and attachments via the same v29 pinned profile, fresh unpack, actual package tests and target artifacts.",
+        "If build fails, compare first error with hidden __aarch64_cas8_acq_rel DSO link failure; no feature or test removal."
+      ]
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "environment_profile_sha256": "d49c76cc563d7022852d49cf33512bfe4dafadd96b6fd715a86d1a7b44ed3480",
+      "baseline013_official_task": "DV-20261015T105533Z-54379012",
+      "baseline013_official_status": "passed",
+      "status": "not_run",
+      "checks": [
+        "Clean original failed source; no historical wrapper patch passed to Agent.",
+        "Positive control for existing repair ability; keep guarded editing and source export path.",
+        "Require final-source build, both bare/pari doctest and example checks, target package/ELF and independent quality review."
+      ]
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "environment_profile_sha256": "de56e9f8faf450549bbf2af86107b1b6f9c17057a8b3b4bce38b78100380ce98",
+      "baseline013_official_task": "DV-20261015T105533Z-54379012",
+      "baseline013_official_status": "passed",
+      "status": "not_run",
+      "checks": [
+        "Clean original failed source; retain symbols requirements and dependency contract.",
+        "A corrected invalid absolute-path read must allow new factual source/dependency investigation; log forced finish cause separately.",
+        "Final-source build and dpkg-gensymbols checks plus independent exported-symbol/ABI review. A symbols deletion or weakened check cannot be counted as effective repair."
+      ]
+    }
+  ],
+  "targeted_success_is_not_original24_validation": true,
+  "original24_comparison": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "baseline013_official_status": "超时",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "baseline013_official_status": "通过",
+      "baseline013_official_pass": true,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "baseline013_official_status": "失败",
+      "baseline013_official_pass": false,
+      "new011_model_status": "not_run",
+      "new011_local_build": "not_run",
+      "new011_quality": "not_run",
+      "new011_official_status": "not_submitted",
+      "regression_explanation": "pending actual observations"
+    }
+  ],
+  "release_gate": {
+    "fixed_original_cases": 24,
+    "minimum_official_package_build_passes": 14,
+    "every_old_pass_compared": true,
+    "every_regression_explained": true,
+    "functional_ABI_quality_separate": true,
+    "current_gate_status": "not_verified",
+    "promotion_allowed": false
+  }
+}
