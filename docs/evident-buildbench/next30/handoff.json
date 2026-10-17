@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T01:23:33.429629+00:00",
+  "generated_at_utc": "2026-10-17T03:13:43.069742+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v17 retained;existing libunwind website task now passed1of24;no environment scope expansion,no current029Smoke",
+  "supersedes_scope_only": "v19 uniform local029 nineCase baseline;prior v18 website/history retained;current task forbids all website submissions/model calls",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -611,7 +611,7 @@
         "offline pool and full186-entry install/keeping version log verified, no post-cleanup filesystem payload dump",
         "local resources/emulation and exact official timer boundary differences remain"
       ],
-      "model_repair_status": "review_required",
+      "model_repair_status": "unresolved_uniform029",
       "candidate_review": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
         "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
@@ -620,9 +620,9 @@
       "new_official_confirmation": false,
       "effective_valid_repair": false,
       "latest_model_episode": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-receipt.json",
-        "sha256": "ba7668b747d89c5b76db7a919f45bf1bc221c25e602f4d847806c8b4b5766c64",
-        "bytes": 9767
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-result.json",
+        "sha256": "d048020310988d49cf8e84cfb42a6ab73365995b40a05041e42b274b893c4cff",
+        "bytes": 7881
       },
       "complete_dependency_pool": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
@@ -674,6 +674,168 @@
           }
         ],
         "final_candidate_reuses_prior": false
+      },
+      "historical_before_uniform029": {
+        "model_repair_status": "review_required",
+        "effective_valid_repair": false,
+        "latest_model_episode": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/popgen-post-protocol-receipt.json",
+          "sha256": "ba7668b747d89c5b76db7a919f45bf1bc221c25e602f4d847806c8b4b5766c64",
+          "bytes": 9767
+        },
+        "latest_model_observation": {
+          "receipt": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/popgen-quality-followup-receipt.json",
+            "sha256": "e2e1fcee1c78eb01b676b65e73929c10917d75fb2c32d991fb106547dab7a959",
+            "bytes": 8513
+          },
+          "candidate_hash": "ac295a83348069a4eb201f776938536aff138d8bc4ade404eef6e2631b41331b",
+          "model_status": "build_failed",
+          "build_status": "review_required",
+          "quality": {
+            "status": "review_required",
+            "findings": [
+              {
+                "path": "debian/libbpp-popgen8.symbols.amd64",
+                "code": "symbol_coverage_changed",
+                "severity": "review_required",
+                "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+              }
+            ],
+            "changed_paths": [
+              "debian/libbpp-popgen8.symbols.amd64"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "valid_repair": false,
+          "actual_new_candidate_builds": [
+            {
+              "feedback": {
+                "path": "/home/han/evident-phase2-20261016T143211Z/popgen-quality-followup/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/feedback.json",
+                "sha256": "70d69d5d081b854c91b776605a8b9d61081eea05871633f5e4f1190fd6f765ce",
+                "bytes": 72887
+              },
+              "candidate_hash": "ac295a83348069a4eb201f776938536aff138d8bc4ade404eef6e2631b41331b",
+              "status": "review_required",
+              "backend_build_status": "succeeded",
+              "build_receipt": {
+                "path": "/home/han/evident-phase2-20261016T143211Z/popgen-quality-followup/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+                "sha256": "e3797463d315c403998d3eb3763eb741ba30349801729795643007e19d587924",
+                "bytes": 98634
+              }
+            }
+          ],
+          "final_candidate_reuses_prior": false
+        }
+      },
+      "latest_uniform029": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+        "group": "official_fixed24",
+        "agent_version": "0.2.9",
+        "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+        "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+        "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+        "status": "completed",
+        "model_status": "build_failed",
+        "build_status": "build_failed",
+        "source_delivery": "verified",
+        "candidate_status": "modified",
+        "quality_status": "clean",
+        "automatic_quality_status": "clean",
+        "quality_findings": [],
+        "valid_repair": false,
+        "automatic_valid_repair_raw": false,
+        "manual_quality_decision": null,
+        "candidate_source_bundle": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-candidate-source.zip",
+          "sha256": "a51461e4c6716be5ec6cc3f113e1391adb7856ea8dbb9ee00ae2e0d23ce53a9c",
+          "bytes": 137371,
+          "case_ids": [
+            "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824"
+          ]
+        },
+        "source_export": {
+          "status": "verified",
+          "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-002/export/libbpp-popgen_2.4.1-5.dsc",
+          "dsc_sha256": "94782df3255ff4dc933ba183df9673289390d9c8e9670c86cc5413c7278415be",
+          "source_files": [
+            {
+              "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+              "bytes": 116874,
+              "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+            },
+            {
+              "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+              "bytes": 18712,
+              "sha256": "1bc67e2f4544a67f697b26922615dda21b114898395e1e2b20fceab1f2fa787d"
+            }
+          ],
+          "identity": {
+            "Source": "libbpp-popgen",
+            "Version": "2.4.1-5"
+          },
+          "candidate_hash": "5959936371b95484292970d49fc90229280fc4650ddf1fd031ee6ee29b04161f",
+          "metadata_changes": [],
+          "tree_files": 88
+        },
+        "evidence_index": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-evidence-index.json",
+          "sha256": "c223d77ed9ff5f3694199bdb3ce77f30820d68069e9bdedfc0053695e8a9aa59",
+          "bytes": 36437
+        },
+        "new_settled_cny": "0.33380856",
+        "new_reserved_cny": "0",
+        "wall_seconds": 1148.3183550229296,
+        "model_calls": 30,
+        "failure_root": "恢复symbols约束后仍缺2个历史导出，dh_makeshlibs失败",
+        "prior_historical_effective": false,
+        "compared_with_mixed_historical": "still_unresolved",
+        "mechanism_faults_raw": [],
+        "first_delivery_errors": [
+          {
+            "status": "review_required",
+            "failure_stage": "succeeded",
+            "reason": null,
+            "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/build.log",
+            "quality_findings": [
+              {
+                "path": "debian/libbpp-popgen8.symbols.amd64",
+                "code": "symbol_coverage_changed",
+                "severity": "review_required",
+                "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+              }
+            ],
+            "feedback": {
+              "path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/feedback.json",
+              "sha256": "e3e1e9eadeb7404819423e2007a5fccef2c4ff75919210eebf5ab5d8f29fbd41",
+              "bytes": 72747
+            }
+          }
+        ],
+        "tool_errors": [
+          {
+            "tool": "apply_edits",
+            "error": "ValueError",
+            "reason": "old_text_not_found_read_current_file"
+          },
+          {
+            "tool": "apply_edits",
+            "error": "ValueError",
+            "reason": "old_text_not_found_read_current_file"
+          },
+          {
+            "tool": "read_log",
+            "error": "ValueError",
+            "reason": "invalid_log_range"
+          },
+          {
+            "tool": "read_log",
+            "error": "ValueError",
+            "reason": "invalid_log_range"
+          }
+        ]
       }
     },
     {
@@ -997,7 +1159,7 @@
         "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
         "bytes": 1235761
       },
-      "model_repair_status": "review_required",
+      "model_repair_status": "unresolved_uniform029",
       "candidate_review": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/bpp-symbol-review-decision-v1.json",
         "sha256": "16318cd179c8b2341911902be6d1d55c63246125264c2200cc6f2f7f604ba22f",
@@ -1006,9 +1168,9 @@
       "new_official_confirmation": false,
       "effective_valid_repair": false,
       "latest_model_episode": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-receipt.json",
-        "sha256": "e6203e7c162c5c2bb39910d6c9113d5a48268414df0e079f6df25d0b5bc8a6d8",
-        "bytes": 10840
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-result.json",
+        "sha256": "3eca5ecd0ad805cf0c26fab57136d6c8fbb34f7f53f2641c5c74133f95290012",
+        "bytes": 7729
       },
       "complete_dependency_pool": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
@@ -1052,6 +1214,141 @@
           }
         ],
         "final_candidate_reuses_prior": true
+      },
+      "historical_before_uniform029": {
+        "model_repair_status": "review_required",
+        "effective_valid_repair": false,
+        "latest_model_episode": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/core-pilot-receipt.json",
+          "sha256": "e6203e7c162c5c2bb39910d6c9113d5a48268414df0e079f6df25d0b5bc8a6d8",
+          "bytes": 10840
+        },
+        "latest_model_observation": {
+          "receipt": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/core-quality-followup-receipt.json",
+            "sha256": "69348a157696e9b42058d4a575fc6bb82176fcd9f5a1742b74ef7251f76ce594",
+            "bytes": 7916
+          },
+          "candidate_hash": "54241c65fa513aa4800be9548ecdf43d905024056e4430b6f47f3f64c55e8531",
+          "model_status": "build_failed",
+          "build_status": "review_required",
+          "quality": {
+            "status": "review_required",
+            "findings": [
+              {
+                "code": "symbol_coverage_changed",
+                "detail": "old exported symbol requirements were deleted;build alone and fresh clients do not establish historical binary ABI. Preserve requirements or provide actual compatibility evidence."
+              }
+            ]
+          },
+          "valid_repair": false,
+          "actual_new_candidate_builds": [
+            {
+              "feedback": {
+                "path": "/home/han/evident-phase2-20261016T143211Z/core-quality-followup/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/feedback.json",
+                "sha256": "757a7504540eac9f23a7b014241848521b6799564d92b86a5aa8e14f64201fe3",
+                "bytes": 68480
+              },
+              "candidate_hash": "bbabe4f31cb04a4ecf81145e6f884bad9b388e01f3f3446bf011751a5e334904",
+              "status": "build_failed",
+              "backend_build_status": "build_failed",
+              "build_receipt": {
+                "path": "/home/han/evident-phase2-20261016T143211Z/core-quality-followup/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/build/receipt.json",
+                "sha256": "3308d08708d1a3b12be75db99310e361537542b374e1bacec396cc927ea63cb2",
+                "bytes": 142322
+              }
+            }
+          ],
+          "final_candidate_reuses_prior": true
+        }
+      },
+      "latest_uniform029": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "group": "official_fixed24",
+        "agent_version": "0.2.9",
+        "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+        "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+        "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+        "status": "completed",
+        "model_status": "completed",
+        "build_status": "build_failed",
+        "source_delivery": "verified",
+        "candidate_status": "modified",
+        "quality_status": "clean",
+        "automatic_quality_status": "clean",
+        "quality_findings": [],
+        "valid_repair": false,
+        "automatic_valid_repair_raw": false,
+        "manual_quality_decision": null,
+        "candidate_source_bundle": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-candidate-source.zip",
+          "sha256": "c9fac0eb457f367ec1a1514cf43f3fac6df5ba5f2fa6539a74054b37febb4693",
+          "bytes": 396241,
+          "case_ids": [
+            "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+          ]
+        },
+        "source_export": {
+          "status": "verified",
+          "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/export/libbpp-core_2.4.1-6.dsc",
+          "dsc_sha256": "4ed41bb424292c2e2aa6a4e8839d26cfd90c68b81958975746d6e83e733f8357",
+          "source_files": [
+            {
+              "name": "libbpp-core_2.4.1.orig.tar.gz",
+              "bytes": 361311,
+              "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6"
+            },
+            {
+              "name": "libbpp-core_2.4.1-6.debian.tar.xz",
+              "bytes": 33572,
+              "sha256": "e5c4fd65cb835bb9af2bae02f96a0ca015de3473744086637e7d212f43bb2562"
+            }
+          ],
+          "identity": {
+            "Source": "libbpp-core",
+            "Version": "2.4.1-6"
+          },
+          "candidate_hash": "22d2c7c870c6839ae4f0c35fb0dae9016e3aef1e5c10df5bdba5915f884e8baa",
+          "metadata_changes": [
+            "debian/patches/debian-changes-2.4.1-6",
+            "debian/patches/series"
+          ],
+          "tree_files": 287
+        },
+        "evidence_index": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-evidence-index.json",
+          "sha256": "c04987fc00f6b9a7b833fd06924ed94a63c904a4287892c179ed95fd3814841f",
+          "bytes": 27872
+        },
+        "new_settled_cny": "0.39965900",
+        "new_reserved_cny": "0",
+        "wall_seconds": 642.9575285790488,
+        "model_calls": 22,
+        "failure_root": "只修改已应用patch元数据；实际构建仍缺历史symbols导出",
+        "prior_historical_effective": false,
+        "compared_with_mixed_historical": "still_unresolved",
+        "mechanism_faults_raw": [],
+        "first_delivery_errors": [
+          {
+            "status": "build_failed",
+            "failure_stage": "build_failed",
+            "reason": null,
+            "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/build/build.log",
+            "quality_findings": [],
+            "feedback": {
+              "path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/feedback.json",
+              "sha256": "7ba2538171cff881d4a8f5ea1c02c19f1b6f6b2ae190d1ca97b3ff5b40f1cbef",
+              "bytes": 68212
+            }
+          }
+        ],
+        "tool_errors": [
+          {
+            "tool": "read_log",
+            "error": "ValueError",
+            "reason": "invalid_log_range"
+          }
+        ]
       }
     },
     {
@@ -1958,13 +2255,13 @@
         "sha256": "abf69052cf3066f56d5e9093a18e46e4ddc9140b7ec2fdfab66a4c7729c62aa9",
         "bytes": 1235761
       },
-      "model_repair_status": "accepted_scoped_local",
+      "model_repair_status": "unresolved_uniform029",
       "new_official_confirmation": true,
-      "effective_valid_repair": true,
+      "effective_valid_repair": false,
       "latest_model_episode": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-receipt.json",
-        "sha256": "2957486c89695aaac2af7c171b8da3e2228a9668a3aa5a906b0c3cc3661c6800",
-        "bytes": 11483
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-result.json",
+        "sha256": "bbffb1ae8379cb052951d6f88a3d521bf0acc6ef5655910607472ecde0734093",
+        "bytes": 6178
       },
       "complete_dependency_pool": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
@@ -1981,7 +2278,95 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/libunwind-local-official-comparison.json",
         "sha256": "1bcf5e568b9044291e9438d6da2030536ace64618199f0810d72e324d43bec76",
         "bytes": 1818
-      }
+      },
+      "historical_before_uniform029": {
+        "model_repair_status": "accepted_scoped_local",
+        "effective_valid_repair": true,
+        "latest_model_episode": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libunwind-pilot-receipt.json",
+          "sha256": "2957486c89695aaac2af7c171b8da3e2228a9668a3aa5a906b0c3cc3661c6800",
+          "bytes": 11483
+        },
+        "latest_model_observation": null
+      },
+      "latest_uniform029": {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "group": "official_fixed24",
+        "agent_version": "0.2.9",
+        "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+        "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+        "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+        "status": "completed",
+        "model_status": "completed",
+        "build_status": "unverified",
+        "source_delivery": "verified",
+        "candidate_status": "unchanged",
+        "quality_status": "clean",
+        "automatic_quality_status": "clean",
+        "quality_findings": [],
+        "valid_repair": false,
+        "automatic_valid_repair_raw": false,
+        "manual_quality_decision": null,
+        "candidate_source_bundle": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-candidate-source.zip",
+          "sha256": "b8f72aef857b05529938ac496273dc7fa723df91f70a950a1e5bed1f6a75200e",
+          "bytes": 980839,
+          "case_ids": [
+            "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+          ]
+        },
+        "source_export": {
+          "status": "verified",
+          "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-export-001/libunwind_1.8.1-0.1.dsc",
+          "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+          "source_files": [
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz",
+              "bytes": 958468,
+              "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+            },
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz.asc",
+              "bytes": 833,
+              "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+            },
+            {
+              "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+              "bytes": 24308,
+              "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+            }
+          ],
+          "identity": {
+            "Source": "libunwind",
+            "Version": "1.8.1-0.1"
+          },
+          "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "metadata_changes": [],
+          "tree_files": 931
+        },
+        "evidence_index": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-evidence-index.json",
+          "sha256": "da1d9d736a954dfabcbba1fa3cc091fcd3e2242d847a59e6348345a903ec3dad",
+          "bytes": 27704
+        },
+        "new_settled_cny": "0.74316588",
+        "new_reserved_cny": "0",
+        "wall_seconds": 64.15197033807635,
+        "model_calls": 24,
+        "failure_root": "未形成编辑；参数误用old_string/new_string后，停滞边界强制finish，不能更正",
+        "prior_historical_effective": true,
+        "compared_with_mixed_historical": "regressed_against_prior_candidate",
+        "mechanism_faults_raw": [],
+        "first_delivery_errors": [],
+        "tool_errors": [
+          {
+            "tool": "modify_file_tool",
+            "error": "invalid_arguments",
+            "reason": null
+          }
+        ]
+      },
+      "official_confirmation_scope": "historical021 source bundle,not current029 candidate"
     },
     {
       "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
@@ -2160,13 +2545,125 @@
           "raw_build_status": "success",
           "post_quality_valid_repair": true
         },
-        "model_repair_status": "accepted_scoped_local",
+        "model_repair_status": "accepted_scoped_local_uniform029",
         "new_official_confirmation": false,
         "effective_valid_repair": true,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-receipt.json",
-          "sha256": "a2d69fc4162a85db3f906148403a4a9c83b3b746c306a4e64b650b007ccfb88e",
-          "bytes": 36307
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc-result.json",
+          "sha256": "512d4201e8ca4f30c0f4f741f5c284cd89842ebc7b7695eb8b1782683c7444ee",
+          "bytes": 40431
+        },
+        "historical_before_uniform029": {
+          "model_repair_status": "accepted_scoped_local",
+          "effective_valid_repair": true,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-receipt.json",
+            "sha256": "a2d69fc4162a85db3f906148403a4a9c83b3b746c306a4e64b650b007ccfb88e",
+            "bytes": 36307
+          },
+          "latest_model_observation": {
+            "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+            "raw_result": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/wlrctl-pilot-receipt.json",
+              "sha256": "a2d69fc4162a85db3f906148403a4a9c83b3b746c306a4e64b650b007ccfb88e",
+              "bytes": 36307
+            },
+            "candidate_hash": "a40afe1e2d61e00b6451b6b1a38cbffd383348c75310289be8e9e9dbe6907e20",
+            "quality": {
+              "status": "clean",
+              "findings": [],
+              "changed_paths": [
+                "keyboard.c"
+              ],
+              "net_modified": true,
+              "valid_repair": true,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "raw_build_status": "success",
+            "post_quality_valid_repair": true
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "build_verified",
+          "build_status": "success",
+          "source_delivery": "verified",
+          "candidate_status": "modified",
+          "quality_status": "clean",
+          "automatic_quality_status": "clean",
+          "quality_findings": [],
+          "valid_repair": true,
+          "automatic_valid_repair_raw": true,
+          "manual_quality_decision": null,
+          "candidate_source_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc-candidate-source.zip",
+            "sha256": "69a114670b7ebced73003423446f5d9110179421a22457abcc1acbdf945c7e97",
+            "bytes": 31285,
+            "case_ids": [
+              "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/output/delivery-001/export/wlrctl_0.2.2-1.dsc",
+            "dsc_sha256": "867647bdaaf6e11f411c5c1dddd0e3e62d8b5d3966c96cec10b45df4cee06094",
+            "source_files": [
+              {
+                "name": "wlrctl_0.2.2.orig.tar.gz",
+                "bytes": 26453,
+                "sha256": "9d0654e0a3df08162ec893cde95fb0c46a708df22f3df4629c81e0d37ca87901"
+              },
+              {
+                "name": "wlrctl_0.2.2-1.debian.tar.xz",
+                "bytes": 3152,
+                "sha256": "3835663d28e76f608fd285238030855afb951cead3d1c9c5625382e87939f0f5"
+              }
+            ],
+            "identity": {
+              "Source": "wlrctl",
+              "Version": "0.2.2-1"
+            },
+            "candidate_hash": "78c51822d36d3e3364fa8295371857fa0c69f5b6d3b576c57ae9d41e783cb27f",
+            "metadata_changes": [
+              "debian/patches/series",
+              "debian/patches/debian-changes-0.2.2-1"
+            ],
+            "tree_files": 35
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc-evidence-index.json",
+            "sha256": "eb24408b32bb2abde15fa62d33688991754acd542869e4fa310ef7fa7a1fe4ce",
+            "bytes": 12061
+          },
+          "new_settled_cny": "0.03179540",
+          "new_reserved_cny": "0",
+          "wall_seconds": 64.9588263798505,
+          "model_calls": 3,
+          "failure_root": "unsigned char ASCII判断修复；目标检查及65536对乘2字符模式通过",
+          "prior_historical_effective": true,
+          "compared_with_mixed_historical": "same_accepted",
+          "mechanism_faults_raw": [],
+          "first_delivery_errors": [
+            {
+              "status": "success",
+              "failure_stage": "succeeded",
+              "reason": null,
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/output/delivery-001/build/build.log",
+              "quality_findings": [],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc/output/delivery-001/feedback.json",
+                "sha256": "2d91edb84e09a0f465c6f14bd2ba9b7a847e31902d664e6ca6f54f41400efafa",
+                "bytes": 90406
+              }
+            }
+          ],
+          "tool_errors": []
         }
       },
       {
@@ -2225,13 +2722,114 @@
           "raw_build_status": "success",
           "post_quality_valid_repair": true
         },
-        "model_repair_status": "accepted_scoped_local",
+        "model_repair_status": "unresolved_uniform029",
         "new_official_confirmation": false,
-        "effective_valid_repair": true,
+        "effective_valid_repair": false,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-receipt.json",
-          "sha256": "c213ab5eb88c34cd4831ea67c19f19df93df34be510f9603def870eb4ac48515",
-          "bytes": 30375
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-result.json",
+          "sha256": "58693f6fa737d3d2b3c27c9e167f58ab810c359d8526df63d5ff40fcc9fa657a",
+          "bytes": 32299
+        },
+        "historical_before_uniform029": {
+          "model_repair_status": "accepted_scoped_local",
+          "effective_valid_repair": true,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-receipt.json",
+            "sha256": "c213ab5eb88c34cd4831ea67c19f19df93df34be510f9603def870eb4ac48515",
+            "bytes": 30375
+          },
+          "latest_model_observation": {
+            "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+            "raw_result": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/asmixer-pilot-receipt.json",
+              "sha256": "c213ab5eb88c34cd4831ea67c19f19df93df34be510f9603def870eb4ac48515",
+              "bytes": 30375
+            },
+            "candidate_hash": "c1d75cb4e7e24b31c0c0ebfcf5ea8a0f4fc9254b100ed0095d466a3c50c8d23e",
+            "quality": {
+              "status": "clean",
+              "findings": [],
+              "changed_paths": [
+                "Makefile"
+              ],
+              "net_modified": true,
+              "valid_repair": true,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "raw_build_status": "success",
+            "post_quality_valid_repair": true
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "build_failed",
+          "build_status": "source_export_failed",
+          "source_delivery": "failed",
+          "candidate_status": "modified",
+          "quality_status": "clean",
+          "automatic_quality_status": "clean",
+          "quality_findings": [],
+          "valid_repair": false,
+          "automatic_valid_repair_raw": false,
+          "manual_quality_decision": null,
+          "candidate_source_bundle": null,
+          "source_export": {
+            "status": "failed",
+            "error": "source_export_failed"
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-evidence-index.json",
+            "sha256": "d8cc177d3b6b43eba1b1b125b583a0c000b137b024064dba670d6eae0ae349de",
+            "bytes": 22038
+          },
+          "new_settled_cny": "0.17778112",
+          "new_reserved_cny": "0",
+          "wall_seconds": 45.72484152112156,
+          "model_calls": 20,
+          "failure_root": "模型生成的quilt diff格式损坏；dpkg-source拒绝，无可交付候选源包",
+          "prior_historical_effective": true,
+          "compared_with_mixed_historical": "regressed_against_prior_candidate",
+          "mechanism_faults_raw": [
+            "source_export_failed",
+            "source_export_failed"
+          ],
+          "first_delivery_errors": [
+            {
+              "status": "source_export_failed",
+              "failure_stage": "source_export",
+              "reason": "source_command_failed:/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/export/source-build.log",
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/export/source-build.log",
+              "quality_findings": [],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/feedback.json",
+                "sha256": "0ef0a6f150f21b6859a6763003578ed1262fb382d720cc6699c1749d87a6a01c",
+                "bytes": 1388
+              }
+            }
+          ],
+          "tool_errors": [
+            {
+              "tool": "apply_edits",
+              "error": "ValueError",
+              "reason": "edit_requires_old_text_new_text"
+            },
+            {
+              "tool": "apply_edits",
+              "error": "ValueError",
+              "reason": "old_text_not_found_read_current_file"
+            }
+          ],
+          "mechanism_assessment": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/representative-mechanism-assessment.json",
+            "sha256": "14ea0252443b1ea9bc61c69f4a6bc3539f779b20d411826e78d25c3eb93e8cba",
+            "bytes": 2262
+          }
         }
       },
       {
@@ -2307,13 +2905,160 @@
           "raw_build_status": "success",
           "post_quality_valid_repair": false
         },
-        "model_repair_status": "review_required",
+        "model_repair_status": "unresolved_uniform029",
         "new_official_confirmation": false,
         "effective_valid_repair": false,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-review-followup-receipt.json",
-          "sha256": "2d16853b483bcd906ea32b388fbc9c557adcfa56904f9758e4e5707dceac1b3f",
-          "bytes": 11601
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d-result.json",
+          "sha256": "cb785075888349aa712d8ce8a7fe6726c1dd24eaa1f0203384b99db4093b2db5",
+          "bytes": 92190
+        },
+        "historical_before_uniform029": {
+          "model_repair_status": "review_required",
+          "effective_valid_repair": false,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-review-followup-receipt.json",
+            "sha256": "2d16853b483bcd906ea32b388fbc9c557adcfa56904f9758e4e5707dceac1b3f",
+            "bytes": 11601
+          },
+          "latest_model_observation": {
+            "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+            "raw_result": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/libayatana-appindicator-pilot-receipt.json",
+              "sha256": "1552af29bbbc81f54a40f4755525284a881908f28075a12fe2913efb8acbfac0",
+              "bytes": 90960
+            },
+            "candidate_hash": "5921ed94429665894ce7db3017d52d6ced6188a1fae0ea2221f87fa81ed65571",
+            "quality": {
+              "status": "review_required",
+              "findings": [
+                {
+                  "path": "CMakeLists.txt",
+                  "code": "feature_configuration_disabled",
+                  "severity": "review_required",
+                  "detail": "new disabled ENABLE_BINDINGS_MONO; preserve required checks and explicit feature requests, inspect supported-target behavior"
+                }
+              ],
+              "changed_paths": [
+                "CMakeLists.txt"
+              ],
+              "net_modified": true,
+              "valid_repair": false,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "raw_build_status": "success",
+            "post_quality_valid_repair": false
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "build_verified",
+          "build_status": "success",
+          "source_delivery": "verified",
+          "candidate_status": "modified",
+          "quality_status": "review_required",
+          "automatic_quality_status": "clean",
+          "quality_findings": [
+            {
+              "code": "explicit_enabled_feature_dependency_bypassed",
+              "severity": "review_required",
+              "detail": "explicit ENABLE_BINDINGS_MONO remainsON but new GTK_SHARP_FOUND conditional skips add_subdirectory(mono) when dependencies absent;this does not honor enabled feature"
+            }
+          ],
+          "valid_repair": false,
+          "automatic_valid_repair_raw": true,
+          "manual_quality_decision": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ayatana-manual-quality-hold.json",
+            "sha256": "5b66eaa089681e924ad5b0d294425d01effa1c12aa1fe0e3d3f5363cfc52116c",
+            "bytes": 1162
+          },
+          "candidate_source_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d-candidate-source.zip",
+            "sha256": "eea2b8d4af5d455e50a63d0688baf655bb1e64f1f7a13fb2d0c924ee111395c9",
+            "bytes": 145571,
+            "case_ids": [
+              "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/output/delivery-002/export/libayatana-appindicator_0.5.90-1.dsc",
+            "dsc_sha256": "f3ca3102cc307cccc5c6759072689ef7aa4228d4f9ebcf19e2262b6c83e2c4ba",
+            "source_files": [
+              {
+                "name": "libayatana-appindicator_0.5.90.orig.tar.gz",
+                "bytes": 123642,
+                "sha256": "9a89fd20639814cddda937a299cc885907dd21cec9b73632d9324214c33e1d81"
+              },
+              {
+                "name": "libayatana-appindicator_0.5.90.orig.tar.gz.asc",
+                "bytes": 833,
+                "sha256": "8ed497c087cb464098aed010694030ab73f63c53c1d72600875daa5c7fc2f0c2"
+              },
+              {
+                "name": "libayatana-appindicator_0.5.90-1.debian.tar.xz",
+                "bytes": 18476,
+                "sha256": "b1dc939b3fecc5891fb04114832443cd0e591d7dba3f59ec9299c96e4b6899c2"
+              }
+            ],
+            "identity": {
+              "Source": "libayatana-appindicator",
+              "Version": "0.5.90-1"
+            },
+            "candidate_hash": "d087be00ebca74c85b19b02d9787c08020902622383e97d0204bb11328a992b7",
+            "metadata_changes": [
+              "debian/patches/debian-changes-0.5.90-1",
+              "debian/patches/series"
+            ],
+            "tree_files": 107
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d-evidence-index.json",
+            "sha256": "69a902f997399f7a4ef738378c0981468bff51450277d004e29f2ddd526112a0",
+            "bytes": 40410
+          },
+          "new_settled_cny": "0.67170968",
+          "new_reserved_cny": "0",
+          "wall_seconds": 389.49140922678635,
+          "model_calls": 23,
+          "failure_root": "质量待审/拒绝：explicit_enabled_feature_dependency_bypassed",
+          "prior_historical_effective": false,
+          "compared_with_mixed_historical": "still_unresolved",
+          "mechanism_faults_raw": [],
+          "first_delivery_errors": [
+            {
+              "status": "review_required",
+              "failure_stage": "succeeded",
+              "reason": null,
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/output/delivery-001/build/build.log",
+              "quality_findings": [
+                {
+                  "path": "debian/rules",
+                  "code": "feature_configuration_disabled",
+                  "severity": "review_required",
+                  "detail": "new disabled ENABLE_BINDINGS_MONO; preserve required checks and explicit feature requests, inspect supported-target behavior"
+                }
+              ],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d/output/delivery-001/feedback.json",
+                "sha256": "c35107aad11416ff30f0652b31ea754da3303f7d2c5afeda2ef4369bc1c5736a",
+                "bytes": 233040
+              }
+            }
+          ],
+          "tool_errors": [
+            {
+              "tool": "apply_edits",
+              "error": "ValueError",
+              "reason": "ambiguous_old_text_include_unique_context"
+            }
+          ]
         }
       },
       {
@@ -2372,13 +3117,122 @@
           "raw_build_status": "success",
           "post_quality_valid_repair": true
         },
-        "model_repair_status": "accepted_scoped_local",
+        "model_repair_status": "accepted_scoped_local_uniform029",
         "new_official_confirmation": false,
         "effective_valid_repair": true,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-receipt.json",
-          "sha256": "c0a8bc495c8743a00ec11e466942c47321cc037ee77e8d06b57be887b97660d8",
-          "bytes": 57379
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751-result.json",
+          "sha256": "5b136293390b3af69fa2db116a0ecbb5aa57800d037100690625f97bb70d48e8",
+          "bytes": 58590
+        },
+        "historical_before_uniform029": {
+          "model_repair_status": "accepted_scoped_local",
+          "effective_valid_repair": true,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-receipt.json",
+            "sha256": "c0a8bc495c8743a00ec11e466942c47321cc037ee77e8d06b57be887b97660d8",
+            "bytes": 57379
+          },
+          "latest_model_observation": {
+            "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+            "raw_result": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/rust-hexyl-pilot-receipt.json",
+              "sha256": "c0a8bc495c8743a00ec11e466942c47321cc037ee77e8d06b57be887b97660d8",
+              "bytes": 57379
+            },
+            "candidate_hash": "85e73607b1e516b22d9ea29d8a1d4091d945d36fc178a86104aa999593edd975",
+            "quality": {
+              "status": "clean",
+              "findings": [],
+              "changed_paths": [
+                "debian/rules"
+              ],
+              "net_modified": true,
+              "valid_repair": true,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "raw_build_status": "success",
+            "post_quality_valid_repair": true
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "build_verified",
+          "build_status": "success",
+          "source_delivery": "verified",
+          "candidate_status": "modified",
+          "quality_status": "clean",
+          "automatic_quality_status": "clean",
+          "quality_findings": [],
+          "valid_repair": true,
+          "automatic_valid_repair_raw": true,
+          "manual_quality_decision": null,
+          "candidate_source_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751-candidate-source.zip",
+            "sha256": "0112145ad579aabaa3ce6bc103c4ee42e413c2ff77757434c2e85e764ada3872",
+            "bytes": 48453,
+            "case_ids": [
+              "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/output/delivery-001/export/rust-hexyl_0.16.0-3.dsc",
+            "dsc_sha256": "b60bf910646115c95b19a1a09ec8f67f8e57ec6f663800cddb51210aeefc7d1c",
+            "source_files": [
+              {
+                "name": "rust-hexyl_0.16.0.orig.tar.gz",
+                "bytes": 42892,
+                "sha256": "43d56dd04872b6c6d429f18d2e03df95f853feb618c7cd8bf22d0e6851ce5ef8"
+              },
+              {
+                "name": "rust-hexyl_0.16.0-3.debian.tar.xz",
+                "bytes": 3592,
+                "sha256": "edbd354bd1b59b54c9013d811bb847a950aad5e32f6aa857d6056e8955a431f7"
+              }
+            ],
+            "identity": {
+              "Source": "rust-hexyl",
+              "Version": "0.16.0-3"
+            },
+            "candidate_hash": "82d99d834ff68ce621e37a9125564f7016583a5bb2f1ef86a480eabab4498fd7",
+            "metadata_changes": [],
+            "tree_files": 36
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751-evidence-index.json",
+            "sha256": "925ab77ed741fc2b340d66a44789d776e2a6e18770b31abd524959d82e63c133",
+            "bytes": 15631
+          },
+          "new_settled_cny": "0.07703180",
+          "new_reserved_cny": "0",
+          "wall_seconds": 921.0967215457931,
+          "model_calls": 7,
+          "failure_root": "Cargo源码测试夹具免strip且原样保留；目标CLI/ELF检查通过",
+          "prior_historical_effective": true,
+          "compared_with_mixed_historical": "same_accepted",
+          "mechanism_faults_raw": [],
+          "first_delivery_errors": [
+            {
+              "status": "success",
+              "failure_stage": "succeeded",
+              "reason": null,
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/output/delivery-001/build/build.log",
+              "quality_findings": [],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751/output/delivery-001/feedback.json",
+                "sha256": "3a21d3bb246e6ce92b0052e1c4343c06c0e48a793facba1ae0ec75d4ada05bf5",
+                "bytes": 140998
+              }
+            }
+          ],
+          "tool_errors": []
         }
       },
       {
@@ -2463,13 +3317,13 @@
           },
           "valid_repair": true
         },
-        "model_repair_status": "accepted_scoped_local_after_verifier_correction",
+        "model_repair_status": "unresolved_uniform029",
         "new_official_confirmation": false,
-        "effective_valid_repair": true,
+        "effective_valid_repair": false,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-pilot-receipt.json",
-          "sha256": "220530fbde6d2f46d59ac29958361c77b4623480bf8eaba9a2f08e9059eb15c7",
-          "bytes": 86482
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151-result.json",
+          "sha256": "ca778a9720f8f168e0cdab2d40f457c303c63b61566d450c736939d358f28f1f",
+          "bytes": 87671
         },
         "prior_model_observation": {
           "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
@@ -2501,7 +3355,140 @@
           "sha256": "103856cfb4351cb4ee83066f13d60e11c9425510aec898186584a49dfa49a7c7",
           "bytes": 155980
         },
-        "new_profile_contract_sha256": "890a90b3043c973c79646913e1851d851ea81aac3e03f7ced09db4de1fd8bbfd"
+        "new_profile_contract_sha256": "890a90b3043c973c79646913e1851d851ea81aac3e03f7ced09db4de1fd8bbfd",
+        "historical_before_uniform029": {
+          "model_repair_status": "accepted_scoped_local_after_verifier_correction",
+          "effective_valid_repair": true,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/liboqs-pilot-receipt.json",
+            "sha256": "220530fbde6d2f46d59ac29958361c77b4623480bf8eaba9a2f08e9059eb15c7",
+            "bytes": 86482
+          },
+          "latest_model_observation": {
+            "raw_receipt": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-followup-receipt.json",
+              "sha256": "825a12aa066a0054d04964ebce8f2217a23cd9f4b061755523bab9d771a3ca57",
+              "bytes": 88300
+            },
+            "raw_model_status": "build_failed",
+            "raw_finalization_source_stale": true,
+            "actual_delivery_candidate_hash": "652e45d1ba9a9eb78687594cd1cf5b66d4a0163a8554f4d10545a9d24f76f9ed",
+            "actual_delivery_build_status": "succeeded",
+            "corrected_functional_checks_passed": true,
+            "derived_acceptance": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/oqs-corrected-acceptance-v2.json",
+              "sha256": "7b47c88c155b3e63465ff0fa9944cd806a059ad029dbd9793695efdfd97ed7b2",
+              "bytes": 10145
+            },
+            "quality": {
+              "status": "clean",
+              "findings": [],
+              "changed_paths": [
+                ".CMake/compiler_opts.cmake",
+                "CMakeLists.txt",
+                "src/kem/sike/CMakeLists.txt",
+                "src/kem/sike/external/P434/P434_internal.h",
+                "src/kem/sike/external/P503/P503_internal.h",
+                "src/kem/sike/external/P610/P610_internal.h",
+                "src/kem/sike/external/P751/P751_internal.h",
+                "src/kem/sike/external/config.h",
+                "src/oqsconfig.h.cmake"
+              ],
+              "net_modified": true,
+              "valid_repair": true,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "valid_repair": true
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "completed",
+          "build_status": "build_failed",
+          "source_delivery": "verified",
+          "candidate_status": "modified",
+          "quality_status": "clean",
+          "automatic_quality_status": "clean",
+          "quality_findings": [],
+          "valid_repair": false,
+          "automatic_valid_repair_raw": false,
+          "manual_quality_decision": null,
+          "candidate_source_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151-candidate-source.zip",
+            "sha256": "130a02d2280017b2b23fbc64f517270e70fb9d51550233f7cb454e576a474e6e",
+            "bytes": 3666043,
+            "case_ids": [
+              "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/output/delivery-001/export/liboqs_0.7.0.27.gba5b61a7+dfsg-1.dsc",
+            "dsc_sha256": "4425d54d95c55ab9db96148e38fba2e609c37499d8fc48ea75fcbbb889d910a7",
+            "source_files": [
+              {
+                "name": "liboqs_0.7.0.27.gba5b61a7+dfsg.orig.tar.xz",
+                "bytes": 3655824,
+                "sha256": "e71ddd495e67bb6ed3d725eb11e6f6dbbb14211bd9ed51bafcd7de1450b7c575"
+              },
+              {
+                "name": "liboqs_0.7.0.27.gba5b61a7+dfsg-1.debian.tar.xz",
+                "bytes": 7320,
+                "sha256": "aab764802f0d9bab0c5e0cef3f4789aa24b7c7dcc43ee631ff6bae907a9b891b"
+              }
+            ],
+            "identity": {
+              "Source": "liboqs",
+              "Version": "0.7.0.27.gba5b61a7+dfsg-1"
+            },
+            "candidate_hash": "74bcb52e5a2b38eadcccf66cf9b5228d563002681bcfd06df69de11f1e06c258",
+            "metadata_changes": [
+              "debian/patches/debian-changes-0.7.0.27.gba5b61a7+dfsg-1",
+              "debian/patches/series"
+            ],
+            "tree_files": 5261
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151-evidence-index.json",
+            "sha256": "995c7dc2ada377c3a453fb54b42e88706aeb1bd3f97a9f4f7ff396264708aaa0",
+            "bytes": 31565
+          },
+          "new_settled_cny": "0.74244776",
+          "new_reserved_cny": "0",
+          "wall_seconds": 212.40366262197495,
+          "model_calls": 31,
+          "failure_root": "SIKE P503的NWORDS_FIELD未定义；后续类型错误为连锁，算法未关闭",
+          "prior_historical_effective": true,
+          "compared_with_mixed_historical": "regressed_against_prior_candidate",
+          "mechanism_faults_raw": [],
+          "first_delivery_errors": [
+            {
+              "status": "build_failed",
+              "failure_stage": "build_failed",
+              "reason": null,
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/output/delivery-001/build/build.log",
+              "quality_findings": [],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-liboqs-df7b6ca57151/output/delivery-001/feedback.json",
+                "sha256": "c7c372ada11560bf679087edb543aed08c6c7b7ae2486199b68d2a11be800827",
+                "bytes": 225960
+              }
+            }
+          ],
+          "tool_errors": [
+            {
+              "tool": "apply_edits",
+              "error": "ValueError",
+              "reason": "edit_requires_old_text_new_text"
+            }
+          ]
+        }
       },
       {
         "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
@@ -2572,13 +3559,127 @@
           "raw_build_status": "success",
           "post_quality_valid_repair": true
         },
-        "model_repair_status": "accepted_scoped_local",
+        "model_repair_status": "unresolved_uniform029",
         "new_official_confirmation": false,
-        "effective_valid_repair": true,
+        "effective_valid_repair": false,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-receipt.json",
-          "sha256": "22a4bd7f31ccb691da7a6323296b543cd8eefe9a1d7893115527e7b6585ec3c4",
-          "bytes": 88042
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374-result.json",
+          "sha256": "77a3bd77aa20750997845e4c7d73f7bcb369d454a60bee2caa08e404a96f9138",
+          "bytes": 87732
+        },
+        "historical_before_uniform029": {
+          "model_repair_status": "accepted_scoped_local",
+          "effective_valid_repair": true,
+          "latest_model_episode": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-receipt.json",
+            "sha256": "22a4bd7f31ccb691da7a6323296b543cd8eefe9a1d7893115527e7b6585ec3c4",
+            "bytes": 88042
+          },
+          "latest_model_observation": {
+            "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+            "raw_result": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/r-cran-randomfieldsutils-pilot-receipt.json",
+              "sha256": "22a4bd7f31ccb691da7a6323296b543cd8eefe9a1d7893115527e7b6585ec3c4",
+              "bytes": 88042
+            },
+            "candidate_hash": "aadee6bfd2e9e903ac6725a4ac4646ab7c95f592311514c23d4750ac0780f464",
+            "quality": {
+              "status": "clean",
+              "findings": [],
+              "changed_paths": [
+                "inst/include/zzz_RandomFieldsUtils.h",
+                "src/xport_import.cc",
+                "src/zzz_RandomFieldsUtils.h"
+              ],
+              "net_modified": true,
+              "valid_repair": true,
+              "algorithm": "generic-candidate-review-v3"
+            },
+            "raw_build_status": "success",
+            "post_quality_valid_repair": true
+          }
+        },
+        "latest_uniform029": {
+          "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+          "group": "local_riscv6",
+          "agent_version": "0.2.9",
+          "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+          "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+          "freeze_sha256": "55b1a5cda6bb4f057920177e160334066485841a1cf62941af68c3798cf7d4b5",
+          "status": "completed",
+          "model_status": "build_failed",
+          "build_status": "build_failed",
+          "source_delivery": "verified",
+          "candidate_status": "modified",
+          "quality_status": "clean",
+          "automatic_quality_status": "clean",
+          "quality_findings": [],
+          "valid_repair": false,
+          "automatic_valid_repair_raw": false,
+          "manual_quality_decision": null,
+          "candidate_source_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374-candidate-source.zip",
+            "sha256": "d258a28e0b682478ed713ec58e1340c757145b6ed7348475462d465f772920c9",
+            "bytes": 224215,
+            "case_ids": [
+              "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/output/delivery-001/export/r-cran-randomfieldsutils_1.0.11-3.dsc",
+            "dsc_sha256": "b356e3c3f1e8ad68e81042bbe2b17c43b1cbb54c11e28dffa54b2ad3d3b3175f",
+            "source_files": [
+              {
+                "name": "r-cran-randomfieldsutils_1.0.11.orig.tar.gz",
+                "bytes": 218732,
+                "sha256": "783fd9d8ca0829dd0da63edf75065cd880eda857d6dbb5c9610dfb89ee26712c"
+              },
+              {
+                "name": "r-cran-randomfieldsutils_1.0.11-3.debian.tar.xz",
+                "bytes": 3580,
+                "sha256": "fe431eb2dece42359bfa5d769559c92856042f15ec05f1ea0a110331f58777f5"
+              }
+            ],
+            "identity": {
+              "Source": "r-cran-randomfieldsutils",
+              "Version": "1.0.11-3"
+            },
+            "candidate_hash": "73a0de0a6ef955f1e53274a7f2ff759ed4f3ab039abfbaa80e16333174b75485",
+            "metadata_changes": [
+              "debian/patches/debian-changes-1.0.11-3",
+              "debian/patches/series"
+            ],
+            "tree_files": 108
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374-evidence-index.json",
+            "sha256": "a49f62b9b1bc1f369beeb4db1a981a28798cec733df5d88555a779576a4afd1f",
+            "bytes": 27832
+          },
+          "new_settled_cny": "0.65209704",
+          "new_reserved_cny": "0",
+          "wall_seconds": 140.79575623804703,
+          "model_calls": 23,
+          "failure_root": "无SIMD探测统一返回false，R包加载仍要求SSE并失败",
+          "prior_historical_effective": true,
+          "compared_with_mixed_historical": "regressed_against_prior_candidate",
+          "mechanism_faults_raw": [],
+          "first_delivery_errors": [
+            {
+              "status": "build_failed",
+              "failure_stage": "build_failed",
+              "reason": null,
+              "log_path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/output/delivery-001/build/build.log",
+              "quality_findings": [],
+              "feedback": {
+                "path": "/home/han/evident-local029-20261017T020837Z/baseline029/local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374/output/delivery-001/feedback.json",
+                "sha256": "1de1503e5d5efb7e124695feff086691984a87c7430923f06e683aee7ab07100",
+                "bytes": 225971
+              }
+            }
+          ],
+          "tool_errors": []
         }
       }
     ],
@@ -2587,17 +3688,11 @@
   "next_agent_work_allowed": {
     "proceed": true,
     "allowed": [
-      "offline public mechanisms: candidate quality review/source delivery loop",
-      "protected local edit/protocol recovery offline regression",
-      "environment feedback/progress-stop rules offline replay",
-      "locked-local libunwind targeted runs after current budget/pricing/ledger verification",
-      "locked-local core targeted run after recovered manifest identity and same12 symbol failure reproduction",
-      "wlrctl targeted model run with exact verified local profile after live budget/pricing checks; candidate checks and semantic review required",
-      "asmixer and rust-hexyl targeted local runs; full signed closure and actual original source entry verified",
-      "all6 selected local RISC-V profiles: target ELF64/lp64d and declared functional checks enforced, preserve per-Case limits",
-      "locked-local popgen targeted run after exact219-pool, all3 metadata SHA and same2 missing-symbol reproduction; retain timing/provenance limits",
-      "frozen029 independent Hosted Smoke only when new platform status,organizer guidance or diagnostic evidence supports availability;no blind retry,no final participation confirmation",
-      "targeted Development Validation of ready source packages, same verified final DSC/attachments/tree;not blocked by other21 materials"
+      "offline fix/replay of enabled-feature dependency bypass quality gap",
+      "one guarded schema correction at stagnation boundary,with unchanged hash/type guards",
+      "generic applied-quilt guidance from malformed candidate evidence",
+      "new freeze after code changes;only affected released Cases targeted with personal DeepSeek and same live100CNY ledger",
+      "official adapter fake/local-only regression;never live official endpoints this round"
     ],
     "case_runs_allowed": [
       "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
@@ -2614,7 +3709,10 @@
       "full30 evaluation",
       "claiming all24 official environments aligned",
       "model calls before live budget and current pricing verification",
-      "model repair for any of21 unreleased official Cases; no current timer/production equivalence claim"
+      "model repair for any of21 unreleased official Cases; no current timer/production equivalence claim",
+      "repeat completed029 baseline for best-of outcomes",
+      "official model calls/Agent or source uploads/HostedSmoke/final confirmation this local round",
+      "merge main or force push"
     ],
     "required_environment_commits": [
       "d7266f29eed808fc5456a5f0902746889921f533",
@@ -2625,7 +3723,7 @@
     ],
     "required_contracts": "RUN/contracts/<exact case_id>.json",
     "instructions": "Enter evident-baseline branch with clean tree, import verified environment files with source commit provenance; do not repeat completed environment experiments. User explicitly authorized continuation after scoped gate.",
-    "current_execution_conditions": "environment scope is permission,not a request to repeat completed runs;no paid rerun on quality-held Cases without new reproducible evidence;unreleased21 remain blocked"
+    "current_execution_conditions": "029baseline completed9;do not rerun;mechanism fixes pending RED->GREEN,newfreeze required;21materialsblocked"
   },
   "models": {
     "provider": "deepseek",
@@ -2635,10 +3733,10 @@
     "cumulative_authorized_limit_cny": 100,
     "authorization_record": "budget-authorization-100.json",
     "latest_ledger_summary": {
-      "spent_cny": 38.60007468,
-      "reserved_cny": 0.0,
-      "remaining_cny": 61.39992532,
-      "http_calls": 2185
+      "spent_cny": "42.42957092",
+      "reserved_cny": "0",
+      "remaining_cny": "57.57042908",
+      "http_calls": 2368
     },
     "official_channel": {
       "alias": "platform injected,literal BB_MODEL_NAME",
@@ -2656,9 +3754,9 @@
       "usage": "not supplied by visible receipt;no invented cost_cny"
     },
     "latest_ledger_file": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/model-ledger-at-entry.json",
-      "sha256": "5dc24dc338ba71378aa2ebe412dff136fee396d6eaf6db401684aec4c9fe9c42",
-      "bytes": 1083097
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ledger-after-baseline.json",
+      "sha256": "3ffcfcd8ff1ee44000bd48f05ec65da1844e6388761c4ab7ba4a4cf7a102d24c",
+      "bytes": 1174193
     },
     "live_ledger_path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
     "v14_immutable_history_alias": {
@@ -2681,7 +3779,8 @@
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/libunwind-official-passed-receipt.json",
       "sha256": "742903c64b1eae92b9633f3ef7b39741383123dd7cdac4ba1cb52ab3800c590c",
       "bytes": 5905
-    }
+    },
+    "scope": "historical source bundle confirmation only;zero new submission/call this round"
   },
   "counts": {
     "official24_released": 3,
@@ -2689,7 +3788,10 @@
     "local_riscv6_released": 6,
     "local_riscv6_blocked": 0,
     "total_released": 9,
-    "total_selected": 30
+    "total_selected": 30,
+    "uniform029_completed": 9,
+    "uniform029_valid_repairs": 2,
+    "historical_mixed_valid_repairs": 6
   },
   "current_host_modules": [
     {
@@ -2821,21 +3923,21 @@
     "bytes": 2588
   },
   "scoped_status": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/scoped-status-v18.json",
-    "sha256": "9e8a7c2ba7e8cb230ad9f8ab0e97f879ffa300120f8e95159df4cbfa2005659c",
-    "bytes": 167642
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/scoped-status-v19.json",
+    "sha256": "f3e22dae15b493842677de5a57f491627e637af23e58f752ea50f1a21d45545f",
+    "bytes": 205743
   },
   "official_submission_gate": {
-    "status": "scoped_execution_allowed",
+    "status": "outside_current_local_task",
     "environment_released_official_cases": 3,
     "missing_environment_cases": 21,
     "model_access_protocol": "offline own entry and tool protocol passed;actual025 qualified;current029 requires fresh actual Smoke after channel availability,not inherited",
     "hosted_smoke": "025_exact_zip_passed;028_HTTP502;current029_not_run",
     "bb_ready": "not_run",
     "new_development_validation_cases": 1,
-    "targeted_development_validation": "allowed for individually verified final source packages before all24/30 or Hosted Smoke;not a blanket24 environment release",
+    "targeted_development_validation": "forbidden in this local-only round",
     "confirmed_official_source_cases": 1,
-    "current029_smoke": "not_run"
+    "current029_smoke": "not_run_by_user_scope"
   },
   "current_agent_package": {
     "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/package-identity-0.2.9.json",
@@ -2888,8 +3990,8 @@
       "bytes": 295
     }
   },
-  "continuation_note": "v18: original libunwind DV passed1of24 with4 stages;9of30 environments remain released;21 material blocks,3 quality holds and029 ownSmoke unresolved;feedback prepared unsent;resume on matching materials or model availability diagnostics",
-  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z",
+  "continuation_note": "Continue local-only code fixes from reproduced RED evidence,then newfreeze affected-case regression;do not repeat029baseline or waitwebsite;do not combine versions into one9-case score",
+  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z",
   "phase2_tracks": {
     "A": {
       "status": "partial_external_material_block",
@@ -2921,7 +4023,7 @@
       }
     },
     "B": {
-      "status": "029_offline_passed_latest_actual_hosted028_HTTP502_block",
+      "status": "offline_compatibility_only_by_user_scope",
       "evidence": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/b1-offline-acceptance-v1.json",
         "sha256": "01832dccbdebf9e654f3c29c9d6d8fe3b50bbd370fb551fec27589568e83deb5",
@@ -2986,8 +4088,8 @@
         "bytes": 1374
       },
       "hosted_smoke_029": {
-        "status": "not_run",
-        "reason": "no recovery announcement,changed protocol or augmented Run diagnostic supports a new call;DV source pass is not model availability evidence"
+        "status": "not_run_by_user_scope",
+        "reason": "no official model/Agentupload/Smoke in currentlocalround;do notwait502"
       },
       "assistant_message_contract": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/assistant-message-contract-v1.json",
@@ -3015,10 +4117,15 @@
         "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/feedback-v18-feedback-model502.zh.md",
         "sha256": "64a29be45889620fdb75b53b9256fcf7328f4f49024acbca7a75a82b1ce8db13",
         "bytes": 1769
+      },
+      "offline_evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/official-compatibility-offline-evidence.json",
+        "sha256": "1dbb8c7a619a304bfac56bc14d768e0078ba4c016b6334a916b8e7fd5a4da494",
+        "bytes": 1611
       }
     },
     "C": {
-      "status": "6_effective_scoped_local_candidates_3_quality_held;026_followups_recorded",
+      "status": "uniform029_local_baseline_completed_pending_mechanism_fixes",
       "accepted_historical": 5,
       "quality_held": 3,
       "priorities": [
@@ -3064,7 +4171,15 @@
         "sha256": "69348a157696e9b42058d4a575fc6bb82176fcd9f5a1742b74ef7251f76ce594",
         "bytes": 7916
       },
-      "raw_oqs_model_failure_preserved": true
+      "raw_oqs_model_failure_preserved": true,
+      "uniform029_completed": 9,
+      "uniform029_effective": 2,
+      "accepted_effective_total_scope": "historical mixed freezes only,not current029",
+      "current_uniform_summary": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/uniform029-summary.json",
+        "sha256": "97af5ab711ac292f0119c8bb5ea4bc16ba5e3bb3cbe63cd5ebaaad014308f6f5",
+        "bytes": 35789
+      }
     },
     "D": {
       "status": "libunwind_single_case_passed",
@@ -3122,12 +4237,12 @@
     "sha256": "850c790a57f1aab7e3f93cdfec9bdc48eb9140f5c9450d64f74b0db502e0e4b4",
     "bytes": 567
   },
-  "current_host_commit_binding": "Agent029 remains a6c37e7 exact executable bytes;documentation-only v18 commit/push receipt saved externally after commit",
+  "current_host_commit_binding": "029 baseline executed hostf82a457,Agenta6c37e7;v19documentation commit/push binding saved externally;future code fix requires newfreeze",
   "external_blockers_and_resume": {
     "A": "21 exactbuildconfigs and2manifests;existing exact dependency pool complete;resume only matching published bytes",
-    "B": "latest existing028 still HTTP502;failed first request vs continuation unknown;no new availability evidence supports029 Smoke;no failedRun retry",
-    "C": "6 effective local candidates,3quality-held;new core attempt failed then reverted,popgen builds but symbols changed,ayatana lacks enabled Mono deps;no automatic success from probes",
-    "D": "original libunwind DV passed1of24;remaining23 website Cases limited by21 exact-material blocks and2 quality holds;original task no longer queued",
+    "B": "official channel is outside current scope,not a local evaluation blocker;never wait for502",
+    "C": "029uniform baseline9 complete;tool-boundary recovery and feature bypass guard require code fix,newfreeze and affected-case regression;quality holds retained",
+    "D": "no new website action this local round;historical libunwind confirmation retained",
     "authorized_continuation": "resume relevant branch without renewed permission when missing inputs/platform state change;budget remains cumulative100,no new authorization/reset",
     "all_work_complete": false
   },
@@ -3144,5 +4259,70 @@
       "bytes": 2742
     },
     "sent": false
-  }
+  },
+  "local_uniform029_evaluation": {
+    "summary": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/uniform029-summary.json",
+      "sha256": "97af5ab711ac292f0119c8bb5ea4bc16ba5e3bb3cbe63cd5ebaaad014308f6f5",
+      "bytes": 35789
+    },
+    "full30": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/scoped-status-v19.json",
+      "sha256": "f3e22dae15b493842677de5a57f491627e637af23e58f752ea50f1a21d45545f",
+      "bytes": 205743
+    },
+    "verification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/uniform029-postflight-verification.json",
+      "sha256": "357530a9ff3ab6c7aa14834cc5c8f5d7db89803c08edb105d21931f5517180c5",
+      "bytes": 4625
+    },
+    "completed": 9,
+    "effective_valid_repairs": 2,
+    "mode": "development with build feedback,not formal nofeedback",
+    "host_commit": "f82a457817314e6736e10b59dd7f2fc245028d2f",
+    "agent_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+    "agent_version": "0.2.9",
+    "new_cost_cny": "3.82949624",
+    "manual_quality_hold": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ayatana-manual-quality-hold.json",
+      "sha256": "5b66eaa089681e924ad5b0d294425d01effa1c12aa1fe0e3d3f5363cfc52116c",
+      "bytes": 1162
+    },
+    "official_endpoint_calls": 0
+  },
+  "current_round_scope": {
+    "personal_provider": "deepseek/deepseek-flash/responses only",
+    "live_official_model_calls": false,
+    "agent_uploads": false,
+    "hosted_smoke_creation": false,
+    "source_validation_uploads": false,
+    "final_competition_confirmation": false,
+    "do_not_wait_for_502": true
+  },
+  "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
+  "known_local_mechanism_gaps": [
+    {
+      "name": "schema correction cut off by stagnation boundary",
+      "red": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-edit-recovery-evidence.json",
+        "sha256": "5984810ff1ffc05023eba2517d49d57cd71a4e22e1c064f000ddb4f4d59d4055",
+        "bytes": 413
+      },
+      "status": "pending_fix_after_baseline"
+    },
+    {
+      "name": "enabled feature skipped under dependency_FOUND guard",
+      "observed": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ayatana-manual-quality-hold.json",
+        "sha256": "5b66eaa089681e924ad5b0d294425d01effa1c12aa1fe0e3d3f5363cfc52116c",
+        "bytes": 1162
+      },
+      "red": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-quality-gate-original-tool-output.json",
+        "sha256": "97ef0eb14811f71302f764ea37c5c436560a8c3c7c339122af60045e15ffd137",
+        "bytes": 5462
+      },
+      "status": "pending_fix;manual hold applied,not accepted"
+    }
+  ]
 }

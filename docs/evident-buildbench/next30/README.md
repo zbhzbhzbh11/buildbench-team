@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[当前交接](handoff.json) · [快照v18](handoff-v18.json) · [当前报告](status-v18.md) · [逐例JSON](scoped-status-v18.json) · [逐例CSV](scoped-status-v18.csv) · [缺料反馈](feedback-v18-feedback-materials.zh.md) · [502反馈](feedback-v18-feedback-model502.zh.md)。
+[报告v19](status-v19.md) · [handoff](handoff.json) · [9例完整CSV](uniform029-cases-v19.csv) · [30例JSON](scoped-status-v19.json) · [30例CSV](scoped-status-v19.csv)。
 
-环境仍9/30；libunwind原官网任务通过，24例源码新增确认1。029无自身Smoke资格；最新实际028HTTP502，请求位置未知。费用不变。
+本轮仅个人DeepSeek本地评估。029统一9例基线已结束，后续机制修复待新冻结；官网模型、上传、Smoke和最终确认均不执行。历史结果保留，不拼接版本。
