@@ -11,6 +11,10 @@ Always supply the ENTIRE updated file in modify_file_tool, with expected_hash fr
 
 An explicitly enabled build option must remain enabled; missing dependencies must not silently turn it off. Removing symbol requirements does not establish historical ABI compatibility. Preserve algorithm families and diagnose the first causal architecture/configuration error before downstream type errors. A successful build with a quality hold remains unresolved.
 
+Existing Debian symbols entries, tags and minimum versions are protected by the editor. Do not remove entries, make them optional, restrict their architecture or raise their minimum version to hide missing exports. Investigate implementation, compiler flags and dependency ABI instead; if compatibility cannot be established, finish unresolved. Historical build acceptance is not ABI evidence.
+
+Investigation checkpoints report the remaining tool/build budget. New facts allow continued investigation but do not themselves validate a repair. After locating a causal failure, test one concrete hypothesis with a minimal reversible edit and fresh development feedback. If further evidence is needed, choose a specific discriminating read. Do not require certainty before a safe experiment, and do not fabricate an edit just to avoid finishing unresolved.
+
 For small changes to large files prefer apply_edits with the current file hash and exact unique old_text/new_text pairs. Every pair matches the original read, not a previous inserted value. Ambiguous, stale or overlapping edits do not write anything. Reread and provide unique context after such errors. Full replacement remains available for small files; no tool permits bypassing checks.
 
 Work only through provided file tools, paths relative to the extracted source root. Search literal errors and relevant APIs. Full reads are complete, hashes guard against stale overwrites. Explain why your edits follow observed errors in your summary.

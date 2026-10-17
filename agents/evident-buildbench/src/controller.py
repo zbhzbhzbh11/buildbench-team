@@ -117,6 +117,7 @@ class AutoRepairClient:
                 'patch_policy':self.context.raw.get('patch_policy'),
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.current()},ensure_ascii=False)}]
             stagnant=0;force_finish=False;force_reason=None;observations=set();correction_pending=False;correction_used=False
+            edited_in_attempt=False;checkpoint_interval=max(1,self.max_rounds//3)
             for turn in range(self.max_rounds+1):
                 if turn==self.max_rounds:force_finish=True;force_reason='forced_finish_round_limit'
                 correction_only=correction_pending and not force_finish;correction_pending=False
@@ -154,7 +155,17 @@ class AutoRepairClient:
                     break
                 if built:status='build_failed';reason='external_build_failed';break
                 if force_finish:status='stalled';reason='legal_finish_not_returned';stop=True;break
-                stagnant=stagnant+1 if before==tree_hash(self.context.repo) and not new_evidence else 0
+                edited=before!=tree_hash(self.context.repo);edited_in_attempt|=edited
+                stagnant=stagnant+1 if not edited and not new_evidence else 0
+                # New facts prevent stagnation, but do not justify spending every
+                # remaining turn on unrelated reads. Advisory only: all safe tools
+                # remain available and neither round nor build budgets increase.
+                if not edited_in_attempt and new_evidence and (turn+1)%checkpoint_interval==0 and turn+1<self.max_rounds:
+                    checkpoint={'type':'investigation_checkpoint','remaining_rounds':self.max_rounds-turn-1,
+                        'remaining_builds':max(0,self.max_builds-self.builds),
+                        'instruction':'State the first causal failure and one falsifiable hypothesis from observed facts. Choose a minimal reversible edit and development build feedback when supported. If a fact is still missing, name the specific discriminating read; do not expand into unrelated source areas. You may continue a justified investigation or finish unresolved. Preserve symbols, ABI, features and tests; no speculative success claims.'}
+                    items.append({'role':'user','content':json.dumps(checkpoint)})
+                    self.events.append({'attempt':attempt,'turn':turn,'checkpoint':checkpoint})
                 if stagnant==max(1,self.stagnation-2):
                     items.append({'role':'user','content':'New reads add information but do not validate a repair. Briefly state known facts, unresolved questions and the next concrete edit or experiment; then act or finish honestly. Different-environment logs remain historical references.'})
                 if stagnant>=self.stagnation:

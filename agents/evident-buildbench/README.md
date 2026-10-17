@@ -1,4 +1,21 @@
-# EvidenT Build-Bench 0.2.11 (experimental)
+# EvidenT Build-Bench 0.2.12 (experimental)
+
+Readonly investigation now receives advisory checkpoints at one-third and
+two-thirds of the existing round budget (10/20 turns with the default30).
+They ask for one falsifiable hypothesis and a bounded edit/build experiment,
+or a specific discriminating read. They keep every safe tool available and
+do not force edits, extend deadlines or increase the round/build budgets.
+
+Both edit tools refuse removing or changing existing Debian symbols entries,
+tags and minimum versions before writing. Adding new exports is allowed.
+This conservative guard may reject legitimate ABI migrations, which need
+separate review; it cannot prove the resulting implementation is ABI correct.
+The independent host quality review and final-source validation remain intact.
+
+Log diagnosis retains warning/setup context while prioritizing explicit build
+errors, including hidden linker symbols. Zero-error test summaries are not
+failure diagnostics. The first_error field remains a diagnostic hint, not an
+automatic adjudication of ignored probes or the final build result.
 
 Successful new source, log, directory or dependency findings reset the no-progress
 counter even before an edit. Repeated facts, empty searches and tool errors do
