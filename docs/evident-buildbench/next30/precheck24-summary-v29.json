@@ -1,0 +1,209 @@
+{
+  "generated_at_utc": "2026-10-17T09:35:27.860519+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
+  "native_root": "/home/han/evident-precheck24-v28-20261017T070440Z",
+  "original24_cases": 24,
+  "new_selected_candidates": 19,
+  "new_complete_source_verdicts": 19,
+  "new_startup_or_guard_unknown_cases": 0,
+  "reused_v27_cases": 5,
+  "reused_v27_candidates": 9,
+  "current_chain_independent_cases": 24,
+  "current_chain_unique_candidates": 28,
+  "current_chain_official_observations": 35,
+  "matrix_candidate_denominator": {
+    "local_pass_official_fail": 2,
+    "local_fail_official_fail": 9,
+    "local_pass_official_pass": 17
+  },
+  "practical_categories": {
+    "可作为本地开发依据": 17,
+    "可运行但尚未校准": 5,
+    "已知需官网复核": 2
+  },
+  "phase_complete": true,
+  "not_overall24_prediction_accuracy": true,
+  "no_model_calls": true,
+  "no_official_uploads": true,
+  "no_smoke": true,
+  "budget": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0",
+    "remaining_cny": "57.13440040",
+    "records": 2399,
+    "new_model_calls": 0
+  },
+  "collector": {
+    "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-collect.py",
+    "sha256": "0c892ce8e0d9cdc75374c2db5420bd321a4874fb9199c0f567c1f7dc9c0e8573",
+    "bytes": 13202
+  },
+  "scope_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/scope-freeze.json",
+    "sha256": "a3b75d1759d38c92eed9a6a40df7447307515f010c44a9a7cf8aab02ebf0d6b8",
+    "bytes": 2510
+  },
+  "selection_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/selection-freeze-v1.json",
+    "sha256": "6d95a1741d4fabe30b323ab156a9c5b49a206bee7cacd79b5c047325c05f8853",
+    "bytes": 1719941
+  },
+  "both_failed_root_details": {
+    "different_effective_root": 2,
+    "same_effective_root": 6,
+    "official_first_error_unknown": 1
+  },
+  "primary_case_matrix": {
+    "local_pass_official_pass": 17,
+    "local_fail_official_fail": 6,
+    "local_pass_official_fail": 1
+  },
+  "independent_blind_holdout_candidates": 0,
+  "current_installed_observation_gaps": [
+    {
+      "candidate_id": "libbpp-raa-c93d8ebbbb60",
+      "note": {
+        "candidate": "libbpp-raa-c93d8ebbbb60",
+        "attempt": "libbpp-raa-c93d8ebbbb60-practical-v1",
+        "raw_observation": {
+          "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/installed-observation.json",
+          "sha256": "266b870648c4b00d3a83e70b2fbad9152a2fa333390fe4d8ae1e96d456c25026",
+          "bytes": 55
+        },
+        "raw_exit_code": 137,
+        "observation_usable": false,
+        "installed_set_within_locked_pool": null,
+        "roots": [],
+        "note": "Only a successful populated observation proves its installed-set subset. Old receipt installed_observation_available can mean attempted, so derive usability here; no raw receipt is changed. No independent hash of all installed payload files is claimed.",
+        "unavailable_reason": "observer_exit_nonzero; cause unknown, never infer OOM from137 alone"
+      }
+    },
+    {
+      "candidate_id": "pyml-c5b51d3a2010",
+      "note": {
+        "observation_usable": false,
+        "installed_set_within_locked_pool": null,
+        "note": "No usable observation; never infer success from attempted flag."
+      }
+    }
+  ],
+  "historical_results_not_pooled_with_new_Agent_evaluations": true,
+  "supplemental_evidence": {
+    "timing-scope-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/timing-scope-v1.json",
+      "sha256": "aad02b6a7b8e22f88adec548f1b9432e4e83ee339ff7ddc9d72e9967006a66d0",
+      "bytes": 1966
+    },
+    "resource-policy-v2.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "process-execution-observation-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/process-execution-observation-v1.json",
+      "sha256": "b7980b0948dd850a409101e0230672975d25d889c7fad88dcd2c15ff8a0fdf5e",
+      "bytes": 807
+    },
+    "three-worker-observation-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/three-worker-observation-v1.json",
+      "sha256": "650f1213a745511f6cbc79afc3ab329042d2fd7d0c1579e70367a4b82954079d",
+      "bytes": 1442
+    },
+    "upload-bindings-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/upload-bindings-v1.json",
+      "sha256": "56405b1cdae0d816f280b4fa52bd1859d721f7cb7dbbe1b38afb2971e872e7ed",
+      "bytes": 36089
+    },
+    "quality-review-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/quality-review-v1.json",
+      "sha256": "703275bedc1a59e1d6f359731999ef97e423b3979c4639fb74275277b9d3c83e",
+      "bytes": 24546
+    },
+    "freeze-metadata-clarification-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "annotation-clarification-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/annotation-clarification-v1.json",
+      "sha256": "851dade316c08c3e990aab5f096ee6019e869e0eb6c27b377540ab6105349887",
+      "bytes": 743
+    },
+    "first-queue-error-adjudication-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/first-queue-error-adjudication-v1.json",
+      "sha256": "c0a4879c04c5e59a6fcc385f901c0d20c42dad51a95417a5ad4c79695f866cae",
+      "bytes": 1333
+    },
+    "future-local-LongCat-policy-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/future-local-LongCat-policy-v1.json",
+      "sha256": "57be3b0a7016b46c6c4e30fb6e2194867b2696dc894923d53a37cb7d28dce76f",
+      "bytes": 811
+    },
+    "artifact-audit-final.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/artifact-audit-final.json",
+      "sha256": "cbc3e79975af0eaea797cf2a9082d917fed2781add12623f3b0b415c585db46f",
+      "bytes": 98174
+    },
+    "installed-closure-check-final.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-closure-check-final.json",
+      "sha256": "28d34afd8182bfe2934769529468e35915dd76c950935d53a982f7fb8ddb83e6",
+      "bytes": 54788
+    },
+    "followup-freeze-v3.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v3.json",
+      "sha256": "b3724098725edca5f9c357006ef0145781771a1c20f5be023aa5360ce6991fa2",
+      "bytes": 5674
+    },
+    "followup-freeze-v4.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v4.json",
+      "sha256": "aab14d28019fb2b1d55b5516864af8e53d0ad2cb7c4a261e9e536518ef6f197d",
+      "bytes": 1730
+    },
+    "followup-freeze-v5.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v5.json",
+      "sha256": "1c6e306f49ef6d6b86af8b14b33e8bbca285493f2d1b8cbd47830417d17aabec",
+      "bytes": 3032
+    },
+    "followup-freeze-v6.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6.json",
+      "sha256": "079d694141332ab95b14d9800873383362e12cd57ef8b9b234e8f6c7b9504d1e",
+      "bytes": 1997
+    },
+    "followup-freeze-v6-digest.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6-digest.json",
+      "sha256": "b080d7aaee0dd86ef59c998562982109819d22325a3bebb29978161eaf2cce67",
+      "bytes": 1435
+    },
+    "xsimd-parallel-admission-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/xsimd-parallel-admission-v1.json",
+      "sha256": "dd08fe89c7e63cb1a26a319769e040d0d48ebbd8325dc7a2ff598fa476bd5cdf",
+      "bytes": 1522
+    },
+    "v5-queue-skip-adjudication-v1.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/v5-queue-skip-adjudication-v1.json",
+      "sha256": "15f1a811f80d57c4b2db87255637f1476438f2d8711ddce0a08e198164655fcd",
+      "bytes": 1276
+    },
+    "bootstrap-test-result-v5.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v5.json",
+      "sha256": "f2b2c100e424bd79f079e58da2be6a12e115cf9ed8dc58c4921a77b28c43e66e",
+      "bytes": 371
+    },
+    "bootstrap-test-result-v6-shared.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v6-shared.json",
+      "sha256": "275bb3c42f12923fbd9b01c7fab34b253b043560c2c27a006c5a571136909c83",
+      "bytes": 591
+    },
+    "installed-audit-test-result-v2.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-audit-test-result-v2.json",
+      "sha256": "d666c733dfcc251a903a50f54cbd95c1b3ed8388166a0a86eeede2e700b8b9af",
+      "bytes": 378
+    }
+  }
+}

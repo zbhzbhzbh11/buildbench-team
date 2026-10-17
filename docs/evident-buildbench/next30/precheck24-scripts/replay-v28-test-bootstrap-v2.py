@@ -1,0 +1,6 @@
+import pathlib,importlib.util,unittest,subprocess
+src=pathlib.Path(__file__).with_name('replay-v28-test-bootstrap.py');spec=importlib.util.spec_from_file_location('bootstrap_prior',src);prior=importlib.util.module_from_spec(spec);spec.loader.exec_module(prior)
+class BootstrapWithNcursesChoice(prior.Bootstrap):
+ def test_real_and_virtual_ncurses_provider_has_explicit_supported_choice(self):
+  item=prior.read(prior.N/'candidates/pyml-c5b51d3a2010/selection.json');contract=prior.read(item['official_contract']['path']);deps=prior.read(item['verified_dependencies']['path']);real=next(d for d in deps if d['package']=='libncurses5-dev');provider=next(d for d in deps if d['package']=='libncurses-dev');self.assertIn('libncurses5-dev',subprocess.check_output(['dpkg-deb','-f',provider['path'],'Provides'],text=True));self.assertIn('libncurses-dev',subprocess.check_output(['dpkg-deb','-f',real['path'],'Depends'],text=True));_,cfg,_=prior.env['profile'](contract,item);preferences=[t for line in cfg.decode().splitlines() if line.startswith('Prefer:') for t in line.split()[1:]];self.assertIn('libncurses5-dev',preferences,'OBS cannot expand ocaml dependency with both the real and virtual providers unless a preference is explicit')
+if __name__=='__main__':unittest.main()

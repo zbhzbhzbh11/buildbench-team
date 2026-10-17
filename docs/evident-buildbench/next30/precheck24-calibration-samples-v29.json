@@ -1,0 +1,1237 @@
+{
+  "required_new_uploads_this_round": 0,
+  "conditional_archived_samples": [
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "candidate_id": "libbpp-popgen-85faaf6e67f1",
+      "exact_dsc": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-popgen-85faaf6e67f1/input/libbpp-popgen_2.4.1-5.dsc",
+        "sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+        "bytes": 1270
+      },
+      "source_attachments": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413",
+          "bytes": 116874
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727",
+          "bytes": 18664
+        }
+      ],
+      "upload_binding": {
+        "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+        "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+        "bytes": 19648767
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T181848Z-launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824.log",
+              "sha256": "27de6abc9139f12f7c58d6560bee8dea58031260b9dc0c528f65289b2d61901f",
+              "bytes": 132202
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          }
+        },
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+              "sha256": "a0e9f6dba038e509491645bf13a8a294dd554ea6af46d38bb5429f4a10bba0fe",
+              "bytes": 132202
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-detail.txt",
+              "sha256": "8e528846291d5796c6664215c89c3264403d01bb2364cc2200203bf3d5a93d98",
+              "bytes": 158600
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          }
+        },
+        {
+          "run_id": "DV-20261016T010744Z-d6e81be2",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+              "sha256": "169847e2fd03e6935cdc5c76d36d7e10468388e6a54f0598d56373463bbb8b4d",
+              "bytes": 132202
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+            "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37",
+            "bytes": 1344
+          }
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "candidate_id": "libbpp-seq-a7de8fde3458",
+      "exact_dsc": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-seq-a7de8fde3458/input/libbpp-seq_2.4.1-6.dsc",
+        "sha256": "a7de8fde34589eab2959400bba1dc79d28c96022006a543693c0af4114f7ea91",
+        "bytes": 1217
+      },
+      "source_attachments": [
+        {
+          "name": "libbpp-seq_2.4.1.orig.tar.gz",
+          "sha256": "dbfcb04803e4b7f08f9f159da8a947c91906c3ca8b20683ac193f6dc524d4655",
+          "bytes": 322620
+        },
+        {
+          "name": "libbpp-seq_2.4.1-6.debian.tar.xz",
+          "sha256": "c05a0753f7945a5fcfc4908d96fb641fd10c0a3cb96401573b7667c3fbe038dc",
+          "bytes": 27804
+        }
+      ],
+      "upload_binding": {
+        "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+        "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+        "bytes": 19648767
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502.log",
+              "sha256": "51c86c1a616dee2c4ab322bf1e9d0aebcc185094f89755947cf7caf2d659cb48",
+              "bytes": 209266
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          }
+        },
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-page-build-fragment.log",
+              "sha256": "976d86bc2fc3a6b529531b5defc29d1386f69d62744c5c7a078c5b6453f46f34",
+              "bytes": 209266
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          }
+        },
+        {
+          "run_id": "DV-20261016T010744Z-d6e81be2",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-build.log",
+              "sha256": "9e0433e56e391fb1030bbb9f5150f38cd202836e3f85cfc853666b3698626ce2",
+              "bytes": 209266
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+            "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37",
+            "bytes": 1344
+          }
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "candidate_id": "lib2geom-06eed86b67cf",
+      "exact_dsc": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lib2geom-06eed86b67cf/input/lib2geom_1.3-1.dsc",
+        "sha256": "06eed86b67cf4ce56e06d73d6158f1b79aaed12232a9ada2a1bdbffcfbf73773",
+        "bytes": 1253
+      },
+      "source_attachments": [
+        {
+          "name": "lib2geom_1.3.orig.tar.bz2",
+          "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9",
+          "bytes": 1275751
+        },
+        {
+          "name": "lib2geom_1.3-1.debian.tar.xz",
+          "sha256": "aaf4a96d1dcbc2ef04bfcfe551cbf54d393954dc67c4fd464053d9a02245c73b",
+          "bytes": 7528
+        }
+      ],
+      "upload_binding": {
+        "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+        "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+        "bytes": 19637575
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-page-build-fragment.log",
+              "sha256": "2bf9cffcdf3d05530016d265d96f0f470ce4ff323851f06185a88a152099bcd5",
+              "bytes": 262144
+            }
+          ],
+          "historical_evidence_grade": 1,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          }
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "candidate_id": "xsimd-f8500642f49b",
+      "exact_dsc": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/xsimd-f8500642f49b/input/xsimd_14.0.0-2ubuntu1.dsc",
+        "sha256": "f8500642f49bd24d1517ab731df57376a587ebb8ade20f39f887e3143f517694",
+        "bytes": 1437
+      },
+      "source_attachments": [
+        {
+          "name": "xsimd_14.0.0.orig.tar.gz",
+          "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce",
+          "bytes": 306182
+        },
+        {
+          "name": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+          "sha256": "d880cd0540eb8bea60043d245f1bc292730089f004ab8925fc698deb98f5317e",
+          "bytes": 20044
+        }
+      ],
+      "upload_binding": {
+        "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+        "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+        "bytes": 19648767
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T220147Z-launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889.log",
+              "sha256": "89a06915bbbf025c3c4e80c559182375e9b6eb9f69ea6f05427c74d91a36a33d",
+              "bytes": 262144
+            }
+          ],
+          "historical_evidence_grade": 2,
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          }
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "candidate_id": "pyfftw-fb720ac1b6cb",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+        "bytes": 1558
+      },
+      "source_attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e",
+          "bytes": 7024
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "pyfftw-fb720ac1b6cb",
+        "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+        "source_tree_sha256": "c4f742275480ec43bb4cd4399d91a9d49d30a30ecf484c1c05b30420efd48894",
+        "observations": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+              "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+              "bytes": 19648767
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+              "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+              "bytes": 921
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.2",
+              "model": "deepseek-flash",
+              "mode": "development",
+              "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+                "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+                "bytes": 8105
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "8e2cdeb064c7117e312eda5e41b7aa3f4b77a4c721e879e956d85ac451447850",
+            "source_fingerprint": "c73a18532baa25ccf1e7c241ab9985954dd27848063e6baf1cd13cacad7c34c2",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/worktree/input/pyfftw_0.11.1-3ubuntu1.dsc",
+              "sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+              "Source": "pyfftw",
+              "Version": "0.11.1-3ubuntu1"
+            },
+            "attachments": [
+              {
+                "name": "pyfftw_0.11.1.orig.tar.gz",
+                "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                "bytes": 144055
+              },
+              {
+                "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e",
+                "bytes": 7024
+              }
+            ],
+            "changed_paths": [
+              "test/test_pyfftw_dask_interface.py"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/case.json",
+                "sha256": "00326d0394355800b7b9a44b916021a40ebde566148f1988380c789f44ec9b33",
+                "bytes": 1054
+              },
+              "published_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3build1_0.11.1-3ubuntu1.diff.gz",
+                  "sha256": "4a49369a1bda0934055c0e1d89b942008e2470728e2f705a903244a382268f2c",
+                  "bytes": 1083
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                  "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47",
+                  "bytes": 6264
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.dsc",
+                  "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586",
+                  "bytes": 2441
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1.orig.tar.gz",
+                  "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                  "bytes": 144055
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "timeout",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-pyfftw-f9b533c96808.log",
+              "sha256": "655ba4d7b018c34382a53d031a38fcd6742e04bef5856b00c9717c2466a809ee",
+              "bytes": 262144
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "succeeded",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "candidate_id": "esbuild-47d1c4226092",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+        "bytes": 1602
+      },
+      "source_attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54",
+          "bytes": 9160
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "esbuild-47d1c4226092",
+        "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+        "source_tree_sha256": "08b7210e09fe72891cc9edf671c41fb82440174e1b6f48ea73ec25035b583a81",
+        "observations": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+              "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+              "bytes": 19648767
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+              "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+              "bytes": 921
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.2",
+              "model": "deepseek-flash",
+              "mode": "development",
+              "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+                "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+                "bytes": 8105
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "be2d34b4fdb23404fe8b70f3c00b56c83c080998241c8d1e0cd37843a2e358d1",
+            "source_fingerprint": "156336ff4dd3ba0e9242ba10c3404ca487f41a9be78c9c8c14994ca596539eb0",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/worktree/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+              "sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+              "Source": "golang-github-evanw-esbuild",
+              "Version": "0.14.25-1"
+            },
+            "attachments": [
+              {
+                "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                "bytes": 1574314
+              },
+              {
+                "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54",
+                "bytes": 9160
+              }
+            ],
+            "changed_paths": [
+              "scripts/esbuild.js"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/case.json",
+                "sha256": "02a36d5f40f2e15f8ab910a99f383ac81bf234dec9078c05ec1f8711f0d7e8a4",
+                "bytes": 1094
+              },
+              "published_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                  "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58",
+                  "bytes": 7844
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.dsc",
+                  "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985",
+                  "bytes": 2510
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                  "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                  "bytes": 1574314
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T185201Z-launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290.log",
+              "sha256": "6d2ad2b78cc934fae712334aaf90bc02eb5c77a466e79fb606d95082ca6e6277",
+              "bytes": 139725
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "candidate_id": "sedlex-07b88e36c220",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+        "bytes": 1538
+      },
+      "source_attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a",
+          "bytes": 4072
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "sedlex-07b88e36c220",
+        "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+        "source_tree_sha256": "b26812f2c8dc74020bb3eba858782d9edc29bfa4ba755cd4d315cb9694654bb7",
+        "observations": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+              "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+              "bytes": 19648767
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+              "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+              "bytes": 921
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.2",
+              "model": "deepseek-flash",
+              "mode": "development",
+              "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+                "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+                "bytes": 8105
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "6f19604e6e264f5a5bda7efd0d0af6be46fda9da33f24437ab33eed81aadb5cd",
+            "source_fingerprint": "3e67df777962ea17aaab064d22637e4b0f9276a66b76217a5cc5a2b38ac968c7",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/worktree/input/ocaml-sedlex_3.2-1build1.dsc",
+              "sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+              "Source": "ocaml-sedlex",
+              "Version": "3.2-1build1"
+            },
+            "attachments": [
+              {
+                "name": "ocaml-sedlex_3.2.orig.tar.gz",
+                "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                "bytes": 134560
+              },
+              {
+                "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a",
+                "bytes": 4072
+              }
+            ],
+            "changed_paths": [
+              "test/dune"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/case.json",
+                "sha256": "8feaa732db3906b036fb6dcea86caad7d302feb79aa0f8abec9cc8ce61b8a7ca",
+                "bytes": 1062
+              },
+              "published_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1_3.2-1build1.diff.gz",
+                  "sha256": "c608a10fcc93bac68ef2dff81b728af9719423cc462097131d0dbb7354c0f2e3",
+                  "bytes": 314
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                  "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8",
+                  "bytes": 3380
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.dsc",
+                  "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20",
+                  "bytes": 2421
+                },
+                {
+                  "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2.orig.tar.gz",
+                  "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                  "bytes": 134560
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12.log",
+              "sha256": "d6ace0782b51e6981990da453c097d1a18cbd1b84b6bb98d4eba31f14acd77a1",
+              "bytes": 75361
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "candidate_id": "pyfftw-f4cf099743df",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "f4cf099743df0289162a9b483b2aff93a764fd1a4d518441b771854a0ee0bc72",
+        "bytes": 1558
+      },
+      "source_attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "a4c7304ed9775da1878d25fed8a9076c6e52dec00b29efedb9ca1a93c27dc07a",
+          "bytes": 6996
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "pyfftw-f4cf099743df",
+        "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+        "source_tree_sha256": "8b6f8f395da807c43796a7ee045dcd3132f06a31b1654325fa0869d2a16b8891",
+        "observations": [
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+              "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+              "bytes": 19637575
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+              "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+              "bytes": 2392
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.3",
+              "model": "LongCat-2.0",
+              "mode": "development",
+              "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+                "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+                "bytes": 4101
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "e32a986cbf4d8e1952abea760472d06cc274de69fd82a3aec451c32759cc784c",
+            "source_fingerprint": "67d9d1c22b98f7f2ba84ba5e35422e7f3aa14ec57b730032ade8cf6a5e0d04c0",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/worktree/input/pyfftw_0.11.1-3ubuntu1.dsc",
+              "sha256": "f4cf099743df0289162a9b483b2aff93a764fd1a4d518441b771854a0ee0bc72",
+              "Source": "pyfftw",
+              "Version": "0.11.1-3ubuntu1"
+            },
+            "attachments": [
+              {
+                "name": "pyfftw_0.11.1.orig.tar.gz",
+                "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                "bytes": 144055
+              },
+              {
+                "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                "sha256": "a4c7304ed9775da1878d25fed8a9076c6e52dec00b29efedb9ca1a93c27dc07a",
+                "bytes": 6996
+              }
+            ],
+            "changed_paths": [
+              "test/test_pyfftw_dask_interface.py"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/case.json",
+                "sha256": "00326d0394355800b7b9a44b916021a40ebde566148f1988380c789f44ec9b33",
+                "bytes": 1054
+              },
+              "published_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3build1_0.11.1-3ubuntu1.diff.gz",
+                  "sha256": "4a49369a1bda0934055c0e1d89b942008e2470728e2f705a903244a382268f2c",
+                  "bytes": 1083
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                  "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47",
+                  "bytes": 6264
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.dsc",
+                  "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586",
+                  "bytes": 2441
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1.orig.tar.gz",
+                  "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                  "bytes": 144055
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "timeout",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-page-build-fragment.log",
+              "sha256": "98eab6e0b97321a5a5ac98d652f33765c9091c8883b3190753ce24b1be562cd5",
+              "bytes": 262144
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "succeeded",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "candidate_id": "eegdev-e10fa28ff359",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/input/eegdev_0.2-8.1.dsc",
+        "sha256": "e10fa28ff359a7dd2a10e550f909d520eec172ec514391ef316c3b531471746a",
+        "bytes": 1285
+      },
+      "source_attachments": [
+        {
+          "name": "eegdev_0.2.orig.tar.bz2",
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+          "bytes": 687600
+        },
+        {
+          "name": "eegdev_0.2-8.1.debian.tar.xz",
+          "sha256": "396b7d5c56d3cd773b188bb3e54bd550fa3e850675447af40ba3c0207cebebf3",
+          "bytes": 11224
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "eegdev-e10fa28ff359",
+        "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+        "source_tree_sha256": "e602ef4aa8336618c04549ac3d6a527f9c2462962111c299088c44e97d14ad42",
+        "observations": [
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+              "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+              "bytes": 19637575
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+              "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+              "bytes": 2392
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.3",
+              "model": "LongCat-2.0",
+              "mode": "development",
+              "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+                "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+                "bytes": 4101
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "13c6b6be1ee075d59c515f21c3bd237e75c6ddb26049d8bea81a6c93660db31e",
+            "source_fingerprint": "9637c9dee53de4992ac4815ef8eab68c8d4680d42d52648e741834e8681e9a6a",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/worktree/input/eegdev_0.2-8.1.dsc",
+              "sha256": "e10fa28ff359a7dd2a10e550f909d520eec172ec514391ef316c3b531471746a",
+              "Source": "eegdev",
+              "Version": "0.2-8.1"
+            },
+            "attachments": [
+              {
+                "name": "eegdev_0.2.orig.tar.bz2",
+                "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+                "bytes": 687600
+              },
+              {
+                "name": "eegdev_0.2-8.1.debian.tar.xz",
+                "sha256": "396b7d5c56d3cd773b188bb3e54bd550fa3e850675447af40ba3c0207cebebf3",
+                "bytes": 11224
+              }
+            ],
+            "changed_paths": [],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/case.json",
+                "sha256": "aa99d57edbae425c7865cb8841a58c530f9bca65fce5972e51629b5811dc6f66",
+                "bytes": 1046
+              },
+              "published_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.debian.tar.xz",
+                  "sha256": "710024bf943dc16f12139924c558969e9ecd6250132a027f95efb057e74b4a55",
+                  "bytes": 11228
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.dsc",
+                  "sha256": "534a08801d8f76ee326397402996ef3a367993991778517375b7b54b95319b66",
+                  "bytes": 2197
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8_0.2-8.1.diff.gz",
+                  "sha256": "b6b1187c050549a75e2ccd385abbd14ac6669680c8ef740b4d2620fda64257d3",
+                  "bytes": 1295
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2.orig.tar.bz2",
+                  "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+                  "bytes": 687600
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-page-build-fragment.log",
+              "sha256": "b82758f3d8e67f9bc23e29430863dd11265708cd918e0b3c1cfe5de7cf48265f",
+              "bytes": 120584
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "candidate_id": "esbuild-1b9c13176910",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "1b9c1317691005d7431c06e37e11855b1165efad28ac16f8a1cd24151c5ce88e",
+        "bytes": 1602
+      },
+      "source_attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "a0fedd0b9bc4deb4a69047c1aa8b9d8b64fb08558c3bbf372469755d18426510",
+          "bytes": 9196
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "esbuild-1b9c13176910",
+        "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+        "source_tree_sha256": "8e9338e3b505344898149d2493e49720f1e813130d2e65f6a4743f55af96144f",
+        "observations": [
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+              "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+              "bytes": 19637575
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+              "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+              "bytes": 2392
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.3",
+              "model": "LongCat-2.0",
+              "mode": "development",
+              "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+                "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+                "bytes": 4101
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "b6a8a95d21a5e2ac5dd2111c28144e929b58e021ec9b23aed7fffbc121b9caaa",
+            "source_fingerprint": "d4b3dd4f6d3b5cce732643b2fb9cc0af3e250806f879783bcae5b152a040056f",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/worktree/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+              "sha256": "1b9c1317691005d7431c06e37e11855b1165efad28ac16f8a1cd24151c5ce88e",
+              "Source": "golang-github-evanw-esbuild",
+              "Version": "0.14.25-1"
+            },
+            "attachments": [
+              {
+                "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                "bytes": 1574314
+              },
+              {
+                "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                "sha256": "a0fedd0b9bc4deb4a69047c1aa8b9d8b64fb08558c3bbf372469755d18426510",
+                "bytes": 9196
+              }
+            ],
+            "changed_paths": [
+              "scripts/esbuild.js"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/case.json",
+                "sha256": "02a36d5f40f2e15f8ab910a99f383ac81bf234dec9078c05ec1f8711f0d7e8a4",
+                "bytes": 1094
+              },
+              "published_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                  "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58",
+                  "bytes": 7844
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.dsc",
+                  "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985",
+                  "bytes": 2510
+                },
+                {
+                  "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                  "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                  "bytes": 1574314
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+              "sha256": "97f3b020699dcd1ad0ae1198c33601c1cda7c11b4c1f57ec8f31a5376b2d8a71",
+              "bytes": 133129
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "candidate_id": "sedlex-c2c5a80f32e8",
+      "exact_dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138",
+        "bytes": 1538
+      },
+      "source_attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "00227f9622c394e90ac05cb99299eba2ad254786fc2d037e6e748aae8df4dd24",
+          "bytes": 4084
+        }
+      ],
+      "upload_binding": {
+        "candidate_id": "sedlex-c2c5a80f32e8",
+        "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+        "source_tree_sha256": "cc3f884829a53c96b5be8acfd4e09547838be9fe7166aad099c5401b412de5f5",
+        "observations": [
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "uploaded_bundle": {
+              "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip",
+              "sha256": "2d3765434b0ad1c7ae09776d2a3f1d8e3ca39234c6914ba9d784f1e50be059d2",
+              "bytes": 19639319
+            },
+            "upload_task_link": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+              "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37",
+              "bytes": 1344
+            },
+            "server_sha_independently_verified": false,
+            "provenance": {
+              "agent_version": "0.1.3",
+              "model": "deepseek-flash",
+              "mode": "development",
+              "source_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
+              "freeze": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/freeze.json",
+                "sha256": "d0894fcbdb82fd6073fdce61c9925c308897b91b6f584ae00b52901cdd4673e1",
+                "bytes": 8478
+              }
+            },
+            "source_origin": "candidate",
+            "candidate_digest": "6845d76b247a337a99dd79681b12cc9178df0fee778a185ac3287a7ae949f0e0",
+            "source_fingerprint": "f5872a90d7e34557149bf6ca9244589dc6260095b68c5663b79fba172f34bc0a",
+            "submitted_dsc": {
+              "archive_member": "cases/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/worktree/input/ocaml-sedlex_3.2-1build1.dsc",
+              "sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138",
+              "Source": "ocaml-sedlex",
+              "Version": "3.2-1build1"
+            },
+            "attachments": [
+              {
+                "name": "ocaml-sedlex_3.2.orig.tar.gz",
+                "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                "bytes": 134560
+              },
+              {
+                "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                "sha256": "00227f9622c394e90ac05cb99299eba2ad254786fc2d037e6e748aae8df4dd24",
+                "bytes": 4084
+              }
+            ],
+            "changed_paths": [
+              "test/dune"
+            ],
+            "original_source": {
+              "case_json": {
+                "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/case.json",
+                "sha256": "8feaa732db3906b036fb6dcea86caad7d302feb79aa0f8abec9cc8ce61b8a7ca",
+                "bytes": 1062
+              },
+              "published_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+              "input_files": [
+                {
+                  "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1_3.2-1build1.diff.gz",
+                  "sha256": "c608a10fcc93bac68ef2dff81b728af9719423cc462097131d0dbb7354c0f2e3",
+                  "bytes": 314
+                },
+                {
+                  "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                  "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8",
+                  "bytes": 3380
+                },
+                {
+                  "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.dsc",
+                  "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20",
+                  "bytes": 2421
+                },
+                {
+                  "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2.orig.tar.gz",
+                  "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                  "bytes": 134560
+                }
+              ]
+            },
+            "identity_checks": {
+              "bundle_hash": true,
+              "upload_task_link": true,
+              "dsc_attachments": true,
+              "export_match": true,
+              "final_build_bound": true,
+              "executed_replay_matches": true,
+              "known_cache_contamination": false
+            },
+            "quality_status": "not_reaudited"
+          }
+        ]
+      },
+      "official_observations": [
+        {
+          "run_id": "DV-20261016T010744Z-d6e81be2",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-build.log",
+              "sha256": "4c9c57f235fef09c7737d730b1485ade62ef2b208f10bee77863b85bc1c1bae1",
+              "bytes": 74624
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "current_expected_status": "build_failed",
+      "use": "existing evidence / conditional future single-mechanism calibration only",
+      "upload_this_round": false,
+      "new_upload_needed_now": false,
+      "before_any_future_new_validation": "First obtain missing original-task diagnostics or positive control. Do not resend same known result without a discriminating hypothesis. Freeze exact source/ZIP, local expectation, resource/test conditions and requested official stages in that separate step.",
+      "generalization_limit": "Only the named Case and demonstrated mechanism. No new positive package has been invented."
+    }
+  ],
+  "negative_only_positive_controls_required": [
+    "sedlex",
+    "libbpp-popgen",
+    "libbpp-seq",
+    "lib2geom",
+    "xsimd"
+  ],
+  "not_ready_new_positive_controls": "No verifiable official-positive source package currently archived for those Cases; request public development evidence, not hidden evaluation materials."
+}

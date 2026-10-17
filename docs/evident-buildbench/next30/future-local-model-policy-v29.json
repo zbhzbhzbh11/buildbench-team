@@ -1,0 +1,28 @@
+{
+  "effective_instruction": "User 2026-10-17 16:18 Asia/Shanghai",
+  "provider": "configured LongCat",
+  "scope": "All future new local Agent repair evaluations; replaces DeepSeek as baseline",
+  "before_any_paid_run": [
+    "Read actual configured endpoint and model ID; do not guess from test fixtures.",
+    "Verify effective current rates and authorization against the same cumulative100CNY ledger including reservations and unknown usage.",
+    "Freeze sanitized endpoint/model/protocol/rates/config identity/Agent and host commits/evaluation parameters.",
+    "Keep historical DeepSeek and other frozen model/version results separate; no best-result pooling."
+  ],
+  "ledger": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0",
+    "remaining_cny": "57.13440040",
+    "records": 2399,
+    "new_model_calls": 0
+  },
+  "this_replay_models": 0,
+  "official_models_allowed_this_round": false,
+  "actual_effective_model_id_and_rates_preflight": "not performed; no new Agent run this round",
+  "no_credential_or_provider_configuration_change": true
+}

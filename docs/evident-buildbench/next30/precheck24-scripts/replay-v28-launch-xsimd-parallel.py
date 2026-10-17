@@ -1,0 +1,13 @@
+import pathlib,json,sys,importlib.util,subprocess,traceback
+W=pathlib.Path('/mnt/d/竞赛/build-bench');R=pathlib.Path((W/'tmp/replay-v28-run.txt').read_text());N=pathlib.Path((R/'native-root.txt').read_text());src=R/'runner-practical-v5.py';spec=importlib.util.spec_from_file_location('practical_xsimd_parallel',src);mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);item=next(i for i in mod.read(R/'selection-freeze-v1.json') if i['id'].startswith('xsimd-'))
+active=subprocess.check_output(['docker','ps','--filter','name=bb-replay-','--format','{{.Names}}'],text=True).splitlines();assert len(active)<=2 and any(n.startswith('bb-replay-kdsoap-') for n in active) and all(n.startswith(('bb-replay-kdsoap-','bb-replay-lib2geom-')) for n in active),active
+assert (R/'queue-closed-v3.json').exists() and (R/'queue-closed-v6-digest.json').exists();assert not (R/'queue-closed-v5.json').exists()
+reserved=N/'runs'/(item['id']+'-practical-v5');actual=N/'runs'/(item['id']+'-practical-v5-parallel');assert not actual.exists()
+# Atomic guard: if the sequential parent already admitted this Case, do not launch another.
+reserved.mkdir();mod.save(reserved/'intentional-skip.json',{'candidate_id':item['id'],'at_utc':mod.utc(),'reason':'Use now-free third slot for the same frozen v5 profile at practical-v5-parallel. Existing sequential attempt refuses before copy/container to avoid duplicate source build.','not_case_failure':True,'no_active_case_terminated':True})
+plan={'at_utc':mod.utc(),'candidate_id':item['id'],'old_attempt_guard':mod.identity(reserved/'intentional-skip.json'),'new_revision':'practical-v5-parallel','runner':mod.identity(src),'launcher':mod.identity(__file__),'active_at_admission':active,'resource_policy':mod.identity(R/'resource-policy-v2.json'),'global_max_workers':3,'per_case_resources_unchanged':True,'only_scheduling_changed':True,'original_parent_kept_alive':'76928; it finishes KDSoap and observes the pre-execution guard for its not-yet-started xsimd attempt. Expected FileExistsError retained and adjudicated as skip, not build failure.'}
+mod.save(R/'xsimd-parallel-admission-v1.json',plan);errors=[]
+try:mod.run(item,'practical-v5-parallel')
+except Exception as exc:
+ errors.append({'candidate_id':item['id'],'exception':str(exc),'traceback':traceback.format_exc(),'at_utc':mod.utc()});mod.save(R/'xsimd-parallel-error.json',errors[-1]);print('ERROR',errors[-1],flush=True)
+mod.save(R/'queue-closed-xsimd-parallel.json',{'at_utc':mod.utc(),'submitted':1,'errors':errors,'all_futures_observed':True});print('XSIMD_PARALLEL_CLOSED',len(errors),flush=True);sys.exit(bool(errors))

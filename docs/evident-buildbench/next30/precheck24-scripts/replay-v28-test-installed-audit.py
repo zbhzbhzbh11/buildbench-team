@@ -1,0 +1,6 @@
+import pathlib,os,json,subprocess,uuid,unittest
+W=pathlib.Path('/mnt/d/竞赛/build-bench');R=pathlib.Path((W/'tmp/replay-v28-run.txt').read_text())
+class InstalledEvidence(unittest.TestCase):
+ def test_failed_probe_stays_unknown_and_does_not_block_valid_case_evidence(self):
+  script=pathlib.Path(os.environ.get('EVIDENT_INSTALLED_AUDITOR',str(R/'audit-installed-v1.py')));label='test-'+uuid.uuid4().hex[:10];q=subprocess.run(['python3',str(script),label],capture_output=True,text=True);self.assertEqual(q.returncode,0,q.stderr);p=R/('installed-closure-check-'+label+'.json');report=json.loads(p.read_text());rows=report['rows'];failed=next(r for r in rows if r['candidate']=='libbpp-raa-c93d8ebbbb60');self.assertFalse(failed['observation_usable']);self.assertEqual(failed['raw_exit_code'],137);self.assertIsNone(failed['installed_set_within_locked_pool']);self.assertEqual(failed['roots'],[]);self.assertTrue(failed['raw_observation']['sha256']);valid=next(r for r in rows if r['candidate']=='node-re2-0dd38584d585');self.assertTrue(valid['observation_usable']);self.assertTrue(valid['installed_set_within_locked_pool']);self.assertGreater(valid['roots'][0]['installed_count'],0)
+if __name__=='__main__':unittest.main()

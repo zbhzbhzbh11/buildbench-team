@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-10-17T07:24:23.625856+00:00",
-  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
+  "generated_at_utc": "2026-10-17T09:35:27.860519+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
-  "scope": "Practical original24 local calibration in progress; strict gates preserved independently, never total experiment admission gates",
+  "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
     "source_identity": "30 originals verified against archive; all30 safe DSC unpacked; libunwind candidate final export and bundle bytes verified",
@@ -277,13 +277,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "cysignals-1d850c1b9cf7",
-        "status": "environment_error",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/obs-results/build.log",
+            "sha256": "6d73a2b9b09fb44ca5f916145be83174d833d5c61e84b4806469bf28dd0d37e1",
+            "bytes": 121255
+          },
+          "test_scope_classification": "matching_adhoc_doctest_example_commands",
+          "test_and_quality_note": "两边执行bare/pari的check-doctest（各4个文件）和check-example，包构建与6项交付通过；不把FROZEN回显误当执行的dh_auto_test。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T214604Z-launchpad-focal-arm64-amd64-cysignals-efa90da21cf9.log",
+              "sha256": "c603bc8f5affd6419186116bace57e2c03095dc033267a5bb86138b26ae5e1e3",
+              "bytes": 165262
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -411,13 +437,49 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libbpp-raa-c93d8ebbbb60",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/obs-results/build.log",
+            "sha256": "3926c0d0354fc81277d0fca4e9d1841a37283f891d9a676b2f7f097b37822a0b",
+            "bytes": 45407
+          },
+          "test_scope_classification": "no_runtime_test_execution_observed",
+          "test_and_quality_note": "两边dh_auto_test无测试执行输出，包构建及交付一致；symbols变更需ABI审查。当前安装集观察器137/空stdout，原因未知，不能宣称已采集安装集。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0.log",
+              "sha256": "0a7c3351379ea13641971fa66933eaf7f7b5fbedbfb09736f58f3e5705ee614a",
+              "bytes": 92781
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-page-build-fragment.log",
+              "sha256": "02caa4fed4dc7ac23307a26ef296d000d055af7fbce307911713dab6354fdddb",
+              "bytes": 92781
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-build.log",
+              "sha256": "bc1636144d18f080d0180d35d44ada458ffd116723709b8b1573d936c60ace18",
+              "bytes": 92781
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1043,13 +1105,98 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libbpp-popgen-85faaf6e67f1",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可运行但尚未校准",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/obs-results/build.log",
+            "sha256": "cce0827ae7663be1c14127102ff5ce49643c2bcd9405896f5b81868083802331",
+            "bytes": 89372
+          },
+          "test_scope_classification": "no_runtime_test_execution_observed",
+          "test_and_quality_note": "两边dh_auto_test无测试执行输出，后续dpkg-gensymbols缺失导出符号失败；无官网正例，不能推及修复后的接受能力。",
+          "same_first_effective_error": true,
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T181848Z-launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824.log",
+              "sha256": "27de6abc9139f12f7c58d6560bee8dea58031260b9dc0c528f65289b2d61901f",
+              "bytes": 132202
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+              "sha256": "a0e9f6dba038e509491645bf13a8a294dd554ea6af46d38bb5429f4a10bba0fe",
+              "bytes": 132202
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-detail.txt",
+              "sha256": "8e528846291d5796c6664215c89c3264403d01bb2364cc2200203bf3d5a93d98",
+              "bytes": 158600
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+              "sha256": "169847e2fd03e6935cdc5c76d36d7e10468388e6a54f0598d56373463bbb8b4d",
+              "bytes": 132202
+            }
+          ],
+          "error_stage": "binary packaging / dh_makeshlibs / dpkg-gensymbols",
+          "local_first_error": {
+            "line": 711,
+            "text": "[  510s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below"
+          },
+          "missing_export_set": [
+            "_ZN3bppdvIdEESt6vectorIT_SaIS2_EERKS4_S6_@Base 2.4.1",
+            "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EE12emplace_backIJS5_EEEvDpOT_@Base 2.4.1"
+          ],
+          "official_first_errors": [
+            {
+              "run_id": "DV-20261014T173511Z-0d496a33",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T181848Z-launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824.log",
+                "sha256": "27de6abc9139f12f7c58d6560bee8dea58031260b9dc0c528f65289b2d61901f",
+                "bytes": 132202
+              },
+              "line": 1680,
+              "first_effective_error": "[ 1987s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            },
+            {
+              "run_id": "DV-20261015T105533Z-54379012",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+                "sha256": "a0e9f6dba038e509491645bf13a8a294dd554ea6af46d38bb5429f4a10bba0fe",
+                "bytes": 132202
+              },
+              "line": 1680,
+              "first_effective_error": "[ 1993s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            },
+            {
+              "run_id": "DV-20261016T010744Z-d6e81be2",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+                "sha256": "169847e2fd03e6935cdc5c76d36d7e10468388e6a54f0598d56373463bbb8b4d",
+                "bytes": 132202
+              },
+              "line": 1680,
+              "first_effective_error": "[ 1987s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": true,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": true,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1176,13 +1323,94 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libbpp-seq-a7de8fde3458",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可运行但尚未校准",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/obs-results/build.log",
+            "sha256": "1d2057447c3edbf3121918631b0c468ce33bd8a83a4ece5a31a9d92dd3b27d7b",
+            "bytes": 168712
+          },
+          "test_scope_classification": "matching_tests_then_symbols_failure",
+          "test_and_quality_note": "两边7项CTest通过，后续dpkg-gensymbols缺失导出符号失败；无官网正例。",
+          "same_first_effective_error": true,
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502.log",
+              "sha256": "51c86c1a616dee2c4ab322bf1e9d0aebcc185094f89755947cf7caf2d659cb48",
+              "bytes": 209266
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-page-build-fragment.log",
+              "sha256": "976d86bc2fc3a6b529531b5defc29d1386f69d62744c5c7a078c5b6453f46f34",
+              "bytes": 209266
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-build.log",
+              "sha256": "9e0433e56e391fb1030bbb9f5150f38cd202836e3f85cfc853666b3698626ce2",
+              "bytes": 209266
+            }
+          ],
+          "error_stage": "binary packaging / dh_makeshlibs / dpkg-gensymbols",
+          "local_first_error": {
+            "line": 1148,
+            "text": "[  587s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below"
+          },
+          "missing_export_set": [
+            "_ZNSt11_Deque_baseIiSaIiEE17_M_initialize_mapEm@Base 2.4.1",
+            "_ZNSt5dequeIiSaIiEE13emplace_frontIJiEEEvDpOT_@Base 2.4.1",
+            "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EE12emplace_backIJS5_EEEvDpOT_@Base 2.4.1"
+          ],
+          "official_first_errors": [
+            {
+              "run_id": "DV-20261014T173511Z-0d496a33",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502.log",
+                "sha256": "51c86c1a616dee2c4ab322bf1e9d0aebcc185094f89755947cf7caf2d659cb48",
+                "bytes": 209266
+              },
+              "line": 2121,
+              "first_effective_error": "[ 4327s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            },
+            {
+              "run_id": "DV-20261015T105533Z-54379012",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-page-build-fragment.log",
+                "sha256": "976d86bc2fc3a6b529531b5defc29d1386f69d62744c5c7a078c5b6453f46f34",
+                "bytes": 209266
+              },
+              "line": 2121,
+              "first_effective_error": "[ 4313s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            },
+            {
+              "run_id": "DV-20261016T010744Z-d6e81be2",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-build.log",
+                "sha256": "9e0433e56e391fb1030bbb9f5150f38cd202836e3f85cfc853666b3698626ce2",
+                "bytes": 209266
+              },
+              "line": 2121,
+              "first_effective_error": "[ 4305s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below",
+              "missing_export_set_matches": true
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1310,13 +1538,44 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libgnomecanvasmm2.6-0c2a97c67e7f",
-        "status": "environment_error",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/obs-results/build.log",
+            "sha256": "55c2e1c26177c1d8d77ddffc0471b2d17135bc79ead6d20c4bbe829275f30c97",
+            "bytes": 378277
+          },
+          "test_scope_classification": "no_runtime_test_execution_observed_in_available_logs",
+          "test_and_quality_note": "两边CDBS包构建及交付通过；可用日志未观察到测试执行。两边文档生成缺dot警告非致命，不能按error字样误拒绝。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215301Z-launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203.log",
+              "sha256": "8c9d11b2349d1135b1a077407bba7323dc6fe08691425b80a27e18df7587ce43",
+              "bytes": 262144
+            },
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-build.log",
+              "sha256": "3e82633d188c264a540117eb739c94392fcb38cf41b986f08c7306c5f9e2188b",
+              "bytes": 262144
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1516,13 +1775,22 @@
         "substitute_not_exact_materials": true
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "pyfftw-fb720ac1b6cb",
         "status": "succeeded",
         "full_source_build_observed": true,
         "same_candidate_verdict_available": true,
         "category": "已知需官网复核",
-        "reference": "precheck24-cases-v28.json"
+        "test_and_first_error_review": "local_pass_official_failure_persists",
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1650,13 +1918,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "python-pysam-35a1024234df",
-        "status": "running",
+        "status": "succeeded",
         "full_source_build_observed": true,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/obs-results/build.log",
+            "sha256": "a132b7fd356f3617ded1947f159413a0681b4deb5ed28f646139b1d6a35994f4",
+            "bytes": 433828
+          },
+          "test_scope_classification": "inherited_empty_test_override",
+          "test_and_quality_note": "包构建及交付一致通过；两边无测试执行证据。原树空override_dh_auto_test已保留，不将其算作功能测试通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4.log",
+              "sha256": "dcaa3c6494bd331d91ec18b035f30085733a6ae83217cfb442e6f4e24b76dac1",
+              "bytes": 262144
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -1977,13 +2271,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libbpp-core-27dfa04ad81b",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/obs-results/build.log",
+            "sha256": "91e3427e4347f625189cbbd9a9b6b6f5efc5a248e4cb1c423c83b72a0627f145",
+            "bytes": 243252
+          },
+          "test_scope_classification": "matching_tests_quality_rejected",
+          "test_and_quality_note": "两边19项CTest通过，构建及交付一致；候选新增dh_makeshlibs -c0，额外质量审查拒绝。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-page-build-fragment.log",
+              "sha256": "a414bdeafac5b935d4d9b5c9d264e8a6c685aa9049b2ca0c637aec68750a560a",
+              "bytes": 262144
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": true,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": true,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2111,13 +2431,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "pyml-c5b51d3a2010",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/obs-results/build.log",
+            "sha256": "f0d05ed9faac323658b36436a3f43a398e247662f4192b9003052e820693c6c1",
+            "bytes": 35943
+          },
+          "test_scope_classification": "matching_dune_runtest_observed",
+          "test_and_quality_note": "两边执行dune runtest -p pyml（含numpy_tests），使用锁定OCaml/Python3.10；完整包构建及交付通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-jammy-arm64-amd64-pyml-d615cc69fb95.log",
+              "sha256": "d6cd4553ff3272121ee45d31d6b9c0cc4e16c1df2e0c8560aebc03957f9904bb",
+              "bytes": 81964
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2245,13 +2591,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "python-reportlab-247126d954b3",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/obs-results/build.log",
+            "sha256": "e3c259296da348e94f63acda4abb80ea6ba09694620b4d7ba546e51899c98a99",
+            "bytes": 201056
+          },
+          "test_scope_classification": "manual_rules_no_runtime_test_observed",
+          "test_and_quality_note": "两边使用手写debian/rules构建/打包，未观察到测试执行；不同于Mantic例的not yet running the tests回显。构建和交付一致通过，功能测试未放行。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3.log",
+              "sha256": "13580a87069f9e56bfd792ecb7b6d5b71d65a564f9257238fb7fc2cb956119fa",
+              "bytes": 256054
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2379,13 +2751,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "python-reportlab-b6d70715a9dc",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/obs-results/build.log",
+            "sha256": "6823fee03f35486651e29302223cbf3673d70c7df01f69a56274deca9966c516",
+            "bytes": 94602
+          },
+          "test_scope_classification": "inherited_explicit_no_tests",
+          "test_and_quality_note": "两边原规则输出not yet running the tests，未执行包测试；构建和交付一致不等于功能测试通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215657Z-launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a.log",
+              "sha256": "5db82bca24880e118a4596fc55447a968120ae681ee6bc881ed70e122f5c8db4",
+              "bytes": 147419
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2585,13 +2983,22 @@
         "substitute_not_exact_materials": true
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "eegdev-cf30451d38f6",
         "status": "succeeded",
         "full_source_build_observed": true,
         "same_candidate_verdict_available": true,
-        "category": "可作为本地开发依据（限已核验机制/候选）",
-        "reference": "precheck24-cases-v28.json"
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": "both_passed_scope_separate",
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2791,13 +3198,22 @@
         "substitute_not_exact_materials": true
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "esbuild-47d1c4226092",
         "status": "build_failed",
         "full_source_build_observed": true,
         "same_candidate_verdict_available": true,
         "category": "已知需官网复核",
-        "reference": "precheck24-cases-v28.json"
+        "test_and_first_error_review": "both_failed_different_roots",
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -2975,13 +3391,22 @@
         "substitute_not_exact_materials": true
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "core-b7bbe4302ecd",
         "status": "succeeded",
         "full_source_build_observed": true,
         "same_candidate_verdict_available": true,
-        "category": "可作为本地开发依据（限已核验机制/候选）",
-        "reference": "precheck24-cases-v28.json"
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": "both_passed_scope_separate",
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3109,13 +3534,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "rust-blake3-596cc32d0985",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/obs-results/build.log",
+            "sha256": "9c46f0d6032d19c27701f79fbd951664a4d8e458ff2420b521ac2a9ef9b4e75f",
+            "bytes": 91651
+          },
+          "test_scope_classification": "build_only_inside_test_step",
+          "test_and_quality_note": "两边dh_auto_test实际调用cargo build --target aarch64-unknown-linux-gnu，非cargo test；包构建一致，不称运行测试通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be.log",
+              "sha256": "bb23804aa0e722a3383874fdc500dc9372c28153cfbce33a6c8061c09f2755a1",
+              "bytes": 136151
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3243,13 +3694,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "node-re2-0dd38584d585",
-        "status": "running",
+        "status": "succeeded",
         "full_source_build_observed": true,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/obs-results/build.log",
+            "sha256": "b0c0df0a0393d141ee51909db5a0660840728469cfc0ad253e93be56b5c8eeaf",
+            "bytes": 42776
+          },
+          "test_scope_classification": "matching_test_counts",
+          "test_and_quality_note": "两边81个测试函数/567项通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-node-re2-836a739b9d33.log",
+              "sha256": "95cadd9189b8d3fa394556e876f16077153a35ff3178d5665bc2cbdaab2725b9",
+              "bytes": 98649
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3377,13 +3854,60 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "lib2geom-06eed86b67cf",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可运行但尚未校准",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/obs-results/build.log",
+            "sha256": "cf2fa10d6425bfcbdb5271a883850803d00e326b16d27f84b6724bdda8e13764",
+            "bytes": 2019812
+          },
+          "test_scope_classification": "matching_ellipse_intersection_test_failure",
+          "test_and_quality_note": "两边24项CTest均23通过/1失败；ellipse-test.cpp:231的EllipseTest.EllipseIntersection失败，实际测试首错一致。JPEG准备冲突解除，但缺官网正例。",
+          "same_first_effective_error": true,
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-page-build-fragment.log",
+              "sha256": "2bf9cffcdf3d05530016d265d96f0f470ce4ff323851f06185a88a152099bcd5",
+              "bytes": 262144
+            }
+          ],
+          "error_stage": "package CTest: ellipse-test / EllipseTest.EllipseIntersection",
+          "matching_anchors": [
+            "ellipse-test.cpp:231: Failure",
+            "[  FAILED  ] EllipseTest.EllipseIntersection",
+            "96% tests passed, 1 tests failed out of 24"
+          ],
+          "official_first_errors": [
+            {
+              "run_id": "DV-20261015T105533Z-54379012",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-page-build-fragment.log",
+                "sha256": "2bf9cffcdf3d05530016d265d96f0f470ce4ff323851f06185a88a152099bcd5",
+                "bytes": 262144
+              },
+              "matching_test_and_assertion": [
+                "ellipse-test.cpp:231: Failure",
+                "[  FAILED  ] EllipseTest.EllipseIntersection",
+                "96% tests passed, 1 tests failed out of 24"
+              ]
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3525,13 +4049,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "r-cran-digest-27024132cd4a",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/obs-results/build.log",
+            "sha256": "9874de098d73d30406e7d990be164b1b59ae712e1c4f7514189004004701b57d",
+            "bytes": 46955
+          },
+          "test_scope_classification": "matching_R_install_load_checks_no_tinytest_suite",
+          "test_and_quality_note": "两边R4.3.1完成临时/最终位置加载和安装路径检查，包构建及交付通过；dh_auto_test无套件输出，均有tinytest Suggests不可得警告，未见tinytest执行。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215657Z-launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f.log",
+              "sha256": "0bf56160f2a7266a89f6c42878c75c3581dc424fd97596a5380dd7491ccfc126",
+              "bytes": 106181
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3731,13 +4281,22 @@
         "substitute_not_exact_materials": true
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "sedlex-07b88e36c220",
         "status": "build_failed",
         "full_source_build_observed": true,
         "same_candidate_verdict_available": true,
-        "category": "可运行但尚未校准（缺官网正例）",
-        "reference": "precheck24-cases-v28.json"
+        "category": "可运行但尚未校准",
+        "test_and_first_error_review": "same_effective_root_reproduced",
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3865,13 +4424,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "python-jellyfish-83ae726cbb78",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/obs-results/build.log",
+            "sha256": "35d8a55335806856c93515775f8f572b12fbc5d91c93fa695a5f9bb502463771",
+            "bytes": 128410
+          },
+          "test_scope_classification": "matching_multi_python_test_counts",
+          "test_and_quality_note": "两边Python3.12/3.11分别329项通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736.log",
+              "sha256": "a1df72684ab63dbba21b1b9510a6cb90d28ec7013f219b4ba781e27c6d008ab3",
+              "bytes": 137698
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -3999,13 +4584,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "lua-struct-e446c1cb600b",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/obs-results/build.log",
+            "sha256": "99d78a6b2e2d35fd03a68d468e322278171409b6047def543bc36834cbcc10a2",
+            "bytes": 128626
+          },
+          "test_scope_classification": "matching_lua_multi_version_dynamic_static_tests",
+          "test_and_quality_note": "两边运行Lua5.1/5.2/5.3/5.4动态和静态teststruct.lua检查；包构建及3项交付通过。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d.log",
+              "sha256": "e2d0c64059176479231c24a21bfde894c86a7ff1bcabc271b83e0860532a1f9c",
+              "bytes": 134278
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -4316,13 +4927,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "libunwind-e9f290348328",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/obs-results/build.log",
+            "sha256": "96cff5abf512d85cbd910a20f1d756f32b425f4e4523acc68555097148dfcd0b",
+            "bytes": 529431
+          },
+          "test_scope_classification": "package_pass_test_counts_differ",
+          "test_and_quality_note": "包构建及交付均通过；39项中本地PASS31/SKIP5/XFAIL2/FAIL1，官网PASS33/SKIP2/XFAIL2/FAIL2。原树与候选继承make check忽略退出；测试不等价，额外功能质量仍未知。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91.log",
+              "sha256": "1590e0c8cee916e89f385ba67d958a1cded56bc2d04e7f06062c89a7ddd8204c",
+              "bytes": 262144
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": true,
+          "exact_manifest": true,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": true,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -4446,13 +5083,39 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "kdsoap-b4fa0f68d5ce",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/obs-results/build.log",
+            "sha256": "0a7062565e1be8a13411ff1055d419196e5443f69b191803b7273ba9692b9b96",
+            "bytes": 488363
+          },
+          "test_scope_classification": "matching_package_build_no_runtime_test_observed",
+          "test_and_quality_note": "两边Qt6/KF6包构建及交付通过；dh_auto_test后无测试执行输出。原规则的EXAMPLES=OFF保持原样，不把包通过写成运行测试通过；精确manifest仍缺。",
+          "same_first_effective_error": "not applicable; package pass, test scope recorded separately",
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7.log",
+              "sha256": "cf34c0d3344e42d296509432c9485f7dd05e0adf2526383c892aa9428b4be346",
+              "bytes": 262144
+            }
+          ]
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": false,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     },
     {
@@ -4575,13 +5238,58 @@
         ]
       },
       "practical_precheck_latest": {
-        "version": "v28",
+        "version": "v29",
         "candidate_id": "xsimd-f8500642f49b",
-        "status": "queued",
-        "full_source_build_observed": false,
-        "same_candidate_verdict_available": false,
-        "category": "进行中，不能宣称已校准",
-        "reference": "precheck24-cases-v28.json"
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可运行但尚未校准",
+        "test_and_first_error_review": {
+          "status": "reviewed",
+          "local_log": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/obs-results/build.log",
+            "sha256": "26c591978101e6e16598553b2c018f4963d6136e3cae284e0d4f1e30d67729ff",
+            "bytes": 630698
+          },
+          "test_scope_classification": "negative_state_agrees_official_first_error_unavailable",
+          "test_and_quality_note": "本地完整编译失败，首个报错在xsimd_neon.hpp:9（detail未声明）；官网262144字节截断日志首错未知。共享common_memory.hpp:308直接加载断言和NEON诊断，本地另见i8mm实例，不能以同为失败认定首错或CPU条件相同；未到运行测试，缺官网正例和精确manifest。",
+          "same_first_effective_error": null,
+          "official_sources": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T220147Z-launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889.log",
+              "sha256": "89a06915bbbf025c3c4e80c559182375e9b6eb9f69ea6f05427c74d91a36a33d",
+              "bytes": 262144
+            }
+          ],
+          "error_stage": "compile; official first error unavailable",
+          "local_first_error": {
+            "line": 1990,
+            "text": "[ 1054s] /usr/src/packages/BUILD/include/xsimd/types/../arch/./xsimd_neon.hpp:9:37: error: ‘detail’ has not been declared"
+          },
+          "shared_later_diagnostic": "common_memory.hpp:308:59: error: static assertion failed: there should be a direct load for this type combination",
+          "official_first_errors": [
+            {
+              "run_id": "DV-20261014T173511Z-0d496a33",
+              "log": {
+                "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T220147Z-launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889.log",
+                "sha256": "89a06915bbbf025c3c4e80c559182375e9b6eb9f69ea6f05427c74d91a36a33d",
+                "bytes": 262144
+              },
+              "first_effective_error": "unknown; archived fragment clipped",
+              "shared_diagnostic": "common_memory.hpp:308:59: error: static assertion failed: there should be a direct load for this type combination"
+            }
+          ],
+          "not_equivalent_from_failed_state": true
+        },
+        "reference": "precheck24-cases-v29.json",
+        "exact_materials_separate": {
+          "exact_buildconfig": false,
+          "exact_manifest": false,
+          "dependency_pool": "verified_bytes_and_package_version_arch",
+          "strict_agent_run_allowed_unchanged": false,
+          "local_experiment_does_not_expand_strict_gate": true
+        },
+        "no_new_official_confirmation": true
       }
     }
   ],
@@ -6148,7 +6856,7 @@
       "bytes": 295
     }
   },
-  "continuation_note": "19 new exact archived-candidate replay attempts, five v27 Cases reused; no model/upload/Smoke; finish independent local work without waiting for all exact files",
+  "continuation_note": "The selected local replay round ended. Missing exact files do not block all local calibration; no claim of all24 predictive accuracy. Read practical_precheck_latest per Case and retain known test/timeout/quality limits.",
   "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "phase2_tracks": {
     "A": {
@@ -6402,15 +7110,32 @@
   },
   "current_host_commit_binding": "Production five-helper hashes frozen from860982 and match prior cd07 modules; practical runner v1/v2 profiles separately frozen. No Agent/Provider execution.",
   "external_blockers_and_resume": {
-    "local_round_complete": false,
-    "active_and_queued_new_cases": 17,
-    "local_mechanism_fix": "x11-common install order; two regression tests green; actual affected positive replay pending",
-    "exact_materials": "21 buildconfigs and2 manifests missing, not total local calibration blocker; all DEBs verified",
+    "selected_local_round_complete": true,
+    "full_source_verdict_case_count": 24,
+    "practical_categories": {
+      "可作为本地开发依据": 17,
+      "可运行但尚未校准": 5,
+      "已知需官网复核": 2
+    },
+    "material_missing": "21 exact buildconfigs and2 manifests; no missing locked DEB. Not a total blocker for local experiments.",
     "known_official_review_cases": [
-      "pyfftw timeout risk",
-      "esbuild no current positive calibration"
+      "pyfftw local functional pass; official timeout risk unresolved",
+      "esbuild old negative status agrees but first error differs; no archived official positive"
     ],
-    "resume_condition": "Continue local queue and affected profiles directly. Do not wait for official materials or502; no model or upload authorized this round."
+    "positive_controls_missing_for": [
+      "sedlex",
+      "libbpp-popgen",
+      "libbpp-seq",
+      "lib2geom",
+      "xsimd"
+    ],
+    "resume_conditions": [
+      "Reuse a verifiable official-positive final source package and task receipt for negative-only Cases; then replay only affected candidates.",
+      "Obtain exact official CPU/emulation/test/whole-task timing diagnostics for pyfftw/esbuild and libunwind test-skip differences.",
+      "A changed candidate, lock, compiler, environment or validator requires a new freeze and affected regressions.",
+      "Future new local Agent evaluation uses configured LongCat after sanitized actual config/rate/budget preflight. No model calls were part of this replay."
+    ],
+    "no_automatic_new_upload_or_paid_run": true
   },
   "current_execution_source_commit": "860982db10ab3b1f03d16787de0fd47db794cbb1",
   "feedback_deliverables": {
@@ -6457,7 +7182,7 @@
     "official_endpoint_calls": 0
   },
   "current_round_scope": {
-    "goal": "Cover original24 with practical local validation against exact archived official candidates; not all environment hashes equal",
+    "goal": "Practical local acceptance predicts official DV where same-candidate evidence supports it",
     "paid_models": false,
     "official_models": false,
     "uploads": false,
@@ -7115,7 +7840,7 @@
     "all24_prediction_accuracy_established": false,
     "reference": "replay-candidates-v27.json"
   },
-  "current_practical_precheck_latest": "practical_precheck_v28",
+  "current_practical_precheck_latest": "practical_precheck_v29",
   "practical_precheck_v28": {
     "generated_at_utc": "2026-10-17T07:23:48.150271+00:00",
     "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
@@ -7210,5 +7935,343 @@
       ],
       "resume_condition": "Use new exact material or concrete official diagnostic evidence to change one relevant factor and append a freeze. Reuse completed candidates unless changed mechanism justifies replay. No blind ordinary repeat upload."
     }
+  },
+  "prior_top_level_before_practical_v29": {
+    "handoff": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/handoff-v28.json",
+      "sha256": "a5f3bd7a31c7e6810bb976727150ee54ca13c6afd5eae689dffb91c04e5c2db7",
+      "bytes": 361374
+    },
+    "generated_at_utc": "2026-10-17T07:24:23.625856+00:00",
+    "external_blockers_and_resume": {
+      "local_round_complete": false,
+      "active_and_queued_new_cases": 17,
+      "local_mechanism_fix": "x11-common install order; two regression tests green; actual affected positive replay pending",
+      "exact_materials": "21 buildconfigs and2 manifests missing, not total local calibration blocker; all DEBs verified",
+      "known_official_review_cases": [
+        "pyfftw timeout risk",
+        "esbuild no current positive calibration"
+      ],
+      "resume_condition": "Continue local queue and affected profiles directly. Do not wait for official materials or502; no model or upload authorized this round."
+    },
+    "scope": "Practical original24 local calibration in progress; strict gates preserved independently, never total experiment admission gates",
+    "continuation_note": "19 new exact archived-candidate replay attempts, five v27 Cases reused; no model/upload/Smoke; finish independent local work without waiting for all exact files",
+    "models": {
+      "provider": "deepseek",
+      "actual_model": "deepseek-flash",
+      "protocol": "responses",
+      "reasoning": "none",
+      "cumulative_authorized_limit_cny": 100,
+      "authorization_record": "budget-authorization-100.json",
+      "latest_ledger_summary": {
+        "limit_cny": 100,
+        "spent_cny": "42.86559960",
+        "reserved_cny": "0",
+        "remaining_cny": "57.13440040",
+        "http_calls": 2399
+      },
+      "official_channel": {
+        "alias": "platform injected,literal BB_MODEL_NAME",
+        "protocol": "chat_completions",
+        "qualified_package": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/agent-0.2.5.zip",
+          "sha256": "d9bf3632420b64bc4b39131e3dd7c962c1991a6e02e4574a4689eae02f492453",
+          "bytes": 26208
+        },
+        "receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.5-receipt.json",
+          "sha256": "9155dd7e2084ed460bd8edff4c18d7ec46f105a0793f9f8e7d06958332f1bb0b",
+          "bytes": 1172
+        },
+        "usage": "not supplied by visible receipt;no invented cost_cny"
+      },
+      "latest_ledger_file": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/ledger-after-targeted.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "live_ledger_path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "v14_immutable_history_alias": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/ledger-history-alias-v1.json",
+        "sha256": "6634c612454c70da6d9cdc69c01a883b13b5459dbd8b7ab61645ea1722eca241",
+        "bytes": 791
+      },
+      "official_channel_latest_observation": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-phase2-20261016T143211Z/official-smoke-0.2.8-receipt.json",
+        "sha256": "8614e638bb9279735c16effecfe5856b9a13c4618bd3f79435d12d11aac2cd03",
+        "bytes": 1374
+      }
+    }
+  },
+  "practical_precheck_v29": {
+    "generated_at_utc": "2026-10-17T09:35:27.860519+00:00",
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
+    "native_root": "/home/han/evident-precheck24-v28-20261017T070440Z",
+    "original24_cases": 24,
+    "new_selected_candidates": 19,
+    "new_complete_source_verdicts": 19,
+    "new_startup_or_guard_unknown_cases": 0,
+    "reused_v27_cases": 5,
+    "reused_v27_candidates": 9,
+    "current_chain_independent_cases": 24,
+    "current_chain_unique_candidates": 28,
+    "current_chain_official_observations": 35,
+    "matrix_candidate_denominator": {
+      "local_pass_official_fail": 2,
+      "local_fail_official_fail": 9,
+      "local_pass_official_pass": 17
+    },
+    "practical_categories": {
+      "可作为本地开发依据": 17,
+      "可运行但尚未校准": 5,
+      "已知需官网复核": 2
+    },
+    "phase_complete": true,
+    "not_overall24_prediction_accuracy": true,
+    "no_model_calls": true,
+    "no_official_uploads": true,
+    "no_smoke": true,
+    "budget": {
+      "ledger": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0",
+      "remaining_cny": "57.13440040",
+      "records": 2399,
+      "new_model_calls": 0
+    },
+    "collector": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-collect.py",
+      "sha256": "0c892ce8e0d9cdc75374c2db5420bd321a4874fb9199c0f567c1f7dc9c0e8573",
+      "bytes": 13202
+    },
+    "scope_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/scope-freeze.json",
+      "sha256": "a3b75d1759d38c92eed9a6a40df7447307515f010c44a9a7cf8aab02ebf0d6b8",
+      "bytes": 2510
+    },
+    "selection_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/selection-freeze-v1.json",
+      "sha256": "6d95a1741d4fabe30b323ab156a9c5b49a206bee7cacd79b5c047325c05f8853",
+      "bytes": 1719941
+    },
+    "both_failed_root_details": {
+      "different_effective_root": 2,
+      "same_effective_root": 6,
+      "official_first_error_unknown": 1
+    },
+    "primary_case_matrix": {
+      "local_pass_official_pass": 17,
+      "local_fail_official_fail": 6,
+      "local_pass_official_fail": 1
+    },
+    "independent_blind_holdout_candidates": 0,
+    "current_installed_observation_gaps": [
+      {
+        "candidate_id": "libbpp-raa-c93d8ebbbb60",
+        "note": {
+          "candidate": "libbpp-raa-c93d8ebbbb60",
+          "attempt": "libbpp-raa-c93d8ebbbb60-practical-v1",
+          "raw_observation": {
+            "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/installed-observation.json",
+            "sha256": "266b870648c4b00d3a83e70b2fbad9152a2fa333390fe4d8ae1e96d456c25026",
+            "bytes": 55
+          },
+          "raw_exit_code": 137,
+          "observation_usable": false,
+          "installed_set_within_locked_pool": null,
+          "roots": [],
+          "note": "Only a successful populated observation proves its installed-set subset. Old receipt installed_observation_available can mean attempted, so derive usability here; no raw receipt is changed. No independent hash of all installed payload files is claimed.",
+          "unavailable_reason": "observer_exit_nonzero; cause unknown, never infer OOM from137 alone"
+        }
+      },
+      {
+        "candidate_id": "pyml-c5b51d3a2010",
+        "note": {
+          "observation_usable": false,
+          "installed_set_within_locked_pool": null,
+          "note": "No usable observation; never infer success from attempted flag."
+        }
+      }
+    ],
+    "historical_results_not_pooled_with_new_Agent_evaluations": true,
+    "supplemental_evidence": {
+      "timing-scope-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/timing-scope-v1.json",
+        "sha256": "aad02b6a7b8e22f88adec548f1b9432e4e83ee339ff7ddc9d72e9967006a66d0",
+        "bytes": 1966
+      },
+      "resource-policy-v2.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+        "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+        "bytes": 1041
+      },
+      "process-execution-observation-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/process-execution-observation-v1.json",
+        "sha256": "b7980b0948dd850a409101e0230672975d25d889c7fad88dcd2c15ff8a0fdf5e",
+        "bytes": 807
+      },
+      "three-worker-observation-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/three-worker-observation-v1.json",
+        "sha256": "650f1213a745511f6cbc79afc3ab329042d2fd7d0c1579e70367a4b82954079d",
+        "bytes": 1442
+      },
+      "upload-bindings-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/upload-bindings-v1.json",
+        "sha256": "56405b1cdae0d816f280b4fa52bd1859d721f7cb7dbbe1b38afb2971e872e7ed",
+        "bytes": 36089
+      },
+      "quality-review-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/quality-review-v1.json",
+        "sha256": "703275bedc1a59e1d6f359731999ef97e423b3979c4639fb74275277b9d3c83e",
+        "bytes": 24546
+      },
+      "freeze-metadata-clarification-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+        "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+        "bytes": 3507
+      },
+      "annotation-clarification-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/annotation-clarification-v1.json",
+        "sha256": "851dade316c08c3e990aab5f096ee6019e869e0eb6c27b377540ab6105349887",
+        "bytes": 743
+      },
+      "first-queue-error-adjudication-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/first-queue-error-adjudication-v1.json",
+        "sha256": "c0a4879c04c5e59a6fcc385f901c0d20c42dad51a95417a5ad4c79695f866cae",
+        "bytes": 1333
+      },
+      "future-local-LongCat-policy-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/future-local-LongCat-policy-v1.json",
+        "sha256": "57be3b0a7016b46c6c4e30fb6e2194867b2696dc894923d53a37cb7d28dce76f",
+        "bytes": 811
+      },
+      "artifact-audit-final.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/artifact-audit-final.json",
+        "sha256": "cbc3e79975af0eaea797cf2a9082d917fed2781add12623f3b0b415c585db46f",
+        "bytes": 98174
+      },
+      "installed-closure-check-final.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-closure-check-final.json",
+        "sha256": "28d34afd8182bfe2934769529468e35915dd76c950935d53a982f7fb8ddb83e6",
+        "bytes": 54788
+      },
+      "followup-freeze-v3.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v3.json",
+        "sha256": "b3724098725edca5f9c357006ef0145781771a1c20f5be023aa5360ce6991fa2",
+        "bytes": 5674
+      },
+      "followup-freeze-v4.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v4.json",
+        "sha256": "aab14d28019fb2b1d55b5516864af8e53d0ad2cb7c4a261e9e536518ef6f197d",
+        "bytes": 1730
+      },
+      "followup-freeze-v5.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v5.json",
+        "sha256": "1c6e306f49ef6d6b86af8b14b33e8bbca285493f2d1b8cbd47830417d17aabec",
+        "bytes": 3032
+      },
+      "followup-freeze-v6.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6.json",
+        "sha256": "079d694141332ab95b14d9800873383362e12cd57ef8b9b234e8f6c7b9504d1e",
+        "bytes": 1997
+      },
+      "followup-freeze-v6-digest.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6-digest.json",
+        "sha256": "b080d7aaee0dd86ef59c998562982109819d22325a3bebb29978161eaf2cce67",
+        "bytes": 1435
+      },
+      "xsimd-parallel-admission-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/xsimd-parallel-admission-v1.json",
+        "sha256": "dd08fe89c7e63cb1a26a319769e040d0d48ebbd8325dc7a2ff598fa476bd5cdf",
+        "bytes": 1522
+      },
+      "v5-queue-skip-adjudication-v1.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/v5-queue-skip-adjudication-v1.json",
+        "sha256": "15f1a811f80d57c4b2db87255637f1476438f2d8711ddce0a08e198164655fcd",
+        "bytes": 1276
+      },
+      "bootstrap-test-result-v5.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v5.json",
+        "sha256": "f2b2c100e424bd79f079e58da2be6a12e115cf9ed8dc58c4921a77b28c43e66e",
+        "bytes": 371
+      },
+      "bootstrap-test-result-v6-shared.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v6-shared.json",
+        "sha256": "275bb3c42f12923fbd9b01c7fab34b253b043560c2c27a006c5a571136909c83",
+        "bytes": 591
+      },
+      "installed-audit-test-result-v2.json": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-audit-test-result-v2.json",
+        "sha256": "d666c733dfcc251a903a50f54cbd95c1b3ed8388166a0a86eeede2e700b8b9af",
+        "bytes": 378
+      }
+    }
+  },
+  "legacy_environment_gate_fields_scope": "counts, measurement_gate, case_agent_run_allowed and legacy model_repair_status retain the historical exact-material/paid-Agent scope. They are not admission gates or completion counts for practical original24 local replay; read practical_precheck_latest per Case and current_practical_precheck_latest summary.",
+  "future_local_agent_baseline": {
+    "effective_instruction": "User 2026-10-17 16:18 Asia/Shanghai",
+    "provider": "configured LongCat",
+    "scope": "All future new local Agent repair evaluations; replaces DeepSeek as baseline",
+    "before_any_paid_run": [
+      "Read actual configured endpoint and model ID; do not guess from test fixtures.",
+      "Verify effective current rates and authorization against the same cumulative100CNY ledger including reservations and unknown usage.",
+      "Freeze sanitized endpoint/model/protocol/rates/config identity/Agent and host commits/evaluation parameters.",
+      "Keep historical DeepSeek and other frozen model/version results separate; no best-result pooling."
+    ],
+    "ledger": {
+      "ledger": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0",
+      "remaining_cny": "57.13440040",
+      "records": 2399,
+      "new_model_calls": 0
+    },
+    "this_replay_models": 0,
+    "official_models_allowed_this_round": false,
+    "actual_effective_model_id_and_rates_preflight": "not performed; no new Agent run this round",
+    "no_credential_or_provider_configuration_change": true
+  },
+  "models_scope": "Existing models fields describe historical evaluations and receipts. future_local_agent_baseline overrides provider selection for future new local repair evaluations; runtime configuration must be checked before such a run.",
+  "validation_chain_reliability_v29": {
+    "selected_round_finished": true,
+    "source_and_delivery_traceable_for_completed_candidates": true,
+    "current_chain_independent_cases": 24,
+    "current_chain_unique_candidates": 28,
+    "current_chain_official_observations": 35,
+    "all24_prediction_accuracy_established": false,
+    "test_scope_and_quality_separate": true,
+    "official_server_bytes_independently_verified": false,
+    "no_new_official_confirmation": true,
+    "local_official_clock_equivalence": false,
+    "v27_one_recovered_outer_timer_gap_retained": true,
+    "raa_installed_probe_unavailable": "exit137 with empty output; unknown cause. Build verdict not changed."
+  },
+  "final_verification_v29": {
+    "report": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/precheck24-verification-v29.json",
+      "sha256": "30ff4aa6cbb87086bbcbee53820f069fa7fc3a79b3fb07fb915e3d4c359fb5bf",
+      "bytes": 73474
+    },
+    "raw": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/verification-v29.json",
+      "sha256": "30ff4aa6cbb87086bbcbee53820f069fa7fc3a79b3fb07fb915e3d4c359fb5bf",
+      "bytes": 73474
+    },
+    "unique_file_identities": 287,
+    "tests": "7 offline configuration regressions and1 evidence-audit regression, with retained red/green history. Production/Agent unchanged; prior tests reused.",
+    "case_build_replays_new": 19,
+    "case_build_replays_reused": 5,
+    "no_active_case_workers": true,
+    "no_new_model_or_official_call": true
   }
 }

@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[原24例预检v28（执行中）](status-v28.md) · [逐例](precheck24-cases-v28.json) · [v27已完成重放](status-v27.md) · [30例范围](replay-scope30-v27.json) · [handoff](handoff.json) · [历史v23](status-v23.md)。
+[原24例实用预检v29](status-v29.md) · [逐例](precheck24-cases-v29.json) · [全部候选](precheck24-candidates-v29.json) · [环境](precheck24-environments-v29.json) · [后续最小校准](precheck24-calibration-minimum-v29.md) · [handoff](handoff.json) · [历史v23](status-v23.md)。
 
-当前扩大到原24例实用本地预检。v28为带时间的执行检查点，队列继续；不等待全部精确配置，也不宣称总体预测准确率。
+本轮本地重放结束，按逐例适用范围使用；不宣称24例总体预测准确率。后续新增本地Agent评估统一已配置LongCat，运行前核对并冻结有效配置/费率，沿用同一本累计预算。

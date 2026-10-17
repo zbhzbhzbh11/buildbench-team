@@ -1,0 +1,1405 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "candidate_id": "cysignals-1d850c1b9cf7",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+        "sha256": "e07ae2687906e87fa541073e77008fa56fd0f1373af7cbcfddccf75397ee5da9",
+        "bytes": 1179
+      },
+      "official_expected_buildconfig_sha256": "04667e3e435df446821627646e7f71e325d5c6d9f6000ffd1e06d421810a45b9",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/freeze.json",
+      "sha256": "f0e3c7b25f107fcb7f32bc3f24f8db382c0cd795da421b7e751cc6425c13240f",
+      "bytes": 69604
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/receipt.json",
+      "sha256": "a786f09583c4ce8a884190d16a209073fe4c10f927972d8bfa03ce4a549fb6fc",
+      "bytes": 31626
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "candidate_id": "libbpp-raa-c93d8ebbbb60",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "2e44de490d455900210959447e130e7877b6cb80a2227c8592655c0cf57474b5",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/freeze.json",
+      "sha256": "8625dde9780465ff46795827895362fc2aa5f59e478d630fd1b7bb9d176ba5a2",
+      "bytes": 43525
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/receipt.json",
+      "sha256": "2c2f7d6d24f3f27cce1021f24aa0b1e10cd2d77ee25bf10c7fe5f4ec530be2fe",
+      "bytes": 15863
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "candidate_id": "libbpp-popgen-85faaf6e67f1",
+    "material_dimensions": {
+      "exact_buildconfig": true,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": true,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+      "exact_config_source_used": true,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/freeze.json",
+      "sha256": "d5216bb0bfe58f88b83946c3004f933870b6789fc167f1b58b0d7932873a7791",
+      "bytes": 65596
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/receipt.json",
+      "sha256": "80325604f62ceaccdc3e2d6fd3ec0b4e64804479b922ad61f97f1bb7b4842210",
+      "bytes": 27048
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "candidate_id": "libbpp-seq-a7de8fde3458",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "37b1486448cf6cab07b4fe1b4d5ce6dea40d1284cfcfb9f41eb41c95c1385902",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/freeze.json",
+      "sha256": "29a090735b00c2b23d1f8ebfdbd6cd7093b5f782d3360a8f4e55bc876105b3f5",
+      "bytes": 140767
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/receipt.json",
+      "sha256": "4f36c2a3a923a526181dd05b3e971a6d04d8999a8fb2df164caca934455bfed9",
+      "bytes": 63976
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "candidate_id": "libgnomecanvasmm2.6-0c2a97c67e7f",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+        "sha256": "e07ae2687906e87fa541073e77008fa56fd0f1373af7cbcfddccf75397ee5da9",
+        "bytes": 1179
+      },
+      "official_expected_buildconfig_sha256": "0b71302069208c25d6f94572813deb47d04a94126c51aec9a217c1af1e51d92f",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/freeze.json",
+      "sha256": "980b80e30959691d7dee2b9c0045264d2aed242ef3f76ec9d303d7fc4a5271da",
+      "bytes": 117700
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/receipt.json",
+      "sha256": "a3436e07ddb9b41bc1b697ae4c47ee6521dad396b5a3b78130263d860b49e97c",
+      "bytes": 53418
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "candidate_id": "pyfftw-fb720ac1b6cb",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+        "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+      "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+      "bytes": 55217
+    },
+    "receipt": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/receipt.json",
+      "sha256": "fac988d2be2a4d942a9cf4672134782e1f5b2605a81b3021be7f563fd9570571",
+      "bytes": 30339
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/replay-summary-v27.json",
+      "sha256": "e401b92c3691d0f05dcec4df7ce34bec6af3ae8fbf918e2627cf048e620487f2",
+      "bytes": 2899
+    },
+    "initial_two_then_measured_max_three": false,
+    "correction": null,
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "candidate_id": "python-pysam-35a1024234df",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+        "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "4b264865ff30e0005b14f9d86ba053e8e419392c8792dbddbf8411be65d19939",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/freeze.json",
+      "sha256": "1c9e1ada9b921c2f0ea5735ae841a0372e39f43ff84e5aa73be1a63f108d7d5b",
+      "bytes": 438920
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/receipt.json",
+      "sha256": "2be640aff65a630499ea660396c011222a21562aec849b5f2a0c773aebbea5ad",
+      "bytes": 210745
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "candidate_id": "libbpp-core-27dfa04ad81b",
+    "material_dimensions": {
+      "exact_buildconfig": true,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": true,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+      "exact_config_source_used": true,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/freeze.json",
+      "sha256": "0c9617f9d80b9a555bea81dadaeca0e4657c2f0a2287764a921fa8a2ae48c8cc",
+      "bytes": 166967
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/receipt.json",
+      "sha256": "3ce898941e1b964d1d074a38071bb2f46064b9a0358b3d40bd1330d2345a546a",
+      "bytes": 76538
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "candidate_id": "pyml-c5b51d3a2010",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "0f6bea304d7c4bac4c69ef45198b06b291dd00f025f0f4dedc6afdf187a35b1c",
+        "bytes": 1171
+      },
+      "official_expected_buildconfig_sha256": "afc352987641a9133ed8e237232fb42c1d80d1ee6a6755ee8d447de2153385f7",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Prefer exact libncurses5-dev when libncurses-dev also provides that virtual name. The selected transitional package requires libncurses-dev, retaining both locked versions as seen unpacked/configured in the archived official pyml log. No dependency is removed or upgraded.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/freeze.json",
+      "sha256": "397c4a086da3f432c77a5222c3663c9d5262b52411dd9f35c2b311961f12fbad",
+      "bytes": 49595
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/receipt.json",
+      "sha256": "0c382f1e60295e01c201e55821512627bc246da75d8524dc2e4b3479ebc7d23f",
+      "bytes": 20164
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "candidate_id": "python-reportlab-247126d954b3",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "d79a0890ab39b2f3a76a1ef159b4bbad997052d409853dd0ed4977984266429c",
+        "bytes": 1179
+      },
+      "official_expected_buildconfig_sha256": "013de02e8a511dbef533dfdd8737141ba887601f75ac7129373890c6794bdc8a",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/freeze.json",
+      "sha256": "8ee69efea0f0c4efde73dc85284cca6a91510038b2c458dd4651e89e06a1106b",
+      "bytes": 449950
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/receipt.json",
+      "sha256": "996e2234212d2c019c97730fdc20c4e31e3dd44af11ebf64091736ad8be74173",
+      "bytes": 216723
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "candidate_id": "python-reportlab-b6d70715a9dc",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+        "sha256": "946c6bf4384dc9a01d928aa81bd4442400c687aa83c289f40f4b78a51d7edf5d",
+        "bytes": 1147
+      },
+      "official_expected_buildconfig_sha256": "906803d81f527530393d82ba2e1623b47f53e8e959a8385aeea43745280b468e",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/freeze.json",
+      "sha256": "7baf9ea8863d1ec7555e153cc9f08b20d121efbe90a9bf30f6fb9fd256c9ba80",
+      "bytes": 285108
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/receipt.json",
+      "sha256": "416e3eed1c86e2848242e82186a5bbd4accf0ea58546a179a2a41767760a2644",
+      "bytes": 135189
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "candidate_id": "eegdev-cf30451d38f6",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/case/config/ubuntu-noble-proposed-amd64-buildconfig",
+        "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+        "bytes": 1391
+      },
+      "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+      "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+      "bytes": 180380
+    },
+    "receipt": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+      "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+      "bytes": 90964
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/replay-summary-v27.json",
+      "sha256": "e401b92c3691d0f05dcec4df7ce34bec6af3ae8fbf918e2627cf048e620487f2",
+      "bytes": 2899
+    },
+    "initial_two_then_measured_max_three": false,
+    "correction": null,
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "candidate_id": "esbuild-47d1c4226092",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+        "sha256": "2526e6d9338d52aee4b65922671554239c8a5042291c5d4d7b56d8e062e29f9a",
+        "bytes": 1135
+      },
+      "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+        "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+        "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+      "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+      "bytes": 151463
+    },
+    "receipt": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/receipt.json",
+      "sha256": "685799f85f88ef0f8ad27138ed470a26c691b402387e92dc4f6bcef6ef0d5b84",
+      "bytes": 73457
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/replay-summary-v27.json",
+      "sha256": "e401b92c3691d0f05dcec4df7ce34bec6af3ae8fbf918e2627cf048e620487f2",
+      "bytes": 2899
+    },
+    "initial_two_then_measured_max_three": false,
+    "correction": null,
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "candidate_id": "core-b7bbe4302ecd",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+      "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+      "bytes": 414854
+    },
+    "receipt": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+      "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+      "bytes": 203280
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/replay-summary-v27.json",
+      "sha256": "e401b92c3691d0f05dcec4df7ce34bec6af3ae8fbf918e2627cf048e620487f2",
+      "bytes": 2899
+    },
+    "initial_two_then_measured_max_three": false,
+    "correction": null,
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "candidate_id": "rust-blake3-596cc32d0985",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "229dfff2c7cfa94df681930507f5175db4661605260a7078fc04345e12789cf5",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/freeze.json",
+      "sha256": "d469f857e732bb468726cc21019b163c1f8c5977163f08f8721e5ed59bc3dc3e",
+      "bytes": 67009
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/receipt.json",
+      "sha256": "97f8593f9cac806a98563b45dbdb4509c270f03f16eb438706ec9efab184a73b",
+      "bytes": 27676
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "candidate_id": "node-re2-0dd38584d585",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+        "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+        "bytes": 1146
+      },
+      "official_expected_buildconfig_sha256": "8e53d1928e230702cd0ad24e2b10f7f8635d3b4e50ef240f25b30ffa964ef835",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/freeze.json",
+      "sha256": "2015501cae35727f768739e07e2e996654fd85bee77e95b923067f17a7fc9b4b",
+      "bytes": 100264
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/receipt.json",
+      "sha256": "b087f7c46fab1abe2a16d77ec1741bffa794e54cc98edb6d5e45b8f350e3e9a0",
+      "bytes": 44327
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "candidate_id": "lib2geom-06eed86b67cf",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+        "sha256": "85aa0a32fa33065374c6dbf675f0c72d31ee1ca9a16e164edd6e48e8514defad",
+        "bytes": 1201
+      },
+      "official_expected_buildconfig_sha256": "fe7559725d17abd5db8d9037955fb0968bac0f562ee8faee146f2142190456d9",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/freeze.json",
+      "sha256": "faeee378569ea3bd740fc7d32e6b11fb30652d798cd3b4c559ebfb4b7cd9054e",
+      "bytes": 257724
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/receipt.json",
+      "sha256": "87f3a56adbd1f6b5fe715f4c679dbb7e466498e8a253bdfb6a374a1be5a333bd",
+      "bytes": 118927
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "candidate_id": "r-cran-digest-27024132cd4a",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+        "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "bytes": 1154
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+        "sha256": "85aa0a32fa33065374c6dbf675f0c72d31ee1ca9a16e164edd6e48e8514defad",
+        "bytes": 1201
+      },
+      "official_expected_buildconfig_sha256": "2a8688047d25e0f545201e2aaf9573152df90ef54e50f0fde7328944952e7778",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/freeze.json",
+      "sha256": "dd049f3ba44100734f3dc2f2f185195e8f9cec5820f565318fd2a72b626a92e0",
+      "bytes": 68761
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/receipt.json",
+      "sha256": "cd66e2a846aa92a5a9026e3cbad893d4052013260484c5a233be5f7993be9481",
+      "bytes": 28813
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "candidate_id": "sedlex-07b88e36c220",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+        "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+        "bytes": 1391
+      },
+      "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+      "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+      "bytes": 44257
+    },
+    "receipt": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+      "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+      "bytes": 21552
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/replay-summary-v27.json",
+      "sha256": "e401b92c3691d0f05dcec4df7ce34bec6af3ae8fbf918e2627cf048e620487f2",
+      "bytes": 2899
+    },
+    "initial_two_then_measured_max_three": false,
+    "correction": null,
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "candidate_id": "python-jellyfish-83ae726cbb78",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "official_expected_buildconfig_sha256": "215391564f2735377cca4af36a2fc8cff8dd3e52da3c3087d7d4b5c97780a605",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/freeze.json",
+      "sha256": "91f57b6d48652569c70d3715d9af8c76bc019d3c91904203be78042dc1dcecaa",
+      "bytes": 52524
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/receipt.json",
+      "sha256": "6509ac546864d5f7a5b989addaa1961bb9f0d1b704c78a735aa260294c5ea3df",
+      "bytes": 21833
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "candidate_id": "lua-struct-e446c1cb600b",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/case/config/ubuntu-oracular-proposed-arm64-buildconfig",
+        "sha256": "a8826ffe7ae439e1a3ce8d21702ec5af587851b3fe65ae8d067b6c38a51736f1",
+        "bytes": 1382
+      },
+      "official_expected_buildconfig_sha256": "0999598f003733b144cd451da8a9b14f34747933b441be81fa168825d743539f",
+      "exact_config_source_used": false,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed noble template distribution macros changed to oracular; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/freeze.json",
+      "sha256": "df93814256ec7bd0e24c35cdc8aa86c018b12b8940351a77da07814c2ef6420f",
+      "bytes": 32179
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/receipt.json",
+      "sha256": "aa49a6c45760dbb091eed568ecf96957d1736242449edbcb216e3c4d0f2b54e6",
+      "bytes": 11846
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "candidate_id": "libunwind-e9f290348328",
+    "material_dimensions": {
+      "exact_buildconfig": true,
+      "exact_manifest": true,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": true,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/home/han/buildbench-alignment-cache/shared-config-by-sha256/9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+        "sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+        "bytes": 1986
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/case/config/ubuntu-plucky-proposed-arm64-buildconfig",
+        "sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+        "bytes": 1986
+      },
+      "official_expected_buildconfig_sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+      "exact_config_source_used": true,
+      "manifest_kind": "exact",
+      "official_hash_not_modified": true,
+      "deltas": [],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/freeze.json",
+      "sha256": "676832c7cdc58041e439232d7e669abd10cb5aab9264a0cd1af566c1e416f83a",
+      "bytes": 439575
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/receipt.json",
+      "sha256": "2b952bf26976d4b3e4e6dd1d696fd4e48cafbd15a9860f06f081d80d5a118b14",
+      "bytes": 211075
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "candidate_id": "kdsoap-b4fa0f68d5ce",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": false,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/case/config/ubuntu-questing-proposed-arm64-buildconfig",
+        "sha256": "3d391184adc738b8b13b6e892aa5ad773440f568ea42798efa34a943d2e68107",
+        "bytes": 1357
+      },
+      "official_expected_buildconfig_sha256": "f8fd0239cfc34809bd536c300837a18f92968b31ecf5e40c09337df431a8c9e4",
+      "exact_config_source_used": false,
+      "manifest_kind": "derived from official catalog build fields and source package identity; artifact wildcard is not claimed to match unknown official expected artifact list",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed noble template distribution macros changed to questing; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/freeze.json",
+      "sha256": "c8197475168b2cb9789f483f2d1a1cf5af063f5bd128248d634cc1df11388d3e",
+      "bytes": 200500
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/receipt.json",
+      "sha256": "f1e22a7bd6730dd84f25eb2dac344e2e9c631998dfb3400557da3d06095f7d0d",
+      "bytes": 96437
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "candidate_id": "xsimd-f8500642f49b",
+    "material_dimensions": {
+      "exact_buildconfig": false,
+      "exact_manifest": false,
+      "dependency_pool": "verified_bytes_and_package_version_arch",
+      "strict_agent_run_allowed_unchanged": false,
+      "local_experiment_does_not_expand_strict_gate": true
+    },
+    "current_profile": {
+      "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+      "buildconfig_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+        "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+        "bytes": 1400
+      },
+      "buildconfig_actual": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/case/config/ubuntu-resolute-proposed-arm64-buildconfig",
+        "sha256": "e28b15f6a182c3183b5edb1c72abe6a26496f2e6c0958fbfcf2b95478e8808b0",
+        "bytes": 1357
+      },
+      "official_expected_buildconfig_sha256": "971b2e4909760095a6427e9083f7ffca32df82aea12551cb774c339729958607",
+      "exact_config_source_used": false,
+      "manifest_kind": "derived from official catalog build fields and source package identity; artifact wildcard is not claimed to match unknown official expected artifact list",
+      "official_hash_not_modified": true,
+      "deltas": [
+        "Borrowed noble template distribution macros changed to resolute; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "limits": [
+        "exact Case buildconfig unavailable",
+        "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+      ]
+    },
+    "freeze": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/freeze.json",
+      "sha256": "a1b14eb0d3a9170447fda786469499c54cb13f6586540a0c224ce7215239431b",
+      "bytes": 152893
+    },
+    "receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/receipt.json",
+      "sha256": "0c97dd5a621a7142247e395527e4ac96bfaac28cb6f3742769b94e83732077a3",
+      "bytes": 70258
+    },
+    "complete_source_verdict": true,
+    "strict_gate_not_modified": true,
+    "resource_policy": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    "initial_two_then_measured_max_three": true,
+    "correction": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    "no_runtime_parity_inferred_from_material_presence": true
+  }
+]

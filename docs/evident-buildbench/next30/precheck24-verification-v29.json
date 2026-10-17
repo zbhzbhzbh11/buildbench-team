@@ -1,0 +1,1503 @@
+{
+  "at_utc": "2026-10-17T09:36:05.211890+00:00",
+  "verified_unique_file_identities": 287,
+  "current_cases": 24,
+  "unique_candidates": 28,
+  "strict_agent_gates_and_historical_model_results_unchanged": true,
+  "source_dsc_attachments_clean_tree_and_execution_bindings_verified": true,
+  "red_green_proofs": {
+    "bootstrap-green-v1.log": {
+      "tests": 2,
+      "success": true
+    },
+    "bootstrap-green-v3.log": {
+      "tests": 3,
+      "success": true
+    },
+    "bootstrap-green-v4.log": {
+      "tests": 4,
+      "success": true
+    },
+    "bootstrap-green-v5.log": {
+      "tests": 5,
+      "success": true
+    },
+    "bootstrap-green-v6.log": {
+      "tests": 6,
+      "success": true
+    },
+    "bootstrap-green-v6-shared.log": {
+      "tests": 7,
+      "success": true
+    },
+    "installed-audit-green-v2.log": {
+      "tests": 1,
+      "success": true
+    },
+    "bootstrap-red-v2.log": {
+      "failures_or_subfailures": 2,
+      "expected_red": true
+    },
+    "ncurses-red-v1.log": {
+      "failures_or_subfailures": 1,
+      "expected_red": true
+    },
+    "support-red-v1.log": {
+      "failures_or_subfailures": 3,
+      "expected_red": true
+    },
+    "bash-completion-red-v1.log": {
+      "failures_or_subfailures": 2,
+      "expected_red": true
+    },
+    "jpeg-shared-red-v1.log": {
+      "failures_or_subfailures": 2,
+      "expected_red": true
+    },
+    "installed-audit-red-v1.log": {
+      "failures_or_subfailures": 1,
+      "expected_red": true
+    }
+  },
+  "snapshots_match_executed_or_analysis_bytes": true,
+  "no_live_case_workers": true,
+  "budget_identity_unchanged": true,
+  "all_checks_passed": true,
+  "checked_files": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+      "sha256": "5989e9cd26bc296cd3ae446a3561c30df396186a0d6b1e016e1e8641cfe47936",
+      "bytes": 26283
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+      "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+      "bytes": 13114
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+      "sha256": "638800cd0c768192f9787c7f9641c1f2124c39c935f10946e729c1e1ac84b37b",
+      "bytes": 12241
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+      "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+      "bytes": 6350
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+      "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+      "bytes": 8930
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/receipt.json",
+      "sha256": "a786f09583c4ce8a884190d16a209073fe4c10f927972d8bfa03ce4a549fb6fc",
+      "bytes": 31626
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/freeze.json",
+      "sha256": "f0e3c7b25f107fcb7f32bc3f24f8db382c0cd795da421b7e751cc6425c13240f",
+      "bytes": 69604
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/obs-results/build.log",
+      "sha256": "6d73a2b9b09fb44ca5f916145be83174d833d5c61e84b4806469bf28dd0d37e1",
+      "bytes": 121255
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+      "bytes": 1154
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+      "sha256": "e07ae2687906e87fa541073e77008fa56fd0f1373af7cbcfddccf75397ee5da9",
+      "bytes": 1179
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/cysignals-1d850c1b9cf7/original-attestation/source-identity.json",
+      "bytes": 22350,
+      "sha256": "b224307477cdc5ddd6dc9e1599f5c220cfd0016423ef38532ccca9fe211b7e70"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/cysignals-1d850c1b9cf7/attestation/source-identity.json",
+      "bytes": 22322,
+      "sha256": "ef6c922ab1db84adb2a55a61a4a41172d591b6f423a868757bc6cbd470acb1f2"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T214604Z-launchpad-focal-arm64-amd64-cysignals-efa90da21cf9.log",
+      "sha256": "c603bc8f5affd6419186116bace57e2c03095dc033267a5bb86138b26ae5e1e3",
+      "bytes": 165262
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+      "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+      "bytes": 19648767
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+      "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+      "bytes": 921
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/cysignals-1d850c1b9cf7/official-contract.json",
+      "sha256": "6f92db3bed834908318153353bb2b7aabda7639a4b20f7292402e1165cb84a9c",
+      "bytes": 79545
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v1/receipt.json",
+      "sha256": "adbb763238130f1d9d45a75fa45d5cb4a7b099de510c2f6aef8acbd723d53b8f",
+      "bytes": 26780
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/cysignals-1d850c1b9cf7-practical-v1/freeze.json",
+      "sha256": "6f67c8c530316823fc1a052a10ad1784c9c087e2077a5194b6f3c5413c8e702f",
+      "bytes": 69438
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/receipt.json",
+      "sha256": "a3436e07ddb9b41bc1b697ae4c47ee6521dad396b5a3b78130263d860b49e97c",
+      "bytes": 53418
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/freeze.json",
+      "sha256": "980b80e30959691d7dee2b9c0045264d2aed242ef3f76ec9d303d7fc4a5271da",
+      "bytes": 117700
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/obs-results/build.log",
+      "sha256": "55c2e1c26177c1d8d77ddffc0471b2d17135bc79ead6d20c4bbe829275f30c97",
+      "bytes": 378277
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+      "sha256": "e07ae2687906e87fa541073e77008fa56fd0f1373af7cbcfddccf75397ee5da9",
+      "bytes": 1179
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libgnomecanvasmm2.6-0c2a97c67e7f/original-attestation/source-identity.json",
+      "bytes": 44018,
+      "sha256": "028a3ae6dd71f3a1829cc70dae1abf3190b64f1b58e36238f5ad2b718bb4a253"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libgnomecanvasmm2.6-0c2a97c67e7f/attestation/source-identity.json",
+      "bytes": 43990,
+      "sha256": "2f885a1e13e08ad597110a8e1db2495fe67206df7cd0f409dc1186aee9347c36"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215301Z-launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203.log",
+      "sha256": "8c9d11b2349d1135b1a077407bba7323dc6fe08691425b80a27e18df7587ce43",
+      "bytes": 262144
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-build.log",
+      "sha256": "3e82633d188c264a540117eb739c94392fcb38cf41b986f08c7306c5f9e2188b",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libgnomecanvasmm2.6-0c2a97c67e7f/official-contract.json",
+      "sha256": "d7d0f205b0cbe187ad55974990668b2cfc9ee0b2aa297aee6cef2b8d33813db9",
+      "bytes": 108719
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v1/receipt.json",
+      "sha256": "6f53052840d97d1f83184ed253955edd474d16757488ffe337430a023b500467",
+      "bytes": 49773
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libgnomecanvasmm2.6-0c2a97c67e7f-practical-v1/freeze.json",
+      "sha256": "ecf7441c01f47d9fc0acbda0a30b923fa42605741264983a59656aab7b5350ca",
+      "bytes": 117535
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/receipt.json",
+      "sha256": "2be640aff65a630499ea660396c011222a21562aec849b5f2a0c773aebbea5ad",
+      "bytes": 210745
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/freeze.json",
+      "sha256": "1c9e1ada9b921c2f0ea5735ae841a0372e39f43ff84e5aa73be1a63f108d7d5b",
+      "bytes": 438920
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/obs-results/build.log",
+      "sha256": "a132b7fd356f3617ded1947f159413a0681b4deb5ed28f646139b1d6a35994f4",
+      "bytes": 433828
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-pysam-35a1024234df-practical-v1/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+      "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-pysam-35a1024234df/original-attestation/source-identity.json",
+      "bytes": 192380,
+      "sha256": "c25ece48eddca2e0785ff3dc1085c8979b0fa557184db3a90a8d0157d8c08653"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-pysam-35a1024234df/attestation/source-identity.json",
+      "bytes": 192352,
+      "sha256": "04adab9a789560e496034a7eec2c81bbd920ce776745d837d006f016234704d0"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4.log",
+      "sha256": "dcaa3c6494bd331d91ec18b035f30085733a6ae83217cfb442e6f4e24b76dac1",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-pysam-35a1024234df/official-contract.json",
+      "sha256": "fd8be3481f36d650ff9924429c9ef5ce65e24cfd30c4f332245e43e14e9402d1",
+      "bytes": 82464
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/receipt.json",
+      "sha256": "b087f7c46fab1abe2a16d77ec1741bffa794e54cc98edb6d5e45b8f350e3e9a0",
+      "bytes": 44327
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/freeze.json",
+      "sha256": "2015501cae35727f768739e07e2e996654fd85bee77e95b923067f17a7fc9b4b",
+      "bytes": 100264
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/obs-results/build.log",
+      "sha256": "b0c0df0a0393d141ee51909db5a0660840728469cfc0ad253e93be56b5c8eeaf",
+      "bytes": 42776
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/node-re2-0dd38584d585-practical-v1/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/node-re2-0dd38584d585/original-attestation/source-identity.json",
+      "bytes": 36294,
+      "sha256": "fbb676c096ac78172d0fdb23c0a8a7cd8b064ec2a614999157c059f1abcec418"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/node-re2-0dd38584d585/attestation/source-identity.json",
+      "bytes": 36265,
+      "sha256": "2809146176ad232ca97b61f3d593ddcd5b4acdc09ce26083603d0b3c158173db"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-node-re2-836a739b9d33.log",
+      "sha256": "95cadd9189b8d3fa394556e876f16077153a35ff3178d5665bc2cbdaab2725b9",
+      "bytes": 98649
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/node-re2-0dd38584d585/official-contract.json",
+      "sha256": "871265e589ac9c4c6097bd09881f7dca0946a4fe08f0ad4e6bca57c0a8afeba7",
+      "bytes": 81674
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/receipt.json",
+      "sha256": "97f8593f9cac806a98563b45dbdb4509c270f03f16eb438706ec9efab184a73b",
+      "bytes": 27676
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/freeze.json",
+      "sha256": "d469f857e732bb468726cc21019b163c1f8c5977163f08f8721e5ed59bc3dc3e",
+      "bytes": 67009
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/obs-results/build.log",
+      "sha256": "9c46f0d6032d19c27701f79fbd951664a4d8e458ff2420b521ac2a9ef9b4e75f",
+      "bytes": 91651
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/rust-blake3-596cc32d0985-practical-v1/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/rust-blake3-596cc32d0985/original-attestation/source-identity.json",
+      "bytes": 21626,
+      "sha256": "c9b5b6d3de2c0f6ee1dc54ee50ca380061e10fdd8732ad09b7ce407b5c871db0"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/rust-blake3-596cc32d0985/attestation/source-identity.json",
+      "bytes": 21600,
+      "sha256": "2f3ae590a87776aab386ec9945e5ca241ed2e8dee55e9979d21c2cbae5068a39"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be.log",
+      "sha256": "bb23804aa0e722a3383874fdc500dc9372c28153cfbce33a6c8061c09f2755a1",
+      "bytes": 136151
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/rust-blake3-596cc32d0985/official-contract.json",
+      "sha256": "7b2305a6a8ce32b7403aa4750f0c907a852137147a1de95b9134d559c3856632",
+      "bytes": 65795
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/receipt.json",
+      "sha256": "3ce898941e1b964d1d074a38071bb2f46064b9a0358b3d40bd1330d2345a546a",
+      "bytes": 76538
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/freeze.json",
+      "sha256": "0c9617f9d80b9a555bea81dadaeca0e4657c2f0a2287764a921fa8a2ae48c8cc",
+      "bytes": 166967
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/obs-results/build.log",
+      "sha256": "91e3427e4347f625189cbbd9a9b6b6f5efc5a248e4cb1c423c83b72a0627f145",
+      "bytes": 243252
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+      "bytes": 1154
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-core-27dfa04ad81b-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-core-27dfa04ad81b/original-attestation/source-identity.json",
+      "bytes": 66799,
+      "sha256": "35e6a83f4e18c6c655cb424fbccca373e30014a72ff47d5baaf04fe0ca39f95c"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-core-27dfa04ad81b/attestation/source-identity.json",
+      "bytes": 66766,
+      "sha256": "958c34ede51fc51b20938b9064fa4481584c2bf279e5676c5dc7dee88022b125"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-page-build-fragment.log",
+      "sha256": "a414bdeafac5b935d4d9b5c9d264e8a6c685aa9049b2ca0c637aec68750a560a",
+      "bytes": 262144
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+      "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+      "bytes": 19637575
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+      "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+      "bytes": 2392
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-core-27dfa04ad81b/official-contract.json",
+      "sha256": "62f96ff6df230305b36c3307a62e03399b0eecc5036af6faf7c81995b11c344c",
+      "bytes": 58215
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/receipt.json",
+      "sha256": "80325604f62ceaccdc3e2d6fd3ec0b4e64804479b922ad61f97f1bb7b4842210",
+      "bytes": 27048
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/freeze.json",
+      "sha256": "d5216bb0bfe58f88b83946c3004f933870b6789fc167f1b58b0d7932873a7791",
+      "bytes": 65596
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/obs-results/build.log",
+      "sha256": "cce0827ae7663be1c14127102ff5ce49643c2bcd9405896f5b81868083802331",
+      "bytes": 89372
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/buildbench-alignment-cache/recovered-original-config/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+      "bytes": 1154
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-popgen-85faaf6e67f1-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-popgen-85faaf6e67f1/original-attestation/source-identity.json",
+      "bytes": 22078,
+      "sha256": "34dc4d1ef335029a633e854dbad2efb438c44adad9f72e86a0f3be64901683ce"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-popgen-85faaf6e67f1/attestation/source-identity.json",
+      "bytes": 22050,
+      "sha256": "c4658c9691ac9208219a6900035086f52446ee0382ff881377a5d83d9974235a"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T181848Z-launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824.log",
+      "sha256": "27de6abc9139f12f7c58d6560bee8dea58031260b9dc0c528f65289b2d61901f",
+      "bytes": 132202
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+      "sha256": "a0e9f6dba038e509491645bf13a8a294dd554ea6af46d38bb5429f4a10bba0fe",
+      "bytes": 132202
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-detail.txt",
+      "sha256": "8e528846291d5796c6664215c89c3264403d01bb2364cc2200203bf3d5a93d98",
+      "bytes": 158600
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-build.log",
+      "sha256": "169847e2fd03e6935cdc5c76d36d7e10468388e6a54f0598d56373463bbb8b4d",
+      "bytes": 132202
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-popgen-85faaf6e67f1/official-contract.json",
+      "sha256": "3f33fa1fb920ee27d922b112aadba34b56b393c2545e7f7ea735788318c141df",
+      "bytes": 59159
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/receipt.json",
+      "sha256": "2c2f7d6d24f3f27cce1021f24aa0b1e10cd2d77ee25bf10c7fe5f4ec530be2fe",
+      "bytes": 15863
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/freeze.json",
+      "sha256": "8625dde9780465ff46795827895362fc2aa5f59e478d630fd1b7bb9d176ba5a2",
+      "bytes": 43525
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/obs-results/build.log",
+      "sha256": "3926c0d0354fc81277d0fca4e9d1841a37283f891d9a676b2f7f097b37822a0b",
+      "bytes": 45407
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/original-attestation/source-identity.json",
+      "bytes": 9466,
+      "sha256": "bf64734beacd971619bd9635831859d425e49ecf47ef29326177ad560409e3f6"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/attestation/source-identity.json",
+      "bytes": 9434,
+      "sha256": "67398f5aea8c10950156f8416259ec760b2eca13b2c6a8c2ae8aad66612dad6f"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0.log",
+      "sha256": "0a7c3351379ea13641971fa66933eaf7f7b5fbedbfb09736f58f3e5705ee614a",
+      "bytes": 92781
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-page-build-fragment.log",
+      "sha256": "02caa4fed4dc7ac23307a26ef296d000d055af7fbce307911713dab6354fdddb",
+      "bytes": 92781
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-build.log",
+      "sha256": "bc1636144d18f080d0180d35d44ada458ffd116723709b8b1573d936c60ace18",
+      "bytes": 92781
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/official-contract.json",
+      "sha256": "f8da477ed1f61c9b6bf613b3cf51f07af34a3d5101825c9c008b8b7c1d3ce2bd",
+      "bytes": 60152
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/receipt.json",
+      "sha256": "4f36c2a3a923a526181dd05b3e971a6d04d8999a8fb2df164caca934455bfed9",
+      "bytes": 63976
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/freeze.json",
+      "sha256": "29a090735b00c2b23d1f8ebfdbd6cd7093b5f782d3360a8f4e55bc876105b3f5",
+      "bytes": 140767
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/obs-results/build.log",
+      "sha256": "1d2057447c3edbf3121918631b0c468ce33bd8a83a4ece5a31a9d92dd3b27d7b",
+      "bytes": 168712
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-seq-a7de8fde3458-practical-v1/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+      "bytes": 1146
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-seq-a7de8fde3458/original-attestation/source-identity.json",
+      "bytes": 57034,
+      "sha256": "932375163f93d48ade5901ba2737407e396e267d9eec9bcffeaa52a950693549"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-seq-a7de8fde3458/attestation/source-identity.json",
+      "bytes": 57006,
+      "sha256": "76f9c5cde22eafefc611cce6fc4c1ee7fc4297f1da55bfd8353f02831b6ed909"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502.log",
+      "sha256": "51c86c1a616dee2c4ab322bf1e9d0aebcc185094f89755947cf7caf2d659cb48",
+      "bytes": 209266
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-page-build-fragment.log",
+      "sha256": "976d86bc2fc3a6b529531b5defc29d1386f69d62744c5c7a078c5b6453f46f34",
+      "bytes": 209266
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502-build.log",
+      "sha256": "9e0433e56e391fb1030bbb9f5150f38cd202836e3f85cfc853666b3698626ce2",
+      "bytes": 209266
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-seq-a7de8fde3458/official-contract.json",
+      "sha256": "42f70cde29aa782c6f7ede15190c9745bf4ee9fcd378f330e522e7dabaf92bd0",
+      "bytes": 58356
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/receipt.json",
+      "sha256": "0c382f1e60295e01c201e55821512627bc246da75d8524dc2e4b3479ebc7d23f",
+      "bytes": 20164
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/freeze.json",
+      "sha256": "397c4a086da3f432c77a5222c3663c9d5262b52411dd9f35c2b311961f12fbad",
+      "bytes": 49595
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/obs-results/build.log",
+      "sha256": "f0d05ed9faac323658b36436a3f43a398e247662f4192b9003052e820693c6c1",
+      "bytes": 35943
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v3/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "0f6bea304d7c4bac4c69ef45198b06b291dd00f025f0f4dedc6afdf187a35b1c",
+      "bytes": 1171
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/pyml-c5b51d3a2010/original-attestation/source-identity.json",
+      "bytes": 12881,
+      "sha256": "c7a78881437a82e51232ff4edf0f1c205475e49d488ab4fcd6e16a7b1ba2ac13"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/pyml-c5b51d3a2010/attestation/source-identity.json",
+      "bytes": 13426,
+      "sha256": "844bd9711a63370389d1ec876142e9040768304321eb6bde9d2c0aa6f76668e3"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-jammy-arm64-amd64-pyml-d615cc69fb95.log",
+      "sha256": "d6cd4553ff3272121ee45d31d6b9c0cc4e16c1df2e0c8560aebc03957f9904bb",
+      "bytes": 81964
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/pyml-c5b51d3a2010/official-contract.json",
+      "sha256": "cf2b079456e2be71ef796825568d937231056386e96e277a8cfc13955f1ae17c",
+      "bytes": 66634
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v1/receipt.json",
+      "sha256": "21269815f14b29cf372004b2fde58962aadd4051b15a5775e89065f21339ebb2",
+      "bytes": 17130
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/pyml-c5b51d3a2010-practical-v1/freeze.json",
+      "sha256": "eb673b87f4ffb2486206353af36316ea20e4d3e3b90c502ce9d5b3b7e97f4cc0",
+      "bytes": 49313
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/receipt.json",
+      "sha256": "996e2234212d2c019c97730fdc20c4e31e3dd44af11ebf64091736ad8be74173",
+      "bytes": 216723
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/freeze.json",
+      "sha256": "8ee69efea0f0c4efde73dc85284cca6a91510038b2c458dd4651e89e06a1106b",
+      "bytes": 449950
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/obs-results/build.log",
+      "sha256": "e3c259296da348e94f63acda4abb80ea6ba09694620b4d7ba546e51899c98a99",
+      "bytes": 201056
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-247126d954b3-practical-v3/case/config/ubuntu-jammy-proposed-amd64-buildconfig",
+      "sha256": "d79a0890ab39b2f3a76a1ef159b4bbad997052d409853dd0ed4977984266429c",
+      "bytes": 1179
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-247126d954b3/original-attestation/source-identity.json",
+      "bytes": 197709,
+      "sha256": "dca2f08b4acdc0e221bc4138a79952fbf982e194d83a8df1e0f6bda9c1b6cc05"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-247126d954b3/attestation/source-identity.json",
+      "bytes": 197681,
+      "sha256": "1d489271d3dffcdaf34e5f432293ece3a53dbdd9895c6719e609ba84aa4bc69d"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3.log",
+      "sha256": "13580a87069f9e56bfd792ecb7b6d5b71d65a564f9257238fb7fc2cb956119fa",
+      "bytes": 256054
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-247126d954b3/official-contract.json",
+      "sha256": "f602d6f430ccf82aa11013d8a395840234130ea2ac14aa78648353d1f2907443",
+      "bytes": 83426
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/receipt.json",
+      "sha256": "87f3a56adbd1f6b5fe715f4c679dbb7e466498e8a253bdfb6a374a1be5a333bd",
+      "bytes": 118927
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/freeze.json",
+      "sha256": "faeee378569ea3bd740fc7d32e6b11fb30652d798cd3b4c559ebfb4b7cd9054e",
+      "bytes": 257724
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/obs-results/build.log",
+      "sha256": "cf2fa10d6425bfcbdb5271a883850803d00e326b16d27f84b6724bdda8e13764",
+      "bytes": 2019812
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v6/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+      "sha256": "85aa0a32fa33065374c6dbf675f0c72d31ee1ca9a16e164edd6e48e8514defad",
+      "bytes": 1201
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lib2geom-06eed86b67cf/original-attestation/source-identity.json",
+      "bytes": 107386,
+      "sha256": "8cfcce12dcb3ca69ac0aa7af1c0c4fb56aa66f3134385522da04d560df8f15da"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lib2geom-06eed86b67cf/attestation/source-identity.json",
+      "bytes": 108673,
+      "sha256": "cee5f5de29a8fdb7c87003b884b10bcedbd6f7cef5b27f7bc74ec4dcf48648cf"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-page-build-fragment.log",
+      "sha256": "2bf9cffcdf3d05530016d265d96f0f470ce4ff323851f06185a88a152099bcd5",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lib2geom-06eed86b67cf/official-contract.json",
+      "sha256": "4e5a2ed6ef1e681918ccb52a3d9991b94a34b80080ee50ae85271b4d6a341dc6",
+      "bytes": 124442
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v3/receipt.json",
+      "sha256": "b7a5c0a8320d55a792e1c287d489c885d8b6781a49c9b75e8301ea47e81edfd1",
+      "bytes": 118167
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lib2geom-06eed86b67cf-practical-v3/freeze.json",
+      "sha256": "7a3b4ef4d0636ef9121597bfaac699b31c163fc24ac1c1e23c7872635b1633af",
+      "bytes": 257373
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/receipt.json",
+      "sha256": "416e3eed1c86e2848242e82186a5bbd4accf0ea58546a179a2a41767760a2644",
+      "bytes": 135189
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/freeze.json",
+      "sha256": "7baf9ea8863d1ec7555e153cc9f08b20d121efbe90a9bf30f6fb9fd256c9ba80",
+      "bytes": 285108
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/obs-results/build.log",
+      "sha256": "6823fee03f35486651e29302223cbf3673d70c7df01f69a56274deca9966c516",
+      "bytes": 94602
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-reportlab-b6d70715a9dc-practical-v1/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+      "sha256": "946c6bf4384dc9a01d928aa81bd4442400c687aa83c289f40f4b78a51d7edf5d",
+      "bytes": 1147
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-b6d70715a9dc/original-attestation/source-identity.json",
+      "bytes": 121485,
+      "sha256": "e3a742ac117f4162e009c357712e4f7b927acdb962cc4e4e251b1e1aebb96045"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-b6d70715a9dc/attestation/source-identity.json",
+      "bytes": 121455,
+      "sha256": "d45eb47ed80407f6b02aa0fd7e318e899617a03a65e1cbf2721a86abad915ed2"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215657Z-launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a.log",
+      "sha256": "5db82bca24880e118a4596fc55447a968120ae681ee6bc881ed70e122f5c8db4",
+      "bytes": 147419
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-reportlab-b6d70715a9dc/official-contract.json",
+      "sha256": "25417cef22ef4a5b3d33bfd878ee33d2798bf1947450dd1806d80b52b7afd01e",
+      "bytes": 79245
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/receipt.json",
+      "sha256": "cd66e2a846aa92a5a9026e3cbad893d4052013260484c5a233be5f7993be9481",
+      "bytes": 28813
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/freeze.json",
+      "sha256": "dd049f3ba44100734f3dc2f2f185195e8f9cec5820f565318fd2a72b626a92e0",
+      "bytes": 68761
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/obs-results/build.log",
+      "sha256": "9874de098d73d30406e7d990be164b1b59ae712e1c4f7514189004004701b57d",
+      "bytes": 46955
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v6/case/config/ubuntu-mantic-proposed-arm64-buildconfig",
+      "sha256": "85aa0a32fa33065374c6dbf675f0c72d31ee1ca9a16e164edd6e48e8514defad",
+      "bytes": 1201
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/r-cran-digest-27024132cd4a/original-attestation/source-identity.json",
+      "bytes": 20965,
+      "sha256": "d8688859e22628804a6f5194b3519849f229ffa130caf2f91e4d78457ad4e280"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/r-cran-digest-27024132cd4a/attestation/source-identity.json",
+      "bytes": 22056,
+      "sha256": "8a6603d339df62e4be31fc5f488b22df7f68ba4d21cfaeae623ccf97afe524db"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215657Z-launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f.log",
+      "sha256": "0bf56160f2a7266a89f6c42878c75c3581dc424fd97596a5380dd7491ccfc126",
+      "bytes": 106181
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/r-cran-digest-27024132cd4a/official-contract.json",
+      "sha256": "2bbd0fa27654f78395d5df0a468a3b29960c5c68170bba2b5b5c9141fa8fc772",
+      "bytes": 93008
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v3/receipt.json",
+      "sha256": "b5045350395887a27f3ec9932ae02f1955425ae9ad1fa7c112b0a3a5a5e77919",
+      "bytes": 26405
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/r-cran-digest-27024132cd4a-practical-v3/freeze.json",
+      "sha256": "a8a32c8e67d2e95cac46031456e8d2c608396b279efa2de86e7b820148b6e672",
+      "bytes": 68410
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/receipt.json",
+      "sha256": "6509ac546864d5f7a5b989addaa1961bb9f0d1b704c78a735aa260294c5ea3df",
+      "bytes": 21833
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/freeze.json",
+      "sha256": "91f57b6d48652569c70d3715d9af8c76bc019d3c91904203be78042dc1dcecaa",
+      "bytes": 52524
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/obs-results/build.log",
+      "sha256": "35d8a55335806856c93515775f8f572b12fbc5d91c93fa695a5f9bb502463771",
+      "bytes": 128410
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+      "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+      "bytes": 1400
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/python-jellyfish-83ae726cbb78-practical-v1/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+      "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+      "bytes": 1400
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-jellyfish-83ae726cbb78/original-attestation/source-identity.json",
+      "bytes": 14937,
+      "sha256": "b8bd5aa65e9da1480526504063a6723490a4bfb3826b17adb5135daf3282545d"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-jellyfish-83ae726cbb78/attestation/source-identity.json",
+      "bytes": 14908,
+      "sha256": "a953ba96bfcdc22f55d92a919da7c322a94f1a2923726db97b75c5b0b238833c"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736.log",
+      "sha256": "a1df72684ab63dbba21b1b9510a6cb90d28ec7013f219b4ba781e27c6d008ab3",
+      "bytes": 137698
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/python-jellyfish-83ae726cbb78/official-contract.json",
+      "sha256": "59030ba89670919873151f4dbf177dea84e5db4be0d013de17c782fac6d4fb3e",
+      "bytes": 75459
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/receipt.json",
+      "sha256": "aa49a6c45760dbb091eed568ecf96957d1736242449edbcb216e3c4d0f2b54e6",
+      "bytes": 11846
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/freeze.json",
+      "sha256": "df93814256ec7bd0e24c35cdc8aa86c018b12b8940351a77da07814c2ef6420f",
+      "bytes": 32179
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/obs-results/build.log",
+      "sha256": "99d78a6b2e2d35fd03a68d468e322278171409b6047def543bc36834cbcc10a2",
+      "bytes": 128626
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v4/case/config/ubuntu-oracular-proposed-arm64-buildconfig",
+      "sha256": "a8826ffe7ae439e1a3ce8d21702ec5af587851b3fe65ae8d067b6c38a51736f1",
+      "bytes": 1382
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lua-struct-e446c1cb600b/original-attestation/source-identity.json",
+      "bytes": 4875,
+      "sha256": "728b0aefc80632342bed04cb0ea0a424951fa387c2e5a7734c089b2386764534"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lua-struct-e446c1cb600b/attestation/source-identity.json",
+      "bytes": 5682,
+      "sha256": "b264bf72211c705687daa4b8f9051f8caac13cdf5903e74f23e3878a70c23d7c"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d.log",
+      "sha256": "e2d0c64059176479231c24a21bfde894c86a7ff1bcabc271b83e0860532a1f9c",
+      "bytes": 134278
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/lua-struct-e446c1cb600b/official-contract.json",
+      "sha256": "fe2fdb7986c33c41f4a00f5cd90f1c4d46969c492dbd08e0eaf412c30051d54f",
+      "bytes": 71587
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v1/receipt.json",
+      "sha256": "b03010d688d82c9297e49dedf4be27eec5ad6aa46b12c84099d2b1c137af340d",
+      "bytes": 8946
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/lua-struct-e446c1cb600b-practical-v1/freeze.json",
+      "sha256": "fa65f61d7069c607adb91ddb1d4cd0bf422d82fa04b581423bc0f9e032971843",
+      "bytes": 31951
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/receipt.json",
+      "sha256": "2b952bf26976d4b3e4e6dd1d696fd4e48cafbd15a9860f06f081d80d5a118b14",
+      "bytes": 211075
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/freeze.json",
+      "sha256": "676832c7cdc58041e439232d7e669abd10cb5aab9264a0cd1af566c1e416f83a",
+      "bytes": 439575
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/obs-results/build.log",
+      "sha256": "96cff5abf512d85cbd910a20f1d756f32b425f4e4523acc68555097148dfcd0b",
+      "bytes": 529431
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/buildbench-alignment-cache/shared-config-by-sha256/9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+      "sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+      "bytes": 1986
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libunwind-e9f290348328-practical-v1/case/config/ubuntu-plucky-proposed-arm64-buildconfig",
+      "sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+      "bytes": 1986
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libunwind-e9f290348328/original-attestation/source-identity.json",
+      "bytes": 191684,
+      "sha256": "c43104e82198e19ea0c1bf08122eca26ab9885db3fc76f9d3916fd3810949cbd"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libunwind-e9f290348328/attestation/source-identity.json",
+      "bytes": 191657,
+      "sha256": "893f89f6d499653feff0815f87806cd50da2ce40118d4432bf35dfabd7257afa"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91.log",
+      "sha256": "1590e0c8cee916e89f385ba67d958a1cded56bc2d04e7f06062c89a7ddd8204c",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libunwind-e9f290348328/official-contract.json",
+      "sha256": "cd7ee86672db3ae249e933f551a88594318d604dc37c655912f8fc00908694bb",
+      "bytes": 74798
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/receipt.json",
+      "sha256": "f1e22a7bd6730dd84f25eb2dac344e2e9c631998dfb3400557da3d06095f7d0d",
+      "bytes": 96437
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/freeze.json",
+      "sha256": "c8197475168b2cb9789f483f2d1a1cf5af063f5bd128248d634cc1df11388d3e",
+      "bytes": 200500
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/obs-results/build.log",
+      "sha256": "0a7062565e1be8a13411ff1055d419196e5443f69b191803b7273ba9692b9b96",
+      "bytes": 488363
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v5/case/config/ubuntu-questing-proposed-arm64-buildconfig",
+      "sha256": "3d391184adc738b8b13b6e892aa5ad773440f568ea42798efa34a943d2e68107",
+      "bytes": 1357
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/kdsoap-b4fa0f68d5ce/original-attestation/source-identity.json",
+      "bytes": 81375,
+      "sha256": "cb410946ab5f26d19901053c8e1a966cec4e5cbb9714214338a48f13fba15485"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/kdsoap-b4fa0f68d5ce/attestation/source-identity.json",
+      "bytes": 82383,
+      "sha256": "5ace5ddc331ba829eb6e348ae100c7315927bd37cc74afc0488131893d68b61a"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7.log",
+      "sha256": "cf34c0d3344e42d296509432c9485f7dd05e0adf2526383c892aa9428b4be346",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/kdsoap-b4fa0f68d5ce/official-contract.json",
+      "sha256": "f0575cc486748f52f9469ecf8260bfb2ebff06aaa1977e6565000cd60f7c076e",
+      "bytes": 137841
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v4/receipt.json",
+      "sha256": "ce1face303746929a8be93d41b9c920c7646aa49a230af328d989c3b47559327",
+      "bytes": 90203
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/kdsoap-b4fa0f68d5ce-practical-v4/freeze.json",
+      "sha256": "76c03f37b22781534ac788c3fb5b6c783164147d0a00e5ea448b90c97a8491a8",
+      "bytes": 200304
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/receipt.json",
+      "sha256": "0c97dd5a621a7142247e395527e4ac96bfaac28cb6f3742769b94e83732077a3",
+      "bytes": 70258
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/freeze.json",
+      "sha256": "a1b14eb0d3a9170447fda786469499c54cb13f6586540a0c224ce7215239431b",
+      "bytes": 152893
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/obs-results/build.log",
+      "sha256": "26c591978101e6e16598553b2c018f4963d6136e3cae284e0d4f1e30d67729ff",
+      "bytes": 630698
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v5-parallel/case/config/ubuntu-resolute-proposed-arm64-buildconfig",
+      "sha256": "e28b15f6a182c3183b5edb1c72abe6a26496f2e6c0958fbfcf2b95478e8808b0",
+      "bytes": 1357
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/xsimd-f8500642f49b/original-attestation/source-identity.json",
+      "bytes": 61850,
+      "sha256": "acac0a4adb66233dcce0ca902a0e533b3559f02b3ef2c34a97a941074126fc7e"
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/xsimd-f8500642f49b/attestation/source-identity.json",
+      "bytes": 62833,
+      "sha256": "c7987e1cab8cb7d447e314ab2dc070cee0636427c766857406a2fecdd3f36b0b"
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T220147Z-launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889.log",
+      "sha256": "89a06915bbbf025c3c4e80c559182375e9b6eb9f69ea6f05427c74d91a36a33d",
+      "bytes": 262144
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/xsimd-f8500642f49b/official-contract.json",
+      "sha256": "47aa1178ea41432197c3e7d62faa4213a908115ed41c58d837e4a47483c760b0",
+      "bytes": 90111
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v4/receipt.json",
+      "sha256": "5ee13f1090b471739090054ac5157af6f98b82bf181134da44701f00095478a6",
+      "bytes": 69464
+    },
+    {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/xsimd-f8500642f49b-practical-v4/freeze.json",
+      "sha256": "b6aefdc077b9a8470a791fa5dd91342c4fe2ac3fa0b1fe6c9aa950ba4c479ebc",
+      "bytes": 152616
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/receipt.json",
+      "sha256": "fac988d2be2a4d942a9cf4672134782e1f5b2605a81b3021be7f563fd9570571",
+      "bytes": 30339
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+      "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+      "bytes": 55217
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+      "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+      "bytes": 203280
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+      "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+      "bytes": 414854
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/receipt.json",
+      "sha256": "685799f85f88ef0f8ad27138ed470a26c691b402387e92dc4f6bcef6ef0d5b84",
+      "bytes": 73457
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+      "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+      "bytes": 151463
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+      "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+      "bytes": 21552
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+      "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+      "bytes": 44257
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+      "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+      "bytes": 90964
+    },
+    {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+      "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+      "bytes": 180380
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/artifact-audit-final.json",
+      "sha256": "cbc3e79975af0eaea797cf2a9082d917fed2781add12623f3b0b415c585db46f",
+      "bytes": 98174
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-closure-check-final.json",
+      "sha256": "28d34afd8182bfe2934769529468e35915dd76c950935d53a982f7fb8ddb83e6",
+      "bytes": 54788
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v1.json",
+      "sha256": "37b9c4e43c413e76dad78a0f1a947eb68385ed19667ac87506659a88716f6892",
+      "bytes": 364
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v3.json",
+      "sha256": "0628098f9599b94c111d35530d30e4b03098fa490111273d8b675a6f49a4c7a7",
+      "bytes": 362
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v4.json",
+      "sha256": "3c2ebe357479fd8765390a27dd8af51eb817b36c915e1d5158c6cecec5c50aa3",
+      "bytes": 362
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-audit-test-result-v2.json",
+      "sha256": "d666c733dfcc251a903a50f54cbd95c1b3ed8388166a0a86eeede2e700b8b9af",
+      "bytes": 378
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/first-queue-error-adjudication-v1.json",
+      "sha256": "c0a4879c04c5e59a6fcc385f901c0d20c42dad51a95417a5ad4c79695f866cae",
+      "bytes": 1333
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/freeze-metadata-clarification-v1.json",
+      "sha256": "b13e963b79c9eb14ab16c9ce56f500dec980eca19c3525d70c8d8861e1ce243b",
+      "bytes": 3507
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/resource-policy-v2.json",
+      "sha256": "2914146b38bcfea913d5ca890677449cc2e63b16352be7aa11f24c99aa4a835c",
+      "bytes": 1041
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/upload-bindings-v1.json",
+      "sha256": "56405b1cdae0d816f280b4fa52bd1859d721f7cb7dbbe1b38afb2971e872e7ed",
+      "bytes": 36089
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/case-source-target-binding-v1.json",
+      "sha256": "fad2f6585558b37329f9d35fc266639b635ac90ecf5ae6792acb6964db3d872e",
+      "bytes": 4028
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/original-source-fixed-list-binding-v1.json",
+      "sha256": "783ab6b854116022c1134af04bb5b8131428f3fb72d30b34e3a3f05f35d7415b",
+      "bytes": 4363
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/v5-queue-skip-adjudication-v1.json",
+      "sha256": "15f1a811f80d57c4b2db87255637f1476438f2d8711ddce0a08e198164655fcd",
+      "bytes": 1276
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/文档/待测清单.json",
+      "sha256": "abe23894b0b05650c1e3916c9e5e197c19c6c6b2a822544d197676f7584582b6",
+      "bytes": 48876
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/timing-scope-v1.json",
+      "sha256": "aad02b6a7b8e22f88adec548f1b9432e4e83ee339ff7ddc9d72e9967006a66d0",
+      "bytes": 1966
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/process-execution-observation-v1.json",
+      "sha256": "b7980b0948dd850a409101e0230672975d25d889c7fad88dcd2c15ff8a0fdf5e",
+      "bytes": 807
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/three-worker-observation-v1.json",
+      "sha256": "650f1213a745511f6cbc79afc3ab329042d2fd7d0c1579e70367a4b82954079d",
+      "bytes": 1442
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/quality-review-v1.json",
+      "sha256": "703275bedc1a59e1d6f359731999ef97e423b3979c4639fb74275277b9d3c83e",
+      "bytes": 24546
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/annotation-clarification-v1.json",
+      "sha256": "851dade316c08c3e990aab5f096ee6019e869e0eb6c27b377540ab6105349887",
+      "bytes": 743
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/future-local-LongCat-policy-v1.json",
+      "sha256": "57be3b0a7016b46c6c4e30fb6e2194867b2696dc894923d53a37cb7d28dce76f",
+      "bytes": 811
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v3.json",
+      "sha256": "b3724098725edca5f9c357006ef0145781771a1c20f5be023aa5360ce6991fa2",
+      "bytes": 5674
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v4.json",
+      "sha256": "aab14d28019fb2b1d55b5516864af8e53d0ad2cb7c4a261e9e536518ef6f197d",
+      "bytes": 1730
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v5.json",
+      "sha256": "1c6e306f49ef6d6b86af8b14b33e8bbca285493f2d1b8cbd47830417d17aabec",
+      "bytes": 3032
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6.json",
+      "sha256": "079d694141332ab95b14d9800873383362e12cd57ef8b9b234e8f6c7b9504d1e",
+      "bytes": 1997
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/followup-freeze-v6-digest.json",
+      "sha256": "b080d7aaee0dd86ef59c998562982109819d22325a3bebb29978161eaf2cce67",
+      "bytes": 1435
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/xsimd-parallel-admission-v1.json",
+      "sha256": "dd08fe89c7e63cb1a26a319769e040d0d48ebbd8325dc7a2ff598fa476bd5cdf",
+      "bytes": 1522
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v5.json",
+      "sha256": "f2b2c100e424bd79f079e58da2be6a12e115cf9ed8dc58c4921a77b28c43e66e",
+      "bytes": 371
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-test-result-v6-shared.json",
+      "sha256": "275bb3c42f12923fbd9b01c7fab34b253b043560c2c27a006c5a571136909c83",
+      "bytes": 591
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v1.log",
+      "sha256": "b72ec94cdbf0e57efb6483ae9167a0c56ba2e33d31f8f63ca1e40c7b0ee16f32",
+      "bytes": 100
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v3.log",
+      "sha256": "edaea244b13bb4717b5b983ad9b89832b6e95a6eedf4961aefae3124c6d3892e",
+      "bytes": 101
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v4.log",
+      "sha256": "1a048d011e5b20b54868683cfaf1e1bdf611fda399c36ca00af348509cdfc27b",
+      "bytes": 102
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v5.log",
+      "sha256": "bd214ec29d35ea46a7c4c920b50e32b53163972f5fe4163ff21650eaa3dd6058",
+      "bytes": 103
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v6.log",
+      "sha256": "f8a706b81b9d5a7063df2bdbb739f0d79cf585a8cb8d6b50d373a43340619273",
+      "bytes": 104
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-green-v6-shared.log",
+      "sha256": "5776d80f88a98a5f52f3277b738417ffb8bcb2f92ed5188d60b9123a5eddc641",
+      "bytes": 105
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-audit-green-v2.log",
+      "sha256": "a74157e4f452f46b4be5e1ff4b5147b2e8372a03265c2e08dda0b642a4b06763",
+      "bytes": 98
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bootstrap-red-v2.log",
+      "sha256": "6ae8b9113c7cd8842776a5d0695b7dae7abce2796dc9dd2e805b2efe7a3a1ec0",
+      "bytes": 3546
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/ncurses-red-v1.log",
+      "sha256": "47c12f31793cecc7ac4d937b7ed3960a682c06f1cf567b33faa3bc96bfcfef38",
+      "bytes": 2506
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/support-red-v1.log",
+      "sha256": "42620a7ec04a4bd5f2799e11b926af24d7f291d40b6cb56cc12930a59e80acb6",
+      "bytes": 7267
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/bash-completion-red-v1.log",
+      "sha256": "c9d62e1cd5b20e653d58eea7cbf2d23de09f5d5551fa573bba62bf220e925cf5",
+      "bytes": 4406
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/jpeg-shared-red-v1.log",
+      "sha256": "ebca3364402c8e9e05f8db301a8df6e144e776916fcd870a4e373b1e70ddcdad",
+      "bytes": 4484
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/installed-audit-red-v1.log",
+      "sha256": "d36d0bb82451f64673a6de222828783f8e58298bd024d8565f1eedd507222e7d",
+      "bytes": 2616
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v1.py",
+      "sha256": "8a15d75428c95b617277cf4686f668bbf120f7f63ac892be2a1e27a05c75cea8",
+      "bytes": 12849
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v2.py",
+      "sha256": "665d7aa11364126213d5e31ec2974e646ef4d9d1c0d13c8d94e1ba3ab03b828c",
+      "bytes": 13478
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v3.py",
+      "sha256": "75ba3c77ea32714b63d88c9a3312a82a64f8ac37fd374c1bf435291c82a9bb73",
+      "bytes": 14119
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v4.py",
+      "sha256": "009ce8aa6ace3f9b3e7ec8e4683a356f77dcf3d7accd3d92abcf2e59b912a2fd",
+      "bytes": 14759
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v5.py",
+      "sha256": "0054b925fe9e9ae5cbd504901e9633c35425b4d9bfb00db5fb7a12b427e3acc7",
+      "bytes": 15399
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/runner-practical-v6.py",
+      "sha256": "35e73bd3c0c0df910319e7e949447a90c684bacd539145f83749202dc8216beb",
+      "bytes": 16116
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/audit-artifacts-v1.py",
+      "sha256": "e27baa97c6ab6f6120d6cda713d4482247109e8bfb3aad6ce608c3aba8a2ad6f",
+      "bytes": 4059
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/audit-installed-v1.py",
+      "sha256": "217f95f5982c01851fe4a53d8ff114740f069345cb9f93154bb77de4460adcf7",
+      "bytes": 1995
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/audit-installed-v2.py",
+      "sha256": "c341eed522acbe77d537b32ca5c441baf60f8e6ad1d4a92336d9e86dd18d395b",
+      "bytes": 3642
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/launch-practical-v3.py",
+      "sha256": "d8a250b1adc5d70de24c87a4f9cd83ae60f0e9f5534afa66dbbd518973c57fca",
+      "bytes": 2775
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/launch-practical-v4b.py",
+      "sha256": "4ef0ff2c6c5ad232f43c77a7dbb7c689a353b5528e6c040767f2545453c5b0bd",
+      "bytes": 2574
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-launch-v5.py",
+      "sha256": "9a514f68fb02f4970b70a748a3572c9259d83721477a11ced09e07e9b189d6a8",
+      "bytes": 2813
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-launch-v6.py",
+      "sha256": "586ca7ffce974e6e7b3351e398fdeeef0dd852050c2d4903e677fe55d811aec7",
+      "bytes": 3159
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-digest-followup.py",
+      "sha256": "35ed2712c914417e8ad132cd3c7efad1fbe27349a853488e919412babc59656f",
+      "bytes": 2738
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-launch-xsimd-parallel.py",
+      "sha256": "62a94574824076a276c9f9c612a95df088257d6dcfae37dfe1b99c1abbdd87a4",
+      "bytes": 2629
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap.py",
+      "sha256": "189522980f50b6055c8b40f0db172b38c590ea52649fa2470a0af247a08c0768",
+      "bytes": 2993
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap-v2.py",
+      "sha256": "28ec49825bd6992f9aef213393343502752fc039d5014d198f66a30c5369a5c1",
+      "bytes": 1274
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap-v3.py",
+      "sha256": "a3e15169a9c85f22259804cd0be6da259c161f16cc72d9b6b2983944c080da9d",
+      "bytes": 1310
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap-v4.py",
+      "sha256": "60183519044fb015b383df674f4a8176776027a826fb2dd3ac79140e385b9e9d",
+      "bytes": 1253
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap-v5.py",
+      "sha256": "756f2e2a796cb37e00fbdd38d8cb2f776d23ca14de27c96907fc60dc1655d823",
+      "bytes": 1120
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-bootstrap-v6.py",
+      "sha256": "0ce7188ca4b9e056297a8a5b455bd2af5c809ba202c82d26f0f7344d505c3569",
+      "bytes": 1396
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-test-installed-audit.py",
+      "sha256": "3c95bfa4d5a3cd739bf544495db4cad3b2facb75eb3e8b8e26b3cb6efd994636",
+      "bytes": 1223
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-collect.py",
+      "sha256": "0c892ce8e0d9cdc75374c2db5420bd321a4874fb9199c0f567c1f7dc9c0e8573",
+      "bytes": 13202
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-review.py",
+      "sha256": "72118543f81f57655a86523ae61c0e8ebf98f2300f98dea6ffbc0d0bfc1d3932",
+      "bytes": 8369
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-publish.py",
+      "sha256": "276103e31fa38f3b0a978332899a5c6b2b9647f08abc4edde04ce1e315c78572",
+      "bytes": 21217
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-verify-final.py",
+      "sha256": "898d08e87b32d56716563d6240f1c646689ae68cdd417d5f199d72117cf6a487",
+      "bytes": 7209
+    }
+  ]
+}
