@@ -1,0 +1,162 @@
+{
+  "at_utc": "2026-10-17T03:35:54.845584+00:00",
+  "scope": "010 twoaffectedCase directed regression,not uniform9;029baseline remains2of9",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/freeze.json",
+    "sha256": "d8881b0494c47fe43ba764827158d72bc4d33704893284bd8104e9525c26d095",
+    "bytes": 148151
+  },
+  "agent_version": "0.2.10",
+  "source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+  "completed": 2,
+  "effective_valid_repairs": 1,
+  "cases": [
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "group": "official_fixed24",
+      "agent_version": "0.2.10",
+      "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+      "host_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+      "model_status": "completed",
+      "build_status": "unverified",
+      "candidate_status": "unchanged",
+      "source_delivery": "verified",
+      "quality_status": "clean",
+      "valid_repair": false,
+      "model_calls": 24,
+      "cost_cny": "0.39282656",
+      "reserved_cny": "0",
+      "wall_seconds": 56.971047322731465,
+      "final_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-candidate-source.zip",
+        "sha256": "1515f25234ed30613b8a0a6cfc267311e7105dcecabfede354bb84d074af1e1d",
+        "bytes": 980839,
+        "case_ids": [
+          "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+        ]
+      },
+      "source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-local010-targeted-20261017T032701Z/targeted010/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-export-001/libunwind_1.8.1-0.1.dsc",
+        "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+        "source_files": [
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz",
+            "bytes": 958468,
+            "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+          },
+          {
+            "name": "libunwind_1.8.1.orig.tar.gz.asc",
+            "bytes": 833,
+            "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+          },
+          {
+            "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+            "bytes": 24308,
+            "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+          }
+        ],
+        "identity": {
+          "Source": "libunwind",
+          "Version": "1.8.1-0.1"
+        },
+        "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+        "metadata_changes": [],
+        "tree_files": 931
+      },
+      "evidence_index": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-evidence-index.json",
+        "sha256": "603166c4189cd999cfb605ed1eb7b9154144a325584d778931b31182bec156bf",
+        "bytes": 20191
+      },
+      "raw_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-result.json",
+        "sha256": "569bc796c624341c3930bda531b991f16d80e4ffb0efaf2b4ae9423a3d663340",
+        "bytes": 6268
+      },
+      "root": "未形成源码修改，诊断后finish；无新候选构建",
+      "limits": [
+        "bounded oneattempt;do not retry unchanged freeze"
+      ]
+    },
+    {
+      "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+      "group": "local_riscv6",
+      "agent_version": "0.2.10",
+      "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+      "host_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+      "model_status": "build_verified",
+      "build_status": "success",
+      "candidate_status": "modified",
+      "source_delivery": "verified",
+      "quality_status": "clean",
+      "valid_repair": true,
+      "model_calls": 7,
+      "cost_cny": "0.04320212",
+      "reserved_cny": "0",
+      "wall_seconds": 61.260189280845225,
+      "final_source": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-candidate-source.zip",
+        "sha256": "d2878ee8d22c4df7233e9db13b75fb96bdb5eaa74eb994c273b11040ebe3f742",
+        "bytes": 18501,
+        "case_ids": [
+          "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4"
+        ]
+      },
+      "source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-local010-targeted-20261017T032701Z/targeted010/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/export/asmixer_0.5-19.dsc",
+        "dsc_sha256": "5512304a8d71931553246fb03e44b24a27abc35e5a9c44eef3e2e85deca6b100",
+        "source_files": [
+          {
+            "name": "asmixer_0.5.orig.tar.gz",
+            "bytes": 11978,
+            "sha256": "4beb171cb371efb98f88b15bebd9866f764723fda3495d946d3544523bb24a1b"
+          },
+          {
+            "name": "asmixer_0.5-19.debian.tar.xz",
+            "bytes": 4872,
+            "sha256": "bea48405b79d950b49c17b464ff5a1d1e3e9c39d5053a8b3d109e158e73f5d0a"
+          }
+        ],
+        "identity": {
+          "Source": "asmixer",
+          "Version": "0.5-19"
+        },
+        "candidate_hash": "a5b60e6754744af454df3e77597aeb78a1e4c68346502974b9fd621dcb380290",
+        "metadata_changes": [
+          "debian/patches/debian-changes-0.5-19",
+          "debian/patches/series"
+        ],
+        "tree_files": 18
+      },
+      "evidence_index": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-evidence-index.json",
+        "sha256": "d5ebdfe5fca66266a43fc8ce7f28adf5f065d10a5492fd6190e73129be7114e8",
+        "bytes": 11329
+      },
+      "raw_receipt": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-result.json",
+        "sha256": "308b0d4633ce3608183789033f7f58ff3ce245bd9ffcdc4f02cb81d3c271bb36",
+        "bytes": 34676
+      },
+      "root": "修改已应用Makefile，移除强制__i386__并补_DEFAULT_SOURCE；源包、RISC-V ELF和-h检查通过",
+      "limits": [
+        "no full GUI/audio mixer session"
+      ]
+    }
+  ],
+  "new_http_records": 31,
+  "new_cost_cny": "0.43602868",
+  "budget": {
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0.00000000",
+    "remaining_cny": "57.13440040"
+  },
+  "source_roundtrip_and_bundle_bytes_verified": true,
+  "original_inputs_pristine_verified": true,
+  "no_official_calls_or_uploads": true,
+  "historical_candidate_loaded": false,
+  "method_comparison": "libunwind stillunmodified;asmixer changed from029 malformedquilt failure to010verified appliedMakefile repair;singleobservations not a statisticalcausalclaim"
+}

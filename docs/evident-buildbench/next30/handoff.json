@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T03:23:32.149664+00:00",
+  "generated_at_utc": "2026-10-17T03:35:54.845584+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v20 code fixes and offline validation;029uniform9results unchanged;010targeted tests not yet run",
+  "supersedes_scope_only": "v21 local scope complete:029uniform9/2valid,010directed2/1valid;history andfailuresretained;noall30orofficialsubmissionclaim",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -139,7 +139,7 @@
       "sha256": "d66d0d18320b927fcc4fb951501acdfa9c9a61aa7d211cd3df0c5f829e0fa623",
       "bytes": 14992
     },
-    "verification_chain_assessment": "reliable within9 scoped local contracts with stated timer/resource/emulation limits;not all30 aligned",
+    "verification_chain_assessment": "source/delivery/build andfeeidentity traceablewithin9releasedlocalprofiles;observedqualitybypassfixed withmanualholdretained;manualfeature/ABIreview stillneeded;notall30orofficialequivalence",
     "latest_official_comparison": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/libunwind-local-official-comparison.json",
       "sha256": "1bcf5e568b9044291e9438d6da2030536ace64618199f0810d72e324d43bec76",
@@ -2264,9 +2264,9 @@
       "new_official_confirmation": true,
       "effective_valid_repair": false,
       "latest_model_episode": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-result.json",
-        "sha256": "bbffb1ae8379cb052951d6f88a3d521bf0acc6ef5655910607472ecde0734093",
-        "bytes": 6178
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-result.json",
+        "sha256": "569bc796c624341c3930bda531b991f16d80e4ffb0efaf2b4ae9423a3d663340",
+        "bytes": 6268
       },
       "complete_dependency_pool": {
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
@@ -2371,7 +2371,77 @@
           }
         ]
       },
-      "official_confirmation_scope": "historical021 source bundle,not current029 candidate"
+      "official_confirmation_scope": "historical021 source bundle,not current029 candidate",
+      "latest_directed010": {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "group": "official_fixed24",
+        "agent_version": "0.2.10",
+        "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+        "host_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+        "model_status": "completed",
+        "build_status": "unverified",
+        "candidate_status": "unchanged",
+        "source_delivery": "verified",
+        "quality_status": "clean",
+        "valid_repair": false,
+        "model_calls": 24,
+        "cost_cny": "0.39282656",
+        "reserved_cny": "0",
+        "wall_seconds": 56.971047322731465,
+        "final_source": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-candidate-source.zip",
+          "sha256": "1515f25234ed30613b8a0a6cfc267311e7105dcecabfede354bb84d074af1e1d",
+          "bytes": 980839,
+          "case_ids": [
+            "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+          ]
+        },
+        "source_export": {
+          "status": "verified",
+          "dsc": "/home/han/evident-local010-targeted-20261017T032701Z/targeted010/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-export-001/libunwind_1.8.1-0.1.dsc",
+          "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+          "source_files": [
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz",
+              "bytes": 958468,
+              "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+            },
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz.asc",
+              "bytes": 833,
+              "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+            },
+            {
+              "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+              "bytes": 24308,
+              "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+            }
+          ],
+          "identity": {
+            "Source": "libunwind",
+            "Version": "1.8.1-0.1"
+          },
+          "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "metadata_changes": [],
+          "tree_files": 931
+        },
+        "evidence_index": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-evidence-index.json",
+          "sha256": "603166c4189cd999cfb605ed1eb7b9154144a325584d778931b31182bec156bf",
+          "bytes": 20191
+        },
+        "raw_receipt": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-result.json",
+          "sha256": "569bc796c624341c3930bda531b991f16d80e4ffb0efaf2b4ae9423a3d663340",
+          "bytes": 6268
+        },
+        "root": "未形成源码修改，诊断后finish；无新候选构建",
+        "limits": [
+          "bounded oneattempt;do not retry unchanged freeze"
+        ]
+      },
+      "latest_model_repair_status": "unresolved_directed010",
+      "latest_status_scope": "percase latestobservation,not a uniform9score"
     },
     {
       "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
@@ -2731,9 +2801,9 @@
         "new_official_confirmation": false,
         "effective_valid_repair": false,
         "latest_model_episode": {
-          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-result.json",
-          "sha256": "58693f6fa737d3d2b3c27c9e167f58ab810c359d8526df63d5ff40fcc9fa657a",
-          "bytes": 32299
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-result.json",
+          "sha256": "308b0d4633ce3608183789033f7f58ff3ce245bd9ffcdc4f02cb81d3c271bb36",
+          "bytes": 34676
         },
         "historical_before_uniform029": {
           "model_repair_status": "accepted_scoped_local",
@@ -2835,7 +2905,75 @@
             "sha256": "14ea0252443b1ea9bc61c69f4a6bc3539f779b20d411826e78d25c3eb93e8cba",
             "bytes": 2262
           }
-        }
+        },
+        "latest_directed010": {
+          "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+          "group": "local_riscv6",
+          "agent_version": "0.2.10",
+          "agent_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+          "host_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
+          "model_status": "build_verified",
+          "build_status": "success",
+          "candidate_status": "modified",
+          "source_delivery": "verified",
+          "quality_status": "clean",
+          "valid_repair": true,
+          "model_calls": 7,
+          "cost_cny": "0.04320212",
+          "reserved_cny": "0",
+          "wall_seconds": 61.260189280845225,
+          "final_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-candidate-source.zip",
+            "sha256": "d2878ee8d22c4df7233e9db13b75fb96bdb5eaa74eb994c273b11040ebe3f742",
+            "bytes": 18501,
+            "case_ids": [
+              "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4"
+            ]
+          },
+          "source_export": {
+            "status": "verified",
+            "dsc": "/home/han/evident-local010-targeted-20261017T032701Z/targeted010/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4/output/delivery-001/export/asmixer_0.5-19.dsc",
+            "dsc_sha256": "5512304a8d71931553246fb03e44b24a27abc35e5a9c44eef3e2e85deca6b100",
+            "source_files": [
+              {
+                "name": "asmixer_0.5.orig.tar.gz",
+                "bytes": 11978,
+                "sha256": "4beb171cb371efb98f88b15bebd9866f764723fda3495d946d3544523bb24a1b"
+              },
+              {
+                "name": "asmixer_0.5-19.debian.tar.xz",
+                "bytes": 4872,
+                "sha256": "bea48405b79d950b49c17b464ff5a1d1e3e9c39d5053a8b3d109e158e73f5d0a"
+              }
+            ],
+            "identity": {
+              "Source": "asmixer",
+              "Version": "0.5-19"
+            },
+            "candidate_hash": "a5b60e6754744af454df3e77597aeb78a1e4c68346502974b9fd621dcb380290",
+            "metadata_changes": [
+              "debian/patches/debian-changes-0.5-19",
+              "debian/patches/series"
+            ],
+            "tree_files": 18
+          },
+          "evidence_index": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-evidence-index.json",
+            "sha256": "d5ebdfe5fca66266a43fc8ce7f28adf5f065d10a5492fd6190e73129be7114e8",
+            "bytes": 11329
+          },
+          "raw_receipt": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4-result.json",
+            "sha256": "308b0d4633ce3608183789033f7f58ff3ce245bd9ffcdc4f02cb81d3c271bb36",
+            "bytes": 34676
+          },
+          "root": "修改已应用Makefile，移除强制__i386__并补_DEFAULT_SOURCE；源包、RISC-V ELF和-h检查通过",
+          "limits": [
+            "no full GUI/audio mixer session"
+          ]
+        },
+        "latest_model_repair_status": "accepted_scoped_local_directed010",
+        "latest_status_scope": "percase latestobservation,not a uniform9score"
       },
       {
         "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
@@ -3728,7 +3866,7 @@
     ],
     "required_contracts": "RUN/contracts/<exact case_id>.json",
     "instructions": "Enter evident-baseline branch with clean tree, import verified environment files with source commit provenance; do not repeat completed environment experiments. User explicitly authorized continuation after scoped gate.",
-    "current_execution_conditions": "029baseline complete,no rerun;010offline fixes verified;freeze committedsource+host+sameledger before two targeted personalDeepSeek runs;official actions forbidden"
+    "current_execution_conditions": "current requested baseline+mechanism+directed round complete;no unchangedpaidreruns;futurecode/evidence changes neednewfreeze/causalhypothesis andlive100ledgercheck;noofficialactions"
   },
   "models": {
     "provider": "deepseek",
@@ -3738,10 +3876,11 @@
     "cumulative_authorized_limit_cny": 100,
     "authorization_record": "budget-authorization-100.json",
     "latest_ledger_summary": {
-      "spent_cny": "42.42957092",
-      "reserved_cny": "0",
-      "remaining_cny": "57.57042908",
-      "http_calls": 2368
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0.00000000",
+      "remaining_cny": "57.13440040",
+      "http_calls": 2399
     },
     "official_channel": {
       "alias": "platform injected,literal BB_MODEL_NAME",
@@ -3759,9 +3898,9 @@
       "usage": "not supplied by visible receipt;no invented cost_cny"
     },
     "latest_ledger_file": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ledger-after-baseline.json",
-      "sha256": "3ffcfcd8ff1ee44000bd48f05ec65da1844e6388761c4ab7ba4a4cf7a102d24c",
-      "bytes": 1174193
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/ledger-after-targeted.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
     },
     "live_ledger_path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
     "v14_immutable_history_alias": {
@@ -3796,7 +3935,9 @@
     "total_selected": 30,
     "uniform029_completed": 9,
     "uniform029_valid_repairs": 2,
-    "historical_mixed_valid_repairs": 6
+    "historical_mixed_valid_repairs": 6,
+    "directed010_completed": 2,
+    "directed010_valid_repairs": 1
   },
   "current_host_modules": [
     {
@@ -3928,9 +4069,9 @@
     "bytes": 2588
   },
   "scoped_status": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/scoped-status-v19.json",
-    "sha256": "f3e22dae15b493842677de5a57f491627e637af23e58f752ea50f1a21d45545f",
-    "bytes": 205743
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/scoped-status-v21.json",
+    "sha256": "4cae39df824b4f06e3204a0ed653f35e55aa585d2ec602f690fb5c758359c07d",
+    "bytes": 212372
   },
   "official_submission_gate": {
     "status": "outside_current_local_task",
@@ -3996,8 +4137,8 @@
       "bytes": 295
     }
   },
-  "continuation_note": "Next:ordinarypush code,test package/commit binding,new010freeze andtwoaffectedCase runs frompristineoriginal;do not combine029baseline and010targeted outcomes",
-  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z",
+  "continuation_note": "Local roundcompleted;0292of9 and010directed1of2 areseparate. Next offline hypotheses:retain attemptdiagnosis/actbeforestagnation,source-levelABIexports,completeSIKEarchguards,Rgenericloadroute,enabledMonodeps.21exactmaterialsremainblocked;officialactionsforbidden.",
+  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z",
   "phase2_tracks": {
     "A": {
       "status": "partial_external_material_block",
@@ -4131,7 +4272,7 @@
       }
     },
     "C": {
-      "status": "010mechanisms_offline_verified_targeted2pending",
+      "status": "local_round_completed_with_failures",
       "accepted_historical": 5,
       "quality_held": 3,
       "priorities": [
@@ -4188,7 +4329,9 @@
       },
       "new_agent_version": "0.2.10",
       "new_agent_tests": 97,
-      "new_host_tests": 121
+      "new_host_tests": 121,
+      "directed010_completed": 2,
+      "directed010_effective": 1
     },
     "D": {
       "status": "libunwind_single_case_passed",
@@ -4246,16 +4389,17 @@
     "sha256": "850c790a57f1aab7e3f93cdfec9bdc48eb9140f5c9450d64f74b0db502e0e4b4",
     "bytes": 567
   },
-  "current_host_commit_binding": "new010package/source map andtestbinding sealed;ordinarycodecommit/push binding written externally aftercommit;not an execution claim",
+  "current_host_commit_binding": "actual010Agent+host4724;finaldocumentationcommit/pushreceipt separatelysaved",
   "external_blockers_and_resume": {
     "A": "21 exactbuildconfigs and2manifests;existing exact dependency pool complete;resume only matching published bytes",
     "B": "official channel is outside current scope,not a local evaluation blocker;never wait for502",
-    "C": "010protocol andquality fixes offlineverified97/121;nextfreeze onlylibunwind/asmixer targeted;core/popgenABI andenabledMono remain unresolved,no repeatedpaidattemptwithoutnewhypothesis",
+    "C": "remaining failures:libunwindnoedit;core/popgenhistoricalexports;MonoONdeps/quality;SIKEwordmacros;RloadrequiresSSE;no repeatedpaidtrialwithoutnewhypothesis",
     "D": "no new website action this local round;historical libunwind confirmation retained",
     "authorized_continuation": "resume relevant branch without renewed permission when missing inputs/platform state change;budget remains cumulative100,no new authorization/reset",
-    "all_work_complete": false
+    "all_work_complete": false,
+    "current_requested_local_round_complete": true
   },
-  "current_execution_source_commit": "a6c37e7a522c4661c04d0e8599e2906dfaf75385",
+  "current_execution_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
   "feedback_deliverables": {
     "archive": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/organizer-feedback-v18-corrected.zip",
@@ -4334,7 +4478,7 @@
       "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
     }
   ],
-  "current_execution_source_commit_scope": "last completeduniform029 sourceA6;next010execution source is bound after thiscommit in newfreeze",
+  "current_execution_source_commit_scope": "010directed2 actualexecution;029uniform sourceA6/hostf82 separatelyfrozen",
   "new_code_candidate_010": {
     "package_identity": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
@@ -4365,8 +4509,29 @@
       "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
       "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4"
     ],
-    "targeted_model_status": "not_run_yet",
+    "targeted_model_status": "completed2of2,1valid",
     "uniform9_status": "not_run_for010",
-    "commit_binding_after_push_path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/code-commit-binding.json"
+    "commit_binding_after_push_path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/code-commit-binding.json",
+    "targeted_summary": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/targeted010-summary.json",
+      "sha256": "541bd699379f54ec5c4422a88495bed6cc9b2fb68e5865cd37a70bd22f1f2ba1",
+      "bytes": 7052
+    },
+    "actual_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f"
+  },
+  "local_directed010_evaluation": {
+    "summary": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/targeted010-summary.json",
+      "sha256": "541bd699379f54ec5c4422a88495bed6cc9b2fb68e5865cd37a70bd22f1f2ba1",
+      "bytes": 7052
+    },
+    "verification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z/targeted010-postflight-verification.json",
+      "sha256": "6f2e39f0b94bc56cafa80ffc5bef3f551a5d23248dde1f8005e306755a483b35",
+      "bytes": 622
+    },
+    "completed": 2,
+    "effective_valid_repairs": 1,
+    "not_uniform9": true
   }
 }
