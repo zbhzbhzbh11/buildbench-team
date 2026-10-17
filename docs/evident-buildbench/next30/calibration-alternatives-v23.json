@@ -1,0 +1,570 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/build-01/launch.json",
+      "sha256": "1ce0c7f3e440171b69afeb5159a42beb52581a0613ccf296bea9f0a5b996a7d3",
+      "bytes": 2979
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/build-01/installed-packages.txt",
+      "sha256": "70748c542b15e38c1714691e8a9e66061e4fca85fd60e7d6d8a2cc5f4b0933d6",
+      "bytes": 10923
+    },
+    "runtime_ref": "sha256:3988d36fe47042db59445e86444fcb57fb6ee2cda2ce891b97069f158877856f",
+    "official_expected_buildconfig_sha256": "04667e3e435df446821627646e7f71e325d5c6d9f6000ffd1e06d421810a45b9",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/build-01/launch.json",
+      "sha256": "346435abfd07e68847df58dd8a16c50c2c75e796f092a23f27ed3d7abe59a0aa",
+      "bytes": 2972
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/build-01/installed-packages.txt",
+      "sha256": "b2c20885c6bcdfc4c839616830b3ff0e04d933fc7a786627877a2f0a0d760eed",
+      "bytes": 8409
+    },
+    "runtime_ref": "sha256:c11e84791c9dfe4ef0f19d16a3664319760c28ffb29ed932b495667edac570a3",
+    "official_expected_buildconfig_sha256": "2e44de490d455900210959447e130e7877b6cb80a2227c8592655c0cf57474b5",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_logs_only_no_validated_execution_profile",
+    "source": null,
+    "installed_packages": null,
+    "runtime_ref": null,
+    "official_expected_buildconfig_sha256": "37b1486448cf6cab07b4fe1b4d5ce6dea40d1284cfcfb9f41eb41c95c1385902",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/output/build-01/launch.json",
+      "sha256": "31679f80e035057f35c9ba082c19301aaf7eff0f6800be777743863109d59e75",
+      "bytes": 3006
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/output/build-01/installed-packages.txt",
+      "sha256": "0c32540862a8ad3097924021ceae4eca0ab36c0a760ada1c249df2c5e5a4731f",
+      "bytes": 14147
+    },
+    "runtime_ref": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+    "official_expected_buildconfig_sha256": "0b71302069208c25d6f94572813deb47d04a94126c51aec9a217c1af1e51d92f",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/output/build-02/launch.json",
+      "sha256": "011bcd70a4fbcba2684e2ad259c6408098084759af245717d57a24fc956647d5",
+      "bytes": 2968
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/output/build-02/installed-packages.txt",
+      "sha256": "689f4880f84daec9b0ac6e3dcf892f761b725bd0f4ad755dc799a1913b845599",
+      "bytes": 9621
+    },
+    "runtime_ref": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+    "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/output/build-01/launch.json",
+      "sha256": "a42c7ce4e47d7ccac332eb9ccc5c0d98dabf87f19844b769a9c3f806a61f0354",
+      "bytes": 2982
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/output/build-01/installed-packages.txt",
+      "sha256": "017d75860dd24c8c39243a6bf023e90224654755cb4a5e66ede05a8853c8a27b",
+      "bytes": 10391
+    },
+    "runtime_ref": "sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214",
+    "official_expected_buildconfig_sha256": "4b264865ff30e0005b14f9d86ba053e8e419392c8792dbddbf8411be65d19939",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/output/build-02/launch.json",
+      "sha256": "67ef19bd1626d312e129419c6c5bf5b95888aa1663dce6ca79ad204ea0068515",
+      "bytes": 2963
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/output/build-02/installed-packages.txt",
+      "sha256": "918ce2d80a4e77bffca4e3bca2508ac4d09652942672da522ea602d94daf4764",
+      "bytes": 8508
+    },
+    "runtime_ref": "sha256:b8b6ee6aa931ecd9d0d952abc34dc0e5f7c6a30c6bb71b079fe399fde0329c02",
+    "official_expected_buildconfig_sha256": "afc352987641a9133ed8e237232fb42c1d80d1ee6a6755ee8d447de2153385f7",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/output/build-01/launch.json",
+      "sha256": "c4e1d14784454e0fa8910567d9c384ebe3a3b1c89aaebee8a15e681b7e723e94",
+      "bytes": 2990
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/output/build-01/installed-packages.txt",
+      "sha256": "8593a9419f4318cee2d7bb5db0e0ceb7f80c78c4d7942f45103bed17663ccc1a",
+      "bytes": 10238
+    },
+    "runtime_ref": "sha256:b8b6ee6aa931ecd9d0d952abc34dc0e5f7c6a30c6bb71b079fe399fde0329c02",
+    "official_expected_buildconfig_sha256": "013de02e8a511dbef533dfdd8737141ba887601f75ac7129373890c6794bdc8a",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/output/build-02/launch.json",
+      "sha256": "bf84d6f8f62fdbd828320b2fde8376d1f619d775078a9673005480bb9e54f85e",
+      "bytes": 2875
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/output/build-02/installed-packages.txt",
+      "sha256": "3994b7203fcb44014e1e9974920433f7e87233a68116c64eb0ba56504f21cbe2",
+      "bytes": 9293
+    },
+    "runtime_ref": "ubuntu:23.10",
+    "official_expected_buildconfig_sha256": "906803d81f527530393d82ba2e1623b47f53e8e959a8385aeea43745280b468e",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/output/build-01/launch.json",
+      "sha256": "e13c45670892c5cebc68c719071f64386d4197e18f31092300d11b7dbbe3690e",
+      "bytes": 2960
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/output/build-01/installed-packages.txt",
+      "sha256": "66bc18116052461d7ad30596383b61404816e712d358094c508c69e91230d7d0",
+      "bytes": 8408
+    },
+    "runtime_ref": "sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3",
+    "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/output/build-03/launch.json",
+      "sha256": "382df5cf4ff353099fd23ce59cbab5c7e6a5c23f1294ab98b59b4bbb83137634",
+      "bytes": 3031
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/output/build-03/installed-packages.txt",
+      "sha256": "f8f293c432cd269266fa7ac6426e9470452da4d648141274e9d55a577a196a11",
+      "bytes": 12736
+    },
+    "runtime_ref": "sha256:e322f4808315c387868a9135beeb11435b5b83130a8599fd7d0014452c34f489",
+    "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/output/build-03/launch.json",
+      "sha256": "64069605bce54c5c74384dc388ad4653d338aace505026e40522406be03c8fc8",
+      "bytes": 2888
+    },
+    "installed_packages": null,
+    "runtime_ref": "ubuntu:22.04",
+    "official_expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/output/build-01/launch.json",
+      "sha256": "7c95828d66a1a36b60d8c36133e55b605f6528386ec0ba818cd5d2975cecc4ef",
+      "bytes": 2869
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/output/build-01/installed-packages.txt",
+      "sha256": "9fd955fdbb570bb742f12b15a84e667d7b2bf7aeb90a84582c2834f70794993c",
+      "bytes": 8615
+    },
+    "runtime_ref": "ubuntu:22.04",
+    "official_expected_buildconfig_sha256": "229dfff2c7cfa94df681930507f5175db4661605260a7078fc04345e12789cf5",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/output/build-01/launch.json",
+      "sha256": "f2fb26f3f68b3ad55344786886e39139b5df148e3167ec351d9484ae03d1d351",
+      "bytes": 2871
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/output/build-01/installed-packages.txt",
+      "sha256": "63bbce718f6c2d49859fa04f8d7cc46ef8ed50a41a6984d252e575ea93e39202",
+      "bytes": 10575
+    },
+    "runtime_ref": "ubuntu:22.04",
+    "official_expected_buildconfig_sha256": "8e53d1928e230702cd0ad24e2b10f7f8635d3b4e50ef240f25b30ffa964ef835",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/output/build-02/launch.json",
+      "sha256": "4d3bd41acce26707165f690c4cbae5d5e9ac42d17b65de4d54505e9ce458dfd9",
+      "bytes": 2861
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/output/build-02/installed-packages.txt",
+      "sha256": "81e8fafcbaa95bfcabc0316ff2c8d22e781b93dbeb1f8f6c250534ae8fc5a8f7",
+      "bytes": 15436
+    },
+    "runtime_ref": "ubuntu:23.10",
+    "official_expected_buildconfig_sha256": "fe7559725d17abd5db8d9037955fb0968bac0f562ee8faee146f2142190456d9",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/output/build-01/launch.json",
+      "sha256": "4dd8704480dae120734bed2401f19fc6bf96cb0f417b81aff841f8b41f645fcd",
+      "bytes": 2997
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/output/build-01/installed-packages.txt",
+      "sha256": "dbcd57668da8994cdd45f670289fa308c1cc83c647857996f25c5270b2caa4e2",
+      "bytes": 10746
+    },
+    "runtime_ref": "sha256:04a672e18af00274dbad8e2a6138d2c6f898e53ab5bb7e92406f5a6ae665e1d3",
+    "official_expected_buildconfig_sha256": "2a8688047d25e0f545201e2aaf9573152df90ef54e50f0fde7328944952e7778",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/output/build-01/launch.json",
+      "sha256": "f5aaa0196eab410ac049f026b971e55e371efda2751e1143d40d3c1d4477e3c9",
+      "bytes": 2876
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/output/build-01/installed-packages.txt",
+      "sha256": "6c65789c7d6ffef0cec74dc5b88c3bc7260ab24c928de7a90eb99bfcb25a96bc",
+      "bytes": 9415
+    },
+    "runtime_ref": "ubuntu:24.04",
+    "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/output/build-01/launch.json",
+      "sha256": "e7073b85070ec78d0c3176e3ddb9a9e8ee73a3da14c9cd842755373dc23ed24f",
+      "bytes": 2885
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/output/build-01/installed-packages.txt",
+      "sha256": "094b03e50945236ac8bf62ef67694daf2c9729e5f81028af0150d5693293145d",
+      "bytes": 9842
+    },
+    "runtime_ref": "ubuntu:24.04",
+    "official_expected_buildconfig_sha256": "215391564f2735377cca4af36a2fc8cff8dd3e52da3c3087d7d4b5c97780a605",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/output/build-01/launch.json",
+      "sha256": "16db46cb6dd8ab9dbb42d665b1995882c34ab28958d186a2174092705a8e559f",
+      "bytes": 2873
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/output/build-01/installed-packages.txt",
+      "sha256": "1cf7fd53dc9704c3f41be50ef3c8b1932cd054e0d188930e53490bd6f3c4fc28",
+      "bytes": 8246
+    },
+    "runtime_ref": "ubuntu:24.10",
+    "official_expected_buildconfig_sha256": "0999598f003733b144cd451da8a9b14f34747933b441be81fa168825d743539f",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_runnable_unlocked_not_replayed_this_round",
+    "source": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/output/build-01/launch.json",
+      "sha256": "b2b33148ff9921e080d6fa249fcfd580b071a00ca977e901bcc46a576ea0ce51",
+      "bytes": 2875
+    },
+    "installed_packages": {
+      "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/output/build-01/installed-packages.txt",
+      "sha256": "7532aceaf78d078ec30486e61990807d1a9b4829dc1099645810fe5dd51dbb8c",
+      "bytes": 15687
+    },
+    "runtime_ref": "ubuntu:25.10",
+    "official_expected_buildconfig_sha256": "f8fd0239cfc34809bd536c300837a18f92968b31ecf5e40c09337df431a8c9e4",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "kind": "separate_historical_APT_substitute_reference",
+    "status": "historical_logs_only_no_validated_execution_profile",
+    "source": null,
+    "installed_packages": null,
+    "runtime_ref": null,
+    "official_expected_buildconfig_sha256": "971b2e4909760095a6427e9083f7ffca32df82aea12551cb774c339729958607",
+    "official_expected_sha_unchanged": true,
+    "strict_path_unchanged": true,
+    "known_differences": [
+      "rolling APT rather than published locked closure",
+      "not official OBS buildconfig/backend",
+      "resource and test conditions not identical",
+      "tag-only old runtime refs are mutable and not reconstructable from tag alone"
+    ],
+    "local_calibration_only": true,
+    "paid_agent_repair_allowed_by_this_record": false,
+    "official_equivalence": false
+  }
+]

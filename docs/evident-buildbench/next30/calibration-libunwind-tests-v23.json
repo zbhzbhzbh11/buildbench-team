@@ -1,0 +1,54 @@
+{
+  "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+  "candidate": "historical0.2.1",
+  "local_log": {
+    "path": "/home/han/evident-next30-20261016T091107Z/pilot-0.2.1-locked/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/obs-results/build.log",
+    "sha256": "c3a76a0df669fdbf68877356cf95f31537c1f38983436927d34548974204ca23",
+    "bytes": 499517
+  },
+  "official_log": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/libunwind-official-visible-log.txt",
+    "sha256": "553df3f501faeaca4d9862fee85961ffd0ebbe282d9e29173be7244258cd6441",
+    "bytes": 112823
+  },
+  "local_counts": {
+    "PASS": 32,
+    "SKIP": 5,
+    "XPASS": 2
+  },
+  "official_counts": {
+    "PASS": 35,
+    "XFAIL": 2,
+    "SKIP": 2
+  },
+  "same_test_names": true,
+  "differences": [
+    {
+      "test": "Garm64-test-sve-signal",
+      "local": "XPASS",
+      "official": "XFAIL"
+    },
+    {
+      "test": "Larm64-test-sve-signal",
+      "local": "XPASS",
+      "official": "XFAIL"
+    },
+    {
+      "test": "run-ptrace-mapper",
+      "local": "SKIP",
+      "official": "PASS"
+    },
+    {
+      "test": "run-ptrace-misc",
+      "local": "SKIP",
+      "official": "PASS"
+    },
+    {
+      "test": "test-ptrace",
+      "local": "SKIP",
+      "official": "PASS"
+    }
+  ],
+  "unknown": "why ptrace runs and SVE expectations differ: actual cgroup/capabilities/CPU/emulation details not exposed; no guessed configuration applied",
+  "acceptance": "both package builds accepted; local XPASS and skipped tests remain visible, not declared all-test equivalence"
+}

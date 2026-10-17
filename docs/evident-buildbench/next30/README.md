@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[交接v22](status-v22.md) · [029统一九例](status-v19.md) · [010定向两例](targeted010-cases-v21.csv) · [30例状态](scoped-status-v21.json) · [handoff](handoff.json)。
+[本地—官网校准v23](status-v23.md) · [24例台账](calibration-ledger-v23.md) · [逐候选证据](calibration-pairs-v23.json) · [后续样本](calibration-future-samples-v23.json) · [handoff](handoff.json)。
 
-029统一有效2/9；010定向有效1/2，不能合并版本。当前本地轮次完成，21例材料阻塞。只使用个人DeepSeek；官网调用、上传、Smoke与正式确认均未执行。
+历史有效同候选对照58条、55份候选、21/24个Case；当前严格路径官网正例支持仅历史libunwind021且测试范围有差异。精确环境材料3/24、另本地RISC-V6，未扩大放行。029统一2/9和010定向1/2不混算。本轮没有模型调用、上传、Smoke或正式确认。

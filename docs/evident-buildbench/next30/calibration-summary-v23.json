@@ -1,0 +1,152 @@
+{
+  "observations": 145,
+  "eligible_observations": 58,
+  "excluded_observations": 87,
+  "unique_paired_candidates": 55,
+  "unique_paired_cases": 21,
+  "matrix": {
+    "local_pass_official_pass": 45,
+    "local_pass_official_fail": 7,
+    "local_fail_official_pass": 1,
+    "local_fail_official_fail": 5
+  },
+  "agreement_fraction": "50/58",
+  "exclusions": {
+    "candidate_identity_not_verified": 86,
+    "local_not_build_verdict": 1
+  },
+  "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately.",
+  "grade_counts": {
+    "1": 59,
+    "2": 86
+  },
+  "by_run": {
+    "DV-20261008T074947Z-692de087": {
+      "observations": 24,
+      "eligible_observations": 0,
+      "excluded_observations": 24,
+      "unique_paired_candidates": 0,
+      "unique_paired_cases": 0,
+      "matrix": {
+        "local_pass_official_pass": 0,
+        "local_pass_official_fail": 0,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 0
+      },
+      "agreement_fraction": null,
+      "exclusions": {
+        "candidate_identity_not_verified": 24
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261008T113642Z-1bfd690e": {
+      "observations": 24,
+      "eligible_observations": 2,
+      "excluded_observations": 22,
+      "unique_paired_candidates": 2,
+      "unique_paired_cases": 2,
+      "matrix": {
+        "local_pass_official_pass": 2,
+        "local_pass_official_fail": 0,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 0
+      },
+      "agreement_fraction": "2/2",
+      "exclusions": {
+        "candidate_identity_not_verified": 22
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261014T105024Z-853b49de": {
+      "observations": 24,
+      "eligible_observations": 0,
+      "excluded_observations": 24,
+      "unique_paired_candidates": 0,
+      "unique_paired_cases": 0,
+      "matrix": {
+        "local_pass_official_pass": 0,
+        "local_pass_official_fail": 0,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 0
+      },
+      "agreement_fraction": null,
+      "exclusions": {
+        "candidate_identity_not_verified": 24
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261014T173511Z-0d496a33": {
+      "observations": 24,
+      "eligible_observations": 18,
+      "excluded_observations": 6,
+      "unique_paired_candidates": 18,
+      "unique_paired_cases": 18,
+      "matrix": {
+        "local_pass_official_pass": 14,
+        "local_pass_official_fail": 3,
+        "local_fail_official_pass": 1,
+        "local_fail_official_fail": 0
+      },
+      "agreement_fraction": "14/18",
+      "exclusions": {
+        "candidate_identity_not_verified": 6
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261015T105533Z-54379012": {
+      "observations": 24,
+      "eligible_observations": 19,
+      "excluded_observations": 5,
+      "unique_paired_candidates": 19,
+      "unique_paired_cases": 19,
+      "matrix": {
+        "local_pass_official_pass": 14,
+        "local_pass_official_fail": 3,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 2
+      },
+      "agreement_fraction": "16/19",
+      "exclusions": {
+        "candidate_identity_not_verified": 5
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261016T010744Z-d6e81be2": {
+      "observations": 24,
+      "eligible_observations": 18,
+      "excluded_observations": 6,
+      "unique_paired_candidates": 18,
+      "unique_paired_cases": 18,
+      "matrix": {
+        "local_pass_official_pass": 14,
+        "local_pass_official_fail": 1,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 3
+      },
+      "agreement_fraction": "17/18",
+      "exclusions": {
+        "candidate_identity_not_verified": 5,
+        "local_not_build_verdict": 1
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    },
+    "DV-20261016T145519Z-5ceb3e61": {
+      "observations": 1,
+      "eligible_observations": 1,
+      "excluded_observations": 0,
+      "unique_paired_candidates": 1,
+      "unique_paired_cases": 1,
+      "matrix": {
+        "local_pass_official_pass": 1,
+        "local_pass_official_fail": 0,
+        "local_fail_official_pass": 0,
+        "local_fail_official_fail": 0
+      },
+      "agreement_fraction": "1/1",
+      "exclusions": {},
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+    }
+  },
+  "completed_observations": 121,
+  "cancelled_observations": 24
+}

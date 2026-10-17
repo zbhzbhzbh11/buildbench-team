@@ -1,0 +1,839 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "run_id": "DV-20261014T173511Z-0d496a33",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/output/build-01/build.log",
+            "sha256": "554ba697bdf39631e0fbbb572186020260deb3a1b3afd10d115de086813cd4df",
+            "bytes": 419163
+          },
+          "matches": [
+            {
+              "line": 4651,
+              "text": "Ran 1337 tests in 1108.138s"
+            },
+            {
+              "line": 4653,
+              "text": "OK (skipped=8)"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-pyfftw-f9b533c96808.log",
+            "sha256": "655ba4d7b018c34382a53d031a38fcd6742e04bef5856b00c9717c2466a809ee",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 2310,
+              "text": "[build-case] [event] {\"event\":\"stage\",\"stage\":\"timeout\",\"state\":\"failed\"}"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "timeout",
+    "root": "本地1337项测试完成、跳过8；官网4小时在测试进行中超时。CPU、仿真、资源和全任务计时边界仍未知，不能仅凭耗时归因。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "run_id": "DV-20261014T173511Z-0d496a33",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/output/build-02/build.log",
+            "sha256": "aeba25e7ab92f6ae37cec3cec5ffba6c432e5dc156282e23690adc549c67646c",
+            "bytes": 1293634
+          },
+          "matches": []
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T185201Z-launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290.log",
+            "sha256": "6d2ad2b78cc934fae712334aaf90bc02eb5c77a466e79fb606d95082ca6e6277",
+            "bytes": 139725
+          },
+          "matches": [
+            {
+              "line": 1972,
+              "text": "[ 1143s] runtime: lfstack.push invalid packing: node=0xf160b1283c00 cnt=0x1 packed=0xf160b1283c000001 -> node=0xfffff160b1283c00"
+            },
+            {
+              "line": 1973,
+              "text": "[ 1143s] fatal error: lfstack.push"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "runtime_cpu_emulation_or_address_layout_unknown",
+    "root": "官网Go1.18编译阶段lfstack.push invalid packing。不能据地址值猜定CPU/仿真配置。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "run_id": "DV-20261014T173511Z-0d496a33",
+    "combination": "local_fail_official_pass",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/output/build-01/build.log",
+            "sha256": "a40370ac4fd2b20859787b6902ac8c6462226ac572a5da1c3b35f1764076b3bf",
+            "bytes": 121458
+          },
+          "matches": [
+            {
+              "line": 1785,
+              "text": "src/github.com/lucas-clemente/quic-go/internal/qtls/go118.go:13:2: cannot find package \"github.com/marten-seemann/qtls-go1-18\" in any of:"
+            },
+            {
+              "line": 1786,
+              "text": "\t/usr/lib/go-1.18/src/github.com/marten-seemann/qtls-go1-18 (from $GOROOT)"
+            },
+            {
+              "line": 1787,
+              "text": "\t/build/repo/obj-aarch64-linux-gnu/src/github.com/marten-seemann/qtls-go1-18 (from $GOPATH)"
+            }
+          ]
+        },
+        {
+          "file": {
+            "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/output/build-03/build.log",
+            "sha256": "578ae0dbefad932ce7fd0f5917fb79207b13da9d779da118e33e4e0386b9c522",
+            "bytes": 121472
+          },
+          "matches": [
+            {
+              "line": 1785,
+              "text": "src/github.com/lucas-clemente/quic-go/internal/qtls/go118.go:13:2: cannot find package \"github.com/marten-seemann/qtls-go1-18\" in any of:"
+            },
+            {
+              "line": 1786,
+              "text": "\t/usr/lib/go-1.18/src/github.com/marten-seemann/qtls-go1-18 (from $GOROOT)"
+            },
+            {
+              "line": 1787,
+              "text": "\t/build/repo/obj-aarch64-linux-gnu/src/github.com/marten-seemann/qtls-go1-18 (from $GOPATH)"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30.log",
+            "sha256": "97042ab0d82110c6e288a9e768ae7759dd870674a784c04095d3487a7cb26890",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 3392,
+              "text": "[  387s] === RUN   TestLongRequestHeader"
+            },
+            {
+              "line": 3393,
+              "text": "[  387s] --- PASS: TestLongRequestHeader (0.00s)"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "dependencies",
+    "root": "本地缺qtls-go1-18；官网同候选构建和相关测试通过。当前锁包已取得，但未完成该Case全链校准。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "run_id": "DV-20261014T173511Z-0d496a33",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/output/build-01/build.log",
+            "sha256": "d1d78057a9fadb4b606352f8803715ef91d0e2058175b9fc7c88af59c17b6d42",
+            "bytes": 98765
+          },
+          "matches": [
+            {
+              "line": 1,
+              "text": "sh: 7: dpkg-checkbuilddeps: not found"
+            },
+            {
+              "line": 1512,
+              "text": "Warning: Module or module type Sedlex_utils__Cset not found"
+            },
+            {
+              "line": 1513,
+              "text": "Warning: Module or module type Sedlex_ppx__Xml not found"
+            },
+            {
+              "line": 1514,
+              "text": "Warning: Module or module type Sedlex_ppx__Unicode not found"
+            },
+            {
+              "line": 1515,
+              "text": "Warning: Module or module type Sedlex_ppx__Sedlex_cset not found"
+            },
+            {
+              "line": 1516,
+              "text": "Warning: Module or module type Sedlex_ppx__Sedlex not found"
+            },
+            {
+              "line": 1517,
+              "text": "Warning: Module or module type Sedlex_ppx__Ppx_sedlex not found"
+            },
+            {
+              "line": 1518,
+              "text": "Warning: Module or module type Sedlex_ppx__Iso not found"
+            },
+            {
+              "line": 1522,
+              "text": "Warning: Element Lexing.position not found"
+            },
+            {
+              "line": 1560,
+              "text": "dpkg-gencontrol: warning: Depends field of package libsedlex-ocaml: substitution variable ${shlibs:Depends} used, but is not defined"
+            },
+            {
+              "line": 1561,
+              "text": "dpkg-gencontrol: warning: Depends field of package libsedlex-ocaml: substitution variable ${shlibs:Depends} used, but is not defined"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12.log",
+            "sha256": "d6ace0782b51e6981990da453c097d1a18cbd1b84b6bb98d4eba31f14acd77a1",
+            "bytes": 75361
+          },
+          "matches": [
+            {
+              "line": 493,
+              "text": "[   91s] [redacted-path] 6: adduser: not found"
+            },
+            {
+              "line": 1539,
+              "text": "[  178s] Error: The file /usr/lib/ocaml/jane-street-headers/jane_street_headers.cmxa is not a compilation unit description"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "dependency_compiler_object_abi",
+    "root": "官网0.16.0-3的cma/cmxa与4.14.1编译器对象格式不符；本地0.16.0-3build2。锁定DEB离线探针复现Wrong magic number。未证明完整安装环境等价。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "run_id": "DV-20261015T105533Z-54379012",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/output/build-01/build.log",
+            "sha256": "7da857f5b77b1139a982d2677df2d8349dfc3d7dcdafd7aa8b8f30cf2891cbac",
+            "bytes": 420961
+          },
+          "matches": [
+            {
+              "line": 4650,
+              "text": "Ran 1337 tests in 1081.146s"
+            },
+            {
+              "line": 4652,
+              "text": "OK (skipped=8)"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-page-build-fragment.log",
+            "sha256": "98eab6e0b97321a5a5ac98d652f33765c9091c8883b3190753ce24b1be562cd5",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 2302,
+              "text": "[build-case] [event] {\"event\":\"stage\",\"stage\":\"timeout\",\"state\":\"failed\"}"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "timeout",
+    "root": "本地1337项测试完成、跳过8；官网4小时在测试进行中超时。CPU、仿真、资源和全任务计时边界仍未知，不能仅凭耗时归因。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "run_id": "DV-20261015T105533Z-54379012",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/output/build-02/build.log",
+            "sha256": "46de1de55bb77affc0fc77664de038484d0fbb479d5a9b1832fda024f1946a9e",
+            "bytes": 249427
+          },
+          "matches": []
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-page-build-fragment.log",
+            "sha256": "b82758f3d8e67f9bc23e29430863dd11265708cd918e0b3c1cfe5de7cf48265f",
+            "bytes": 120584
+          },
+          "matches": [
+            {
+              "line": 1427,
+              "text": "[ 1989s] configure: error: C compiler cannot create executables"
+            },
+            {
+              "line": 1553,
+              "text": "[ 1991s] configure:5412: gcc -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/usr/src/packages/BUILD=. -flto=auto -ffat-lto-objects -specs=/usr/share/dpkg/no-pie-compile.specs -Wformat -Werror=format-security -fno-stack-protector -fno-stack-clash-protection -fno-cf-protection -fdebug-prefix-map=/usr/src/packages/BUILD=/usr/src/eegdev-0.2-8.1 -O3 -Wall -Wextra -Wdate-time -D_FORTIFY_SOURCE=0 -Wl,-Bsymbolic-functions -"
+            },
+            {
+              "line": 1554,
+              "text": "[ 1991s] gcc: error: unrecognized command-line option '-fno-cf-protection'; did you mean '-fcf-protection'?"
+            },
+            {
+              "line": 1577,
+              "text": "[ 1991s] configure:5463: error: C compiler cannot create executables"
+            },
+            {
+              "line": 1588,
+              "text": "[ 1991s] ac_cv_env_CFLAGS_value='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/usr/src/packages/BUILD=. -flto=auto -ffat-lto-objects -specs=/usr/share/dpkg/no-pie-compile.specs -Wformat -Werror=format-security -fno-stack-protector -fno-stack-clash-protection -fno-cf-protection -fdebug-prefix-map=/usr/src/packages/BUILD=/usr/src/eegdev-0.2-8.1 -O3 -Wall -Wextra'"
+            },
+            {
+              "line": 1663,
+              "text": "[ 1991s] CFLAGS='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/usr/src/packages/BUILD=. -flto=auto -ffat-lto-objects -specs=/usr/share/dpkg/no-pie-compile.specs -Wformat -Werror=format-security -fno-stack-protector -fno-stack-clash-protection -fno-cf-protection -fdebug-prefix-map=/usr/src/packages/BUILD=/usr/src/eegdev-0.2-8.1 -O3 -Wall -Wextra'"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "build_flags_compiler",
+    "root": "官网configure使用-fno-cf-protection并被gcc拒绝；本地成功环境未触发该组合。构建参数/编译器差异已观察，缺精确配置，不能宣称完整因果已恢复。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "run_id": "DV-20261015T105533Z-54379012",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/output/build-01/build.log",
+            "sha256": "2c73264223c90c6a9b9ee48fe3fff0471a18dc5c8282662207fa5f4bfc89d62b",
+            "bytes": 1293873
+          },
+          "matches": []
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+            "sha256": "97f3b020699dcd1ad0ae1198c33601c1cda7c11b4c1f57ec8f31a5376b2d8a71",
+            "bytes": 133129
+          },
+          "matches": [
+            {
+              "line": 1972,
+              "text": "[ 1145s] runtime: lfstack.push invalid packing: node=0xfc26a8ec3b80 cnt=0x1 packed=0xfc26a8ec3b800001 -> node=0xfffffc26a8ec3b80"
+            },
+            {
+              "line": 1973,
+              "text": "[ 1145s] fatal error: lfstack.push"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "runtime_cpu_emulation_or_address_layout_unknown",
+    "root": "官网Go1.18编译阶段lfstack.push invalid packing。不能据地址值猜定CPU/仿真配置。",
+    "first_root_agreement": "not_applicable"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "run_id": "DV-20261015T105533Z-54379012",
+    "combination": "local_fail_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/output/build-03/build.log",
+            "sha256": "74fc5a410f5c22943a80f3cc151298d93714e7e2204c383e0a443f17cb0bd254",
+            "bytes": 2043255
+          },
+          "matches": [
+            {
+              "line": 4015,
+              "text": "/build/evident.Ur0fLvAg/repo/tests/ellipse-test.cpp: In member function ‘EllipseTest_EllipseIntersection_Test::TestBody()’:"
+            },
+            {
+              "line": 4103,
+              "text": "[10/103] /usr/bin/c++  -I/build/evident.Ur0fLvAg/repo/src/2geom -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/glib-2.0 -I/usr/lib/aarch64-linux-gnu/glib-2.0/include -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/gio-unix-2.0 -I/usr/include/atk-1.0 -"
+            },
+            {
+              "line": 4105,
+              "text": "                 from /build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp:34:"
+            },
+            {
+              "line": 4121,
+              "text": "                 from /build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp:35:"
+            },
+            {
+              "line": 4347,
+              "text": "/build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp: In member function ‘virtual void EllipticalArcTest_PointAt_Test::TestBody()’:"
+            },
+            {
+              "line": 4348,
+              "text": "/build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp:42:26: note: parameter passing for argument of type ‘Geom::Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 4351,
+              "text": "/build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp:42:5: note: in expansion of macro ‘EXPECT_near’"
+            },
+            {
+              "line": 4354,
+              "text": "/build/evident.Ur0fLvAg/repo/tests/elliptical-arc-test.cpp:51:68: note: parameter passing for argument of type ‘Geom::Angle’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 19447,
+              "text": "96% tests passed, 1 tests failed out of 24"
+            },
+            {
+              "line": 19451,
+              "text": "The following tests FAILED:"
+            },
+            {
+              "line": 19454,
+              "text": "FAILED: CMakeFiles/test.util "
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-page-build-fragment.log",
+            "sha256": "2bf9cffcdf3d05530016d265d96f0f470ce4ff323851f06185a88a152099bcd5",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 1804,
+              "text": "[  541s] [88/103] : && /bin/c++ -g -O2 -ffile-prefix-map=/usr/src/packages/BUILD=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -mbranch-protection=standard -fdebug-prefix-map=/usr/src/packages/BUILD=/usr/src/lib2geom-1.3-1 -Wdate-time -D_FORTIFY_SOURCE=2 -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro tests/CMakeFiles/elliptical-arc-test.dir/elliptical-arc-test"
+            },
+            {
+              "line": 1813,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp: In member function ‘operator()’:"
+            },
+            {
+              "line": 1814,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1815,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1816,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1817,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1818,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1819,
+              "text": "[  541s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:256:42: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 2050,
+              "text": "[  571s] 96% tests passed, 1 tests failed out of 24"
+            },
+            {
+              "line": 2054,
+              "text": "[  571s] The following tests FAILED:"
+            },
+            {
+              "line": 2057,
+              "text": "[  571s] FAILED: CMakeFiles/test.util "
+            }
+          ]
+        }
+      ]
+    },
+    "category": "tests",
+    "root": "两边均在ellipse-test.cpp:231失败；LongCat均23/24，DeepSeek013均22/24并另失败elliptical-arc-test。",
+    "first_root_agreement": "same"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "run_id": "DV-20261015T105533Z-54379012",
+    "combination": "local_fail_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/output/build-01/build.log",
+            "sha256": "ec380a94622df4711b85af6503382f1480139a2f08c3c164ab52a0fd0635e26b",
+            "bytes": 93993
+          },
+          "matches": [
+            {
+              "line": 1,
+              "text": "sh: 13: dpkg-checkbuilddeps: not found"
+            },
+            {
+              "line": 1463,
+              "text": "Error: The current scope doesn't define package \"jane-street-headers\"."
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-page-build-fragment.log",
+            "sha256": "e4a65819c13edb089c5f609b457c69880b7bfe9db87d6ea138a9b7e249ee82f6",
+            "bytes": 71927
+          },
+          "matches": [
+            {
+              "line": 494,
+              "text": "[   93s] [redacted-path] 6: adduser: not found"
+            },
+            {
+              "line": 1502,
+              "text": "[  167s] Error: The current scope doesn't define package \"jane-street-headers\"."
+            }
+          ]
+        }
+      ]
+    },
+    "category": "candidate_test_configuration",
+    "root": "两边首个有效错误相同：Dune scope不定义jane-street-headers包。",
+    "first_root_agreement": "same"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "run_id": "DV-20261016T010744Z-d6e81be2",
+    "combination": "local_fail_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/build-01/build.log",
+            "sha256": "f93725169183793ade5f43ab8222c303238ce4a7715b82c0345d233062cc2646",
+            "bytes": 265298
+          },
+          "matches": [
+            {
+              "line": 2481,
+              "text": "dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below"
+            },
+            {
+              "line": 2702,
+              "text": "dh_makeshlibs: error: failing due to earlier errors"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-build.log",
+            "sha256": "8a3c89b19fe808b633c0401b12eff1f75b75bf34415e51b1407aea7a5bb18740",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 1772,
+              "text": "[ 4169s] dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file: see diff output below"
+            },
+            {
+              "line": 1993,
+              "text": "[ 4170s] dh_makeshlibs: error: failing due to earlier errors"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "symbols_abi",
+    "root": "两边均dpkg-gensymbols/dh_makeshlibs符号消失。已确认首错类别相同，未在本轮逐个比对全部缺失符号集合。",
+    "first_root_agreement": "same_category"
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "run_id": "DV-20261016T010744Z-d6e81be2",
+    "combination": "local_fail_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-deepseek-offpeak-fixed24-20261015T111018Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/output/build-03/build.log",
+            "sha256": "656be4c328dab9e865c331c635f8280382162c8c7a1b4dd7b6dc154425958fca",
+            "bytes": 149937
+          },
+          "matches": []
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+            "sha256": "55ad72da46cc6b3fd5ac4d213f18af56b37138815d3c4cb8c7d49742ae71d319",
+            "bytes": 137237
+          },
+          "matches": [
+            {
+              "line": 1972,
+              "text": "[ 1145s] runtime: lfstack.push invalid packing: node=0xe63e24553480 cnt=0x1 packed=0xe63e245534800001 -> node=0xffffe63e24553480"
+            },
+            {
+              "line": 1973,
+              "text": "[ 1145s] fatal error: lfstack.push"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "runtime_cpu_emulation_or_address_layout_unknown",
+    "root": "官网Go1.18编译阶段lfstack.push invalid packing。不能据地址值猜定CPU/仿真配置。本地先在Node/Wasm fs兼容步骤失败，与官网首错不同。",
+    "first_root_agreement": "different"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "run_id": "DV-20261016T010744Z-d6e81be2",
+    "combination": "local_fail_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/output/build-02/build.log",
+            "sha256": "10d7f9ee5259a880a3d6084f636b60b923195e5c7a213b1acdc2aa3be8c81346",
+            "bytes": 2044886
+          },
+          "matches": [
+            {
+              "line": 4019,
+              "text": "/build/evident.Q7XGHp8D/repo/tests/ellipse-test.cpp: In member function ‘EllipseTest_EllipseIntersection_Test::TestBody()’:"
+            },
+            {
+              "line": 4107,
+              "text": "[10/103] /usr/bin/c++  -I/build/evident.Q7XGHp8D/repo/src/2geom -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/glib-2.0 -I/usr/lib/aarch64-linux-gnu/glib-2.0/include -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/gio-unix-2.0 -I/usr/include/atk-1.0 -"
+            },
+            {
+              "line": 4109,
+              "text": "                 from /build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp:34:"
+            },
+            {
+              "line": 4125,
+              "text": "                 from /build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp:35:"
+            },
+            {
+              "line": 4351,
+              "text": "/build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp: In member function ‘virtual void EllipticalArcTest_PointAt_Test::TestBody()’:"
+            },
+            {
+              "line": 4352,
+              "text": "/build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp:42:26: note: parameter passing for argument of type ‘Geom::Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 4355,
+              "text": "/build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp:42:5: note: in expansion of macro ‘EXPECT_near’"
+            },
+            {
+              "line": 4358,
+              "text": "/build/evident.Q7XGHp8D/repo/tests/elliptical-arc-test.cpp:51:68: note: parameter passing for argument of type ‘Geom::Angle’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 19489,
+              "text": "The following tests FAILED:"
+            },
+            {
+              "line": 19491,
+              "text": "\t  9 - elliptical-arc-test (Failed)"
+            },
+            {
+              "line": 19493,
+              "text": "FAILED: CMakeFiles/test.util "
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3-build.log",
+            "sha256": "a9f01aea73132bdde46e63816aebdf1d71efbe30e7301f6fbb8a3ec16ef78634",
+            "bytes": 262144
+          },
+          "matches": [
+            {
+              "line": 1786,
+              "text": "[  539s] [88/103] : && /bin/c++ -g -O2 -ffile-prefix-map=/usr/src/packages/BUILD=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -mbranch-protection=standard -fdebug-prefix-map=/usr/src/packages/BUILD=/usr/src/lib2geom-1.3-1 -Wdate-time -D_FORTIFY_SOURCE=2 -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro tests/CMakeFiles/elliptical-arc-test.dir/elliptical-arc-test"
+            },
+            {
+              "line": 1795,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp: In member function ‘operator()’:"
+            },
+            {
+              "line": 1796,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1797,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1798,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1799,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1800,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:248:23: note: parameter passing for argument of type ‘struct Point’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 1801,
+              "text": "[  539s] /usr/src/lib2geom-1.3-1/tests/elliptical-arc-test.cpp:256:42: note: parameter passing for argument of type ‘struct Rect’ when C++17 is enabled changed to match C++14 in GCC 10.1"
+            },
+            {
+              "line": 2073,
+              "text": "[  567s] The following tests FAILED:"
+            },
+            {
+              "line": 2075,
+              "text": "[  567s] \t  9 - elliptical-arc-test (Failed)"
+            },
+            {
+              "line": 2077,
+              "text": "[  567s] FAILED: CMakeFiles/test.util "
+            }
+          ]
+        }
+      ]
+    },
+    "category": "tests",
+    "root": "两边均在ellipse-test.cpp:231失败；LongCat均23/24，DeepSeek013均22/24并另失败elliptical-arc-test。",
+    "first_root_agreement": "same"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "run_id": "DV-20261016T010744Z-d6e81be2",
+    "combination": "local_pass_official_fail",
+    "excerpts": {
+      "local": [
+        {
+          "file": {
+            "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/output/build-01/build.log",
+            "sha256": "be600023a91a6b5b0831ac2a1ca2f45876699d7cfd1e9d4aa4f15344a39052f5",
+            "bytes": 98852
+          },
+          "matches": [
+            {
+              "line": 1,
+              "text": "sh: 13: dpkg-checkbuilddeps: not found"
+            },
+            {
+              "line": 1512,
+              "text": "Warning: Module or module type Sedlex_utils__Cset not found"
+            },
+            {
+              "line": 1513,
+              "text": "Warning: Module or module type Sedlex_ppx__Xml not found"
+            },
+            {
+              "line": 1514,
+              "text": "Warning: Module or module type Sedlex_ppx__Unicode not found"
+            },
+            {
+              "line": 1515,
+              "text": "Warning: Module or module type Sedlex_ppx__Sedlex_cset not found"
+            },
+            {
+              "line": 1516,
+              "text": "Warning: Module or module type Sedlex_ppx__Sedlex not found"
+            },
+            {
+              "line": 1517,
+              "text": "Warning: Module or module type Sedlex_ppx__Ppx_sedlex not found"
+            },
+            {
+              "line": 1518,
+              "text": "Warning: Module or module type Sedlex_ppx__Iso not found"
+            },
+            {
+              "line": 1522,
+              "text": "Warning: Element Lexing.position not found"
+            },
+            {
+              "line": 1560,
+              "text": "dpkg-gencontrol: warning: Depends field of package libsedlex-ocaml: substitution variable ${shlibs:Depends} used, but is not defined"
+            },
+            {
+              "line": 1561,
+              "text": "dpkg-gencontrol: warning: Depends field of package libsedlex-ocaml: substitution variable ${shlibs:Depends} used, but is not defined"
+            }
+          ]
+        }
+      ],
+      "official": [
+        {
+          "file": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-build.log",
+            "sha256": "4c9c57f235fef09c7737d730b1485ade62ef2b208f10bee77863b85bc1c1bae1",
+            "bytes": 74624
+          },
+          "matches": [
+            {
+              "line": 493,
+              "text": "[   89s] [redacted-path] 6: adduser: not found"
+            },
+            {
+              "line": 1539,
+              "text": "[  182s] Error: The file /usr/lib/ocaml/jane-street-headers/jane_street_headers.cma is not a bytecode object file"
+            }
+          ]
+        }
+      ]
+    },
+    "category": "dependency_compiler_object_abi",
+    "root": "官网0.16.0-3的cma/cmxa与4.14.1编译器对象格式不符；本地0.16.0-3build2。锁定DEB离线探针复现Wrong magic number。未证明完整安装环境等价。",
+    "first_root_agreement": "not_applicable"
+  }
+]

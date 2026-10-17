@@ -1,24 +1,42 @@
-# EvidenT 本地修复评估交接v22
+# EvidenT 本地—官网预测校准v23
 
-0.2.9统一基线完成9/9，有效2/9（wlrctl、hexyl）。0.2.10新冻结定向完成2/2，有效1/2（asmixer）；libunwind仍未形成修改。两组不能拼成同版本9例通过率。
+本轮完成历史身份核查、对照统计门禁、差异定位和后续样本预检。没有新增模型调用、官网任务、上传或Smoke。当前仍不能宣称本地结论可普遍预测官网。已有严格路径仅libunwind历史021同源包正例支持，测试行为尚有差异；其余Case仍需按逐例证据校准。
 
-完整逐例结果：[029九例表](status-v19.md)、[029完整CSV](uniform029-cases-v19.csv)、[010定向CSV](targeted010-cases-v21.csv)、[010详细JSON](targeted010-summary-v21.json)、[30例JSON](scoped-status-v21.json)、[30例CSV](scoped-status-v21.csv)。源包和逐例证据索引在对应表及JSON中。所有模型调用都是本地个人DeepSeek deepseek-flash/Responses，显式development并使用构建反馈，不等同正式无反馈运行。
+[24例台账](calibration-ledger-v23.md) · [逐候选证据JSON](calibration-pairs-v23.json) · [分母和分组统计](calibration-summary-v23.json) · [分类差异与日志行号](calibration-findings-v23.json) · [环境三个维度](calibration-cases-v23.json) · [替代环境独立记录](calibration-alternatives-v23.json) · [后续精确样本](calibration-future-samples-v23.json)。
 
-|版本与范围|实际完成|有效修复|个人HTTP记录|新费用元|源码/宿主冻结|
-|---|---|---|---|---|---|
-|0.2.9统一9例|9/9|2/9|183|3.82949624|Agent a6c37e7，宿主f82a457|
-|0.2.10定向2例|2/2|1/2|31|0.43602868|Agent/宿主4724a6b|
+|同候选历史判定|条数|
+|---|---:|
+|本地通过／官网通过|45|
+|本地通过／官网失败（含2超时）|7|
+|本地失败／官网通过|1|
+|本地失败／官网失败|5|
 
-与历史混合冻结的6份有效候选相比，029的wlrctl、hexyl保持有效；libunwind、asmixer、OQS、RandomFieldsUtils这次未复现历史有效结果。core/popgen/ayatana仍未过质量要求。010的asmixer从029损坏quilt源包恢复为修改已应用Makefile并实际构建通过，libunwind没有改善。这些是各次冻结的观测，不作单因素统计因果结论，也不把历史候选加载成新产出。
+分母58条有效任务—候选观测，55份不同Case内候选，覆盖21/24独立Case。50/58一致（86.2%），7/52本地通过在官网失败（13.5%）。这是历史不同验证器/环境/模型的描述性统计，样本相关且经证据筛选，不能当作当前验证器准确率或未来保证。145条Case记录中87条排除：86条未绑定实际构建候选或无有效构建记录，1条本地环境错误；另4条早期任务表线索等级3不入分母。原树fallback与失败候选不同，未构建也不是双方失败。
 
-本轮修复：一次有界编辑参数更正；显式功能被dependency_FOUND条件静默跳过的质量漏报；通用quilt应用树编辑指引。新增9项回归RED到GREEN，完整Agent97/97和宿主121/121无skip。实际ayatana坏候选被新规则识别；029原始自动通过与人工扣留同时保留，不计有效。CMake检查是保守模式审查，人工功能与ABI审查仍必要。作者自审，未宣称独立审查。
+本过官失7条集中在4个Case：pyfftw两份候选官网4小时仍在测试，资源、CPU、仿真及全任务时钟原因未知，不能按时间比推断；esbuild两份在官网Go1.18 lfstack.push invalid packing，具体地址空间/仿真条件未知；sedlex两份是依赖对象格式差异；eegdev一份官网gcc拒绝-fno-cf-protection，构建参数与编译器组合不同，缺精确配置，未恢复完整因果。
 
-010 asmixer只改Makefile，移除强制__i386__并补_DEFAULT_SOURCE；DSC、源附件、干净解包树、最终ZIP及实际构建身份核对一致，RISC-V ELF64/lp64d及-h检查通过。没有完整GUI/音频会话验证。029 wlrctl另验证当前候选65536对乘2字符符号模式；hexyl的异架构ELF测试夹具原样保留，目标CLI检查通过。没有关闭测试、放宽断言、删除symbols要求或接受关闭显式MonoON。
+sedlex新增离线证据：本地旧环境libjane-street-headers为0.16.0-3build2，官网及锁定依赖为0.16.0-3。重用已校验DEB，提取cma/cmxa的030对象格式；锁定OCaml4.14.1工具含031格式，离线目标架构对象读取明确报Wrong magic number，与官网cma/cmxa报错吻合。这是依赖ABI探针，不是完整Case构建或环境放行。不能用升级依赖后通过代替官网锁定环境。
 
-失败根因与下一步：libunwind三次尝试仍在诊断后finish，应先离线验证跨尝试诊断记忆和动作预算；core只改已应用patch元数据，实际仍缺12个历史导出，popgen仍缺2个导出，应研究源码级实例化/ABI证据；OQS仍先报SIKE P503 NWORDS_FIELD缺失，应补完整架构字长分支并保留算法；RandomFieldsUtils编译后加载仍要求SSE，应验证非x86通用初始化路径；ayatana需要尊重MonoON及对应依赖，不能用条件跳过伪装成功。没有新假设时不再付费重试。其余21例仍缺精确buildconfig，kdsoap/xsimd另缺manifest，不进入付费修复，也不算模型失败。
+本失官过仅旧DeepSeek012的v2ray：本地缺qtls-go1-18，而官网同候选构建并通过相关测试。全部锁定DEB后来已补齐，但该Case缺精确buildconfig，尚未全链校准。
 
-累计费用42.86559960元，未结算预留0元，授权账内余额57.13440040元，上限100元不重置。本轮两阶段新增4.26552492元。官方接口只做离线模拟；无官网模型调用、上传、Hosted Smoke或最终参赛确认，不等待502。历史025资格和libunwind021官网源包通过仅保留原身份，不转移给当前ZIP。010本地rc4 check/package通过，bb ready未运行，不称ready。
+双失败5条中：两份lib2geom的首错及失败测试分别一致（LongCat23/24、DeepSeek013为22/24）；LongCat sedlex两边同为Dune scope包名错误；DeepSeek013 core两边同为symbols消失，仅确认类别，未逐个比全部导出；DeepSeek013 esbuild则本地先在Node/Wasm fs兼容失败，官网先在Go runtime失败，不能只凭都失败宣称环境一致。
 
-环境放行仍为官方3例加本地RISC-V6例，共9/30，等级和已知计时/资源/仿真差异保留。当前源包、构建和费用身份链可核验；本轮约定的本地基线、机制修复和定向评估已完成，不代表全部环境对齐或所有Case修复成功。
+历史缓存误报另列，不混入上表：旧012 core和raa使用残留/build/repo，core执行了缓存中的-c0，raa产出了core包。两条旧成功证据作废，原回执不改。7个旧immutable镜像的只读探针确认仅该缓存存在/build/repo。当前已有独立构建目录、Source/Version/架构/产物校验和最终源包路径；本轮130项宿主回归全部通过、0skip，含真实Docker缓存污染和源包交付测试。没有重复改动已修好的缓存机制。
 
-元数据澄清：v22更新handoff顶部当前Agent说明为010定向2/2完成、1例有效。v21逐例结果、费用和源码冻结均未改变，原快照保留。本次没有新增模型调用或重跑。
+新增calibration统计模块及9项RED→GREEN测试，禁止把unverified、系统错误、fallback或身份不足算作匹配失败；重复候选与独立Case分别计数；质量hold不覆盖已知官网构建通过。新工具只整理证据，不改变严格构建门禁或Agent策略。Agent未变，仍0.2.10；原97项Agent测试证据复用。
+
+libunwind任务DV-20261016T145519Z-5ceb3e61仍采用已归档1/1通过回执，未重投。上传ZIP9656b569…48a9c、DSCc2057209…cee5只证明历史021候选。39个测试名称相同：本地32PASS/5SKIP/2XPASS，官网35PASS/2SKIP/2XFAIL；ptrace三项在官网执行通过，两项SVE结果由XPASS变XFAIL。包验收双通过不等于测试行为相同，也不证明029/010能生成同修复。实际CPU、capability、仿真和资源未公开，不猜配置。[逐测试对照](calibration-libunwind-tests-v23.json)。官网新任务4小时包含准备，旧任务保留预算；本地子进程计时排除了部分准备/收据步骤，仍不匹配，不用队列时间当构建时间。
+
+最终交付严格链保持：原始输入及候选→源包导出→DSC/附件校验→Linux原生目录干净解包→锁定目标OBS构建→包自身测试→目标产物身份→独立质量审查→可追溯回执。源码包、构建/测试验收和额外ABI/功能质量是不同字段。LongCat core的-c0官网通过仍保留，ABI质量扣留；不删除symbols、不弱化测试或静默忽略MonoON。
+
+本轮新样本预检曾在/mnt/d解包，所有文件被DrvFS显示为可执行，完整树模式检查拒绝。原失败证据保留。改用Linux原生目录解包后，core和popgen的DSC、所有文件字节/类型/执行位/链接及完整树SHA均与029原构建收据一致。没有忽略执行位来消除差异；该问题发生在本轮预检存放位置，既有正式构建原本在Linux原生目录。
+
+精确材料仍官方3/24齐备，RISC-V6为本地限定等级；其余21份buildconfig及kdsoap/xsimd两份manifest仍缺，24例DEB全校验不变。当前Matrix下载页、动态脚本、6个已知版本目录及SHA元数据均与已有快照相同；大environment.json只HEAD，保留旧完整哈希，不声称重哈希。官方两个Git HEAD未变；部分GitHub API仍403，最新可读BuildBench release列表仍rc1—rc3。未重下大包。digest期望2a868804…e7778仍未取得；已有Mantic和Noble两个配置内容确有Preinstall/Order/t64宏等差异，但缺少期望文件，无法确定它与期望内容的差异。严格路径仍拒绝SHA不符，未改官方期望SHA。
+
+替代环境是历史APT执行记录的独立配置/证据引用，记录镜像、安装包清单、入口和差异。本轮未重新跑这些全构建；有历史成功/失败对照仍不能把新宿主标为已校准。无实际执行收据的替代配置仅标线索，不标可运行。21例的替代路径不解锁付费修复。
+
+当前不需要为增加样本数重复上传sedlex/esbuild/eegdev/pyfftw或历史libunwind；先用已有官网结果做本地重现。若后续要校准当前严格路径另外两例，已准备1个任务含core、popgen两个负对照；确切包SHA968ae1ae4f24b6de4fff26ce2ab9dcf9405f662724d9dbc499a3b979ee529fd9，533357字节。预期分别在12/2个历史导出缺失处失败；需要官网给源包接收、canonical repair、依赖预检、symbols首错、产物和各阶段时间。它们不能代表21例配置、CPU/仿真或RISC-V。这里只准备，无上传。用户后续安排官网校准才执行；最终参赛确认仍由用户决定。
+
+累计42.86559960元，未结算0，剩余57.13440040元，上限100元；本轮新模型费用0。029统一2/9、010定向1/2结果保持分开，未新增Agent修复结果。环境放行仍9/30，没有统称全部对齐。
+
+下一步：优先把sedlex锁定对象ABI、v2ray缺包、eegdev参数、esbuild运行时和pyfftw计时分别带入独立替代环境实验；保留严格路径不变。需要组织者的信息是21份精确配置与两份manifest公开路径、实际CPU/仿真/cgroup条件、完整阶段计时和首错日志，尤其是pyfftw超时前测试进展。离线能做的分析不等待这些材料。

@@ -1,0 +1,88 @@
+{
+  "scope": "prepared only, not uploaded; no official result inherited",
+  "immediate_repeat_uploads_required": 0,
+  "optional_minimum_to_extend_current_strict_runner_beyond_libunwind": {
+    "tasks": 1,
+    "case_samples": 2,
+    "bundle": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-predictive-calibration-20261017T035846Z/future-calibration-v2/strict-negative-controls-core-popgen-029.zip",
+      "sha256": "968ae1ae4f24b6de4fff26ce2ab9dcf9405f662724d9dbc499a3b979ee529fd9",
+      "bytes": 533357
+    }
+  },
+  "samples": [
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280-candidate-source.zip",
+        "sha256": "c9fac0eb457f367ec1a1514cf43f3fac6df5ba5f2fa6539a74054b37febb4693",
+        "bytes": 396241,
+        "case_ids": [
+          "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+        ]
+      },
+      "dsc": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-predictive-calibration-20261017T035846Z/future-calibration-v2/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/libbpp-core_2.4.1-6.dsc",
+        "sha256": "4ed41bb424292c2e2aa6a4e8839d26cfd90c68b81958975746d6e83e733f8357",
+        "bytes": 1211
+      },
+      "tree_sha256": "56bc18020e91074339c19c400fbbfa1d85b0cb13babbca8a27b41c69a92cb218",
+      "local_receipt": {
+        "path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/output/delivery-001/build/receipt.json",
+        "sha256": "7444dc33a35f45c4235d7d371ee1560e56465fb4622b5c638d3c690d727ad89e",
+        "bytes": 142838
+      },
+      "local_expected_official_acceptance": "fail at dpkg-gensymbols/dh_makeshlibs; 12 missing historical exports",
+      "quality": "not accepted as ABI repair; official acceptance and our quality review separate",
+      "why": "First current strict-runner exact-candidate negative control for this Case; test final-source intake and symbols rejection. Existing old Agent candidate result cannot substitute for this exact candidate.",
+      "required_official_information": [
+        "source intake/canonical repair result",
+        "backend/runtime/config identity and dependency diagnostics",
+        "first symbols error and missing exports",
+        "artifact verification or absence",
+        "preparation/build/total clocks"
+      ],
+      "generalization": "Only this Case and exact candidate/contract; symbols gate mechanism gives a limited shared check, not 21 missing environments or RISC-V.",
+      "upload_condition": "Optional subsequent step after user arranges official calibration; never auto-upload this round."
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "source_bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-candidate-source.zip",
+        "sha256": "a51461e4c6716be5ec6cc3f113e1391adb7856ea8dbb9ee00ae2e0d23ce53a9c",
+        "bytes": 137371,
+        "case_ids": [
+          "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824"
+        ]
+      },
+      "dsc": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-predictive-calibration-20261017T035846Z/future-calibration-v2/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/libbpp-popgen_2.4.1-5.dsc",
+        "sha256": "94782df3255ff4dc933ba183df9673289390d9c8e9670c86cc5413c7278415be",
+        "bytes": 1270
+      },
+      "tree_sha256": "57893dad6265faa4f9222eb36ba1c750b06cfb1ec42913468fbac0958af388b5",
+      "local_receipt": {
+        "path": "/home/han/evident-local029-20261017T020837Z/baseline029/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-002/build/receipt.json",
+        "sha256": "7106d32dbc6a11f1bf96fd95d35e6892b42e60b11ab8250503484a8115486d54",
+        "bytes": 95974
+      },
+      "local_expected_official_acceptance": "fail at dpkg-gensymbols/dh_makeshlibs; 2 missing historical exports",
+      "quality": "not accepted as ABI repair; official acceptance and our quality review separate",
+      "why": "First current strict-runner exact-candidate negative control for this Case; test final-source intake and symbols rejection. Existing old Agent candidate result cannot substitute for this exact candidate.",
+      "required_official_information": [
+        "source intake/canonical repair result",
+        "backend/runtime/config identity and dependency diagnostics",
+        "first symbols error and missing exports",
+        "artifact verification or absence",
+        "preparation/build/total clocks"
+      ],
+      "generalization": "Only this Case and exact candidate/contract; symbols gate mechanism gives a limited shared check, not 21 missing environments or RISC-V.",
+      "upload_condition": "Optional subsequent step after user arranges official calibration; never auto-upload this round."
+    }
+  ],
+  "do_not_repeat": [
+    "sedlex/esbuild/eegdev/pyfftw already have exact historical candidate official outcomes. First repair local reproduction and reuse those outcomes; no repeat upload for sample-count growth.",
+    "Historical libunwind021 positive is established; do not upload it again for the same question."
+  ],
+  "preserve": "029 original baselines and failed outcomes unchanged; these packages are calibration-only, never Agent input answers."
+}

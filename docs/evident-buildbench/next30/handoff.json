@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T03:41:08.031858+00:00",
+  "generated_at_utc": "2026-10-17T04:12:35.987732+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v22 metadata-only reconciliation;all v21 Case outcomes andfee evidence unchanged",
+  "supersedes_scope_only": "v23 predictive calibration; all original environment releases and Agent baseline results preserved",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -214,6 +214,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "04667e3e435df446821627646e7f71e325d5c6d9f6000ffd1e06d421810a45b9",
+        "expected_manifest_sha256": "7170f819448e404339958af675ff538ab497e944141fbc43eb67aae391263408",
+        "locked_dependencies_verified": 304,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -278,6 +339,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "2e44de490d455900210959447e130e7877b6cb80a2227c8592655c0cf57474b5",
+        "expected_manifest_sha256": "b6e887d2c82179439298f1a2e0a9f76d1964f111dded491ddfd1e9ab8541eb6a",
+        "locked_dependencies_verified": 223,
+        "historical_grade_counts": {
+          "2": 4,
+          "1": 2
+        },
+        "eligible_historical_pairs": 2,
+        "unique_historical_paired_candidates": 1,
+        "historical_matrix": {
+          "local_pass_official_pass": 2,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -841,6 +963,66 @@
             "reason": "invalid_log_range"
           }
         ]
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+        "exact_materials_complete": true,
+        "strict_environment_released": true,
+        "strict_validation_level": "locked-local",
+        "expected_buildconfig_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "expected_manifest_sha256": "a18eacf4638d264c15f4c8315fed1b58736346b52394ccbaeea17e68039cc587",
+        "locked_dependencies_verified": 219,
+        "historical_grade_counts": {
+          "2": 6
+        },
+        "eligible_historical_pairs": 0,
+        "unique_historical_paired_candidates": 0,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -905,6 +1087,66 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "37b1486448cf6cab07b4fe1b4d5ce6dea40d1284cfcfb9f41eb41c95c1385902",
+        "expected_manifest_sha256": "d7b5bdbf7e1c9c5eb9405d61ff87cfd5a5790ecbfd2e6c3a7cf7d4ac01e8fe5f",
+        "locked_dependencies_verified": 215,
+        "historical_grade_counts": {
+          "2": 6
+        },
+        "eligible_historical_pairs": 0,
+        "unique_historical_paired_candidates": 0,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -969,6 +1211,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "0b71302069208c25d6f94572813deb47d04a94126c51aec9a217c1af1e51d92f",
+        "expected_manifest_sha256": "1104c29b8094f251e56145171ef272c4902254e266b7619f55f9ae1b81fa6799",
+        "locked_dependencies_verified": 423,
+        "historical_grade_counts": {
+          "1": 4,
+          "2": 2
+        },
+        "eligible_historical_pairs": 4,
+        "unique_historical_paired_candidates": 2,
+        "historical_matrix": {
+          "local_pass_official_pass": 4,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1033,6 +1336,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+        "expected_manifest_sha256": "698f7502905ef67d1ed84bc9dac7ee59888a7ccde89c06f88f62e3a844a21e19",
+        "locked_dependencies_verified": 274,
+        "historical_grade_counts": {
+          "1": 2,
+          "2": 4
+        },
+        "eligible_historical_pairs": 2,
+        "unique_historical_paired_candidates": 2,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 2,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1097,6 +1461,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "4b264865ff30e0005b14f9d86ba053e8e419392c8792dbddbf8411be65d19939",
+        "expected_manifest_sha256": "d5df9e74edfdd8a806eafd6752b2a37d5110d0bb62fa9215a6198466f296783d",
+        "locked_dependencies_verified": 316,
+        "historical_grade_counts": {
+          "1": 4,
+          "2": 2
+        },
+        "eligible_historical_pairs": 4,
+        "unique_historical_paired_candidates": 4,
+        "historical_matrix": {
+          "local_pass_official_pass": 4,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1354,6 +1779,67 @@
             "reason": "invalid_log_range"
           }
         ]
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "exact_materials_complete": true,
+        "strict_environment_released": true,
+        "strict_validation_level": "locked-local",
+        "expected_buildconfig_sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+        "expected_manifest_sha256": "0b30a5eac8c0005460e206bc3c444bd9c3e97e898df6ac921784429ae92d21f3",
+        "locked_dependencies_verified": 215,
+        "historical_grade_counts": {
+          "2": 4,
+          "1": 2
+        },
+        "eligible_historical_pairs": 2,
+        "unique_historical_paired_candidates": 2,
+        "historical_matrix": {
+          "local_pass_official_pass": 1,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 1
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1418,6 +1904,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "afc352987641a9133ed8e237232fb42c1d80d1ee6a6755ee8d447de2153385f7",
+        "expected_manifest_sha256": "71ef93d074f2705d5cc5c8377dea8702fb8295519d06b48dc5aeb9f0d4df6a53",
+        "locked_dependencies_verified": 248,
+        "historical_grade_counts": {
+          "1": 2,
+          "2": 4
+        },
+        "eligible_historical_pairs": 2,
+        "unique_historical_paired_candidates": 2,
+        "historical_matrix": {
+          "local_pass_official_pass": 2,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1482,6 +2029,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "013de02e8a511dbef533dfdd8737141ba887601f75ac7129373890c6794bdc8a",
+        "expected_manifest_sha256": "a9d4e6b022d640aac2a481116aadf460351f17198decdf19448429eea1a6733a",
+        "locked_dependencies_verified": 321,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1546,6 +2154,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "906803d81f527530393d82ba2e1623b47f53e8e959a8385aeea43745280b468e",
+        "expected_manifest_sha256": "26f101584a7a68e41d7f4207172de2adbcecb87851f472f5ddbe9c42f7a8854b",
+        "locked_dependencies_verified": 305,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1610,6 +2279,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+        "expected_manifest_sha256": "1bb11eea9824852c0361c8b58d17c22cffd88148bb61b0fa1185dde941e6afa8",
+        "locked_dependencies_verified": 250,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 2,
+          "local_pass_official_fail": 1,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1674,6 +2404,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+        "expected_manifest_sha256": "d4ad8c204a68527cd3d017ee88ffd17a6c962981ca320994bab25012f5829355",
+        "locked_dependencies_verified": 354,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 2,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 1
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1738,6 +2529,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+        "expected_manifest_sha256": "20c7e635ed721210b809ecaa90b648057d700e87f92abf56785e865c91a24887",
+        "locked_dependencies_verified": 304,
+        "historical_grade_counts": {
+          "1": 2,
+          "2": 4
+        },
+        "eligible_historical_pairs": 1,
+        "unique_historical_paired_candidates": 1,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 1,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": false,
+            "exclusion": "local_not_build_verdict"
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1802,6 +2654,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "229dfff2c7cfa94df681930507f5175db4661605260a7078fc04345e12789cf5",
+        "expected_manifest_sha256": "22ccf8489f93a162313de27af617cbdb66a48d2360188a15ceaaea0384a4eea7",
+        "locked_dependencies_verified": 245,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1866,6 +2779,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "8e53d1928e230702cd0ad24e2b10f7f8635d3b4e50ef240f25b30ffa964ef835",
+        "expected_manifest_sha256": "0c4b9774ffb4f497fdf697528aa6c46520012c9389e8de2bd7cf358e02eaba01",
+        "locked_dependencies_verified": 315,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -1930,6 +2904,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "fe7559725d17abd5db8d9037955fb0968bac0f562ee8faee146f2142190456d9",
+        "expected_manifest_sha256": "3dd07481b93988a9f36b13884b3754e79ba34f9c6fc9df8904e887add4dcf354",
+        "locked_dependencies_verified": 489,
+        "historical_grade_counts": {
+          "2": 4,
+          "1": 2
+        },
+        "eligible_historical_pairs": 2,
+        "unique_historical_paired_candidates": 2,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 2
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2008,6 +3043,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "2a8688047d25e0f545201e2aaf9573152df90ef54e50f0fde7328944952e7778",
+        "expected_manifest_sha256": "4b999ed1cfb8de31eac73ea9b7db2795e2a40cc80430a557577259f3fa95ca0a",
+        "locked_dependencies_verified": 361,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2072,6 +3168,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+        "expected_manifest_sha256": "37f4385589e23ef2497b25f7511025ca94df10831c3c1f88bd119d8636db7700",
+        "locked_dependencies_verified": 238,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 2,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 1
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2136,6 +3293,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "215391564f2735377cca4af36a2fc8cff8dd3e52da3c3087d7d4b5c97780a605",
+        "expected_manifest_sha256": "61ec9d116d16bdb82ebe3da4494be86fe7dd7ea1bbdc265d349bb0638ee65105",
+        "locked_dependencies_verified": 286,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2200,6 +3418,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "0999598f003733b144cd451da8a9b14f34747933b441be81fa168825d743539f",
+        "expected_manifest_sha256": "0e76c4f663b48cc1fed9d4f164c131f83ae044b0a379ec74a49c1208c9b42825",
+        "locked_dependencies_verified": 270,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2441,7 +3720,74 @@
         ]
       },
       "latest_model_repair_status": "unresolved_directed010",
-      "latest_status_scope": "percase latestobservation,not a uniform9score"
+      "latest_status_scope": "percase latestobservation,not a uniform9score",
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "exact_materials_complete": true,
+        "strict_environment_released": true,
+        "strict_validation_level": "locked-local",
+        "expected_buildconfig_sha256": "9c2845b8fc5f8cfa673b86c1ebe3e5f2b605ed2fd7b4286a37612a91035bc22e",
+        "expected_manifest_sha256": "58dbde97de6f56fdac7fba39b92ff63ae244922767b99615f25905a745677abb",
+        "locked_dependencies_verified": 283,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 4
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "limited_historical_same_bundle_positive_with_test_scope_differences",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T145519Z-5ceb3e61",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
+      }
     },
     {
       "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
@@ -2501,6 +3847,67 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "f8fd0239cfc34809bd536c300837a18f92968b31ecf5e40c09337df431a8c9e4",
+        "expected_manifest_sha256": "c31569e735e889f0b593e2973e653d75920c1ce1465000ee79b256ffb54887cd",
+        "locked_dependencies_verified": 537,
+        "historical_grade_counts": {
+          "1": 3,
+          "2": 3
+        },
+        "eligible_historical_pairs": 3,
+        "unique_historical_paired_candidates": 3,
+        "historical_matrix": {
+          "local_pass_official_pass": 3,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 1,
+            "eligible": true,
+            "exclusion": null
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     },
     {
@@ -2561,6 +3968,66 @@
         "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/official24-complete-locked-pool-verification-v1.json",
         "sha256": "cb917fc652f97eaaea7e92163ed7c44834d1e3282099507a22b045c3d9126706",
         "bytes": 1810070
+      },
+      "predictive_calibration_v23": {
+        "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+        "exact_materials_complete": false,
+        "strict_environment_released": false,
+        "strict_validation_level": "exploratory",
+        "expected_buildconfig_sha256": "971b2e4909760095a6427e9083f7ffca32df82aea12551cb774c339729958607",
+        "expected_manifest_sha256": "b4780957277008d5fbdd7c860a71ffac0bc365699ace9163ed64f0277c3587e9",
+        "locked_dependencies_verified": 344,
+        "historical_grade_counts": {
+          "2": 6
+        },
+        "eligible_historical_pairs": 0,
+        "unique_historical_paired_candidates": 0,
+        "historical_matrix": {
+          "local_pass_official_pass": 0,
+          "local_pass_official_fail": 0,
+          "local_fail_official_pass": 0,
+          "local_fail_official_fail": 0
+        },
+        "strict_prediction_support": "not_calibrated_for_current_strict_path",
+        "current_host_exact_official_repeat": false,
+        "related_records": [
+          {
+            "run_id": "DV-20261014T173511Z-0d496a33",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261015T105533Z-54379012",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261016T010744Z-d6e81be2",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T074947Z-692de087",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261008T113642Z-1bfd690e",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          },
+          {
+            "run_id": "DV-20261014T105024Z-853b49de",
+            "evidence_grade": 2,
+            "eligible": false,
+            "exclusion": "candidate_identity_not_verified"
+          }
+        ]
       }
     }
   ],
@@ -3878,7 +5345,7 @@
     "latest_ledger_summary": {
       "limit_cny": 100,
       "spent_cny": "42.86559960",
-      "reserved_cny": "0.00000000",
+      "reserved_cny": "0",
       "remaining_cny": "57.13440040",
       "http_calls": 2399
     },
@@ -4444,13 +5911,12 @@
     "official_endpoint_calls": 0
   },
   "current_round_scope": {
-    "personal_provider": "deepseek/deepseek-flash/responses only",
-    "live_official_model_calls": false,
-    "agent_uploads": false,
-    "hosted_smoke_creation": false,
-    "source_validation_uploads": false,
-    "final_competition_confirmation": false,
-    "do_not_wait_for_502": true
+    "type": "historical_same_candidate_calibration_only",
+    "personal_model_calls": 0,
+    "official_model_calls": 0,
+    "uploads": 0,
+    "hosted_smoke": 0,
+    "new_paid_agent_repairs": 0
   },
   "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
   "known_local_mechanism_gaps": [
@@ -4539,5 +6005,168 @@
     "reason": "v21 inherited pre-targeted note despite correct per-Case directed010 results;reconciled to current actual2completed1valid",
     "new_model_calls": 0,
     "case_outcomes_changed": false
+  },
+  "predictive_calibration_v23": {
+    "ledger": "calibration-pairs-v23.json",
+    "case_states": "calibration-cases-v23.json",
+    "report": "status-v23.md",
+    "summary": {
+      "observations": 145,
+      "eligible_observations": 58,
+      "excluded_observations": 87,
+      "unique_paired_candidates": 55,
+      "unique_paired_cases": 21,
+      "matrix": {
+        "local_pass_official_pass": 45,
+        "local_pass_official_fail": 7,
+        "local_fail_official_pass": 1,
+        "local_fail_official_fail": 5
+      },
+      "agreement_fraction": "50/58",
+      "exclusions": {
+        "candidate_identity_not_verified": 86,
+        "local_not_build_verdict": 1
+      },
+      "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately.",
+      "grade_counts": {
+        "1": 59,
+        "2": 86
+      },
+      "by_run": {
+        "DV-20261008T074947Z-692de087": {
+          "observations": 24,
+          "eligible_observations": 0,
+          "excluded_observations": 24,
+          "unique_paired_candidates": 0,
+          "unique_paired_cases": 0,
+          "matrix": {
+            "local_pass_official_pass": 0,
+            "local_pass_official_fail": 0,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 0
+          },
+          "agreement_fraction": null,
+          "exclusions": {
+            "candidate_identity_not_verified": 24
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261008T113642Z-1bfd690e": {
+          "observations": 24,
+          "eligible_observations": 2,
+          "excluded_observations": 22,
+          "unique_paired_candidates": 2,
+          "unique_paired_cases": 2,
+          "matrix": {
+            "local_pass_official_pass": 2,
+            "local_pass_official_fail": 0,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 0
+          },
+          "agreement_fraction": "2/2",
+          "exclusions": {
+            "candidate_identity_not_verified": 22
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261014T105024Z-853b49de": {
+          "observations": 24,
+          "eligible_observations": 0,
+          "excluded_observations": 24,
+          "unique_paired_candidates": 0,
+          "unique_paired_cases": 0,
+          "matrix": {
+            "local_pass_official_pass": 0,
+            "local_pass_official_fail": 0,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 0
+          },
+          "agreement_fraction": null,
+          "exclusions": {
+            "candidate_identity_not_verified": 24
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261014T173511Z-0d496a33": {
+          "observations": 24,
+          "eligible_observations": 18,
+          "excluded_observations": 6,
+          "unique_paired_candidates": 18,
+          "unique_paired_cases": 18,
+          "matrix": {
+            "local_pass_official_pass": 14,
+            "local_pass_official_fail": 3,
+            "local_fail_official_pass": 1,
+            "local_fail_official_fail": 0
+          },
+          "agreement_fraction": "14/18",
+          "exclusions": {
+            "candidate_identity_not_verified": 6
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261015T105533Z-54379012": {
+          "observations": 24,
+          "eligible_observations": 19,
+          "excluded_observations": 5,
+          "unique_paired_candidates": 19,
+          "unique_paired_cases": 19,
+          "matrix": {
+            "local_pass_official_pass": 14,
+            "local_pass_official_fail": 3,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 2
+          },
+          "agreement_fraction": "16/19",
+          "exclusions": {
+            "candidate_identity_not_verified": 5
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261016T010744Z-d6e81be2": {
+          "observations": 24,
+          "eligible_observations": 18,
+          "excluded_observations": 6,
+          "unique_paired_candidates": 18,
+          "unique_paired_cases": 18,
+          "matrix": {
+            "local_pass_official_pass": 14,
+            "local_pass_official_fail": 1,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 3
+          },
+          "agreement_fraction": "17/18",
+          "exclusions": {
+            "candidate_identity_not_verified": 5,
+            "local_not_build_verdict": 1
+          },
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        },
+        "DV-20261016T145519Z-5ceb3e61": {
+          "observations": 1,
+          "eligible_observations": 1,
+          "excluded_observations": 0,
+          "unique_paired_candidates": 1,
+          "unique_paired_cases": 1,
+          "matrix": {
+            "local_pass_official_pass": 1,
+            "local_pass_official_fail": 0,
+            "local_fail_official_pass": 0,
+            "local_fail_official_fail": 0
+          },
+          "agreement_fraction": "1/1",
+          "exclusions": {},
+          "denominator_note": "Historical task-candidate observations, not independent trials or current-validator accuracy. Repeated candidates and unique Cases are counted separately."
+        }
+      },
+      "completed_observations": 121,
+      "cancelled_observations": 24
+    },
+    "public_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-predictive-calibration-20261017T035846Z/public-refresh-v23.json",
+    "sedlex_probe": "/mnt/d/竞赛/build-bench/测试结果/evident-predictive-calibration-20261017T035846Z/sedlex-locked-payload-probe-v2.json",
+    "strict_release_expanded": false,
+    "current_strict_official_support": "historical libunwind021 same-source positive only; not current-host entire-code qualification; test-scope and timer differences remain",
+    "next_upload_samples": "calibration-future-samples-v23.json",
+    "author_review": "single executor self-review; not independent review"
   }
 }

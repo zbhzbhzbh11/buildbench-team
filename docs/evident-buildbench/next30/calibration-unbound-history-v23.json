@@ -1,0 +1,54 @@
+[
+  {
+    "run_id": "DV-20260922T091839Z-fdbcc332",
+    "historical_label": "cysignals filename only",
+    "history_status": "nonpass",
+    "evidence_grade": 3,
+    "evidence": {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/deepseek-v41-flash-fixed24-20261008/official-created-history.txt",
+      "sha256": "afcf561e3dd56eb746cfd944f20e8c0c15b8d1dcce481356477f3c10ee32ee54",
+      "bytes": 1233
+    },
+    "same_candidate": false,
+    "reason": "Historical task list only; task-to-exact-package association not recovered. No source identity inferred from filename; not in paired denominator."
+  },
+  {
+    "run_id": "DV-20260923T010415Z-7372fc99",
+    "historical_label": "cysignals filename only",
+    "history_status": "pass",
+    "evidence_grade": 3,
+    "evidence": {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/deepseek-v41-flash-fixed24-20261008/official-created-history.txt",
+      "sha256": "afcf561e3dd56eb746cfd944f20e8c0c15b8d1dcce481356477f3c10ee32ee54",
+      "bytes": 1233
+    },
+    "same_candidate": false,
+    "reason": "Historical task list only; task-to-exact-package association not recovered. No source identity inferred from filename; not in paired denominator."
+  },
+  {
+    "run_id": "DV-20260923T014241Z-44330fc4",
+    "historical_label": "eegdev filename only",
+    "history_status": "nonpass",
+    "evidence_grade": 3,
+    "evidence": {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/deepseek-v41-flash-fixed24-20261008/official-created-history.txt",
+      "sha256": "afcf561e3dd56eb746cfd944f20e8c0c15b8d1dcce481356477f3c10ee32ee54",
+      "bytes": 1233
+    },
+    "same_candidate": false,
+    "reason": "Historical task list only; task-to-exact-package association not recovered. No source identity inferred from filename; not in paired denominator."
+  },
+  {
+    "run_id": "DV-20260927T025542Z-4cf86d84",
+    "historical_label": "cysignals timestamped filename only",
+    "history_status": "pass",
+    "evidence_grade": 3,
+    "evidence": {
+      "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/deepseek-v41-flash-fixed24-20261008/official-created-history.txt",
+      "sha256": "afcf561e3dd56eb746cfd944f20e8c0c15b8d1dcce481356477f3c10ee32ee54",
+      "bytes": 1233
+    },
+    "same_candidate": false,
+    "reason": "Historical task list only; task-to-exact-package association not recovered. No source identity inferred from filename; not in paired denominator."
+  }
+]
