@@ -1,0 +1,7 @@
+# 本轮执行脚本快照
+
+这些是本机冻结实验的执行脚本，不是正式Agent或通用SDK入口。读取仓库外tmp/replay-v24-run.txt及已保存的selection-freeze，实际调用固定镜像中的build-case。原严格校验路径没有增加fallback。运行前应先核对现存输出目录，不能覆盖或重跑有效候选。
+
+obs-v2用于Noble借用配置，去掉不在闭包中的模板fakeroot要求；obs-v3对legacy分发行版显式采用OBS支持的direct dsc初始化，保留原版合同和已校验DEB。这些都标实验环境，不是官网精确配置。当前执行来源基线cd07c73，逐次脚本SHA在freeze.json；早期可变工作文件的SHA对应外部immutable-script-bindings.json。
+
+队列异常回归：使用EVIDENT_REPLAY_LAUNCHER指向本目录launcher-v2.py，再以Python运行test-launcher.py。测试使用已冻结元数据和假的Future，不执行任何构建或模型。原launcher未读取Future结果，离线3项测试中2项RED；最小修复后3项GREEN。真实后续重放使用修复后的队列。原始RED、GREEN和旧launcher位于外部证据目录。

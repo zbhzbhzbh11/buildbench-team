@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-10-17T04:12:35.987732+00:00",
+  "generated_at_utc": "2026-10-17T04:52:02.723717+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v23 predictive calibration; all original environment releases and Agent baseline results preserved",
+  "supersedes_scope_only": "v24 in-progress actual historical-candidate replays; v23 denominators and all environment/model release states preserved",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
@@ -1397,6 +1397,23 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "current_replay_v24": {
+        "result_reference": "replay-candidates-v24.json",
+        "candidates": [
+          {
+            "id": "pyfftw-fb720ac1b6cb",
+            "current_status": "not_run",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          },
+          {
+            "id": "pyfftw-f4cf099743df",
+            "current_status": "not_run",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          }
+        ],
+        "strict_release_unchanged": true,
+        "substitute_environment_not_case_equivalence": true
       }
     },
     {
@@ -2340,6 +2357,23 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "current_replay_v24": {
+        "result_reference": "replay-candidates-v24.json",
+        "candidates": [
+          {
+            "id": "eegdev-e10fa28ff359",
+            "current_status": "running_or_preparing",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          },
+          {
+            "id": "eegdev-cf30451d38f6",
+            "current_status": "not_run",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          }
+        ],
+        "strict_release_unchanged": true,
+        "substitute_environment_not_case_equivalence": true
       }
     },
     {
@@ -2465,6 +2499,23 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "current_replay_v24": {
+        "result_reference": "replay-candidates-v24.json",
+        "candidates": [
+          {
+            "id": "esbuild-47d1c4226092",
+            "current_status": "not_run",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          },
+          {
+            "id": "esbuild-1b9c13176910",
+            "current_status": "not_run",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          }
+        ],
+        "strict_release_unchanged": true,
+        "substitute_environment_not_case_equivalence": true
       }
     },
     {
@@ -2590,6 +2641,18 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "current_replay_v24": {
+        "result_reference": "replay-candidates-v24.json",
+        "candidates": [
+          {
+            "id": "core-b7bbe4302ecd",
+            "current_status": "environment_error",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          }
+        ],
+        "strict_release_unchanged": true,
+        "substitute_environment_not_case_equivalence": true
       }
     },
     {
@@ -3229,6 +3292,23 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "current_replay_v24": {
+        "result_reference": "replay-candidates-v24.json",
+        "candidates": [
+          {
+            "id": "sedlex-07b88e36c220",
+            "current_status": "running_or_preparing",
+            "calibration_outcome": "unknown_environment_or_not_run"
+          },
+          {
+            "id": "sedlex-c2c5a80f32e8",
+            "current_status": "build_failed",
+            "calibration_outcome": "known_official_cma_error_reproduced_by_real_package_test"
+          }
+        ],
+        "strict_release_unchanged": true,
+        "substitute_environment_not_case_equivalence": true
       }
     },
     {
@@ -5911,12 +5991,11 @@
     "official_endpoint_calls": 0
   },
   "current_round_scope": {
-    "type": "historical_same_candidate_calibration_only",
-    "personal_model_calls": 0,
-    "official_model_calls": 0,
+    "type": "offline actual historical candidate replay",
+    "model_calls": 0,
     "uploads": 0,
     "hosted_smoke": 0,
-    "new_paid_agent_repairs": 0
+    "final_confirmation": false
   },
   "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
   "known_local_mechanism_gaps": [
@@ -6168,5 +6247,34 @@
     "current_strict_official_support": "historical libunwind021 same-source positive only; not current-host entire-code qualification; test-scope and timer differences remain",
     "next_upload_samples": "calibration-future-samples-v23.json",
     "author_review": "single executor self-review; not independent review"
+  },
+  "current_replay_v24": {
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+    "native_root": "/home/han/evident-replay-v24-20261017T042942Z",
+    "selection_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+      "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+      "bytes": 641723
+    },
+    "run_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/run-freeze-v1.json",
+      "sha256": "54ac48e5acabd403348465b0a0ccf3b769e54545220db2ed4cd53aec8bb9c466",
+      "bytes": 3850
+    },
+    "current_results": "replay-candidates-v24.json",
+    "selected_candidates": 9,
+    "selected_independent_cases": 5,
+    "negative_candidates_selected": 7,
+    "completed_full_negative_replays": 1,
+    "correctly_intercepted_same_root": 1,
+    "still_pending_or_environment_blocked_negative_candidates": 6,
+    "v2ray_original_misjudgment_resolved": false,
+    "v2ray_status": "experimental debootstrap failed before candidate build; new direct OBS dsc profile prepared, not yet run",
+    "positive_regression_completed": 0,
+    "phase_complete": false,
+    "statistics_scope": "current declared per-Case profiles only; no v23 denominator changes, no 24-Case accuracy claim",
+    "model_calls": 0,
+    "uploads": 0,
+    "candidate_answers_used_by_agent": false
   }
 }
