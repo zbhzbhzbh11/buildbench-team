@@ -1,67 +1,44 @@
-# 当前验证链实际重放v27（本轮实验结束）
+# 原24例实用本地预检v28（执行中）
 
-已完成9/9份确切历史候选，覆盖5/5个独立Case、9个已有官网观测。原7份“本地过、官网失”中，7份已有完整判定，3份实际同首错拦截，2份虽失败但根因不同或未证实；当前仍有2份本地通过/官网失败，0份进行中或未知。v2ray历史误拦已解除，eegdev相关官网正例保持通过。这只结束本轮有界本地实验，环境并未全部对齐。
+新选19份确切历史候选，复用v27五个Case。当前新增源码判定0例；环境启动失败2例；运行或排队17例。未完成的候选不能写已校准。本轮无模型、官网上传、Smoke或最终确认。
 
-## 逐候选结果
+优先官网通过候选；缺正例的popgen、seq、lib2geom、xsimd只做负例。21份buildconfig、2份manifest缺失不再阻止独立本地替代实验；严格路径、期望SHA和旧模型门禁保持原样。
 
-| 候选/DSC前缀 | 历史本地 | 官网 | 当前本地 | 首错对照 | 后端秒 | 交付 |
-|---|---|---|---|---|---:|---|
-| pyfftw/fb720ac1b6cb | success | timeout | 构建/测试/交付通过 | 仍本地过/官网失败 | 2803 | 3项通过 |
-| esbuild/47d1c4226092 | success | failed | 构建或包测试失败 | 双方失败但首错不同 | 709.4 | 未形成通过产物 |
-| v2ray/b7bbe4302ecd | build_failed | passed | 构建/测试/交付通过 | 双方通过；测试范围另核 | 1636.1 | 2项通过 |
-| sedlex/07b88e36c220 | success | failed | 构建或包测试失败 | 同官网有效首错 | 772.5 | 未形成通过产物 |
-| pyfftw/f4cf099743df | success | timeout | 构建/测试/交付通过 | 仍本地过/官网失败 | 2775.6 | 3项通过 |
-| eegdev/e10fa28ff359 | success | failed | 构建或包测试失败 | 同官网有效首错 | 506.8 | 未形成通过产物 |
-| esbuild/1b9c13176910 | success | failed | 构建或包测试失败 | 双方失败但首错不同 | 713.8 | 未形成通过产物 |
-| sedlex/c2c5a80f32e8 | success | failed | 构建或包测试失败 | 同官网有效首错 | 769.6 | 未形成通过产物 |
-| eegdev/cf30451d38f6 | success | passed | 构建/测试/交付通过 | 双方通过；测试范围另核 | 544.7 | 5项通过 |
+| Case ID | 当前本地 | 官网 | 实际源码构建 | 本轮/复用 |
+|---|---|---|---|---|
+| launchpad-focal-arm64-amd64-cysignals-efa90da21cf9 | environment_error | passed | 未完成 | 新重放 |
+| launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0 | queued | passed | 未完成 | 新重放 |
+| launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824 | queued | failed | 未完成 | 新重放 |
+| launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502 | queued | failed | 未完成 | 新重放 |
+| launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203 | environment_error | passed | 未完成 | 新重放 |
+| launchpad-focal-arm64-amd64-pyfftw-f9b533c96808 | succeeded | timeout | 已进入 | v27有效证据复用 |
+| launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4 | running | passed | 已进入 | 新重放 |
+| launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280 | queued | passed | 未完成 | 新重放 |
+| launchpad-jammy-arm64-amd64-pyml-d615cc69fb95 | queued | passed | 未完成 | 新重放 |
+| launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3 | queued | passed | 未完成 | 新重放 |
+| launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a | queued | passed | 未完成 | 新重放 |
+| launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17 | succeeded | passed | 已进入 | v27有效证据复用 |
+| launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290 | build_failed | failed | 已进入 | v27有效证据复用 |
+| launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30 | succeeded | passed | 已进入 | v27有效证据复用 |
+| launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be | queued | passed | 未完成 | 新重放 |
+| launchpad-jammy-amd64-arm64-node-re2-836a739b9d33 | running | passed | 已进入 | 新重放 |
+| launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3 | queued | failed | 未完成 | 新重放 |
+| launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f | queued | passed | 未完成 | 新重放 |
+| launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12 | build_failed | failed | 已进入 | v27有效证据复用 |
+| launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736 | queued | passed | 未完成 | 新重放 |
+| launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d | queued | passed | 未完成 | 新重放 |
+| launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91 | queued | passed | 未完成 | 新重放 |
+| launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7 | queued | passed | 未完成 | 新重放 |
+| launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889 | queued | failed | 未完成 | 新重放 |
 
-完整Case ID、原始源码、上传ZIP/任务关联、来源Agent/模型/模式、DSC/附件/完整Linux树SHA、锁包/配置/脚本冻结、首错、阶段时间与各次回执见[逐候选数据](replay-candidates-v27.json)。这些旧候选只进入构建验证器，没有给Agent作为修复答案。服务器输入SHA未公开，只声明本地上传包与任务关联，不声明独立核验服务器字节。
+两份Focal启动失败已定位x11-common.postinst先调用update-rc.d，借用配置将init-system-helpers放在普通安装而非预装。2项回归中2个子例失败，最小配置调整后2项通过；完整Case重放仍待执行，不能凭此宣称已修好环境。
 
-## 已解释的变化
+core历史官网通过候选新增dh_makeshlibs -c0，额外质量审查拒绝；raa修改symbols，仍需ABI审查。它们的构建结果单独记录，不修改历史候选。reportlab/pysam原有打包测试规则的执行限制也单列，构建通过不等于全面功能通过。
 
-- sedlex两份候选通过实际Runner/OBS、锁定DEB和最终源包干净解包，分别自然复现官网cma与cmxa对象格式错误；不再只有小探针。锁定OCaml工具与jane-street-headers对象ABI不兼容，没有升级依赖、改候选或按日志硬编码失败。
-- eegdev追到锁定dpkg1.22.5生成-fno-cf-protection，GCC13.2拒绝；旧本地dpkg1.22.6生成不同参数。负例完整复现，正例已有strip处理并在同环境通过，官网与本地均1+5项包测试、无SKIP。质量/ABI未另行放行。
-- v2ray恢复整份锁定Go1.17.3/qtls-go1-17闭包后完整构建、包测试和2项all/arm64产物通过。旧Go1.18环境缺qtls18的问题消除；不是盲目再装qtls18。此前debootstrap不完整根失败保留，另冻OBS direct dsc实验入口；这仍不同于尚缺的精确官网buildconfig。
-- Noble模板多余fakeroot、Kinetic借用Jammy模板多余libapparmor1分别在单独配置中移除，锁包和官方期望SHA不变。Kinetic实际两次完整构建已越过启动错误，后续Wasm失败另记。未静默放宽生产严格路径。
+pyfftw：本地功能通过、官网超时风险未解决。esbuild：旧负例判定一致、新通过候选仍需复核；现有失败首错不同。两例本轮不无限追查或人为制造失败。
 
-## 尚未解释的分歧
+费用账SHA未变：累计42.86559960元、预留0、余额57.13440040元，上限100元。正式Agent仍0.2.10，Provider和策略未修改。
 
-esbuild两份在锁定Go1.18.2下完成本地Go主程序构建，随后Wasm Go子进程访问模块代理，在network=none下失败；官网同候选先报Go lfstack.push。旧本地是滚动Go1.19.2/Node18.7，网络未禁，但没有实际下载日志，不能断言曾经下载。当前“双方失败”只说明判定相同，不能算首错已对齐。Go最小GC探针在native和单独QEMU8.2.2下通过，地址探针的QEMU内部SIGSEGV也是另一错误；均不算完整Case复现。
+逐例源包/任务/树/冻结/回执见[预检记录](precheck24-cases-v28.json)，[汇总](precheck24-summary-v28.json)，[执行计划](precheck24-plan-v28.md)。活跃日志标为mutable，终态回执才进入判定。原始证据目录：`/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z`。
 
-pyfftw锁定环境的默认pybuild分别运行Python3.8和3.7。首份3.8完成1337项/1099.724秒，3.7也完成1337项；旧两份完整本地日志只有3.8一套（1108.138/1081.146秒）。这解释本地覆盖和部分总时长差异，不证明官网完整范围相同。官网片段在接近14399秒仍有进展，long-double多线程的相邻测试声明区间很长；无法仅凭时间识别CPU、仿真、资源或卡死原因。没有睡眠、限速、删测试或压低资源制造官网超时。
-
-## 验证链修复与边界
-
-实验队列忽略Future异常，3项测试2项RED后3项GREEN。冻结说明覆盖了direct dsc条目，配置回归4项中3项RED后4项GREEN；初次夹具缩进错误保留，不算有效RED。
-
-切换调度时漏查工作进程存活，首份pyfftw后台Docker完整结束，外层回执未生成。已保存该缺陷现场，新增后置恢复入口：原入口在现有目录无法恢复，6项回归5项RED后6项GREEN。真实首份重新检查冻结输入树、DSC、锁包、源码树、生产模块、changes/附件和产物后，恢复为通过，未重跑两套测试。原始12个输出文件的字节哈希在访问权限恢复前后相同。后端报告2803秒，原外层单调总计时和持续guard监控已丢失，明确记未知；超出诊断cap的恢复结果会记unknown，不继承成功。旧调度停止记录只记录直接信号意图，不作为所有子进程存活证明。
-
-当前补充ELF只读审计覆盖13个DEB、21个ELF头，目标特定包架构匹配。通用verify_artifacts检查changes/DSC/附件/源树条件及DEB元数据；ELF补检另有证据，不谎称全部功能/ABI已审查。正式Agent仍0.2.10、Provider和策略未变；宿主生产模块与cd07c73相同，复用有效130项宿主回归，没有无变化重跑全量。
-
-运行中追加观测显示ARM64入口使用QEMU AArch64 10.2.3（SHA1ad17b7b…），目标Python3.7是直接执行的AMD64 ELF。它不是单独x86诊断探针QEMU8.2.2；此为执行中观测，不倒推已结束进程的独立版本证明。均为本机WSL/Docker条件，官网CPU/仿真未知。
-
-## 统计分母与预检范围
-
-| 当前本地/已有官网 | 观测数 |
-|---|---:|
-| local_pass_official_pass | 2 |
-| local_pass_official_fail | 2 |
-| local_fail_official_pass | 0 |
-| local_fail_official_fail | 5 |
-
-上述矩阵只含9个已完成同候选观测；独立候选9份、独立Case5个。当前FF有5个，只有3个已同根因；其余不同或未证实，不能凭状态相同算对齐。原7份负例、v2ray正例属于校准样本；eegdev正例是未用于配置调参的相关回归，已知答案，不是盲测。没有用校准集估计24例准确率。v23的58条/55候选/21Case、50/58完全不变。
-
-当前五个替代环境均实际进入包构建；“精确材料齐备”“有同候选官网对照支持”“替代环境可运行”分字段展示。严格环境依旧官方3例+本地RISC-V6例；21份buildconfig、kdsoap/xsimd两manifest仍缺，DEB全齐。没有给这五个Case扩大付费修复门禁。对新候选，sedlex/eegdev仅有上述具体机制支持；v2ray仅有一份恢复正例；esbuild/pyfftw的官网预测仍不足。源码身份、干净最终源包、锁包与交付检查可用于预检，不能把替代环境通过写成官网必过。
-
-已核对17个可靠官网正例的依赖清单，没有同pyfftw解释器/pybuild组合；cysignals虽然也标Focal，具体Python和driver版本不同，未拿它充数。sedlex/esbuild/pyfftw缺合适官网通过控制，正例覆盖不足明确保留。[完整30例范围](replay-scope30-v27.json)保留既有模型结果和门禁，本轮30例都没有新模型修复。
-
-## 时间、后续与费用
-
-[计时追加说明](replay-timing-scope-v27.json)：官网新任务4小时包含环境准备，旧任务保留已保存预算。当前本地run从逐例复制/核验开始，backend含实际Runner准备/构建/测试，初始9候选归档核验和排队在外；另有3600秒诊断guard、14400秒child。知道官网政策不等于本地已经匹配。首份pyfftw外层计时丢失另列，未覆盖旧回执。
-
-需要组织者补充精确公开配置、完整阶段日志、Go模块/网络条件，以及CPU/仿真/cgroup/affinity和完整解释器测试范围。见[可转发反馈稿](replay-feedback-v27.md)。优先复用原任务补充诊断，立即重复上传所需数为0；若旧任务无法补齐且组织者能返回新信息，已准备esbuild+pyfftw两个样本的1个可选合并任务，ZIP SHA0d2c86ccc9967defb2940b15451d4511275f7ff81f05aa46c2ffc668ffb199be，DSC与预期见[样本清单](replay-future-samples-v27.json)。本轮没有上传，不确认参赛版本，也不自动重新跑普通失败任务。
-
-账本哈希与启动相同：2399条、累计42.86559960元、预留0、余额57.13440040元，上限100元。个人和官网模型均0调用，官网0上传/新任务/Smoke。执行源码基线cd07c73，逐次脚本SHA见freeze；文档提交的远端SHA另由publication-v27.json和外部开发进度记录，避免自引用伪造自身提交SHA。原始完整证据目录为`/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z`。
-
-最后核验：187项文件身份和补充69项证据引用通过；13项定向测试通过；9份源码树均不同，30例状态和旧模型冻结结果保留；当前无运行中Case。本轮仅完成选定本地重放，不代表24例整体预测已建立。
+下一步继续19例队列并实际重放受启动顺序影响的例子，输出最终三类实用预检表。当前不是24例整体预测准确率。

@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-10-17T06:35:44.284558+00:00",
+  "generated_at_utc": "2026-10-17T07:24:23.625856+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
-  "supersedes_scope_only": "v24 in-progress actual historical-candidate replays; v23 denominators and all environment/model release states preserved",
-  "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
+  "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
+  "scope": "Practical original24 local calibration in progress; strict gates preserved independently, never total experiment admission gates",
   "measurement_gate": {
     "status": "passed_for_scoped_locked_local",
     "source_identity": "30 originals verified against archive; all30 safe DSC unpacked; libunwind candidate final export and bundle bytes verified",
@@ -275,6 +275,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "cysignals-1d850c1b9cf7",
+        "status": "environment_error",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -400,6 +409,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libbpp-raa-c93d8ebbbb60",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1023,6 +1041,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libbpp-popgen-85faaf6e67f1",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1147,6 +1174,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libbpp-seq-a7de8fde3458",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1272,6 +1308,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libgnomecanvasmm2.6-0c2a97c67e7f",
+        "status": "environment_error",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1469,6 +1514,15 @@
         "result_reference": "replay-candidates-v27.json",
         "strict_release_unchanged": true,
         "substitute_not_exact_materials": true
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "pyfftw-fb720ac1b6cb",
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "已知需官网复核",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1594,6 +1648,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "python-pysam-35a1024234df",
+        "status": "running",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -1912,6 +1975,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libbpp-core-27dfa04ad81b",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2037,6 +2109,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "pyml-c5b51d3a2010",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2162,6 +2243,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "python-reportlab-247126d954b3",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2287,6 +2377,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "python-reportlab-b6d70715a9dc",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2484,6 +2583,15 @@
         "result_reference": "replay-candidates-v27.json",
         "strict_release_unchanged": true,
         "substitute_not_exact_materials": true
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "eegdev-cf30451d38f6",
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据（限已核验机制/候选）",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2681,6 +2789,15 @@
         "result_reference": "replay-candidates-v27.json",
         "strict_release_unchanged": true,
         "substitute_not_exact_materials": true
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "esbuild-47d1c4226092",
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "已知需官网复核",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2856,6 +2973,15 @@
         "result_reference": "replay-candidates-v27.json",
         "strict_release_unchanged": true,
         "substitute_not_exact_materials": true
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "core-b7bbe4302ecd",
+        "status": "succeeded",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可作为本地开发依据（限已核验机制/候选）",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -2981,6 +3107,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "rust-blake3-596cc32d0985",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3106,6 +3241,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "node-re2-0dd38584d585",
+        "status": "running",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3231,6 +3375,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "lib2geom-06eed86b67cf",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3370,6 +3523,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "r-cran-digest-27024132cd4a",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3567,6 +3729,15 @@
         "result_reference": "replay-candidates-v27.json",
         "strict_release_unchanged": true,
         "substitute_not_exact_materials": true
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "sedlex-07b88e36c220",
+        "status": "build_failed",
+        "full_source_build_observed": true,
+        "same_candidate_verdict_available": true,
+        "category": "可运行但尚未校准（缺官网正例）",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3692,6 +3863,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "python-jellyfish-83ae726cbb78",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -3817,6 +3997,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "lua-struct-e446c1cb600b",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -4125,6 +4314,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "libunwind-e9f290348328",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -4246,6 +4444,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "kdsoap-b4fa0f68d5ce",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     },
     {
@@ -4366,6 +4573,15 @@
             "exclusion": "candidate_identity_not_verified"
           }
         ]
+      },
+      "practical_precheck_latest": {
+        "version": "v28",
+        "candidate_id": "xsimd-f8500642f49b",
+        "status": "queued",
+        "full_source_build_observed": false,
+        "same_candidate_verdict_available": false,
+        "category": "进行中，不能宣称已校准",
+        "reference": "precheck24-cases-v28.json"
       }
     }
   ],
@@ -5932,8 +6148,8 @@
       "bytes": 295
     }
   },
-  "continuation_note": "Selected local replay experiments finished; unresolved official CPU/Go module policy/test-scope/timer differences and exact materials remain. No model/upload permitted this round.",
-  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z",
+  "continuation_note": "19 new exact archived-candidate replay attempts, five v27 Cases reused; no model/upload/Smoke; finish independent local work without waiting for all exact files",
+  "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "phase2_tracks": {
     "A": {
       "status": "partial_external_material_block",
@@ -6184,18 +6400,19 @@
     "sha256": "850c790a57f1aab7e3f93cdfec9bdc48eb9140f5c9450d64f74b0db502e0e4b4",
     "bytes": 567
   },
-  "current_host_commit_binding": "Validator modules match cd07c73; experimental runners obs-v2/v3/v4 and postflight recovery v2 have separate immutable script SHA bindings. Final documentation/push SHA is in the external publication receipt.",
+  "current_host_commit_binding": "Production five-helper hashes frozen from860982 and match prior cd07 modules; practical runner v1/v2 profiles separately frozen. No Agent/Provider execution.",
   "external_blockers_and_resume": {
-    "local_experiments_running": [],
-    "exact_materials": "21 buildconfigs and kdsoap/xsimd manifests; DEB pool already complete",
-    "prediction_limits": [
-      "esbuild Go lfstack not reproduced; current native build reaches later offline Wasm module resolution failure",
-      "pyfftw official timeout not reproduced; locked default interpreter set now includes Python3.8 and3.7",
-      "official full stage logs, CPU/emulation/cgroup/affinity and saved budget/start-stop events needed"
+    "local_round_complete": false,
+    "active_and_queued_new_cases": 17,
+    "local_mechanism_fix": "x11-common install order; two regression tests green; actual affected positive replay pending",
+    "exact_materials": "21 buildconfigs and2 manifests missing, not total local calibration blocker; all DEBs verified",
+    "known_official_review_cases": [
+      "pyfftw timeout risk",
+      "esbuild no current positive calibration"
     ],
-    "resume_condition": "Use new exact material or concrete official diagnostic evidence to change one relevant factor and append a freeze. Reuse completed candidates unless changed mechanism justifies replay. No blind ordinary repeat upload."
+    "resume_condition": "Continue local queue and affected profiles directly. Do not wait for official materials or502; no model or upload authorized this round."
   },
-  "current_execution_source_commit": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+  "current_execution_source_commit": "860982db10ab3b1f03d16787de0fd47db794cbb1",
   "feedback_deliverables": {
     "archive": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/organizer-feedback-v18-corrected.zip",
@@ -6240,14 +6457,15 @@
     "official_endpoint_calls": 0
   },
   "current_round_scope": {
-    "type": "local exact historical-candidate prediction calibration",
-    "model_calls_allowed": false,
-    "paid_model_calls": 0,
-    "official_model_calls": 0,
-    "uploads": 0,
-    "hosted_smoke": 0,
-    "final_competition_confirmation": false,
-    "selected_bounded_experiments_closed": true
+    "goal": "Cover original24 with practical local validation against exact archived official candidates; not all environment hashes equal",
+    "paid_models": false,
+    "official_models": false,
+    "uploads": false,
+    "hosted_smoke": false,
+    "final_confirmation": false,
+    "strict_gates_do_not_block_local_calibration": true,
+    "historical_candidates_to_agent": false,
+    "single_executor": true
   },
   "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
   "known_local_mechanism_gaps": [
@@ -6347,7 +6565,7 @@
       "reference": "replay-candidates-v27.json"
     }
   ],
-  "current_execution_source_commit_scope": "Current historical-candidate validator replay module baseline only. No Agent run this round; 010directed2 and029uniform execution bindings remain in their own result records and prior_execution_bindings_before_current_calibration.",
+  "current_execution_source_commit_scope": "Current local historical-candidate validation only; model029/010 source freezes remain separate",
   "new_code_candidate_010": {
     "package_identity": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
@@ -6896,5 +7114,101 @@
     "local_official_clock_equivalence": false,
     "all24_prediction_accuracy_established": false,
     "reference": "replay-candidates-v27.json"
+  },
+  "current_practical_precheck_latest": "practical_precheck_v28",
+  "practical_precheck_v28": {
+    "generated_at_utc": "2026-10-17T07:23:48.150271+00:00",
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
+    "native_root": "/home/han/evident-precheck24-v28-20261017T070440Z",
+    "scope_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/scope-freeze.json",
+      "sha256": "a3b75d1759d38c92eed9a6a40df7447307515f010c44a9a7cf8aab02ebf0d6b8",
+      "bytes": 2510
+    },
+    "selection_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/selection-freeze-v1.json",
+      "sha256": "6d95a1741d4fabe30b323ab156a9c5b49a206bee7cacd79b5c047325c05f8853",
+      "bytes": 1719941
+    },
+    "original24_cases": 24,
+    "new_candidates_selected": 19,
+    "reused_v27_cases": 5,
+    "new_source_verdicts": 0,
+    "new_environment_startup_failed_cases": 2,
+    "active_or_queued_new_cases": 17,
+    "current_chain_source_verdict_cases": 5,
+    "phase_complete": false,
+    "overall24_accuracy_established": false,
+    "new_models": 0,
+    "official_uploads": 0,
+    "smoke": 0,
+    "budget": {
+      "ledger": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0",
+      "remaining_cny": "57.13440040",
+      "records": 2399,
+      "new_model_calls": 0
+    },
+    "strict_gates_are_not_calibration_admission_gates": true,
+    "validator_source_commit": "860982db10ab3b1f03d16787de0fd47db794cbb1",
+    "production_helpers": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+        "sha256": "5989e9cd26bc296cd3ae446a3561c30df396186a0d6b1e016e1e8641cfe47936",
+        "bytes": 26283
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+        "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+        "bytes": 13114
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+        "sha256": "638800cd0c768192f9787c7f9641c1f2124c39c935f10946e729c1e1ac84b37b",
+        "bytes": 12241
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+        "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+        "bytes": 6350
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+        "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+        "bytes": 8930
+      }
+    ],
+    "collector": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-checkpoint.py",
+      "sha256": "b66378460e76b46b204b4e48ff46461e87990f48aaa62107f4e786eb4e475f97",
+      "bytes": 9783
+    }
+  },
+  "all_work_complete": false,
+  "prior_top_level_before_practical_v28": {
+    "generated_at_utc": "2026-10-17T06:35:44.284558+00:00",
+    "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
+    "supersedes_scope_only": "v24 in-progress actual historical-candidate replays; v23 denominators and all environment/model release states preserved",
+    "continuation_note": "Selected local replay experiments finished; unresolved official CPU/Go module policy/test-scope/timer differences and exact materials remain. No model/upload permitted this round.",
+    "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z",
+    "current_host_commit_binding": "Validator modules match cd07c73; experimental runners obs-v2/v3/v4 and postflight recovery v2 have separate immutable script SHA bindings. Final documentation/push SHA is in the external publication receipt.",
+    "current_execution_source_commit": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+    "current_execution_source_commit_scope": "Current historical-candidate validator replay module baseline only. No Agent run this round; 010directed2 and029uniform execution bindings remain in their own result records and prior_execution_bindings_before_current_calibration.",
+    "external_blockers_and_resume": {
+      "local_experiments_running": [],
+      "exact_materials": "21 buildconfigs and kdsoap/xsimd manifests; DEB pool already complete",
+      "prediction_limits": [
+        "esbuild Go lfstack not reproduced; current native build reaches later offline Wasm module resolution failure",
+        "pyfftw official timeout not reproduced; locked default interpreter set now includes Python3.8 and3.7",
+        "official full stage logs, CPU/emulation/cgroup/affinity and saved budget/start-stop events needed"
+      ],
+      "resume_condition": "Use new exact material or concrete official diagnostic evidence to change one relevant factor and append a freeze. Reuse completed candidates unless changed mechanism justifies replay. No blind ordinary repeat upload."
+    }
   }
 }

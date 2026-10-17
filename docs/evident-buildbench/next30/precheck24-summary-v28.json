@@ -1,0 +1,74 @@
+{
+  "generated_at_utc": "2026-10-17T07:23:48.150271+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
+  "native_root": "/home/han/evident-precheck24-v28-20261017T070440Z",
+  "scope_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/scope-freeze.json",
+    "sha256": "a3b75d1759d38c92eed9a6a40df7447307515f010c44a9a7cf8aab02ebf0d6b8",
+    "bytes": 2510
+  },
+  "selection_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z/selection-freeze-v1.json",
+    "sha256": "6d95a1741d4fabe30b323ab156a9c5b49a206bee7cacd79b5c047325c05f8853",
+    "bytes": 1719941
+  },
+  "original24_cases": 24,
+  "new_candidates_selected": 19,
+  "reused_v27_cases": 5,
+  "new_source_verdicts": 0,
+  "new_environment_startup_failed_cases": 2,
+  "active_or_queued_new_cases": 17,
+  "current_chain_source_verdict_cases": 5,
+  "phase_complete": false,
+  "overall24_accuracy_established": false,
+  "new_models": 0,
+  "official_uploads": 0,
+  "smoke": 0,
+  "budget": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0",
+    "remaining_cny": "57.13440040",
+    "records": 2399,
+    "new_model_calls": 0
+  },
+  "strict_gates_are_not_calibration_admission_gates": true,
+  "validator_source_commit": "860982db10ab3b1f03d16787de0fd47db794cbb1",
+  "production_helpers": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/locked_builder.py",
+      "sha256": "5989e9cd26bc296cd3ae446a3561c30df396186a0d6b1e016e1e8641cfe47936",
+      "bytes": 26283
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/source.py",
+      "sha256": "1bc345f998fae8df1eb59917e6158e8e4c0668952fe549e36bdd4e9957e3b75a",
+      "bytes": 13114
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/validator.py",
+      "sha256": "638800cd0c768192f9787c7f9641c1f2124c39c935f10946e729c1e1ac84b37b",
+      "bytes": 12241
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_contract.py",
+      "sha256": "67c369087efd305734d6ac6171b34c462de7329e1b0331547d5b8a0ea285b7dd",
+      "bytes": 6350
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/tools/evident_eval/environment_alignment.py",
+      "sha256": "351ae78e3059c7a9ea69aea0149e3aa352378cfbbd3cc9159ec0a1e04582cb48",
+      "bytes": 8930
+    }
+  ],
+  "collector": {
+    "path": "/mnt/d/竞赛/build-bench/tmp/replay-v28-checkpoint.py",
+    "sha256": "b66378460e76b46b204b4e48ff46461e87990f48aaa62107f4e786eb4e475f97",
+    "bytes": 9783
+  }
+}
