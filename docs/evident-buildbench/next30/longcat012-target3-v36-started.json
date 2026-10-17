@@ -1,0 +1,112 @@
+{
+  "at_utc": "2026-10-17T16:11:53.062517+00:00",
+  "state": "running_not_final",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z",
+  "native_root": "/home/han/evident-longcat012-v29-target3-20261017T155557Z",
+  "authorized_case_ids": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0"
+  ],
+  "one_episode_per_case": true,
+  "source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "host_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "agent_version": "0.2.12",
+  "package_sha256": "65d6308dea923846cf2cba304bebcd09089b819ff17c689acfb7d9a5c2e2e3c9",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/freeze.json",
+    "sha256": "fbbc9a66c2d8212ebae4ca3911d31de6be2632de17a452e911fb5e661a64a657",
+    "bytes": 4492
+  },
+  "execution_identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/execution-identity.json",
+    "sha256": "e2a4a0ded477348c059c271d01ebb46555faf18813dd2a6c537b4b67fa44ecb6",
+    "bytes": 5144
+  },
+  "material_preflight": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/material-preflight.json",
+    "sha256": "3aa50d1f092a1c2b31d236ca96a2a0babd32f6052c256cbfc31446885a8df62c",
+    "bytes": 1142
+  },
+  "provider": {
+    "name": "longcat",
+    "model": "LongCat-2.0",
+    "protocol": "responses",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 2,
+    "cached_input_cny_per_m": 0.04,
+    "output_cny_per_m": 8,
+    "checked_at_utc": "20261017T155557Z",
+    "source": "https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html",
+    "invoice_authoritative": true
+  },
+  "initial_budget": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "782e56f5932162dae04e595a4ccfc336cb787899149ab5933fa364690cb327ec",
+      "bytes": 1278016
+    },
+    "limit_cny": 100,
+    "spent_cny": "45.46210568",
+    "reserved_cny": "8.344302",
+    "remaining_cny": "46.19359232",
+    "records": 2578
+  },
+  "observation_snapshot": {
+    "at_utc": "2026-10-17T16:10:56.112081+00:00",
+    "completed": 0,
+    "rows": [],
+    "budget": {
+      "spent_cny": "45.82391952",
+      "reserved_cny": "12.889340",
+      "remaining_cny": "41.28674048",
+      "calls": 42
+    },
+    "current": {
+      "at_utc": "2026-10-17T15:56:26.656117+00:00",
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "state": "safe_final_acceptance_after_model_phase",
+      "model_phase_status": "completed",
+      "model_stop_reason": "forced_finish_round_limit"
+    },
+    "active_builds": [
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "path": "/home/han/evident-longcat012-v29-target3-20261017T155557Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/engine/obs-results/build.log",
+        "lines": 76,
+        "tail": [
+          "[  101s] [55/142] preinstalling patch...",
+          "[  103s] [56/142] preinstalling rpcsvc-proto..."
+        ]
+      }
+    ],
+    "worker_ended": false,
+    "worker_error": false,
+    "queue_paused": false,
+    "last_model_request": {
+      "request_bytes": 250717,
+      "request_count": 42,
+      "responses": 31,
+      "transport_errors": 11,
+      "forced_tool": {
+        "type": "function",
+        "name": "finish"
+      },
+      "last_tool_name": "search_files",
+      "last_arguments_bytes": 60
+    }
+  },
+  "environment": "v29 practical profiles unchanged; strict path and known official differences retained",
+  "old_queues_not_resumed": true,
+  "official_models": false,
+  "official_uploads": false,
+  "Hosted_Smoke": false,
+  "baseline_promoted": false,
+  "note": "In-progress snapshot, not3-Case or24-Case score. libunwind model phase completed without edits; final original-package build still running. Later Cases not started yet."
+}

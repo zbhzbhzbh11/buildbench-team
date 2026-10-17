@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T15:45:17.424288+00:00",
+  "generated_at_utc": "2026-10-17T16:11:53.062517+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -11849,8 +11849,8 @@
       "bytes": 3389
     }
   },
-  "latest_handoff_version": "v35",
-  "latest_instruction_precedence": "v35 only free offline diagnosis/fix/mock regression. No true model, website, smoke, old queue or baseline replacement.",
+  "latest_handoff_version": "v36-started",
+  "latest_instruction_precedence": "User explicitly resumed paid012 LongCat3 only: libunwind,cysignals,libbpp-raa, each once. Stop after3 or common fault. No old queue, official model/upload/Smoke or baseline promotion.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
     "remaining_two": "not started; need diagnostic evidence and explicit resume",
@@ -12000,14 +12000,15 @@
       "sha256": "72fe31342a04fff1fb82579c0dab87e1325a50bb763190b274677e0f9c357999",
       "bytes": 6285
     },
-    "paid_queue": "paused",
+    "paid_queue": "Only current012 target3; old queues paused",
     "scope": "Only Agent directory restored; tools and historical acceptance records retained. v32 actual execution freeze is not changed by branch restoration.",
     "current_experiment": {
-      "branch": "experiment/evident-0.2.12-offline-diagnosis",
+      "branch": "experiment/evident-0.2.12-longcat-target3",
       "agent_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+      "host_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
       "agent_version": "0.2.12",
-      "provider": "offline only; future LongCat baseline",
-      "paid_queue": "paused pending explicit authorization"
+      "provider": "LongCat-2.0",
+      "paid_queue": "only current authorized3 running; old queues paused"
     }
   },
   "latest_provider_diagnostic": {
@@ -12129,5 +12130,41 @@
     "baseline_remote_sha": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
     "next_step": "normal push of saved experiment branch after GitHub transport recovers; no test/model rerun required",
     "final_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/publication-final.json"
+  },
+  "current_authorization_v36": {
+    "status": "active_target3_only",
+    "scope": [
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0"
+    ],
+    "one_episode_per_case": true,
+    "paid_provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "limit_cny": 100,
+    "old_unknown_preserved": true,
+    "source_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/freeze.json",
+      "sha256": "fbbc9a66c2d8212ebae4ca3911d31de6be2632de17a452e911fb5e661a64a657",
+      "bytes": 4492
+    },
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z",
+    "official_work": false
+  },
+  "current_longcat012_target3_evaluation": {
+    "state": "running_not_final",
+    "started_snapshot": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat012-target3-v36-started.json",
+      "sha256": "992d25a8559d0acd06cd4e2b801fdfda17c0ccd991cae994762ed7ec288c05bb",
+      "bytes": 4265
+    },
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z"
   }
 }
