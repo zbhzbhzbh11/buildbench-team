@@ -235,13 +235,18 @@ def run_obs_backend(contract, execution, output, source, dependencies, receipt):
     receipt['differences'].append('host source verification/copy precedes backend timer; outer guard is backend limit +120s')
     write_once(output/'launch.json',receipt)
     start = time.monotonic()
+    guard=execution.get('practical_wall_guard_seconds')
+    if guard is not None and (not contract.get('practical_overlay') or guard!=3600):
+        raise ValueError('practical_guard_requires_explicit_overlay')
     try:
         with (output/'build.log').open('wb') as log:
-            process = subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,timeout=contract['build']['effective_timeout_seconds']+120)
+            process = subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,timeout=guard or contract['build']['effective_timeout_seconds']+120)
         receipt['exit_code'] = process.returncode
     except subprocess.TimeoutExpired:
         subprocess.run(['docker','kill',container],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        receipt['build_status']='timeout'; receipt['blockers'].append('outer_guard_timeout'); return
+        receipt['build_status']='environment_error' if guard else 'timeout'
+        receipt['practical_diagnostic_guard_reached']=bool(guard)
+        receipt['blockers'].append('local_diagnostic_guard_inconclusive' if guard else 'outer_guard_timeout'); return
     receipt['execution_seconds'] = time.monotonic()-start
     if result.exists():
         # Same ownership restoration as the verified public wrapper. Use the

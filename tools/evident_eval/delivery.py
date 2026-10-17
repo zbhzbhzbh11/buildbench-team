@@ -19,18 +19,26 @@ def verify_evidence_files(records):
 
 
 class DeliveryBuilder:
+    build_rejected_candidates=False
+
+    def runtime_identity(self):
+        return [file_identity(pathlib.Path(__file__)),file_identity(pathlib.Path(__file__).with_name('quality.py'))]
+
+    def build(self,dsc,output,execution):
+        return build_source(dsc,self.contract,output,source_origin='candidate',execution=execution)
+
     def __init__(self,workspace,contract,run,*,execution_template,allowed_case_ids):
         self.workspace=pathlib.Path(workspace);self.contract=copy.deepcopy(contract);self.run=pathlib.Path(run)
         self.execution_template=copy.deepcopy(execution_template);self.attempt=0;self.results={}
         if contract['case_id'] not in allowed_case_ids:raise ValueError('environment_not_released:'+contract['case_id'])
         # Check availability before a caller can spend model budget on this Case.
         verify_materials(contract,execution_template.get('materials',{}))
-        self.runtime=[file_identity(pathlib.Path(__file__)),file_identity(pathlib.Path(__file__).with_name('quality.py'))]
+        self.runtime=self.runtime_identity()
 
     def __call__(self,candidate):
         self.attempt+=1;out=self.workspace/'output'/('delivery-%03d'%self.attempt);out.mkdir()
         if candidate_digest(self.workspace/'work/repo')!=candidate:raise ValueError('delivery_candidate_changed')
-        if self.runtime!=[file_identity(pathlib.Path(__file__)),file_identity(pathlib.Path(__file__).with_name('quality.py'))]:raise ValueError('delivery_runtime_changed')
+        if self.runtime!=self.runtime_identity():raise ValueError('delivery_runtime_changed')
         key=digest({'candidate':candidate,'contract':self.contract,'execution':self.execution_template,'host':runtime_code_identity(),'delivery':self.runtime})
         if key in self.results:
             feedback=copy.deepcopy(self.results[key]);export=feedback.get('source_export')
@@ -43,7 +51,7 @@ class DeliveryBuilder:
                   'validator':'final_source_locked_local','source_origin':'candidate','quality':quality,
                   'valid_repair':False,'status':'unverified','runtime_code':self.runtime}
         write_once(out/'quality.json',quality)
-        if quality['status']=='rejected':
+        if quality['status']=='rejected' and not self.build_rejected_candidates:
             feedback.update(status='review_rejected',failure_stage='candidate_review',log_path=str(out/'quality.json'))
         else:
             try:
@@ -55,7 +63,7 @@ class DeliveryBuilder:
             else:
                 if candidate_digest(self.workspace/'work/repo')!=candidate:raise ValueError('delivery_candidate_changed_during_export')
                 execution={**self.execution_template,'source_sha256':exported['dsc_sha256'],'runtime_code':runtime_code_identity()}
-                receipt=build_source(pathlib.Path(exported['dsc']),self.contract,out/'build',source_origin='candidate',execution=execution)
+                receipt=self.build(pathlib.Path(exported['dsc']),out/'build',execution)
                 status={'succeeded':'success','build_failed':'build_failed','timeout':'timeout','invalid_artifacts':'invalid_artifacts'}.get(receipt['build_status'],'environment_error')
                 feedback.update(status=status,source_export=exported,build_receipt=str(out/'build/receipt.json'),
                                 log_path=str(out/'build/build.log'),artifacts=receipt.get('artifacts',[]),
@@ -64,7 +72,9 @@ class DeliveryBuilder:
                                 environment_differences=receipt['differences'],environment_unknowns=receipt['unknowns'],
                                 expected_environment=receipt['expected'],observed_environment=receipt['observed'],
                                 submitted_dsc_sha256=exported['dsc_sha256'],submitted_tree_sha256=receipt.get('source_identity',{}).get('tree',{}).get('sha256'))
-                if status=='success' and quality['status']=='review_required':feedback['status']='review_required'
+                feedback['package_build_status']=receipt['build_status']
+                if quality['status']=='rejected':feedback['status']='review_rejected'
+                elif status=='success' and quality['status']=='review_required':feedback['status']='review_required'
                 feedback['valid_repair']=status=='success' and quality['status']=='clean' and quality['net_modified']
                 paths=[out/'build/receipt.json']
                 if (out/'build/source-changes-verification.json').is_file():paths.append(out/'build/source-changes-verification.json')

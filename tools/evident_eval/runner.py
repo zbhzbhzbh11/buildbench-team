@@ -75,10 +75,16 @@ def package_path(run):
     config=json.loads((run/'run-config.json').read_text())
     return run/config.get('agent_package','agent-0.1.0.zip')
 def budget_ledger_path(run,config):
+    if config.get('validation_mode')=='practical-v29' and (not config.get('ledger_path') or not pathlib.Path(config['ledger_path']).is_file()):
+        raise ValueError('existing_cumulative_ledger_required')
     path=pathlib.Path(config.get('ledger_path',pathlib.Path(run)/'model-ledger.json'))
     return path if path.is_absolute() else pathlib.Path(run)/path
 
 def run_inputs(config):
+    if config.get('practical_selection'):
+        path=pathlib.Path(config['practical_selection'])
+        if sha(path)!=config.get('practical_selection_sha256'):raise ValueError('practical_selection_changed')
+        return json.loads(path.read_text())
     if config.get('selection_path'):
         from .selection import load_fixed30
         from .environment_alignment import local_path
@@ -116,13 +122,17 @@ def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
     if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
-    if config.get('validation_mode')=='locked-local' or (freeze_config or {}).get('validation_mode')=='locked-local':
-        keys=('validation_mode','environment_handoff','environment_handoff_sha256','environment_catalog','environment_catalog_sha256','execution_templates','local_profiles','selection_path','selection_sha256','budget','pricing','provider')
+    if config.get('validation_mode')=='practical-v29' and config!=freeze_config:raise ValueError('frozen_environment_or_profile_changed')
+    if config.get('validation_mode') in ('locked-local','practical-v29') or (freeze_config or {}).get('validation_mode') in ('locked-local','practical-v29'):
+        keys=('validation_mode','environment_handoff','environment_handoff_sha256','environment_catalog','environment_catalog_sha256','execution_templates','local_profiles','selection_path','selection_sha256','budget','pricing','provider','practical_catalog','practical_catalog_sha256','practical_selection','practical_selection_sha256','final_acceptance')
         if freeze_config is None or any(config.get(key)!=freeze_config.get(key) for key in keys):raise ValueError('frozen_environment_or_profile_changed')
 
 def validation_builder(workspace,case,run,config,mode):
     if mode!='development':return None
     choice=config.get('validation_mode','exploratory')
+    if choice=='practical-v29':
+        from .practical import from_run
+        return from_run(workspace,case,run,config)
     if choice=='locked-local':
         from .delivery import from_run
         return from_run(workspace,case,run,config)
@@ -134,6 +144,22 @@ def recover_completed(workspace,cid):
     if not p.is_file():raise ValueError('partial_agent_preserved_requires_recovery_audit:'+cid)
     result=json.loads(p.read_text())
     if result.get('case_id')!=cid or not result.get('model_status'):raise ValueError('completed_result_invalid')
+    return result
+
+def episode_usage(records,old_ids,cid):
+    from decimal import Decimal
+    rows=[r for r in records if r['id'] not in old_ids and r['stage']==cid]
+    spent=sum((Decimal(str(r['cost_cny'])) for r in rows if r['status']=='settled'),Decimal(0))
+    held=sum((Decimal(str(r['reservation_cny'])) for r in rows if r['status']!='settled'),Decimal(0))
+    return {'http_calls':len(rows),'cost_cny':float(spent),'reserved_cny':float(held)}
+
+def final_acceptance(result,builder,candidate):
+    feedback=builder(candidate)
+    result['episode_build_status']=result.get('build_status')
+    result['final_acceptance']=feedback
+    for key in ('candidate_hash','validator','source_export','build_receipt','verified_evidence_files','quality','valid_repair','package_build_status'):
+        if key in feedback:result[key]=feedback[key]
+    result['build_status']=feedback['status']
     return result
 def finish_export(workspace,native,scope,cid):
     attempts=sorted((native/scope).glob(cid+'-export-*'))
@@ -154,7 +180,7 @@ def finish_export(workspace,native,scope,cid):
         log=message.split(':',1)[1] if code=='source_command_failed' else str(destination/('roundtrip.log' if code.startswith('roundtrip') or code.startswith('patch_sequence') else 'source-build.log'))
         return {'status':'failed','error':code,'message':message,'log':log}
 
-def record_source_export(result,workspace,native,scope,cid):
+def record_source_export(result,workspace,native,scope,cid,*,allow_original_fallback=True):
     if result.get('validator')=='final_source_locked_local':
         from .locked_builder import verify_dsc
         from .validator import candidate_digest
@@ -174,10 +200,12 @@ def record_source_export(result,workspace,native,scope,cid):
     result['source_validation']=export['status']
     if export['status']=='verified':
         result['bundle_export']=export;result['bundle_source_origin']='candidate'
-    else:
+    elif allow_original_fallback:
         result['bundle_export']=export_original_source(workspace,native/scope/(cid+'-original-export'))
         result['bundle_source_origin']='original_fallback'
         result['valid_repair']=False
+    else:
+        result['bundle_source_origin']='unsubmittable_candidate';result['valid_repair']=False
     return result
 def stage_agent(run):
     import re
@@ -258,7 +286,7 @@ def run_cases(run,native,ids,pilot=False):
         else:
             prepare_case(archives[cid],cases[cid],workspace)
             before=ledger.summary();mode=config['mode'] if config['frozen'] else 'development'
-            save(workspace/'output/host-start.json',{'budget_before':before,'code_commit':git('rev-parse','HEAD'),'scope':scope})
+            save(workspace/'output/host-start.json',{'budget_before':before,'ledger_record_ids_before':[r['id'] for r in ledger.load()['records']],'code_commit':git('rev-parse','HEAD'),'scope':scope})
             context=CaseContext.load(workspace,mode)
             builder=builders[cid]
             provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
@@ -267,14 +295,20 @@ def run_cases(run,native,ids,pilot=False):
                 initial_feedback=builder.initial_feedback(client.initial_hash)
                 client.state.update_feedback(initial_feedback,client.initial_hash)
             result=client.run()
+        if config.get('validation_mode')=='practical-v29':
+            from .validator import candidate_digest
+            final_acceptance(result,builders[cid],candidate_digest(workspace/'work/repo'))
         after=ledger.summary();result.update(direction=cases[cid]['platform']['direction'],code_commit=config.get('code_commit',git('rev-parse','HEAD')),
             http_calls=after['http_calls']-before['http_calls'],cost_cny=round(after['spent_cny']-before['spent_cny'],8),reserved_cny=round(after['reserved_cny']-before['reserved_cny'],8),
             workspace=str(workspace),official_status='not_submitted',original_control=(
-                {'receipt':builders[cid].profile['original_receipt'],'verification':builders[cid].verification}
+                {'receipt':builders[cid].profile.get('original_receipt','public original failure evidence reused; see frozen selection'),'verification':builders[cid].verification}
                 if hasattr(builders[cid],'profile') else 'public historical failure log; local same-environment original control absent'))
+        if config.get('validation_mode')=='practical-v29':
+            start=json.loads((workspace/'output/host-start.json').read_text())
+            result.update(episode_usage(ledger.load()['records'],start['ledger_record_ids_before'],cid))
         save(workspace/'output/case-result.json',result)
         result['clean_replay']=clean_replay(workspace,workspace/'output/clean-replay')
-        record_source_export(result,workspace,native,scope,cid)
+        record_source_export(result,workspace,native,scope,cid,allow_original_fallback=config.get('validation_mode')!='practical-v29')
         rows.append(result);save(status_path,rows);save(workspace/'output/case-result.json',result)
         save(run/'ledger-summary.json',after)
         print(scope,cid,result['model_status'],result['candidate_status'],result['build_status'],result['http_calls'],result['cost_cny'],flush=True)
