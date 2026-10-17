@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[实际重放v25（进行中）](status-v25.md) · [逐候选结果](replay-candidates-v25.json) · [handoff](handoff.json) · [历史v23](status-v23.md)。
+[实际重放v26](status-v26.md) · [逐候选](replay-candidates-v26.json) · [30例范围](replay-scope30-v26.json) · [handoff](handoff.json) · [历史v23](status-v23.md)。
 
-3份负例同根因拦截，v2ray和eegdev正例通过。esbuild与pyfftw继续执行；非最终交接。
+继续最后一份pyfftw，不是最终交接。

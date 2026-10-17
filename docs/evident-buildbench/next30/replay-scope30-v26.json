@@ -1,0 +1,456 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "locked-local",
+    "exact_official_materials": true,
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [
+      {
+        "id": "pyfftw-fb720ac1b6cb",
+        "status": "succeeded",
+        "comparison": "local_pass_official_failure_persists"
+      },
+      {
+        "id": "pyfftw-f4cf099743df",
+        "status": "running_package",
+        "comparison": "unknown"
+      }
+    ],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "locked-local",
+    "exact_official_materials": true,
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [
+      {
+        "id": "eegdev-e10fa28ff359",
+        "status": "build_failed",
+        "comparison": "same_effective_root_reproduced"
+      },
+      {
+        "id": "eegdev-cf30451d38f6",
+        "status": "succeeded",
+        "comparison": "both_passed_scope_separate"
+      }
+    ],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [
+      {
+        "id": "esbuild-47d1c4226092",
+        "status": "build_failed",
+        "comparison": "both_failed_different_roots"
+      },
+      {
+        "id": "esbuild-1b9c13176910",
+        "status": "build_failed",
+        "comparison": "both_failed_different_roots"
+      }
+    ],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [
+      {
+        "id": "core-b7bbe4302ecd",
+        "status": "succeeded",
+        "comparison": "both_passed_scope_separate"
+      }
+    ],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [
+      {
+        "id": "sedlex-07b88e36c220",
+        "status": "build_failed",
+        "comparison": "same_effective_root_reproduced"
+      },
+      {
+        "id": "sedlex-c2c5a80f32e8",
+        "status": "build_failed",
+        "comparison": "same_effective_root_reproduced"
+      }
+    ],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "locked-local",
+    "exact_official_materials": true,
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "manifest:unavailable_or_mismatched",
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "group": "official_fixed24",
+    "strict_agent_gate_unchanged": false,
+    "validation_level": "exploratory",
+    "exact_official_materials": false,
+    "blockers": [
+      "manifest:unavailable_or_mismatched",
+      "buildconfig:unavailable_or_mismatched"
+    ],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "not_run_environment_blocked"
+  },
+  {
+    "case_id": "local-noble-x86_64-riscv64-wlrctl-5183d65fdbbc",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "accepted_scoped_local_uniform029"
+  },
+  {
+    "case_id": "local-resolute-x86_64-riscv64-asmixer-f901ce1ff1a4",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "local-jammy-x86_64-riscv64-libayatana-appindicator-be3a9fa69f9d",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "local-resolute-x86_64-riscv64-rust-hexyl-0956671a0751",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "accepted_scoped_local_uniform029"
+  },
+  {
+    "case_id": "local-jammy-x86_64-riscv64-liboqs-df7b6ca57151",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  },
+  {
+    "case_id": "local-jammy-x86_64-riscv64-r-cran-randomfieldsutils-ff260e110374",
+    "group": "local_riscv6",
+    "strict_agent_gate_unchanged": true,
+    "validation_level": "verified-local-materialization",
+    "exact_official_materials": "not_official_catalog_local_profile",
+    "blockers": [],
+    "this_round_replay": [],
+    "new_model_repair_run": false,
+    "new_official_confirmation": false,
+    "prior_model_repair_status_unchanged": "unresolved_uniform029"
+  }
+]

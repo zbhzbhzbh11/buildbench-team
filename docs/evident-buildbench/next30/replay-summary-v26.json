@@ -1,0 +1,65 @@
+{
+  "generated_at_utc": "2026-10-17T06:06:32.339015+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+  "source_selection_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+    "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+    "bytes": 641723
+  },
+  "primary_candidates": 9,
+  "selected_independent_cases": 5,
+  "raw_attempts": 13,
+  "environment_startup_failed_attempts": 4,
+  "full_package_started_candidates": 9,
+  "completed_valid_candidate_verdicts": 8,
+  "completed_independent_cases": 5,
+  "completed_official_observations": 8,
+  "original_false_pass_candidates": 7,
+  "completed_original_false_pass_replays": 6,
+  "same_effective_root_correct_interceptions": 3,
+  "both_failed_root_different_or_not_proven": 2,
+  "remaining_literal_false_passes": 1,
+  "unknown_or_running_negative_candidates": 1,
+  "matrix": {
+    "local_pass_official_fail": 1,
+    "local_fail_official_fail": 5,
+    "local_pass_official_pass": 2
+  },
+  "calibration_samples": 8,
+  "related_regression_samples": 1,
+  "related_regression_is_blind": false,
+  "related_regression_positive_passes": 1,
+  "v2ray_original_false_rejection_resolved": true,
+  "active_or_unknown_candidates": [
+    "pyfftw-f4cf099743df"
+  ],
+  "phase_complete": false,
+  "model_calls": 0,
+  "uploads": 0,
+  "strict_release_unchanged": true,
+  "budget": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0",
+    "remaining_cny": "57.13440040",
+    "records": 2399,
+    "new_model_calls": 0
+  },
+  "source_baseline_commit": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+  "git_head_at_generation": "cc511dc52f7ccb6a6c3f69131688b4abd8480a06",
+  "not_a_24case_accuracy_estimate": true,
+  "denominator_note": "Only completed exact-candidate local build verdicts paired with existing official observations enter this matrix. Calibration and related non-blind regression remain separate; repeated official observations do not create new independent Cases.",
+  "all_source_verdicts_available": false,
+  "planned_replay_attempts_closed": false,
+  "phase_complete_scope": "Selected bounded local replay attempts only; never all24/30 environment alignment. Closed diagnostic-guard or startup failures remain unknown, not paired source verdicts.",
+  "data_collection_script": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/collector-v26.py",
+    "sha256": "0a075949c834c7552be9b23ce855bf00074cebe8be6bf6ca9f8b2603b9f14807",
+    "bytes": 11568
+  }
+}

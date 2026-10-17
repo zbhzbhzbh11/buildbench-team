@@ -1,0 +1,4056 @@
+[
+  {
+    "candidate_id": "pyfftw-fb720ac1b6cb",
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "role": "negative_calibration",
+    "candidate_key": "c73a18532baa25ccf1e7c241ab9985954dd27848063e6baf1cd13cacad7c34c2",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+        "bytes": 1558
+      },
+      "attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e",
+          "bytes": 7024
+        }
+      ],
+      "full_tree_sha256": "c4f742275480ec43bb4cd4399d91a9d49d30a30ecf484c1c05b30420efd48894"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/attestation/source-identity.json",
+      "sha256": "e7c46b3495963c13cc3a6788448fc5118a35bf92b164ea9a2d4fbc5a7f0f4c72",
+      "bytes": 21887
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "pyfftw-fb720ac1b6cb",
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "source_tree_sha256": "c4f742275480ec43bb4cd4399d91a9d49d30a30ecf484c1c05b30420efd48894",
+      "observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+            "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+            "bytes": 19648767
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.2",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+              "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+              "bytes": 8105
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "8e2cdeb064c7117e312eda5e41b7aa3f4b77a4c721e879e956d85ac451447850",
+          "source_fingerprint": "c73a18532baa25ccf1e7c241ab9985954dd27848063e6baf1cd13cacad7c34c2",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/worktree/input/pyfftw_0.11.1-3ubuntu1.dsc",
+            "sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+            "Source": "pyfftw",
+            "Version": "0.11.1-3ubuntu1"
+          },
+          "attachments": [
+            {
+              "name": "pyfftw_0.11.1.orig.tar.gz",
+              "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+              "bytes": 144055
+            },
+            {
+              "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+              "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e",
+              "bytes": 7024
+            }
+          ],
+          "changed_paths": [
+            "test/test_pyfftw_dask_interface.py"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/case.json",
+              "sha256": "00326d0394355800b7b9a44b916021a40ebde566148f1988380c789f44ec9b33",
+              "bytes": 1054
+            },
+            "published_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+            "input_files": [
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3build1_0.11.1-3ubuntu1.diff.gz",
+                "sha256": "4a49369a1bda0934055c0e1d89b942008e2470728e2f705a903244a382268f2c",
+                "bytes": 1083
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47",
+                "bytes": 6264
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.dsc",
+                "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586",
+                "bytes": 2441
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1.orig.tar.gz",
+                "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                "bytes": 144055
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/official-contract.json",
+      "sha256": "edcd5ca28368e38cee189e8d31b12ff1660ef867ec7b88c647fa72f4e387ab8a",
+      "bytes": 72252
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/verified-dependencies.json",
+      "sha256": "9d23a899875d928ebcfe6e2b46c5f55e89b840f57a52cbbda68a75cc4bc212e1",
+      "bytes": 95453
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "timeout",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-pyfftw-f9b533c96808.log",
+            "sha256": "655ba4d7b018c34382a53d031a38fcd6742e04bef5856b00c9717c2466a809ee",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [],
+    "official_log_completeness": "At least one supplied fragment exactly 262144 bytes; complete server stages not independently available",
+    "attempts": [
+      {
+        "attempt": "pyfftw-fb720ac1b6cb-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+          "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+          "bytes": 55217
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/receipt.json",
+          "sha256": "fac988d2be2a4d942a9cf4672134782e1f5b2605a81b3021be7f563fd9570571",
+          "bytes": 30339
+        },
+        "status": "succeeded",
+        "actual_package_build_reached": true,
+        "backend_seconds": 2803,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 3,
+        "verified_artifacts": [
+          {
+            "name": "python-pyfftw-doc_0.11.1-3ubuntu1_all.deb",
+            "sha256": "72f0a7aa4681ec02d9967288f4ceffe5903202edbb7262e9bcd253374ce89a64",
+            "bytes": 77928,
+            "identity": {
+              "Package": "python-pyfftw-doc",
+              "Source": "pyfftw",
+              "Version": "0.11.1-3ubuntu1",
+              "Architecture": "all"
+            }
+          },
+          {
+            "name": "python3-pyfftw-dbgsym_0.11.1-3ubuntu1_amd64.ddeb",
+            "sha256": "5fa51d92df1478797c7ca8af30ca7817a853d39acca1bc9f579ec127577cae19",
+            "bytes": 719944,
+            "identity": {
+              "Package": "python3-pyfftw-dbgsym",
+              "Source": "pyfftw",
+              "Version": "0.11.1-3ubuntu1",
+              "Architecture": "amd64"
+            }
+          },
+          {
+            "name": "python3-pyfftw_0.11.1-3ubuntu1_amd64.deb",
+            "sha256": "c79b156b853fd6298359470d062b00e8184062155ef8356ecb52a3554c3d1271",
+            "bytes": 188904,
+            "identity": {
+              "Package": "python3-pyfftw",
+              "Source": "pyfftw",
+              "Version": "0.11.1-3ubuntu1",
+              "Architecture": "amd64"
+            }
+          }
+        ],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/obs-results/build.log",
+          "sha256": "1d334f91fc86dca46f4ead4461c1f243c1744475cdf3b25fd849f2242bb741b0",
+          "bytes": 716456
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+            "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+            "bytes": 1146
+          },
+          "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 496,
+              "backend_log_seconds": 545,
+              "text": "[  545s] dpkg-buildpackage: info: source package pyfftw"
+            },
+            "configure": {
+              "line": 527,
+              "backend_log_seconds": 546,
+              "text": "[  546s]    dh_auto_configure -O--buildsystem=pybuild"
+            },
+            "compile": {
+              "line": 532,
+              "backend_log_seconds": 546,
+              "text": "[  546s]    dh_auto_build -O--buildsystem=pybuild"
+            },
+            "test": {
+              "line": 624,
+              "backend_log_seconds": 555,
+              "text": "[  555s]    debian/rules override_dh_auto_test"
+            },
+            "binary_package": {
+              "line": 7007,
+              "backend_log_seconds": 2801,
+              "text": "[ 2801s] dpkg-deb: building package 'python3-pyfftw' in '../python3-pyfftw_0.11.1-3ubuntu1_amd64.deb'."
+            }
+          },
+          "python_test_commands": [
+            {
+              "line": 627,
+              "text": "[  555s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.8_pyfftw/build; python3.8 -m unittest discover -v "
+            },
+            {
+              "line": 3705,
+              "text": "[ 1655s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.7_pyfftw/build; python3.7 -m unittest discover -v "
+            }
+          ],
+          "package_test_summaries": [
+            {
+              "line": 3678,
+              "text": "[ 1655s] Ran 1337 tests in 1099.724s"
+            },
+            {
+              "line": 3680,
+              "text": "[ 1655s] OK (skipped=8)"
+            },
+            {
+              "line": 6756,
+              "text": "[ 2798s] Ran 1337 tests in 1142.635s"
+            },
+            {
+              "line": 6758,
+              "text": "[ 2798s] OK (skipped=8)"
+            }
+          ],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T05:11:08.998958+00:00",
+          "ended_at_utc": "2026-10-17T06:05:27.738513+00:00",
+          "preparation_seconds": 1.6261183749884367,
+          "backend_seconds": 2803,
+          "postflight_and_total_seconds": null,
+          "postflight_seconds_derived": null,
+          "backend_seconds_origin": "persisted Runner duration_seconds; original wrapper monotonic measurement unavailable",
+          "recovery_postflight_seconds": 1.732170312665403
+        },
+        "recovered_postflight": true,
+        "recovery_script": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/postflight-recovery-v2.py",
+          "sha256": "bd8b58a47693f36a8b380a56c0f9f1aa3b64f102c4c06c9bd0e5b4ca8cfb4907",
+          "bytes": 6217
+        },
+        "backend_build_status": "succeeded",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "completed"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": null,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/installed-observation.json",
+          "sha256": "d16cd7b735e01bed7c836008349304e957ab79dbaea07b13587a76f5d8aab50b",
+          "bytes": 16350
+        }
+      }
+    ],
+    "current": {
+      "attempt": "pyfftw-fb720ac1b6cb-obs-v3",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+        "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+        "bytes": 55217
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/receipt.json",
+        "sha256": "fac988d2be2a4d942a9cf4672134782e1f5b2605a81b3021be7f563fd9570571",
+        "bytes": 30339
+      },
+      "status": "succeeded",
+      "actual_package_build_reached": true,
+      "backend_seconds": 2803,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 3,
+      "verified_artifacts": [
+        {
+          "name": "python-pyfftw-doc_0.11.1-3ubuntu1_all.deb",
+          "sha256": "72f0a7aa4681ec02d9967288f4ceffe5903202edbb7262e9bcd253374ce89a64",
+          "bytes": 77928,
+          "identity": {
+            "Package": "python-pyfftw-doc",
+            "Source": "pyfftw",
+            "Version": "0.11.1-3ubuntu1",
+            "Architecture": "all"
+          }
+        },
+        {
+          "name": "python3-pyfftw-dbgsym_0.11.1-3ubuntu1_amd64.ddeb",
+          "sha256": "5fa51d92df1478797c7ca8af30ca7817a853d39acca1bc9f579ec127577cae19",
+          "bytes": 719944,
+          "identity": {
+            "Package": "python3-pyfftw-dbgsym",
+            "Source": "pyfftw",
+            "Version": "0.11.1-3ubuntu1",
+            "Architecture": "amd64"
+          }
+        },
+        {
+          "name": "python3-pyfftw_0.11.1-3ubuntu1_amd64.deb",
+          "sha256": "c79b156b853fd6298359470d062b00e8184062155ef8356ecb52a3554c3d1271",
+          "bytes": 188904,
+          "identity": {
+            "Package": "python3-pyfftw",
+            "Source": "pyfftw",
+            "Version": "0.11.1-3ubuntu1",
+            "Architecture": "amd64"
+          }
+        }
+      ],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/obs-results/build.log",
+        "sha256": "1d334f91fc86dca46f4ead4461c1f243c1744475cdf3b25fd849f2242bb741b0",
+        "bytes": 716456
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+          "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "bytes": 1154
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+          "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+          "bytes": 1146
+        },
+        "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 496,
+            "backend_log_seconds": 545,
+            "text": "[  545s] dpkg-buildpackage: info: source package pyfftw"
+          },
+          "configure": {
+            "line": 527,
+            "backend_log_seconds": 546,
+            "text": "[  546s]    dh_auto_configure -O--buildsystem=pybuild"
+          },
+          "compile": {
+            "line": 532,
+            "backend_log_seconds": 546,
+            "text": "[  546s]    dh_auto_build -O--buildsystem=pybuild"
+          },
+          "test": {
+            "line": 624,
+            "backend_log_seconds": 555,
+            "text": "[  555s]    debian/rules override_dh_auto_test"
+          },
+          "binary_package": {
+            "line": 7007,
+            "backend_log_seconds": 2801,
+            "text": "[ 2801s] dpkg-deb: building package 'python3-pyfftw' in '../python3-pyfftw_0.11.1-3ubuntu1_amd64.deb'."
+          }
+        },
+        "python_test_commands": [
+          {
+            "line": 627,
+            "text": "[  555s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.8_pyfftw/build; python3.8 -m unittest discover -v "
+          },
+          {
+            "line": 3705,
+            "text": "[ 1655s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.7_pyfftw/build; python3.7 -m unittest discover -v "
+          }
+        ],
+        "package_test_summaries": [
+          {
+            "line": 3678,
+            "text": "[ 1655s] Ran 1337 tests in 1099.724s"
+          },
+          {
+            "line": 3680,
+            "text": "[ 1655s] OK (skipped=8)"
+          },
+          {
+            "line": 6756,
+            "text": "[ 2798s] Ran 1337 tests in 1142.635s"
+          },
+          {
+            "line": 6758,
+            "text": "[ 2798s] OK (skipped=8)"
+          }
+        ],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T05:11:08.998958+00:00",
+        "ended_at_utc": "2026-10-17T06:05:27.738513+00:00",
+        "preparation_seconds": 1.6261183749884367,
+        "backend_seconds": 2803,
+        "postflight_and_total_seconds": null,
+        "postflight_seconds_derived": null,
+        "backend_seconds_origin": "persisted Runner duration_seconds; original wrapper monotonic measurement unavailable",
+        "recovery_postflight_seconds": 1.732170312665403
+      },
+      "recovered_postflight": true,
+      "recovery_script": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/postflight-recovery-v2.py",
+        "sha256": "bd8b58a47693f36a8b380a56c0f9f1aa3b64f102c4c06c9bd0e5b4ca8cfb4907",
+        "bytes": 6217
+      },
+      "backend_build_status": "succeeded",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "completed"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": null,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/installed-observation.json",
+        "sha256": "d16cd7b735e01bed7c836008349304e957ab79dbaea07b13587a76f5d8aab50b",
+        "bytes": 16350
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "local_pass_official_failure_persists",
+    "matrix_combination": "local_pass_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "esbuild-47d1c4226092",
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "role": "negative_calibration",
+    "candidate_key": "156336ff4dd3ba0e9242ba10c3404ca487f41a9be78c9c8c14994ca596539eb0",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+        "bytes": 1602
+      },
+      "attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54",
+          "bytes": 9160
+        }
+      ],
+      "full_tree_sha256": "08b7210e09fe72891cc9edf671c41fb82440174e1b6f48ea73ec25035b583a81"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/attestation/source-identity.json",
+      "sha256": "96b40c752f6102bf1f2f56562050c8f4f2b20a80426bc7c005e920b3094d1a79",
+      "bytes": 65600
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "esbuild-47d1c4226092",
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "source_tree_sha256": "08b7210e09fe72891cc9edf671c41fb82440174e1b6f48ea73ec25035b583a81",
+      "observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+            "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+            "bytes": 19648767
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.2",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+              "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+              "bytes": 8105
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "be2d34b4fdb23404fe8b70f3c00b56c83c080998241c8d1e0cd37843a2e358d1",
+          "source_fingerprint": "156336ff4dd3ba0e9242ba10c3404ca487f41a9be78c9c8c14994ca596539eb0",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/worktree/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+            "sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+            "Source": "golang-github-evanw-esbuild",
+            "Version": "0.14.25-1"
+          },
+          "attachments": [
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+              "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+              "bytes": 1574314
+            },
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+              "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54",
+              "bytes": 9160
+            }
+          ],
+          "changed_paths": [
+            "scripts/esbuild.js"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/case.json",
+              "sha256": "02a36d5f40f2e15f8ab910a99f383ac81bf234dec9078c05ec1f8711f0d7e8a4",
+              "bytes": 1094
+            },
+            "published_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+            "input_files": [
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58",
+                "bytes": 7844
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.dsc",
+                "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985",
+                "bytes": 2510
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                "bytes": 1574314
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/official-contract.json",
+      "sha256": "931dfa3a6ecdd92c03f948aff681b9922893c0ac5a70379af9566318cf101d2e",
+      "bytes": 92527
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/verified-dependencies.json",
+      "sha256": "589884cf61be1ac0fb3c41c3492a53e1afd93b8ace9b2d2ad9766994330962f3",
+      "bytes": 123737
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T185201Z-launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290.log",
+            "sha256": "6d2ad2b78cc934fae712334aaf90bc02eb5c77a466e79fb606d95082ca6e6277",
+            "bytes": 139725
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [
+      "go_runtime_lfstack_push"
+    ],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "esbuild-47d1c4226092-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/freeze.json",
+          "sha256": "8880c6bde6d1baf7881101c28cca158249f4561d9b19e01b7ae0e93e72644c4a",
+          "bytes": 151048
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/receipt.json",
+          "sha256": "e65a8d47f435db32c9d2d73170cde53aa803b4671f1728d9ebe8c4ea67f6beef",
+          "bytes": 72639
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 24.0038046753034,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/obs-results/build.log",
+          "sha256": "6ff42ca87e3a2b7a7c5053853d03345e95fefa47d57a89f776ea58059aa63c3e",
+          "bytes": 1687
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+            "sha256": "623e9e6a1e1877f1ced13dd0925d5537b09aca7a3cc0882f3dcaf1476e61dace",
+            "bytes": 1148
+          },
+          "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "distribution macros kinetic substituted; bootstrap remains borrowed Jammy"
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {},
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T05:10:38.884303+00:00",
+          "ended_at_utc": "2026-10-17T05:11:07.467721+00:00",
+          "preparation_seconds": 2.426270696800202,
+          "backend_seconds": 24.0038046753034,
+          "postflight_and_total_seconds": 28.584724985063076,
+          "postflight_seconds_derived": 2.1546496129594743,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "unresolvable",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": false,
+          "resolver_unresolved_count": 3,
+          "stage": "dependency_resolution"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false
+      },
+      {
+        "attempt": "esbuild-47d1c4226092-obs-v4",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+          "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+          "bytes": 151463
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/receipt.json",
+          "sha256": "685799f85f88ef0f8ad27138ed470a26c691b402387e92dc4f6bcef6ef0d5b84",
+          "bytes": 73457
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 709.381453240756,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/obs-results/build.log",
+          "sha256": "e1bc006f35f343d6ad896cec7138354061099ebd081f40db36899269208510a5",
+          "bytes": 40040
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+            "sha256": "2526e6d9338d52aee4b65922671554239c8a5042291c5d4d7b56d8e062e29f9a",
+            "bytes": 1135
+          },
+          "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+            "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+            "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [
+          "wasm_go_module_proxy_network"
+        ],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 539,
+              "backend_log_seconds": 689,
+              "text": "[  689s] dpkg-buildpackage: info: source package golang-github-evanw-esbuild"
+            },
+            "configure": {
+              "line": 560,
+              "backend_log_seconds": 690,
+              "text": "[  690s]    dh_auto_configure -O--builddirectory=_build -O--buildsystem=golang"
+            },
+            "compile": {
+              "line": 561,
+              "backend_log_seconds": 690,
+              "text": "[  690s]    dh_auto_build -O--builddirectory=_build -O--buildsystem=golang"
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T05:23:32.755957+00:00",
+          "ended_at_utc": "2026-10-17T05:35:26.521093+00:00",
+          "preparation_seconds": 2.1185246030800045,
+          "backend_seconds": 709.381453240756,
+          "postflight_and_total_seconds": 713.7967210630886,
+          "postflight_seconds_derived": 2.2967432192526758,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "failed",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "package_build"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/installed-observation.json",
+          "sha256": "f88a539db070b2ab4bddc51f9d6f76efe11bd249f67b82326d4819062e020f37",
+          "bytes": 21571
+        }
+      }
+    ],
+    "current": {
+      "attempt": "esbuild-47d1c4226092-obs-v4",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+        "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+        "bytes": 151463
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/receipt.json",
+        "sha256": "685799f85f88ef0f8ad27138ed470a26c691b402387e92dc4f6bcef6ef0d5b84",
+        "bytes": 73457
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 709.381453240756,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/obs-results/build.log",
+        "sha256": "e1bc006f35f343d6ad896cec7138354061099ebd081f40db36899269208510a5",
+        "bytes": 40040
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+          "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "bytes": 1154
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+          "sha256": "2526e6d9338d52aee4b65922671554239c8a5042291c5d4d7b56d8e062e29f9a",
+          "bytes": 1135
+        },
+        "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+          "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+          "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [
+        "wasm_go_module_proxy_network"
+      ],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 539,
+            "backend_log_seconds": 689,
+            "text": "[  689s] dpkg-buildpackage: info: source package golang-github-evanw-esbuild"
+          },
+          "configure": {
+            "line": 560,
+            "backend_log_seconds": 690,
+            "text": "[  690s]    dh_auto_configure -O--builddirectory=_build -O--buildsystem=golang"
+          },
+          "compile": {
+            "line": 561,
+            "backend_log_seconds": 690,
+            "text": "[  690s]    dh_auto_build -O--builddirectory=_build -O--buildsystem=golang"
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T05:23:32.755957+00:00",
+        "ended_at_utc": "2026-10-17T05:35:26.521093+00:00",
+        "preparation_seconds": 2.1185246030800045,
+        "backend_seconds": 709.381453240756,
+        "postflight_and_total_seconds": 713.7967210630886,
+        "postflight_seconds_derived": 2.2967432192526758,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "failed",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "package_build"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/installed-observation.json",
+        "sha256": "f88a539db070b2ab4bddc51f9d6f76efe11bd249f67b82326d4819062e020f37",
+        "bytes": 21571
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "both_failed_different_roots",
+    "matrix_combination": "local_fail_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "core-b7bbe4302ecd",
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "role": "positive_calibration",
+    "candidate_key": "01d4d32e604c3834a2948290dcf4d4aa90d7db49342bba9682e45d7daf6e7c66",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/input/golang-v2ray-core_4.34.0-3.dsc",
+        "sha256": "b7bbe4302ecdb443c33624ef87a9b1d9f35a9b6150347547d7b5c84f13ae681b",
+        "bytes": 1687
+      },
+      "attachments": [
+        {
+          "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+          "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee",
+          "bytes": 2211084
+        },
+        {
+          "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+          "sha256": "0c566157ce08570de812a3e2f90146826b23fc7a157a9af34477b844dd2c2969",
+          "bytes": 18440
+        }
+      ],
+      "full_tree_sha256": "55f4c182282bba1975e789368572be4e25840dffd74cb3d6a3f788e95b3b1e6f"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/attestation/source-identity.json",
+      "sha256": "6fafdc094e6904655c5ae5efd152ffa2d267c1958b7dcd49beb2e44f84118091",
+      "bytes": 186594
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "core-b7bbe4302ecd",
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "source_tree_sha256": "55f4c182282bba1975e789368572be4e25840dffd74cb3d6a3f788e95b3b1e6f",
+      "observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+            "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+            "bytes": 19648767
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.2",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+              "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+              "bytes": 8105
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "ef5fcd9174b34bfef566ae07c3af8b9d14defcc64c9746a14ab8c636cf4ac530",
+          "source_fingerprint": "01d4d32e604c3834a2948290dcf4d4aa90d7db49342bba9682e45d7daf6e7c66",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/worktree/input/golang-v2ray-core_4.34.0-3.dsc",
+            "sha256": "b7bbe4302ecdb443c33624ef87a9b1d9f35a9b6150347547d7b5c84f13ae681b",
+            "Source": "golang-v2ray-core",
+            "Version": "4.34.0-3"
+          },
+          "attachments": [
+            {
+              "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+              "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee",
+              "bytes": 2211084
+            },
+            {
+              "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+              "sha256": "0c566157ce08570de812a3e2f90146826b23fc7a157a9af34477b844dd2c2969",
+              "bytes": 18440
+            }
+          ],
+          "changed_paths": [
+            "transport/internet/headers/http/http.go",
+            "transport/internet/headers/http/linkedreadRequest.go"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/input/case.json",
+              "sha256": "33bcf6e34fffbcb0c5909e8fe09a85a9c5dabeb0dee743a5244e3d6b947c6a9f",
+              "bytes": 1069
+            },
+            "published_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78",
+            "input_files": [
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/input/source/golang-v2ray-core_4.34.0-2_4.34.0-3.diff.gz",
+                "sha256": "d428b9c26fb552514595723342e12bf2e6ceb1512191a1136136fc6d6e32fd63",
+                "bytes": 3048
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/input/source/golang-v2ray-core_4.34.0-3.debian.tar.xz",
+                "sha256": "2ced0a38ed92a854a83906cfda4ff1c68c178421f41167c784a157caf24fd1d1",
+                "bytes": 17308
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/input/source/golang-v2ray-core_4.34.0-3.dsc",
+                "sha256": "33909130663abef0967dd4953fdc3f92d90edea6565581304d5097eb0f07c3ba",
+                "bytes": 2595
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/input/source/golang-v2ray-core_4.34.0.orig.tar.gz",
+                "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee",
+                "bytes": 2211084
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/official-contract.json",
+      "sha256": "80bd33df863e43f56d892f4331d29e51c40acf8e9257dee6572562353faf774e",
+      "bytes": 82552
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/verified-dependencies.json",
+      "sha256": "d91661d85be23f40f290b085a6657fc7c327e00c0b3c2c5933173e90fa76fc18",
+      "bytes": 108747
+    },
+    "historical_local": "build_failed",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30.log",
+            "sha256": "97042ab0d82110c6e288a9e768ae7759dd870674a784c04095d3487a7cb26890",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [],
+    "official_log_completeness": "At least one supplied fragment exactly 262144 bytes; complete server stages not independently available",
+    "attempts": [
+      {
+        "attempt": "core-b7bbe4302ecd-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/freeze.json",
+          "sha256": "0b775f8bf375e78a0a1eb73f2b2c991c0545f3bff2dc041bd15a9de036dcadc4",
+          "bytes": 414578
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/receipt.json",
+          "sha256": "01de061710064b0a63a8824c0fe4ff008464b130e02c86ce069d32d9ac7a406b",
+          "bytes": 201651
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 624.1525745689869,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/obs-results/build.log",
+          "sha256": "9e3600902389ceb89e75db0ca778ddaccda7d31d92b84a41ec87a987740dd896",
+          "bytes": 52681
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "official_expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+          "official_hash_not_modified": true,
+          "deltas": [],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {},
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:33:00.323751+00:00",
+          "ended_at_utc": "2026-10-17T04:43:28.821681+00:00",
+          "preparation_seconds": 2.0827383464202285,
+          "backend_seconds": 624.1525745689869,
+          "postflight_and_total_seconds": 628.5248374552466,
+          "postflight_seconds_derived": 2.2895245398394763,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "infrastructure_error",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "build_infrastructure"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false
+      },
+      {
+        "attempt": "core-b7bbe4302ecd-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+          "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+          "bytes": 414854
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+          "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+          "bytes": 203280
+        },
+        "status": "succeeded",
+        "actual_package_build_reached": true,
+        "backend_seconds": 1636.0921019348316,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 2,
+        "verified_artifacts": [
+          {
+            "name": "golang-v2ray-core-dev_4.34.0-3_all.deb",
+            "sha256": "6e4ec8f766ebcf6863fadbc6dc9a5148cd729851e74392ef1fb910d9243753e6",
+            "bytes": 1549720,
+            "identity": {
+              "Package": "golang-v2ray-core-dev",
+              "Source": "golang-v2ray-core",
+              "Version": "4.34.0-3",
+              "Architecture": "all"
+            }
+          },
+          {
+            "name": "v2ray_4.34.0-3_arm64.deb",
+            "sha256": "46bad69b7c2b16f31734d0d7cd29c97a9f79c5849c1adf2ea2868f8a1f3d5db8",
+            "bytes": 7993966,
+            "identity": {
+              "Package": "v2ray",
+              "Source": "golang-v2ray-core",
+              "Version": "4.34.0-3",
+              "Architecture": "arm64"
+            }
+          }
+        ],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/obs-results/build.log",
+          "sha256": "659f6d924b02ffbe044631afc0f6948b293147aec79d4617ac14ebcdf727f2e1",
+          "bytes": 244188
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+            "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+            "bytes": 1146
+          },
+          "official_expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 459,
+              "backend_log_seconds": 643,
+              "text": "[  643s] dpkg-buildpackage: info: source package golang-v2ray-core"
+            },
+            "configure": {
+              "line": 480,
+              "backend_log_seconds": 648,
+              "text": "[  648s]    debian/rules override_dh_auto_configure"
+            },
+            "compile": {
+              "line": 605,
+              "backend_log_seconds": 663,
+              "text": "[  663s]    debian/rules override_dh_auto_build"
+            },
+            "test": {
+              "line": 1019,
+              "backend_log_seconds": 971,
+              "text": "[  971s]    debian/rules override_dh_auto_test"
+            },
+            "binary_package": {
+              "line": 3263,
+              "backend_log_seconds": 1602,
+              "text": "[ 1602s] dpkg-deb: building package 'golang-v2ray-core-dev' in '../golang-v2ray-core-dev_4.34.0-3_all.deb'."
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 62,
+          "go_test_pass_lines": 306,
+          "go_test_skip_lines": 49,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:55:57.350097+00:00",
+          "ended_at_utc": "2026-10-17T05:23:17.800070+00:00",
+          "preparation_seconds": 1.8918612678535283,
+          "backend_seconds": 1636.0921019348316,
+          "postflight_and_total_seconds": 1640.5158585719764,
+          "postflight_seconds_derived": 2.5318953692913055,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "succeeded",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "completed"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/installed-observation.json",
+          "sha256": "6545a2767315640f90bd26ef86d30c1d6020ccbaa2cdc332101fc31057d7de34",
+          "bytes": 20425
+        },
+        "source_changes_verification": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/source-changes-verification.json",
+          "sha256": "f6bceb728403c4a3846b263367ca1f28dcd7481a9fbb50650295f29c12e41dcb",
+          "bytes": 1570
+        }
+      }
+    ],
+    "current": {
+      "attempt": "core-b7bbe4302ecd-obs-v3",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+        "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+        "bytes": 414854
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+        "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+        "bytes": 203280
+      },
+      "status": "succeeded",
+      "actual_package_build_reached": true,
+      "backend_seconds": 1636.0921019348316,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 2,
+      "verified_artifacts": [
+        {
+          "name": "golang-v2ray-core-dev_4.34.0-3_all.deb",
+          "sha256": "6e4ec8f766ebcf6863fadbc6dc9a5148cd729851e74392ef1fb910d9243753e6",
+          "bytes": 1549720,
+          "identity": {
+            "Package": "golang-v2ray-core-dev",
+            "Source": "golang-v2ray-core",
+            "Version": "4.34.0-3",
+            "Architecture": "all"
+          }
+        },
+        {
+          "name": "v2ray_4.34.0-3_arm64.deb",
+          "sha256": "46bad69b7c2b16f31734d0d7cd29c97a9f79c5849c1adf2ea2868f8a1f3d5db8",
+          "bytes": 7993966,
+          "identity": {
+            "Package": "v2ray",
+            "Source": "golang-v2ray-core",
+            "Version": "4.34.0-3",
+            "Architecture": "arm64"
+          }
+        }
+      ],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/obs-results/build.log",
+        "sha256": "659f6d924b02ffbe044631afc0f6948b293147aec79d4617ac14ebcdf727f2e1",
+        "bytes": 244188
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+          "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "bytes": 1154
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/case/config/ubuntu-jammy-proposed-arm64-buildconfig",
+          "sha256": "faf494e84c94aae9a75eae5bd1a01999c2ed8eadf6bfb45c5bdf3319df5e1e4b",
+          "bytes": 1146
+        },
+        "official_expected_buildconfig_sha256": "707ca93b33c71c246919f92b9f5fd6fd6f4c9bf788bb0c7ef92ec433a70a4691",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 459,
+            "backend_log_seconds": 643,
+            "text": "[  643s] dpkg-buildpackage: info: source package golang-v2ray-core"
+          },
+          "configure": {
+            "line": 480,
+            "backend_log_seconds": 648,
+            "text": "[  648s]    debian/rules override_dh_auto_configure"
+          },
+          "compile": {
+            "line": 605,
+            "backend_log_seconds": 663,
+            "text": "[  663s]    debian/rules override_dh_auto_build"
+          },
+          "test": {
+            "line": 1019,
+            "backend_log_seconds": 971,
+            "text": "[  971s]    debian/rules override_dh_auto_test"
+          },
+          "binary_package": {
+            "line": 3263,
+            "backend_log_seconds": 1602,
+            "text": "[ 1602s] dpkg-deb: building package 'golang-v2ray-core-dev' in '../golang-v2ray-core-dev_4.34.0-3_all.deb'."
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 62,
+        "go_test_pass_lines": 306,
+        "go_test_skip_lines": 49,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T04:55:57.350097+00:00",
+        "ended_at_utc": "2026-10-17T05:23:17.800070+00:00",
+        "preparation_seconds": 1.8918612678535283,
+        "backend_seconds": 1636.0921019348316,
+        "postflight_and_total_seconds": 1640.5158585719764,
+        "postflight_seconds_derived": 2.5318953692913055,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "succeeded",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "completed"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/installed-observation.json",
+        "sha256": "6545a2767315640f90bd26ef86d30c1d6020ccbaa2cdc332101fc31057d7de34",
+        "bytes": 20425
+      },
+      "source_changes_verification": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/source-changes-verification.json",
+        "sha256": "f6bceb728403c4a3846b263367ca1f28dcd7481a9fbb50650295f29c12e41dcb",
+        "bytes": 1570
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "both_passed_scope_separate",
+    "matrix_combination": "local_pass_official_pass",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "sedlex-07b88e36c220",
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "role": "negative_calibration",
+    "candidate_key": "3e67df777962ea17aaab064d22637e4b0f9276a66b76217a5cc5a2b38ac968c7",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+        "bytes": 1538
+      },
+      "attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a",
+          "bytes": 4072
+        }
+      ],
+      "full_tree_sha256": "b26812f2c8dc74020bb3eba858782d9edc29bfa4ba755cd4d315cb9694654bb7"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/attestation/source-identity.json",
+      "sha256": "f7fbf041b345d80332f3fd355d073d4c79eb1d9901cf52c891c4a2c3c7466735",
+      "bytes": 16840
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "sedlex-07b88e36c220",
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "source_tree_sha256": "b26812f2c8dc74020bb3eba858782d9edc29bfa4ba755cd4d315cb9694654bb7",
+      "observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+            "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+            "bytes": 19648767
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.2",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+              "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+              "bytes": 8105
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "6f19604e6e264f5a5bda7efd0d0af6be46fda9da33f24437ab33eed81aadb5cd",
+          "source_fingerprint": "3e67df777962ea17aaab064d22637e4b0f9276a66b76217a5cc5a2b38ac968c7",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/worktree/input/ocaml-sedlex_3.2-1build1.dsc",
+            "sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+            "Source": "ocaml-sedlex",
+            "Version": "3.2-1build1"
+          },
+          "attachments": [
+            {
+              "name": "ocaml-sedlex_3.2.orig.tar.gz",
+              "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+              "bytes": 134560
+            },
+            {
+              "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+              "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a",
+              "bytes": 4072
+            }
+          ],
+          "changed_paths": [
+            "test/dune"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/case.json",
+              "sha256": "8feaa732db3906b036fb6dcea86caad7d302feb79aa0f8abec9cc8ce61b8a7ca",
+              "bytes": 1062
+            },
+            "published_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+            "input_files": [
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1_3.2-1build1.diff.gz",
+                "sha256": "c608a10fcc93bac68ef2dff81b728af9719423cc462097131d0dbb7354c0f2e3",
+                "bytes": 314
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8",
+                "bytes": 3380
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.dsc",
+                "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20",
+                "bytes": 2421
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2.orig.tar.gz",
+                "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                "bytes": 134560
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/official-contract.json",
+      "sha256": "4279cedf087d0036c9c707023e7174c5d1a329a209240e96784cb93643d77616",
+      "bytes": 64387
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/verified-dependencies.json",
+      "sha256": "db64e849a19165e8bbdf133a51fb067fd281c415e121d67878bf0d597883676d",
+      "bytes": 83839
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12.log",
+            "sha256": "d6ace0782b51e6981990da453c097d1a18cbd1b84b6bb98d4eba31f14acd77a1",
+            "bytes": 75361
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [
+      "ocaml_cmxa_object_format"
+    ],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "sedlex-07b88e36c220-obs-v1",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/freeze.json",
+          "sha256": "7857996d3c8c9571f2fdbfff6488bcef31921ce151b083de6988d50ce278be22",
+          "bytes": 44042
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/receipt.json",
+          "sha256": "753e9d4a2e98dd1cca77690508db963f887fcc7ef50167865fcebad534dba4e1",
+          "bytes": 20534
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 18.003318182192743,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/obs-results/build.log",
+          "sha256": "5790995ea6aa4ab9379a0b3da6b24eb9488b1f8bf9cc6c4dfa8ba12615fce4c7",
+          "bytes": 1632
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+          "official_hash_not_modified": true,
+          "deltas": [],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {},
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:31:36.936495+00:00",
+          "ended_at_utc": "2026-10-17T04:31:58.753246+00:00",
+          "preparation_seconds": 1.9418018739670515,
+          "backend_seconds": 18.003318182192743,
+          "postflight_and_total_seconds": 21.818080828990787,
+          "postflight_seconds_derived": 1.872960772830993,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "unresolvable",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": false,
+          "resolver_unresolved_count": 3,
+          "stage": "dependency_resolution"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false
+      },
+      {
+        "attempt": "sedlex-07b88e36c220-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+          "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+          "bytes": 44257
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+          "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+          "bytes": 21552
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 772.4921116791666,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/obs-results/build.log",
+          "sha256": "adc89b317f976d53c748a2bf533ab3b03775d7895e83d95e3bc1c93b56fd57e4",
+          "bytes": 67893
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+            "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+            "bytes": 1391
+          },
+          "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [
+          "ocaml_cmxa_object_format"
+        ],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 1297,
+              "backend_log_seconds": 675,
+              "text": "[  675s] dpkg-buildpackage: info: source package ocaml-sedlex"
+            },
+            "configure": {
+              "line": 1323,
+              "backend_log_seconds": 683,
+              "text": "[  683s]    dh_auto_configure -O--buildsystem=ocaml_dune"
+            },
+            "compile": {
+              "line": 1324,
+              "backend_log_seconds": 683,
+              "text": "[  683s]    dh_auto_build -O--buildsystem=ocaml_dune"
+            },
+            "test": {
+              "line": 1326,
+              "backend_log_seconds": 698,
+              "text": "[  698s]    dh_auto_test -O--buildsystem=ocaml_dune"
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:48:25.925047+00:00",
+          "ended_at_utc": "2026-10-17T05:01:22.102442+00:00",
+          "preparation_seconds": 1.6054072049446404,
+          "backend_seconds": 772.4921116791666,
+          "postflight_and_total_seconds": 776.2088184640743,
+          "postflight_seconds_derived": 2.111299579963088,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "failed",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "package_build"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/installed-observation.json",
+          "sha256": "b6912c0ac7049ce9b1446143675ef8041e19a5f34e666c1c5fed04db6c53ba5e",
+          "bytes": 14594
+        }
+      }
+    ],
+    "current": {
+      "attempt": "sedlex-07b88e36c220-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+        "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+        "bytes": 44257
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+        "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+        "bytes": 21552
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 772.4921116791666,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/obs-results/build.log",
+        "sha256": "adc89b317f976d53c748a2bf533ab3b03775d7895e83d95e3bc1c93b56fd57e4",
+        "bytes": 67893
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+          "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+          "bytes": 1400
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+          "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+          "bytes": 1391
+        },
+        "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [
+        "ocaml_cmxa_object_format"
+      ],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 1297,
+            "backend_log_seconds": 675,
+            "text": "[  675s] dpkg-buildpackage: info: source package ocaml-sedlex"
+          },
+          "configure": {
+            "line": 1323,
+            "backend_log_seconds": 683,
+            "text": "[  683s]    dh_auto_configure -O--buildsystem=ocaml_dune"
+          },
+          "compile": {
+            "line": 1324,
+            "backend_log_seconds": 683,
+            "text": "[  683s]    dh_auto_build -O--buildsystem=ocaml_dune"
+          },
+          "test": {
+            "line": 1326,
+            "backend_log_seconds": 698,
+            "text": "[  698s]    dh_auto_test -O--buildsystem=ocaml_dune"
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T04:48:25.925047+00:00",
+        "ended_at_utc": "2026-10-17T05:01:22.102442+00:00",
+        "preparation_seconds": 1.6054072049446404,
+        "backend_seconds": 772.4921116791666,
+        "postflight_and_total_seconds": 776.2088184640743,
+        "postflight_seconds_derived": 2.111299579963088,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "failed",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "package_build"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/installed-observation.json",
+        "sha256": "b6912c0ac7049ce9b1446143675ef8041e19a5f34e666c1c5fed04db6c53ba5e",
+        "bytes": 14594
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "same_effective_root_reproduced",
+    "matrix_combination": "local_fail_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "pyfftw-f4cf099743df",
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "role": "negative_calibration",
+    "candidate_key": "67d9d1c22b98f7f2ba84ba5e35422e7f3aa14ec57b730032ade8cf6a5e0d04c0",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "f4cf099743df0289162a9b483b2aff93a764fd1a4d518441b771854a0ee0bc72",
+        "bytes": 1558
+      },
+      "attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "a4c7304ed9775da1878d25fed8a9076c6e52dec00b29efedb9ca1a93c27dc07a",
+          "bytes": 6996
+        }
+      ],
+      "full_tree_sha256": "8b6f8f395da807c43796a7ee045dcd3132f06a31b1654325fa0869d2a16b8891"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/attestation/source-identity.json",
+      "sha256": "3585adf85eed4be35b0bc8edd1a0c7d7b375fe8e8ae0528e51d785c6ef58920e",
+      "bytes": 21888
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "pyfftw-f4cf099743df",
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "source_tree_sha256": "8b6f8f395da807c43796a7ee045dcd3132f06a31b1654325fa0869d2a16b8891",
+      "observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+            "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+            "bytes": 19637575
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.3",
+            "model": "LongCat-2.0",
+            "mode": "development",
+            "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+              "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+              "bytes": 4101
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "e32a986cbf4d8e1952abea760472d06cc274de69fd82a3aec451c32759cc784c",
+          "source_fingerprint": "67d9d1c22b98f7f2ba84ba5e35422e7f3aa14ec57b730032ade8cf6a5e0d04c0",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/worktree/input/pyfftw_0.11.1-3ubuntu1.dsc",
+            "sha256": "f4cf099743df0289162a9b483b2aff93a764fd1a4d518441b771854a0ee0bc72",
+            "Source": "pyfftw",
+            "Version": "0.11.1-3ubuntu1"
+          },
+          "attachments": [
+            {
+              "name": "pyfftw_0.11.1.orig.tar.gz",
+              "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+              "bytes": 144055
+            },
+            {
+              "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+              "sha256": "a4c7304ed9775da1878d25fed8a9076c6e52dec00b29efedb9ca1a93c27dc07a",
+              "bytes": 6996
+            }
+          ],
+          "changed_paths": [
+            "test/test_pyfftw_dask_interface.py"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/case.json",
+              "sha256": "00326d0394355800b7b9a44b916021a40ebde566148f1988380c789f44ec9b33",
+              "bytes": 1054
+            },
+            "published_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+            "input_files": [
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3build1_0.11.1-3ubuntu1.diff.gz",
+                "sha256": "4a49369a1bda0934055c0e1d89b942008e2470728e2f705a903244a382268f2c",
+                "bytes": 1083
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+                "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47",
+                "bytes": 6264
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1-3ubuntu1.dsc",
+                "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586",
+                "bytes": 2441
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/input/source/pyfftw_0.11.1.orig.tar.gz",
+                "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+                "bytes": 144055
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/official-contract.json",
+      "sha256": "edcd5ca28368e38cee189e8d31b12ff1660ef867ec7b88c647fa72f4e387ab8a",
+      "bytes": 72252
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/verified-dependencies.json",
+      "sha256": "9d23a899875d928ebcfe6e2b46c5f55e89b840f57a52cbbda68a75cc4bc212e1",
+      "bytes": 95453
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "timeout",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-page-build-fragment.log",
+            "sha256": "98eab6e0b97321a5a5ac98d652f33765c9091c8883b3190753ce24b1be562cd5",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [],
+    "official_log_completeness": "At least one supplied fragment exactly 262144 bytes; complete server stages not independently available",
+    "attempts": [
+      {
+        "attempt": "pyfftw-f4cf099743df-obs-v4",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/freeze.json",
+          "sha256": "18128ff015ad4e190d34c9c73f6b8900d6b6c60c97aabddeb0e7c4866851f58b",
+          "bytes": 55458
+        },
+        "receipt": null,
+        "status": "running_package",
+        "actual_package_build_reached": true,
+        "backend_seconds": null,
+        "source_identity_unchanged": null,
+        "locked_payloads_pre_post_verified": null,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/obs-results/build.log",
+          "mutable": true
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+            "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+            "bytes": 1146
+          },
+          "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+            "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 496,
+              "backend_log_seconds": 569,
+              "text": "[  569s] dpkg-buildpackage: info: source package pyfftw"
+            },
+            "configure": {
+              "line": 527,
+              "backend_log_seconds": 570,
+              "text": "[  570s]    dh_auto_configure -O--buildsystem=pybuild"
+            },
+            "compile": {
+              "line": 532,
+              "backend_log_seconds": 570,
+              "text": "[  570s]    dh_auto_build -O--buildsystem=pybuild"
+            },
+            "test": {
+              "line": 624,
+              "backend_log_seconds": 579,
+              "text": "[  579s]    debian/rules override_dh_auto_test"
+            }
+          },
+          "python_test_commands": [
+            {
+              "line": 627,
+              "text": "[  579s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.8_pyfftw/build; python3.8 -m unittest discover -v "
+            }
+          ],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/installed-observation.json",
+          "sha256": "92fb0ffedd1fe848e8c35b439e05cce6ff9b9004c79d9f03d86472c5e492eb35",
+          "bytes": 16350
+        }
+      }
+    ],
+    "current": {
+      "attempt": "pyfftw-f4cf099743df-obs-v4",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/freeze.json",
+        "sha256": "18128ff015ad4e190d34c9c73f6b8900d6b6c60c97aabddeb0e7c4866851f58b",
+        "bytes": 55458
+      },
+      "receipt": null,
+      "status": "running_package",
+      "actual_package_build_reached": true,
+      "backend_seconds": null,
+      "source_identity_unchanged": null,
+      "locked_payloads_pre_post_verified": null,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/obs-results/build.log",
+        "mutable": true
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+          "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "bytes": 1154
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/case/config/ubuntu-focal-proposed-amd64-buildconfig",
+          "sha256": "d6a31fcb50e63cbb55d3d9342a0dbddcbd54ce57eaeb73865e7dbce3135af48c",
+          "bytes": 1146
+        },
+        "official_expected_buildconfig_sha256": "84f175aedc0aa29bff29bedd4bca878f65c47c18e135ef10b133a463575309ea",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+          "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 496,
+            "backend_log_seconds": 569,
+            "text": "[  569s] dpkg-buildpackage: info: source package pyfftw"
+          },
+          "configure": {
+            "line": 527,
+            "backend_log_seconds": 570,
+            "text": "[  570s]    dh_auto_configure -O--buildsystem=pybuild"
+          },
+          "compile": {
+            "line": 532,
+            "backend_log_seconds": 570,
+            "text": "[  570s]    dh_auto_build -O--buildsystem=pybuild"
+          },
+          "test": {
+            "line": 624,
+            "backend_log_seconds": 579,
+            "text": "[  579s]    debian/rules override_dh_auto_test"
+          }
+        },
+        "python_test_commands": [
+          {
+            "line": 627,
+            "text": "[  579s] I: pybuild base:217: cd /usr/src/packages/BUILD/.pybuild/cpython3_3.8_pyfftw/build; python3.8 -m unittest discover -v "
+          }
+        ],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-f4cf099743df-obs-v4/installed-observation.json",
+        "sha256": "92fb0ffedd1fe848e8c35b439e05cce6ff9b9004c79d9f03d86472c5e492eb35",
+        "bytes": 16350
+      }
+    },
+    "valid_current_build_verdict": false,
+    "comparison": "unknown",
+    "matrix_combination": null,
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "eegdev-e10fa28ff359",
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "role": "negative_calibration",
+    "candidate_key": "9637c9dee53de4992ac4815ef8eab68c8d4680d42d52648e741834e8681e9a6a",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/input/eegdev_0.2-8.1.dsc",
+        "sha256": "e10fa28ff359a7dd2a10e550f909d520eec172ec514391ef316c3b531471746a",
+        "bytes": 1285
+      },
+      "attachments": [
+        {
+          "name": "eegdev_0.2.orig.tar.bz2",
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+          "bytes": 687600
+        },
+        {
+          "name": "eegdev_0.2-8.1.debian.tar.xz",
+          "sha256": "396b7d5c56d3cd773b188bb3e54bd550fa3e850675447af40ba3c0207cebebf3",
+          "bytes": 11224
+        }
+      ],
+      "full_tree_sha256": "e602ef4aa8336618c04549ac3d6a527f9c2462962111c299088c44e97d14ad42"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/attestation/source-identity.json",
+      "sha256": "d6d08a5e2ef7d09b8019bbfa3d2393fcce9d78108171a4e1d97aa8c07fd3e02d",
+      "bytes": 79036
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "eegdev-e10fa28ff359",
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "source_tree_sha256": "e602ef4aa8336618c04549ac3d6a527f9c2462962111c299088c44e97d14ad42",
+      "observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+            "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+            "bytes": 19637575
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.3",
+            "model": "LongCat-2.0",
+            "mode": "development",
+            "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+              "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+              "bytes": 4101
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "13c6b6be1ee075d59c515f21c3bd237e75c6ddb26049d8bea81a6c93660db31e",
+          "source_fingerprint": "9637c9dee53de4992ac4815ef8eab68c8d4680d42d52648e741834e8681e9a6a",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/worktree/input/eegdev_0.2-8.1.dsc",
+            "sha256": "e10fa28ff359a7dd2a10e550f909d520eec172ec514391ef316c3b531471746a",
+            "Source": "eegdev",
+            "Version": "0.2-8.1"
+          },
+          "attachments": [
+            {
+              "name": "eegdev_0.2.orig.tar.bz2",
+              "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+              "bytes": 687600
+            },
+            {
+              "name": "eegdev_0.2-8.1.debian.tar.xz",
+              "sha256": "396b7d5c56d3cd773b188bb3e54bd550fa3e850675447af40ba3c0207cebebf3",
+              "bytes": 11224
+            }
+          ],
+          "changed_paths": [],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/case.json",
+              "sha256": "aa99d57edbae425c7865cb8841a58c530f9bca65fce5972e51629b5811dc6f66",
+              "bytes": 1046
+            },
+            "published_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+            "input_files": [
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.debian.tar.xz",
+                "sha256": "710024bf943dc16f12139924c558969e9ecd6250132a027f95efb057e74b4a55",
+                "bytes": 11228
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.dsc",
+                "sha256": "534a08801d8f76ee326397402996ef3a367993991778517375b7b54b95319b66",
+                "bytes": 2197
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8_0.2-8.1.diff.gz",
+                "sha256": "b6b1187c050549a75e2ccd385abbd14ac6669680c8ef740b4d2620fda64257d3",
+                "bytes": 1295
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2.orig.tar.bz2",
+                "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+                "bytes": 687600
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/official-contract.json",
+      "sha256": "ec467c49016f348752782d90433d2b8146c4ce58e0c02fa14d97d3bdc0aa24a1",
+      "bytes": 66272
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/verified-dependencies.json",
+      "sha256": "63696066d4212d2872bdec298fdeda88bbd92896b8179dd585ce3fec488b0f52",
+      "bytes": 87541
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-page-build-fragment.log",
+            "sha256": "b82758f3d8e67f9bc23e29430863dd11265708cd918e0b3c1cfe5de7cf48265f",
+            "bytes": 120584
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [
+      "unsupported_fno_cf_protection"
+    ],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "eegdev-e10fa28ff359-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/freeze.json",
+          "sha256": "0c898f4e54095a1b4c3ed3a453fe484ac1a13874afed4427391f15cb79d2f69e",
+          "bytes": 180370
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/receipt.json",
+          "sha256": "11ccd7353d5ce4d20f12eb9f836d0a6089a5bf0d2cca5b5691af25074c5256f5",
+          "bytes": 87606
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 506.834405859001,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/obs-results/build.log",
+          "sha256": "123dd17e72bf608249bf3bfb8c1e3fc83bacfe52b1d97ec0bea9f96c3b725507",
+          "bytes": 110697
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/case/config/ubuntu-noble-proposed-amd64-buildconfig",
+            "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+            "bytes": 1391
+          },
+          "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [
+          "unsupported_fno_cf_protection"
+        ],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 1175,
+              "backend_log_seconds": 485,
+              "text": "[  485s] dpkg-buildpackage: info: source package eegdev"
+            },
+            "configure": {
+              "line": 1248,
+              "backend_log_seconds": 501,
+              "text": "[  501s]    debian/rules override_dh_auto_configure"
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:46:06.920608+00:00",
+          "ended_at_utc": "2026-10-17T04:54:36.935536+00:00",
+          "preparation_seconds": 1.4881847430951893,
+          "backend_seconds": 506.834405859001,
+          "postflight_and_total_seconds": 510.03544885106385,
+          "postflight_seconds_derived": 1.7128582489676774,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "failed",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "package_build"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/installed-observation.json",
+          "sha256": "5e4ddf3a6de62dc1aaed3393d479226161ce95ebfa2704c00fd320d720ceafb4",
+          "bytes": 14287
+        }
+      }
+    ],
+    "current": {
+      "attempt": "eegdev-e10fa28ff359-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/freeze.json",
+        "sha256": "0c898f4e54095a1b4c3ed3a453fe484ac1a13874afed4427391f15cb79d2f69e",
+        "bytes": 180370
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/receipt.json",
+        "sha256": "11ccd7353d5ce4d20f12eb9f836d0a6089a5bf0d2cca5b5691af25074c5256f5",
+        "bytes": 87606
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 506.834405859001,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/obs-results/build.log",
+        "sha256": "123dd17e72bf608249bf3bfb8c1e3fc83bacfe52b1d97ec0bea9f96c3b725507",
+        "bytes": 110697
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+          "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+          "bytes": 1400
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/case/config/ubuntu-noble-proposed-amd64-buildconfig",
+          "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+          "bytes": 1391
+        },
+        "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [
+        "unsupported_fno_cf_protection"
+      ],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 1175,
+            "backend_log_seconds": 485,
+            "text": "[  485s] dpkg-buildpackage: info: source package eegdev"
+          },
+          "configure": {
+            "line": 1248,
+            "backend_log_seconds": 501,
+            "text": "[  501s]    debian/rules override_dh_auto_configure"
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T04:46:06.920608+00:00",
+        "ended_at_utc": "2026-10-17T04:54:36.935536+00:00",
+        "preparation_seconds": 1.4881847430951893,
+        "backend_seconds": 506.834405859001,
+        "postflight_and_total_seconds": 510.03544885106385,
+        "postflight_seconds_derived": 1.7128582489676774,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "failed",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "package_build"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/installed-observation.json",
+        "sha256": "5e4ddf3a6de62dc1aaed3393d479226161ce95ebfa2704c00fd320d720ceafb4",
+        "bytes": 14287
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "same_effective_root_reproduced",
+    "matrix_combination": "local_fail_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "esbuild-1b9c13176910",
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "role": "negative_calibration",
+    "candidate_key": "d4b3dd4f6d3b5cce732643b2fb9cc0af3e250806f879783bcae5b152a040056f",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "1b9c1317691005d7431c06e37e11855b1165efad28ac16f8a1cd24151c5ce88e",
+        "bytes": 1602
+      },
+      "attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "a0fedd0b9bc4deb4a69047c1aa8b9d8b64fb08558c3bbf372469755d18426510",
+          "bytes": 9196
+        }
+      ],
+      "full_tree_sha256": "8e9338e3b505344898149d2493e49720f1e813130d2e65f6a4743f55af96144f"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/attestation/source-identity.json",
+      "sha256": "8a9124cf8cd5ed088584f43ddcab6e650a00590cc5d9fa08b86e1ace36fb50c0",
+      "bytes": 65601
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "esbuild-1b9c13176910",
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "source_tree_sha256": "8e9338e3b505344898149d2493e49720f1e813130d2e65f6a4743f55af96144f",
+      "observations": [
+        {
+          "run_id": "DV-20261015T105533Z-54379012",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-longcat-fixed24-20261015T040040Z/evident-longcat-fixed24-20261015T040040Z.zip",
+            "sha256": "c51948e0781b92a64ab7853db88ca85cd96ba72929571bc5cde3355ed67ca44c",
+            "bytes": 19637575
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+            "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+            "bytes": 2392
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.3",
+            "model": "LongCat-2.0",
+            "mode": "development",
+            "source_commit": "a6eabcb1e65b84f1692b9962c20283efc6d81c04",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/freeze.json",
+              "sha256": "d8dab6bf34f64f6e637a8b8a9a025c672f3cb48ebf3b0d1f9da56195f492e2b3",
+              "bytes": 4101
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "b6a8a95d21a5e2ac5dd2111c28144e929b58e021ec9b23aed7fffbc121b9caaa",
+          "source_fingerprint": "d4b3dd4f6d3b5cce732643b2fb9cc0af3e250806f879783bcae5b152a040056f",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/worktree/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+            "sha256": "1b9c1317691005d7431c06e37e11855b1165efad28ac16f8a1cd24151c5ce88e",
+            "Source": "golang-github-evanw-esbuild",
+            "Version": "0.14.25-1"
+          },
+          "attachments": [
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+              "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+              "bytes": 1574314
+            },
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+              "sha256": "a0fedd0b9bc4deb4a69047c1aa8b9d8b64fb08558c3bbf372469755d18426510",
+              "bytes": 9196
+            }
+          ],
+          "changed_paths": [
+            "scripts/esbuild.js"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/case.json",
+              "sha256": "02a36d5f40f2e15f8ab910a99f383ac81bf234dec9078c05ec1f8711f0d7e8a4",
+              "bytes": 1094
+            },
+            "published_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+            "input_files": [
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+                "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58",
+                "bytes": 7844
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25-1.dsc",
+                "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985",
+                "bytes": 2510
+              },
+              {
+                "path": "/home/han/evident-longcat-fixed24-20261015T040040Z/fixed24/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/input/source/golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+                "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+                "bytes": 1574314
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/official-contract.json",
+      "sha256": "931dfa3a6ecdd92c03f948aff681b9922893c0ac5a70379af9566318cf101d2e",
+      "bytes": 92527
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/verified-dependencies.json",
+      "sha256": "589884cf61be1ac0fb3c41c3492a53e1afd93b8ace9b2d2ad9766994330962f3",
+      "bytes": 123737
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+            "sha256": "97f3b020699dcd1ad0ae1198c33601c1cda7c11b4c1f57ec8f31a5376b2d8a71",
+            "bytes": 133129
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [
+      "go_runtime_lfstack_push"
+    ],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "esbuild-1b9c13176910-obs-v4",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/freeze.json",
+          "sha256": "ba76e38bf6f3abd72c0e21fd80f4804ae9a16c56e4058908dd891617c3a488b6",
+          "bytes": 151461
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/receipt.json",
+          "sha256": "fb04f4a09d52e11bc686d4d0431f48572ab66e1711f8746e946291b52543a641",
+          "bytes": 73458
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 713.8258071728051,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/obs-results/build.log",
+          "sha256": "6637698b31518c1a4e397d379c088adbcc617bdbf68d3c0063b6a8b2abb6650b",
+          "bytes": 40040
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+            "bytes": 1154
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+            "sha256": "2526e6d9338d52aee4b65922671554239c8a5042291c5d4d7b56d8e062e29f9a",
+            "bytes": 1135
+          },
+          "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+            "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+            "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [
+          "wasm_go_module_proxy_network"
+        ],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 539,
+              "backend_log_seconds": 693,
+              "text": "[  693s] dpkg-buildpackage: info: source package golang-github-evanw-esbuild"
+            },
+            "configure": {
+              "line": 560,
+              "backend_log_seconds": 693,
+              "text": "[  693s]    dh_auto_configure -O--builddirectory=_build -O--buildsystem=golang"
+            },
+            "compile": {
+              "line": 561,
+              "backend_log_seconds": 693,
+              "text": "[  693s]    dh_auto_build -O--builddirectory=_build -O--buildsystem=golang"
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T05:35:51.491243+00:00",
+          "ended_at_utc": "2026-10-17T05:47:49.866732+00:00",
+          "preparation_seconds": 2.131463840138167,
+          "backend_seconds": 713.8258071728051,
+          "postflight_and_total_seconds": 718.4076000689529,
+          "postflight_seconds_derived": 2.4503290560096502,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "failed",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "package_build"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/installed-observation.json",
+          "sha256": "fa44ff13c9d4101c716c25ee8b67e2dcb7bff1775c203b3ef504a3fa8d7adccd",
+          "bytes": 21570
+        }
+      }
+    ],
+    "current": {
+      "attempt": "esbuild-1b9c13176910-obs-v4",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/freeze.json",
+        "sha256": "ba76e38bf6f3abd72c0e21fd80f4804ae9a16c56e4058908dd891617c3a488b6",
+        "bytes": 151461
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/receipt.json",
+        "sha256": "fb04f4a09d52e11bc686d4d0431f48572ab66e1711f8746e946291b52543a641",
+        "bytes": 73458
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 713.8258071728051,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/obs-results/build.log",
+        "sha256": "6637698b31518c1a4e397d379c088adbcc617bdbf68d3c0063b6a8b2abb6650b",
+        "bytes": 40040
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/home/han/buildbench-alignment-cache/development-v1/cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/config/ubuntu-jammy-proposed-amd64-buildconfig",
+          "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a",
+          "bytes": 1154
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/case/config/ubuntu-kinetic-proposed-amd64-buildconfig",
+          "sha256": "2526e6d9338d52aee4b65922671554239c8a5042291c5d4d7b56d8e062e29f9a",
+          "bytes": 1135
+        },
+        "official_expected_buildconfig_sha256": "ec1addcadadca86e663de696f90693db6b55fdfa0cc7d7ec1569bc92f8984dc6",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+          "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+          "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [
+        "wasm_go_module_proxy_network"
+      ],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 539,
+            "backend_log_seconds": 693,
+            "text": "[  693s] dpkg-buildpackage: info: source package golang-github-evanw-esbuild"
+          },
+          "configure": {
+            "line": 560,
+            "backend_log_seconds": 693,
+            "text": "[  693s]    dh_auto_configure -O--builddirectory=_build -O--buildsystem=golang"
+          },
+          "compile": {
+            "line": 561,
+            "backend_log_seconds": 693,
+            "text": "[  693s]    dh_auto_build -O--builddirectory=_build -O--buildsystem=golang"
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T05:35:51.491243+00:00",
+        "ended_at_utc": "2026-10-17T05:47:49.866732+00:00",
+        "preparation_seconds": 2.131463840138167,
+        "backend_seconds": 713.8258071728051,
+        "postflight_and_total_seconds": 718.4076000689529,
+        "postflight_seconds_derived": 2.4503290560096502,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "failed",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "package_build"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-1b9c13176910-obs-v4/installed-observation.json",
+        "sha256": "fa44ff13c9d4101c716c25ee8b67e2dcb7bff1775c203b3ef504a3fa8d7adccd",
+        "bytes": 21570
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "both_failed_different_roots",
+    "matrix_combination": "local_fail_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "sedlex-c2c5a80f32e8",
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "role": "negative_calibration",
+    "candidate_key": "f5872a90d7e34557149bf6ca9244589dc6260095b68c5663b79fba172f34bc0a",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138",
+        "bytes": 1538
+      },
+      "attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "00227f9622c394e90ac05cb99299eba2ad254786fc2d037e6e748aae8df4dd24",
+          "bytes": 4084
+        }
+      ],
+      "full_tree_sha256": "cc3f884829a53c96b5be8acfd4e09547838be9fe7166aad099c5401b412de5f5"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/attestation/source-identity.json",
+      "sha256": "adf9d166423342b5800c233590feec610f79c6045ebe394c7334305e336be28e",
+      "bytes": 16840
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "sedlex-c2c5a80f32e8",
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "source_tree_sha256": "cc3f884829a53c96b5be8acfd4e09547838be9fe7166aad099c5401b412de5f5",
+      "observations": [
+        {
+          "run_id": "DV-20261016T010744Z-d6e81be2",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z.zip",
+            "sha256": "2d3765434b0ad1c7ae09776d2a3f1d8e3ca39234c6914ba9d784f1e50be059d2",
+            "bytes": 19639319
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+            "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37",
+            "bytes": 1344
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.3",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "f56606063e6e6c3a8dc7f0f0ddbf85544c58e2ce",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/freeze.json",
+              "sha256": "d0894fcbdb82fd6073fdce61c9925c308897b91b6f584ae00b52901cdd4673e1",
+              "bytes": 8478
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "6845d76b247a337a99dd79681b12cc9178df0fee778a185ac3287a7ae949f0e0",
+          "source_fingerprint": "f5872a90d7e34557149bf6ca9244589dc6260095b68c5663b79fba172f34bc0a",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/worktree/input/ocaml-sedlex_3.2-1build1.dsc",
+            "sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138",
+            "Source": "ocaml-sedlex",
+            "Version": "3.2-1build1"
+          },
+          "attachments": [
+            {
+              "name": "ocaml-sedlex_3.2.orig.tar.gz",
+              "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+              "bytes": 134560
+            },
+            {
+              "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+              "sha256": "00227f9622c394e90ac05cb99299eba2ad254786fc2d037e6e748aae8df4dd24",
+              "bytes": 4084
+            }
+          ],
+          "changed_paths": [
+            "test/dune"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/case.json",
+              "sha256": "8feaa732db3906b036fb6dcea86caad7d302feb79aa0f8abec9cc8ce61b8a7ca",
+              "bytes": 1062
+            },
+            "published_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+            "input_files": [
+              {
+                "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1_3.2-1build1.diff.gz",
+                "sha256": "c608a10fcc93bac68ef2dff81b728af9719423cc462097131d0dbb7354c0f2e3",
+                "bytes": 314
+              },
+              {
+                "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.debian.tar.xz",
+                "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8",
+                "bytes": 3380
+              },
+              {
+                "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2-1build1.dsc",
+                "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20",
+                "bytes": 2421
+              },
+              {
+                "path": "/home/han/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/fixed24/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/input/source/ocaml-sedlex_3.2.orig.tar.gz",
+                "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+                "bytes": 134560
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/official-contract.json",
+      "sha256": "4279cedf087d0036c9c707023e7174c5d1a329a209240e96784cb93643d77616",
+      "bytes": 64387
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/verified-dependencies.json",
+      "sha256": "db64e849a19165e8bbdf133a51fb067fd281c415e121d67878bf0d597883676d",
+      "bytes": 83839
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261016T010744Z-d6e81be2",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-build.log",
+            "sha256": "4c9c57f235fef09c7737d730b1485ade62ef2b208f10bee77863b85bc1c1bae1",
+            "bytes": 74624
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [
+      "ocaml_cma_object_format"
+    ],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "sedlex-c2c5a80f32e8-obs-v1",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/freeze.json",
+          "sha256": "4b04deeda495a527c07e488c1fd519af69aadea7f0f7006e37a8152c97101ed4",
+          "bytes": 44054
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/receipt.json",
+          "sha256": "38abe2ea805907483c96c8c00e0995949b79b172fe3727e82f6c6ac27fc2f227",
+          "bytes": 20533
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 18.00419550994411,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/obs-results/build.log",
+          "sha256": "36a7a7d495266ab4fdd2f00e9c75ae172fbd229191c7cbd92c52a1c342e2878a",
+          "bytes": 1632
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+          "official_hash_not_modified": true,
+          "deltas": [],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {},
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:31:36.935772+00:00",
+          "ended_at_utc": "2026-10-17T04:31:58.752971+00:00",
+          "preparation_seconds": 1.9419874530285597,
+          "backend_seconds": 18.00419550994411,
+          "postflight_and_total_seconds": 21.818537678103894,
+          "postflight_seconds_derived": 1.8723547151312232,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "unresolvable",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": false,
+          "resolver_unresolved_count": 3,
+          "stage": "dependency_resolution"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false
+      },
+      {
+        "attempt": "sedlex-c2c5a80f32e8-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/freeze.json",
+          "sha256": "229d4194b24999129f304badadc36d74fc1dfa14af1002de4ae07f4b9bc23e03",
+          "bytes": 44225
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/receipt.json",
+          "sha256": "339dde98e66856848ae4450590f089d2d0fd4cb3ec915aa70fae855b9b99affc",
+          "bytes": 21552
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 769.5921455980279,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "verified_artifacts": [],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/obs-results/build.log",
+          "sha256": "13d9ae725646ff205f500b29d133f2a620a778489d022e3d6cb435726666f280",
+          "bytes": 67156
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+            "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+            "bytes": 1391
+          },
+          "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [
+          "ocaml_cma_object_format"
+        ],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 1297,
+              "backend_log_seconds": 678,
+              "text": "[  678s] dpkg-buildpackage: info: source package ocaml-sedlex"
+            },
+            "configure": {
+              "line": 1323,
+              "backend_log_seconds": 685,
+              "text": "[  685s]    dh_auto_configure -O--buildsystem=ocaml_dune"
+            },
+            "compile": {
+              "line": 1324,
+              "backend_log_seconds": 685,
+              "text": "[  685s]    dh_auto_build -O--buildsystem=ocaml_dune"
+            },
+            "test": {
+              "line": 1326,
+              "backend_log_seconds": 699,
+              "text": "[  699s]    dh_auto_test -O--buildsystem=ocaml_dune"
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T04:33:00.324407+00:00",
+          "ended_at_utc": "2026-10-17T04:45:53.315895+00:00",
+          "preparation_seconds": 1.7562850946560502,
+          "backend_seconds": 769.5921455980279,
+          "postflight_and_total_seconds": 773.0243824296631,
+          "postflight_seconds_derived": 1.6759517369791865,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "failed",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "package_build"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/installed-observation.json",
+          "sha256": "333a0c5f85d429e5b55f104e8502476e92717268960aecfc932b3851eab7cc0e",
+          "bytes": 14597
+        }
+      }
+    ],
+    "current": {
+      "attempt": "sedlex-c2c5a80f32e8-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/freeze.json",
+        "sha256": "229d4194b24999129f304badadc36d74fc1dfa14af1002de4ae07f4b9bc23e03",
+        "bytes": 44225
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/receipt.json",
+        "sha256": "339dde98e66856848ae4450590f089d2d0fd4cb3ec915aa70fae855b9b99affc",
+        "bytes": 21552
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 769.5921455980279,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "verified_artifacts": [],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/obs-results/build.log",
+        "sha256": "13d9ae725646ff205f500b29d133f2a620a778489d022e3d6cb435726666f280",
+        "bytes": 67156
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+          "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+          "bytes": 1400
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/case/config/ubuntu-noble-proposed-arm64-buildconfig",
+          "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+          "bytes": 1391
+        },
+        "official_expected_buildconfig_sha256": "9e86be4b2ff231aeeac2ca94483c66f3484a4f7f9d852029f65d1f3fc06dfd45",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [
+        "ocaml_cma_object_format"
+      ],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 1297,
+            "backend_log_seconds": 678,
+            "text": "[  678s] dpkg-buildpackage: info: source package ocaml-sedlex"
+          },
+          "configure": {
+            "line": 1323,
+            "backend_log_seconds": 685,
+            "text": "[  685s]    dh_auto_configure -O--buildsystem=ocaml_dune"
+          },
+          "compile": {
+            "line": 1324,
+            "backend_log_seconds": 685,
+            "text": "[  685s]    dh_auto_build -O--buildsystem=ocaml_dune"
+          },
+          "test": {
+            "line": 1326,
+            "backend_log_seconds": 699,
+            "text": "[  699s]    dh_auto_test -O--buildsystem=ocaml_dune"
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T04:33:00.324407+00:00",
+        "ended_at_utc": "2026-10-17T04:45:53.315895+00:00",
+        "preparation_seconds": 1.7562850946560502,
+        "backend_seconds": 769.5921455980279,
+        "postflight_and_total_seconds": 773.0243824296631,
+        "postflight_seconds_derived": 1.6759517369791865,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "failed",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "package_build"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/installed-observation.json",
+        "sha256": "333a0c5f85d429e5b55f104e8502476e92717268960aecfc932b3851eab7cc0e",
+        "bytes": 14597
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "same_effective_root_reproduced",
+    "matrix_combination": "local_fail_official_fail",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "eegdev-cf30451d38f6",
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "role": "positive_regression_not_used_to_derive_config",
+    "candidate_key": "b8068de1d9f17058693609a9660d04cede54091812bfa76f34b8fd8da3b3b711",
+    "candidate_key_definition": "v23 source_fingerprint; original candidate_digest separately in historical_uploaded_source",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/input/eegdev_0.2-8.1.dsc",
+        "sha256": "cf30451d38f65c28673cf999c3ea6168d6a329ee497f402cb9012ee9e501cb14",
+        "bytes": 1285
+      },
+      "attachments": [
+        {
+          "name": "eegdev_0.2.orig.tar.bz2",
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+          "bytes": 687600
+        },
+        {
+          "name": "eegdev_0.2-8.1.debian.tar.xz",
+          "sha256": "7d3f8a3f393f70bc5a80dc11c8df13e206ddf2dbc2361f5a05eeedf66eab14b1",
+          "bytes": 11464
+        }
+      ],
+      "full_tree_sha256": "7e309ff632969e91f918c768b00f82068b6626c828756cd6067e36c9e16a506b"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/attestation/source-identity.json",
+      "sha256": "ce797d47dc33921e33b12c449507dfeae3fdfb32fad58dff5ed3e68e711daef7",
+      "bytes": 79034
+    },
+    "historical_uploaded_source": {
+      "candidate_id": "eegdev-cf30451d38f6",
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "source_tree_sha256": "7e309ff632969e91f918c768b00f82068b6626c828756cd6067e36c9e16a506b",
+      "observations": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "uploaded_bundle": {
+            "path": "/mnt/d/竞赛/build-bench/submissions/development-validation/evident-buildbench-20261014T104535Z/evident-buildbench-20261014T104535Z.zip",
+            "sha256": "2c238f664332e9a4c060bd9044e2dbb71745ff40d3d73ea30d36e0d83c3acd14",
+            "bytes": 19648767
+          },
+          "upload_task_link": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+            "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+            "bytes": 921
+          },
+          "server_sha_independently_verified": false,
+          "provenance": {
+            "agent_version": "0.1.2",
+            "model": "deepseek-flash",
+            "mode": "development",
+            "source_commit": "e190c8b09aa5ef81011b5b0a5f27e6a96e5a11bf",
+            "freeze": {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/freeze.json",
+              "sha256": "f23ff7e8627462f35552cb9b5c2c08e8d10070d66853b1c261075a750470ca8c",
+              "bytes": 8105
+            }
+          },
+          "source_origin": "candidate",
+          "candidate_digest": "2ad457306dfa87156a3f7cb3416f65b46e1d86049b428b7ab7c3c5b2603851dd",
+          "source_fingerprint": "b8068de1d9f17058693609a9660d04cede54091812bfa76f34b8fd8da3b3b711",
+          "submitted_dsc": {
+            "archive_member": "cases/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/worktree/input/eegdev_0.2-8.1.dsc",
+            "sha256": "cf30451d38f65c28673cf999c3ea6168d6a329ee497f402cb9012ee9e501cb14",
+            "Source": "eegdev",
+            "Version": "0.2-8.1"
+          },
+          "attachments": [
+            {
+              "name": "eegdev_0.2.orig.tar.bz2",
+              "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+              "bytes": 687600
+            },
+            {
+              "name": "eegdev_0.2-8.1.debian.tar.xz",
+              "sha256": "7d3f8a3f393f70bc5a80dc11c8df13e206ddf2dbc2361f5a05eeedf66eab14b1",
+              "bytes": 11464
+            }
+          ],
+          "changed_paths": [
+            "debian/rules"
+          ],
+          "original_source": {
+            "case_json": {
+              "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/case.json",
+              "sha256": "aa99d57edbae425c7865cb8841a58c530f9bca65fce5972e51629b5811dc6f66",
+              "bytes": 1046
+            },
+            "published_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+            "input_files": [
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.debian.tar.xz",
+                "sha256": "710024bf943dc16f12139924c558969e9ecd6250132a027f95efb057e74b4a55",
+                "bytes": 11228
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8.1.dsc",
+                "sha256": "534a08801d8f76ee326397402996ef3a367993991778517375b7b54b95319b66",
+                "bytes": 2197
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2-8_0.2-8.1.diff.gz",
+                "sha256": "b6b1187c050549a75e2ccd385abbd14ac6669680c8ef740b4d2620fda64257d3",
+                "bytes": 1295
+              },
+              {
+                "path": "/home/han/evident-buildbench-20261014T104535Z/fixed24/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/input/source/eegdev_0.2.orig.tar.bz2",
+                "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+                "bytes": 687600
+              }
+            ]
+          },
+          "identity_checks": {
+            "bundle_hash": true,
+            "upload_task_link": true,
+            "dsc_attachments": true,
+            "export_match": true,
+            "final_build_bound": true,
+            "executed_replay_matches": true,
+            "known_cache_contamination": false
+          },
+          "quality_status": "not_reaudited"
+        }
+      ]
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/official-contract.json",
+      "sha256": "ec467c49016f348752782d90433d2b8146c4ce58e0c02fa14d97d3bdc0aa24a1",
+      "bytes": 66272
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/verified-dependencies.json",
+      "sha256": "63696066d4212d2872bdec298fdeda88bbd92896b8179dd585ce3fec488b0f52",
+      "bytes": 87541
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17.log",
+            "sha256": "c8d0dd5b2126797f4f6f39e37598e83849bee3e483260604d1293643400ce067",
+            "bytes": 254431
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "official_error_roots_observed": [],
+    "official_log_completeness": "Supplied archived logs; server byte identity not independently published",
+    "attempts": [
+      {
+        "attempt": "eegdev-cf30451d38f6-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+          "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+          "bytes": 180380
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+          "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+          "bytes": 90964
+        },
+        "status": "succeeded",
+        "actual_package_build_reached": true,
+        "backend_seconds": 544.7029326367192,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 5,
+        "verified_artifacts": [
+          {
+            "name": "eegdev-plugins-free-dbgsym_0.2-8.1_amd64.ddeb",
+            "sha256": "0e5fedd5707b72e8bb830580f6b7910190adf0744821dd2823d2e011b3976899",
+            "bytes": 62938,
+            "identity": {
+              "Package": "eegdev-plugins-free-dbgsym",
+              "Source": "eegdev",
+              "Version": "0.2-8.1",
+              "Architecture": "amd64"
+            }
+          },
+          {
+            "name": "eegdev-plugins-free_0.2-8.1_amd64.deb",
+            "sha256": "6fd754a4066ece38fd0b1e04cca7b572975046a1ef9994989043109f69c4968d",
+            "bytes": 19126,
+            "identity": {
+              "Package": "eegdev-plugins-free",
+              "Source": "eegdev",
+              "Version": "0.2-8.1",
+              "Architecture": "amd64"
+            }
+          },
+          {
+            "name": "libeegdev-dev_0.2-8.1_amd64.deb",
+            "sha256": "663d88aa0234d811357f915e2a82ef017c718b49fae9c02343f8fdf9c07f72cd",
+            "bytes": 22294,
+            "identity": {
+              "Package": "libeegdev-dev",
+              "Source": "eegdev",
+              "Version": "0.2-8.1",
+              "Architecture": "amd64"
+            }
+          },
+          {
+            "name": "libeegdev0t64-dbgsym_0.2-8.1_amd64.ddeb",
+            "sha256": "2d62b3b7d1827acccc572e5eefafb285caf1695b7feee9179b5246899425fdf0",
+            "bytes": 64624,
+            "identity": {
+              "Package": "libeegdev0t64-dbgsym",
+              "Source": "eegdev",
+              "Version": "0.2-8.1",
+              "Architecture": "amd64"
+            }
+          },
+          {
+            "name": "libeegdev0t64_0.2-8.1_amd64.deb",
+            "sha256": "816f321cd9cbc3e4ee0df2f2b4a2f6ccb116ed62b6e354a4a273aa9a251414e2",
+            "bytes": 23078,
+            "identity": {
+              "Package": "libeegdev0t64",
+              "Source": "eegdev",
+              "Version": "0.2-8.1",
+              "Architecture": "amd64"
+            }
+          }
+        ],
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/obs-results/build.log",
+          "sha256": "d0f4dba05b67dec13833215760445807c607e6035c1d011476eb58ee6a06d6cf",
+          "bytes": 245249
+        },
+        "experimental_profile": {
+          "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+          "buildconfig_source": {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+            "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+            "bytes": 1400
+          },
+          "buildconfig_actual": {
+            "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/case/config/ubuntu-noble-proposed-amd64-buildconfig",
+            "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+            "bytes": 1391
+          },
+          "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+          "official_hash_not_modified": true,
+          "deltas": [
+            "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+          ],
+          "limits": [
+            "exact Case buildconfig unavailable",
+            "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+          ]
+        },
+        "child_timeout_seconds": 14400,
+        "diagnostic_guard_seconds": 3600,
+        "build_error_roots": [],
+        "observed_timeline": {
+          "stage_markers": {
+            "dpkg_buildpackage": {
+              "line": 1175,
+              "backend_log_seconds": 497,
+              "text": "[  497s] dpkg-buildpackage: info: source package eegdev"
+            },
+            "configure": {
+              "line": 1248,
+              "backend_log_seconds": 513,
+              "text": "[  513s]    debian/rules override_dh_auto_configure"
+            },
+            "compile": {
+              "line": 1595,
+              "backend_log_seconds": 520,
+              "text": "[  520s]    dh_auto_build"
+            },
+            "test": {
+              "line": 2868,
+              "backend_log_seconds": 523,
+              "text": "[  523s]    dh_auto_test"
+            },
+            "binary_package": {
+              "line": 3185,
+              "backend_log_seconds": 537,
+              "text": "[  537s] dpkg-deb: building package 'libeegdev0t64' in '../libeegdev0t64_0.2-8.1_amd64.deb'."
+            }
+          },
+          "python_test_commands": [],
+          "package_test_summaries": [
+            {
+              "line": 2932,
+              "text": "[  526s] # TOTAL: 1"
+            },
+            {
+              "line": 2933,
+              "text": "[  526s] # PASS:  1"
+            },
+            {
+              "line": 2934,
+              "text": "[  526s] # SKIP:  0"
+            },
+            {
+              "line": 2936,
+              "text": "[  526s] # FAIL:  0"
+            },
+            {
+              "line": 2938,
+              "text": "[  526s] # ERROR: 0"
+            },
+            {
+              "line": 3023,
+              "text": "[  535s] # TOTAL: 5"
+            },
+            {
+              "line": 3024,
+              "text": "[  535s] # PASS:  5"
+            },
+            {
+              "line": 3025,
+              "text": "[  535s] # SKIP:  0"
+            },
+            {
+              "line": 3027,
+              "text": "[  535s] # FAIL:  0"
+            },
+            {
+              "line": 3029,
+              "text": "[  535s] # ERROR: 0"
+            }
+          ],
+          "go_package_ok_count": 0,
+          "go_test_pass_lines": 0,
+          "go_test_skip_lines": 0,
+          "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+        },
+        "wall_timing": {
+          "started_at_utc": "2026-10-17T05:01:30.475917+00:00",
+          "ended_at_utc": "2026-10-17T05:10:38.976853+00:00",
+          "preparation_seconds": 1.5772883580066264,
+          "backend_seconds": 544.7029326367192,
+          "postflight_and_total_seconds": 548.5220494987443,
+          "postflight_seconds_derived": 2.2418285040184855,
+          "backend_seconds_origin": "original wrapper monotonic measurement",
+          "recovery_postflight_seconds": null
+        },
+        "recovered_postflight": false,
+        "recovery_script": null,
+        "backend_build_status": "succeeded",
+        "backend_execution_stage": {
+          "launched": true,
+          "reached_real_build": true,
+          "resolver_unresolved_count": 0,
+          "stage": "completed"
+        },
+        "artifact_error": null,
+        "diagnostic_guard_reached": false,
+        "installed_tool_observation": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/installed-observation.json",
+          "sha256": "126cbd9b43a364d5acc859c50c59c381876f2d28dd01b4cb19f323abc29d1631",
+          "bytes": 14288
+        },
+        "source_changes_verification": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/source-changes-verification.json",
+          "sha256": "1df168751136e73255802dcb6bb816f10d28b5af182703d47607dede00d4f7aa",
+          "bytes": 1513
+        }
+      }
+    ],
+    "current": {
+      "attempt": "eegdev-cf30451d38f6-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+        "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+        "bytes": 180380
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+        "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+        "bytes": 90964
+      },
+      "status": "succeeded",
+      "actual_package_build_reached": true,
+      "backend_seconds": 544.7029326367192,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 5,
+      "verified_artifacts": [
+        {
+          "name": "eegdev-plugins-free-dbgsym_0.2-8.1_amd64.ddeb",
+          "sha256": "0e5fedd5707b72e8bb830580f6b7910190adf0744821dd2823d2e011b3976899",
+          "bytes": 62938,
+          "identity": {
+            "Package": "eegdev-plugins-free-dbgsym",
+            "Source": "eegdev",
+            "Version": "0.2-8.1",
+            "Architecture": "amd64"
+          }
+        },
+        {
+          "name": "eegdev-plugins-free_0.2-8.1_amd64.deb",
+          "sha256": "6fd754a4066ece38fd0b1e04cca7b572975046a1ef9994989043109f69c4968d",
+          "bytes": 19126,
+          "identity": {
+            "Package": "eegdev-plugins-free",
+            "Source": "eegdev",
+            "Version": "0.2-8.1",
+            "Architecture": "amd64"
+          }
+        },
+        {
+          "name": "libeegdev-dev_0.2-8.1_amd64.deb",
+          "sha256": "663d88aa0234d811357f915e2a82ef017c718b49fae9c02343f8fdf9c07f72cd",
+          "bytes": 22294,
+          "identity": {
+            "Package": "libeegdev-dev",
+            "Source": "eegdev",
+            "Version": "0.2-8.1",
+            "Architecture": "amd64"
+          }
+        },
+        {
+          "name": "libeegdev0t64-dbgsym_0.2-8.1_amd64.ddeb",
+          "sha256": "2d62b3b7d1827acccc572e5eefafb285caf1695b7feee9179b5246899425fdf0",
+          "bytes": 64624,
+          "identity": {
+            "Package": "libeegdev0t64-dbgsym",
+            "Source": "eegdev",
+            "Version": "0.2-8.1",
+            "Architecture": "amd64"
+          }
+        },
+        {
+          "name": "libeegdev0t64_0.2-8.1_amd64.deb",
+          "sha256": "816f321cd9cbc3e4ee0df2f2b4a2f6ccb116ed62b6e354a4a273aa9a251414e2",
+          "bytes": 23078,
+          "identity": {
+            "Package": "libeegdev0t64",
+            "Source": "eegdev",
+            "Version": "0.2-8.1",
+            "Architecture": "amd64"
+          }
+        }
+      ],
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/obs-results/build.log",
+        "sha256": "d0f4dba05b67dec13833215760445807c607e6035c1d011476eb58ee6a06d6cf",
+        "bytes": 245249
+      },
+      "experimental_profile": {
+        "kind": "explicit separate borrowed-buildconfig locked-DEB OBS experiment",
+        "buildconfig_source": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/digest-comparison-current-noble-arm64-buildconfig",
+          "sha256": "53a5a822fb33ddcf483c408c1417760dc2216e9a8d2dba1cd4992812b5faf1b7",
+          "bytes": 1400
+        },
+        "buildconfig_actual": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/case/config/ubuntu-noble-proposed-amd64-buildconfig",
+          "sha256": "6fdc14d6f0fd5d9d9d2f19f0fa21d5ffb9a39bc56d2f7c9c323bb3e64f3ba889",
+          "bytes": 1391
+        },
+        "official_expected_buildconfig_sha256": "7ccd3feafb3d81c91847212dd91efc3ea1ab390a70a98816ae965d5837c8454e",
+        "official_hash_not_modified": true,
+        "deltas": [
+          "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+        ],
+        "limits": [
+          "exact Case buildconfig unavailable",
+          "local WSL/Docker/emulation and whole-task clocks differ; no official equivalence claim"
+        ]
+      },
+      "child_timeout_seconds": 14400,
+      "diagnostic_guard_seconds": 3600,
+      "build_error_roots": [],
+      "observed_timeline": {
+        "stage_markers": {
+          "dpkg_buildpackage": {
+            "line": 1175,
+            "backend_log_seconds": 497,
+            "text": "[  497s] dpkg-buildpackage: info: source package eegdev"
+          },
+          "configure": {
+            "line": 1248,
+            "backend_log_seconds": 513,
+            "text": "[  513s]    debian/rules override_dh_auto_configure"
+          },
+          "compile": {
+            "line": 1595,
+            "backend_log_seconds": 520,
+            "text": "[  520s]    dh_auto_build"
+          },
+          "test": {
+            "line": 2868,
+            "backend_log_seconds": 523,
+            "text": "[  523s]    dh_auto_test"
+          },
+          "binary_package": {
+            "line": 3185,
+            "backend_log_seconds": 537,
+            "text": "[  537s] dpkg-deb: building package 'libeegdev0t64' in '../libeegdev0t64_0.2-8.1_amd64.deb'."
+          }
+        },
+        "python_test_commands": [],
+        "package_test_summaries": [
+          {
+            "line": 2932,
+            "text": "[  526s] # TOTAL: 1"
+          },
+          {
+            "line": 2933,
+            "text": "[  526s] # PASS:  1"
+          },
+          {
+            "line": 2934,
+            "text": "[  526s] # SKIP:  0"
+          },
+          {
+            "line": 2936,
+            "text": "[  526s] # FAIL:  0"
+          },
+          {
+            "line": 2938,
+            "text": "[  526s] # ERROR: 0"
+          },
+          {
+            "line": 3023,
+            "text": "[  535s] # TOTAL: 5"
+          },
+          {
+            "line": 3024,
+            "text": "[  535s] # PASS:  5"
+          },
+          {
+            "line": 3025,
+            "text": "[  535s] # SKIP:  0"
+          },
+          {
+            "line": 3027,
+            "text": "[  535s] # FAIL:  0"
+          },
+          {
+            "line": 3029,
+            "text": "[  535s] # ERROR: 0"
+          }
+        ],
+        "go_package_ok_count": 0,
+        "go_test_pass_lines": 0,
+        "go_test_skip_lines": 0,
+        "timing_note": "Log timestamps are observed backend wall positions, not individual test CPU times or independent environment-stage clocks."
+      },
+      "wall_timing": {
+        "started_at_utc": "2026-10-17T05:01:30.475917+00:00",
+        "ended_at_utc": "2026-10-17T05:10:38.976853+00:00",
+        "preparation_seconds": 1.5772883580066264,
+        "backend_seconds": 544.7029326367192,
+        "postflight_and_total_seconds": 548.5220494987443,
+        "postflight_seconds_derived": 2.2418285040184855,
+        "backend_seconds_origin": "original wrapper monotonic measurement",
+        "recovery_postflight_seconds": null
+      },
+      "recovered_postflight": false,
+      "recovery_script": null,
+      "backend_build_status": "succeeded",
+      "backend_execution_stage": {
+        "launched": true,
+        "reached_real_build": true,
+        "resolver_unresolved_count": 0,
+        "stage": "completed"
+      },
+      "artifact_error": null,
+      "diagnostic_guard_reached": false,
+      "installed_tool_observation": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/installed-observation.json",
+        "sha256": "126cbd9b43a364d5acc859c50c59c381876f2d28dd01b4cb19f323abc29d1631",
+        "bytes": 14288
+      },
+      "source_changes_verification": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/source-changes-verification.json",
+        "sha256": "1df168751136e73255802dcb6bb816f10d28b5af182703d47607dede00d4f7aa",
+        "bytes": 1513
+      }
+    },
+    "valid_current_build_verdict": true,
+    "comparison": "both_passed_scope_separate",
+    "matrix_combination": "local_pass_official_pass",
+    "quality_review": "not re-adjudicated as an Agent repair; ELF/ABI/function quality separate from package build and official acceptance",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  }
+]

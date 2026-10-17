@@ -1,0 +1,37 @@
+{
+  "at_utc": "2026-10-17T05:54:30.867853+00:00",
+  "historical_receipts_preserved": true,
+  "official_policy": {
+    "known": true,
+    "new_development_validation_budget_seconds": 14400,
+    "environment_preparation_included": true,
+    "existing_tasks_keep_saved_budget": true,
+    "queue_wait_not_treated_as_build_time": true,
+    "archived_clarification": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z/timeout-scope-clarification-v1.json",
+      "sha256": "4518819439ccd6d144c2936b2a6ed5f7f8f3ecb632a6cda1d3dffcee3076bca8"
+    }
+  },
+  "local_clock": {
+    "preparation_start": "run() monotonic clock before fresh Case copying, DSC/tree/locked-payload checks",
+    "backend_start": "immediately before docker run Popen",
+    "backend_end": "Docker process exit; includes actual Runner preparation, OBS setup, build, package tests and packaging",
+    "total_end": "after independent postflight source/payload checks, ownership restoration, artifact verification and receipt preparation",
+    "excluded": [
+      "initial global 9-candidate archive verification and native clean unpack attestation before run()",
+      "waiting for an available execution slot",
+      "historical public-material preparation/downloads already completed"
+    ],
+    "outer_diagnostic_guard_seconds": 3600,
+    "derived_manifest_child_timeout_seconds": 14400,
+    "observed_phase_times": "OBS log markers and per-interpreter suite summaries; they are not isolated CPU times"
+  },
+  "clock_equivalence_established": false,
+  "reason": "Official policy scope is known; exact server start/stop events and resource/emulation context are not independently supplied. Local global-preflight boundary, available dependency cache, and 1h diagnostic guard differ. An early guard is unknown, never a reproduction of a 4h official timeout.",
+  "changes_to_case_tests_resources_or_source": false,
+  "needed_for_timeout_calibration": [
+    "saved budget/start/end/phase events for each existing official task",
+    "full preparation/build/test/artifact timeline",
+    "actual target CPU/emulation, cgroup CPU/memory/swap, affinity and interpreter/test invocation"
+  ]
+}

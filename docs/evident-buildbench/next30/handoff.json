@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T05:25:32.545612+00:00",
+  "generated_at_utc": "2026-10-17T06:09:22.711656+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
   "supersedes_scope_only": "v24 in-progress actual historical-candidate replays; v23 denominators and all environment/model release states preserved",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
@@ -1430,7 +1430,27 @@
         ],
         "result_reference": "replay-candidates-v25.json",
         "strict_release_unchanged": true
-      }
+      },
+      "current_replay_v26": {
+        "candidates": [
+          {
+            "id": "pyfftw-fb720ac1b6cb",
+            "status": "succeeded",
+            "comparison": "local_pass_official_failure_persists",
+            "recovered_postflight": true
+          },
+          {
+            "id": "pyfftw-f4cf099743df",
+            "status": "running_package",
+            "comparison": "unknown",
+            "recovered_postflight": false
+          }
+        ],
+        "result_reference": "replay-candidates-v26.json",
+        "strict_release_unchanged": true,
+        "substitute_not_exact_materials": true
+      },
+      "current_replay_latest": "current_replay_v26"
     },
     {
       "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
@@ -2406,7 +2426,27 @@
         ],
         "result_reference": "replay-candidates-v25.json",
         "strict_release_unchanged": true
-      }
+      },
+      "current_replay_v26": {
+        "candidates": [
+          {
+            "id": "eegdev-e10fa28ff359",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced",
+            "recovered_postflight": false
+          },
+          {
+            "id": "eegdev-cf30451d38f6",
+            "status": "succeeded",
+            "comparison": "both_passed_scope_separate",
+            "recovered_postflight": false
+          }
+        ],
+        "result_reference": "replay-candidates-v26.json",
+        "strict_release_unchanged": true,
+        "substitute_not_exact_materials": true
+      },
+      "current_replay_latest": "current_replay_v26"
     },
     {
       "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
@@ -2564,7 +2604,27 @@
         ],
         "result_reference": "replay-candidates-v25.json",
         "strict_release_unchanged": true
-      }
+      },
+      "current_replay_v26": {
+        "candidates": [
+          {
+            "id": "esbuild-47d1c4226092",
+            "status": "build_failed",
+            "comparison": "both_failed_different_roots",
+            "recovered_postflight": false
+          },
+          {
+            "id": "esbuild-1b9c13176910",
+            "status": "build_failed",
+            "comparison": "both_failed_different_roots",
+            "recovered_postflight": false
+          }
+        ],
+        "result_reference": "replay-candidates-v26.json",
+        "strict_release_unchanged": true,
+        "substitute_not_exact_materials": true
+      },
+      "current_replay_latest": "current_replay_v26"
     },
     {
       "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
@@ -2712,7 +2772,21 @@
         ],
         "result_reference": "replay-candidates-v25.json",
         "strict_release_unchanged": true
-      }
+      },
+      "current_replay_v26": {
+        "candidates": [
+          {
+            "id": "core-b7bbe4302ecd",
+            "status": "succeeded",
+            "comparison": "both_passed_scope_separate",
+            "recovered_postflight": false
+          }
+        ],
+        "result_reference": "replay-candidates-v26.json",
+        "strict_release_unchanged": true,
+        "substitute_not_exact_materials": true
+      },
+      "current_replay_latest": "current_replay_v26"
     },
     {
       "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
@@ -3384,7 +3458,27 @@
         ],
         "result_reference": "replay-candidates-v25.json",
         "strict_release_unchanged": true
-      }
+      },
+      "current_replay_v26": {
+        "candidates": [
+          {
+            "id": "sedlex-07b88e36c220",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced",
+            "recovered_postflight": false
+          },
+          {
+            "id": "sedlex-c2c5a80f32e8",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced",
+            "recovered_postflight": false
+          }
+        ],
+        "result_reference": "replay-candidates-v26.json",
+        "strict_release_unchanged": true,
+        "substitute_not_exact_materials": true
+      },
+      "current_replay_latest": "current_replay_v26"
     },
     {
       "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
@@ -5759,7 +5853,7 @@
       "bytes": 295
     }
   },
-  "continuation_note": "v25 checkpoint: 3 negative candidates reproduce official roots, v2ray and related eegdev positive pass; esbuild corrected profile and pyfftw still running. Continue remaining local experiments. No model/upload.",
+  "continuation_note": "Checkpoint: continue the final pyfftw historical candidate. Eight verdicts completed; no source/build rerun for recovered postflight. No model/upload permitted.",
   "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z",
   "phase2_tracks": {
     "A": {
@@ -6013,13 +6107,16 @@
   },
   "current_host_commit_binding": "actual010Agent+host4724;finaldocumentationcommit/pushreceipt separatelysaved",
   "external_blockers_and_resume": {
-    "A": "21 exactbuildconfigs and2manifests;existing exact dependency pool complete;resume only matching published bytes",
-    "B": "official channel is outside current scope,not a local evaluation blocker;never wait for502",
-    "C": "remaining failures:libunwindnoedit;core/popgenhistoricalexports;MonoONdeps/quality;SIKEwordmacros;RloadrequiresSSE;no repeatedpaidtrialwithoutnewhypothesis",
-    "D": "no new website action this local round;historical libunwind confirmation retained",
-    "authorized_continuation": "resume relevant branch without renewed permission when missing inputs/platform state change;budget remains cumulative100,no new authorization/reset",
-    "all_work_complete": false,
-    "current_requested_local_round_complete": true
+    "local_experiments_running": [
+      "pyfftw-f4cf099743df"
+    ],
+    "exact_materials": "21 buildconfigs and kdsoap/xsimd manifests; DEB pool already complete",
+    "prediction_limits": [
+      "esbuild Go lfstack not reproduced; current native build reaches later offline Wasm module resolution failure",
+      "pyfftw official timeout not reproduced; locked default interpreter set now includes Python3.8 and3.7",
+      "official full stage logs, CPU/emulation/cgroup/affinity and saved budget/start-stop events needed"
+    ],
+    "resume_condition": "Use new exact material or concrete official diagnostic evidence to change one relevant factor and append a freeze. Reuse completed candidates unless changed mechanism justifies replay. No blind ordinary repeat upload."
   },
   "current_execution_source_commit": "4724a6b1f1a5a071accb22d2770b0934481ccc3f",
   "feedback_deliverables": {
@@ -6066,36 +6163,111 @@
     "official_endpoint_calls": 0
   },
   "current_round_scope": {
-    "type": "offline actual historical candidate replay",
-    "model_calls": 0,
+    "type": "local exact historical-candidate prediction calibration",
+    "model_calls_allowed": false,
+    "paid_model_calls": 0,
+    "official_model_calls": 0,
     "uploads": 0,
     "hosted_smoke": 0,
-    "final_confirmation": false
+    "final_competition_confirmation": false,
+    "selected_bounded_experiments_closed": false
   },
   "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
   "known_local_mechanism_gaps": [
     {
-      "name": "schema correction cut off by stagnation boundary",
-      "red": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-edit-recovery-evidence.json",
-        "sha256": "5984810ff1ffc05023eba2517d49d57cd71a4e22e1c064f000ddb4f4d59d4055",
-        "bytes": 413
-      },
-      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "exact_materials_complete": false,
+      "substitute_runner_reached_package_build": true,
+      "candidate_outcomes": [
+        {
+          "id": "pyfftw-fb720ac1b6cb",
+          "status": "succeeded",
+          "comparison": "local_pass_official_failure_persists"
+        },
+        {
+          "id": "pyfftw-f4cf099743df",
+          "status": "running_package",
+          "comparison": "unknown"
+        }
+      ],
+      "official_equivalence_established": false,
+      "strict_release_changed": false,
+      "reference": "replay-candidates-v26.json"
     },
     {
-      "name": "enabled feature skipped under dependency_FOUND guard",
-      "observed": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ayatana-manual-quality-hold.json",
-        "sha256": "5b66eaa089681e924ad5b0d294425d01effa1c12aa1fe0e3d3f5363cfc52116c",
-        "bytes": 1162
-      },
-      "red": {
-        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-quality-gate-original-tool-output.json",
-        "sha256": "97ef0eb14811f71302f764ea37c5c436560a8c3c7c339122af60045e15ffd137",
-        "bytes": 5462
-      },
-      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "exact_materials_complete": false,
+      "substitute_runner_reached_package_build": true,
+      "candidate_outcomes": [
+        {
+          "id": "core-b7bbe4302ecd",
+          "status": "succeeded",
+          "comparison": "both_passed_scope_separate"
+        }
+      ],
+      "official_equivalence_established": false,
+      "strict_release_changed": false,
+      "reference": "replay-candidates-v26.json"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "exact_materials_complete": false,
+      "substitute_runner_reached_package_build": true,
+      "candidate_outcomes": [
+        {
+          "id": "esbuild-47d1c4226092",
+          "status": "build_failed",
+          "comparison": "both_failed_different_roots"
+        },
+        {
+          "id": "esbuild-1b9c13176910",
+          "status": "build_failed",
+          "comparison": "both_failed_different_roots"
+        }
+      ],
+      "official_equivalence_established": false,
+      "strict_release_changed": false,
+      "reference": "replay-candidates-v26.json"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "exact_materials_complete": false,
+      "substitute_runner_reached_package_build": true,
+      "candidate_outcomes": [
+        {
+          "id": "sedlex-07b88e36c220",
+          "status": "build_failed",
+          "comparison": "same_effective_root_reproduced"
+        },
+        {
+          "id": "sedlex-c2c5a80f32e8",
+          "status": "build_failed",
+          "comparison": "same_effective_root_reproduced"
+        }
+      ],
+      "official_equivalence_established": false,
+      "strict_release_changed": false,
+      "reference": "replay-candidates-v26.json"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "exact_materials_complete": false,
+      "substitute_runner_reached_package_build": true,
+      "candidate_outcomes": [
+        {
+          "id": "eegdev-e10fa28ff359",
+          "status": "build_failed",
+          "comparison": "same_effective_root_reproduced"
+        },
+        {
+          "id": "eegdev-cf30451d38f6",
+          "status": "succeeded",
+          "comparison": "both_passed_scope_separate"
+        }
+      ],
+      "official_equivalence_established": false,
+      "strict_release_changed": false,
+      "reference": "replay-candidates-v26.json"
     }
   ],
   "current_execution_source_commit_scope": "010directed2 actualexecution;029uniform sourceA6/hostf82 separatelyfrozen",
@@ -6394,5 +6566,112 @@
     "execution_source_baseline": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
     "git_head_at_checkpoint": "45a9d24554906b6acc39c57364d617430c0cd03d"
   },
-  "current_replay_latest": "current_replay_v25"
+  "current_replay_latest": "current_replay_v26",
+  "current_replay_v26": {
+    "generated_at_utc": "2026-10-17T06:06:32.339015+00:00",
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+    "source_selection_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+      "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+      "bytes": 641723
+    },
+    "primary_candidates": 9,
+    "selected_independent_cases": 5,
+    "raw_attempts": 13,
+    "environment_startup_failed_attempts": 4,
+    "full_package_started_candidates": 9,
+    "completed_valid_candidate_verdicts": 8,
+    "completed_independent_cases": 5,
+    "completed_official_observations": 8,
+    "original_false_pass_candidates": 7,
+    "completed_original_false_pass_replays": 6,
+    "same_effective_root_correct_interceptions": 3,
+    "both_failed_root_different_or_not_proven": 2,
+    "remaining_literal_false_passes": 1,
+    "unknown_or_running_negative_candidates": 1,
+    "matrix": {
+      "local_pass_official_fail": 1,
+      "local_fail_official_fail": 5,
+      "local_pass_official_pass": 2
+    },
+    "calibration_samples": 8,
+    "related_regression_samples": 1,
+    "related_regression_is_blind": false,
+    "related_regression_positive_passes": 1,
+    "v2ray_original_false_rejection_resolved": true,
+    "active_or_unknown_candidates": [
+      "pyfftw-f4cf099743df"
+    ],
+    "phase_complete": false,
+    "model_calls": 0,
+    "uploads": 0,
+    "strict_release_unchanged": true,
+    "budget": {
+      "ledger": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0",
+      "remaining_cny": "57.13440040",
+      "records": 2399,
+      "new_model_calls": 0
+    },
+    "source_baseline_commit": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+    "git_head_at_generation": "cc511dc52f7ccb6a6c3f69131688b4abd8480a06",
+    "not_a_24case_accuracy_estimate": true,
+    "denominator_note": "Only completed exact-candidate local build verdicts paired with existing official observations enter this matrix. Calibration and related non-blind regression remain separate; repeated official observations do not create new independent Cases.",
+    "all_source_verdicts_available": false,
+    "planned_replay_attempts_closed": false,
+    "phase_complete_scope": "Selected bounded local replay attempts only; never all24/30 environment alignment. Closed diagnostic-guard or startup failures remain unknown, not paired source verdicts.",
+    "data_collection_script": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/collector-v26.py",
+      "sha256": "0a075949c834c7552be9b23ce855bf00074cebe8be6bf6ca9f8b2603b9f14807",
+      "bytes": 11568
+    }
+  },
+  "current_round_scope_overrides_agent_permission_for_this_round": true,
+  "known_local_mechanism_gaps_prior_v26": [
+    {
+      "name": "schema correction cut off by stagnation boundary",
+      "red": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-edit-recovery-evidence.json",
+        "sha256": "5984810ff1ffc05023eba2517d49d57cd71a4e22e1c064f000ddb4f4d59d4055",
+        "bytes": 413
+      },
+      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
+    },
+    {
+      "name": "enabled feature skipped under dependency_FOUND guard",
+      "observed": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/ayatana-manual-quality-hold.json",
+        "sha256": "5b66eaa089681e924ad5b0d294425d01effa1c12aa1fe0e3d3f5363cfc52116c",
+        "bytes": 1162
+      },
+      "red": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/red-quality-gate-original-tool-output.json",
+        "sha256": "97ef0eb14811f71302f764ea37c5c436560a8c3c7c339122af60045e15ffd137",
+        "bytes": 5462
+      },
+      "status": "reproduced andfixed in010;see new_code_candidate_010;029rawfailure retained"
+    }
+  ],
+  "external_blockers_and_resume_prior_v26": {
+    "A": "21 exactbuildconfigs and2manifests;existing exact dependency pool complete;resume only matching published bytes",
+    "B": "official channel is outside current scope,not a local evaluation blocker;never wait for502",
+    "C": "remaining failures:libunwindnoedit;core/popgenhistoricalexports;MonoONdeps/quality;SIKEwordmacros;RloadrequiresSSE;no repeatedpaidtrialwithoutnewhypothesis",
+    "D": "no new website action this local round;historical libunwind confirmation retained",
+    "authorized_continuation": "resume relevant branch without renewed permission when missing inputs/platform state change;budget remains cumulative100,no new authorization/reset",
+    "all_work_complete": false,
+    "current_requested_local_round_complete": true
+  },
+  "timer_scope_latest": {
+    "reference": "replay-timing-scope-v26.json",
+    "official_new_budget_seconds": 14400,
+    "preparation_included": true,
+    "legacy_budget_preserved": true,
+    "local_clock_equivalence_established": false
+  }
 }
