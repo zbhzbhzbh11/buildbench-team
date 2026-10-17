@@ -16,23 +16,23 @@ class EditRecovery(unittest.TestCase):
             def request(inner,items,tools,stage,force=None):
                 turn=inner.calls;inner.calls+=1;inner.tools.append({x['name'] for x in tools})
                 if force:return response('finish',{'summary':'no more legal actions'},'finish'+str(turn))
-                if turn<6:return response('get_file_content_tool',{'file_path':'README'},'read'+str(turn))
-                if turn==6:return response('modify_file_tool',{'file_path':'README','old_string':'old','new_string':'new'},'malformed')
+                if turn<7:return response('get_file_content_tool',{'file_path':'README'},'read'+str(turn))
+                if turn==7:return response('modify_file_tool',{'file_path':'README','old_string':'old','new_string':'new'},'malformed')
                 return corrected(inner,turn)
         return Replay()
     def test_schema_error_at_stagnation_boundary_allows_one_guarded_correction(self):
         def correct(p,turn):
-            if turn==7:return response('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest()},'corrected')
+            if turn==8:return response('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest()},'corrected')
             return response('finish',{'summary':'candidate needs external validation'},'end')
         p=self.provider(correct);result=AutoRepairClient(self.context,p,max_rounds=12,stagnation=7).run()
         self.assertEqual((self.root/'work/repo/README').read_text(),'new\n')
-        self.assertEqual(p.tools[7],{'modify_file_tool','apply_edits','finish'})
+        self.assertEqual(p.tools[8],{'modify_file_tool','apply_edits','finish'})
         self.assertEqual(result['build_status'],'unverified')
         self.assertFalse(result['valid_repair'])
     def test_repeated_bad_edits_do_not_extend_correction_window(self):
         p=self.provider(lambda p,turn:response('modify_file_tool',{'file_path':'README','old_string':'old','new_string':'new'},'bad'+str(turn)))
         result=AutoRepairClient(self.context,p,max_rounds=20,stagnation=7).run()
-        self.assertEqual(p.calls,9)
+        self.assertEqual(p.calls,10)
         self.assertEqual((self.root/'work/repo/README').read_text(),'old\n')
         self.assertEqual(result['model_status'],'completed')
         self.assertEqual(p.tools[-1],{'finish'})
@@ -43,7 +43,7 @@ class EditRecovery(unittest.TestCase):
         rejected=[e for e in trajectory if e.get('call_id')=='extra-read']
         self.assertEqual(len(rejected),1)
         self.assertEqual(rejected[0]['result']['error'],'edit_correction_only_required')
-        self.assertEqual(p.calls,9)
+        self.assertEqual(p.calls,10)
         self.assertEqual(result['candidate_status'],'unchanged')
     def test_round_cap_takes_priority_over_parameter_correction(self):
         class Limited:

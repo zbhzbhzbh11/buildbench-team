@@ -13,7 +13,7 @@ class Sequence:
         self.requests.append(json.loads(json.dumps(items)));return next(self.outputs)
 
 class Controller(unittest.TestCase):
-    def test_different_reads_without_an_experiment_are_bounded(self):
+    def test_new_reads_are_bounded_by_total_round_cap(self):
         for index in range(12):(self.root/'work/repo'/('evidence'+str(index))).write_text(str(index))
         class Reader:
             def __init__(self):self.calls=0
@@ -22,7 +22,8 @@ class Controller(unittest.TestCase):
                 if force:return response(call('finish',{'summary':'facts gathered, next experiment unresolved'},'end'))
                 return response(call('get_file_content_tool',{'file_path':'evidence'+str(self.calls-1)},'read'+str(self.calls)))
         provider=Reader();result=AutoRepairClient(self.ctx,provider,max_rounds=10,stagnation=4).run()
-        self.assertLessEqual(provider.calls,5)
+        self.assertEqual(provider.calls,11)
+        self.assertEqual(result['stop_reason'],'forced_finish_round_limit')
         self.assertEqual(result['model_status'],'completed')
         self.assertEqual(result['candidate_status'],'unchanged')
 
@@ -54,20 +55,21 @@ class Controller(unittest.TestCase):
         r=AutoRepairClient(self.ctx,Sequence([response({'type':'message','content':[{'type':'output_text','text':'done'}]})]),max_rounds=1).run()
         self.assertNotEqual(r['model_status'],'completed')
     def test_stagnation_requests_one_legal_finish_and_ends(self):
-        outputs=[response(call('get_structure_of_files',{'path':'.'},'c'+str(i))) for i in range(7)]
+        outputs=[response(call('get_structure_of_files',{'path':'.'},'c'+str(i))) for i in range(8)]
         outputs.append(response(call('finish',{'summary':'no progress'},'end')))
         provider=Sequence(outputs);r=AutoRepairClient(self.ctx,provider,max_rounds=20,stagnation=7).run()
         self.assertEqual(r['model_status'],'completed');self.assertEqual(r['candidate_status'],'unchanged')
-    def test_distinct_reads_do_not_bypass_finish_only_instruction(self):
+        self.assertEqual(r['stop_reason'],'forced_finish_stagnation')
+    def test_distinct_reads_reach_active_finish_before_round_cap(self):
         outputs=[]
         for i in range(9):
             name='file'+str(i);(self.root/'work/repo'/name).write_text(str(i))
             outputs.append(response(call('get_file_content_tool',{'file_path':name},'c'+str(i))))
         outputs.append(response(call('finish',{'summary':'all relevant evidence checked'},'end')))
         provider=Sequence(outputs);r=AutoRepairClient(self.ctx,provider,max_rounds=15,stagnation=7).run()
-        self.assertEqual(r['model_status'],'stalled')
-        self.assertEqual(r['stop_reason'],'legal_finish_not_returned')
-        self.assertEqual(len(provider.requests),8)
+        self.assertEqual(r['model_status'],'completed')
+        self.assertEqual(r['stop_reason'],'model_finish')
+        self.assertEqual(len(provider.requests),10)
     def test_finish_only_contains_explicit_current_instruction(self):
         class Reactive:
             def request(self,items,tools,stage,force=None):

@@ -1,4 +1,19 @@
-# EvidenT Build-Bench 0.2.10
+# EvidenT Build-Bench 0.2.11 (experimental)
+
+Successful new source, log, directory or dependency findings reset the no-progress
+counter even before an edit. Repeated facts, empty searches and tool errors do
+not. Log ranges are deduplicated by numbered lines, searches by actual hits;
+changing a query or range alone is not new evidence. The existing 30-turn limit
+and seven consecutive no-progress turns remain unchanged. Active model finish,
+forced stagnation finish and forced round-limit finish have separate stop reasons.
+Archived readonly investigation prefixes and an offline provider test this control
+flow; the only test edit changes a synthetic probe. No historical repair patch or
+real model is used. These tests do not demonstrate a new real-Case repair.
+
+This version remains experimental until the original24 official regression meets
+the 0.1.3+LongCat baseline (at least14/24 builds passed), with each previously
+passing Case compared and every regression explained. Functional/ABI quality is
+reviewed separately. No baseline replacement, superiority or readiness is claimed.
 
 This version allows one guarded edit-argument correction when a rejected edit
 reaches the stagnation boundary. Only edit tools and finish are available in
@@ -10,7 +25,7 @@ The host also flags existing enabled CMake feature subdirectories newly hidden
 behind dependency_FOUND conditions; keeping an option ON must not silently skip
 the requested feature. Build success alone does not resolve that quality hold.
 This ZIP has no Hosted Smoke qualification. The current evaluation scope is
-personal DeepSeek development only; official interfaces are tested offline.
+personal configured LongCat development only; official interfaces are tested offline.
 
 Official hosted execution reads BB_MODEL_BASE_URL, BB_MODEL_NAME and
 BB_MODEL_TOKEN_FILE under the matrix model-access v0.1 protocol. It uses
@@ -59,7 +74,7 @@ another request from that provider instance. Already applied edits remain audita
 
 Feedback is scoped to both candidate and environment. Historical logs remain
 available without overwriting the requested environment's current status.
-Different file reads add information but do not indefinitely reset stagnation.
+New factual reads may continue within the fixed total round and time limits.
 The host rejects repeated unchanged validation without a new explicit experiment,
 rechecks cached evidence bytes and packages the already-built DSC directly.
 

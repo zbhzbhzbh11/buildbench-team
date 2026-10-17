@@ -38,6 +38,25 @@ def specs(names=None):
         return {'type':kind}
     return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:property_schema(v) for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
+def evidence_keys(tool,result):
+    """Successful, observed facts only; query spelling/range metadata is not progress."""
+    if isinstance(result,dict) and result.get('success') is False:return set()
+    facts=[]
+    if tool=='get_file_content_tool' and isinstance(result,dict) and result.get('complete'):
+        facts=[('file',pathlib.PurePosixPath(result['path']).as_posix(),result['sha256'])]
+    elif tool=='get_structure_of_files' and isinstance(result,list):
+        facts=[('entry',entry['path'],entry['kind']) for entry in result]
+    elif tool=='search_files' and isinstance(result,dict):
+        facts=[('source_line',hit['path'],hit['line'],hit['text']) for hit in result.get('hits',[])]
+    elif tool in ('read_log','log_anomaly_detection_tool') and isinstance(result,dict):
+        facts=[('log_line',result.get('sha256'),line) for line in result.get('excerpt','').splitlines()]
+    elif tool=='arch_knowledge_search_tool' and isinstance(result,dict):
+        facts=[('knowledge',match) for match in result.get('matches',[])]
+    elif tool=='dependency_constrain_tool' and isinstance(result,dict):
+        if any(result.get(k) for k in ('control','package','source_format','patches','dependency_pool')):
+            facts=[('dependencies',result)]
+    return {json.dumps(fact,sort_keys=True,ensure_ascii=False) for fact in facts}
+
 class AutoRepairClient:
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
@@ -97,9 +116,9 @@ class AutoRepairClient:
                 'build_recipe':self.context.raw.get('build',{}).get('recipe'),
                 'patch_policy':self.context.raw.get('patch_policy'),
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.current()},ensure_ascii=False)}]
-            stagnant=0;force_finish=False;observations=set();correction_pending=False;correction_used=False
+            stagnant=0;force_finish=False;force_reason=None;observations=set();correction_pending=False;correction_used=False
             for turn in range(self.max_rounds+1):
-                if turn==self.max_rounds:force_finish=True
+                if turn==self.max_rounds:force_finish=True;force_reason='forced_finish_round_limit'
                 correction_only=correction_pending and not force_finish;correction_pending=False
                 if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
                 elif correction_only:items.append({'role':'user','content':'The last edit had invalid arguments and wrote nothing. One correction is available before finish. Use modify_file_tool with file_path, ENTIRE new_content and expected_hash, or apply_edits with file_path, expected_hash and edits containing old_text/new_text. old_string/new_string are not this tool contract. Use the hash from the previous full read. No new reads or build requests are available in this correction; finish honestly if you cannot correct it safely.'})
@@ -119,29 +138,31 @@ class AutoRepairClient:
                     else:result=self.dispatch(c['name'],c['arguments'])
                     if c['name'] in ('modify_file_tool','apply_edits') and isinstance(result,dict) and result.get('error')=='invalid_arguments':malformed_edit=True
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
-                    if c['name'] not in ('finish','modify_file_tool','apply_edits','check_build_result') and not (isinstance(result,dict) and result.get('success') is False):
-                        observation=json.dumps({'tool':c['name'],'result':result},sort_keys=True,ensure_ascii=False)
-                        if observation not in observations:new_evidence=True;observations.add(observation)
+                    keys=evidence_keys(c['name'],result)
+                    if keys-observations:new_evidence=True
+                    observations.update(keys)
                     items.append({'type':'function_call_output','call_id':c['call_id'],'output':json.dumps(result,ensure_ascii=False)})
                     if result.get('finish') if isinstance(result,dict) else False:finish=True
                     if c['name']=='check_build_result' and isinstance(result,dict) and result.get('status')!='unverified':built=True
                 current=self.current()
                 if current['current_build_status']=='success':status='build_verified';reason='external_build_artifacts_verified';stop=True;break
                 if finish:
-                    status='completed';reason='model_finish'
+                    status='completed';reason=force_reason or 'model_finish'
                     if self.context.mode=='development' and tree_hash(self.context.repo)!=self.initial_hash and current['current_build_status']=='unverified':
                         try:self.verify();built=True
                         except Exception as e:status='environment_error';reason=type(e).__name__;stop=True;break
                     break
                 if built:status='build_failed';reason='external_build_failed';break
                 if force_finish:status='stalled';reason='legal_finish_not_returned';stop=True;break
-                stagnant=stagnant+1 if before==tree_hash(self.context.repo) and not built else 0
+                stagnant=stagnant+1 if before==tree_hash(self.context.repo) and not new_evidence else 0
                 if stagnant==max(1,self.stagnation-2):
                     items.append({'role':'user','content':'New reads add information but do not validate a repair. Briefly state known facts, unresolved questions and the next concrete edit or experiment; then act or finish honestly. Different-environment logs remain historical references.'})
                 if stagnant>=self.stagnation:
                     if malformed_edit and not correction_used and turn+1<self.max_rounds:
                         correction_used=True;correction_pending=True
-                    else:force_finish=True
+                    else:force_finish=True;force_reason='forced_finish_stagnation'
+                self.events.append({'attempt':attempt,'turn':turn,'progress':{'new_evidence':new_evidence,
+                    'stagnant_rounds':stagnant,'forced_finish_reason':force_reason,'edit_correction_pending':correction_pending}})
                 if not calls:items.append({'role':'user','content':'Return an actual declared tool call or finish; prose does not complete the run.'})
             current=self.current()
             if stop or current['current_build_status']=='success' or self.context.mode!='development' or self.builds>=self.max_builds:break
