@@ -1,0 +1,76 @@
+{
+  "at_utc": "2026-10-17T16:57:27.922826+00:00",
+  "agent_version": "0.2.12",
+  "experimental": true,
+  "authorized_cases": 3,
+  "completed_episodes": 3,
+  "not_run": 0,
+  "package_build_passed": 1,
+  "valid_repairs": 1,
+  "paused": false,
+  "source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "host_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "package_sha256": "65d6308dea923846cf2cba304bebcd09089b819ff17c689acfb7d9a5c2e2e3c9",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/freeze.json",
+    "sha256": "fbbc9a66c2d8212ebae4ca3911d31de6be2632de17a452e911fb5e661a64a657",
+    "bytes": 4492
+  },
+  "provider": {
+    "name": "longcat",
+    "model": "LongCat-2.0",
+    "protocol": "responses",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 2,
+    "cached_input_cny_per_m": 0.04,
+    "output_cny_per_m": 8,
+    "checked_at_utc": "20261017T155557Z",
+    "source": "https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html",
+    "invoice_authoritative": true
+  },
+  "budget": {
+    "limit_cny": "100",
+    "http_calls": 2669,
+    "settled_cny": "46.15532952",
+    "unknown_reserved_cny": "15.109876",
+    "available_cny": "38.73479448",
+    "this_run": {
+      "http_calls": 91,
+      "settled_cny": "0.69322384",
+      "unknown_reserved_cny": "6.765574"
+    },
+    "previous_unknown_retained": true,
+    "invoice_authoritative": true
+  },
+  "http_status_counts": {
+    "200": 72,
+    "429": 19
+  },
+  "official_models": 0,
+  "official_uploads": 0,
+  "Hosted_Smoke": 0,
+  "baseline_promoted": false,
+  "baseline_gate": "Original24 official package pass>=14 with individual old-success regression and separate function/ABI review; target3 is not this gate.",
+  "old_queues_not_resumed": true,
+  "no_episode_restarted": true,
+  "evidence_root": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z",
+  "local_runtime_observation": {
+    "observed_at_utc": "2026-10-17T16:40:44.130331+00:00",
+    "host_python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "host_executable": "/usr/bin/python3",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "local_development_runtime": "WSL system python3, same launch mechanism as previous targeted runs; packaged managed profile remainsPython3.11 and its124-test offline suite passedv35.",
+    "scope": "Observational addendum only; no runtime, configuration or evaluation parameter changes; no official-equivalence claim."
+  },
+  "manual_review": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/manual-review.json",
+    "sha256": "7755929733373d8906c7fa7bf7e61761aac3bb3d61b5811cb71903d5bab1b2e4",
+    "bytes": 6131
+  }
+}
