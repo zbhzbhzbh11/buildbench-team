@@ -1,0 +1,987 @@
+[
+  {
+    "candidate_id": "pyfftw-fb720ac1b6cb",
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "role": "negative_calibration",
+    "candidate_key": "c73a18532baa25ccf1e7c241ab9985954dd27848063e6baf1cd13cacad7c34c2",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+        "bytes": 1558
+      },
+      "attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "9f7227c4b2f4c07da54c7b8cb6ea0028da775428531d0730417b66d220b56c4e",
+          "bytes": 7024
+        }
+      ],
+      "full_tree_sha256": "c4f742275480ec43bb4cd4399d91a9d49d30a30ecf484c1c05b30420efd48894"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/attestation/source-identity.json",
+      "sha256": "e7c46b3495963c13cc3a6788448fc5118a35bf92b164ea9a2d4fbc5a7f0f4c72",
+      "bytes": 21887
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/official-contract.json",
+      "sha256": "edcd5ca28368e38cee189e8d31b12ff1660ef867ec7b88c647fa72f4e387ab8a",
+      "bytes": 72252
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/verified-dependencies.json",
+      "sha256": "9d23a899875d928ebcfe6e2b46c5f55e89b840f57a52cbbda68a75cc4bc212e1",
+      "bytes": 95453
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "timeout",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-pyfftw-f9b533c96808.log",
+            "sha256": "655ba4d7b018c34382a53d031a38fcd6742e04bef5856b00c9717c2466a809ee",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "pyfftw-fb720ac1b6cb-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+          "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+          "bytes": 55217
+        },
+        "receipt": null,
+        "status": "running_package",
+        "actual_package_build_reached": true,
+        "backend_seconds": null,
+        "source_identity_unchanged": null,
+        "locked_payloads_pre_post_verified": null,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/obs-results/build.log",
+          "mutable": true
+        }
+      }
+    ],
+    "current": {
+      "attempt": "pyfftw-fb720ac1b6cb-obs-v3",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/freeze.json",
+        "sha256": "d4758029144d19f49c8382c4d9fd4d66cf2fa86d11359e7e8102b042f3d7bcd8",
+        "bytes": 55217
+      },
+      "receipt": null,
+      "status": "running_package",
+      "actual_package_build_reached": true,
+      "backend_seconds": null,
+      "source_identity_unchanged": null,
+      "locked_payloads_pre_post_verified": null,
+      "verified_artifact_count": 0,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/obs-results/build.log",
+        "mutable": true
+      }
+    },
+    "comparison": "unknown",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "esbuild-47d1c4226092",
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "role": "negative_calibration",
+    "candidate_key": "156336ff4dd3ba0e9242ba10c3404ca487f41a9be78c9c8c14994ca596539eb0",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+        "bytes": 1602
+      },
+      "attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "690380bac7c9f1f39a0f04544375538ed7b4169caff000bfb941b86714cb8c54",
+          "bytes": 9160
+        }
+      ],
+      "full_tree_sha256": "08b7210e09fe72891cc9edf671c41fb82440174e1b6f48ea73ec25035b583a81"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/attestation/source-identity.json",
+      "sha256": "96b40c752f6102bf1f2f56562050c8f4f2b20a80426bc7c005e920b3094d1a79",
+      "bytes": 65600
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/official-contract.json",
+      "sha256": "931dfa3a6ecdd92c03f948aff681b9922893c0ac5a70379af9566318cf101d2e",
+      "bytes": 92527
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/verified-dependencies.json",
+      "sha256": "589884cf61be1ac0fb3c41c3492a53e1afd93b8ace9b2d2ad9766994330962f3",
+      "bytes": 123737
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T185201Z-launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290.log",
+            "sha256": "6d2ad2b78cc934fae712334aaf90bc02eb5c77a466e79fb606d95082ca6e6277",
+            "bytes": 139725
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "esbuild-47d1c4226092-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/freeze.json",
+          "sha256": "8880c6bde6d1baf7881101c28cca158249f4561d9b19e01b7ae0e93e72644c4a",
+          "bytes": 151048
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/receipt.json",
+          "sha256": "e65a8d47f435db32c9d2d73170cde53aa803b4671f1728d9ebe8c4ea67f6beef",
+          "bytes": 72639
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 24.0038046753034,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v3/obs-results/build.log",
+          "sha256": "6ff42ca87e3a2b7a7c5053853d03345e95fefa47d57a89f776ea58059aa63c3e",
+          "bytes": 1687
+        }
+      },
+      {
+        "attempt": "esbuild-47d1c4226092-obs-v4",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+          "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+          "bytes": 151463
+        },
+        "receipt": null,
+        "status": "preparing",
+        "actual_package_build_reached": false,
+        "backend_seconds": null,
+        "source_identity_unchanged": null,
+        "locked_payloads_pre_post_verified": null,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/obs-results/build.log",
+          "mutable": true
+        }
+      }
+    ],
+    "current": {
+      "attempt": "esbuild-47d1c4226092-obs-v4",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/freeze.json",
+        "sha256": "48797fed9e0121b282b1c1b2f205e179219fc3e94f2df2a0bf12ccf840b83889",
+        "bytes": 151463
+      },
+      "receipt": null,
+      "status": "preparing",
+      "actual_package_build_reached": false,
+      "backend_seconds": null,
+      "source_identity_unchanged": null,
+      "locked_payloads_pre_post_verified": null,
+      "verified_artifact_count": 0,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/obs-results/build.log",
+        "mutable": true
+      }
+    },
+    "comparison": "unknown",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "core-b7bbe4302ecd",
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "role": "positive_calibration",
+    "candidate_key": "01d4d32e604c3834a2948290dcf4d4aa90d7db49342bba9682e45d7daf6e7c66",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/input/golang-v2ray-core_4.34.0-3.dsc",
+        "sha256": "b7bbe4302ecdb443c33624ef87a9b1d9f35a9b6150347547d7b5c84f13ae681b",
+        "bytes": 1687
+      },
+      "attachments": [
+        {
+          "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+          "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee",
+          "bytes": 2211084
+        },
+        {
+          "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+          "sha256": "0c566157ce08570de812a3e2f90146826b23fc7a157a9af34477b844dd2c2969",
+          "bytes": 18440
+        }
+      ],
+      "full_tree_sha256": "55f4c182282bba1975e789368572be4e25840dffd74cb3d6a3f788e95b3b1e6f"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/attestation/source-identity.json",
+      "sha256": "6fafdc094e6904655c5ae5efd152ffa2d267c1958b7dcd49beb2e44f84118091",
+      "bytes": 186594
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/official-contract.json",
+      "sha256": "80bd33df863e43f56d892f4331d29e51c40acf8e9257dee6572562353faf774e",
+      "bytes": 82552
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/core-b7bbe4302ecd/verified-dependencies.json",
+      "sha256": "d91661d85be23f40f290b085a6657fc7c327e00c0b3c2c5933173e90fa76fc18",
+      "bytes": 108747
+    },
+    "historical_local": "build_failed",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215632Z-launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30.log",
+            "sha256": "97042ab0d82110c6e288a9e768ae7759dd870674a784c04095d3487a7cb26890",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "core-b7bbe4302ecd-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/freeze.json",
+          "sha256": "0b775f8bf375e78a0a1eb73f2b2c991c0545f3bff2dc041bd15a9de036dcadc4",
+          "bytes": 414578
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/receipt.json",
+          "sha256": "01de061710064b0a63a8824c0fe4ff008464b130e02c86ce069d32d9ac7a406b",
+          "bytes": 201651
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 624.1525745689869,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v2/obs-results/build.log",
+          "sha256": "9e3600902389ceb89e75db0ca778ddaccda7d31d92b84a41ec87a987740dd896",
+          "bytes": 52681
+        }
+      },
+      {
+        "attempt": "core-b7bbe4302ecd-obs-v3",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+          "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+          "bytes": 414854
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+          "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+          "bytes": 203280
+        },
+        "status": "succeeded",
+        "actual_package_build_reached": true,
+        "backend_seconds": 1636.0921019348316,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 2,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/obs-results/build.log",
+          "sha256": "659f6d924b02ffbe044631afc0f6948b293147aec79d4617ac14ebcdf727f2e1",
+          "bytes": 244188
+        }
+      }
+    ],
+    "current": {
+      "attempt": "core-b7bbe4302ecd-obs-v3",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/freeze.json",
+        "sha256": "f0c51216f3e6d9e8876d04f7493c26c4943472ecc55e378c62b9a196531178d9",
+        "bytes": 414854
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/receipt.json",
+        "sha256": "39c8f82d585a154a6f493bf60898de69fb97f93e2bb6e04c52922104b5aae87e",
+        "bytes": 203280
+      },
+      "status": "succeeded",
+      "actual_package_build_reached": true,
+      "backend_seconds": 1636.0921019348316,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 2,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/core-b7bbe4302ecd-obs-v3/obs-results/build.log",
+        "sha256": "659f6d924b02ffbe044631afc0f6948b293147aec79d4617ac14ebcdf727f2e1",
+        "bytes": 244188
+      }
+    },
+    "comparison": "both_passed_test_scope_separate",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "sedlex-07b88e36c220",
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "role": "negative_calibration",
+    "candidate_key": "3e67df777962ea17aaab064d22637e4b0f9276a66b76217a5cc5a2b38ac968c7",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "07b88e36c22009d63566794c862d2b1a3dd9a86dc4901c3e90ba7df90801a03c",
+        "bytes": 1538
+      },
+      "attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "8985a780f24bae2f0ebd56512a63af44ffb073a6b16dc932abbf43f03a0efc9a",
+          "bytes": 4072
+        }
+      ],
+      "full_tree_sha256": "b26812f2c8dc74020bb3eba858782d9edc29bfa4ba755cd4d315cb9694654bb7"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/attestation/source-identity.json",
+      "sha256": "f7fbf041b345d80332f3fd355d073d4c79eb1d9901cf52c891c4a2c3c7466735",
+      "bytes": 16840
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/official-contract.json",
+      "sha256": "4279cedf087d0036c9c707023e7174c5d1a329a209240e96784cb93643d77616",
+      "bytes": 64387
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-07b88e36c220/verified-dependencies.json",
+      "sha256": "db64e849a19165e8bbdf133a51fb067fd281c415e121d67878bf0d597883676d",
+      "bytes": 83839
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215723Z-launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12.log",
+            "sha256": "d6ace0782b51e6981990da453c097d1a18cbd1b84b6bb98d4eba31f14acd77a1",
+            "bytes": 75361
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "sedlex-07b88e36c220-obs-v1",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/freeze.json",
+          "sha256": "7857996d3c8c9571f2fdbfff6488bcef31921ce151b083de6988d50ce278be22",
+          "bytes": 44042
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/receipt.json",
+          "sha256": "753e9d4a2e98dd1cca77690508db963f887fcc7ef50167865fcebad534dba4e1",
+          "bytes": 20534
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 18.003318182192743,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v1/obs-results/build.log",
+          "sha256": "5790995ea6aa4ab9379a0b3da6b24eb9488b1f8bf9cc6c4dfa8ba12615fce4c7",
+          "bytes": 1632
+        }
+      },
+      {
+        "attempt": "sedlex-07b88e36c220-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+          "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+          "bytes": 44257
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+          "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+          "bytes": 21552
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 772.4921116791666,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/obs-results/build.log",
+          "sha256": "adc89b317f976d53c748a2bf533ab3b03775d7895e83d95e3bc1c93b56fd57e4",
+          "bytes": 67893
+        }
+      }
+    ],
+    "current": {
+      "attempt": "sedlex-07b88e36c220-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/freeze.json",
+        "sha256": "287a912e80b62cd265c75f98d4ccd415d981804d0649644ca1043ad10205f884",
+        "bytes": 44257
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/receipt.json",
+        "sha256": "9198af69d8bdd3064af6e0184edd8e661688466e4a9ce65236a44f6cc3d9b0e1",
+        "bytes": 21552
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 772.4921116791666,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-07b88e36c220-obs-v2/obs-results/build.log",
+        "sha256": "adc89b317f976d53c748a2bf533ab3b03775d7895e83d95e3bc1c93b56fd57e4",
+        "bytes": 67893
+      }
+    },
+    "comparison": "same_effective_root_reproduced",
+    "effective_root": "OCaml cmxa object ABI",
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "pyfftw-f4cf099743df",
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "role": "negative_calibration",
+    "candidate_key": "67d9d1c22b98f7f2ba84ba5e35422e7f3aa14ec57b730032ade8cf6a5e0d04c0",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/input/pyfftw_0.11.1-3ubuntu1.dsc",
+        "sha256": "f4cf099743df0289162a9b483b2aff93a764fd1a4d518441b771854a0ee0bc72",
+        "bytes": 1558
+      },
+      "attachments": [
+        {
+          "name": "pyfftw_0.11.1.orig.tar.gz",
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67",
+          "bytes": 144055
+        },
+        {
+          "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "sha256": "a4c7304ed9775da1878d25fed8a9076c6e52dec00b29efedb9ca1a93c27dc07a",
+          "bytes": 6996
+        }
+      ],
+      "full_tree_sha256": "8b6f8f395da807c43796a7ee045dcd3132f06a31b1654325fa0869d2a16b8891"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/attestation/source-identity.json",
+      "sha256": "3585adf85eed4be35b0bc8edd1a0c7d7b375fe8e8ae0528e51d785c6ef58920e",
+      "bytes": 21888
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/official-contract.json",
+      "sha256": "edcd5ca28368e38cee189e8d31b12ff1660ef867ec7b88c647fa72f4e387ab8a",
+      "bytes": 72252
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-f4cf099743df/verified-dependencies.json",
+      "sha256": "9d23a899875d928ebcfe6e2b46c5f55e89b840f57a52cbbda68a75cc4bc212e1",
+      "bytes": 95453
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "timeout",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-page-build-fragment.log",
+            "sha256": "98eab6e0b97321a5a5ac98d652f33765c9091c8883b3190753ce24b1be562cd5",
+            "bytes": 262144
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [],
+    "current": {
+      "status": "not_run",
+      "actual_package_build_reached": false
+    },
+    "comparison": "unknown",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "eegdev-e10fa28ff359",
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "role": "negative_calibration",
+    "candidate_key": "9637c9dee53de4992ac4815ef8eab68c8d4680d42d52648e741834e8681e9a6a",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/input/eegdev_0.2-8.1.dsc",
+        "sha256": "e10fa28ff359a7dd2a10e550f909d520eec172ec514391ef316c3b531471746a",
+        "bytes": 1285
+      },
+      "attachments": [
+        {
+          "name": "eegdev_0.2.orig.tar.bz2",
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+          "bytes": 687600
+        },
+        {
+          "name": "eegdev_0.2-8.1.debian.tar.xz",
+          "sha256": "396b7d5c56d3cd773b188bb3e54bd550fa3e850675447af40ba3c0207cebebf3",
+          "bytes": 11224
+        }
+      ],
+      "full_tree_sha256": "e602ef4aa8336618c04549ac3d6a527f9c2462962111c299088c44e97d14ad42"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/attestation/source-identity.json",
+      "sha256": "d6d08a5e2ef7d09b8019bbfa3d2393fcce9d78108171a4e1d97aa8c07fd3e02d",
+      "bytes": 79036
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/official-contract.json",
+      "sha256": "ec467c49016f348752782d90433d2b8146c4ce58e0c02fa14d97d3bdc0aa24a1",
+      "bytes": 66272
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-e10fa28ff359/verified-dependencies.json",
+      "sha256": "63696066d4212d2872bdec298fdeda88bbd92896b8179dd585ce3fec488b0f52",
+      "bytes": 87541
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17-page-build-fragment.log",
+            "sha256": "b82758f3d8e67f9bc23e29430863dd11265708cd918e0b3c1cfe5de7cf48265f",
+            "bytes": 120584
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "eegdev-e10fa28ff359-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/freeze.json",
+          "sha256": "0c898f4e54095a1b4c3ed3a453fe484ac1a13874afed4427391f15cb79d2f69e",
+          "bytes": 180370
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/receipt.json",
+          "sha256": "11ccd7353d5ce4d20f12eb9f836d0a6089a5bf0d2cca5b5691af25074c5256f5",
+          "bytes": 87606
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 506.834405859001,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/obs-results/build.log",
+          "sha256": "123dd17e72bf608249bf3bfb8c1e3fc83bacfe52b1d97ec0bea9f96c3b725507",
+          "bytes": 110697
+        }
+      }
+    ],
+    "current": {
+      "attempt": "eegdev-e10fa28ff359-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/freeze.json",
+        "sha256": "0c898f4e54095a1b4c3ed3a453fe484ac1a13874afed4427391f15cb79d2f69e",
+        "bytes": 180370
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/receipt.json",
+        "sha256": "11ccd7353d5ce4d20f12eb9f836d0a6089a5bf0d2cca5b5691af25074c5256f5",
+        "bytes": 87606
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 506.834405859001,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-e10fa28ff359-obs-v2/obs-results/build.log",
+        "sha256": "123dd17e72bf608249bf3bfb8c1e3fc83bacfe52b1d97ec0bea9f96c3b725507",
+        "bytes": 110697
+      }
+    },
+    "comparison": "same_effective_root_reproduced",
+    "effective_root": "locked Ubuntu dpkg buildflags / GCC incompatibility",
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "esbuild-1b9c13176910",
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "role": "negative_calibration",
+    "candidate_key": "d4b3dd4f6d3b5cce732643b2fb9cc0af3e250806f879783bcae5b152a040056f",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/input/golang-github-evanw-esbuild_0.14.25-1.dsc",
+        "sha256": "1b9c1317691005d7431c06e37e11855b1165efad28ac16f8a1cd24151c5ce88e",
+        "bytes": 1602
+      },
+      "attachments": [
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236",
+          "bytes": 1574314
+        },
+        {
+          "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "sha256": "a0fedd0b9bc4deb4a69047c1aa8b9d8b64fb08558c3bbf372469755d18426510",
+          "bytes": 9196
+        }
+      ],
+      "full_tree_sha256": "8e9338e3b505344898149d2493e49720f1e813130d2e65f6a4743f55af96144f"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/attestation/source-identity.json",
+      "sha256": "8a9124cf8cd5ed088584f43ddcab6e650a00590cc5d9fa08b86e1ace36fb50c0",
+      "bytes": 65601
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/official-contract.json",
+      "sha256": "931dfa3a6ecdd92c03f948aff681b9922893c0ac5a70379af9566318cf101d2e",
+      "bytes": 92527
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-1b9c13176910/verified-dependencies.json",
+      "sha256": "589884cf61be1ac0fb3c41c3492a53e1afd93b8ace9b2d2ad9766994330962f3",
+      "bytes": 123737
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290-build.log",
+            "sha256": "97f3b020699dcd1ad0ae1198c33601c1cda7c11b4c1f57ec8f31a5376b2d8a71",
+            "bytes": 133129
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [],
+    "current": {
+      "status": "not_run",
+      "actual_package_build_reached": false
+    },
+    "comparison": "unknown",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "sedlex-c2c5a80f32e8",
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "role": "negative_calibration",
+    "candidate_key": "f5872a90d7e34557149bf6ca9244589dc6260095b68c5663b79fba172f34bc0a",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/input/ocaml-sedlex_3.2-1build1.dsc",
+        "sha256": "c2c5a80f32e872d9b01818b5b7c8ad179023ed3f3e9eb04d6b51b725cb923138",
+        "bytes": 1538
+      },
+      "attachments": [
+        {
+          "name": "ocaml-sedlex_3.2.orig.tar.gz",
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d",
+          "bytes": 134560
+        },
+        {
+          "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "sha256": "00227f9622c394e90ac05cb99299eba2ad254786fc2d037e6e748aae8df4dd24",
+          "bytes": 4084
+        }
+      ],
+      "full_tree_sha256": "cc3f884829a53c96b5be8acfd4e09547838be9fe7166aad099c5401b412de5f5"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/attestation/source-identity.json",
+      "sha256": "adf9d166423342b5800c233590feec610f79c6045ebe394c7334305e336be28e",
+      "bytes": 16840
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/official-contract.json",
+      "sha256": "4279cedf087d0036c9c707023e7174c5d1a329a209240e96784cb93643d77616",
+      "bytes": 64387
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/sedlex-c2c5a80f32e8/verified-dependencies.json",
+      "sha256": "db64e849a19165e8bbdf133a51fb067fd281c415e121d67878bf0d597883676d",
+      "bytes": 83839
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261016T010744Z-d6e81be2",
+        "status": "failed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12-build.log",
+            "sha256": "4c9c57f235fef09c7737d730b1485ade62ef2b208f10bee77863b85bc1c1bae1",
+            "bytes": 74624
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "sedlex-c2c5a80f32e8-obs-v1",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/freeze.json",
+          "sha256": "4b04deeda495a527c07e488c1fd519af69aadea7f0f7006e37a8152c97101ed4",
+          "bytes": 44054
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/receipt.json",
+          "sha256": "38abe2ea805907483c96c8c00e0995949b79b172fe3727e82f6c6ac27fc2f227",
+          "bytes": 20533
+        },
+        "status": "environment_error",
+        "actual_package_build_reached": false,
+        "backend_seconds": 18.00419550994411,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v1/obs-results/build.log",
+          "sha256": "36a7a7d495266ab4fdd2f00e9c75ae172fbd229191c7cbd92c52a1c342e2878a",
+          "bytes": 1632
+        }
+      },
+      {
+        "attempt": "sedlex-c2c5a80f32e8-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/freeze.json",
+          "sha256": "229d4194b24999129f304badadc36d74fc1dfa14af1002de4ae07f4b9bc23e03",
+          "bytes": 44225
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/receipt.json",
+          "sha256": "339dde98e66856848ae4450590f089d2d0fd4cb3ec915aa70fae855b9b99affc",
+          "bytes": 21552
+        },
+        "status": "build_failed",
+        "actual_package_build_reached": true,
+        "backend_seconds": 769.5921455980279,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 0,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/obs-results/build.log",
+          "sha256": "13d9ae725646ff205f500b29d133f2a620a778489d022e3d6cb435726666f280",
+          "bytes": 67156
+        }
+      }
+    ],
+    "current": {
+      "attempt": "sedlex-c2c5a80f32e8-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/freeze.json",
+        "sha256": "229d4194b24999129f304badadc36d74fc1dfa14af1002de4ae07f4b9bc23e03",
+        "bytes": 44225
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/receipt.json",
+        "sha256": "339dde98e66856848ae4450590f089d2d0fd4cb3ec915aa70fae855b9b99affc",
+        "bytes": 21552
+      },
+      "status": "build_failed",
+      "actual_package_build_reached": true,
+      "backend_seconds": 769.5921455980279,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 0,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/sedlex-c2c5a80f32e8-obs-v2/obs-results/build.log",
+        "sha256": "13d9ae725646ff205f500b29d133f2a620a778489d022e3d6cb435726666f280",
+        "bytes": 67156
+      }
+    },
+    "comparison": "same_effective_root_reproduced",
+    "effective_root": "OCaml cma object ABI",
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  },
+  {
+    "candidate_id": "eegdev-cf30451d38f6",
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "role": "positive_regression_not_used_to_derive_config",
+    "candidate_key": "b8068de1d9f17058693609a9660d04cede54091812bfa76f34b8fd8da3b3b711",
+    "source": {
+      "dsc": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/input/eegdev_0.2-8.1.dsc",
+        "sha256": "cf30451d38f65c28673cf999c3ea6168d6a329ee497f402cb9012ee9e501cb14",
+        "bytes": 1285
+      },
+      "attachments": [
+        {
+          "name": "eegdev_0.2.orig.tar.bz2",
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714",
+          "bytes": 687600
+        },
+        {
+          "name": "eegdev_0.2-8.1.debian.tar.xz",
+          "sha256": "7d3f8a3f393f70bc5a80dc11c8df13e206ddf2dbc2361f5a05eeedf66eab14b1",
+          "bytes": 11464
+        }
+      ],
+      "full_tree_sha256": "7e309ff632969e91f918c768b00f82068b6626c828756cd6067e36c9e16a506b"
+    },
+    "source_identity_reference": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/attestation/source-identity.json",
+      "sha256": "ce797d47dc33921e33b12c449507dfeae3fdfb32fad58dff5ed3e68e711daef7",
+      "bytes": 79034
+    },
+    "strict_official_contract": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/official-contract.json",
+      "sha256": "ec467c49016f348752782d90433d2b8146c4ce58e0c02fa14d97d3bdc0aa24a1",
+      "bytes": 66272
+    },
+    "locked_dependency_evidence": {
+      "path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/eegdev-cf30451d38f6/verified-dependencies.json",
+      "sha256": "63696066d4212d2872bdec298fdeda88bbd92896b8179dd585ce3fec488b0f52",
+      "bytes": 87541
+    },
+    "historical_local": "success",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215606Z-launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17.log",
+            "sha256": "c8d0dd5b2126797f4f6f39e37598e83849bee3e483260604d1293643400ce067",
+            "bytes": 254431
+          }
+        ],
+        "evidence_grade": 1
+      }
+    ],
+    "attempts": [
+      {
+        "attempt": "eegdev-cf30451d38f6-obs-v2",
+        "freeze": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+          "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+          "bytes": 180380
+        },
+        "receipt": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+          "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+          "bytes": 90964
+        },
+        "status": "succeeded",
+        "actual_package_build_reached": true,
+        "backend_seconds": 544.7029326367192,
+        "source_identity_unchanged": true,
+        "locked_payloads_pre_post_verified": true,
+        "verified_artifact_count": 5,
+        "build_log": {
+          "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/obs-results/build.log",
+          "sha256": "d0f4dba05b67dec13833215760445807c607e6035c1d011476eb58ee6a06d6cf",
+          "bytes": 245249
+        }
+      }
+    ],
+    "current": {
+      "attempt": "eegdev-cf30451d38f6-obs-v2",
+      "freeze": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/freeze.json",
+        "sha256": "d65612b7ba8b0237abe8d20d836103fe4bcdb0d8be09433c9056b7c537528e46",
+        "bytes": 180380
+      },
+      "receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/receipt.json",
+        "sha256": "c6f0f868d0d9ae7f7c08453bedb4fab6da529628a8da80de00f00caacb830600",
+        "bytes": 90964
+      },
+      "status": "succeeded",
+      "actual_package_build_reached": true,
+      "backend_seconds": 544.7029326367192,
+      "source_identity_unchanged": true,
+      "locked_payloads_pre_post_verified": true,
+      "verified_artifact_count": 5,
+      "build_log": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/eegdev-cf30451d38f6-obs-v2/obs-results/build.log",
+        "sha256": "d0f4dba05b67dec13833215760445807c607e6035c1d011476eb58ee6a06d6cf",
+        "bytes": 245249
+      }
+    },
+    "comparison": "both_passed_test_scope_separate",
+    "effective_root": null,
+    "quality_review": "not re-adjudicated; independent from package build and official verdict",
+    "exact_environment_materials_complete": false,
+    "strict_release_changed": false
+  }
+]

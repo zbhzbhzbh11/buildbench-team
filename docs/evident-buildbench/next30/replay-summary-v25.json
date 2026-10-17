@@ -1,0 +1,42 @@
+{
+  "phase_complete": false,
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+  "selection_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+    "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+    "bytes": 641723
+  },
+  "run_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/run-freeze-v1.json",
+    "sha256": "54ac48e5acabd403348465b0a0ccf3b769e54545220db2ed4cd53aec8bb9c466",
+    "bytes": 3850
+  },
+  "result_file": "replay-candidates-v25.json",
+  "selected_cases": 5,
+  "selected_candidates": 9,
+  "completed_valid_candidate_verdicts": 5,
+  "completed_independent_cases": 3,
+  "completed_official_observations": 5,
+  "original_false_pass_candidates": 7,
+  "completed_original_false_pass_replays": 3,
+  "same_effective_root_correct_interceptions": 3,
+  "v2ray_original_misjudgment_resolved": true,
+  "positive_regression_passed": 1,
+  "prediction_accuracy_over_24_cases": null,
+  "no_models_or_uploads": true,
+  "budget": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+      "bytes": 1189488
+    },
+    "limit_cny": 100,
+    "spent_cny": "42.86559960",
+    "reserved_cny": "0",
+    "remaining_cny": "57.13440040",
+    "records": 2399,
+    "new_model_calls": 0
+  },
+  "execution_source_baseline": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+  "git_head_at_checkpoint": "45a9d24554906b6acc39c57364d617430c0cd03d"
+}

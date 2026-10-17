@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T04:52:02.723717+00:00",
+  "generated_at_utc": "2026-10-17T05:25:32.545612+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-next30-20261016T091107Z",
   "supersedes_scope_only": "v24 in-progress actual historical-candidate replays; v23 denominators and all environment/model release states preserved",
   "scope": "partial:3 official locked-local and6 local RISC-V verified-local-materialization;21 official environments blocked",
@@ -1414,6 +1414,22 @@
         ],
         "strict_release_unchanged": true,
         "substitute_environment_not_case_equivalence": true
+      },
+      "current_replay_v25": {
+        "candidates": [
+          {
+            "id": "pyfftw-fb720ac1b6cb",
+            "status": "running_package",
+            "comparison": "unknown"
+          },
+          {
+            "id": "pyfftw-f4cf099743df",
+            "status": "not_run",
+            "comparison": "unknown"
+          }
+        ],
+        "result_reference": "replay-candidates-v25.json",
+        "strict_release_unchanged": true
       }
     },
     {
@@ -2374,6 +2390,22 @@
         ],
         "strict_release_unchanged": true,
         "substitute_environment_not_case_equivalence": true
+      },
+      "current_replay_v25": {
+        "candidates": [
+          {
+            "id": "eegdev-e10fa28ff359",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced"
+          },
+          {
+            "id": "eegdev-cf30451d38f6",
+            "status": "succeeded",
+            "comparison": "both_passed_test_scope_separate"
+          }
+        ],
+        "result_reference": "replay-candidates-v25.json",
+        "strict_release_unchanged": true
       }
     },
     {
@@ -2516,6 +2548,22 @@
         ],
         "strict_release_unchanged": true,
         "substitute_environment_not_case_equivalence": true
+      },
+      "current_replay_v25": {
+        "candidates": [
+          {
+            "id": "esbuild-47d1c4226092",
+            "status": "preparing",
+            "comparison": "unknown"
+          },
+          {
+            "id": "esbuild-1b9c13176910",
+            "status": "not_run",
+            "comparison": "unknown"
+          }
+        ],
+        "result_reference": "replay-candidates-v25.json",
+        "strict_release_unchanged": true
       }
     },
     {
@@ -2653,6 +2701,17 @@
         ],
         "strict_release_unchanged": true,
         "substitute_environment_not_case_equivalence": true
+      },
+      "current_replay_v25": {
+        "candidates": [
+          {
+            "id": "core-b7bbe4302ecd",
+            "status": "succeeded",
+            "comparison": "both_passed_test_scope_separate"
+          }
+        ],
+        "result_reference": "replay-candidates-v25.json",
+        "strict_release_unchanged": true
       }
     },
     {
@@ -3309,6 +3368,22 @@
         ],
         "strict_release_unchanged": true,
         "substitute_environment_not_case_equivalence": true
+      },
+      "current_replay_v25": {
+        "candidates": [
+          {
+            "id": "sedlex-07b88e36c220",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced"
+          },
+          {
+            "id": "sedlex-c2c5a80f32e8",
+            "status": "build_failed",
+            "comparison": "same_effective_root_reproduced"
+          }
+        ],
+        "result_reference": "replay-candidates-v25.json",
+        "strict_release_unchanged": true
       }
     },
     {
@@ -5684,7 +5759,7 @@
       "bytes": 295
     }
   },
-  "continuation_note": "Local roundcompleted;0292of9 and010directed1of2 areseparate. Next offline hypotheses:retain attemptdiagnosis/actbeforestagnation,source-levelABIexports,completeSIKEarchguards,Rgenericloadroute,enabledMonodeps.21exactmaterialsremainblocked;officialactionsforbidden.",
+  "continuation_note": "v25 checkpoint: 3 negative candidates reproduce official roots, v2ray and related eegdev positive pass; esbuild corrected profile and pyfftw still running. Continue remaining local experiments. No model/upload.",
   "continuation_run": "/mnt/d/竞赛/build-bench/测试结果/evident-local010-targeted-20261017T032701Z",
   "phase2_tracks": {
     "A": {
@@ -6276,5 +6351,48 @@
     "model_calls": 0,
     "uploads": 0,
     "candidate_answers_used_by_agent": false
-  }
+  },
+  "current_replay_v25": {
+    "phase_complete": false,
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+    "selection_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+      "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+      "bytes": 641723
+    },
+    "run_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/run-freeze-v1.json",
+      "sha256": "54ac48e5acabd403348465b0a0ccf3b769e54545220db2ed4cd53aec8bb9c466",
+      "bytes": 3850
+    },
+    "result_file": "replay-candidates-v25.json",
+    "selected_cases": 5,
+    "selected_candidates": 9,
+    "completed_valid_candidate_verdicts": 5,
+    "completed_independent_cases": 3,
+    "completed_official_observations": 5,
+    "original_false_pass_candidates": 7,
+    "completed_original_false_pass_replays": 3,
+    "same_effective_root_correct_interceptions": 3,
+    "v2ray_original_misjudgment_resolved": true,
+    "positive_regression_passed": 1,
+    "prediction_accuracy_over_24_cases": null,
+    "no_models_or_uploads": true,
+    "budget": {
+      "ledger": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+        "sha256": "19c0390faf614e904f293dd6f9127f84c12182b9d7e8daacf97ffcf915b3cb3d",
+        "bytes": 1189488
+      },
+      "limit_cny": 100,
+      "spent_cny": "42.86559960",
+      "reserved_cny": "0",
+      "remaining_cny": "57.13440040",
+      "records": 2399,
+      "new_model_calls": 0
+    },
+    "execution_source_baseline": "cd07c73a4b4c9e75474a2625e385b3e9981b0329",
+    "git_head_at_checkpoint": "45a9d24554906b6acc39c57364d617430c0cd03d"
+  },
+  "current_replay_latest": "current_replay_v25"
 }

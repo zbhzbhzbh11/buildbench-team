@@ -1,5 +1,5 @@
 # 当前执行状态
 
-[实际重放v24（进行中）](status-v24.md) · [逐候选结果](replay-candidates-v24.json) · [历史v23](status-v23.md) · [handoff](handoff.json)。
+[实际重放v25（进行中）](status-v25.md) · [逐候选结果](replay-candidates-v25.json) · [handoff](handoff.json) · [历史v23](status-v23.md)。
 
-sedlex013已实际复现官网cma错误。其余重放、v2ray环境修正和正例回归继续进行。没有模型调用或上传，严格放行和历史统计不变。
+3份负例同根因拦截，v2ray和eegdev正例通过。esbuild与pyfftw继续执行；非最终交接。
