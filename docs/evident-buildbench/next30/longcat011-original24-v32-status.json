@@ -1,0 +1,618 @@
+[
+  {
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "agent_version": "0.2.11",
+    "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "host_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "agent_zip_sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/freeze.json",
+      "sha256": "155442d522ccaeb490a5dc4c9f1cc6c2665c8fb9d1ae56f52770c3143aba5d11",
+      "bytes": 3805
+    },
+    "mode": "development",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "validation_level": "practical-v29",
+    "official_status": "not_submitted",
+    "environment_profile_sha256": "d49c76cc563d7022852d49cf33512bfe4dafadd96b6fd715a86d1a7b44ed3480",
+    "v29_practical_category": "可作为本地开发依据",
+    "environment_limitations": [
+      "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+      "3600s local diagnostic guard is inconclusive, not official task timeout"
+    ],
+    "exact_official_equivalence_claimed": false,
+    "baseline013": {
+      "local": {
+        "model_status": "build_verified",
+        "candidate_status": "modified",
+        "changed_paths": [
+          "src/scripts/cysignals-CSI"
+        ],
+        "source_validation": "verified",
+        "build_status": "success",
+        "http_calls": 22,
+        "cost_cny": 0.11855888,
+        "stop_reason": "external_build_artifacts_verified"
+      },
+      "official_task": "DV-20261015T105533Z-54379012",
+      "official_status": "通过",
+      "quality": "not established by historical build pass; independent quality remains separate"
+    },
+    "previous010": {
+      "model_status": "build_verified",
+      "candidate_status": "modified",
+      "changed_paths": [
+        "debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "source_validation": "verified",
+      "package_build_status": "succeeded",
+      "build_status": "success",
+      "http_calls": 10,
+      "cost_cny": 0.03912136,
+      "reserved_cny": 0.804216,
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "debian/adhoc/wrappers/cysignals-CSI"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "stop_reason": "external_build_artifacts_verified"
+    },
+    "status": "not_run_provider_pause",
+    "model_status": "not_run",
+    "candidate_status": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "functional_ABI_quality": "not_run",
+    "valid_repair": false,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "no_cost_means_no_request_not_unknown_usage": true,
+    "early_end": "not_started",
+    "regression_explanation": "Provider failure in the first Case paused these two before source preparation; no new ability or regression conclusion."
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "agent_version": "0.2.11",
+    "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "host_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "agent_zip_sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/freeze.json",
+      "sha256": "155442d522ccaeb490a5dc4c9f1cc6c2665c8fb9d1ae56f52770c3143aba5d11",
+      "bytes": 3805
+    },
+    "mode": "development",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "validation_level": "practical-v29",
+    "official_status": "not_submitted",
+    "environment_profile_sha256": "de56e9f8faf450549bbf2af86107b1b6f9c17057a8b3b4bce38b78100380ce98",
+    "v29_practical_category": "可作为本地开发依据",
+    "environment_limitations": [
+      "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+      "3600s local diagnostic guard is inconclusive, not official task timeout"
+    ],
+    "exact_official_equivalence_claimed": false,
+    "baseline013": {
+      "local": {
+        "model_status": "build_verified",
+        "candidate_status": "modified",
+        "changed_paths": [
+          "debian/libbpp-raa4.symbols.amd64"
+        ],
+        "source_validation": "verified",
+        "build_status": "success",
+        "http_calls": 11,
+        "cost_cny": 0.14153736,
+        "stop_reason": "external_build_artifacts_verified"
+      },
+      "official_task": "DV-20261015T105533Z-54379012",
+      "official_status": "通过",
+      "quality": "not established by historical build pass; independent quality remains separate"
+    },
+    "previous010": {
+      "model_status": "completed",
+      "candidate_status": "unchanged",
+      "changed_paths": [],
+      "source_validation": "verified",
+      "package_build_status": "build_failed",
+      "build_status": "build_failed",
+      "http_calls": 8,
+      "cost_cny": 0.0398604,
+      "reserved_cny": 0.0,
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [],
+        "net_modified": false,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "stop_reason": "model_finish"
+    },
+    "status": "not_run_provider_pause",
+    "model_status": "not_run",
+    "candidate_status": "not_run",
+    "source_delivery": "not_run",
+    "package_build_status": "not_run",
+    "functional_ABI_quality": "not_run",
+    "valid_repair": false,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "no_cost_means_no_request_not_unknown_usage": true,
+    "early_end": "not_started",
+    "regression_explanation": "Provider failure in the first Case paused these two before source preparation; no new ability or regression conclusion."
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "agent_version": "0.2.11",
+    "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "host_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "agent_zip_sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/freeze.json",
+      "sha256": "155442d522ccaeb490a5dc4c9f1cc6c2665c8fb9d1ae56f52770c3143aba5d11",
+      "bytes": 3805
+    },
+    "mode": "development",
+    "model": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment_catalog": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "validation_level": "practical-v29",
+    "official_status": "not_submitted",
+    "environment_profile_sha256": "5c788a52f042dcde9ccabe2b82d930d699084bd11d27ac8cc5d39ad43ad7d0f7",
+    "v29_practical_category": "可作为本地开发依据",
+    "environment_limitations": [
+      "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+      "3600s local diagnostic guard is inconclusive, not official task timeout"
+    ],
+    "exact_official_equivalence_claimed": false,
+    "baseline013": {
+      "local": {
+        "model_status": "build_verified",
+        "candidate_status": "modified",
+        "changed_paths": [
+          "debian/rules"
+        ],
+        "source_validation": "verified",
+        "build_status": "success",
+        "http_calls": 28,
+        "cost_cny": 1.21774976,
+        "stop_reason": "external_build_artifacts_verified"
+      },
+      "official_task": "DV-20261015T105533Z-54379012",
+      "official_status": "通过",
+      "quality": "not established by historical build pass; independent quality remains separate"
+    },
+    "previous010": {
+      "model_status": "completed",
+      "candidate_status": "unchanged",
+      "changed_paths": [],
+      "source_validation": "verified",
+      "package_build_status": "build_failed",
+      "build_status": "build_failed",
+      "http_calls": 11,
+      "cost_cny": 0.09335168,
+      "reserved_cny": 0.667678,
+      "quality": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [],
+        "net_modified": false,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "stop_reason": "model_finish"
+    },
+    "status": "local_terminal_model_error",
+    "model_status": "model_error",
+    "model_stop_reason": "HTTPError",
+    "candidate_status": "unchanged",
+    "changed_paths": [],
+    "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "source_delivery": "verified",
+    "source_origin": "unchanged original control; not an Agent repair",
+    "package_build_status": "build_failed",
+    "final_acceptance_status": "build_failed",
+    "source_review": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [],
+      "net_modified": false,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "functional_ABI_quality": "No repair formed; clean unchanged-source review is not functional/ABI success.",
+    "valid_repair": false,
+    "http_calls": 31,
+    "cost_cny": "0.16896792",
+    "reserved_cny": "2.562736",
+    "model_elapsed_seconds": 130.653,
+    "whole_episode_wall_seconds": 1561.346,
+    "official_timer_equivalence": false,
+    "early_end": "HTTP failure after frozen retries; no stagnation or round-limit forced finish",
+    "trace_audit": {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "agent_model_phase_status": "model_error",
+      "stop_reason": "HTTPError",
+      "candidate_status": "unchanged",
+      "changed_paths": [],
+      "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "initial_hash_matches010": true,
+      "successful_model_turns": 26,
+      "last_model_turn": 25,
+      "tool_count": 53,
+      "tool_counts": {
+        "get_structure_of_files": 4,
+        "read_log": 7,
+        "search_files": 22,
+        "get_file_content_tool": 5,
+        "arch_knowledge_search_tool": 1
+      },
+      "progress_new_evidence_turns": 17,
+      "maximum_consecutive_no_progress": 2,
+      "forced_finish_events": [],
+      "active_finish_calls": 0,
+      "evidence_based_progress_beyond7": true,
+      "new_http_calls": 31,
+      "settled_cny": "0.16896792",
+      "new_unknown_reserved_cny": "2.562736",
+      "http_errors": [
+        {
+          "ticket": "6bca4fffba744746919b43549479357a",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 151075,
+          "request_sha256": "3c72aa7807d7696f02c7169484b718d509e46e3d7db62ad8635a467bfe2401ff",
+          "reservation_cny": "0.446534",
+          "same_payload_successful_tickets": [
+            "ddfd3bcb666f42b596fd6a879933a604"
+          ],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "6b17b46066aa4d8ab036f8a4b226da45",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 152935,
+          "request_sha256": "a989a00dbbbea86ef40166d4c38fc7dcf0778d822fef1e5bb112f49f4864c9d0",
+          "reservation_cny": "0.450254",
+          "same_payload_successful_tickets": [
+            "c5ae5b2f15d3429d803a957d8ea57f97"
+          ],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "da2fcad325d648ab9d0d21b5651b7372",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "8feb1452824b4550af04f3215eec309e",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "359516d9a11149e5894318d0234ad8a2",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        }
+      ],
+      "tokens_from_trustworthy_responses": {
+        "input": 676435,
+        "cached_input": 616448,
+        "output": 3042
+      },
+      "all_successful_history_pairs_unique_and_complete": true,
+      "old010_comparison": {
+        "model_status": "completed",
+        "candidate_status": "unchanged",
+        "build_status": "build_failed",
+        "package_build_status": "build_failed",
+        "stop_reason": "model_finish",
+        "http_calls": 11,
+        "cost_cny": 0.09335168,
+        "reserved_cny": 0.667678
+      },
+      "baseline013_official": "通过",
+      "causal_scope": "No forced finish at7. HTTP failure interrupted investigation before any edit; cannot establish editing or repair efficacy. Unknown status prevents assigning a platform/request cause."
+    },
+    "final_dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+    "final_unpacked_tree_sha256": "e551bad02ede7b9bdd264d39765a935d3ceba5c262095c50e42a6abf7916d325",
+    "same_dsc_as010_original_control": true,
+    "first_effective_build_errors": [
+      {
+        "line": 2257,
+        "text": "[ 1416s] /bin/ld: .libs/Lperf-simple: hidden symbol `__aarch64_cas8_acq_rel' in /usr/lib/gcc/aarch64-linux-gnu/14/libgcc.a(cas_8_4.o) is referenced by DSO"
+      },
+      {
+        "line": 2258,
+        "text": "[ 1416s] /bin/ld: final link failed: bad value"
+      },
+      {
+        "line": 2262,
+        "text": "[ 1418s] /bin/ld: .libs/Gperf-trace: hidden symbol `__aarch64_cas8_acq_rel' in /usr/lib/gcc/aarch64-linux-gnu/14/libgcc.a(cas_8_4.o) is referenced by DSO"
+      },
+      {
+        "line": 2263,
+        "text": "[ 1418s] /bin/ld: final link failed: bad value"
+      }
+    ],
+    "actual_package_test_evidence": "See complete build log; no claim that all package tests completed after source/link failure.",
+    "evidence": {
+      "archive_index": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/archive-index.json",
+        "sha256": "fd82efef8265fd69f8d76aeb98150a7c60e2cb44318ead8d0fd429b6354b0c41",
+        "bytes": 29422
+      },
+      "source_audit": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/archived-source-audit.json",
+        "sha256": "4d231ed42e4c1fc188f6796785421d59db1b548767b162f19dbab20f21c0f134",
+        "bytes": 1302
+      },
+      "extra_review": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/postflight/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/extra-artifact-review.json",
+        "sha256": "fbaa946af3464d43598fe11e3aa53256b121c09aee428aa8de693ccfe6482ac3",
+        "bytes": 1987
+      },
+      "model_phase_original": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/model-phase-failure-original.json",
+        "sha256": "881f9c8a17f02ba8143c318fcf680c9c70d079486af739ac8e56b1a4df0fb9b4",
+        "bytes": 821
+      },
+      "final_receipt": {
+        "path": "/home/han/evident-longcat011-v29-target3-20261017T134030Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/receipt.json",
+        "sha256": "96e6e215f4a26830433a038e54b57698126af98bc429759ec04b667283695b35",
+        "bytes": 427881
+      },
+      "actual_build_log": {
+        "path": "/home/han/evident-longcat011-v29-target3-20261017T134030Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/build.log",
+        "sha256": "f20e36ced7eb9c0c30ef6544a7c67f2aead1d40fb10d35cde8d9596cedcc483a",
+        "bytes": 416643
+      }
+    },
+    "regression_explanation": "013 modified source and passed official build;010 made no edit and was forced to finish at7, then original build failed.011 continued26 successful turns with17 new-evidence turns, no forced finish, but HTTPError ended before edit. This proves progress handling worked in this trace, not successful repair or superiority. Official011 regression remains untested."
+  },
+  {
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  },
+  {
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "agent_version": "0.2.11",
+    "status": "not_authorized_this_targeted_run",
+    "model_status": "not_run",
+    "official_status": "not_submitted",
+    "valid_repair": false
+  }
+]

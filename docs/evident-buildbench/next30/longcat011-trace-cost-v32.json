@@ -1,0 +1,124 @@
+{
+  "at_utc": "2026-10-17T14:09:08.800388+00:00",
+  "cases": [
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "agent_model_phase_status": "model_error",
+      "stop_reason": "HTTPError",
+      "candidate_status": "unchanged",
+      "changed_paths": [],
+      "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "initial_hash_matches010": true,
+      "successful_model_turns": 26,
+      "last_model_turn": 25,
+      "tool_count": 53,
+      "tool_counts": {
+        "get_structure_of_files": 4,
+        "read_log": 7,
+        "search_files": 22,
+        "get_file_content_tool": 5,
+        "arch_knowledge_search_tool": 1
+      },
+      "progress_new_evidence_turns": 17,
+      "maximum_consecutive_no_progress": 2,
+      "forced_finish_events": [],
+      "active_finish_calls": 0,
+      "evidence_based_progress_beyond7": true,
+      "new_http_calls": 31,
+      "settled_cny": "0.16896792",
+      "new_unknown_reserved_cny": "2.562736",
+      "http_errors": [
+        {
+          "ticket": "6bca4fffba744746919b43549479357a",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 151075,
+          "request_sha256": "3c72aa7807d7696f02c7169484b718d509e46e3d7db62ad8635a467bfe2401ff",
+          "reservation_cny": "0.446534",
+          "same_payload_successful_tickets": [
+            "ddfd3bcb666f42b596fd6a879933a604"
+          ],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "6b17b46066aa4d8ab036f8a4b226da45",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 152935,
+          "request_sha256": "a989a00dbbbea86ef40166d4c38fc7dcf0778d822fef1e5bb112f49f4864c9d0",
+          "reservation_cny": "0.450254",
+          "same_payload_successful_tickets": [
+            "c5ae5b2f15d3429d803a957d8ea57f97"
+          ],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "da2fcad325d648ab9d0d21b5651b7372",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "8feb1452824b4550af04f3215eec309e",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        },
+        {
+          "ticket": "359516d9a11149e5894318d0234ad8a2",
+          "error": {
+            "type": "HTTPError",
+            "usage": "unknown_reservation_retained"
+          },
+          "request_bytes": 205466,
+          "request_sha256": "1a0b50b10045bbed44053a7309ff4ebd5298b895e97ff7292b08354a4c4bb61a",
+          "reservation_cny": "0.555316",
+          "same_payload_successful_tickets": [],
+          "http_status": "not_recorded_by_frozen_provider",
+          "usage": "unknown; full reservation retained"
+        }
+      ],
+      "tokens_from_trustworthy_responses": {
+        "input": 676435,
+        "cached_input": 616448,
+        "output": 3042
+      },
+      "all_successful_history_pairs_unique_and_complete": true,
+      "old010_comparison": {
+        "model_status": "completed",
+        "candidate_status": "unchanged",
+        "build_status": "build_failed",
+        "package_build_status": "build_failed",
+        "stop_reason": "model_finish",
+        "http_calls": 11,
+        "cost_cny": 0.09335168,
+        "reserved_cny": 0.667678
+      },
+      "baseline013_official": "通过",
+      "causal_scope": "No forced finish at7. HTTP failure interrupted investigation before any edit; cannot establish editing or repair efficacy. Unknown status prevents assigning a platform/request cause."
+    }
+  ],
+  "ledger_prefix_retained": true,
+  "no_model_calls_in_audit": true,
+  "no_cancellation_or_retry": true
+}

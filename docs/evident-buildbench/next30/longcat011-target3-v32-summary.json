@@ -1,0 +1,61 @@
+{
+  "generated_at_utc": "2026-10-17T14:09:09.666163+00:00",
+  "phase": "v32 targeted3 paused after Provider error",
+  "agent_version": "0.2.11",
+  "experimental": true,
+  "authorized_cases": 3,
+  "episode_attempted": 1,
+  "local_workflow_terminal": 1,
+  "model_completed_successfully": 0,
+  "model_transport_errors": 1,
+  "not_run_due_to_provider_pause": 2,
+  "valid_repairs": 0,
+  "source_candidate_changed": 0,
+  "package_build_succeeded": 0,
+  "full3_evaluation_complete": false,
+  "original24_evaluation_complete": false,
+  "official_results_this_freeze": 0,
+  "new011_remaining_unrun": 23,
+  "old010_remaining19_unchanged": true,
+  "timeout_scope_clarification": {
+    "protocol": "Known from v29 official material: new Development Validation4h includes preparation; old tasks retain saved budgets.",
+    "local": "3600s diagnostic guard and14400s child setting are retained. Whole Agent episode includes model time and is not the official DV clock. Local equivalence not established; raw receipts are preserved."
+  },
+  "official_model_calls": 0,
+  "official_uploads": 0,
+  "Hosted_Smoke": 0,
+  "no_case_restarted": true,
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/freeze.json",
+    "sha256": "155442d522ccaeb490a5dc4c9f1cc6c2665c8fb9d1ae56f52770c3143aba5d11",
+    "bytes": 3805
+  },
+  "budget": {
+    "limit_cny": "100",
+    "spent_cny": "44.82699152",
+    "reserved_cny": "8.344302",
+    "available_cny": "46.82870648",
+    "new_settled_cny": "0.16896792",
+    "new_unknown_reserved_cny": "2.562736",
+    "original_unknown_reserved_cny": "5.781566",
+    "new_http_calls": 31,
+    "ledger_sha256": "0840a1449b7f9282f3cb1a62b37a0ff9a16ec9c65a48fcae4fa949af4a7d6689",
+    "provider_invoice_not_available": true
+  },
+  "next_trigger": "Stop after preserving this failed episode. Need HTTP diagnostic/availability evidence and explicit user resume before remaining two paid Cases. No automatic retry of libunwind.",
+  "promotion": "not_verified; no baseline replacement or superiority claim. Original24 official>=14 and per-old-success regressions plus independent quality still required.",
+  "future_expansion": "Only identical freeze may retain these observed results in a later explicitly authorized24; only1 episode exists so far. Do not replace its first failure with best-of reruns.",
+  "branch_instruction": {
+    "experiment_branch": "experiment/evident-0.2.11-longcat-target3",
+    "baseline_branch": "evident-baseline",
+    "baseline_agent_version": "0.1.3",
+    "baseline_agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "baseline_restore_scope": "agents/evident-buildbench only, including matching metadata/README/tests; preserve other tools and records",
+    "restoration_state": "planned after preserving this experiment commit; final verified receipt follows separately",
+    "source_identity": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/baseline013-source-identity-v32.json",
+      "sha256": "589a3e8907b4d6ecf4bfecb31769cabbcdef84c2d6d74fb6e81867742c6751a8",
+      "bytes": 3719
+    }
+  }
+}
