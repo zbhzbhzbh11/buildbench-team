@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T15:25:28.038100+00:00",
+  "generated_at_utc": "2026-10-17T15:45:17.424288+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -10203,11 +10203,11 @@
     "current010_smoke": "not_run_forbidden_this_round"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek011-v29-target3-20261017T142104Z/agent-0.2.11.zip",
-    "sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
-    "bytes": 28566
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/agent-0.2.12.zip",
+    "sha256": "65d6308dea923846cf2cba304bebcd09089b819ff17c689acfb7d9a5c2e2e3c9",
+    "bytes": 30292
   },
-  "current_agent_note": "Active experimental checkout is0.2.11 with this DeepSeek diagnostic result. evident-baseline stays exact historical0.1.3+LongCat at31e7d00. No promotion or official qualification claimed.",
+  "current_agent_note": "Active experimental checkout0.2.12 offline only. No newly repaired real Case. evident-baseline remains exact0.1.3+LongCat31e7d00; baseline untouched.",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -10534,7 +10534,7 @@
     ],
     "no_automatic_new_upload_or_paid_run": true
   },
-  "current_execution_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+  "current_execution_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
   "feedback_deliverables": {
     "archive": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/organizer-feedback-v18-corrected.zip",
@@ -10677,7 +10677,7 @@
       "reference": "replay-candidates-v27.json"
     }
   ],
-  "current_execution_source_commit_scope": "Actual v34 execution of frozenAgent011/host28b98ee; active baseline branch013 is a separate binding under active_branch_policy.",
+  "current_execution_source_commit_scope": "Offline tests and ZIP source only; last paid3-Case execution still0.2.11/28b98ee under latest_provider_diagnostic.",
   "new_code_candidate_010": {
     "package_identity": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
@@ -11831,37 +11831,26 @@
     "does_not_resume_paused_work": true
   },
   "current_offline_agent_experiment": {
-    "version": "0.2.11",
-    "source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
-    "status": "experimental",
+    "version": "0.2.12",
+    "state": "offline_complete_paid_paused",
     "freeze": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-freeze-v31.json",
-      "sha256": "70ac2d9568683f88d2a4cb103ab35056c403774ff2ea337daec4b8c4786fbeb5",
-      "bytes": 5232
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent012-freeze-v35.json",
+      "sha256": "94df83bd669abee2bacccfad0ac5feedfdeb6adaca1e85a5bd6806db257e6ec1",
+      "bytes": 4408
     },
     "validation": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent011-validation-v31.json",
-      "sha256": "c1a63eee5df4ba51c1c0cd842b7af5f746218ac8cccd571cbd6f6c64c3021ddc",
-      "bytes": 12157
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent012-validation-v35.json",
+      "sha256": "eed4e3ef9dca9d7e54a1ad8045d2f048aac77f51d4994cd872c5b4c4d1cd0262",
+      "bytes": 4427
     },
-    "targeted_regression_plan": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/agent011-regression-plan-v31.json",
-      "sha256": "58c40a5b78bbbf996c99debe45dff42b58e2d8746de4d2cef16055fab9de9e05",
-      "bytes": 13256
-    },
-    "fee_audit": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat-http-unknown-usage-v31.json",
-      "sha256": "51510d3b32349fbb841833e236cb6f76f4e8a494aa91f8b487ab2d53b7472ddc",
-      "bytes": 17528
-    },
-    "paid_queue_state": "user_paused",
-    "paid_tests_run": 0,
-    "official_results": 0,
-    "promote_baseline": false,
-    "next_action": "Stop. Wait for explicit user authorization to resume paid tests; retain old010 paused episode results."
+    "diagnosis": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/offline-agent012-diagnosis-v35.json",
+      "sha256": "aeee1136ca0c6832fb87f6ad387ee62a0cc435dd2348d65aa3e9eb16566149d1",
+      "bytes": 3389
+    }
   },
-  "latest_handoff_version": "v34",
-  "latest_instruction_precedence": "v34 current scope and evaluation override historical permission fields; DeepSeek exception applies only to this diagnostic, not future LongCat baseline policy.",
+  "latest_handoff_version": "v35",
+  "latest_instruction_precedence": "v35 only free offline diagnosis/fix/mock regression. No true model, website, smoke, old queue or baseline replacement.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
     "remaining_two": "not started; need diagnostic evidence and explicit resume",
@@ -12014,11 +12003,11 @@
     "paid_queue": "paused",
     "scope": "Only Agent directory restored; tools and historical acceptance records retained. v32 actual execution freeze is not changed by branch restoration.",
     "current_experiment": {
-      "branch": "experiment/evident-0.2.11-deepseek-target3",
-      "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
-      "host_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
-      "provider": "DeepSeek diagnostic; not formal baseline",
-      "paid_queue": "stopped after scoped run"
+      "branch": "experiment/evident-0.2.12-offline-diagnosis",
+      "agent_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+      "agent_version": "0.2.12",
+      "provider": "offline only; future LongCat baseline",
+      "paid_queue": "paused pending explicit authorization"
     }
   },
   "latest_provider_diagnostic": {
@@ -12114,5 +12103,15 @@
     },
     "current_agent_note": "Current evident-baseline Agent exactly restored to historical0.1.3+LongCat source6df2b0a. 0.2.11 code and partial paid results remain experimental on separate branch. No new official qualification or superiority claimed.",
     "current_execution_source_commit_scope": "28b98ee identifies the already completed v32 model execution, not the active baseline Agent checkout. Active Agent source is specified by active_branch_policy."
+  },
+  "prior_top_level_agent_binding_before_v35": {
+    "current_agent_package": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek011-v29-target3-20261017T142104Z/agent-0.2.11.zip",
+      "sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+      "bytes": 28566
+    },
+    "current_agent_note": "Active experimental checkout is0.2.11 with this DeepSeek diagnostic result. evident-baseline stays exact historical0.1.3+LongCat at31e7d00. No promotion or official qualification claimed.",
+    "current_execution_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "current_execution_source_commit_scope": "Actual v34 execution of frozenAgent011/host28b98ee; active baseline branch013 is a separate binding under active_branch_policy."
   }
 }

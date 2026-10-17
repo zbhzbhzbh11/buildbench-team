@@ -1,0 +1,59 @@
+{
+  "source_baseline": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "source_old_experiment": "28b98eea9399beab70b632bce1416e50a652c93a",
+  "source_new_experiment": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "historical_official_run": "DV-20261015T105533Z-54379012",
+  "current_official_or_model_results": false,
+  "libunwind": {
+    "old_successful_edit_turn_zero_based": 22,
+    "old_build_check_turn": 27,
+    "new_readonly_turns_before_forced_close": 30,
+    "new_actual_edits": 0,
+    "new_stop_reason": "forced_finish_round_limit",
+    "initial_log_sha_equal_across_old_new": true,
+    "initial_log_sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b",
+    "observed_gap": "Fresh observations continuously reset stagnation, so the existing five-stagnant-turn reminder never steers investigation toward a bounded experiment. This policy gap also exists in0.1.3; it is not a newly introduced seven-turn regression.",
+    "fix": "Advisory checkpoints after10/20 turns of an unedited attempt, retaining all safe tools and the30-turn bound.",
+    "limits": "Model decision variability, prompt, context and environment also changed. Offline reactive-provider probes establish control flow, not a real regenerated fix or an isolated model-causal conclusion."
+  },
+  "libbpp_raa": {
+    "old_package_and_official_build": "passed",
+    "old_independent_ABI": "review_required",
+    "old_fix_deleted_symbol_requirements": 4,
+    "new_build_feedbacks": 3,
+    "new_missing_counts": [
+      3,
+      4,
+      3
+    ],
+    "observed_compiler_change": "011 attempts1/3 add CMAKE_CXX_STANDARD11 and compile with -std=gnu++11; attempt2 restores original source and symbols. None matches the old successful final source exactly.",
+    "observed_gap": "Editor accepts destructive symbols changes although host marks symbol_coverage_changed; package failure and ABI hold remain separate. An untested language-standard hypothesis also changed emitted symbols.",
+    "fix": "Both full-file and atomic edit routes refuse changing/removing existing symbols, tags or minimum versions before writing. New exports remain allowed.",
+    "limits": "New guard prevents requirement bypass, not proof of an ABI-preserving solution. No guessed compiler setting or historical patch is inserted."
+  },
+  "log_diagnostics": {
+    "old_libunwind_first_match": 2178,
+    "new_libunwind_diagnostic": 2177,
+    "old_raa_initial_warning_match": 817,
+    "new_raa_initial_diagnostic": 1047,
+    "new_raa_feedback_diagnostics": [
+      597,
+      596,
+      597
+    ],
+    "limits": "Heuristic diagnostic candidates only; ignored dependency probes and test failures can occur even in a package-pass log. Original text and candidate-bound feedback decide results, not the first_error hint."
+  },
+  "forensic_index": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/trajectory-forensics.json",
+    "sha256": "e5c5b14e82aa2049724592939ed6fa7e8b1c4e110834a9caad89798e9f32b578",
+    "bytes": 18570
+  },
+  "archive_readonly_fixture": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/agents/evident-buildbench/tests/fixtures/diagnosis-v34-readonly.json",
+    "sha256": "e6de459cfe408163fa26e59550732b922b91bf54c40699d82876e5f557db8635",
+    "bytes": 292141
+  },
+  "historical_answer_injected": false,
+  "real_model_calls": 0,
+  "real_case_repair_episodes": 0
+}

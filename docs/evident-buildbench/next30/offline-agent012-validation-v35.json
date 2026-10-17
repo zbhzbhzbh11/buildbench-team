@@ -1,0 +1,107 @@
+{
+  "created_at_utc": "2026-10-17T15:45:17.424288+00:00",
+  "source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "tests": {
+    "agent_python312": {
+      "kind": "agent",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 124,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/agent-wsl-final.log"
+    },
+    "agent_python311_network_none": {
+      "kind": "agent",
+      "python": "3.11.9 (main, Sep  4 2024, 23:15:21) [GCC 12.2.0]",
+      "tests_run": 124,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/evidence/agent-python311-final.log"
+    },
+    "host_python312": {
+      "kind": "host",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 138,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        [
+          "test_offline_provider_edit_export_build_and_bundle_share_the_exact_source (test_delivery_integration.FullDelivery.test_offline_provider_edit_export_build_and_bundle_share_the_exact_source)",
+          "real tiny Docker delivery loop"
+        ],
+        [
+          "test_wrong_image_architecture_is_rejected_without_building (test_locked_builder.Locked.test_wrong_image_architecture_is_rejected_without_building)",
+          "real immutable Docker image architecture check"
+        ],
+        [
+          "test_old_cached_repo_and_artifacts_do_not_replace_current_candidate (test_validator.CachedBuild.test_old_cached_repo_and_artifacts_do_not_replace_current_candidate)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ],
+        [
+          "test_unprivileged_build_helpers_can_read_candidate_source (test_validator.CachedBuild.test_unprivileged_build_helpers_can_read_candidate_source)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ]
+      ],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/host-wsl.log"
+    },
+    "delivery_integration": {
+      "tests": 1,
+      "passed": true,
+      "log": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/delivery-integration.log",
+        "sha256": "a07e86b0c550490f244604d134ce62b2b701e06251caff20300cf1fc9dd25c37",
+        "bytes": 293
+      },
+      "scope": "Fake Provider -> guarded edit -> final DSC attachments -> clean unpack -> real tiny build and artifact checks -> bundle; altered artifact refused. Not a real Case repair."
+    }
+  },
+  "new_regression_tests": 15,
+  "new_regression_scope": "Archived readonly libunwind/raa prefixes; synthetic action/checkpoint/correction; symbols preservation; diagnostic selection. No repair capability claim.",
+  "red_before_fixes": {
+    "initial9_tests_failures": 8,
+    "old011_control12_tests_failure_records_including_subtests": 11,
+    "additional_log_review15_tests_before_last_fix_failures": 2,
+    "logs": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/red-diagnosis-tests.log",
+        "sha256": "f0787f1131e04b95de866a1cd6ba9be0bdfa9633f44d307b5fbc7c00006fb90e",
+        "bytes": 7504
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/old011-new-regressions-red.log",
+        "sha256": "c9372ebe65ed17779b25059376641f05eb2caba70266f0f7ef60bebb44514cbf",
+        "bytes": 10802
+      },
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/red-log-review.log",
+        "sha256": "51c9efa889fd43a878c9a27eddcad6e2b35f00d1e6b5cb247d224f6978580f6d",
+        "bytes": 3909
+      }
+    ]
+  },
+  "sdk_check_package": [
+    {
+      "operation": "check",
+      "exit_code": 0
+    },
+    {
+      "operation": "package",
+      "exit_code": 0
+    }
+  ],
+  "package_git_clean_unpack_match": true,
+  "model_calls": 0,
+  "official_uploads": 0,
+  "ledger_unchanged": true,
+  "evidence_root": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35",
+  "author_self_review_only": true,
+  "windows_native_not_requalified": "Existing v31 Windows limitations retained; supported managed Linux Python3.11 tested."
+}

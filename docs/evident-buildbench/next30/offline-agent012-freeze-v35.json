@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-17T15:45:17.424288+00:00",
+  "status": "experimental_offline_only",
+  "agent_version": "0.2.12",
+  "source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "host_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "host_code_changed": false,
+  "branch": "experiment/evident-0.2.12-offline-diagnosis",
+  "package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/agent-0.2.12.zip",
+    "sha256": "65d6308dea923846cf2cba304bebcd09089b819ff17c689acfb7d9a5c2e2e3c9",
+    "bytes": 30292
+  },
+  "submission_files": {
+    "README.md": "52f44ff3bbfa4c142ed9cb75f610123f1c9c013965eb5b2928ad6053eb22ab4c",
+    "agent.yaml": "d159e8b9768b5652e71ebefea781827a61dc5f293f8ff4c544af16f0538c0616",
+    "requirements.lock": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+    "src/LICENSE": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25",
+    "src/__init__.py": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+    "src/architectures.py": "9a311cbdcc631826eff19693c4a179185e16c9ab4ab65c827e48210bf88daa7a",
+    "src/budget.py": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+    "src/case_adapter.py": "4fed15e1c567298aa08ba6372f1b652d13cbb7fd68399e8da140225dc71e1f98",
+    "src/controller.py": "97eecd4b342c040b51bff625a6d990411435e71a8f39f04f7ed81bc27b17e79e",
+    "src/deadline.py": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+    "src/debian_tools.py": "62a7f2aee5a5f2a985c0a67cfd38c51de5141f05582141f1103441f2719db393",
+    "src/evidence.py": "12d3fd7d4a52976131a4d2308bc2a8e8a396e3fdbb30ea831a5457de76c7d546",
+    "src/feedback.py": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+    "src/file_tools.py": "02c160704459781f301479a632fa78bde1cd44a648d44488c8800f0cc1057481",
+    "src/hosted_chat.py": "b7a6535363632136c14ef62c890a72b056f3d35c9fe8fb2db5d813de6d30949d",
+    "src/main.py": "cf0f31149618589f793abeb4f53582174e9466f968183ebd8aa8b2e0dccb0c1b",
+    "src/prompt.txt": "4b42192240ca79385e59a2dfa21b9ab140d87331b0a972aba9d8b449369ee173",
+    "src/provider.py": "509ffb5329ce80e611211dba640d6042d81b857a975327928630d5251602452a"
+  },
+  "package_identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-offline012-20261017-v35/package-identity.json",
+    "sha256": "65371cdf2669e8a6986a050848c5b47021565898747a73008fdf90d3ddb1e236",
+    "bytes": 2510
+  },
+  "prompt_sha256": "4b42192240ca79385e59a2dfa21b9ab140d87331b0a972aba9d8b449369ee173",
+  "tools_controller_sha256": "97eecd4b342c040b51bff625a6d990411435e71a8f39f04f7ed81bc27b17e79e",
+  "v29_cases": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/precheck24-cases-v29.json",
+    "sha256": "80ca291d8f49a0d5c860e45bc02f826682d566316ac1f2c68a757adcb8b6bb1c",
+    "bytes": 884192
+  },
+  "v29_environments": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/precheck24-environments-v29.json",
+    "sha256": "2c26cbd04c28950c37e5758cf2cf2bd1d6ca08cd5219857aceb3fc8e3883eb79",
+    "bytes": 72683
+  },
+  "environment_or_strict_contract_changed": false,
+  "mode": "development",
+  "execution_enabled": false,
+  "max_tool_rounds_per_attempt": 30,
+  "stagnation_rounds": 7,
+  "max_build_attempts": 3,
+  "checkpoint_turns": [
+    10,
+    20
+  ],
+  "checkpoints_advisory": true,
+  "http_total_cap": null,
+  "historical_patch_or_candidate_as_agent_input": false,
+  "future_provider_reference": {
+    "name": "LongCat",
+    "model": "LongCat-2.0",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "status": "sanitized historical configured reference; no provider/credential/price request this phase; recheck live before new authorized paid runs"
+  },
+  "budget": {
+    "ledger_sha256": "782e56f5932162dae04e595a4ccfc336cb787899149ab5933fa364690cb327ec",
+    "records": 2578,
+    "settled_cny": "45.46210568",
+    "unknown_reserved_cny": "8.344302",
+    "available_cny": "46.19359232"
+  },
+  "ledger_bytes_unchanged": true,
+  "new_paid_cost_cny": "0",
+  "real_model_calls": 0,
+  "official_uploads": 0,
+  "bb_ready": "not_run",
+  "Hosted_Smoke": "not_run",
+  "promotion_gate": "Original24 official package builds >=14/24 versus0.1.3+LongCat, every old success compared, ABI/function quality separately reviewed. No promotion."
+}
