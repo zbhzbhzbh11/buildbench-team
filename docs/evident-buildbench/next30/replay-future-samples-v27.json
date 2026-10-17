@@ -1,0 +1,86 @@
+{
+  "prepared_at_utc": "2026-10-17T05:05:34.548415+00:00",
+  "uploaded": false,
+  "immediate_repeat_tasks_required": 0,
+  "conditional_optional_tasks": 1,
+  "conditional_cases": 2,
+  "bundle": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/conditional-future-calibration/esbuild-pyfftw-historical-controls.zip",
+    "sha256": "0d2c86ccc9967defb2940b15451d4511275f7ff81f05aa46c2ffc668ffb199be",
+    "bytes": 1737485,
+    "case_ids": [
+      "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290"
+    ]
+  },
+  "candidates": [
+    {
+      "candidate_id": "pyfftw-fb720ac1b6cb",
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "dsc_sha256": "fb720ac1b6cb1d103f6b44a9d87227514d4549d2df94ef065c5b9e4af86e8af0",
+      "tree_sha256": "c4f742275480ec43bb4cd4399d91a9d49d30a30ecf484c1c05b30420efd48894",
+      "existing_official_observation": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "timeout",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215541Z-launchpad-focal-arm64-amd64-pyfftw-f9b533c96808.log",
+              "sha256": "655ba4d7b018c34382a53d031a38fcd6742e04bef5856b00c9717c2466a809ee",
+              "bytes": 262144
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "attestation_path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/pyfftw-fb720ac1b6cb/attestation/source-identity.json",
+      "attestation_sha256": "e7c46b3495963c13cc3a6788448fc5118a35bf92b164ea9a2d4fbc5a7f0f4c72",
+      "current_local_result": "succeeded",
+      "current_error_roots": [],
+      "local_receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/pyfftw-fb720ac1b6cb-obs-v3/receipt.json",
+        "sha256": "fac988d2be2a4d942a9cf4672134782e1f5b2605a81b3021be7f563fd9570571",
+        "bytes": 30339
+      },
+      "needed_new_information": [
+        "pyfftw: full per-interpreter test command/progress, CPU/quota/affinity/thread visibility and whole-task phases"
+      ]
+    },
+    {
+      "candidate_id": "esbuild-47d1c4226092",
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "dsc_sha256": "47d1c422609266c3d7e13485066e91a415b825d5362454809b711c1e38cd3b1f",
+      "tree_sha256": "08b7210e09fe72891cc9edf671c41fb82440174e1b6f48ea73ec25035b583a81",
+      "existing_official_observation": [
+        {
+          "run_id": "DV-20261014T173511Z-0d496a33",
+          "status": "failed",
+          "logs": [
+            {
+              "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T185201Z-launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290.log",
+              "sha256": "6d2ad2b78cc934fae712334aaf90bc02eb5c77a466e79fb606d95082ca6e6277",
+              "bytes": 139725
+            }
+          ],
+          "evidence_grade": 1
+        }
+      ],
+      "attestation_path": "/home/han/evident-replay-v24-20261017T042942Z/candidates/esbuild-47d1c4226092/attestation/source-identity.json",
+      "attestation_sha256": "96b40c752f6102bf1f2f56562050c8f4f2b20a80426bc7c005e920b3094d1a79",
+      "current_local_result": "build_failed",
+      "current_error_roots": [
+        "wasm_go_module_proxy_network"
+      ],
+      "local_receipt": {
+        "path": "/home/han/evident-replay-v24-20261017T042942Z/runs/esbuild-47d1c4226092-obs-v4/receipt.json",
+        "sha256": "685799f85f88ef0f8ad27138ed470a26c691b402387e92dc4f6bcef6ef0d5b84",
+        "bytes": 73457
+      },
+      "needed_new_information": [
+        "esbuild: target host/CPU/emulator, Go env/module/network policy and pre-Node Go runtime phase"
+      ]
+    }
+  ],
+  "condition": "Use existing official full logs/resource/clock information first. Only arrange this optional combined replay if organizers can return new diagnostic facts unavailable for the existing exact-candidate tasks. Repeating an ordinary verdict alone cannot distinguish the unknown conditions.",
+  "scope": "historical validator calibration only; no model/Agent capability claim; not final participation confirmation"
+}

@@ -1,0 +1,201 @@
+{
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z",
+  "references": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/run-freeze-v1.json",
+      "sha256": "54ac48e5acabd403348465b0a0ccf3b769e54545220db2ed4cd53aec8bb9c466",
+      "bytes": 3850
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/selection-freeze-v1.json",
+      "sha256": "29f2a458daae6fbb81f97c7cb9fe12b8271145472973777e2525ad13cdfc84aa",
+      "bytes": 641723
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/historical-upload-bindings-v2.json",
+      "sha256": "65f126e2819184a531ae7b271a77f64ebead9b54495e9be92e0b1185e5190912",
+      "bytes": 43836
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/log-comparison-detail.json",
+      "sha256": "77b5368f6e4663293070a875b7f76292a9c77a58282a7461ed289f9e4136da62",
+      "bytes": 169242
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/eegdev-flag-origin-probe-v2.json",
+      "sha256": "0120a9b4df86ca43121c1addd21a4bdaca9ad342925140ecf848e7b882327133",
+      "bytes": 1348
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/eegdev-historical-local-toolchain-flags.json",
+      "sha256": "42681dd07d23523ac168162967ee0179a1e608e2420bb1a1f9f1e466d1feb856",
+      "bytes": 7217
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/esbuild-minimal-native-result.json",
+      "sha256": "df299b71ef1b33901c6347fd11a7eed89648fdc603b0752c2fe38f60ed8488fa",
+      "bytes": 261
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/esbuild-minimal-qemu-result.json",
+      "sha256": "267399c9decd8aa7d0a695b092edf8ab54e88c074a43a6e19fc11524861cd00c",
+      "bytes": 2732
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/esbuild-observed-address-space.json",
+      "sha256": "bc25e39d088492bb5d40a6c8cdc42ff4bbf555e04ef84edcda816e7ac9d6f1e9",
+      "bytes": 2642
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/esbuild-historical-mode-diagnosis-v2.json",
+      "sha256": "d4dbfa0b0808e2e7b5428943f8f08aad78dc2c8928d2952b97338ea3a2e62690",
+      "bytes": 3742
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-timing-preflight.json",
+      "sha256": "235f9d46305d110a821d92f5ba09441643378bf97dace3b270f130143b4bcd6b",
+      "bytes": 6278
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-scope-history-v3.json",
+      "sha256": "bfc34677c1f5815f8a0b238e89c755af89af988978d841281f3b47ba93e73230",
+      "bytes": 5117
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-scope-history-v4.json",
+      "sha256": "0d571562639115f168056917b6c28cf917652a262a9d203af1795c464e3ef297",
+      "bytes": 6133
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-scope-history-v5.json",
+      "sha256": "40ee3d4cffb51f67a350df87df477243a73dc106e4cced3a84298b8303b7a7cf",
+      "bytes": 6663
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-progress-diagnosis-v2.json",
+      "sha256": "4c5b8123f0daf62d0e9ed4da2f6f30032397322cde9e2903cf6198cd6a730fe5",
+      "bytes": 32269
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/pyfftw-progress-diagnosis-v3.json",
+      "sha256": "eebdc9faa18fbbe55328ba309e46f54df5895b7bcdc8dc759e91980c1c1a21d8",
+      "bytes": 265047
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/python-positive-scope-scan-v2.json",
+      "sha256": "6450a95caacf20abdff069ba7e59130cbe50c4429600913025ff5ec8f8b075cc",
+      "bytes": 4747
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/focal-positive-control-eligibility-v2.json",
+      "sha256": "7e9b51e02ea530e9e3bf45ad1c0c168ee0d15485165de484880089c0eade936f",
+      "bytes": 4022
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/emulation-observation-v2.json",
+      "sha256": "37ec6fe0d42a0162f375cdf395006f8143ddf9e1ec38b66b9b6f180ec4affc1c",
+      "bytes": 1416
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/emulation-observation-v3.json",
+      "sha256": "09a5dfdcaed3830080c079170dab92c751f5cea6e75241bfb7111081e1a3bc34",
+      "bytes": 1246
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/process-execution-observation-v4.json",
+      "sha256": "b1cd67a09d10b29c676d4b231b7db88ed42b1267b0b86a226d1682e9e5f5ba30",
+      "bytes": 1124
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/process-execution-observation-v5.json",
+      "sha256": "157de42908dae16e43811a2f6afeac7026e25efaf14c9f1b532d7ba971c90fb6",
+      "bytes": 826
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/timing-scope-addendum-v2.json",
+      "sha256": "3aebac0487861730bc6d9453808304147af279dda9641ac51269b3861a481523",
+      "bytes": 2182
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/recovery-access-proof-v1.json",
+      "sha256": "59acc9bad369074bb6eab9d51e6a6b4b1be86b81bd69515736f25731886cb32e",
+      "bytes": 2754
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/postflight-red-v2.log",
+      "sha256": "3f71ee64d46dfa1d927316529146fd424deb9dc54cfb23ff6c7cde6c815a82df",
+      "bytes": 11638
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/postflight-green.log",
+      "sha256": "a7aac06109929c59085c8258e9c4e94c8be50dbcd78d1d86d53553642dacdce8",
+      "bytes": 853
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/remaining-queue-monitor-stop.json",
+      "sha256": "45b1d5431184d77f49831358ddf89b635c82c8ba99e2643974d10bcc6e093c01",
+      "bytes": 486
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/last-candidate-companion-freeze-v2.json",
+      "sha256": "7e1d958c0f8780b60dfc1c7c75ba349067476de06f54d5fb55bdbf8b1c8ee944",
+      "bytes": 28098
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/profile-red-v2.log",
+      "sha256": "c37c6fed5efe2fb944c232adb8fcdeccfb37d31bbe397b8b7f847cf33fa03941",
+      "bytes": 3211
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/profile-green.log",
+      "sha256": "850ceb370a16cd278c2a3077d081a655f367ff4619e9edbcd4580f296d474c42",
+      "bytes": 613
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/launcher-red.log",
+      "sha256": "0394dfc3e74c0f2fd24a20ae41f2a98fb05ddeb73c5e119305bb96a221d20264",
+      "bytes": 1321
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/launcher-green.log",
+      "sha256": "633006aa723745822ea2f0d9e069b8a787f1d501436d61a4805cd4a71851aef0",
+      "bytes": 106
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/profile-freezes-index-v3.json",
+      "sha256": "3d99013299cec7d5c03303d36b25637127ef3c19a8af6129d972df08b0502453",
+      "bytes": 34700
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/evidence-close-manifest-v3.json",
+      "sha256": "df658522b5e7860d5a09cf2b19b8c3ee27e1abb09c549c456d1d4530a5c4fe91",
+      "bytes": 4473
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/log-comparison-detail-v3.json",
+      "sha256": "63dc193f20e72a4ec1fc0aa713e4995af7a6eef7cda0726e7130a914d33f2f93",
+      "bytes": 790748
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/installed-closure-check-v3.json",
+      "sha256": "e766e96607d598d13075d531779e534bd718f907e25c66021cdce576d3cceb0f",
+      "bytes": 38940
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/verification-v25.json",
+      "sha256": "f188800f5ac7276baa1d69cbed0d03145770063a77a9c7ae59875081018ed65e",
+      "bytes": 18350
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/verification-v26.json",
+      "sha256": "5b18b541961c93978a7f4f8057f9492c8cadae3b2548a569f59fc38a93d33306",
+      "bytes": 36609
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-replay-v24-20261017T042942Z/artifact-elf-audit-v4.json",
+      "sha256": "c9cc9012efa651e113f63cf94c635c9e5482a705d868bb5c76dcc4acca5ae1b1",
+      "bytes": 14569
+    }
+  ],
+  "note": "Official source/task/archive identities also appear per candidate. Captured partial-log analyses are timestamped and do not replace final raw logs. Probe/metadata diagnostics are not Case verdicts."
+}
