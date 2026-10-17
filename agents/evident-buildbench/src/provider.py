@@ -11,20 +11,12 @@ class IncompleteResponse(ValueError):
         self.code='response_output_limit' if reason=='max_output_tokens' else 'response_incomplete'
         super().__init__(self.code)
 
-def provider_from_environment(ledger,trace,environ=None,*,mode='competition',deadline=None):
+def provider_from_environment(ledger,trace,environ=None):
     env=os.environ if environ is None else environ
-    if mode not in ('competition','development'):raise ValueError('invalid_mode')
-    if any(key in env for key in ('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')):
-        from .hosted_chat import HostedChatProvider
-        return HostedChatProvider(env,trace,deadline=deadline)
-    if mode!='development':raise ValueError('hosted_configuration_required')
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
         return Provider(env.get('DEEPSEEK_API_KEY',''),ledger,trace,
-            endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash',
-            input_cny_per_m=env.get('DEEPSEEK_INPUT_CNY_PER_M','2'),
-            cached_input_cny_per_m=env.get('DEEPSEEK_CACHED_INPUT_CNY_PER_M','0.04'),
-            output_cny_per_m=env.get('DEEPSEEK_OUTPUT_CNY_PER_M','8'))
+            endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash')
     if name=='longcat':
         endpoint=env.get('LONGCAT_RESPONSES_URL',LONGCAT_ENDPOINT)
         model=env.get('LONGCAT_MODEL','LongCat-2.0')
@@ -71,8 +63,7 @@ class Provider:
         try:return self._request(items,tools,stage,force)
         except IncompleteResponse as exc:
             if exc.code!='response_output_limit':raise
-        partial=any(tool.get('name')=='apply_edits' for tool in tools)
-        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. '+('Use apply_edits for small changes to a large file, with current hash and exact unique context; reread if needed. ' if partial else '')+'For modify_file_tool provide the ENTIRE updated file, never a fragment. If no complete edit can fit, call finish honestly with the unresolved limitation.'}
+        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. For modify_file_tool provide the ENTIRE updated file, never a fragment. If the full file cannot fit, call finish honestly with the unresolved limitation.'}
         return self._request([*items,recovery],tools,stage,force)
     def _request(self,items,tools,stage,force=None):
         payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,

@@ -1,0 +1,123 @@
+{
+  "recorded_at_utc": "2026-10-17T14:12:22.690520+00:00",
+  "phase": "v33 baseline Agent restoration",
+  "authority": "User requested new branch for experiment; explicit scope reply: restore only EvidenT Agent source and preserve environment tools/reports.",
+  "baseline_branch": "evident-baseline",
+  "agent_version": "0.1.3",
+  "historical_agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "historical_package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/agent-0.1.3.zip",
+    "sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "bytes": 16333
+  },
+  "submission_files_verified": 15,
+  "all_submission_files_match_archived_zip": true,
+  "complete_agent_tree_and_modes_match_git_source": true,
+  "scope": "agents/evident-buildbench including matching README/tests/manifest; every other executable/tool unchanged",
+  "preserved_experiment": {
+    "branch": "experiment/evident-0.2.11-longcat-target3",
+    "commit": "b7f5a0063f1bb7bd3f7612e7c507a028564638b8",
+    "remote_sha_verified": true,
+    "agent_version": "0.2.11",
+    "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+    "agent_zip_sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+    "complete_agent_tree_still_matches_frozen_source": true
+  },
+  "commit_binding": "This report is committed with the Agent restoration; inspect the commit containing this file. Post-push remote SHA receipt is archived outside Git.",
+  "restoration_uses_forward_commit": true,
+  "force_push": false,
+  "merge_main": false,
+  "tests": {
+    "baseline013-restored-agent-wsl": {
+      "kind": "agent",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/baseline013-restored-agent-wsl.log",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/baseline013-restored-agent-wsl.log",
+        "sha256": "708f378bf1e48a689c9fe003d8575fff8872cbe8b12ba2c690ae3e1869723a57",
+        "bytes": 6645
+      }
+    },
+    "baseline013-restored-agent-python311": {
+      "kind": "agent",
+      "python": "3.11.9 (main, Sep  4 2024, 23:15:21) [GCC 12.2.0]",
+      "tests_run": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/evidence/baseline013-restored-agent-python311.log",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/baseline013-restored-agent-python311.log",
+        "sha256": "8ec08dba7eb8c92b8a8b54ffa23010fc9e93ee8919d2a82f816c134e6500bc97",
+        "bytes": 6645
+      }
+    },
+    "baseline013-restored-host-wsl": {
+      "kind": "host",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "tests_run": 138,
+      "failures": 0,
+      "errors": 0,
+      "skipped": [
+        [
+          "test_offline_provider_edit_export_build_and_bundle_share_the_exact_source (test_delivery_integration.FullDelivery.test_offline_provider_edit_export_build_and_bundle_share_the_exact_source)",
+          "real tiny Docker delivery loop"
+        ],
+        [
+          "test_wrong_image_architecture_is_rejected_without_building (test_locked_builder.Locked.test_wrong_image_architecture_is_rejected_without_building)",
+          "real immutable Docker image architecture check"
+        ],
+        [
+          "test_old_cached_repo_and_artifacts_do_not_replace_current_candidate (test_validator.CachedBuild.test_old_cached_repo_and_artifacts_do_not_replace_current_candidate)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ],
+        [
+          "test_unprivileged_build_helpers_can_read_candidate_source (test_validator.CachedBuild.test_unprivileged_build_helpers_can_read_candidate_source)",
+          "optional tiny Docker build; set EVIDENT_TEST_CACHE_IMAGE"
+        ]
+      ],
+      "external_network_attempts": [],
+      "passed": true,
+      "log": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/baseline013-restored-host-wsl.log",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat011-v29-target3-20261017T134030Z/baseline013-restored-host-wsl.log",
+        "sha256": "48115284439c48cda3d40640031696b92bd2d592293c7e142bd2d2d07a46fd3b",
+        "bytes": 21245
+      }
+    }
+  },
+  "test_scope_note": "49 tests are the exact historical Agent suite, not a claim of improvement by reducing the newer suite. 0.2.11 and its 109-test evidence remain on experiment branch. Current host:134 passed/4 conditional skips; optional real integration not rerun for the restored historical Agent.",
+  "quality_and_protocol": "Historical build14/24 is preserved separately from ABI/function quality. Exact restoration does not transfer a newer Agent Hosted Smoke qualification, assert current official protocol compatibility, or prove a fresh v29 end-to-end old-Agent run.",
+  "execution_state": {
+    "v32_attempted": 1,
+    "valid_repair": 0,
+    "provider_paused_unstarted": 2,
+    "old010_remaining19": "paused",
+    "new_paid_calls_for_restoration": 0,
+    "official_model_calls": 0,
+    "official_uploads": 0,
+    "Hosted_Smoke": 0,
+    "active_build_containers": 0
+  },
+  "budget": {
+    "limit_cny": "100",
+    "spent_cny": "44.82699152",
+    "reserved_cny": "8.344302",
+    "available_cny": "46.82870648",
+    "new_settled_cny": "0.16896792",
+    "new_unknown_reserved_cny": "2.562736",
+    "original_unknown_reserved_cny": "5.781566",
+    "new_http_calls": 31,
+    "ledger_sha256": "0840a1449b7f9282f3cb1a62b37a0ff9a16ec9c65a48fcae4fa949af4a7d6689",
+    "provider_invoice_not_available": true
+  },
+  "next_action": "Stop; no further paid calls or uploads. Need safe HTTP diagnostics/evidence and explicit paid resume. Any new Agent change stays experimental until complete original24 official regression >=14 plus per-old-success comparison and independent quality review."
+}

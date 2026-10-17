@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T14:09:09.666163+00:00",
+  "generated_at_utc": "2026-10-17T14:12:22.690520+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -8680,11 +8680,11 @@
     "current010_smoke": "not_run_forbidden_this_round"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
-    "sha256": "032ee4d345c0ce913f05ea78ac76c658119cc0e473706ba77a5cebc913521695",
-    "bytes": 2961
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/agent-0.1.3.zip",
+    "sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "bytes": 16333
   },
-  "current_agent_note": "0.2.10 committedsource4724a6b,97Agent/121host no skips,rc4check/package18files;actual directed2completed/1valid(asmixer),libunwind unmodified;no010uniform9 or HostedSmoke;029uniform9/2valid retained separately",
+  "current_agent_note": "Current evident-baseline Agent exactly restored to historical0.1.3+LongCat source6df2b0a. 0.2.11 code and partial paid results remain experimental on separate branch. No new official qualification or superiority claimed.",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -9055,17 +9055,7 @@
     },
     "official_endpoint_calls": 0
   },
-  "current_round_scope": {
-    "goal": "Practical local acceptance predicts official DV where same-candidate evidence supports it",
-    "paid_models": false,
-    "official_models": false,
-    "uploads": false,
-    "hosted_smoke": false,
-    "final_confirmation": false,
-    "strict_gates_do_not_block_local_calibration": true,
-    "historical_candidates_to_agent": false,
-    "single_executor": true
-  },
+  "current_round_scope": "v32 paid run paused after first Provider failure; v33 only branch preservation and exact historical Agent restoration. No further paid or official actions authorized now.",
   "completed_scoped_model_results_scope": "historical mixed freezes,retained;current uniform029 results are in local_uniform029_evaluation",
   "known_local_mechanism_gaps": [
     {
@@ -9164,7 +9154,7 @@
       "reference": "replay-candidates-v27.json"
     }
   ],
-  "current_execution_source_commit_scope": "Current local historical-candidate validation only; model029/010 source freezes remain separate",
+  "current_execution_source_commit_scope": "28b98ee identifies the already completed v32 model execution, not the active baseline Agent checkout. Active Agent source is specified by active_branch_policy.",
   "new_code_candidate_010": {
     "package_identity": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
@@ -10347,8 +10337,8 @@
     "promote_baseline": false,
     "next_action": "Stop. Wait for explicit user authorization to resume paid tests; retain old010 paused episode results."
   },
-  "latest_handoff_version": "v32",
-  "latest_instruction_precedence": "v32 authority and latest evaluation override legacy permission/current-package fields; historical snapshots remain preserved.",
+  "latest_handoff_version": "v33",
+  "latest_instruction_precedence": "v33 active_branch_policy and current_round_scope override legacy paid/development permissions; v32 latest_agent_evaluation is the actual last run. All earlier version snapshots remain historical.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
     "remaining_two": "not started; need diagnostic evidence and explicit resume",
@@ -10459,5 +10449,46 @@
     },
     "model_calls_paused": true,
     "no_other_cases_authorized": true
+  },
+  "prior_top_level_agent_binding_before_v33": {
+    "current_agent_package": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
+      "sha256": "032ee4d345c0ce913f05ea78ac76c658119cc0e473706ba77a5cebc913521695",
+      "bytes": 2961
+    },
+    "current_agent_note": "0.2.10 committedsource4724a6b,97Agent/121host no skips,rc4check/package18files;actual directed2completed/1valid(asmixer),libunwind unmodified;no010uniform9 or HostedSmoke;029uniform9/2valid retained separately",
+    "current_execution_source_commit_scope": "Current local historical-candidate validation only; model029/010 source freezes remain separate",
+    "current_round_scope": {
+      "goal": "Practical local acceptance predicts official DV where same-candidate evidence supports it",
+      "paid_models": false,
+      "official_models": false,
+      "uploads": false,
+      "hosted_smoke": false,
+      "final_confirmation": false,
+      "strict_gates_do_not_block_local_calibration": true,
+      "historical_candidates_to_agent": false,
+      "single_executor": true
+    }
+  },
+  "active_branch_policy": {
+    "baseline_branch": "evident-baseline",
+    "baseline_agent": "0.1.3 + LongCat adapter",
+    "baseline_agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "experiment": {
+      "branch": "experiment/evident-0.2.11-longcat-target3",
+      "commit": "b7f5a0063f1bb7bd3f7612e7c507a028564638b8",
+      "remote_sha_verified": true,
+      "agent_version": "0.2.11",
+      "agent_source_commit": "28b98eea9399beab70b632bce1416e50a652c93a",
+      "agent_zip_sha256": "ac1a4033d1a71731aba3cd1101f71d666dcf582c9e8659bbbd100e48e16d9c6a",
+      "complete_agent_tree_still_matches_frozen_source": true
+    },
+    "restoration": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/baseline013-restoration-v33.json",
+      "sha256": "72fe31342a04fff1fb82579c0dab87e1325a50bb763190b274677e0f9c357999",
+      "bytes": 6285
+    },
+    "paid_queue": "paused",
+    "scope": "Only Agent directory restored; tools and historical acceptance records retained. v32 actual execution freeze is not changed by branch restoration."
   }
 }
