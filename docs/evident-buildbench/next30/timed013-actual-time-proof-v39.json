@@ -1,0 +1,53 @@
+{
+  "at_utc": "2026-10-19T09:42:51.347573+00:00",
+  "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+  "state": "Agent_phase_complete_independent_build_pending",
+  "agent_process": {
+    "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/agent-process-receipt.json",
+    "sha256": "94e8bd0135e674876c54755795f185671900f2f897c249d381b17d2cba5f8a0c",
+    "bytes": 1116
+  },
+  "agent_terminal_result": {
+    "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/agent-terminal-result.json",
+    "sha256": "da156c9d4b91111f8ab5ffe5e7cb9ec4bd91f11ac13b9e2e8cc355b9d768b66d",
+    "bytes": 6741
+  },
+  "tool_timings": {
+    "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/agent-tools-timing.json",
+    "sha256": "29973823ad43ac7d238aab997f7d3846155c9065dff3648af46769c4240e19a8",
+    "bytes": 5825
+  },
+  "independent_acceptance_start": {
+    "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/independent-acceptance-start.json",
+    "sha256": "f899afbc24bcea2fc1e3b2d7d14efae82c0b89d2c13228040caa37af0ec0c992",
+    "bytes": 220
+  },
+  "timings": {
+    "work_deadline_seconds": 1080,
+    "work_stop_seconds": 1080.0017018411309,
+    "agent_exit_seconds": 1082.554464714136,
+    "delivery_completed_seconds": 1082.5352566190995,
+    "first_edit_seconds": 290.68224033527076,
+    "synchronous_feedback_seconds": 712.3426675782539,
+    "separate_final_starts_after_agent_exit_seconds": 0.7155268667265773,
+    "post_exit_cleanup_seconds": 0.6584439850412309
+  },
+  "owned_work_containers_cancelled": [
+    {
+      "id": "40aca777a5da3a30fbddf68571aa908ccc912b0295b54fc4f4b14fd87eaf4f50",
+      "name": "/bb-align-obs-ad786de2b4af9bcd",
+      "matching_mounts": [
+        "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/engine/case",
+        "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/engine"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "outer_watchdog_triggered": false,
+  "http_attempts": 34,
+  "requests_at_or_after_work_deadline": 0,
+  "timed_repair_success": false,
+  "reason": "Work deadline reached during synchronous feedback; future package pass must not alter this timeout.",
+  "manual_interruption": false,
+  "official_actions": false
+}

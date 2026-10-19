@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-19T09:25:42.153863+00:00",
+  "generated_at_utc": "2026-10-19T09:45:09.169811+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -11849,7 +11849,7 @@
       "bytes": 3389
     }
   },
-  "latest_handoff_version": "v39-timed-running",
+  "latest_handoff_version": "v39-actual-timer-proven",
   "latest_instruction_precedence": "Latest authorization: independent013+timed-adapter LongCat original24,1200/120/1080; old queuepaused, preserve100 ledger; no official work.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
@@ -12221,7 +12221,7 @@
     "baseline_preserved": true
   },
   "current_timed01324_evaluation": {
-    "state": "running_new_frozen24",
+    "state": "Agent1_work_timed_out_independent_acceptance_running_remaining23_channel_paused",
     "worktree": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24",
     "branch": "experiment/evident-013-timed24",
     "adapter_evidence": {
@@ -12244,7 +12244,28 @@
     },
     "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
     "agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
-    "zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016"
+    "zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "actual_time_limit_proof": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed013-actual-time-proof-v39.json",
+      "sha256": "c52fb8277cd038c81b2edbb1c3215c4d641a2d29e0bda6cea2674a2fbb63c787",
+      "bytes": 2689
+    },
+    "channel_pause": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/channel-observation-pause.json",
+      "sha256": "8d62dab97dbdeac50f0c421f694a6b2a6a49258135d2050e6b3bfbda76797749",
+      "bytes": 1942
+    },
+    "publication": {
+      "at_utc": "2026-10-19T09:29:44.457856+00:00",
+      "branch": "experiment/evident-013-timed24",
+      "head_and_remote": "7162a2cf1ddd1ed403acb039cc99436e0a4bb774",
+      "execution_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+      "baseline_remote": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+      "ordinary_push": true,
+      "force": false,
+      "earlier_attempts": "Two HTTP502 outcomes preserved in conversation; later normal push HTTP/1.1 succeeded.",
+      "running_code_unchanged": true
+    }
   },
   "prior_latest_agent_evaluation_before_v39": {
     "version": "0.2.12",
