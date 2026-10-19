@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-19T10:18:38.469060+00:00",
-  "state": "timed013_current_case_safely_complete_remaining23_channel_paused",
+  "generated_at_utc": "2026-10-19T10:38:19.135724+00:00",
+  "state": "timed013_queue_paused_new_key_minimal_request_succeeded",
   "current_task": "Original24 timed local baseline; no official calls/uploads/Smoke; old queues stay paused.",
   "prior_history": {
     "handoff": {
@@ -191,10 +191,10 @@
     "credentials_in_reports": false
   },
   "budget": {
-    "settled_cny": "47.29618616",
+    "settled_cny": "47.29623216",
     "unknown_reserved_cny": "17.490680",
-    "available_cny": "35.21313384",
-    "request_reservations": 2706
+    "available_cny": "35.21308784",
+    "records": 2707
   },
   "new_run_budget": {
     "settled_cny": "1.13166928",
@@ -223,7 +223,8 @@
     "cause": "Observed429 is classified as rate limiting by official docs. Exact per-key RPM/TPM/limit/reset dimension remains unknown; screenshot shows resource pack not depleted, with key-account binding not independently checked.",
     "no_new_case_or_model_request_pending": true,
     "all_owned_containers_removed": true,
-    "worker_and_watcher_exited": true
+    "worker_and_watcher_exited": true,
+    "new_key_info": "Distinct newKey succeeded once for17-token short request. Current numeric RPM/TPM and sustained-load behavior remain unknown; paid repair queue not resumed by this diagnostic."
   },
   "resume_conditions": [
     "Obtain enough Provider/account availability, limit or authoritative usage information to resolve repeated429 and control unknown usage. Existing cumulative100 authorization persists; do not reset or release unknown holds.",
@@ -245,11 +246,30 @@
     "ordinary_push_required": true,
     "force": false,
     "merge_main": false,
-    "provider_info_addendum_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/publication.json"
+    "provider_info_addendum_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/publication.json",
+    "new_key_diagnostic_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z/publication.json"
   },
   "provider_info_addendum": {
     "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/longcat-quota-evidence-v40.json",
     "sha256": "26a81a110698a184667ac03c4da4031567594b87fac59fbc590d3cf3ec4b6cd8",
     "bytes": 4346
-  }
+  },
+  "provider_new_key_diagnostic": {
+    "summary": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/longcat-newkey-check-v41.json",
+      "sha256": "f2f2a20ba583d930b4adbe709914a0130117eacee25044f4505c597ad7b37b4f",
+      "bytes": 2668
+    },
+    "status": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/status-v41.md",
+      "sha256": "a3e405f3d965bf195d30bfe8e98f734cd55fd8e8b69f8354e9fb5d4d9a80249d",
+      "bytes": 2220
+    },
+    "repair_cases_started": 0,
+    "new_requests": 1,
+    "minimal_request_succeeded": true,
+    "rate_limit_under_repair_load_resolved": false,
+    "historical_precheck_and_timed_results_unchanged": true
+  },
+  "budget_note": "Latest shared budget includes one separately scoped new-key availability request. Original frozen timed-run budget snapshots remain unchanged historical records."
 }

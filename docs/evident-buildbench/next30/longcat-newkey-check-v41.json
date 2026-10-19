@@ -1,0 +1,70 @@
+{
+  "at_utc": "2026-10-19T10:37:05.800279+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z",
+  "status": "succeeded",
+  "http_status": 200,
+  "error_type": null,
+  "elapsed_seconds": 2.6316335508599877,
+  "actual_model": "LongCat-2.0",
+  "response_status": "completed",
+  "output_text": "OK",
+  "expected_output_observed": true,
+  "usage": {
+    "input_tokens": 15,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 2,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 17,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  },
+  "different_key": true,
+  "budget": {
+    "settled_cny": "47.29623216",
+    "unknown_reserved_cny": "17.490680",
+    "available_cny": "35.21308784",
+    "records": 2707
+  },
+  "old_ledger_prefix_preserved": true,
+  "queue_resumed": false,
+  "repair_cases_started": 0,
+  "new_official_actions": 0,
+  "interpretation": "A minimal successful request proves this key worked for this request; it does not establish sustained request/token limits or repair success.",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z/freeze.json",
+    "sha256": "3517f2181a2c8f3f64d854aa954bf2ba2ce3a820e4c914b7da82c4a44f17f84c",
+    "bytes": 1726
+  },
+  "transport": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z/transport.json",
+    "sha256": "86eb3761a6ec64cf93526914fe3a45a09c94b5d338599d5b7c6b87640759a033",
+    "bytes": 236
+  },
+  "source_result": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z/result.json",
+    "sha256": "0bc095d35d708f4572114c5876eec0dbf833079e485765a2867ae1d368d39407",
+    "bytes": 2162
+  },
+  "new_usage_based_cost_cny": "0.00004600",
+  "new_unknown_reserved_cny": "0",
+  "historical_unknown_holds_released_cny": "0",
+  "original_key_and_profile_not_overwritten": true,
+  "source_agent_unchanged": true,
+  "trial_scope": "single minimal Responses request; no automatic retry; not an Agent repair or long-context/tool stress test",
+  "pricing_at_probe": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 2,
+    "cached_input_cny_per_m": 0.04,
+    "output_cny_per_m": 8,
+    "checked_at_utc": "20261019T092217Z",
+    "source": "https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html",
+    "invoice_authoritative": true
+  },
+  "new_requests": 1,
+  "setup_note": "First launcher attempt failed during Windows-to-WSL path conversion before Python/ledger/API startup; corrected locally before the sole metered request."
+}
