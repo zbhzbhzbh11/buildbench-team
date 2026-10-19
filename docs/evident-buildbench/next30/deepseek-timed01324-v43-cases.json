@@ -536,12 +536,143 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "model_error",
+    "stop_reason": "response_output_limit",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "src/Bpp/PopGen/DataSet/Io/GeneMapper/GeneMapperCsvExport.cpp"
+    ],
+    "initial_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+    "agent_wall_seconds": 169.35398512380198,
+    "first_edit_seconds": 88.20956922275946,
+    "model_rounds": 53,
+    "successful_response_rounds": 52,
+    "forced_finish_requests": [
+      {
+        "at_seconds": 44.606184266041964,
+        "reason": "round_limit"
+      }
+    ],
+    "synchronous_build_feedback_seconds": 0,
+    "independent_final_acceptance_seconds": 498.56689933501184,
+    "delivery_completed_seconds": 169.32508928095922,
+    "build_attempts": 0,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "src/Bpp/PopGen/DataSet/Io/GeneMapper/GeneMapperCsvExport.cpp"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 54,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 54,
+    "cost_cny": 0.57245916,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-export-001/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "95b92106403bf9cd71a35e561803a73e1cc39d7efcde0b8b67f8c7bfc9f8ad01",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 19392,
+          "sha256": "ec6729dcb6b0435a23d56372288ad1c23c5e414df07f8e8ae39632001bee386d"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+      "metadata_changes": [
+        "debian/patches/debian-changes-2.4.1-5",
+        "debian/patches/series"
+      ],
+      "tree_files": 88
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/agent-delivery/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "95b92106403bf9cd71a35e561803a73e1cc39d7efcde0b8b67f8c7bfc9f8ad01",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 19392,
+          "sha256": "ec6729dcb6b0435a23d56372288ad1c23c5e414df07f8e8ae39632001bee386d"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+      "metadata_changes": [
+        "debian/patches/series",
+        "debian/patches/debian-changes-2.4.1-5"
+      ],
+      "tree_files": 88
+    },
+    "agent_process": {
+      "started_monotonic": 2832448.260429324,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1411694,
+      "exit_code": 0,
+      "agent_wall_seconds": 169.35398512380198,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.64195048622787,
+      "exited_monotonic": 2832617.614414448,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": false,
+    "host_preparation_seconds": 1.2380057354457676,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+      "sha256": "4d2c7b1883dbced73ac3a5427b0ae37a4bf1019cf801c3296a83ef258899be7f",
+      "bytes": 204829
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/archived-source-audit.json",
+      "sha256": "38b622d58eef393731c73fea76fab68a28edeb42509e28fbc62a5f45d897d81e",
+      "bytes": 1220
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/extra-artifact-review.json",
+      "sha256": "1b22b387382b9c1e69665e902f76ac014edd2120409cfa6a2604cf0bcc9a1388",
+      "bytes": 1892
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 5,
