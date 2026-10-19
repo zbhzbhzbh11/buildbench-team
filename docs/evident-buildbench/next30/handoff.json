@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-19T14:03:35.167244+00:00",
-  "state": "prepared_deepseek_timed24",
+  "generated_at_utc": "2026-10-19T14:06:15.057814+00:00",
+  "state": "running_deepseek_timed24",
   "prior_history": {
     "handoff": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/handoff.json",
@@ -123,7 +123,9 @@
     "planned24": 24,
     "completed": 0,
     "full24_completed": false,
-    "old_results_included": false
+    "old_results_included": false,
+    "started": 1,
+    "started_receipt": "deepseek-timed01324-started-v43.json"
   },
   "official_work": {
     "new_official_model_calls": 0,

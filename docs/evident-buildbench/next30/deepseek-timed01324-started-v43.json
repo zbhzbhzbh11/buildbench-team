@@ -1,0 +1,60 @@
+{
+  "at_utc": "2026-10-19T14:05:27.883765+00:00",
+  "report_head": "e0df39c2b1bd7573055e2bc496bfe9081c98c476",
+  "remote_sha": "e0df39c2b1bd7573055e2bc496bfe9081c98c476",
+  "ordinary_push": true,
+  "verified": true,
+  "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+  "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "worker_started": true,
+  "first_case": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+  "actual_endpoint": [
+    "https://api.deepseek.com/responses"
+  ],
+  "actual_response_models": [
+    "deepseek-flash"
+  ],
+  "no_old_results_counted": true,
+  "worker_start": {
+    "at_utc": "2026-10-19T14:04:21.913945+00:00",
+    "case_ids": [
+      "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+    ],
+    "provider": {
+      "name": "deepseek",
+      "model": "deepseek-flash",
+      "protocol": "responses",
+      "endpoint": "https://api.deepseek.com/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "credentials_logged": false,
+    "old_queues_untouched": true
+  },
+  "snapshot_only_not_terminal_result": true
+}
