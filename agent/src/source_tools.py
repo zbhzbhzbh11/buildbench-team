@@ -16,7 +16,8 @@ from pathlib import Path
 
 from .candidate import CandidateStore, checked_target
 from .common import AgentError, atomic_write, digest, write_json
-from .policy_guard import (MAX_FILE_BYTES, MAX_FILES, MAX_TREE_BYTES, checked_file, editable,
+from .edit_plan import LocalEditError, prepare_local_edit_group
+from .policy_guard import (MAX_FILE_BYTES, MAX_FILES, MAX_TREE_BYTES, checked_file, checked_source_file, editable,
                            inventory, no_links, read_text, relative_path, reject_test_weakening, source_alias)
 
 TEXT_SUFFIXES = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".s", ".asm", ".py", ".pyx", ".pxd", ".pxi",
@@ -75,6 +76,18 @@ class SourceTools:
             raise AgentError("Audit state must be outside source directory")
         self.output.mkdir(parents=True, exist_ok=True)
         self.store = CandidateStore(self.repo, self.output, self.prefix)
+        # Policy evidence comes from immutable original blobs, including after
+        # restart. Internal reads for classification grant no edit observation.
+        self._build_references = {}
+        for path, info in self.store.baseline.items():
+            if 'link' in info or Path(path).name.lower() not in {'cmakelists.txt', 'dune', 'meson.build', 'makefile.am'}:
+                continue
+            data = self.store.baseline_content(path)
+            if len(data) <= MAX_FILE_BYTES:
+                try:
+                    self._build_references[path] = data.decode('utf-8')
+                except UnicodeDecodeError:
+                    continue
         self._observed = {}
         self._cache = {}
 
@@ -182,6 +195,35 @@ class SourceTools:
                 "next_offset": end if end < len(text) else None, "total": len(text), "complete": end == len(text),
                 "observed_ranges": [list(item) for item in self._observed[path]["ranges"]]}
 
+    def read_context(self, path, query, occurrence=None, limit=12000):
+        """Read a located block; internal boundary scanning grants no coverage."""
+        from .source_context import select_context
+        self._ready()
+        _,text,version=self._text(path)
+        try:
+            selected=select_context(text,path,query,occurrence,limit)
+        except ValueError as exc:
+            raise AgentError(str(exc)) from None
+        start,end=selected['offset'],selected['end_offset']
+        self._observe(path,version,start,end)
+        return {**selected,'path':path,'sha256':version,'hash':version,
+                'content':text[start:end],'total':len(text),'complete':start==0 and end==len(text),
+                'observed_ranges':[list(item) for item in self._observed[path]['ranges']]}
+
+    def validate_citations(self, citations):
+        if not isinstance(citations,list) or len(citations)>8:
+            raise AgentError('invalid_reasoning_evidence')
+        for citation in citations:
+            if not isinstance(citation,dict) or set(citation)!={'path','sha256','offset','end_offset'}:
+                raise AgentError('reasoning_requires_exact_source_citation')
+            path,version=citation['path'],citation['sha256']
+            start,end=citation['offset'],citation['end_offset']
+            integer(start,'offset')
+            integer(end,'end_offset')
+            _,text,current=self._text(path)
+            if end<=start or end>len(text) or current!=version or not self._covered(path,version,start,end):
+                raise AgentError('reasoning_evidence_unobserved_or_stale')
+
     def search_text(self, query, pattern="*", offset=0, limit=200):
         self._ready()
         if not isinstance(query, str) or not query or len(query) > 1024 or not isinstance(pattern, str) or not pattern or len(pattern) > 512:
@@ -232,7 +274,7 @@ class SourceTools:
     def _prepare(self, edits):
         if not isinstance(edits, list) or not edits or len(edits) > MAX_FILES:
             raise AgentError("Expected a nonempty list of source edits")
-        prepared, seen, size_delta, new_count = [], set(), 0, 0
+        prepared, groups, size_delta, new_count = [], {}, 0, 0
         for edit in edits:
             if not isinstance(edit, dict):
                 raise AgentError("Source edit must be an object")
@@ -249,10 +291,14 @@ class SourceTools:
             if set(edit) - allowed or not isinstance(edit.get("reason"), str) or not edit["reason"].strip() or len(edit["reason"]) > 4096:
                 raise AgentError("Unexpected edit field or missing reason")
             path = edit.get("path")
+            self._path(path, writing=True)
+            if path in groups and (kind != 'edit' or groups[path][0]['kind'] != 'edit'):
+                raise AgentError("Only local edits may share a source path in a transaction")
+            groups.setdefault(path, []).append(edit)
+        for path, group in groups.items():
+            edit = group[0]
+            kind = edit['kind']
             target = self._path(path, writing=True)
-            if path in seen:
-                raise AgentError("Only one operation per source path is allowed in a transaction")
-            seen.add(path)
             if kind == "create":
                 if target.exists():
                     raise AgentError("Create requires a nonexistent source path")
@@ -275,18 +321,14 @@ class SourceTools:
                         raise AgentError("Full replacement requires observation of the complete current source")
                     content = edit.get("content")
                 else:
-                    old_text, new_text = edit.get("old_text"), edit.get("new_text")
-                    if not isinstance(old_text, str) or not old_text or not isinstance(new_text, str) or old.count(old_text) != 1:
-                        raise SourceEditError("Local edit requires one exact unique nonempty match",
-                            code="source_edit_match_not_unique", path=path, version=version,
-                            ranges=self._observed.get(path, {}).get("ranges", []),
-                            matches=old.count(old_text) if isinstance(old_text, str) and old_text else 0)
-                    start = old.index(old_text)
-                    if not self._covered(path, version, start, start + len(old_text)):
-                        raise SourceEditError("Local edit lacks observation of matching current source",
-                            code="source_edit_range_unobserved", path=path, version=version,
-                            ranges=self._observed.get(path, {}).get("ranges", []), offset=start)
-                    content = old[:start] + new_text + old[start + len(old_text):]
+                    observed = self._observed.get(path, {})
+                    ranges = observed.get('ranges', []) if observed.get('sha256') == version else []
+                    try:
+                        local = prepare_local_edit_group(old, version, ranges, group)
+                    except LocalEditError as exc:
+                        raise SourceEditError(str(exc), code=exc.code, path=path, version=version,
+                                              ranges=ranges, offset=exc.offset, matches=exc.matches) from exc
+                    content = local.content
             if not isinstance(content, str) or "\0" in content:
                 raise AgentError("Source content must be text without NUL bytes")
             try:
@@ -299,24 +341,24 @@ class SourceTools:
                 raise AgentError("Edit must change source content")
             if "\r\n" in old and re.search(r"(?<!\r)\n", content):
                 raise AgentError("Edit must preserve CRLF line endings")
-            reject_test_weakening(path, old, content)
+            reject_test_weakening(path, old, content, build_references=self._build_references)
             if path.endswith(".py"):
                 try:
                     ast.parse(content, filename=path)
                 except (SyntaxError, ValueError) as exc:
                     raise AgentError("Candidate fails Python syntax check") from exc
             size_delta += len(after) - len(before or b"")
-            prepared.append({"path": path, "kind": kind, "reason": edit["reason"], "before_bytes": before,
+            prepared.append({"path": path, "kind": kind, "reason": '\n'.join(item['reason'] for item in group), "before_bytes": before,
                              "after_bytes": after, "mode": mode})
         current = inventory(self.repo, self.prefix)
         self.store.check_links(current)
-        if len(current) + new_count > MAX_FILES or sum(checked_file(self.repo, p).stat().st_size
+        if len(current) + new_count > MAX_FILES or sum(checked_source_file(self.repo, p).stat().st_size
                 for p, info in current.items() if 'link' not in info) + size_delta > MAX_TREE_BYTES:
             raise AgentError("Candidate exceeds source resource limit")
         return prepared
 
     def _precheck(self, entries, directory, *, rollback=False):
-        if self.store.links:
+        if self.store.links or self.store.git_markers:
             self.store.check_links()
         for entry in entries:
             target = self._path(entry["path"], writing=True)
@@ -390,7 +432,7 @@ class SourceTools:
         write_json(no_links(directory / "journal.json"), journal)
 
     def recover(self):
-        if self.store.links:
+        if self.store.links or self.store.git_markers:
             self.store.check_links()
         recovered = []
         for directory, journal in self.store.journals():

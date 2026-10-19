@@ -56,14 +56,14 @@ class LedgerTests(unittest.TestCase):
 
     def test_smoke_case_and_hello_limits_count_failed_and_auxiliary_calls(self):
         ledger = Ledger(self.path)
-        for stage, limit in [("smoke", 6), ("case1", 12), ("case2", 12)]:
+        for stage, limit in [("smoke", 6), ("case1", 24), ("case2", 24)]:
             for _ in range(limit):
-                self.reserve(ledger, stage=stage)
+                self.reserve(ledger, provider='luna-case2' if stage=='case2' else 'luna', stage=stage)
             with self.assertRaises(BudgetError):
-                self.reserve(ledger, stage=stage)
+                self.reserve(ledger, provider='luna-case2' if stage=='case2' else 'luna', stage=stage)
         with self.assertRaises(BudgetError):
             self.reserve(ledger, stage="hello")
-        self.assertEqual(ledger.summary()["attempts"], 30)
+        self.assertEqual(ledger.summary()["attempts"], 54)
 
     def test_hello_consumes_provider_total_and_global_limit(self):
         ledger = Ledger(self.path, max_attempts=2)

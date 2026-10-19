@@ -99,7 +99,7 @@ class HistoricalToolchainTests(unittest.TestCase):
             self.loader()(manifest)
             case = {'platform': {'distribution': 'ubuntu', 'series': 'noble', 'target_arch': 'amd64'}}
             default = validation.docker_command(root / 'source', root / 'results', case, 'fixture')
-            self.assertEqual(default[-1], validation.BUILD_SCRIPT)
+            self.assertEqual(default[-1], validation.execution_script(validation.build_configuration()))
             self.assertFalse(any('historical-toolchain' in argument for argument in default))
             command = validation.docker_command(root / 'source', root / 'results', case, 'fixture',
                                                 historical_toolchain_manifest=manifest)
@@ -110,7 +110,7 @@ class HistoricalToolchainTests(unittest.TestCase):
             self.assertLess(script.index('sha256sum'), script.index('dpkg -i '))
             self.assertNotIn('apt-get', script[script.index('printf historical_toolchain'):script.index('dpkg-checkbuilddeps || exit 13')])
             self.assertEqual(hashlib.sha256(script.encode()).hexdigest(),
-                             validation.build_configuration(historical_toolchain=profile)['build_script_sha256'])
+                             validation.digest(validation.execution_script(validation.build_configuration(historical_toolchain=profile)).encode()))
             with self.assertRaises(ValueError):
                 validation.docker_command(root / 'source', root / 'results', case, 'fixture',
                                           configuration=validation.build_configuration(historical_toolchain=profile))

@@ -221,7 +221,7 @@ class DirectTests(unittest.TestCase):
         self.assertFalse(report['tool_results'][1]['ok'])
         self.assertEqual(self.file.read_bytes(), b'int value = 1;\n')
 
-    def test_merging_does_not_grant_observation_of_unread_intervening_source(self):
+    def test_disjoint_edits_preserve_unread_intervening_source(self):
         content = b'int a = 1;\n/* unread middle */\nint b = 2;\n'
         self.file.write_bytes(content)
         one = {'kind': 'edit', 'path': 'input/value.c', 'old_text': '1', 'new_text': '3', 'reason': 'first constant'}
@@ -230,8 +230,19 @@ class DirectTests(unittest.TestCase):
             {'action': 'read_file', 'path': 'input/value.c', 'offset': content.index(b'1'), 'limit': 1},
             {'action': 'read_file', 'path': 'input/value.c', 'offset': content.index(b'2'), 'limit': 1},
             {'action': 'apply_edits', 'edits': [one, two]}, {'action': 'finish'}])
-        self.assertFalse(report['tool_results'][2]['ok'])
-        self.assertEqual(self.file.read_bytes(), content)
+        self.assertTrue(report['tool_results'][2]['ok'])
+        self.assertEqual(self.file.read_bytes(), b'int a = 3;\n/* unread middle */\nint b = 4;\n')
+
+    def test_disjoint_group_still_rejects_actual_unread_modification(self):
+        content = b'int a = 1;\n/* unread middle */\nint b = 2;\n'
+        self.file.write_bytes(content)
+        one = {'kind':'edit','path':'input/value.c','old_text':'1','new_text':'3','reason':'first'}
+        unread = {**one, 'old_text':'unread', 'new_text':'changed'}
+        report, _, _ = self.run_script([
+            {'action':'read_file','path':'input/value.c','offset':content.index(b'1'),'limit':1},
+            {'action':'apply_edits','edits':[one,unread]}, {'action':'finish'}])
+        self.assertFalse(report['tool_results'][1]['ok'])
+        self.assertEqual(self.file.read_bytes(),content)
 
 
 if __name__ == '__main__':

@@ -3,8 +3,6 @@ from __future__ import annotations
 import os
 import re
 import stat
-import ast
-from collections import Counter
 from pathlib import Path, PurePosixPath
 
 from .common import AgentError, digest
@@ -51,6 +49,25 @@ def checked_file(root: Path, relative: str) -> Path:
     info = target.stat()
     if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise AgentError("Only ordinary non-linked files are allowed")
+    return target
+
+
+def checked_source_file(root: Path, relative: str) -> Path:
+    """Internal snapshots only: preserve inert gitdir bytes, never resolve them.
+
+    Model-facing readers and writers must continue using checked_file.
+    """
+    if PurePosixPath(relative).name != '.git':
+        return checked_file(root, relative)
+    relative_path(relative[:-4] + 'bb-inert-marker')
+    target = no_links(root / relative)
+    if not target.is_relative_to(no_links(root)):
+        raise AgentError('Source marker escapes workspace')
+    info = target.stat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 4096:
+        raise AgentError('Git control metadata is not source')
+    if not re.fullmatch(rb'gitdir: (?!/)[A-Za-z0-9_./+ -]+\r?\n?', target.read_bytes()):
+        raise AgentError('Invalid inert Git marker')
     return target
 
 
@@ -150,6 +167,8 @@ def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
         no_links(Path(directory))
         for name in dirs:
             path = Path(directory) / name
+            if name.casefold() == '.git':
+                raise AgentError('Git control metadata is not source')
             if path.is_symlink():
                 rel = path.relative_to(root).as_posix()
                 result[rel] = source_link(root, rel, prefix)
@@ -159,13 +178,16 @@ def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
                          and d.lower() not in FORBIDDEN and not d.lower().startswith(".env"))
         for name in sorted(files):
             rel = (Path(directory) / name).relative_to(root).as_posix()
-            relative_path(rel)
+            if name == '.git':
+                checked_source_file(root, rel)
+            else:
+                relative_path(rel)
             if len(result) >= MAX_FILES:
                 raise AgentError("Repository exceeds MVP inventory limit")
             if (Path(directory) / name).is_symlink():
                 result[rel] = source_link(root, rel, prefix)
                 continue
-            path = checked_file(root, rel)
+            path = checked_source_file(root, rel)
             size = path.stat().st_size
             total += size
             if total > MAX_TREE_BYTES or size > MAX_TREE_BYTES or len(result) >= MAX_FILES:
@@ -219,65 +241,17 @@ def test_source(relative: str) -> bool:
                part.endswith(("_test.py", "_test.c", "_test.cpp", ".test.js", ".spec.js")) for part in parts)
 
 
-def reject_test_weakening(relative: str, old: str, new: str) -> None:
-    """Allow compatibility changes while retaining test discovery and checks.
+def reject_test_weakening(relative: str, old: str, new: str, build_references=()) -> None:
+    """Reject static test-contract changes using trusted original build snapshots.
 
-    This is a conservative static guard, not a proof that arbitrary source code
-    preserves semantics. Python assertions, their control-flow context and test
-    parametrization are retained exactly; imports and setup can still change.
+    This is a conservative policy check, not semantic verification. See
+    test_contract for supported syntax and limitations.
     """
+    from .test_contract import classify_test_contract, check_test_contract
+
     reject_bypass(old, new)
-    if not test_source(relative):
-        return
-    disable_patterns = (r"\b__test__\s*=\s*(?:False|0)\b", r"^\s*#\s*if\s+0\b",
-                        r"\bif\s*\(\s*(?:0|false)\s*\)", r"^\s*#\s*(?:undef|define)\s+(?:assert|ASSERT_\w+|EXPECT_\w+)\b")
-    if any(len(re.findall(pattern, new, re.M)) > len(re.findall(pattern, old, re.M)) for pattern in disable_patterns):
-        raise AgentError("Test discovery or assertion execution would be disabled")
-    if relative.endswith(".py"):
-        def contract(text):
-            tree = ast.parse(text, filename=relative)
-            assertions, tests, transfers = Counter(), Counter(), Counter()
-            def visit(node, context=()):
-                nested = context
-                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    nested += ((type(node).__name__, node.name),)
-                    if node.name.startswith("test") or (isinstance(node, ast.ClassDef) and node.name.startswith("Test")):
-                        tests[(nested, tuple(ast.dump(d, include_attributes=False) for d in node.decorator_list))] += 1
-                elif isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.AsyncWith, ast.Try)):
-                    fields = [ast.dump(getattr(node, attr), include_attributes=False) for attr in ("test", "iter")
-                              if hasattr(node, attr)]
-                    nested += ((type(node).__name__, tuple(fields)),)
-                if isinstance(node, ast.Assert) or (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                                                  and node.func.attr.startswith("assert")):
-                    assertions[(context, ast.dump(node, include_attributes=False))] += 1
-                if isinstance(node, (ast.Return, ast.Raise, ast.Break, ast.Continue)):
-                    transfers[(context, ast.dump(node, include_attributes=False))] += 1
-                for field, value in ast.iter_fields(node):
-                    children = value if isinstance(value, list) else [value]
-                    for child in children:
-                        if isinstance(child, ast.AST):
-                            branch = nested + (("branch", field),) if field in {"body", "orelse", "finalbody", "handlers"} and nested != context else nested
-                            visit(child, branch)
-            visit(tree)
-            return assertions, tests, transfers
-        try:
-            before, after = contract(old), contract(new)
-        except (SyntaxError, ValueError) as exc:
-            raise AgentError("Test source must remain valid Python") from exc
-        if before[0] - after[0] or before[1] - after[1] or after[2] - before[2]:
-            raise AgentError("Test assertions or coverage would be weakened")
-    else:
-        # Retain recognizable assertion/check and discovery lines in other text
-        # test ecosystems. Unsupported semantic changes fail conservatively.
-        checks = r"\b(?:assert\w*|EXPECT_\w+|ASSERT_\w+|CHECK\w*|test_\w+|TEST\w*)\b"
-        before = Counter(line.strip() for line in old.splitlines() if re.search(checks, line))
-        after = Counter(line.strip() for line in new.splitlines() if re.search(checks, line))
-        if before - after:
-            raise AgentError("Test assertions or coverage would be weakened")
-        # Existing transfers retain their order relative to the checks. This
-        # catches a main() early-return that keeps assertion text unreachable.
-        control = re.compile(checks + r"|\b(?:return|break|continue|throw)\b|^\s*#\s*(?:if|ifdef|ifndef|else|elif|endif)\b")
-        before_flow = [line.strip() for line in old.splitlines() if control.search(line)]
-        after_flow = [line.strip() for line in new.splitlines() if control.search(line)]
-        if before_flow != after_flow:
-            raise AgentError("Test assertion control flow would change")
+    contract = classify_test_contract(relative, old, build_references)
+    decision = check_test_contract(old, new, contract)
+    if not decision.allowed:
+        raise AgentError("Test contract rejected: " + decision.reason +
+                         "; retain discovery, checks and execution; repair compatibility imports/includes instead")

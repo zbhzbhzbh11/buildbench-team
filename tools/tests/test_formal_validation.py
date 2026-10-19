@@ -214,7 +214,8 @@ class FormalValidationTests(unittest.TestCase):
             self.assertEqual(command[command.index('--platform')+1],'linux/arm64')
             self.assertEqual(command[command.index('--cpus')+1],'2')
             self.assertEqual(command[command.index('--memory')+1],'4g')
-            self.assertEqual(command[-5:-3],['timeout','1800'])
+            self.assertEqual(command[-5:-3],['timeout','3630'])
+            self.assertEqual(command[-1].count('timeout 1800 sh'),2)
             self.assertEqual(module.build_profile(case)['binary_build'],'all_packages_with_tests')
 
     def test_build_meter_running_slot_survives_restart_and_is_not_shared(self):
@@ -380,6 +381,9 @@ class FormalValidationTests(unittest.TestCase):
                 (destination/'target-architecture.txt').write_text('arm64\n')
                 for name in ('installed-packages.txt','gcc-version.txt','dpkg-version.txt','kernel-architecture.txt'):
                     (destination/name).write_text('observed toolchain\n')
+                for name in ('python-version.txt','dpkg-deb-version.txt'):
+                    (destination/name).write_text('observed preflight tool\n')
+                (destination/'preflight-status').write_text('passed')
                 kwargs['stdout'].write(b'build log fixture\n')
                 return subprocess.CompletedProcess(command,0 if success else 1)
             if command[:2]==['docker','inspect']:

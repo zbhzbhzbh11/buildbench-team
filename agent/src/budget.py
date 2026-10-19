@@ -22,7 +22,7 @@ DEFAULT_CASE_TOKEN_LIMIT = 480000
 MAX_CASE_TOKEN_LIMIT = 2000000
 
 
-STAGES = {"smoke": 6, "case1": 12, "case2": 12, "hello": 30}
+STAGES = {"smoke": 6, "case1": 24, "case2": 24, "hello": 30}
 
 
 def _decimal(value):
@@ -397,8 +397,12 @@ class CaseBudget:
         with self._state(write=True) as state:
             self._check(state)
             used = sum(record["charged_tokens"] for record in state["records"])
-            if used + reserved > state["token_limit"] or (state["max_calls"] is not None and len(state["records"]) >= state["max_calls"]):
+            if state['max_calls'] is not None and len(state['records']) >= state['max_calls']:
+                raise BudgetError('case_http_limit_exhausted')
+            if used >= state['token_limit']:
                 raise BudgetError("token_budget_exhausted")
+            if used + reserved > state['token_limit']:
+                raise BudgetError('next_request_reservation_insufficient')
             attempt = uuid.uuid4().hex
             state["records"].append({"id": attempt, "reserved_tokens": reserved, "charged_tokens": reserved,
                                      "settled": False, "usage": None, "error": None})

@@ -11,7 +11,7 @@ import stat
 from pathlib import Path
 
 from .common import AgentError, atomic_write, digest, strict_json, write_json
-from .policy_guard import checked_file, inventory, no_links, relative_path, source_link
+from .policy_guard import checked_file, checked_source_file, inventory, no_links, relative_path, source_link
 
 
 def tree_sha256(entries: dict) -> str:
@@ -27,6 +27,17 @@ def checked_target(root: Path, relative: str) -> Path:
     if target.exists():
         return checked_file(root, relative)
     return target
+
+
+def _snapshot_target(root: Path, relative: str) -> Path:
+    """Replay an original marker as opaque bytes; never authorize an edit."""
+    if Path(relative).name != '.git':
+        return checked_target(root, relative)
+    relative_path(relative[:-4] + 'bb-inert-marker')
+    target = no_links(root / relative)
+    if not target.is_relative_to(no_links(root)):
+        raise AgentError('Snapshot destination escapes workspace')
+    return checked_source_file(root, relative) if target.exists() else target
 
 
 def load_json(path: Path) -> dict:
@@ -61,7 +72,7 @@ class CandidateStore:
                     if source_link(repo, relative, prefix) != info:
                         raise AgentError("Source link changed during baseline snapshot")
                     continue
-                content = checked_file(repo, relative).read_bytes()
+                content = checked_source_file(repo, relative).read_bytes()
                 if digest(content) != info["sha256"]:
                     raise AgentError("Source changed during baseline snapshot")
                 atomic_write(no_links(self.baseline_dir / f"{index}.bin"), content)
@@ -71,13 +82,16 @@ class CandidateStore:
                                   "entries": self.baseline, "baseline_sha256": tree_sha256(self.baseline)})
         self.baseline_sha256 = tree_sha256(self.baseline)
         self.links = {path: info for path, info in self.baseline.items() if 'link' in info}
-        if self.links:
+        self.git_markers = {path: info for path, info in self.baseline.items() if Path(path).name == '.git'}
+        if self.links or self.git_markers:
             self.check_links()
 
     def check_links(self, current=None):
         current = inventory(self.repo, self.prefix) if current is None else current
         if {path: info for path, info in current.items() if 'link' in info} != self.links:
             raise AgentError("Source links are immutable; creation, deletion or replacement is not allowed")
+        if {path: info for path, info in current.items() if Path(path).name == '.git'} != self.git_markers:
+            raise AgentError('Original Git markers are immutable')
 
     def baseline_content(self, relative: str) -> bytes:
         if 'link' in self.baseline[relative]:
@@ -175,10 +189,10 @@ class CandidateStore:
         for relative, info in sorted(self.baseline.items()):
             if 'link' in info:
                 continue
-            target = checked_target(destination, relative)
+            target = _snapshot_target(destination, relative)
             target.parent.mkdir(parents=True, exist_ok=True)
             content = self.baseline_content(relative)
-            atomic_write(checked_target(destination, relative), content, info["mode"])
+            atomic_write(_snapshot_target(destination, relative), content, info["mode"])
         # Create aliases only after ordinary files, never materialize through one.
         for relative, info in sorted(self.links.items()):
             target = checked_target(destination, relative)

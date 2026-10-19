@@ -22,13 +22,13 @@ class RuntimeConfig:
     api_key: str = field(repr=False)
     parameters: dict = field(default_factory=dict)
     max_output: int = 4096
-    max_attempts: int = 12
+    max_attempts: int = 24
     max_seconds: int = 600
     token_limit: int = DEFAULT_CASE_TOKEN_LIMIT
     input_price: float = 0
     output_price: float = 0
     pricing_basis: str = ''
-    max_cny: float = 10
+    max_cny: float = 1
     rag_enabled: bool = True
     checkpoint_rounds: int = 2
     convergence_fraction: float = .35
@@ -51,12 +51,12 @@ class RuntimeConfig:
             raise AgentError('configured_model_does_not_match_profile')
         try:
             values = dict(max_output=int(os.environ.get('BB_AGENT_MAX_OUTPUT','4096')),
-                max_attempts=int(os.environ.get('BB_AGENT_MAX_ATTEMPTS','12')),
+                max_attempts=int(os.environ.get('BB_AGENT_MAX_ATTEMPTS','24')),
                 max_seconds=int(os.environ.get('BB_AGENT_MAX_SECONDS','600')),
                 token_limit=int(os.environ.get('BB_AGENT_TOKEN_LIMIT',str(DEFAULT_CASE_TOKEN_LIMIT))),
                 input_price=float(os.environ.get('BB_AGENT_INPUT_CNY_PER_M','0')),
                 output_price=float(os.environ.get('BB_AGENT_OUTPUT_CNY_PER_M','0')),
-                max_cny=float(os.environ.get('BB_AGENT_MAX_CNY','10')),
+                max_cny=float(os.environ.get('BB_AGENT_MAX_CNY','1')),
                 checkpoint_rounds=int(os.environ.get('BB_AGENT_CHECKPOINT_ROUNDS','2')),
                 convergence_fraction=float(os.environ.get('BB_AGENT_CONVERGENCE_FRACTION','0.35')))
         except ValueError:

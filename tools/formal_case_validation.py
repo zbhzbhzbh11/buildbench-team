@@ -17,7 +17,7 @@ import tempfile
 import time
 import uuid
 import zipfile
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
@@ -184,9 +184,15 @@ def tree_state(root):
             path=Path(directory)/name
             relative=path.relative_to(root).as_posix()
             safe_relative(relative)
-            if '.git' in PurePosixPath(relative).parts:
-                raise ValueError('git_metadata_in_source')
             info=path.lstat()
+            if any(part.casefold()=='.git' for part in PurePosixPath(relative).parts):
+                # Upstream submodule pointers are data, never control metadata.
+                # Relative gitdir text is retained verbatim and never resolved.
+                if name!='.git' or not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_size>4096:
+                    raise ValueError('git_metadata_in_source')
+                raw=ordinary(path).read_bytes()
+                if not re.fullmatch(rb'gitdir: (?!/)[A-Za-z0-9_./+ -]+\r?\n?',raw):
+                    raise ValueError('invalid_inert_git_marker')
             if stat.S_ISLNK(info.st_mode):
                 target=os.readlink(path)
                 try:
@@ -254,7 +260,7 @@ def clean_replay(original_repo,modified_repo,output):
     shutil.copytree(original,replay,symlinks=True)
     if patch_bytes:
         for check in (True,False):
-            proc=subprocess.run(['git','apply','--binary','-p2',*(['--check'] if check else []),str(patch_path)],cwd=replay,
+            proc=subprocess.run(['git','-c','core.autocrlf=false','apply','--no-index','--directory=replay','--binary','-p2',*(['--check'] if check else []),str(patch_path)],cwd=output,
                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=120)
             if proc.returncode:
                 (output/'replay-error.log').write_bytes(proc.stdout)
@@ -574,7 +580,55 @@ def capture_test_diagnostics(container,output):
     return {'status':'collected','files':files}
 
 
-def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None,historical_toolchain_manifest=None):
+PREFLIGHT_SCRIPT = r'''printf preflight > /results/phase
+mkdir -p /tmp/bb-preflight
+printf probe > /tmp/bb-preflight/probe
+tar -cf /tmp/bb-probe.tar -C /tmp/bb-preflight probe
+tar -xf /tmp/bb-probe.tar -C /tmp/bb-preflight
+test "$(cat /tmp/bb-preflight/probe)" = probe
+dpkg-deb --version > /results/dpkg-deb-version.txt
+python3 -c 'import os, subprocess, tempfile; f=tempfile.TemporaryFile(); f.write(b"probe"); f.flush(); os.fsync(f.fileno()); assert subprocess.run(["/bin/true"]).returncode == 0'
+python3 --version > /results/python-version.txt
+printf 'int main(void) {return 0;}\n' > /tmp/bb-preflight/probe.c
+gcc /tmp/bb-preflight/probe.c -o /tmp/bb-preflight/compiler-probe
+/tmp/bb-preflight/compiler-probe
+printf passed > /results/preflight-status
+'''
+
+
+def execution_script(configuration,preparation_timeout=1800,build_timeout=1800):
+    for value in (preparation_timeout,build_timeout):
+        if type(value) is not int or not 1<=value<=1800:
+            raise ValueError('invalid_phase_timeout')
+    script=historical_build_script(configuration.get('historical_toolchain'))
+    prepare,build=script.split('printf build > /results/phase\n',1)
+    prepare=prepare.replace('fakeroot ca-certificates ||','fakeroot ca-certificates python3 ||')
+    # Run the platform probe after tools are installed, before source is copied.
+    prepare=prepare.replace('printf copy > /results/phase\n',PREFLIGHT_SCRIPT+'printf copy > /results/phase\n')
+    lines=['set -eu', 'export GIT_DIR=/nonexistent-buildbench-git',
+           'export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null']
+    for phase,limit,body in (('preparation',preparation_timeout,prepare),
+                             ('build',build_timeout,'set -eu\ncd /build/repo\nprintf build > /results/phase\n'+build)):
+        lines.extend(['cat /proc/uptime > /results/'+phase+'-start','set +e',
+                      'timeout '+str(limit)+' sh -c '+shlex.quote(body),'phase_exit=$?', 'set -e',
+                      'cat /proc/uptime > /results/'+phase+'-end',
+                      'if [ "$phase_exit" -ne 0 ]; then exit "$phase_exit"; fi'])
+    return '\n'.join(lines)+'\n'
+
+
+def phase_timings(artifacts):
+    result={'preparation_seconds':None,'build_seconds':None,'clock':'linux_proc_uptime_monotonic'}
+    for phase in ('preparation','build'):
+        try:
+            start,end=(Decimal(ordinary(Path(artifacts)/(phase+'-'+event)).read_text().split()[0]) for event in ('start','end'))
+            if start.is_finite() and end.is_finite() and end>=start>=0:
+                result[phase+'_seconds']=float(end-start)
+        except (OSError,ValueError,IndexError,InvalidOperation):
+            pass
+    return result
+
+
+def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None,historical_toolchain_manifest=None,preparation_timeout=1800):
     if type(timeout) is not int or not 1<=timeout<=1800 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):
         raise ValueError('invalid_build_timeout_or_container')
     profile=build_profile(case)
@@ -586,7 +640,7 @@ def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configurat
             '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(no_links(source_dir))+':/source:ro',
             '-v',str(no_links(artifacts))+':/results',
             *(['-v',bundle['directory']+':/historical-toolchain:ro'] if bundle else []),
-            profile['image'],'timeout',str(timeout),'sh','-c',historical_build_script(config.get('historical_toolchain'))]
+            profile['image'],'timeout',str(preparation_timeout+timeout+30),'sh','-c',execution_script(config,preparation_timeout,timeout)]
 
 
 def deb822(text):
@@ -686,6 +740,27 @@ def audit_artifacts(artifacts,case,source_dir,*,exit_code):
 
 
 def prepare_case(archive,case,root,*,archive_sha256=None):
+    root=no_links(root)
+    with exclusive(root.with_name(root.name+'.preparation.lock')):
+        if root.exists():
+            raise ValueError('workspace_already_exists')
+        started=time.monotonic()
+        try:
+            result=_prepare_case(archive,case,root,archive_sha256=archive_sha256)
+        except (Exception,KeyboardInterrupt) as exc:
+            write_json(root/'output/preparation.json',{
+                'schema_version':'formal-source-preparation.1','status':'preparation_failed',
+                'case_id':case.get('case_id'),'reason':type(exc).__name__+':'+str(exc)[:300],
+                'elapsed_seconds':round(time.monotonic()-started,3),'clock':'monotonic',
+                'attempt_id':uuid.uuid4().hex})
+            raise
+        result.update(elapsed_seconds=round(time.monotonic()-started,3),clock='monotonic',
+                      attempt_id=uuid.uuid4().hex,case_id=case.get('case_id'))
+        write_json(root/'output/preparation.json',result)
+        return result
+
+
+def _prepare_case(archive,case,root,*,archive_sha256=None):
     archive,root=no_links(archive),no_links(root)
     ordinary(archive)
     if root.exists():
@@ -944,7 +1019,7 @@ def to_build_feedback(validation,output):
     return feedback
 
 
-def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False,historical_toolchain_manifest=None):
+def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False,historical_toolchain_manifest=None,preparation_timeout=1800):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
     if output.exists() or output.is_relative_to(source) or source.is_relative_to(output):
@@ -972,7 +1047,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     artifacts=output/'artifacts'
     artifacts.mkdir()
     staged=stage_historical_toolchain(bundle,output/'historical-toolchain') if bundle else None
-    command=docker_command(source,artifacts,case,container,timeout,configuration=configuration,
+    command=docker_command(source,artifacts,case,container,timeout,configuration=configuration,preparation_timeout=preparation_timeout,
                            **({'historical_toolchain_manifest':staged['manifest_path']} if staged else {}))
     attempt_id=meter.reserve(kind,json.dumps({'case_id':case.get('case_id'),'candidate_sha256':candidate_sha256,
                                              'environment_sha256':environment_sha256},sort_keys=True))
@@ -980,7 +1055,8 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     result={'schema_version':'formal-target-validation.1','case_id':case.get('case_id'),'attempt_id':attempt_id,
             'source_dir':str(source),
             'candidate_sha256':candidate_sha256,'environment_sha256':environment_sha256,'source_tree_sha256':tree_digest(source_inventory),
-            'profile':profile,'container':container,'timeout_seconds':timeout,'command':command,
+            'profile':profile,'container':container,'timeout_seconds':timeout,'preparation_timeout_seconds':preparation_timeout,'command':command,
+            'execution_script_sha256':digest(command[-1].encode()),'dependency_cache':'disabled_unlocked_dependencies',
             'build_configuration':configuration,'build_configuration_sha256':tree_digest(configuration),
             'status':'environment_error','verification_status':'unverified'}
     if bundle:
@@ -991,8 +1067,8 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     log=output/'target-build.log'
     try:
         with log.open('wb') as stream:
-            launched=(run_observed_command(command,stream,timeout+120,container,output/'resources.json') if resource_observation
-                else subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout+120))
+            launched=(run_observed_command(command,stream,preparation_timeout+timeout+120,container,output/'resources.json') if resource_observation
+                else subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=preparation_timeout+timeout+120))
         inspected=subprocess.run(['docker','inspect',container],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
         if inspected.returncode:
             raise ValueError('docker_container_state_unavailable')
@@ -1019,17 +1095,20 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
             raise ValueError('target_image_architecture_mismatch')
         phase=ordinary(artifacts/'phase').read_text().strip() if (artifacts/'phase').exists() else 'starting'
         result['phase']=phase
-        toolchain_names=('installed-packages.txt','gcc-version.txt','dpkg-version.txt','kernel-architecture.txt')
+        toolchain_names=('installed-packages.txt','gcc-version.txt','dpkg-version.txt','kernel-architecture.txt',
+                         'python-version.txt','dpkg-deb-version.txt','preflight-status')
         if all((artifacts/name).exists() for name in (*toolchain_names,'target-architecture.txt')):
             if bundle:
                 toolchain_names+=audit_historical_toolchain(artifacts,bundle['manifest'])
             if ordinary(artifacts/'target-architecture.txt').read_text().strip()!=profile['architecture']:
                 raise ValueError('target_toolchain_architecture_mismatch')
+            if ordinary(artifacts/'preflight-status').read_text().strip()!='passed':
+                raise ValueError('target_environment_preflight_failed')
             result['toolchain']={name:file_digest(ordinary(artifacts/name)) for name in toolchain_names}
             result['validation_environment_sha256']=tree_digest({'profile':profile,'image':result['image'],'toolchain':result['toolchain'],
-                                                                'build_configuration':configuration})
+                                                                'build_configuration':configuration,'execution_script_sha256':result['execution_script_sha256']})
         if state['ExitCode']!=0:
-            environment=state['ExitCode'] in {124,137} or phase in {'starting','repositories','dependencies','copy','historical_toolchain'}
+            environment=state['ExitCode'] in {124,137} or phase in {'starting','repositories','dependencies','copy','historical_toolchain','preflight'}
             result.update(status='environment_error' if environment else 'build_failed',reason='target_build_exit_'+str(state['ExitCode']))
         else:
             if ordinary(artifacts/'target-architecture.txt').read_text().strip()!=profile['architecture']:
@@ -1063,6 +1142,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
             cleanup_ok=removed.returncode==0
         except (OSError,subprocess.SubprocessError):
             cleanup_ok=executable_missing
+        result['phase_timings']=phase_timings(artifacts)
         result.update(cleanup_confirmed=cleanup_ok,elapsed_seconds=round(time.monotonic()-started,3),
                       build_log_sha256=file_digest(log) if log.exists() else None)
         meter.finish(attempt_id,result['status'],release=cleanup_ok)

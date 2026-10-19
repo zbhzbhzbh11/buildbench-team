@@ -25,6 +25,72 @@ def sha(data):
 
 
 class SourceToolTests(unittest.TestCase):
+    def test_inert_git_marker_is_preserved_hashed_and_protected_through_import_replay(self):
+        from src.case_loader import prepare, Workspace
+        source = self.root / 'upstream'
+        (source / 'vendor').mkdir(parents=True)
+        marker = b'gitdir: ../../outside-control/modules/component\r\n'
+        (source / 'vendor/.git').write_bytes(marker)
+        (source / 'main.c').write_bytes(b'int value = 1;\n')
+        outside = self.root / 'outside-control'
+        outside.mkdir()
+        (outside / 'secret').write_bytes(b'unchanged')
+        log = self.root / 'failure.log'
+        log.write_bytes(b'compiler failure\n')
+        workspace = prepare(source, log, self.root / 'imported')
+        self.assertEqual(workspace.baseline['vendor/.git']['sha256'], sha(marker))
+        self.assertEqual(Workspace.load(workspace.root).baseline, workspace.baseline)
+        tools = SourceTools(workspace, self.root / 'import-audit')
+        page = tools.read_file('main.c')
+        tools.apply_edits([dict(kind='edit', path='main.c', reason='Compatibility',
+            expected_sha256=page['sha256'], old_text='1', new_text='2')])
+        with self.assertRaises(AgentError):
+            tools.read_file('vendor/.git')
+        with self.assertRaises(AgentError):
+            tools.apply_edits([dict(kind='replace', path='vendor/.git', reason='Compatibility',
+                expected_sha256=sha(marker), content='gitdir: changed\n')])
+        destination = self.root / 'import-replay'
+        tools.replay(destination)
+        self.assertEqual((destination / 'vendor/.git').read_bytes(), marker)
+        self.assertEqual((outside / 'secret').read_bytes(), b'unchanged')
+        (workspace.repo / 'vendor/.git').write_bytes(b'gitdir: changed\n')
+        with self.assertRaises(AgentError):
+            tools.candidate()
+
+    def test_git_control_directories_and_noninert_markers_rejected(self):
+        from src.policy_guard import inventory
+        folder = self.repo / 'vendor'
+        folder.mkdir()
+        marker = folder / '.git'
+        for raw in [b'gitdir: /external\n', b'gitdir: C:\\external\n', b'gitdir: ../relative\nother: value\n', b'not a pointer\n', b'gitdir: ' + b'a'*4097]:
+            marker.write_bytes(raw)
+            with self.subTest(raw=raw[:40]), self.assertRaises(AgentError):
+                inventory(self.repo)
+        marker.unlink()
+        marker.mkdir()
+        with self.assertRaises(AgentError):
+            inventory(self.repo)
+
+    def test_inert_git_marker_hardlinks_rejected(self):
+        from src.policy_guard import inventory
+        marker = self.root / 'outside-marker'
+        original = b'gitdir: ../outside-control\n'
+        marker.write_bytes(original)
+        os.link(marker, self.repo / '.git')
+        with self.assertRaises(AgentError):
+            inventory(self.repo)
+        self.assertEqual(marker.read_bytes(), original)
+
+    def test_inert_git_marker_symlinks_rejected(self):
+        from src.policy_guard import inventory
+        marker = self.root / 'outside-marker'
+        original = b'gitdir: ../outside-control\n'
+        marker.write_bytes(original)
+        self.symlink(marker, self.repo / '.git')
+        with self.assertRaises(AgentError):
+            inventory(self.repo)
+        self.assertEqual(marker.read_bytes(), original)
+
     def test_search_pages_grant_coverage_only_for_returned_matches(self):
         (self.repo / 'many.c').write_text(''.join(f'int key{i} = 0;\n' for i in range(50)), encoding='utf-8')
         first = self.tools.search_text('key', pattern='many.c', limit=3)
@@ -96,6 +162,100 @@ class SourceToolTests(unittest.TestCase):
         self.tools.read_file("a.py", 8, 1)
         self.tools.apply_edits([self.local()])
         self.assertEqual((self.repo / "a.py").read_bytes(), b"value = 2\n")
+
+    def test_disjoint_same_file_edits_preserve_long_unread_gap(self):
+        gap = ('// 未读🙂\r\n' * 2000).encode()
+        (self.repo / 'b.c').write_bytes(b'int left = 1;\r\n' + gap + b'int right = 2;\r\n')
+        self.tools.read_file('b.c', 0, 13)
+        text = (self.repo / 'b.c').read_bytes().decode()
+        self.tools.read_file('b.c', text.index('int right'), 14)
+        edits = [self.local('b.c', 'left = 1', 'left = 111'), self.local('b.c', 'right = 2', 'right = 222')]
+        self.tools.validate_edits(edits)
+        self.tools.apply_edits(edits)
+        self.assertEqual((self.repo / 'b.c').read_bytes(), b'int left = 111;\r\n' + gap + b'int right = 222;\r\n')
+        _, journal = next(iter(self.tools.store.journals()))
+        self.assertEqual(len(journal['entries']), 1)
+
+    def test_group_failure_never_publishes_and_mixed_operations_rejected(self):
+        good = self.replace()
+        self.tools.read_file('b.c')
+        for edits in [[good, self.local('b.c', 'int x', 'int y'), self.local('b.c', 'missing', 'value')],
+                      [good, self.local()], [self.local(), good]]:
+            with self.subTest(edits=edits), self.assertRaises(AgentError):
+                self.tools.apply_edits(edits)
+            self.assertEqual((self.repo / 'a.py').read_bytes(), b'value = 1\n')
+            self.assertEqual((self.repo / 'b.c').read_bytes(), b'int x = 1;\n')
+
+    def test_group_publish_failure_restores_original_bytes(self):
+        (self.repo / 'b.c').write_bytes(b'int left = 1; int right = 2;\n')
+        baseline_paths = self.tools.candidate()['modified_paths']
+        self.tools.read_file('b.c')
+        edits = [self.local('b.c', 'left = 1', 'left = 3'), self.local('b.c', 'right = 2', 'right = 4'), self.replace()]
+        real_publish = self.tools._publish
+        def fail(directory, entry, side):
+            if entry['path'] == 'a.py' and side == 'after':
+                raise OSError('interrupted publication')
+            real_publish(directory, entry, side)
+        with patch.object(self.tools, '_publish', side_effect=fail), self.assertRaises(OSError):
+            self.tools.apply_edits(edits)
+        self.assertEqual((self.repo / 'b.c').read_bytes(), b'int left = 1; int right = 2;\n')
+        self.assertEqual(self.tools.candidate()['modified_paths'], baseline_paths)
+
+    def test_group_publish_rechecks_original_version_after_staging(self):
+        (self.repo / 'b.c').write_bytes(b'int left = 1; int right = 2;\n')
+        self.tools.read_file('b.c')
+        edits = [self.local('b.c', 'left = 1', 'left = 3'), self.local('b.c', 'right = 2', 'right = 4')]
+        real_precheck = self.tools._precheck
+        def changed(entries, directory, **kwargs):
+            if not kwargs.get('rollback'):
+                (self.repo / 'b.c').write_bytes(b'int external = 9;\n')
+            return real_precheck(entries, directory, **kwargs)
+        with patch.object(self.tools, '_precheck', side_effect=changed), self.assertRaises(AgentError):
+            self.tools.apply_edits(edits)
+        self.assertEqual((self.repo / 'b.c').read_bytes(), b'int external = 9;\n')
+
+    def test_group_process_death_recovers_original_file(self):
+        original = b'int left = 1; int right = 2;\n'
+        (self.repo / 'b.c').write_bytes(original)
+        code = '''
+import os, sys
+from pathlib import Path
+from src.source_tools import SourceTools
+repo, output = map(Path, sys.argv[1:])
+tools = SourceTools(repo, output)
+version = tools.read_file('b.c')['sha256']
+edits = [dict(kind='edit', path='b.c', reason='Compatibility', expected_sha256=version,
+              old_text=old, new_text=new) for old,new in [('left = 1','left = 3'),('right = 2','right = 4')]]
+publish = tools._publish
+def crash(directory, entry, side):
+    publish(directory, entry, side)
+    os._exit(19)
+tools._publish = crash
+tools.apply_edits(edits)
+'''
+        result = subprocess.run([sys.executable, '-c', code, str(self.repo), str(self.output)],
+                                cwd=Path(__file__).resolve().parents[2], capture_output=True)
+        self.assertEqual(result.returncode, 19, result.stderr.decode(errors='replace'))
+        self.assertEqual((self.repo / 'b.c').read_bytes(), b'int left = 3; int right = 4;\n')
+        restarted = SourceTools(self.repo, self.output)
+        self.assertEqual(restarted.recover()[0]['status'], 'rolled_back')
+        self.assertEqual((self.repo / 'b.c').read_bytes(), original)
+
+    def test_original_build_registration_protects_renamed_test_after_restart(self):
+        (self.repo / 'CMakeLists.txt').write_bytes(b'add_executable(probe probe.c)\nadd_test(NAME behavior COMMAND probe)\n')
+        original = b'int main(void) { run_real_test(); return 0; }\n'
+        (self.repo / 'probe.c').write_bytes(original)
+        tools = SourceTools(self.repo, self.root / 'registered-output')
+        page = tools.read_file('probe.c')
+        edit = dict(kind='edit', path='probe.c', reason='Compatibility', expected_sha256=page['sha256'],
+                    old_text='run_real_test();', new_text='')
+        with self.assertRaises(AgentError):
+            tools.apply_edits([edit])
+        restarted = SourceTools(self.repo, self.root / 'registered-output')
+        restarted.read_file('probe.c')
+        with self.assertRaises(AgentError):
+            restarted.apply_edits([edit])
+        self.assertEqual((self.repo / 'probe.c').read_bytes(), original)
 
     def test_unobserved_and_duplicate_local_matches_are_rejected(self):
         with self.assertRaises(AgentError):

@@ -26,14 +26,15 @@ def main() -> int:
         ledger = Ledger(output / 'budget-ledger.json',max_cny=config.max_cny if config else 10)
         case_budget = CaseBudget(seconds=config.max_seconds if config else 600,
                                  token_limit=config.token_limit if config else DEFAULT_CASE_TOKEN_LIMIT,
-                                 max_calls=config.max_attempts if config else 12,
+                                 max_calls=config.max_attempts if config else 24,
                                  state_path=output / 'case-budget.json')
         provider = Provider(config.base_url,config.api_key,config.model,provider_id=config.provider,
                    protocol=config.protocol,mode=config.mode,parameters=config.parameters,timeout=60,
                    tool_specs=specs()) if config else None
         options = dict(max_output=config.max_output,max_attempts=config.max_attempts,
                        input_price=config.input_price,output_price=config.output_price,
-                       pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled) if config else {}
+                       pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled,
+                       candidate_review_enabled=True) if config else {}
         report = run(workspace,provider,ledger,case_budget,output,**options,
                      code_commit=os.environ.get('BB_AGENT_CODE_COMMIT','unknown'))
         if configuration_error:

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import AgentError, strict_json, write_json
-from .policy_guard import checked_file, inventory, no_links, read_text
+from .policy_guard import checked_file, checked_source_file, inventory, no_links, read_text
 
 MARKER = "development-workspace.json"
 
@@ -92,7 +92,7 @@ def prepare(source: Path, log: Path, root: Path, metadata: Path | None = None) -
             continue
         target = repo / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(checked_file(source, relative), target)
+        shutil.copy2(checked_source_file(source, relative), target)
     for relative, info in original.items():
         if 'link' in info:
             target = repo / relative

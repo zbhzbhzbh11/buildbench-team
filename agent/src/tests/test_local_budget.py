@@ -14,14 +14,17 @@ class LocalBudgetTests(unittest.TestCase):
     def test_expanded_case_keeps_charges_on_restart_and_can_only_shrink(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'case.json'
-            budget = CaseBudget(token_limit=120000, state_path=path)
+            # This test checks charge persistence, not host clock resolution.
+            # Clock rollback protections have their own controlled-clock tests.
+            timing = {'clock':lambda:1000., 'wall_clock':lambda:1000.}
+            budget = CaseBudget(token_limit=120000, state_path=path, **timing)
             pending = budget.reserve(1000, 512)
             budget.settle(pending, error='timeout')
-            resumed = CaseBudget(token_limit=120000, state_path=path)
+            resumed = CaseBudget(token_limit=120000, state_path=path, **timing)
             self.assertEqual(resumed.summary()['unknown_reserved_tokens'], 2024)
-            reduced = CaseBudget(token_limit=80000, state_path=path)
+            reduced = CaseBudget(token_limit=80000, state_path=path, **timing)
             self.assertEqual(reduced.summary()['token_limit'], 80000)
-            self.assertEqual(CaseBudget(token_limit=120000, state_path=path).summary()['token_limit'], 80000)
+            self.assertEqual(CaseBudget(token_limit=120000, state_path=path, **timing).summary()['token_limit'], 80000)
         self.assertEqual(CaseBudget(token_limit=MAX_CASE_TOKEN_LIMIT).summary()["token_limit"], MAX_CASE_TOKEN_LIMIT)
         with self.assertRaises(ValueError):
             CaseBudget(token_limit=MAX_CASE_TOKEN_LIMIT + 1)
