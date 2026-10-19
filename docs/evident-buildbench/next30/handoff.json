@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-19T09:19:40.870149+00:00",
+  "generated_at_utc": "2026-10-19T09:25:42.153863+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -10534,7 +10534,7 @@
     ],
     "no_automatic_new_upload_or_paid_run": true
   },
-  "current_execution_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
+  "current_execution_source_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
   "feedback_deliverables": {
     "archive": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-official-followup-20261017T011247Z/organizer-feedback-v18-corrected.zip",
@@ -10677,7 +10677,7 @@
       "reference": "replay-candidates-v27.json"
     }
   ],
-  "current_execution_source_commit_scope": "Actual v36 paid Agent012/host77b3075; package and per-Case v29 environment bound in execution-identity.json. Baseline013 is separate.",
+  "current_execution_source_commit_scope": "Local013+timed-adapter host8a5daab; Agent repair files remain6df2b0a, ZIPe5c3533c; no official runtime/Smoke claim.",
   "new_code_candidate_010": {
     "package_identity": {
       "path": "/mnt/d/竞赛/build-bench/测试结果/evident-local029-20261017T020837Z/mechanism-fix010/package-identity-0.2.10.json",
@@ -11849,7 +11849,7 @@
       "bytes": 3389
     }
   },
-  "latest_handoff_version": "v39-timed-prepared",
+  "latest_handoff_version": "v39-timed-running",
   "latest_instruction_precedence": "Latest authorization: independent013+timed-adapter LongCat original24,1200/120/1080; old queuepaused, preserve100 ledger; no official work.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
@@ -11871,26 +11871,13 @@
     }
   },
   "latest_agent_evaluation": {
-    "version": "0.2.12",
-    "provider": {
-      "name": "longcat",
-      "model": "LongCat-2.0",
-      "protocol": "responses",
-      "endpoint": "https://api.longcat.chat/openai/v1/responses",
-      "reasoning": {
-        "effort": "none"
-      }
-    },
-    "scope": "targeted3 only",
-    "summary": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat012-target3-v36-summary.json",
-      "sha256": "47bd7dc875477c877629bb2b76e5ba77e19401e21e16308f7cb5175c2845a219",
-      "bytes": 2896
-    },
-    "case_table": {
-      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat012-target3-v36-cases.json",
-      "sha256": "57e4669d1faf51715732c6cdb5ec0705dfaab2fad1445f230ca37ff03f45ef2e",
-      "bytes": 55262
+    "name": "0.1.3 + 限时适配 + LongCat",
+    "state": "running_not_final",
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/freeze.json",
+      "sha256": "0ad87f3d080489d3b9e5375d8aa1c0728387cc4b59068119b4a99829ae1764c3",
+      "bytes": 5825
     }
   },
   "prior_top_level_agent_binding_before_v33": {
@@ -11934,10 +11921,11 @@
     "paid_queue": "paused_after_scoped_run",
     "scope": "Only Agent directory restored; tools and historical acceptance records retained. v32 actual execution freeze is not changed by branch restoration.",
     "current_experiment": {
-      "branch": "experiment/evident-0.2.13-baseline-target3",
-      "agent_version": "0.2.13 experimental offline; paid control exact0.1.3",
-      "host_commit": "29a3fe21f99893ee985ffaf0c546bb9c081df18f",
-      "paid_queue": "Current control case finalizing only; others paused"
+      "branch": "experiment/evident-013-timed24",
+      "worktree": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24",
+      "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+      "agent_version": "0.1.3+local-timed-adapter",
+      "paid_queue": "Only new frozen original24; old queues paused"
     }
   },
   "latest_provider_diagnostic": {
@@ -12233,7 +12221,7 @@
     "baseline_preserved": true
   },
   "current_timed01324_evaluation": {
-    "state": "free_validation_complete_not_started",
+    "state": "running_new_frozen24",
     "worktree": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24",
     "branch": "experiment/evident-013-timed24",
     "adapter_evidence": {
@@ -12247,6 +12235,38 @@
       "bytes": 2261
     },
     "model_calls_new_timed_freeze": 0,
-    "original24_only": true
+    "original24_only": true,
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z",
+    "started_snapshot": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed01324-v39-started.json",
+      "sha256": "736379e5643f956db86a1dd379e3c27308623e4f9bc3a8a5b5d636685f40fd1e",
+      "bytes": 4488
+    },
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016"
+  },
+  "prior_latest_agent_evaluation_before_v39": {
+    "version": "0.2.12",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "scope": "targeted3 only",
+    "summary": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat012-target3-v36-summary.json",
+      "sha256": "47bd7dc875477c877629bb2b76e5ba77e19401e21e16308f7cb5175c2845a219",
+      "bytes": 2896
+    },
+    "case_table": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/longcat012-target3-v36-cases.json",
+      "sha256": "57e4669d1faf51715732c6cdb5ec0705dfaab2fad1445f230ca37ff03f45ef2e",
+      "bytes": 55262
+    }
   }
 }
