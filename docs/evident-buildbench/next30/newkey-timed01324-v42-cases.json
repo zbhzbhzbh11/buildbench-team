@@ -550,12 +550,131 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "model_error",
+    "stop_reason": "HTTPError",
+    "candidate_status": "unchanged",
+    "changed_paths": [],
+    "initial_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "agent_wall_seconds": 381.3328100903891,
+    "first_edit_seconds": null,
+    "model_rounds": 13,
+    "successful_response_rounds": 12,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 0,
+    "independent_final_acceptance_seconds": 510.47465347405523,
+    "delivery_completed_seconds": 381.3144064452499,
+    "build_attempts": 0,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [],
+      "net_modified": false,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 16,
+    "transport_error_count": 4,
+    "transport_http_statuses": [
+      429,
+      429,
+      502
+    ],
+    "http_calls": 16,
+    "cost_cny": 0.139528,
+    "reserved_cny": 1.990916,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-export-001/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 18664,
+          "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+      "metadata_changes": [],
+      "tree_files": 88
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/agent-delivery/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 18664,
+          "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+      "metadata_changes": [],
+      "tree_files": 88
+    },
+    "agent_process": {
+      "started_monotonic": 2822324.312732876,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1381513,
+      "exit_code": 0,
+      "agent_wall_seconds": 381.3328100903891,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6648059478029609,
+      "exited_monotonic": 2822705.645542966,
+      "cleanup_error": null
+    },
+    "host_preparation_seconds": 1.3012698981910944,
+    "build_receipt": {
+      "path": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+      "sha256": "e65ae26a8be83231a10a2918cbbab8de1d755181adf28f382bdad7774d501f71",
+      "bytes": 203397
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/archived-source-audit.json",
+      "sha256": "35e43cb6bed751330553857137d48187d0f816ea00a7cdb4db00bb31bbadaef2",
+      "bytes": 1156
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/postflight/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/extra-artifact-review.json",
+      "sha256": "94554a906fb9cf48aeca2ceb936ae4159664f8c90a670bc8958c8c865f10a2f1",
+      "bytes": 1832
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 5,

@@ -1,13 +1,13 @@
 # 新Key＋0.1.3限时适配：原24例本轮状态
 
-终态3/24，限时成功1，包通过1。未完成全量不报完整成功率；额外测试/ABI审查另列。
+终态4/24，限时成功1，包通过1。未完成全量不报完整成功率；额外测试/ABI审查另列。
 
 |序号|Case ID|历史官网|本轮状态|Agent|包构建|限时成功|
 |---|---|---|---|---|---|---|
 |1|launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91|通过|terminal|timed_out|build_failed|False|
 |2|launchpad-focal-arm64-amd64-cysignals-efa90da21cf9|通过|terminal|build_verified|succeeded|True|
 |3|launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0|通过|terminal|timed_out|build_failed|False|
-|4|launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824|失败|running|not_terminal|not_terminal|未终态|
+|4|launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824|失败|terminal|model_error|build_failed|False|
 |5|launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502|失败|not_run|not_terminal|not_terminal|未终态|
 |6|launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203|通过|not_run|not_terminal|not_terminal|未终态|
 |7|launchpad-focal-arm64-amd64-pyfftw-f9b533c96808|超时|not_run|not_terminal|not_terminal|未终态|

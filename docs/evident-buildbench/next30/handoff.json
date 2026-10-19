@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-19T12:21:34.082732+00:00",
-  "state": "running_new_key_timed24",
+  "generated_at_utc": "2026-10-19T12:36:13.255584+00:00",
+  "state": "ended_paused_new_key_timed24",
   "current_task": "Separate new-key full24 local timed evaluation; eachCase once; no old best-result reuse.",
   "prior_history": {
     "handoff": {
@@ -39,22 +39,22 @@
     "queue_pause_rule_changed_only": true
   },
   "current_timed01324_evaluation": {
-    "state": "running",
+    "state": "ended_paused",
     "run": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z",
     "summary": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/newkey-timed01324-v42-summary.json",
-      "sha256": "4ba9cf09c7e15f6fa53acbbb92ee04edb7f8da8c1758122eeb5bf5133289c501",
-      "bytes": 1071
+      "sha256": "dd7fbe244206ea941c5e9eeec9d963ee305e588ca43bbca71e78579a8d66122e",
+      "bytes": 1387
     },
     "cases": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/newkey-timed01324-v42-cases.json",
-      "sha256": "041e68eb4352eb34b647d22076e5a79a43e468a3df23fdc696908b672fab17b2",
-      "bytes": 67527
+      "sha256": "eec480303cad6bfc84b418a825f2199151c3b962e3ad74ec4b600396f3927fac",
+      "bytes": 72586
     },
     "table": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/newkey-timed01324-table-v42.md",
-      "sha256": "3e560aa35e38cd8a5fbf86a050b799a4c80433da2572bfef1ca3e25ce88f63aa",
-      "bytes": 3078
+      "sha256": "9222c7e3598ebe39c361bca9961b8ff97ca005b9397498e47821eca110eae954",
+      "bytes": 3074
     },
     "full24_completed": false,
     "old_results_included": false
@@ -128,11 +128,11 @@
   },
   "budget": {
     "limit_cny": "100",
-    "settled_cny": "48.65957968",
-    "reserved_including_inflight_cny": "19.940364",
+    "settled_cny": "48.78829968",
+    "reserved_including_inflight_cny": "21.569068",
     "historical_unknown_at_start_cny": "17.490680",
-    "available_cny": "31.40005632",
-    "records": 2782
+    "available_cny": "29.64263232",
+    "records": 2791
   },
   "new_run_budget": {
     "settled_cny": "1.13166928",
@@ -171,7 +171,7 @@
     "provider_info_addendum_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/publication.json",
     "new_key_diagnostic_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-newkey-check-20261019T103703Z/publication.json",
     "v42_running_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/publication-started.json",
-    "latest_automatic_checkpoint": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/reports/20261019T122134Z/publication.json"
+    "latest_automatic_checkpoint": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/reports/20261019T123613Z/publication.json"
   },
   "provider_info_addendum": {
     "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/longcat-quota-evidence-v40.json",
