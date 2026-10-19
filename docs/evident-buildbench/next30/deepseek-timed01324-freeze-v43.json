@@ -1,0 +1,147 @@
+{
+  "at_utc": "2026-10-19T14:03:35.167244+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z",
+  "case_ids": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "execution": {
+    "name": "0.1.3 + 限时适配 + DeepSeek (independent24)",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/freeze.json",
+      "sha256": "94f31bbca23cfed3d49806be6ae7e66c81af8fb423c4413ec41b2d4c308e1cb0",
+      "bytes": 6698
+    },
+    "execution_identity": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/execution-identity.json",
+      "sha256": "6559cbde5011867bb6a3e0d83de44f6f7e04589649db84ab858a136bb74e4032",
+      "bytes": 5864
+    },
+    "helpers_addendum": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/execution-helpers-addendum.json",
+      "sha256": "05711ce06451cfc434a7e4ba490e0b9ca78beb1e6de7dce2f39bd55952d3377c",
+      "bytes": 2187
+    },
+    "agent_runtime_source_diff": []
+  },
+  "model": {
+    "provider": {
+      "name": "deepseek",
+      "model": "deepseek-flash",
+      "protocol": "responses",
+      "endpoint": "https://api.deepseek.com/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "pricing": {
+      "currency": "CNY",
+      "uncached_input_cny_per_m": 1,
+      "cached_input_cny_per_m": 0.02,
+      "output_cny_per_m": 4,
+      "period": "OFF-PEAK ONLY",
+      "checked_at_utc": "20261019T140212Z",
+      "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "reported_model_version": "DeepSeek-V4.1-Flash-1017",
+      "peak_rates_cny_per_m": {
+        "uncached_input": 2,
+        "cached_input": 0.04,
+        "output": 8
+      },
+      "schedule": "Beijing weekdays9-12/14-18 conservatively treated as peak; weekends offpeak. Before each actual Agent launch require1205s offpeak window, wait on host outside Agent clock. No invoice-based reconciliation without evidence.",
+      "settlement": "usage estimate at offpeak rate; provider invoice authoritative; old records never revalued"
+    },
+    "max_output_tokens": 16000,
+    "tool_rounds_per_attempt": 30,
+    "max_build_attempts": 3,
+    "retries": 2,
+    "no_http_count_hard_cap": true,
+    "official_provider": false
+  },
+  "environment": {
+    "mode": "development",
+    "validation_mode": "practical-v29",
+    "positive_supported": 17,
+    "negative_only": 5,
+    "known_risks": [
+      "pyfftw official timeout risk",
+      "esbuild new positive/first-error risk"
+    ],
+    "strict_path_unchanged": true,
+    "selection": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/selection24.json",
+      "sha256": "b584381a20e060f8fbb1770ae6c6151cad7f8d87aa6ff55721df99333c39ff67",
+      "bytes": 32145
+    },
+    "profiles": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat010-v29-fixed24-20261017T113950Z/practical-environments.json",
+      "sha256": "5bf354d6edd3027c937e4b2ab04f0b4a9947d6348246be9561d382f42e4b2fd2",
+      "bytes": 1450841
+    },
+    "preflight24": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/material-preflight24.json",
+      "sha256": "7837193e620b63220586c307b8d61f496de8359d3048bea735145e8e357b2d98",
+      "bytes": 22273
+    },
+    "no_historical_candidate_as_input": true
+  },
+  "timing": {
+    "work_seconds": 1080,
+    "closing_seconds": 120,
+    "total_seconds": 1200,
+    "request_seconds": 180,
+    "independent_final_acceptance_outside_agent": true,
+    "host_price_window_wait_outside_agent": true,
+    "not_official_competition_limit": true
+  },
+  "initial_budget": {
+    "settled_cny": "48.78829968",
+    "unknown_reserved_cny": "21.569068",
+    "available_cny": "29.64263232",
+    "records": 2791
+  },
+  "previous_LongCat_run_separate": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z",
+  "old_official14_of24_separate": true,
+  "free_tests": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-offline-v43/price-window-green.log",
+      "sha256": "d4096016f94b3e2f854d42c86eca1d620c32a0e1545d3bdfb4b98c0627fef27a",
+      "bytes": 110
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-offline-v43/price-window-red.log",
+      "sha256": "b068739c30edc1d4d572d8e2645562688528c5584c2e415a6e1c4677b32301fb",
+      "bytes": 2190
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-offline-v43/provider-timed-regression.log",
+      "sha256": "28ceedd8477104bbd9a21f3418ecc0f87e57109fdb19e6cd6f1648eebbf212f0",
+      "bytes": 2537
+    }
+  ]
+}
