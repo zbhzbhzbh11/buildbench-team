@@ -1,0 +1,1692 @@
+[
+  {
+    "order": 1,
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "group": "original_official24",
+    "package": {
+      "name": "libunwind",
+      "version": "1.8.1-0.1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "profile_sha256": "5c788a52f042dcde9ccabe2b82d930d699084bd11d27ac8cc5d39ad43ad7d0f7",
+      "locked_dependencies_verified": 283,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf",
+    "official_this_round": "not_submitted",
+    "model_status": "timed_out",
+    "stop_reason": "work_deadline",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "src/Makefile.am"
+    ],
+    "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "candidate_hash": "ce3aa362cf0d9b5c981201370ded51dec452fd052eaf69c94257ba80b2f672b8",
+    "agent_wall_seconds": 1082.554464714136,
+    "first_edit_seconds": 290.68224033527076,
+    "model_rounds": 31,
+    "successful_response_rounds": 31,
+    "forced_finish_requests": [
+      {
+        "at_seconds": 337.53638259507716,
+        "reason": "round_limit"
+      }
+    ],
+    "synchronous_build_feedback_seconds": 712.3426675782539,
+    "independent_final_acceptance_seconds": 1617.614954664372,
+    "delivery_completed_seconds": 1082.5352566190995,
+    "build_attempts": 1,
+    "episode_build_status": "unverified",
+    "package_build_status": "succeeded",
+    "build_status": "success",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "src/Makefile.am"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": true,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 34,
+    "transport_error_count": 3,
+    "transport_http_statuses": [
+      429,
+      429,
+      429
+    ],
+    "http_calls": 34,
+    "ledger_request_reservations": 34,
+    "cost_cny": 1.13166928,
+    "reserved_cny": 2.2045,
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/agent-delivery/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "7912bea7ede049aa74b3ac9c87514601bf01148d4e7b410255edc2b229ebb8fe",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 25536,
+          "sha256": "dc1b08bfb9aa962baa764713307fa4fc8a5bcece7b47584e04f07468e0406037"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "ce3aa362cf0d9b5c981201370ded51dec452fd052eaf69c94257ba80b2f672b8",
+      "metadata_changes": [
+        "debian/patches/series",
+        "debian/patches/debian-changes-1.8.1-0.1"
+      ],
+      "tree_files": 931
+    },
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-export-001/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "7912bea7ede049aa74b3ac9c87514601bf01148d4e7b410255edc2b229ebb8fe",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 25536,
+          "sha256": "dc1b08bfb9aa962baa764713307fa4fc8a5bcece7b47584e04f07468e0406037"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "ce3aa362cf0d9b5c981201370ded51dec452fd052eaf69c94257ba80b2f672b8",
+      "metadata_changes": [
+        "debian/patches/series",
+        "debian/patches/debian-changes-1.8.1-0.1"
+      ],
+      "tree_files": 931
+    },
+    "source_validation": "verified",
+    "agent_process": {
+      "started_monotonic": 2811685.885867138,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1268104,
+      "exit_code": 0,
+      "agent_wall_seconds": 1082.554464714136,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": true,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [
+        {
+          "id": "40aca777a5da3a30fbddf68571aa908ccc912b0295b54fc4f4b14fd87eaf4f50",
+          "name": "/bb-align-obs-ad786de2b4af9bcd",
+          "matching_mounts": [
+            "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/engine/case",
+            "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/engine"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "post_exit_cleanup_seconds": 0.6584439850412309,
+      "exited_monotonic": 2812768.440331852,
+      "cleanup_error": null
+    },
+    "status": "terminal",
+    "manual_quality": {
+      "status": "review_required",
+      "automatic_review": {
+        "status": "clean",
+        "findings": [],
+        "changed_paths": [
+          "src/Makefile.am"
+        ],
+        "net_modified": true,
+        "valid_repair": true,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "manual_findings": [
+        {
+          "area": "non_target_architecture",
+          "status": "review_required",
+          "detail": "src/Makefile.am also changes LoongArch64 and RISC-V LIBADD from libunwind-elf64.la to existing libunwind-elfxx.la; no alternate-architecture build or evidence justifying those changes."
+        },
+        {
+          "area": "package_tests",
+          "status": "not_all_passed",
+          "detail": "check-namespace.sh failed. Existing override_dh_auto_test uses -$(MAKE) check, ignoring its nonzero exit; no full namespace/function/ABI approval."
+        }
+      ],
+      "main_fix": "libunwind_la_LIBADD adds -lgcc; final target-arm64 package builds.",
+      "new_test_disable_or_symbols_removal_observed": false,
+      "whole_abi_approved": false,
+      "no_candidate_mutation_during_review": true
+    },
+    "required_tests": {
+      "status": "not_all_passed",
+      "total": 39,
+      "PASS": 31,
+      "FAIL": 1,
+      "SKIP": 5,
+      "XFAIL": 2,
+      "first_failed_test": "check-namespace.sh",
+      "failure_log_line": 2438,
+      "first_failed_phase": "package test, not a fatal package-build exit",
+      "failure_detail": "Test assertion output/test-suite.log was not retained by the completed backend; detailed namespace cause remains unknown. No result is inferred from that missing log.",
+      "ignored_by_existing_recipe": true,
+      "debian_rules_bytes_match_original": true,
+      "debian_rules_sha256": "be4bc7f5ee634341fbe635f479f96bb6729dc55ce6278a95caf950c16001446b",
+      "skipped": [
+        "test-ptrace",
+        "run-ptrace-mapper",
+        "run-ptrace-misc",
+        "run-coredump-unwind",
+        "run-coredump-unwind-mdi"
+      ],
+      "expected_failures": [
+        "Garm64-test-sve-signal",
+        "Larm64-test-sve-signal"
+      ],
+      "log_scope_seconds": {
+        "make_check_start": 1507,
+        "suite_end": 1532,
+        "approx_elapsed": 25
+      },
+      "log_scope_is_not_independent_monotonic_measurement": true,
+      "evidence": {
+        "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-002/build/engine/obs-results/build.log",
+        "sha256": "dd53bbd4fbbd9980411bba9e097680b7b6cb7176b2180e79585a1720ce70644d",
+        "bytes": 518461
+      }
+    },
+    "first_effective_error": null,
+    "source_unpacked_tree_sha256": "e7e61a93f3863dbbb1c4ae34409b7d0b48ccb552d43825350e1b85cc10dac098",
+    "build_receipt": {
+      "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-002/build/receipt.json",
+      "sha256": "c7b0eb02a23f3eff3dd2309c101bcdb83828215541f07a9f635871e4a018beca",
+      "bytes": 432639
+    },
+    "final_source_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/archived-source-audit.json",
+      "sha256": "a44f35362de03c14e97bc4fdd84428d8cc64a1866b36f3bb6624c8c42182f131",
+      "bytes": 1368
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/postflight/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/extra-artifact-review.json",
+      "sha256": "e00ae22ea7ff4d3e7dd475ca23f989ab6bd573e073ea85fa94503b1a6e645f6c",
+      "bytes": 6430
+    },
+    "agent_phase_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/model-phases/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/index.json",
+      "sha256": "f746a42a637e8dc73660e43b92068b43e3da359549d0770cb42772ae9661db72",
+      "bytes": 2721
+    },
+    "old_success_explanation": "New workdeadline reached during synchronous environment preparation. Final local package result separate; no like-for-like official ability regression claim.",
+    "host_preparation_seconds": 1.9294302337802947,
+    "host_preparation_receipt": {
+      "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/host-start.json",
+      "sha256": "6a17b8099252841fee169c45ecb5710c956dfa7d97bd52e8943efe2e4629982e",
+      "bytes": 107263
+    },
+    "candidate_source_diff": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/candidate-source-diff.txt",
+      "sha256": "32273f46942e29315fa32c3fd58fe71dd7dd64da8cd5274d253e2a1ac1411b6d",
+      "bytes": 2651
+    },
+    "independent_acceptance_after_agent_exit": true
+  },
+  {
+    "order": 2,
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "group": "original_official24",
+    "package": {
+      "name": "cysignals",
+      "version": "1.10.2+ds-3build1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "profile_sha256": "d49c76cc563d7022852d49cf33512bfe4dafadd96b6fd715a86d1a7b44ed3480",
+      "locked_dependencies_verified": 304,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 3,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "group": "original_official24",
+    "package": {
+      "name": "libbpp-raa",
+      "version": "2.4.1-5",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "profile_sha256": "de56e9f8faf450549bbf2af86107b1b6f9c17057a8b3b4bce38b78100380ce98",
+      "locked_dependencies_verified": 223,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 4,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "group": "original_official24",
+    "package": {
+      "name": "libbpp-popgen",
+      "version": "2.4.1-5",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "profile_sha256": "68e6fb0da1c9a25c64c85fa17d7c788fd4e5e1bb0eb8b413aacb83e68c52483f",
+      "locked_dependencies_verified": 219,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可运行但尚未校准",
+    "environment_limit_v29": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 5,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "group": "original_official24",
+    "package": {
+      "name": "libbpp-seq",
+      "version": "2.4.1-6",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "profile_sha256": "f4458c32ae9d58b8bdbed2dcba55f8846419fce513a00b52a4511b15756ce980",
+      "locked_dependencies_verified": 215,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可运行但尚未校准",
+    "environment_limit_v29": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 6,
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "group": "original_official24",
+    "package": {
+      "name": "libgnomecanvasmm2.6",
+      "version": "2.26.0-3build1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "profile_sha256": "94e416c0d4a27126569339ca25fd3e09ff291d870db55f5b190e7a5a2b52ac2a",
+      "locked_dependencies_verified": 423,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 7,
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "group": "original_official24",
+    "package": {
+      "name": "pyfftw",
+      "version": "0.11.1-3ubuntu1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "profile_sha256": "cf38113f07f13303001224bc54800052fe1029051d8df5704be56da64deb052d",
+      "locked_dependencies_verified": 274,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "已知需官网复核",
+    "environment_limit_v29": "本地功能通过、官网超时风险未解决；其中一份原外层总计时缺口仍保留。",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "超时",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 8,
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "group": "original_official24",
+    "package": {
+      "name": "python-pysam",
+      "version": "0.15.3+ds-2",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "profile_sha256": "f8830a26f9d3cc4618d59a46ec340b316a39344c8203f312d2c8b98bb8f6cddf",
+      "locked_dependencies_verified": 316,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 9,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "group": "original_official24",
+    "package": {
+      "name": "libbpp-core",
+      "version": "2.4.1-6",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "profile_sha256": "3cf8d88d29c5c6631cac5d67809ce6fcbfc13ec1388aefeb02124d6e93821c62",
+      "locked_dependencies_verified": 215,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 10,
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "group": "original_official24",
+    "package": {
+      "name": "pyml",
+      "version": "20211015-1build1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "profile_sha256": "88d1d0ec5239bd98c389c4929d552a3521519cb3dfae2ebc741a7518aed497c7",
+      "locked_dependencies_verified": 248,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Prefer exact libncurses5-dev when libncurses-dev also provides that virtual name. The selected transitional package requires libncurses-dev, retaining both locked versions as seen unpacked/configured in the archived official pyml log. No dependency is removed or upgraded.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 11,
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "group": "original_official24",
+    "package": {
+      "name": "python-reportlab",
+      "version": "3.6.6-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "profile_sha256": "5c55a41a49aa2c0ae016c5e7d807832d80bed63cb4e4c50ed172c88182841a19",
+      "locked_dependencies_verified": 321,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 12,
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "group": "original_official24",
+    "package": {
+      "name": "python-reportlab",
+      "version": "4.0.4-5",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "profile_sha256": "b54e1e5c0e29e53d377ac71e5a5c3739c06547f926ca91dfd4b437eef5be2e4f",
+      "locked_dependencies_verified": 305,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 13,
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "group": "original_official24",
+    "package": {
+      "name": "eegdev",
+      "version": "0.2-8.1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "profile_sha256": "16beec0d95940569c20368e839e943eb94b996414b818555712a8e1088ba51ba",
+      "locked_dependencies_verified": 250,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 14,
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "group": "original_official24",
+    "package": {
+      "name": "golang-github-evanw-esbuild",
+      "version": "0.14.25-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "aarch64-to-x86_64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "profile_sha256": "c8247faf5e75bee3ece1fd06247c13f628cee41e58764df742a45a4e96b47877",
+      "locked_dependencies_verified": 354,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+        "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+        "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "已知需官网复核",
+    "environment_limit_v29": "旧负例判定一致、新通过候选仍需复核。旧负例当前首错不同；没有可核验官网通过候选，本轮不无限追查。",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 15,
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "group": "original_official24",
+    "package": {
+      "name": "golang-v2ray-core",
+      "version": "4.34.0-3",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "profile_sha256": "0775e33c54c08c55288d0d9012314dac6652efd5cda2a3c7530357af382213f1",
+      "locked_dependencies_verified": 304,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 16,
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "group": "original_official24",
+    "package": {
+      "name": "rust-blake3",
+      "version": "1.2.0-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "profile_sha256": "3f7a7664ed92341025d8b39c4d168a3035dd77ff1b421af6341439786ea8bf2f",
+      "locked_dependencies_verified": 245,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 17,
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "group": "original_official24",
+    "package": {
+      "name": "node-re2",
+      "version": "1.16.0+~cs2.12.8-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "profile_sha256": "3a51a1bad88d270f6798c6be68a596669776f7d23fc4cc0c34063b029bd3f2f3",
+      "locked_dependencies_verified": 315,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 18,
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "group": "original_official24",
+    "package": {
+      "name": "lib2geom",
+      "version": "1.3-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "profile_sha256": "5d529c98a0df95abb5ccf34169c9fcd9534c1d16c4d72939992dcb95ccc61814",
+      "locked_dependencies_verified": 489,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可运行但尚未校准",
+    "environment_limit_v29": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 19,
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "group": "original_official24",
+    "package": {
+      "name": "r-cran-digest",
+      "version": "0.6.32-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "profile_sha256": "8299de2543592db4c546749944237878eff0b6157950c6ebf5bc57d2d7ef6138",
+      "locked_dependencies_verified": 361,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 20,
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "group": "original_official24",
+    "package": {
+      "name": "ocaml-sedlex",
+      "version": "3.2-1build1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "profile_sha256": "68e4a9c39dec3e640483b9b26935e5161c2877a8920e5968599b233a04ff9dde",
+      "locked_dependencies_verified": 238,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可运行但尚未校准",
+    "environment_limit_v29": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  },
+  {
+    "order": 21,
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "group": "original_official24",
+    "package": {
+      "name": "python-jellyfish",
+      "version": "0.10.0-2",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "profile_sha256": "1f515c4a97424eed9acf7e240b351c3f0e6d82a6b1ef4dda75ebdb348d39a896",
+      "locked_dependencies_verified": 286,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 22,
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "group": "original_official24",
+    "package": {
+      "name": "lua-struct",
+      "version": "0.3-1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "profile_sha256": "e0bf4e50ef1cf5af4cdbf1d82481764d194d7700b95426aad46e18228e8569c9",
+      "locked_dependencies_verified": 270,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to oracular; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 23,
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "group": "original_official24",
+    "package": {
+      "name": "kdsoap",
+      "version": "2.2.0+dfsg-3ubuntu2",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "profile_sha256": "8b18461b9970d486e99809a864031d06d1f6e834ff11c388689b897a52f0eed1",
+      "locked_dependencies_verified": 537,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to questing; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可作为本地开发依据",
+    "environment_limit_v29": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "package_passed": true,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Historical official pass retained; unrun under newconditions, cannot call regression."
+  },
+  {
+    "order": 24,
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "group": "original_official24",
+    "package": {
+      "name": "xsimd",
+      "version": "14.0.0-2ubuntu1",
+      "source_format": "debian-source-package"
+    },
+    "direction": "x86_64-to-aarch64",
+    "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "mode": "development",
+    "provider": {
+      "name": "longcat",
+      "model": "LongCat-2.0",
+      "protocol": "responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
+      "reasoning": {
+        "effort": "none"
+      }
+    },
+    "environment": {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "profile_sha256": "e0eaf9cb3ffbaf7be143ece24f011411d7679e41980a0ace0e0134f4e320d503",
+      "locked_dependencies_verified": 344,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to resolute; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category_v29": "可运行但尚未校准",
+    "environment_limit_v29": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "package_passed": false,
+      "different_time_environment_conditions": true
+    },
+    "original_source_aggregate_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a",
+    "official_this_round": "not_submitted",
+    "status": "not_run_channel_pause",
+    "model_status": "not_run",
+    "package_build_status": "not_run",
+    "quality": null,
+    "timed_repair_success": null,
+    "http_calls": 0,
+    "cost_cny": "0",
+    "reserved_cny": "0",
+    "reason": "NewCase paused by frozen repeated-channel-error rule; not a repair/model failure.",
+    "old_success_explanation": "Not rerun; no new verdict."
+  }
+]

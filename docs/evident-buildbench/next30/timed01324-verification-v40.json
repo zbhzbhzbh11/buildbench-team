@@ -1,0 +1,17 @@
+{
+  "at_utc": "2026-10-19T10:10:06.613694+00:00",
+  "execution_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+  "frozen_code_configuration_helpers_and_agent_bytes_unchanged": true,
+  "original_dirty_worktree_preserved": true,
+  "ledger_old_prefix_preserved": true,
+  "owned_containers_remaining": [],
+  "requests": 34,
+  "requests_after_deadline": 0,
+  "agent_process_exited": true,
+  "agent_wall_seconds": 1082.554464714136,
+  "package_build_status": "succeeded",
+  "timed_repair_success": false,
+  "source_delivery_and_final_acceptance_dsc_match": true,
+  "new_official_actions": 0,
+  "new_model_requests_from_audit": 0
+}

@@ -1,0 +1,71 @@
+{
+  "at_utc": "2026-10-19T10:10:54.617169+00:00",
+  "state": "paused_persistent_channel_errors_after_current_safe_completion",
+  "evaluation_name": "0.1.3 + 限时适配 + LongCat",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z",
+  "host_commit": "8a5daab1e6f30f62d061fbf86477f0f9e6234922",
+  "agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+  "planned24": 24,
+  "started": 1,
+  "not_run": 23,
+  "full24_completed": false,
+  "timed_repairs": 0,
+  "full24_timed_rate": null,
+  "package_passes": 1,
+  "package_build_failed": 0,
+  "work_timeouts": 1,
+  "total_watchdog_timeouts": 0,
+  "model_errors": 0,
+  "unmodified": 0,
+  "modified": 1,
+  "round_limit_forced_model_finish_cases": 1,
+  "manual_interruption": 0,
+  "old_official013_package_passes": 14,
+  "old_official_denominator": 24,
+  "new_official_results": 0,
+  "same_conditions_with_old_official": false,
+  "budget": {
+    "settled_cny": "47.29618616",
+    "unknown_reserved_cny": "17.490680",
+    "available_cny": "35.21313384",
+    "request_reservations": 2706
+  },
+  "this_run_budget": {
+    "settled_cny": "1.13166928",
+    "unknown_reserved_cny": "2.204500",
+    "request_reservations": 34,
+    "scope": "New records only; usable shared balance is budget.available_cny."
+  },
+  "old_prefix_preserved": true,
+  "ledger_sha256": "df8eca97280971417cadced99c59cf0da981dedebe2022f3ac1781d31f393b6f",
+  "new_budget_authorization": false,
+  "invoice_not_obtained": true,
+  "pause": {
+    "reason": "model_channel_or_execution_or_budget_fault",
+    "at_utc": "2026-10-19T10:08:47.805317+00:00",
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "model_status": "timed_out",
+    "stop_reason": "work_deadline",
+    "transport_errors": 3,
+    "old_queues_untouched": true
+  },
+  "timer_proof": {
+    "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed013-actual-time-proof-v39.json",
+    "sha256": "c52fb8277cd038c81b2edbb1c3215c4d641a2d29e0bda6cea2674a2fbb63c787",
+    "bytes": 2689
+  },
+  "manual_review": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/manual-review-final.json",
+    "sha256": "a33062acb19587286ff0aef84ea32ff944831e932b41a34c7747f49047eab57c",
+    "bytes": 3149
+  },
+  "original_free_evidence": {
+    "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed013-adapter-v39.json",
+    "sha256": "e4211563df9f94f3780046621fdc4c9309b6b243e5f70b17dc92880b6aaf1a88",
+    "bytes": 4617
+  },
+  "recommendation": "Keep stable013. The timed adapter is usable for controlled local measurement, but this partial1/24 run does not establish a full success-rate baseline or superiority. Resolve LongCat repeated429 and reconcile usage only with authoritative records; remaining23 may continue unchanged freeze without rerunning completedCase. Any parameter change requires a new freeze; do not splice best results.",
+  "account_limit_information": "User replied no account RPM/TPM/quota or usage information is currently available; no Retry-After in observed429 responses. Exact rate-limit cause remains unknown.",
+  "no_new_paid_calls_after_channel_pause": true
+}

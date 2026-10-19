@@ -1,0 +1,83 @@
+{
+  "at_utc": "2026-10-19T10:10:31.757826+00:00",
+  "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+  "candidate_hash": "ce3aa362cf0d9b5c981201370ded51dec452fd052eaf69c94257ba80b2f672b8",
+  "dsc_sha256": "7912bea7ede049aa74b3ac9c87514601bf01148d4e7b410255edc2b229ebb8fe",
+  "package_build_status": "succeeded",
+  "first_effective_error": null,
+  "quality": {
+    "status": "review_required",
+    "automatic_review": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "src/Makefile.am"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "manual_findings": [
+      {
+        "area": "non_target_architecture",
+        "status": "review_required",
+        "detail": "src/Makefile.am also changes LoongArch64 and RISC-V LIBADD from libunwind-elf64.la to existing libunwind-elfxx.la; no alternate-architecture build or evidence justifying those changes."
+      },
+      {
+        "area": "package_tests",
+        "status": "not_all_passed",
+        "detail": "check-namespace.sh failed. Existing override_dh_auto_test uses -$(MAKE) check, ignoring its nonzero exit; no full namespace/function/ABI approval."
+      }
+    ],
+    "main_fix": "libunwind_la_LIBADD adds -lgcc; final target-arm64 package builds.",
+    "new_test_disable_or_symbols_removal_observed": false,
+    "whole_abi_approved": false,
+    "no_candidate_mutation_during_review": true
+  },
+  "required_tests": {
+    "status": "not_all_passed",
+    "total": 39,
+    "PASS": 31,
+    "FAIL": 1,
+    "SKIP": 5,
+    "XFAIL": 2,
+    "first_failed_test": "check-namespace.sh",
+    "failure_log_line": 2438,
+    "first_failed_phase": "package test, not a fatal package-build exit",
+    "failure_detail": "Test assertion output/test-suite.log was not retained by the completed backend; detailed namespace cause remains unknown. No result is inferred from that missing log.",
+    "ignored_by_existing_recipe": true,
+    "debian_rules_bytes_match_original": true,
+    "debian_rules_sha256": "be4bc7f5ee634341fbe635f479f96bb6729dc55ce6278a95caf950c16001446b",
+    "skipped": [
+      "test-ptrace",
+      "run-ptrace-mapper",
+      "run-ptrace-misc",
+      "run-coredump-unwind",
+      "run-coredump-unwind-mdi"
+    ],
+    "expected_failures": [
+      "Garm64-test-sve-signal",
+      "Larm64-test-sve-signal"
+    ],
+    "log_scope_seconds": {
+      "make_check_start": 1507,
+      "suite_end": 1532,
+      "approx_elapsed": 25
+    },
+    "log_scope_is_not_independent_monotonic_measurement": true,
+    "evidence": {
+      "path": "/home/han/evident-timed013-longcat-fixed24-20261019T092217Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-002/build/engine/obs-results/build.log",
+      "sha256": "dd53bbd4fbbd9980411bba9e097680b7b6cb7176b2180e79585a1720ce70644d",
+      "bytes": 518461
+    }
+  },
+  "artifacts": {
+    "count": 6,
+    "architecture_check": true,
+    "missing_unconditional_target_packages": []
+  },
+  "primary_metric": {
+    "timed_repair_success": false,
+    "reason": "work_deadline; final package pass does not erase timeout."
+  }
+}
