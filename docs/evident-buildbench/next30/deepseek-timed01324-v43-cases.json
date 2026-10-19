@@ -368,12 +368,141 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "build_verified",
+    "stop_reason": "external_build_artifacts_verified",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "debian/changelog",
+      "debian/libbpp-raa4.symbols.amd64"
+    ],
+    "initial_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+    "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+    "agent_wall_seconds": 535.909183180891,
+    "first_edit_seconds": 25.398009296972305,
+    "model_rounds": 21,
+    "successful_response_rounds": 21,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 479.95394547469914,
+    "independent_final_acceptance_seconds": 479.9693717416376,
+    "delivery_completed_seconds": 535.8800888420083,
+    "build_attempts": 2,
+    "episode_build_status": "success",
+    "package_build_status": "succeeded",
+    "build_status": "review_required",
+    "quality": {
+      "status": "review_required",
+      "findings": [
+        {
+          "path": "debian/libbpp-raa4.symbols.amd64",
+          "code": "symbol_coverage_changed",
+          "severity": "review_required",
+          "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+        }
+      ],
+      "changed_paths": [
+        "debian/changelog",
+        "debian/libbpp-raa4.symbols.amd64"
+      ],
+      "net_modified": true,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": true,
+    "actual_transport_attempts": 21,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 21,
+    "cost_cny": 0.10297464,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-export-001/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "9f9268f409849dcfcb63b7fc8edd012c31b5f4edc50369000bd51b5b40201835",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11572,
+          "sha256": "dc7f7d4517c2b15151fff1d1af51caaf125252235d3008d6e50e8ece450b4615"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/agent-delivery/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "9f9268f409849dcfcb63b7fc8edd012c31b5f4edc50369000bd51b5b40201835",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11572,
+          "sha256": "dc7f7d4517c2b15151fff1d1af51caaf125252235d3008d6e50e8ece450b4615"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "agent_process": {
+      "started_monotonic": 2831429.331896474,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1404488,
+      "exit_code": 0,
+      "agent_wall_seconds": 535.909183180891,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6501399436965585,
+      "exited_monotonic": 2831965.241079655,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": true,
+    "host_preparation_seconds": 1.4878921112976968,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-003/build/receipt.json",
+      "sha256": "2a4640df7c5f8f54bf0ae3dc6c9e60f652cd763a3895b35860c4e8fafd156f88",
+      "bytes": 195309
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/archived-source-audit.json",
+      "sha256": "929a618f2faef96ea36450884b0a8094480a249331e69c151dfa8dbbd2939e00",
+      "bytes": 1122
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/extra-artifact-review.json",
+      "sha256": "7d38e21c3efc2b5b11c66d9fe1d9d4058dbc7533d0b46a36b0f687e807ca1a06",
+      "bytes": 3919
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 4,
@@ -407,7 +536,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "not_run",
+    "state": "running",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,
