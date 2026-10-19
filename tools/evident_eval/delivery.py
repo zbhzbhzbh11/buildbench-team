@@ -54,11 +54,17 @@ class DeliveryBuilder:
         verify_materials(contract,execution_template.get('materials',{}))
         self.runtime=self.runtime_identity()
 
-    def __call__(self,candidate):
+    def __call__(self,candidate,*,exported_source=None):
         self.attempt+=1;out=self.workspace/'output'/('delivery-%03d'%self.attempt);out.mkdir()
         if candidate_digest(self.workspace/'work/repo')!=candidate:raise ValueError('delivery_candidate_changed')
+        if exported_source is not None:
+            if exported_source.get('candidate_hash')!=candidate:raise ValueError('delivered_candidate_mismatch')
+            actual=verify_dsc(exported_source['dsc'])
+            if actual['dsc']['sha256']!=exported_source['dsc_sha256'] or actual['source_files']!=exported_source['source_files']:
+                raise ValueError('delivered_source_changed')
         if self.runtime!=self.runtime_identity():raise ValueError('delivery_runtime_changed')
         key=digest({'candidate':candidate,'contract':self.contract,'execution':self.execution_template,'host':runtime_code_identity(),'delivery':self.runtime})
+        if exported_source is not None:key=digest({'base':key,'delivered_dsc':exported_source['dsc_sha256']})
         if key in self.results:
             feedback=copy.deepcopy(self.results[key]);export=feedback.get('source_export')
             if export and verify_dsc(export['dsc'])['dsc']['sha256']!=export['dsc_sha256']:raise ValueError('cached_source_changed')
@@ -74,7 +80,7 @@ class DeliveryBuilder:
             feedback.update(status='review_rejected',failure_stage='candidate_review',log_path=str(out/'quality.json'))
         else:
             try:
-                exported=export_worktree(self.workspace,out/'export')
+                exported=copy.deepcopy(exported_source) if exported_source is not None else export_worktree(self.workspace,out/'export')
             except (ValueError,OSError) as exc:
                 reason=str(exc);logs=[p for p in (out/'export').glob('*.log') if p.is_file()]
                 feedback.update(status='source_export_failed',failure_stage='source_export',reason=reason,

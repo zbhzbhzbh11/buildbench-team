@@ -8,6 +8,12 @@ from tools.evident_eval.validator import candidate_digest
 
 
 class Delivery(unittest.TestCase):
+    def test_supplied_delivery_must_match_candidate_and_dsc_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);ws=self.workspace(root);builder=self.builder(ws,root)
+            audit={'candidate_hash':'different','dsc':'missing','dsc_sha256':'unverified'}
+            with self.assertRaisesRegex(ValueError,'delivered_candidate_mismatch'):
+                builder(candidate_digest(ws/'work/repo'),exported_source=audit)
     def workspace(self,root):
         ws=root/'ws'
         for part in ('work/repo/debian','original-source/debian','input/source','output'):(ws/part).mkdir(parents=True,exist_ok=True)

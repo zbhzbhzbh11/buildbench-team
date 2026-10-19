@@ -1,0 +1,204 @@
+{
+  "analysis": "Four removed requirements are weak exports of frozen dependencies, and resolve via historical candidate handle in the isolated loader probe. This supports ordinary symbols maintenance as a plausible explanation; it does not certify complete public ABI compatibility.",
+  "evidence": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-simplify013-v37/raa-symbol-ownership.json",
+    "sha256": "5b4f071d2cb12f74a9dcffb49ac711f067eef8f251b6be2f4354388440fe7286",
+    "bytes": 14346
+  },
+  "symbols": [
+    {
+      "mangled": "_ZN3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE",
+      "exports": [
+        {
+          "library": "/home/han/evident-simplify013-v37/abi-audit/locked/usr/lib/x86_64-linux-gnu/libbpp-seq.so.12.0.0",
+          "binding": "W"
+        }
+      ]
+    },
+    {
+      "mangled": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EE12emplace_backIJS5_EEEvDpOT_",
+      "exports": [
+        {
+          "library": "/home/han/evident-simplify013-v37/abi-audit/locked/usr/lib/x86_64-linux-gnu/libbpp-core.so.4.1.0",
+          "binding": "W"
+        }
+      ]
+    },
+    {
+      "mangled": "_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEaSERKS7_",
+      "exports": [
+        {
+          "library": "/home/han/evident-simplify013-v37/abi-audit/locked/usr/lib/x86_64-linux-gnu/libbpp-seq.so.12.0.0",
+          "binding": "W"
+        }
+      ]
+    },
+    {
+      "mangled": "_ZTv0_n72_N3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE",
+      "exports": [
+        {
+          "library": "/home/han/evident-simplify013-v37/abi-audit/locked/usr/lib/x86_64-linux-gnu/libbpp-seq.so.12.0.0",
+          "binding": "W"
+        }
+      ]
+    }
+  ],
+  "loader_probe": {
+    "command": [
+      "docker",
+      "run",
+      "--pull=never",
+      "--rm",
+      "--network",
+      "none",
+      "--read-only",
+      "--tmpfs",
+      "/tmp:rw",
+      "--mount",
+      "type=bind,src=/home/han/evident-simplify013-v37/abi-audit,dst=/audit,readonly",
+      "--entrypoint",
+      "python3",
+      "sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317",
+      "/audit/loader-probe.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"symbol\": \"_ZN3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EE12emplace_backIJS5_EEEvDpOT_\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEaSERKS7_\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZTv0_n72_N3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE\", \"lookup\": \"resolved_through_candidate_handle\"}\n",
+    "stderr": "",
+    "scope": "Lookup only, no method called, managed Debian image notv29 build environment. No whole-library ABI certification."
+  },
+  "limits": "Symbol presence does not prove full downstream ABI compatibility; no old-original shared library available for complete ABI comparison.",
+  "compiler_version_probe": "v36raa toolchain remains frozen in profile/receipt; no unrecorded compiler upgrade used.",
+  "candidate_modified": false,
+  "agent_input_injection": false,
+  "policy_origin": "Unconditional write veto introduced by experiment77b3075; no matching official blanket prohibition established. Mandatory ABI/test/function obligations and independent quality hold remain.",
+  "existing_v29_same_candidate_replay": {
+    "candidate_id": "libbpp-raa-c93d8ebbbb60",
+    "dsc": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/input/libbpp-raa_2.4.1-5.dsc",
+      "sha256": "c93d8ebbbb604fb304a6325b7c8a20115a825782d2b671fdf5bcf2441ca01f77",
+      "bytes": 1223
+    },
+    "historical013_dsc_sha256": "c93d8ebbbb604fb304a6325b7c8a20115a825782d2b671fdf5bcf2441ca01f77",
+    "same_dsc_identity": true,
+    "local_receipt": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/receipt.json",
+      "sha256": "2c2f7d6d24f3f27cce1021f24aa0b1e10cd2d77ee25bf10c7fe5f4ec530be2fe",
+      "bytes": 15863
+    },
+    "local_package_status": "succeeded",
+    "official_observations": [
+      {
+        "run_id": "DV-20261014T173511Z-0d496a33",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/official-logs/20261014T215925Z-launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0.log",
+            "sha256": "0a7c3351379ea13641971fa66933eaf7f7b5fbedbfb09736f58f3e5705ee614a",
+            "bytes": 92781
+          }
+        ],
+        "historical_evidence_grade": 2,
+        "upload_task_link": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T104535Z/monitoring/submission-receipt.json",
+          "sha256": "c584c685e463d28efd7932bf943ac696fb9a0f7808e188197ac7befd8b8c4f82",
+          "bytes": 921
+        }
+      },
+      {
+        "run_id": "DV-20261015T105533Z-54379012",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-page-build-fragment.log",
+            "sha256": "02caa4fed4dc7ac23307a26ef296d000d055af7fbce307911713dab6354fdddb",
+            "bytes": 92781
+          }
+        ],
+        "historical_evidence_grade": 1,
+        "upload_task_link": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/monitoring/submission-receipt.json",
+          "sha256": "056802e3778117a0bd2dd516d26ea2f58c1052ccfcfa955b262b9c8221a6dcf1",
+          "bytes": 2392
+        }
+      },
+      {
+        "run_id": "DV-20261016T010744Z-d6e81be2",
+        "status": "passed",
+        "logs": [
+          {
+            "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-build.log",
+            "sha256": "bc1636144d18f080d0180d35d44ada458ffd116723709b8b1573d936c60ace18",
+            "bytes": 92781
+          }
+        ],
+        "historical_evidence_grade": 1,
+        "upload_task_link": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-offpeak-fixed24-60cny-20261015T143346Z/monitoring/official-submission-receipt.json",
+          "sha256": "db02647290e2a7965d34026b5f1d7fecba0d6f38e1d7d69e38cb22ea0dcadb37",
+          "bytes": 1344
+        }
+      }
+    ],
+    "quality": {
+      "candidate_id": "libbpp-raa-c93d8ebbbb60",
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "original_source_identity": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/original-attestation/source-identity.json",
+        "bytes": 9466,
+        "sha256": "bf64734beacd971619bd9635831859d425e49ecf47ef29326177ad560409e3f6"
+      },
+      "submitted_source_identity": {
+        "path": "/home/han/evident-precheck24-v28-20261017T070440Z/candidates/libbpp-raa-c93d8ebbbb60/attestation/source-identity.json",
+        "bytes": 9434,
+        "sha256": "67398f5aea8c10950156f8416259ec760b2eca13b2c6a8c2ae8aad66612dad6f"
+      },
+      "generic_quality_review": {
+        "status": "review_required",
+        "findings": [
+          {
+            "path": "debian/libbpp-raa4.symbols.amd64",
+            "code": "symbol_coverage_changed",
+            "severity": "review_required",
+            "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+          }
+        ],
+        "changed_paths": [
+          "debian/libbpp-raa4.symbols.amd64"
+        ],
+        "net_modified": true,
+        "valid_repair": false,
+        "algorithm": "generic-candidate-review-v3"
+      },
+      "meaning": "Independent field from package/official build acceptance. Generic clean is no proof of complete ABI or functional quality; historical candidate is unchanged and never supplied to Agent."
+    },
+    "reused_not_rerun": true,
+    "meaning": "Replays archived candidate, not evidence current Agent can regenerate it. Confirms this candidate can passv29 package build without CMake changes."
+  },
+  "v29_positive_loader_probe": {
+    "artifact": {
+      "path": "/home/han/evident-precheck24-v28-20261017T070440Z/runs/libbpp-raa-c93d8ebbbb60-practical-v1/obs-results/artifacts/libbpp-raa4_2.4.1-5_amd64.deb",
+      "sha256": "71ffaf6b461650ae97b275dd3569885938d73ab885b185d0ac97469ea8fd8a73"
+    },
+    "command": [
+      "docker",
+      "run",
+      "--pull=never",
+      "--rm",
+      "--network",
+      "none",
+      "--read-only",
+      "--tmpfs",
+      "/tmp:rw",
+      "--mount",
+      "type=bind,src=/home/han/evident-simplify013-v37/abi-audit,dst=/audit,readonly",
+      "--entrypoint",
+      "python3",
+      "sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317",
+      "/audit/v29-loader-probe.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"symbol\": \"_ZN3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EE12emplace_backIJS5_EEEvDpOT_\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZNSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEaSERKS7_\", \"lookup\": \"resolved_through_candidate_handle\"}\n{\"symbol\": \"_ZTv0_n72_N3bpp20AbstractCoreSequence11setCommentsERKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS7_EE\", \"lookup\": \"resolved_through_candidate_handle\"}\n",
+    "stderr": "",
+    "scope": "Lookup only; existing v29 exact013 positive build, locked dependencies and immutable managed loader image. Not complete ABI audit."
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "state": "safely_closed_no_new_case",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-compare-0.1.3-v37-20261019T083351Z",
+  "current_case_result": {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "model_status": "model_error",
+    "candidate_status": "unchanged",
+    "package_build_status": "build_failed",
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-compare-0.1.3-v37-20261019T083351Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/export/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 24308,
+          "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "metadata_changes": [],
+      "tree_files": 931
+    },
+    "build_receipt": "/home/han/evident-compare-0.1.3-v37-20261019T083351Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/receipt.json",
+    "cost_cny": 0.00918736,
+    "reserved_cny": 0.176304
+  },
+  "old_timer_condition_excluded_from_new24": true,
+  "queue_pause": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-compare-0.1.3-v37-20261019T083351Z/queue-pause.json",
+    "sha256": "676a1240b8ded3952ada40c6eb4f5450cd6205de84720c6f6d7b7f682c6d6dff",
+    "bytes": 202
+  },
+  "ended": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-compare-0.1.3-v37-20261019T083351Z/worker-ended.json",
+    "sha256": "fc51e9dccb3b9bf4efd825d29d81e4bb04c8bee16df8c61cbb4c8256ea362874",
+    "bytes": 378
+  }
+}

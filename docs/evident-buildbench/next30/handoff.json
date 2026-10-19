@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-17T16:57:27.922826+00:00",
+  "generated_at_utc": "2026-10-19T09:19:40.870149+00:00",
   "run": "/mnt/d/竞赛/build-bench/测试结果/evident-precheck24-v28-20261017T070440Z",
   "supersedes_scope_only": "v27 bounded five-Case replay extended to original24 local practical precheck; all historical/model/strict results retained",
   "scope": "Practical original24 local precheck against exact archived official candidates, preserving strict material/Agent gates separately.",
@@ -10203,11 +10203,11 @@
     "current010_smoke": "not_run_forbidden_this_round"
   },
   "current_agent_package": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat012-v29-target3-20261017T155557Z/agent-0.2.12.zip",
-    "sha256": "65d6308dea923846cf2cba304bebcd09089b819ff17c689acfb7d9a5c2e2e3c9",
-    "bytes": 30292
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/agent-0.1.3.zip",
+    "sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "bytes": 16333
   },
-  "current_agent_note": "Active experimental012 with actual v36 LongCat target3 results; no baseline promotion or official validation. Baseline remains013 at31e7d00.",
+  "current_agent_note": "Local013+timed execution adapter, exact013 package but changed execution conditions; not a claim of unmodified historical execution or baseline replacement.",
   "remaining_hard_environment_materials": {
     "exact_buildconfig_cases": 21,
     "exact_original_manifest_cases": [
@@ -11849,8 +11849,8 @@
       "bytes": 3389
     }
   },
-  "latest_handoff_version": "v36",
-  "latest_instruction_precedence": "Current012 LongCat target3 finished or safely paused after common fault; no additional paid run, official work or baseline promotion authorized.",
+  "latest_handoff_version": "v39-timed-prepared",
+  "latest_instruction_precedence": "Latest authorization: independent013+timed-adapter LongCat original24,1200/120/1080; old queuepaused, preserve100 ledger; no official work.",
   "current_authorization_v32": {
     "paid_queue": "paused after first Case HTTPError",
     "remaining_two": "not started; need diagnostic evidence and explicit resume",
@@ -11934,12 +11934,10 @@
     "paid_queue": "paused_after_scoped_run",
     "scope": "Only Agent directory restored; tools and historical acceptance records retained. v32 actual execution freeze is not changed by branch restoration.",
     "current_experiment": {
-      "branch": "experiment/evident-0.2.12-longcat-target3",
-      "agent_source_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
-      "host_commit": "77b30754667c6f6f26c9a07bfe3f5a1bb4827fc8",
-      "agent_version": "0.2.12",
-      "provider": "LongCat-2.0",
-      "paid_queue": "stopped_after_this_scope; no old queues or expansions"
+      "branch": "experiment/evident-0.2.13-baseline-target3",
+      "agent_version": "0.2.13 experimental offline; paid control exact0.1.3",
+      "host_commit": "29a3fe21f99893ee985ffaf0c546bb9c081df18f",
+      "paid_queue": "Current control case finalizing only; others paused"
     }
   },
   "latest_provider_diagnostic": {
@@ -12210,5 +12208,45 @@
     },
     "model_calls_paused": true,
     "no_other_cases_authorized": true
+  },
+  "current_v37_comparison": {
+    "state": "safely_closed_superseded_by_timed24",
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-compare-0.1.3-v37-20261019T083351Z",
+    "agent": "exact0.1.3",
+    "host_commit": "29a3fe21f99893ee985ffaf0c546bb9c081df18f",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-compare-0.1.3-v37-20261019T083351Z/freeze.json",
+      "sha256": "df36c29faac9f532d162d119907b3a80be0c8879e0a00edcedc0806e88da5641",
+      "bytes": 4513
+    },
+    "simplification": {
+      "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/next30/simplification-v37.json",
+      "sha256": "df0aa569ab113b2d7ad89f65d36e8d69299fecd382a137fec60a032e20b56cdc",
+      "bytes": 3436
+    },
+    "pending_control_cases": [
+      "cysignals",
+      "libbpp-raa"
+    ],
+    "candidate_group": "not_started_due_to_provider_fault",
+    "no_retry_or_more_paid_requests": true,
+    "baseline_preserved": true
+  },
+  "current_timed01324_evaluation": {
+    "state": "free_validation_complete_not_started",
+    "worktree": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24",
+    "branch": "experiment/evident-013-timed24",
+    "adapter_evidence": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed013-adapter-v39.json",
+      "sha256": "e4211563df9f94f3780046621fdc4c9309b6b243e5f70b17dc92880b6aaf1a88",
+      "bytes": 4617
+    },
+    "old_queue_safe_close": {
+      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/prior-v37-safe-close-v39.json",
+      "sha256": "74796fe8ad6bc3d76e3838ab9dad49b9a428e4a992afe91c06c3d386775be265",
+      "bytes": 2261
+    },
+    "model_calls_new_timed_freeze": 0,
+    "original24_only": true
   }
 }

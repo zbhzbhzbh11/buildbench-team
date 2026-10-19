@@ -259,6 +259,10 @@ def freeze(run,native,mode):
     save(run/'pending.json',{cid:{'status':'pending'} for cid in config['case_ids']})
     return config
 def run_cases(run,native,ids,pilot=False):
+    if json.loads((run/'run-config.json').read_text()).get('agent_timing'):
+        if pilot:raise ValueError('timed_pilot_requires_same_frozen_queue')
+        from .timed import run_cases as timed_cases
+        return timed_cases(run,native,ids)
     agent=snapshot(run,native);sys.path.insert(0,str(agent))
     from src.case_adapter import CaseContext
     from src.controller import AutoRepairClient

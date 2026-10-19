@@ -1,0 +1,84 @@
+{
+  "name": "0.1.3 + 限时适配 + LongCat",
+  "repair_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "agent_directory_matches_historical013": true,
+  "historical_zip": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-fixed24-20261015T040040Z/agent-0.1.3.zip",
+    "sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "bytes": 16333
+  },
+  "agent_runtime_source_diff": [],
+  "execution_diff": [
+    "Local runner dispatches to a separate Linux process and starts monotonic clock before Popen; does not call the original unbounded path.",
+    "External operational wrapper checks requests, retries/reservations, retry sleeps and tools, with complete-response wall cancellation. Original30 turns/attempt,3 feedback attempts,retries2 and16000 output remain.",
+    "Work deadline1080 raises a BaseException, cancels descendants and only observed workspace-owned Docker containers; programmatic candidate and source delivery follows.",
+    "Total1200 watchdog kills Agent/process group; cleanup is separately measured.",
+    "Independent final acceptance runs after exit using exact Agent-delivered DSC and attachments, preserving quality/test/artifact gates."
+  ],
+  "timing": {
+    "total_seconds": 1200,
+    "reserve_seconds": 120,
+    "work_seconds": 1080,
+    "request_cap_seconds": 180,
+    "start": "before independent Agent Popen; includes interpreter, initialization, requests, retry waits, tools and synchronous feedback; child delivery included",
+    "preparation": "parent verifies materials, extracts original source, and reuses pinned original failure evidence before Agent process",
+    "final_acceptance": "after Agent process exit, no feedback to Agent; existingv29 per-build3600 diagnostic guard/14400 contract retained, no900s Smoke guard",
+    "not_official_competition_case_limit": true
+  },
+  "metrics": {
+    "primary": "modified candidate delivered within1200, no work/total timeout, independent package succeeded; mandatory bypass rejected; extra ABI review separate. Model transport status reported separately.",
+    "timeout_policy": "Both work budget exhaustion and total watchdog timeouts excluded from timed repair success, even if final package succeeds.",
+    "denominator": 24,
+    "unrun_never_failed": true
+  },
+  "offline_tests": {
+    "host_suite": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/host-linux312-final.json",
+      "sha256": "9596e14c963b3404d55ae8568e3d2f8e14e97a5b2dc186750be6a3ac74935b7a",
+      "bytes": 1900
+    },
+    "agent312": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/agent-linux312.json",
+      "sha256": "ad3724edaf8200236f2e6c78d7e9cf95e5672f07ef5ab2f6fcc7153f6fffb9df",
+      "bytes": 307
+    },
+    "agent311": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/agent-linux311.json",
+      "sha256": "28c21cf1528d95e563bd24155485ebea6c4d74300e022bd97c038bf5f530737a",
+      "bytes": 249
+    },
+    "actual_docker4": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/docker-final-v2.log",
+      "sha256": "6842de48fc1ab93569ad84d0500f2372b42600eecb0e560aa18095c681222a15",
+      "bytes": 797
+    },
+    "sdk_check": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/sdk-check.log",
+      "sha256": "efd43151750c569d7f7921f92d12240a8bdd00fb4626145f17f826834c0d0365",
+      "bytes": 116
+    }
+  },
+  "materials24": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-offline-v39/material-preflight24.json",
+    "sha256": "7837193e620b63220586c307b8d61f496de8359d3048bea735145e8e357b2d98",
+    "bytes": 22273
+  },
+  "budget_preparation": {
+    "ledger": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+      "sha256": "a95073f00f7d0c190c0bc7b23c49e11ec03b19e384b152e9e375c8e5745cf7c6",
+      "bytes": 1323921
+    },
+    "settled_cny": "46.16451688",
+    "unknown_reserved_cny": "15.286180",
+    "available_cny": "38.54930312",
+    "records": 2672,
+    "new_model_calls_this_phase": 0
+  },
+  "limits": [
+    "Host suite160:153pass7conditional skip; four relevant Docker checks separately enabled and passed.",
+    "One executor self-review; no independent review agent.",
+    "17 positive-supported,5 negative-only,pyfftw/esbuild risk dimensions unchanged; not official equivalence.",
+    "ZIP remains exact013, but execution adapter/environment/time conditions differ: never label this unmodified historical execution."
+  ]
+}

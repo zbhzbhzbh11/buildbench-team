@@ -9,7 +9,7 @@ import unittest
 
 from tools.evident_eval.delivery import DeliveryBuilder
 from tools.evident_eval.environment_contract import digest
-from tools.evident_eval.runner import record_source_export
+from tools.evident_eval.runner import record_source_export,final_acceptance
 from tools.evident_eval.source import make_bundle,save
 
 
@@ -38,13 +38,14 @@ class FullDelivery(unittest.TestCase):
                       'build':{'effective_timeout_seconds':180}}
             contract['contract_sha256']=digest(contract)
             builder=DeliveryBuilder(ws,contract,root/'run',execution_template={'image_id':image,'installed_sha256':digest(installed)},allowed_case_ids=['toy-delivery'])
-            responses=iter([('apply_edits',{'file_path':'payload','expected_hash':file_digest(b'bad\n'),'edits':[{'old_text':'bad','new_text':'good'}]}),('check_build_result',{})])
+            responses=iter([('modify_file_tool',{'file_path':'payload','expected_hash':file_digest(b'bad\n'),'new_content':'good\n'}),('check_build_result',{})])
             def transport(raw):
                 name,args=next(responses)
                 return {'status':'completed','output':[{'type':'function_call','name':name,'arguments':json.dumps(args),'call_id':name}],
                         'usage':{'input_tokens':20,'output_tokens':10}}
             provider=Provider('offline-fixture',Ledger(root/'fixture-ledger.json',1),root/'wire',transport=transport,retries=0)
             result=AutoRepairClient(CaseContext.load(ws,'development'),provider,max_rounds=4,feedback_backend=builder).run()
+            final_acceptance(result,builder,result['candidate_hash'])
             self.assertEqual(result['model_status'],'build_verified',result)
             self.assertTrue(result['valid_repair'])
             source_path=result['source_export']['dsc']
