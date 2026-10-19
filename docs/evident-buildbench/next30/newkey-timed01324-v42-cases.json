@@ -384,12 +384,139 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "timed_out",
+    "stop_reason": "work_deadline",
+    "candidate_status": "unchanged",
+    "changed_paths": [],
+    "initial_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+    "candidate_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+    "agent_wall_seconds": 1081.7130291438662,
+    "first_edit_seconds": 138.17942389892414,
+    "model_rounds": 18,
+    "successful_response_rounds": 18,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 834.0599996829405,
+    "independent_final_acceptance_seconds": 486.80964586883783,
+    "delivery_completed_seconds": 1081.6989475130104,
+    "build_attempts": 2,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [],
+      "net_modified": false,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 19,
+    "transport_error_count": 1,
+    "transport_http_statuses": [
+      429
+    ],
+    "http_calls": 19,
+    "cost_cny": 0.32685368,
+    "reserved_cny": 0.23341,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-export-001/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "4b76f86a92eff11391cf71cba2d0c87dcfe3f8e5cc57222dfb2cebaf411d9f44",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11648,
+          "sha256": "96e97a56890a6ec1fc5adaec931443a9cb28a685d890560451915b887e99bb3b"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/agent-delivery/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "4b76f86a92eff11391cf71cba2d0c87dcfe3f8e5cc57222dfb2cebaf411d9f44",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11648,
+          "sha256": "96e97a56890a6ec1fc5adaec931443a9cb28a685d890560451915b887e99bb3b"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "agent_process": {
+      "started_monotonic": 2820752.682057848,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1373057,
+      "exit_code": 0,
+      "agent_wall_seconds": 1081.7130291438662,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [
+        {
+          "id": "8c1f72d1608492dfc8fc0860b4d643130f9e370c70809875a6c7d1e2263710db",
+          "name": "/bb-align-obs-d8f41317b9a1ec51",
+          "matching_mounts": [
+            "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-002/build/engine/case",
+            "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-002/build/engine"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "post_exit_cleanup_seconds": 0.6884030569344759,
+      "exited_monotonic": 2821834.395086992,
+      "cleanup_error": null
+    },
+    "host_preparation_seconds": 1.4911998272873461,
+    "build_receipt": {
+      "path": "/home/han/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-003/build/receipt.json",
+      "sha256": "0516a512ce83f72d5c29bf30ad8b4120382054a53ff9a25f633b52dda72c8f2e",
+      "bytes": 192847
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/archived-source-audit.json",
+      "sha256": "75c56bc795200c1e8f63d631de920ef71ca71533afc8e836cb574e9b4129942e",
+      "bytes": 1134
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/postflight/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/extra-artifact-review.json",
+      "sha256": "83063a94acce0a5704cb45b701a5514608d4c4be7b6e9c9a868226ad95648f3b",
+      "bytes": 1810
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 4,
@@ -423,7 +550,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "not_run",
+    "state": "running",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,
