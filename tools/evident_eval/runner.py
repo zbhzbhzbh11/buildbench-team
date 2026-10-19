@@ -119,6 +119,7 @@ def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if config.get('code_commit')!=current_commit or config.get('package_sha256')!=sha(package) or config.get('case_ids')!=case_ids:raise ValueError('frozen_identity_mismatch')
     if config.get('mode') not in ('competition','development'):raise ValueError('frozen_mode_invalid')
     expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':16000,'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
+    if config.get('transport_policy')=='stop-on-first-http-error':expected['transport_retries']=0
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
     if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
@@ -290,7 +291,11 @@ def run_cases(run,native,ids,pilot=False):
             context=CaseContext.load(workspace,mode)
             builder=builders[cid]
             provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
-            client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
+            feedback_backend=builder
+            if config.get('feedback_result_mode')=='package-build-with-quality-review':
+                from .delivery import BuildFeedback
+                feedback_backend=BuildFeedback(builder)
+            client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=feedback_backend)
             if hasattr(builder,'initial_feedback'):
                 initial_feedback=builder.initial_feedback(client.initial_hash)
                 client.state.update_feedback(initial_feedback,client.initial_hash)

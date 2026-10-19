@@ -1,16 +1,6 @@
-# EvidenT Build-Bench 0.2.12 (experimental)
+# EvidenT 0.2.13 experimental simplification
 
-Readonly investigation now receives advisory checkpoints at one-third and
-two-thirds of the existing round budget (10/20 turns with the default30).
-They ask for one falsifiable hypothesis and a bounded edit/build experiment,
-or a specific discriminating read. They keep every safe tool available and
-do not force edits, extend deadlines or increase the round/build budgets.
-
-Both edit tools refuse removing or changing existing Debian symbols entries,
-tags and minimum versions before writing. Adding new exports is allowed.
-This conservative guard may reject legitimate ABI migrations, which need
-separate review; it cannot prove the resulting implementation is ABI correct.
-The independent host quality review and final-source validation remain intact.
+Restores the concise0.1.3 prompt and ordinary guarded symbols editing. Removes0.2.12 advisory checkpoints with no demonstrated repair gain. Keeps source identity, atomic edits, observed-fact stagnation, environment-bound feedback, model compatibility and delivery checks. Build and ABI review remain separate. No claim of improvement or baseline replacement.
 
 Log diagnosis retains warning/setup context while prioritizing explicit build
 errors, including hidden linker symbols. Zero-error test summaries are not

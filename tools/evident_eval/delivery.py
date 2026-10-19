@@ -18,6 +18,25 @@ def verify_evidence_files(records):
             raise ValueError('cached_evidence_changed:'+path.name)
 
 
+class BuildFeedback:
+    """Explicit comparison adapter: package verdict and quality remain separate.
+
+    The underlying final acceptance receipt is never rewritten. In particular,
+    a package that builds with an ABI review hold is not an effective repair.
+    """
+    def __init__(self,builder):
+        self.builder=builder;self.contract=builder.contract
+
+    def __call__(self,candidate):
+        feedback=copy.deepcopy(self.builder(candidate))
+        feedback['acceptance_status']=feedback['status']
+        if feedback['status']=='review_required' and feedback.get('package_build_status')=='succeeded' and feedback.get('artifacts'):
+            feedback['status']='success'
+        elif feedback['status'] in ('review_rejected','source_export_failed','invalid_artifacts'):
+            feedback['status']='build_failed'
+        return feedback
+
+
 class DeliveryBuilder:
     build_rejected_candidates=False
 

@@ -1,0 +1,68 @@
+{
+  "agent_version": "0.2.13",
+  "experimental": true,
+  "package": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-simplify013-v37/agent-0.2.13.zip",
+    "sha256": "b4b722f2620144af9aee4c5c3300af4f141e14440700a1f18288e3bb0de62df1",
+    "bytes": 28729
+  },
+  "baseline_agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "baseline_branch_head": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+  "official_baseline_receipt": {
+    "path": "/mnt/d/竞赛/build-bench/buildbench-team/docs/evident-buildbench/longcat-fixed24-20261015/official-results.json",
+    "sha256": "15c4bb6005c7b3cbcac7416878e504207b4201d8fc569b5418db08f5adb61770",
+    "bytes": 29603
+  },
+  "historical_official_package_passes": 14,
+  "historical_case_total": 24,
+  "same_condition_control_required": "Historical013 generic rollingAPT differs fromv29; none reused as current same-condition control.",
+  "agent_changes": [
+    "Remove ineffective10/20 checkpoints (v36:2/no edit each in unwind/raa).",
+    "Restore concise013 prompt plus required platform/patch-policy, atomic-edit usage and separate build/quality instructions.",
+    "Revert self-added unconditional symbols write veto; independent host review and mandatory test/function guards unchanged."
+  ],
+  "retained": [
+    "Observed-fact progress fix; no old7-new-read forced stop.",
+    "Environment-bound feedback, identity and delivery guards.",
+    "Atomic hash-guarded partial edits; bounded schema correction.",
+    "Personal/official interface compatibility and error handling."
+  ],
+  "abi_diagnosis": "Oldraa removes4 exports and adds2, only symbols edits. This is package acceptance evidence, not independent ABI proof. Blanket editor veto was authored77b3075, not established official rule. Dependency/compiler ABI attribution still needs actual artifacts.",
+  "tests": {
+    "agent312": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-simplify013-v37/v37-agent-tests.json",
+      "sha256": "1492d29c7231037ada7f5f3b6a593eb4ede45bb8b20781569ef6ca5612ed90cf",
+      "bytes": 271
+    },
+    "agent311": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-simplify013-v37/agent-python311.json",
+      "sha256": "9c932d632a25c7d223c13ef8f696f60e550815f10ded15886a932e27784d7006",
+      "bytes": 251
+    },
+    "host": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-simplify013-v37/v37-host-tests.json",
+      "sha256": "2320e60761d6c5e17c23a8fb17d7fc38cafe1d03d56c81bed828abbf29c3b116",
+      "bytes": 1229
+    },
+    "host_new_feedback_tests": 4,
+    "tiny_actual_delivery": "1passed; fake Provider, real tiny source/build, artifact tamper refused; stdout retained separately"
+  },
+  "new_paid_evaluations": 0,
+  "next_comparison": {
+    "cases": [
+      "libunwind",
+      "cysignals",
+      "libbpp-raa"
+    ],
+    "max_groups": 2,
+    "episodes_per_version_case": 1,
+    "rounds_per_attempt": 30,
+    "max_build_feedback": 3,
+    "minimum_request_gap_seconds": 8,
+    "transport_retries": 0,
+    "http_error_policy": "Stop episode and pending groups on first HTTP error; retain unknown reservation. No HTTP total cap.",
+    "feedback_result_mode": "package-build-with-quality-review",
+    "same_host_and_v29_profiles": true,
+    "budget_planning": "Before each3-case group require >=15CNY available; observed last group settled0.6932 and unknown6.7656. Planning estimate, ledger100 still absolute cap, not guaranteed cost."
+  }
+}
