@@ -209,12 +209,132 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "build_verified",
+    "stop_reason": "external_build_artifacts_verified",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "debian/adhoc/wrappers/cysignals-CSI"
+    ],
+    "initial_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+    "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+    "agent_wall_seconds": 663.0860817213543,
+    "first_edit_seconds": 27.045308850239962,
+    "model_rounds": 22,
+    "successful_response_rounds": 22,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 630.7641686024144,
+    "independent_final_acceptance_seconds": 614.3494270863011,
+    "delivery_completed_seconds": 663.0745860850438,
+    "build_attempts": 1,
+    "episode_build_status": "success",
+    "package_build_status": "succeeded",
+    "build_status": "success",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": true,
+    "timed_repair_success": true,
+    "actual_transport_attempts": 22,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 22,
+    "cost_cny": 0.03765996,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9-export-001/cysignals_1.10.2+ds-3build1.dsc",
+      "dsc_sha256": "9bc941628f6ce40be257fbb9f56d43d9a20218f2457ebb3bb9ef5e0e4a85ef06",
+      "source_files": [
+        {
+          "name": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        },
+        {
+          "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12928,
+          "sha256": "70075cfdf90982892c8628a730c61c2b1e15c0e7225882be3c1f776948a95b5a"
+        }
+      ],
+      "identity": {
+        "Source": "cysignals",
+        "Version": "1.10.2+ds-3build1"
+      },
+      "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+      "metadata_changes": [],
+      "tree_files": 79
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/agent-delivery/cysignals_1.10.2+ds-3build1.dsc",
+      "dsc_sha256": "9bc941628f6ce40be257fbb9f56d43d9a20218f2457ebb3bb9ef5e0e4a85ef06",
+      "source_files": [
+        {
+          "name": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        },
+        {
+          "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12928,
+          "sha256": "70075cfdf90982892c8628a730c61c2b1e15c0e7225882be3c1f776948a95b5a"
+        }
+      ],
+      "identity": {
+        "Source": "cysignals",
+        "Version": "1.10.2+ds-3build1"
+      },
+      "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+      "metadata_changes": [],
+      "tree_files": 79
+    },
+    "agent_process": {
+      "started_monotonic": 2830148.692319629,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1393713,
+      "exit_code": 0,
+      "agent_wall_seconds": 663.0860817213543,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6419399147853255,
+      "exited_monotonic": 2830811.77840135,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": true,
+    "host_preparation_seconds": 1.9578454182483256,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/delivery-002/build/receipt.json",
+      "sha256": "60ace3c8a907f2a608bbdb76451b87424c584846c62231a7b238fb0e50077588",
+      "bytes": 267699
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/archived-source-audit.json",
+      "sha256": "cef6e1d85806608fd9b1ef7930da90d1801beb3ce6bc73304a816e002a7bd44b",
+      "bytes": 1159
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/extra-artifact-review.json",
+      "sha256": "4d58763fbce41b9a89c25cead261fbe761347c70493a9202b777e47d35cbb71f",
+      "bytes": 8548
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 3,
@@ -248,7 +368,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "not_run",
+    "state": "running",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,
