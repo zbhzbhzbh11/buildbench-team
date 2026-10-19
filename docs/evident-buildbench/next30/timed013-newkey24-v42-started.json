@@ -1,0 +1,83 @@
+{
+  "at_utc": "2026-10-19T10:51:48.682256+00:00",
+  "state": "running_new_key_full24",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z",
+  "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+  "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+  "case_ids_in_order": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "planned": 24,
+  "old_libunwind_result_counted_in_this_round": false,
+  "first_case": {
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "index": 1,
+    "state": "starting",
+    "at_utc": "2026-10-19T10:50:06.751034+00:00"
+  },
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/freeze.json",
+    "sha256": "5fc46314143b105b2b7f4de3a3b9492f0089f7ab50bbff793ad6f701cc87f002",
+    "bytes": 6394
+  },
+  "identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/execution-identity.json",
+    "sha256": "f5768d50e1e56d21cd7c2bfce209e8c20154b02bdbe1a7bdd32c4a60034b554d",
+    "bytes": 6616
+  },
+  "authorization": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/authorization.json",
+    "sha256": "182a0a3f7f51ecc2b90cc38327862010a6c53363790562e0ac080c64a8f24a76",
+    "bytes": 2269
+  },
+  "preflight": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-newkey-timed013-longcat-fixed24-20261019T104939Z/preflight-start.json",
+    "sha256": "10c89b5a06255adaf6eec19616c289ffdbca37e4b7cf3de97435daa71da6cc42",
+    "bytes": 1118
+  },
+  "initial_budget": {
+    "settled_cny": "47.29623216",
+    "unknown_reserved_cny": "17.490680",
+    "available_cny": "35.21308784",
+    "records": 2707
+  },
+  "new_key_same_epoch_for_all24": true,
+  "historical_unknown_holds_preserved": true,
+  "one_episode_per_case": true,
+  "feedback_mode": "development",
+  "timing": {
+    "total_seconds": 1200,
+    "reserve_seconds": 120,
+    "adapter": "historical013-timed-v1"
+  },
+  "queue_health_policy": "terminal_unrecovered_fault_or_cleanup_failure",
+  "official_model_calls": 0,
+  "official_uploads": 0,
+  "Hosted_Smoke": 0,
+  "baseline_replaced": false,
+  "terminal_results_available": false
+}
