@@ -51,3 +51,13 @@ libunwind确实改动了`src/Makefile.am`，主要为`libunwind_la_LIBADD`增加
 建议保留稳定0.1.3；这版限时适配可用于受控本地测量，但1例不足以建议替换基线或宣布总体更优。完整24例及以后官网至少14/24、逐旧成功对照和独立质量门槛仍未完成。本轮无官方模型、官网上传、Hosted Smoke或最终参赛确认。
 
 最新统计见[timed01324-v40-summary.json](timed01324-v40-summary.json)，计时证据见[timed013-actual-time-proof-v39.json](timed013-actual-time-proof-v39.json)，最新交接见[handoff-v40.json](handoff-v40.json)。大型原始材料保留在`测试结果/evident-timed013-longcat-fixed24-20261019T092217Z`，未提交账本、密钥或大型实验产物。
+
+## 后补：用户资源包截图与LongCat公开说明
+
+用户随后提供用量页面截图：显示Token资源包剩余4914.03万、总量5000万、已消耗85.96万、有效期至2026-11-08。可确认截图所示资源包未耗尽；这是截屏时的取整展示，不是实时账户导出，也未独立核验本次Key与截图账户的绑定。原图只保存在仓库外证据目录，不提交个人页面截图。
+
+[官方API概述](https://longcat.chat/platform/docs/zh/APIDocs.html)将429列为API Key速率限制，将Token额度不足另列为402。因此不能将本轮429当成资源包耗尽，也不能因资源包有余额就认为限流已解除。检查的公开页面仍没有本次Key的具体RPM/TPM/重置窗口。旧observer未保存错误JSON正文中的retry_after，响应头则确实没有Retry-After；快速开始文档的60秒仅为错误JSON示例，不能冒充本账户已知限额。
+
+[官方FAQ](https://longcat.chat/platform/docs/zh/FAQ.html)说明401/403/429/500等失败响应不消耗资源包或按量余额，并建议指数退避或降低频率。这是后续逐请求对账的新政策依据，不是平台逐请求账单；本次不擅自清除历史未知预留、不改现金授权上限，也不按截图Token量另增预算。原账SHA保持`df8eca97280971417cadced99c59cf0da981dedebe2022f3ac1781d31f393b6f`。
+
+本补充只做免费核查与归档，未改Agent/运行冻结、未启动新Case或模型请求，原1/24结果不变。证据见[longcat-quota-evidence-v40.json](longcat-quota-evidence-v40.json)，最新交接为[handoff-v40-provider-info.json](handoff-v40-provider-info.json)。恢复队列仍需可控的限流处理依据；若修改重试/节奏参数，必须另立冻结，不能将旧首例无条件拼成新参数24例结果。

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-19T10:13:15.636081+00:00",
+  "generated_at_utc": "2026-10-19T10:18:38.469060+00:00",
   "state": "timed013_current_case_safely_complete_remaining23_channel_paused",
   "current_task": "Original24 timed local baseline; no official calls/uploads/Smoke; old queues stay paused.",
   "prior_history": {
@@ -78,8 +78,8 @@
     },
     "status": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/status-v40.md",
-      "sha256": "5f3124488fc20a9b309a8a2abb5ec58bb9682cd89819da5b01c39db4d289e849",
-      "bytes": 7261
+      "sha256": "9a24efe489584fa7249790606ec7ae079eae13a5f664513fc33b674000fc68ac",
+      "bytes": 9065
     },
     "real_timer_proof": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/timed013-actual-time-proof-v39.json",
@@ -218,9 +218,9 @@
       "sha256": "dff1113421498520323c5dd0605912c5d014e72ca7b75d22b94cf70842ac5af9",
       "bytes": 299
     },
-    "user_account_limit_info": "User replied temporarily no related information.",
+    "user_account_limit_info": "User screenshot: remaining resource pack4914.03wan through2026-11-08; current key numeric RPM/TPM and per-request usage still unknown.",
     "retry_after": "not supplied",
-    "cause": "unknown; no account RPM/TPM/quota data",
+    "cause": "Observed429 is classified as rate limiting by official docs. Exact per-key RPM/TPM/limit/reset dimension remains unknown; screenshot shows resource pack not depleted, with key-account binding not independently checked.",
     "no_new_case_or_model_request_pending": true,
     "all_owned_containers_removed": true,
     "worker_and_watcher_exited": true
@@ -244,6 +244,12 @@
     "this_report_commit_sha_in_external_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/publication-final.json",
     "ordinary_push_required": true,
     "force": false,
-    "merge_main": false
+    "merge_main": false,
+    "provider_info_addendum_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/publication.json"
+  },
+  "provider_info_addendum": {
+    "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/longcat-quota-evidence-v40.json",
+    "sha256": "26a81a110698a184667ac03c4da4031567594b87fac59fbc590d3cf3ec4b6cd8",
+    "bytes": 4346
   }
 }

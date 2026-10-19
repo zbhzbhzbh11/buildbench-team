@@ -1,0 +1,88 @@
+{
+  "generated_at_utc": "2026-10-19T10:17:05.641069+00:00",
+  "scope": "Free evidence update only; no API/model/Case restart, no change to execution freeze or ledger.",
+  "screenshot": {
+    "identity": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/resource-pack.jpg",
+      "sha256": "b22a0c8a7fdd546bf075b1077ffa0f0f81931434bddeb114e2a59a5c01d53f44",
+      "bytes": 127415
+    },
+    "provided_by_user": true,
+    "remaining_tokens_displayed_wan": "4914.03",
+    "total_tokens_displayed_wan": "5000",
+    "consumed_tokens_displayed_wan": "85.96",
+    "displayed_used_percent": "2%",
+    "expires_on": "2026-11-08",
+    "all_models_available_displayed": true,
+    "screenshot_capture_time_unknown": true,
+    "numeric_values_are_displayed_rounded_not_raw_account_export": true,
+    "api_key_account_binding_not_independently_verified": true,
+    "image_not_committed_to_repository": true
+  },
+  "official_documents": [
+    {
+      "url": "https://longcat.chat/platform/docs/zh/APIDocs.html",
+      "http_status": 200,
+      "final_url": "https://longcat.chat/platform/docs/zh/APIDocs.html",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/api-overview.html",
+        "sha256": "0a83107631cf3de048aa59b391ec99a4d2348c30cba777206a1fd5d405a31bc9",
+        "bytes": 46328
+      }
+    },
+    {
+      "url": "https://longcat.chat/platform/docs/zh/FAQ.html",
+      "http_status": 200,
+      "final_url": "https://longcat.chat/platform/docs/zh/FAQ.html",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/faq.html",
+        "sha256": "47f15509e0cce48e831437753a5b20d7ee8934f0f20d73ca453b8cd0a73a891c",
+        "bytes": 54812
+      }
+    },
+    {
+      "url": "https://longcat.chat/platform/docs/zh/",
+      "http_status": 200,
+      "final_url": "https://longcat.chat/platform/docs/zh/",
+      "evidence": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-timed013-longcat-fixed24-20261019T092217Z/provider-evidence-user-screenshot/quickstart.html",
+        "sha256": "859151da591efb8de1e09a4f5aae91bb91814f134c2c6b8b03fbcc2926cfcc71",
+        "bytes": 53826
+      }
+    }
+  ],
+  "document_findings": {
+    "http429": "API-key rate limit; exact RPM/TPM and current key limit not published on the checked pages.",
+    "quota_exhaustion": "API overview separately describes402 for insufficient token quota; a resource pack with remaining tokens does not remove rate limits.",
+    "failed_request_billing": "Current FAQ states unsuccessful401/403/429/500 responses do not consume resource-pack quota or pay-as-you-go balance. This is a policy statement, not a per-request account statement.",
+    "backoff": "FAQ recommends exponential backoff/lower request frequency; quickstart has an example JSON error.retry_after=60, not a universal60-second account limit. No actual error-body retry_after was archived by the frozen observer."
+  },
+  "local_evidence": {
+    "profile_has_numeric_rpm_tpm": false,
+    "last_run_http429": 3,
+    "all_recovered_with_frozen_retries": true,
+    "retry_after_header_received": false,
+    "response_body_error_code_not_archived": true,
+    "no_specific_rpm_tpm_or_limit_reset_inferred": true
+  },
+  "budget": {
+    "settled_cny": "47.29618616",
+    "unknown_reserved_cny": "17.490680",
+    "available_cny": "35.21313384",
+    "records": 2706,
+    "ledger_sha256": "df8eca97280971417cadced99c59cf0da981dedebe2022f3ac1781d31f393b6f",
+    "ledger_unchanged": true,
+    "reservations_released_cny": "0",
+    "token_pack_not_added_to_cny_authorization": true,
+    "per_request_invoice_not_obtained": true
+  },
+  "decision": {
+    "queue": "paused",
+    "started": 1,
+    "not_run": 23,
+    "freeze_unchanged": true,
+    "new_model_calls": 0,
+    "new_official_actions": 0,
+    "next_free_work": "Keep this policy evidence for request-level reconciliation. Before resumption, determine controlled pacing/429 handling from actual limit/reset/error details; altered retry/pacing parameters require a new freeze. Never relabel a screenshot as a per-request bill or zero every historical hold."
+  }
+}
