@@ -1,0 +1,215 @@
+{
+  "at_utc": "2026-10-20T13:22:13.300111+00:00",
+  "scope": "free offline trace analysis and one bounded original-source ggml object diagnostic",
+  "run_root": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z",
+  "Agent_version": "0.1.8",
+  "Agent_source_commit": "ade50d0923319daf6c87a8d30636b3d4442ef501",
+  "Agent_ZIP_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+  "execution_host_commit": "c2673464509acacf212068a89f2822532afcebce",
+  "report_parent_commit": "28f19975a7228d9e8095ca2ef8b9150fb0d25c59",
+  "production_code_changed": false,
+  "repair_strategy_changed": false,
+  "new_personal_model_calls": 0,
+  "new_official_calls_or_uploads": 0,
+  "new_formal_Agent_episodes": 0,
+  "previous_scores_unchanged": {
+    "eligible_and_actually_attempted": 4,
+    "effective_timed_repairs": 2,
+    "effective_timed_repair_rate": "2/4 = 50%",
+    "independent_package_build_passes": 3,
+    "independent_package_pass_rate": "3/4 = 75%",
+    "planned_cases": 5,
+    "environment_blocked_not_model_failed": 1,
+    "not_claimed": "not official pass rate; not five Agent attempts; not baseline replacement"
+  },
+  "findings": [
+    {
+      "case_id": "lp-noble-wlrctl-dce14ac1e8",
+      "status": "retained_successful_regression_reference",
+      "rerun": false
+    },
+    {
+      "case_id": "lp-noble-uhub-6d84782cad",
+      "status": "retained_successful_regression_reference",
+      "rerun": false
+    },
+    {
+      "case_id": "lp-noble-davs2-8fcc395af2",
+      "status": "located_missing_sources_but_no_edit_attempted",
+      "readonly_tool_calls": 59,
+      "edit_calls": 0,
+      "build_calls": 0,
+      "utf8_read_failures": 5,
+      "silently_skipped_source_files": 32,
+      "real_tool_visibility_defect_reproduced": true,
+      "only_cause_of_no_edit_proven": false,
+      "end": "30 tool rounds exhausted; forced finish response had prose only; legal_finish_not_returned",
+      "Agent_deadline_fired": false,
+      "logical_requests": 31,
+      "HTTP_attempts": 33,
+      "recovered_HTTP429": 2
+    },
+    {
+      "case_id": "lp-noble-blis-a1eb50121a",
+      "status": "final_candidate_found_but_synchronous_build_prevented_delivery",
+      "first_edit_seconds": 328.05542374169454,
+      "final_candidate_first_observed_seconds": 388.4214389147237,
+      "first_edit_is_final_candidate": false,
+      "wall_partition_seconds": {
+        "pre_build_total": 400.2664503878914,
+        "successful_transport_wait_16_attempts": 203.0895463116467,
+        "failed_transport_wait_2_attempts": 180.63721510395408,
+        "all_transport_wait_18_attempts": 383.7267614156008,
+        "completed_non_build_tool_execution_21_calls": 2.1268765330314636,
+        "observed_retry_gaps": 2.2845101337879896,
+        "other_local_or_unattributed_pre_build": 12.128302305471152,
+        "active_synchronous_feedback_until_process_exit": 799.7477943678387,
+        "process_wall": 1200.01424475573,
+        "partition_scope": "Pre-build categories disjoint. Transport wait combines network/server queue/inference; no basis to split model reasoning vs queue. Local remainder includes checkpoints/tree hashing/request preparation, not all proven avoidable."
+      },
+      "finish_would_also_autoverify": true,
+      "host_exports_after_client_run_returns": true,
+      "in_budget_delivery": false,
+      "later_package_pass_does_not_change_timeout": true,
+      "counterfactual_early_delivery_proven": false
+    },
+    {
+      "case_id": "lp-resolute-ggml-4c144b6f6b",
+      "status": "bounded_cpu_object_diagnostic_complete_full_acceptance_blocked",
+      "probe": {
+        "first_error_observed_utc": "2026-10-20T13:13:10.039121+00:00",
+        "first_error_observed_elapsed_seconds_from_inner_start": 54.42292783688754,
+        "first_error_observed_elapsed_seconds_from_cpu_command_start": 5.329812745098025,
+        "installed_package_snapshot_matches_baseline": true,
+        "original_evidence_all_unchanged": true,
+        "source_before_sha256": "8f673c8fa7822361e58e361bd0561b417d99b5c3483dde903bbc7d520ede7f49",
+        "source_after_sha256": "8f673c8fa7822361e58e361bd0561b417d99b5c3483dde903bbc7d520ede7f49",
+        "source_unchanged": true,
+        "configure_seconds": 39.87812011083588,
+        "cpu_object_seconds": 6.981247281190008,
+        "cpu_object_make_exit_code": 2,
+        "host_total_seconds": 59.945411644876,
+        "host_timeout": false,
+        "container_removed": true,
+        "full_case_acceptance": false,
+        "candidate_acceptance": false,
+        "paid_ready": false
+      },
+      "full_case_acceptance": false,
+      "paid_ready": false
+    }
+  ],
+  "direction_replacement": {
+    "condition_met": false,
+    "reason": "davs2 target build runs; blis saved candidate target package and targeted checks completed",
+    "replacements_tested": 0,
+    "four_metadata_only_backups": [
+      "lp-plucky-gearmand-97a2907258",
+      "lp-plucky-libunwind-156f8e334e",
+      "lp-resolute-python-lzf-731cf55ce8",
+      "lp-resolute-secnet-9bc43784e9"
+    ],
+    "backups_not_claimed_runnable": true
+  },
+  "budget": {
+    "settled_cny": "53.48196184",
+    "unknown_reserved_cny": "29.222300",
+    "old_unknown_preserved_cny": "27.067658",
+    "available_cny": "17.29573816",
+    "new_paid_cost_cny": "0",
+    "records": 3133,
+    "master_ledger_sha256": "af75048da20b83c5372094b3185c6bd50c63223b1128463fe5700781c57cbc34",
+    "entire_ledger_byte_unchanged": true
+  },
+  "verification": {
+    "at_utc": "2026-10-20T13:19:51.718297+00:00",
+    "file_hash_checks": 226,
+    "zip_entry_checks": 4,
+    "all_evidence_hashes_match": true,
+    "ggml_probe_assertions_passed": true,
+    "ggml_full_acceptance": false,
+    "ledger_byte_identical_to_analysis_start": true,
+    "ledger_sha256": "af75048da20b83c5372094b3185c6bd50c63223b1128463fe5700781c57cbc34",
+    "ledger_records": 3133,
+    "new_personal_model_calls": 0,
+    "production_code_changed": false
+  },
+  "evidence_index": [
+    {
+      "relative_to_analysis": "davs2/davs2-analysis.zh.md",
+      "sha256": "066b44d25203102b0d0d96041d320092cbfa32fcd415de33cbbbf972f7899bc6"
+    },
+    {
+      "relative_to_analysis": "davs2/davs2-audit.json",
+      "sha256": "40c1af9cfa310048bef18d06f5b60d271c89946c4ae3646e80a663ff339ee98d"
+    },
+    {
+      "relative_to_analysis": "davs2/utf8-probes.json",
+      "sha256": "5dd89d34505d71d0c5d92e510dd153f468c285215e2a477f95be28a49295fb9f"
+    },
+    {
+      "relative_to_analysis": "davs2/evidence-sha256.json",
+      "sha256": "c0e340e594ca6a170086f9426ee695e5f8bcdc5690cd58ace29bf6cc6898236d"
+    },
+    {
+      "relative_to_analysis": "blis/report.zh.md",
+      "sha256": "6c33cde5a4db7ff7b7754e7614211a5416eebdfe653561fbd220400fa94dd2ad"
+    },
+    {
+      "relative_to_analysis": "blis/timeline.json",
+      "sha256": "e82c819aaffb95d7f2e832f317732e448744a854506a3252fa97758ac22d4e74"
+    },
+    {
+      "relative_to_analysis": "blis/evidence-sha256.json",
+      "sha256": "ccbf950439d2b7642aba73f330d12cdde38d5e2c8a66a10e1b82dfabc13dea9b"
+    },
+    {
+      "relative_to_analysis": "ggml/离线诊断.md",
+      "sha256": "032289401c08fad6ebf9172caadb42e01e5504c34ccadeda3588894addf71ab3"
+    },
+    {
+      "relative_to_analysis": "ggml/probe-summary.json",
+      "sha256": "d4a2b12edfa7be619f7ddf441858ed1059b7704f707306e81e09f5354074515d"
+    },
+    {
+      "relative_to_analysis": "ggml/evidence-sha256.json",
+      "sha256": "927ce457ea68e0133f3ea684d72e1a322cdefbbb2b95a24dfe9d39df52634065"
+    },
+    {
+      "relative_to_analysis": "ggml/cpu-object-probe-001/host-receipt.json",
+      "sha256": "d9cda53c6ad362ba43c9e79efac46ce12dd67da8c0fd6593b715e315cf8ad07a"
+    },
+    {
+      "relative_to_analysis": "ggml/cpu-object-probe-001/inner-receipt.json",
+      "sha256": "7d929392ab9319c45d3f23d1c01bc29ea117082d300cb97681914a17797818e3"
+    },
+    {
+      "relative_to_analysis": "ggml/cpu-object-probe-001/output-sha256.json",
+      "sha256": "0f26d262cb4aef682a0cf2dad83191a92039e2337d666a8272985926abf5ad75"
+    },
+    {
+      "relative_to_analysis": "successful-regression-references.json",
+      "sha256": "3f96ed92c14cc58e9e48c77159b3f027c86c0590a34d832a4434a3cedf638066"
+    },
+    {
+      "relative_to_analysis": "conditional-alternatives-metadata.json",
+      "sha256": "217a024150a204f55f09bcd96675b8be72db2b5889e66999951a6fd161da56f7"
+    },
+    {
+      "relative_to_analysis": "riscv-source-direction-inventory.json",
+      "sha256": "7a751df6e093367020063ab876c1a6a1530647bd3128db19564b07cb6e97c87e"
+    },
+    {
+      "relative_to_analysis": "verification.json",
+      "sha256": "bc76eee1b83e57e1cc143dce228753177c72c47e8d500e7552a584aeed532b73"
+    }
+  ],
+  "next_steps_not_implemented": [
+    "free tests for non-UTF8 ASCII read/search visibility and lossless write protection",
+    "free archived/mock test for forced finish prose-only response",
+    "fake blocking build and monotonic-clock test for source-verified delivery before optional feedback",
+    "preserve full independent final build/tests/quality and separate freezes if any later workflow change",
+    "ggml needs full candidate acceptance environment, not merely the passing diagnostic path"
+  ],
+  "stable_baseline_gate_unchanged": "0.1.3 + LongCat original24 official package passes >=14/24 with per-old-success explanation; functional/ABI quality separate"
+}
