@@ -1,0 +1,36 @@
+{
+  "agent_version": "0.1.6",
+  "branch": "feature/evident-official-model-adapter",
+  "source_commit": "83d964b020c7129d7c17335f1b9270c24cf92192",
+  "zip_sha256": "05e3c736e95ac0eead9c306a1724e69f87ef8f9af0a5067ef23635acfebe7a0a",
+  "zip_bytes": 23969,
+  "source_identity": "18/18 files byte-identical",
+  "offline_tests": {
+    "python": "3.11.9",
+    "total": 84,
+    "passed": 84,
+    "skipped": 0
+  },
+  "static_check": "passed",
+  "submission_id": "20261020T074701Z-de43e734",
+  "smoke": "failed",
+  "last_observed_phase": "model_access",
+  "final_version_confirmed": false,
+  "passed": 0,
+  "total": 1,
+  "http_status": 502,
+  "model_requests": 3,
+  "model_successes": 2,
+  "failed_request": 3,
+  "request_phase": "continuation",
+  "agent_exit_code": 1,
+  "final_validation": "not_run",
+  "run_id": "hosted-20261020T074701Z-de43e734-eb9a01dea636",
+  "automatic_retries": 0,
+  "evidence_sha256": {
+    "official-smoke-visible.txt": "6b4c2f04712556afe20906d64a34be9e0e7202de23d479f2191938d83007cddd",
+    "official-smoke.png": "df834cbfee5e6187d00b98de8e2c9080271cc0deda101245817148db18647aaf",
+    "bb-check.json": "1ca716e876a901b7476aaac7b5cbc54645eaf16732da71098096138ab8c7c4e2",
+    "staged-files.json": "8afe9311cc3ce1fe4f892af8783d18bca1a3b4ea36ca2a902d01f58c12987fc3"
+  }
+}

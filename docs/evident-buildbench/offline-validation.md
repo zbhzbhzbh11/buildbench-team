@@ -48,3 +48,22 @@ Agent 测试32项：文件越界/链接/输入保护、长文件与重复读取�
 完整回执见 [cross015-hosted-receipt.json](cross015-hosted-receipt.json)。外部证据目录：`D:/竞赛/build-bench/测试结果/evident-cross015-hosted-20261020`，含ZIP、官方可见日志、截图、静态检查和文件哈希。原始附件下载未完成，不冒充已取得原始运行产物。
 
 下一步：凭上述提交ID和Run获取组织方502的脱敏原因、失败请求位置及通道恢复信息。若确认平台恢复，可对同一个冻结ZIP再做一次Smoke；若诊断指出客户端具体参数问题，再定向修改和回归。无需无依据改变修复策略。
+
+
+## 2026-10-20 0.1.6提示词与可见诊断、独立分支验收
+
+按用户要求，后续改造转入 `feature/evident-official-model-adapter`（EvidenT官方模型接口适配）。主目录已切换，代码提交 `83d964b020c7129d7c17335f1b9270c24cf92192`。此前已推到cross分支的提交保留，不强制重写远端历史。
+
+修改仅包括：从已通过的0.2.5恢复Debian/RPM实际recipe、三架构和patch_policy指导；在官网可见回执及stdout中添加请求总数、已确认成功数、失败序号及首次/续轮位置。保留整文件编辑、原修复循环与轮数，不声称提示词修复能解决HTTP502。
+
+新增两个真实本地HTTP入口测试先复现诊断缺失再修正通过。Docker Python3.11.9离线84/84通过，无跳过。官方rc.4 check/package通过，18文件与源码一致，ZIP23969字节，SHA256 `05e3c736e95ac0eead9c306a1724e69f87ef8f9af0a5067ef23635acfebe7a0a`。
+
+官网提交 `20261020T074701Z-de43e734`，Run `hosted-20261020T074701Z-de43e734-eb9a01dea636`。静态检查、初始构建失败复现通过；Hosted Smoke最终0/1，Agent退出1，最终构建未运行。官网实际日志：
+
+```text
+model_error: hosted_http_error (HTTP 502); model_requests=3; model_successes=2; failed_request=3; request_phase=continuation
+```
+
+这次证实前两次请求完成了客户端响应及用量校验，第3次续轮收到HTTP502。说明本次基础配置与至少两次模型调用可用，但整个Run未满足模型接入资格。不能从502确定是续轮消息兼容问题还是平台上游异常；未获得第三次请求/响应细节及完整模型轨迹。不能推断前两次具体工具动作或是否已经产生修改。未自动重试、未确认最终版本，未运行bb ready或24例评估，个人账本未变，官方用量由平台结算。
+
+下一步应获取该Run第三次请求的脱敏诊断，并与0.2.5成功版本的消息转换对照。保留当前冻结ZIP，不靠连续重跑凑通过。完整回执见 [cross016-hosted-receipt.json](cross016-hosted-receipt.json)，外部日志与截图在 `D:/竞赛/build-bench/测试结果/evident-cross016-hosted-20261020`。
