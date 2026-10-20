@@ -67,3 +67,11 @@ model_error: hosted_http_error (HTTP 502); model_requests=3; model_successes=2; 
 这次证实前两次请求完成了客户端响应及用量校验，第3次续轮收到HTTP502。说明本次基础配置与至少两次模型调用可用，但整个Run未满足模型接入资格。不能从502确定是续轮消息兼容问题还是平台上游异常；未获得第三次请求/响应细节及完整模型轨迹。不能推断前两次具体工具动作或是否已经产生修改。未自动重试、未确认最终版本，未运行bb ready或24例评估，个人账本未变，官方用量由平台结算。
 
 下一步应获取该Run第三次请求的脱敏诊断，并与0.2.5成功版本的消息转换对照。保留当前冻结ZIP，不靠连续重跑凑通过。完整回执见 [cross016-hosted-receipt.json](cross016-hosted-receipt.json)，外部日志与截图在 `D:/竞赛/build-bench/测试结果/evident-cross016-hosted-20261020`。
+
+## 2026-10-20 0.1.7 脱敏诊断与一次 Hosted Smoke
+
+代码 b2e7321，分支 feature/evident-official-model-adapter。新增请求耗时、消息结构/大小、工具名称及有界错误诊断，模型输入与修复策略不变。Linux Python3.11.9离线88/88通过，无跳过；官方rc.4 check/package通过，18文件与源码一致。
+
+提交20261020T081110Z-d256099d最终0/1。首次请求27.331秒后HTTP502，服务端code=upstream_rejected、type=buildbench_gateway_error。13267字节请求仅2条system/user消息，尚无assistant/tool续轮；错误JSON完整读取142字节，未取得追踪头。Agent退出1，独立构建未运行。
+
+本轮证明首请求也会被网关报告上游拒绝，不能归因于回传assistant扩展字段。但上游拒绝细因仍未公开，不能据此宣布全部客户端兼容性已排除或断言平台整体故障。0.1.6第三次502的内部原因仍未知。无自动重试、无最终版本确认、无个人模型调用，不称ready。详见[cross017-diagnosis.md](cross017-diagnosis.md)和[cross017-hosted-receipt.json](cross017-hosted-receipt.json)。
