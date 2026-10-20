@@ -1,0 +1,448 @@
+{
+  "at_utc": "2026-10-20T15:35:24.155801+00:00",
+  "scope": "frozen experimental candidate and free existing-trace analysis; no scored new episodes",
+  "analysis_dir": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z",
+  "candidate_tag": "evident-experimental-018-candidatefirst-12f158d",
+  "candidate_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+  "tag_publication": {
+    "at_utc": "2026-10-20T15:23:37.0059540+00:00",
+    "tag": "evident-experimental-018-candidatefirst-12f158d",
+    "tag_object_sha": "1d33229b338bf15a80391731428845a2e7b0cc2a",
+    "remote_peeled_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+    "remote_verified": true,
+    "stable_baseline_not_replaced": true,
+    "original_result_report": "2ff10dc8a6e45f2135bcfe74ffd29e58b7b81bbb"
+  },
+  "Agent_ZIP_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+  "previous_scored_report_commit": "2ff10dc8a6e45f2135bcfe74ffd29e58b7b81bbb",
+  "new_paid_model_calls": 0,
+  "new_package_builds": 0,
+  "new_readonly_environment_observations": 1,
+  "production_code_changes": [],
+  "stable_baseline_replaced": false,
+  "stable_baseline_commit": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+  "scored_results_unchanged": "12f158d targeted two-case result remains 2/2; old blis timeout remains failure; no new success rate",
+  "freeze_review_verdict": "no_blocking_identity_findings",
+  "frozen_files": 16,
+  "blis": {
+    "case_id": "lp-noble-blis-a1eb50121a",
+    "new_timing": {
+      "host_prepare_seconds": 0.7772155646234751,
+      "post_agent_source_validation_seconds": 0.3510815631598234,
+      "exit_to_acceptance_start_seconds": 2.4922781749628484,
+      "independent_acceptance_seconds": 1085.2344844290055,
+      "builder_docker_plus_artifact_verification_seconds": 1083.401,
+      "outer_minus_builder_seconds": 1.8334844290054662
+    },
+    "old_salvage_timing": {
+      "host_prepare_seconds": 0.7347135762684047,
+      "post_agent_source_validation_seconds": 1.7469232836738229,
+      "exit_to_acceptance_start_seconds": 4.429597354028374,
+      "independent_acceptance_seconds": 1117.0353798200376,
+      "builder_docker_plus_artifact_verification_seconds": 1115.405,
+      "outer_minus_builder_seconds": 1.6303798200376605
+    },
+    "file_UTC_windows_not_phase_durations": {
+      "launch_to_installed_packages_seconds": 0.6072800159454346,
+      "installed_packages_to_first_test_output_write_seconds": 898.058454990387,
+      "first_to_last_test_output_write_seconds": 120.52749466896057,
+      "last_test_output_to_artifacts_phase_seconds": 62.76956844329834,
+      "artifacts_phase_to_feedback_file_seconds": 1.396362543106079,
+      "launch_to_feedback_file_seconds": 1083.3591606616974,
+      "uncertainty": "Retrospective file metadata and captured mtime; approximate wall-clock windows only. Not pure phase timers."
+    },
+    "command_counts": [
+      {
+        "stage": "build",
+        "flavor": "4-openmp",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 1765,
+        "last_command_line": 2769
+      },
+      {
+        "stage": "build",
+        "flavor": "4-pthread",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 2794,
+        "last_command_line": 3798
+      },
+      {
+        "stage": "build",
+        "flavor": "4-serial",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 3823,
+        "last_command_line": 4827
+      },
+      {
+        "stage": "build",
+        "flavor": "64-4-openmp",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 4852,
+        "last_command_line": 5856
+      },
+      {
+        "stage": "build",
+        "flavor": "64-4-pthread",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 5881,
+        "last_command_line": 6885
+      },
+      {
+        "stage": "build",
+        "flavor": "64-4-serial",
+        "logged_compile_commands": 996,
+        "distinct_sources": 588,
+        "distinct_output_objects": 996,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "config": 13,
+          "kernels": 83,
+          "ref_kernels": 442,
+          "frame": 458
+        },
+        "first_command_line": 6910,
+        "last_command_line": 7914
+      },
+      {
+        "stage": "test",
+        "flavor": "4-openmp",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 7932,
+        "last_command_line": 8092
+      },
+      {
+        "stage": "test",
+        "flavor": "4-pthread",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 8105,
+        "last_command_line": 8265
+      },
+      {
+        "stage": "test",
+        "flavor": "4-serial",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 8278,
+        "last_command_line": 8438
+      },
+      {
+        "stage": "test",
+        "flavor": "64-4-openmp",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 8451,
+        "last_command_line": 8611
+      },
+      {
+        "stage": "test",
+        "flavor": "64-4-pthread",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 8624,
+        "last_command_line": 8784
+      },
+      {
+        "stage": "test",
+        "flavor": "64-4-serial",
+        "logged_compile_commands": 120,
+        "distinct_sources": 120,
+        "distinct_output_objects": 120,
+        "repeated_output_objects": [],
+        "source_groups": {
+          "testsuite": 54,
+          "blastest": 66
+        },
+        "first_command_line": 8797,
+        "last_command_line": 8957
+      }
+    ],
+    "comparison": {
+      "normalized_library_and_test_compile_commands_equal": true,
+      "environment_equal": true,
+      "acceptance_delta_seconds": -31.8008953910321,
+      "builder_window_delta_seconds": -32.003999999999905,
+      "old_timeout_stays_failure": true,
+      "causal_speedup_proven": false
+    },
+    "old_synchronous_partial_compile_commands": 5136,
+    "observed_install_recompile": false,
+    "timer_clarification": "1083.401s includes Docker execution and artifact verification; 1085.234484s is outer acceptance, neither is pure compiler CPU time",
+    "unknown": [
+      "configure duration",
+      "individual flavor library build duration",
+      "pure compiler CPU/wall time",
+      "exact make-check start/end and test compilation share",
+      "pure installation/packaging duration",
+      "artifact verification duration alone",
+      "historical CPU saturation/throttling/memory/IO contention or QEMU overhead"
+    ],
+    "measurement_directions_not_executed": [
+      "Future separately authorized free measurement: log monotonic boundaries for preparation/configure, six library build blocks, six make-check blocks, install/package, artifact copy/verify; keep all flags/tests/flavors.",
+      "Read-only per-build process/cgroup sampling during such an authorized run: CPU time/throttled time, memory peak, IO, compiler active processes; correlate to phase timestamps before considering parallelism.",
+      "Offline before any optimization: fingerprint complete compiler argv plus transitive input/config/generated-header digests per object; only investigate truly identical work. Different BLIS_CNAME, ISA, threading and integer-width objects must remain distinct."
+    ]
+  },
+  "ggml": {
+    "case_id": "lp-resolute-ggml-4c144b6f6b",
+    "package": "ggml 0.9.8-2",
+    "direction": "aarch64-to-riscv64",
+    "series": "resolute",
+    "scope": "offline existing-evidence analysis plus one explicitly authorized read-only environment observation",
+    "new_model_calls": 0,
+    "new_builds": 0,
+    "new_environment_probe_containers": 1,
+    "source_candidate_runner_dependency_configuration_changes": 0,
+    "paid_ready": false,
+    "input_identities": "input-sha256.json",
+    "input_files_hashed": 171,
+    "source_tree_entries": 1867,
+    "source_tree_aggregate_sha256": "8f673c8fa7822361e58e361bd0561b417d99b5c3483dde903bbc7d520ede7f49",
+    "source_tree_matches_saved_inventory": true,
+    "immutable_image": "sha256:38dab7e125f5b439b2de65a4b91e65ca0d202a13c01224a7afc29f73f7f4870c",
+    "frozen_builder_sha256": "cfd3f87d571189e55488948716aed7bde638a6dd2c38f24c3b5c61cee49ceab7",
+    "dependencies": {
+      "original_receipt_satisfied": true,
+      "old_cpu_probe_checkbuilddeps_exit": 0,
+      "old_full_j1_checkbuilddeps_exit": 0,
+      "installed_snapshots_match_old_full_baseline": true,
+      "historical_official_environment_equivalence": false
+    },
+    "features_preserved": [
+      "GGML_BUILD_TESTS",
+      "GGML_INSTALL_TESTS",
+      "GGML_CPU_ALL_VARIANTS",
+      "GGML_BLAS",
+      "GGML_VULKAN",
+      "GGML_BACKEND_DL"
+    ],
+    "confirmed_source_failure": {
+      "location": "src/ggml-cpu/vec.h:293:31",
+      "first_error": "GGML_F16_STEP undeclared",
+      "historical_target_log_line": 1755,
+      "old_full_local_log_line": 253,
+      "old_object_probe_log_line": 20,
+      "static_explanation": "RISC-V SIMD mapping defines GGML_SIMD and F32 mappings without F16 mappings; vec.h generic SIMD F16 fallback requires those F16 mappings when the dedicated RVV+zvfh branch is not selected.",
+      "macro_dump_or_repair_correctness_verified": false,
+      "qemu_as_cause_proven": false
+    },
+    "existing_timing": {
+      "full_j2_builder_window_seconds": 1800.763,
+      "full_j2_full_wrapper_seconds": 1808.062557595782,
+      "full_j2_exit": 124,
+      "full_j2_first_error_observation_upper_bound_seconds_from_wrapper_start": 672.778,
+      "full_j2_exact_first_error_elapsed_unknown": true,
+      "old_cpu_probe_host_seconds": 59.945411644876,
+      "old_cpu_probe_configure_seconds": 39.87812011083588,
+      "old_cpu_probe_object_seconds": 6.981247281190008,
+      "old_cpu_probe_make_exit": 2,
+      "old_full_j1_host_seconds": 227.9518141336739,
+      "old_full_j1_make_start_inner_seconds": 60.566313695628196,
+      "old_full_j1_last_base_object_start_inner_seconds_approx": 199.688,
+      "old_full_j1_docker_exit": 124,
+      "old_full_j1_cpu_command_observed": false,
+      "note": "Builder timer surrounds docker subprocess and possible artifact verification, not CPU time. This timeout did not enter verify_artifacts. No adequate full-success budget is established."
+    },
+    "parallel_make": {
+      "reason": "Already-running independent Vulkan recursive Make does not receive sibling CPU failure; parent waits while that child dispatches its own shader recipes.",
+      "separate_post_failure_wrapper_make_supported": false,
+      "local_shader_source_commands": 97,
+      "historical_failed_target_shader_source_commands": 0,
+      "historical_successful_source_shader_source_commands": 151,
+      "different_scheduling_explains_continuation": true,
+      "j8_speedup_guaranteed": false
+    },
+    "readonly_environment_observation": {
+      "receipt": "environment-observation-001/receipt.json",
+      "argv": "environment-observation-001/launch.json",
+      "stdout": "environment-observation-001/stdout.txt",
+      "docker_exit": 0,
+      "host_elapsed_seconds": 1.4534724741242826,
+      "rootfs_readonly": true,
+      "network": "none",
+      "cpu_quota": 2,
+      "memory": "4g",
+      "pids_limit": 1024,
+      "cpu_max": "200000 100000",
+      "effective_cpuset": "0-31",
+      "affinity_cpu_count": 32,
+      "libstdcxx_hardware_concurrency": 32,
+      "helper_slot_formula": "max(1,min(16,hardware_concurrency())) per generator process",
+      "helper_formula_result_in_observed_environment": 16,
+      "async_launch_policy_explicit": false,
+      "historical_actual_thread_or_glslc_peak_count": null,
+      "oversubscription_as_performance_root_cause_proven": false,
+      "container_removed": true,
+      "cleanup_evidence": "inspect exit1; stderr says error: no such object. Initial case-sensitive false interpretation is retained and explained in receipt."
+    },
+    "remaining_blockers": [
+      "Full original entrypoint has not naturally reproduced the expected negative result in the frozen local path.",
+      "No repaired candidate or complete local RISC-V successful build/test/package/artifact validation exists.",
+      "Full-success timing and actual shader concurrency are unknown; environment is not claimed officially equivalent."
+    ],
+    "next_hypotheses": [
+      {
+        "hypothesis": "A generic fail-fast process supervisor can stop a diagnosed failing original build without waiting for independent child Make work.",
+        "first_experiment": "Future separately authorized synthetic parallel-Make topology only: one real exit2 branch, one live sibling; no real package build or fixed error-string matching.",
+        "caps": "At most 10s host, 5s supervised graph, one run. Guard exact child/process-group ownership and retain real exit records.",
+        "stop": "Natural exit, deadline, any foreign process ownership, or missing cleanup evidence. No retry or integration in this run.",
+        "unlocks": "Bounded original-tree diagnostic cancellation only; cannot establish natural full negative, candidate success, tests, or paid readiness."
+      },
+      {
+        "hypothesis": "Under the unchanged generated graph and recursive j1, completion of base permits CPU failure before Vulkan begins.",
+        "conditions": "Only a future separately authorized full clean original-tree experiment; same image, six flags, installed snapshot, source identity, no MAKEFLAGS/-k/--shuffle overrides; capture timestamps, real dpkg/Make exits, and owned cleanup.",
+        "budget": "The earlier 600s host/585+5s proposal is an unvalidated observation cap, not an evidenced adequate budget. Do not launch or extend a long run merely from that estimate.",
+        "stop": "Predeclared immutable deadline, natural full command exit, identity/flag mismatch, or cleanup failure. A repeated base timeout ends this line of experiment, with no automatic longer retry.",
+        "unlocks": "At most the full original natural-negative gate; success-path candidate validation still requires a separate complete build with original features/tests and artifact checks."
+      }
+    ],
+    "reusable_preparation": "Dependency image and source/config identities are preserved. No persisted obj-* tree was found in the three inspected native experiment roots; generated Make/flags snapshots are not reusable compiled artifacts. Reuse across candidates requires separately frozen source/toolchain/flags/graph identities and invalidation proof.",
+    "do_not_repeat": "The same CPU-object probe; arbitrary j8 reruns; feature/test disabling; helper --help; any further environment observation or build in this analysis turn."
+  },
+  "budget": {
+    "at_utc": "2026-10-20T15:22:28.353643+00:00",
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+    "file_sha256": "9f2246db9540298c5d08222b39803f7043d926203826ae70e90987e0a7d8b783",
+    "records": 3160,
+    "settled_cny": "54.18600672",
+    "unknown_reservation_cny": "29.222300",
+    "available_under_100_cny": "16.59169328",
+    "new_paid_calls_authorized": false,
+    "unknown_reservations_preserved": true,
+    "verified_at_utc": "2026-10-20T15:35:24.154353+00:00",
+    "byte_for_byte_unchanged": true,
+    "new_model_calls": 0,
+    "new_settled_cny": "0",
+    "new_reservation_cny": "0"
+  },
+  "evidence": {
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/frozen-candidate.json",
+      "sha256": "c43a6923dcda51d36ce969b877ed5e2e62c2652195ed77b777ef93c626f21de2"
+    },
+    "freeze_integrity": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/freeze-integrity.json",
+      "sha256": "aa122959c974145a27e06c57ad52c779671234e9e8eaab23150fc9ce14e4f811"
+    },
+    "frozen_SHA256SUMS": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/frozen-candidate/SHA256SUMS",
+      "sha256": "b4f4c6725e708315ccd80ba3b935c8c080c504a799f4b0b86d1f8c4ad1dd1760"
+    },
+    "freeze_review": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/freeze-review.json",
+      "sha256": "724b57099c021e79dbb5f6a795ede451c17e525a58d6720c73801b8e580efaeb"
+    },
+    "tag_publication": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/tag-publication.json",
+      "sha256": "8116f0454a8dc48ea4ad25218e2220233e42c6ed2e9f55a2e877f26e6ff881e8"
+    },
+    "blis_analysis": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/blis-analysis/analysis.json",
+      "sha256": "3449a025dd30cd71b30ef7354b0c08c09e2e580155e410febbbd73a93ada33bc"
+    },
+    "blis_input_hashes": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/blis-analysis/inputs-sha256.json",
+      "sha256": "777ffd1fd3a489aa65e6604b1e3e3689497b0a48a885def26a0df8ab671cbf38"
+    },
+    "ggml_summary": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/ggml-analysis/summary.json",
+      "sha256": "3efb33a54fe146e6e2ca5f51fd92aac14d5cb35af62bd9d54b67e314a0af1a4a"
+    },
+    "ggml_inputs": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/ggml-analysis/input-sha256.json",
+      "sha256": "89647755ee49bbeecba14a81a3d36c2c4c445c169f6fad4501a0a3c871c5f6b7"
+    },
+    "ggml_outputs": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/ggml-analysis/output-sha256.json",
+      "sha256": "d53cdbcb9384f9307fe9fdd76ca61e205066059d0366c0174806e5061e4ee9aa"
+    },
+    "ggml_environment_observation": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/ggml-analysis/environment-observation-001/receipt.json",
+      "sha256": "09e59f73cef204315b5841c15a14e1490a3c2d0a2abd561bcab07438cfc6bdf0"
+    },
+    "budget_before": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/budget-before.json",
+      "sha256": "8adf384a8d3dcea0246f491374454ed9343c50c62b362b88fe4508b9e0501912"
+    },
+    "budget_after": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-free-freeze-analysis-20261020T151942Z/budget-after.json",
+      "sha256": "7d39dd7b2ccb47b4c0ba70c70fe23ae8179f6ed12bdd885b481a61d083987317"
+    }
+  }
+}
