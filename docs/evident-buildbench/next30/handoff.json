@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-20T02:27:09.140697+00:00",
-  "state": "prepared_longcat_serious_only24",
+  "generated_at_utc": "2026-10-20T02:29:48.655132+00:00",
+  "state": "running_longcat_serious_only24",
   "prior_history": {
     "handoff": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/handoff.json",
@@ -134,7 +134,9 @@
     "planned24": 24,
     "completed": 0,
     "full24_completed": false,
-    "old_results_included": false
+    "old_results_included": false,
+    "started": 1,
+    "started_receipt": "longcat-serious01324-started-v45.json"
   },
   "official_work": {
     "new_official_model_calls": 0,
