@@ -1,0 +1,632 @@
+[
+  {
+    "id": "gx",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Options.html",
+    "version": "GCC 15.2.0",
+    "title": "x86 Options",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Options.html",
+    "sha256": "30ba67d278447e3d4b7cb227114cef534242a38466f283516318014449aaa20f",
+    "retrieved_at": "2026-10-14T09:01:45.293401+00:00"
+  },
+  {
+    "id": "ga",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Options.html",
+    "version": "GCC 15.2.0",
+    "title": "AArch64 Options",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Options.html",
+    "sha256": "087dd2022164f13d49b80a017390b2826f338da2f2046eb8c6c2689893dc5f70",
+    "retrieved_at": "2026-10-14T09:01:45.134574+00:00"
+  },
+  {
+    "id": "asm",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Extended-Asm.html",
+    "version": "GCC 15.2.0",
+    "title": "Extended Asm",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Extended-Asm.html",
+    "sha256": "86a5b53f987ad3207d04dfeafb7b1b8bde6cd9c380eff857d3c214d1542373fd",
+    "retrieved_at": "2026-10-14T09:01:45.148559+00:00"
+  },
+  {
+    "id": "constraints",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Machine-Constraints.html",
+    "version": "GCC 15.2.0",
+    "title": "Machine Constraints",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Machine-Constraints.html",
+    "sha256": "0b264dbfdeca802d76489aeba48b0db20e649bf622474e0c76bbebd7fc510f72",
+    "retrieved_at": "2026-10-14T09:01:45.119145+00:00"
+  },
+  {
+    "id": "atomic",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/_005f_005fatomic-Builtins.html",
+    "version": "GCC 15.2.0",
+    "title": "__atomic Builtins",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/_005f_005fatomic-Builtins.html",
+    "sha256": "fe6d32ead2d98e59a847b124ffb4b66316a861528fdd29d05a1da983e53f3cd8",
+    "retrieved_at": "2026-10-14T09:01:45.028782+00:00"
+  },
+  {
+    "id": "xbuiltin",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Built-in-Functions.html",
+    "version": "GCC 15.2.0",
+    "title": "x86 Built-in Functions",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Built-in-Functions.html",
+    "sha256": "828ac826956e7371e407f598e2f22c4f8a6817d43f3fd18edaead0c46b8b44be",
+    "retrieved_at": "2026-10-14T09:01:45.127727+00:00"
+  },
+  {
+    "id": "xattr",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Function-Attributes.html",
+    "version": "GCC 15.2.0",
+    "title": "x86 Function Attributes",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Function-Attributes.html",
+    "sha256": "2de8ee09a612943a2c71f54ed307f4897e6ca8d878c2fc59dc7619afbc5c47a9",
+    "retrieved_at": "2026-10-14T09:01:46.126443+00:00"
+  },
+  {
+    "id": "aattr",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Function-Attributes.html",
+    "version": "GCC 15.2.0",
+    "title": "AArch64 Function Attributes",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Function-Attributes.html",
+    "sha256": "34a57d11d69ca8b9a20b33140718a330b295fa22d879ed3b511b280c993975a2",
+    "retrieved_at": "2026-10-14T09:01:46.119538+00:00"
+  },
+  {
+    "id": "fmv",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Function-Multiversioning.html",
+    "version": "GCC 15.2.0",
+    "title": "Function Multiversioning",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Function-Multiversioning.html",
+    "sha256": "8038afe04f28349b5fa9196dbbc9d33e859de131e550836e291a57391e03028d",
+    "retrieved_at": "2026-10-14T09:01:45.972452+00:00"
+  },
+  {
+    "id": "codegen",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Code-Gen-Options.html",
+    "version": "GCC 15.2.0",
+    "title": "Code Generation",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Code-Gen-Options.html",
+    "sha256": "491cb540a718c455675fde401b22b1efc13250a5a68bbdea96c2a21b93898069",
+    "retrieved_at": "2026-10-14T09:01:46.259426+00:00"
+  },
+  {
+    "id": "link",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Link-Options.html",
+    "version": "GCC 15.2.0",
+    "title": "Link Options",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Link-Options.html",
+    "sha256": "6b7b1b95d1fa41b8a16bcacdf09080087de2e22c78ab372f36fec1ead8135bd9",
+    "retrieved_at": "2026-10-14T09:01:46.154808+00:00"
+  },
+  {
+    "id": "warn",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Warning-Options.html",
+    "version": "GCC 15.2.0",
+    "title": "Warning Options",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Warning-Options.html",
+    "sha256": "9baf837d066379634802d36e3461a7dc9982d4e898dc564ebe67144672894725",
+    "retrieved_at": "2026-10-14T09:01:46.965932+00:00"
+  },
+  {
+    "id": "cpp",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/cpp/Common-Predefined-Macros.html",
+    "version": "GCC 15.2.0",
+    "title": "Common Predefined Macros",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/cpp/Common-Predefined-Macros.html",
+    "sha256": "4bfa505316b4c0456e8ecf4de9b34e5ec42fdaf35b0545e49fe2289ae24dfad9",
+    "retrieved_at": "2026-10-14T09:02:33.064227+00:00"
+  },
+  {
+    "id": "toolchain",
+    "url": "https://cmake.org/cmake/help/v4.1/manual/cmake-toolchains.7.html",
+    "version": "CMake 4.1 documentation snapshot",
+    "title": "manual/cmake-toolchains.7.html",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/manual/cmake-toolchains.7.html",
+    "sha256": "3511282f863b724ee0af693cd7968ac48f717d21f9d011b0302cd40766e8250a",
+    "retrieved_at": "2026-10-14T09:01:47.189358+00:00"
+  },
+  {
+    "id": "tryrun",
+    "url": "https://cmake.org/cmake/help/v4.1/command/try_run.html",
+    "version": "CMake 4.1 documentation snapshot",
+    "title": "command/try_run.html",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/command/try_run.html",
+    "sha256": "fad5462aa6a7cfd11672b23e84e94458c4419c1734cc547eb6ee5f9f200608e7",
+    "retrieved_at": "2026-10-14T09:01:47.082803+00:00"
+  },
+  {
+    "id": "emulator",
+    "url": "https://cmake.org/cmake/help/v4.1/variable/CMAKE_CROSSCOMPILING_EMULATOR.html",
+    "version": "CMake 4.1 documentation snapshot",
+    "title": "variable/CMAKE_CROSSCOMPILING_EMULATOR.html",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/variable/CMAKE_CROSSCOMPILING_EMULATOR.html",
+    "sha256": "ca720185ccc56def5dd2ecceed936ee4e0a7cf9eb671fc9d0ae180ab51156ae9",
+    "retrieved_at": "2026-10-14T09:01:46.991114+00:00"
+  },
+  {
+    "id": "ctest",
+    "url": "https://cmake.org/cmake/help/v4.1/manual/ctest.1.html",
+    "version": "CMake 4.1 documentation snapshot",
+    "title": "manual/ctest.1.html",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/manual/ctest.1.html",
+    "sha256": "29eff19398f787d2e656be00b08192802f1630cadf83f2d8e45819ae9eb9fe3d",
+    "retrieved_at": "2026-10-14T09:01:47.464094+00:00"
+  },
+  {
+    "id": "findroot",
+    "url": "https://cmake.org/cmake/help/v4.1/variable/CMAKE_FIND_ROOT_PATH_MODE_LIBRARY.html",
+    "version": "CMake 4.1 documentation snapshot",
+    "title": "variable/CMAKE_FIND_ROOT_PATH_MODE_LIBRARY.html",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/variable/CMAKE_FIND_ROOT_PATH_MODE_LIBRARY.html",
+    "sha256": "20aaf425aa4f3c81af3c132866b4aad306c766127c171a7d0a557ec6780e83c8",
+    "retrieved_at": "2026-10-14T09:01:47.536508+00:00"
+  },
+  {
+    "id": "clang",
+    "url": "https://clang.llvm.org/docs/CrossCompilation.html",
+    "version": "LLVM rolling documentation snapshot",
+    "title": "Clang Cross Compilation",
+    "resolved_url": "https://clang.llvm.org/docs/CrossCompilation.html",
+    "sha256": "c1a1746a0227bb89cc40976b7107f80f917b5165b77fe76d42fc84d21a2dc1fb",
+    "retrieved_at": "2026-10-14T09:01:48.805437+00:00"
+  },
+  {
+    "id": "readelf",
+    "url": "https://sourceware.org/binutils/docs/binutils/readelf.html",
+    "version": "GNU Binutils rolling snapshot",
+    "title": "readelf",
+    "resolved_url": "https://sourceware.org/binutils/docs/binutils/readelf.html",
+    "sha256": "097abf4b2a48648228ca9c4f9eda0ef3c5efc353eb9100860e36b33865fc5c07",
+    "retrieved_at": "2026-10-14T09:01:47.995464+00:00"
+  },
+  {
+    "id": "objdump",
+    "url": "https://sourceware.org/binutils/docs/binutils/objdump.html",
+    "version": "GNU Binutils rolling snapshot",
+    "title": "objdump",
+    "resolved_url": "https://sourceware.org/binutils/docs/binutils/objdump.html",
+    "sha256": "4fe129bd37a262b2db8e7f55f35fdd2644ec6f76b03a8e4a405614b0715e8028",
+    "retrieved_at": "2026-10-14T09:01:48.165065+00:00"
+  },
+  {
+    "id": "ld",
+    "url": "https://sourceware.org/binutils/docs/ld/Options.html",
+    "version": "GNU ld rolling snapshot",
+    "title": "ld Options",
+    "resolved_url": "https://sourceware.org/binutils/docs/ld/Options.html",
+    "sha256": "0f235ad961de9aaddadb042818b2187f3b6c17960631d0c86c4f27d18c79f136",
+    "retrieved_at": "2026-10-14T09:01:48.601932+00:00"
+  },
+  {
+    "id": "rpm",
+    "url": "https://rpm.org/docs/4.20.x/manual/spec.html",
+    "version": "RPM 4.20.x",
+    "title": "Spec File Format",
+    "resolved_url": "https://rpm.org/docs/4.20.x/manual/spec.html",
+    "sha256": "0fadc401938c2a052d517196376ea3247637448536d2a2ed73d61308571d28ba",
+    "retrieved_at": "2026-10-14T09:01:48.372050+00:00"
+  },
+  {
+    "id": "rpmmacro",
+    "url": "https://rpm.org/docs/4.20.x/manual/macros.html",
+    "version": "RPM 4.20.x",
+    "title": "Macro Syntax",
+    "resolved_url": "https://rpm.org/docs/4.20.x/manual/macros.html",
+    "sha256": "27c4987402fb86ae132822fb148496e164755dfbc8f2d4eeacc0eb5a83510b65",
+    "retrieved_at": "2026-10-14T09:01:48.347067+00:00"
+  },
+  {
+    "id": "qemu",
+    "url": "https://www.qemu.org/docs/master/user/main.html",
+    "version": "QEMU rolling snapshot",
+    "title": "User Space Emulator",
+    "resolved_url": "https://www.qemu.org/docs/master/user/main.html",
+    "sha256": "e54d445d4bbb670f276b7c357c233fe998f80ef77ac5bba3f064571d82f47aea",
+    "retrieved_at": "2026-10-14T09:01:49.878304+00:00"
+  },
+  {
+    "id": "hwcap",
+    "url": "https://docs.kernel.org/arch/arm64/elf_hwcaps.html",
+    "version": "Linux kernel rolling snapshot",
+    "title": "ARM64 ELF hwcaps",
+    "resolved_url": "https://docs.kernel.org/arch/arm64/elf_hwcaps.html",
+    "sha256": "560745f44e294e80f2ce1993ee82ba8eb2fb35ceb8cdcae3cd845f9c462c1b8a",
+    "retrieved_at": "2026-10-14T09:01:49.008391+00:00"
+  },
+  {
+    "id": "armprofile",
+    "url": "https://www.arm.com/architecture/cpu/a-profile",
+    "version": "Arm website snapshot",
+    "title": "A-profile architectures",
+    "resolved_url": "https://www.arm.com/architecture/cpu/a-profile",
+    "sha256": "7d54fc30ed33738c5a562ed8d93b7e3bd22106e86c86eafb316e71db61b18666",
+    "retrieved_at": "2026-10-14T09:01:49.899293+00:00"
+  },
+  {
+    "id": "memory",
+    "url": "https://learn.arm.com/learning-paths/servers-and-cloud-computing/arm-cpp-memory-model/2/",
+    "version": "Arm Learning Paths snapshot",
+    "title": "C++ Memory Model and Atomics",
+    "resolved_url": "https://learn.arm.com/learning-paths/servers-and-cloud-computing/arm-cpp-memory-model/2/",
+    "sha256": "5ad7326ed38b590100dca9ae5344e3850e9259a47dada07930fabd6b7a03d83d",
+    "retrieved_at": "2026-10-14T09:01:49.877788+00:00"
+  },
+  {
+    "id": "aapcs64",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aapcs64/aapcs64.rst",
+    "version": "Arm ABI 2025Q4",
+    "title": "aapcs64",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aapcs64/aapcs64.rst",
+    "sha256": "92460d0e8a1e081e0b1ed8f23dd6f9a0716ca566158a3e099a48de62cb2125a6",
+    "retrieved_at": "2026-10-14T09:01:50.060198+00:00"
+  },
+  {
+    "id": "aaelf64",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aaelf64/aaelf64.rst",
+    "version": "Arm ABI 2025Q4",
+    "title": "aaelf64",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aaelf64/aaelf64.rst",
+    "sha256": "6879ea95aaa365d62a9c251d468c6f9df0eeaa6a3324e77f0b9e262443dad8fc",
+    "retrieved_at": "2026-10-14T09:01:50.277710+00:00"
+  },
+  {
+    "id": "sysvabi64",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/sysvabi64/sysvabi64.rst",
+    "version": "Arm ABI 2025Q4",
+    "title": "sysvabi64",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/sysvabi64/sysvabi64.rst",
+    "sha256": "0914173a126b503b81213a7328ba683137bf1648eb0ecb6ebe3b9f9b34488231",
+    "retrieved_at": "2026-10-14T09:01:50.120667+00:00"
+  },
+  {
+    "id": "atomicsabi64",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/atomicsabi64/atomicsabi64.rst",
+    "version": "Arm ABI 2025Q4",
+    "title": "atomicsabi64",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/atomicsabi64/atomicsabi64.rst",
+    "sha256": "bfcd9c251aebd10c22caca67a371f37b3b1178853e201cb124c7c77be94f55d7",
+    "retrieved_at": "2026-10-14T09:01:50.900292+00:00"
+  },
+  {
+    "id": "acle",
+    "url": "https://arm-software.github.io/acle/main/acle.html",
+    "version": "Arm ACLE rolling snapshot",
+    "title": "Arm C Language Extensions",
+    "resolved_url": "https://arm-software.github.io/acle/main/acle.html",
+    "sha256": "1d5ea640f238f3d7e2870615b390819e7b9f5078f1180dde5dcb9cf1c925c50e",
+    "retrieved_at": "2026-10-14T09:01:51.215645+00:00"
+  },
+  {
+    "id": "neon",
+    "url": "https://arm-software.github.io/acle/neon_intrinsics/advsimd.html",
+    "version": "Arm Neon intrinsics rolling snapshot",
+    "title": "Advanced SIMD Intrinsics",
+    "resolved_url": "https://arm-software.github.io/acle/neon_intrinsics/advsimd.html",
+    "sha256": "6ee082ee807ddcfd2dade6d008978bdd9a12ad129feab7a975da8c61e552f4b7",
+    "retrieved_at": "2026-10-14T09:01:51.530829+00:00"
+  },
+  {
+    "id": "autoconf",
+    "url": "https://www.gnu.org/software/autoconf/manual/autoconf.html",
+    "version": "GNU Autoconf rolling snapshot",
+    "title": "GNU Autoconf Manual",
+    "resolved_url": "https://www.gnu.org/savannah-checkouts/gnu/autoconf/manual/autoconf-2.73/autoconf.html",
+    "sha256": "ff8b8c5f5a57ca91c26007480304900c31e7b5a166dc31769f371416c0abffaf",
+    "retrieved_at": "2026-10-14T09:01:53.097669+00:00"
+  },
+  {
+    "id": "xabi",
+    "url": "https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex",
+    "version": "x86-64 psABI maintainer source snapshot",
+    "title": "Low Level System Information",
+    "resolved_url": "https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex",
+    "sha256": "2d42f2ab76b99a3b8456e6bc07e18314e85991119f72db90ca1175328e27b705",
+    "retrieved_at": "2026-10-14T09:02:32.751173+00:00"
+  },
+  {
+    "id": "cppopts",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/cpp/Invocation.html",
+    "version": "GCC 15.2.0",
+    "title": "CPP Invocation",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/cpp/Invocation.html",
+    "sha256": "2e647e580dc077b7786824a4972c9e7d435839caa507610ffee577877858be53",
+    "retrieved_at": "2026-10-14T09:09:12.185311+00:00"
+  },
+  {
+    "id": "as-i386-Options",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dOptions.html",
+    "title": "i386-Options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dOptions.html",
+    "sha256": "16e661339ad53cf7175a538a031a4fd44a33a81656c6b2d90d9ce3e71fe6a60b",
+    "retrieved_at": "2026-10-14T09:17:16.758071+00:00"
+  },
+  {
+    "id": "as-i386-Directives",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dDirectives.html",
+    "title": "i386-Directives",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dDirectives.html",
+    "sha256": "eb7524f15cfa9146dfe239b0f3551fb8f5ca8304a0df49836affd37367ef11c3",
+    "retrieved_at": "2026-10-14T09:17:16.711512+00:00"
+  },
+  {
+    "id": "as-i386-Syntax",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dSyntax.html",
+    "title": "i386-Syntax",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dSyntax.html",
+    "sha256": "59c5262a1be1a4afebe0e1044b6b03c36e31e74c82886562f005573b7363f52f",
+    "retrieved_at": "2026-10-14T09:17:16.620182+00:00"
+  },
+  {
+    "id": "as-i386-Mnemonics",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dMnemonics.html",
+    "title": "i386-Mnemonics",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dMnemonics.html",
+    "sha256": "ecc7fe225b4eddff4a7e2b7724743ea20aafeac2745f2e54faea15bf0f1dd310",
+    "retrieved_at": "2026-10-14T09:17:16.719343+00:00"
+  },
+  {
+    "id": "as-i386-Regs",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dRegs.html",
+    "title": "i386-Regs",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dRegs.html",
+    "sha256": "861ceb2b524dc80790603bd0e3b5a98610b1c938d550e1e88c58cb1bec200e24",
+    "retrieved_at": "2026-10-14T09:17:16.612288+00:00"
+  },
+  {
+    "id": "as-i386-Prefixes",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dPrefixes.html",
+    "title": "i386-Prefixes",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dPrefixes.html",
+    "sha256": "cb55888be6b5f65dace86f3cfd357c00aa5bf5d65c7a5fdd2c97a8758920287f",
+    "retrieved_at": "2026-10-14T09:17:16.614896+00:00"
+  },
+  {
+    "id": "as-i386-Memory",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dMemory.html",
+    "title": "i386-Memory",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dMemory.html",
+    "sha256": "e7f0b850ee44f6339b209cbb0b226dcec0485343c9bc69fc6adba2700841db58",
+    "retrieved_at": "2026-10-14T09:17:17.318878+00:00"
+  },
+  {
+    "id": "as-i386-Jumps",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dJumps.html",
+    "title": "i386-Jumps",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dJumps.html",
+    "sha256": "0a6484cbf4b0db8362d962344a87458dd76d201813ae3524927c91db77126ba7",
+    "retrieved_at": "2026-10-14T09:17:17.313854+00:00"
+  },
+  {
+    "id": "as-i386-Float",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dFloat.html",
+    "title": "i386-Float",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dFloat.html",
+    "sha256": "6109c36b7b594ff95658226be370d7224220468f47cf6afba131651d2f8750c6",
+    "retrieved_at": "2026-10-14T09:17:17.317679+00:00"
+  },
+  {
+    "id": "as-i386-Arch",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dArch.html",
+    "title": "i386-Arch",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dArch.html",
+    "sha256": "19ca5199379a674f20053a1183fe6d371d406d2bd9dd28f23398a8c98f3b624f",
+    "retrieved_at": "2026-10-14T09:17:17.566634+00:00"
+  },
+  {
+    "id": "as-i386-Variations",
+    "url": "https://sourceware.org/binutils/docs/as/i386_002dVariations.html",
+    "title": "i386-Variations",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/i386_002dVariations.html",
+    "sha256": "cdcb07a892e7f74c56a54887e2d85fb02e3014f316d151babc92d0baaeab425c",
+    "retrieved_at": "2026-10-14T09:17:17.418614+00:00"
+  },
+  {
+    "id": "as-AArch64-Options",
+    "url": "https://sourceware.org/binutils/docs/as/AArch64-Options.html",
+    "title": "AArch64-Options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/AArch64-Options.html",
+    "sha256": "81f096764eea30aecece9dc83a3a18591fe3de3c84c6fa6531247fb179da0ed2",
+    "retrieved_at": "2026-10-14T09:19:27.974839+00:00"
+  },
+  {
+    "id": "as-AArch64-Syntax",
+    "url": "https://sourceware.org/binutils/docs/as/AArch64-Syntax.html",
+    "title": "AArch64-Syntax",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/AArch64-Syntax.html",
+    "sha256": "8355f49565c447df2cff4381b8c778a54a63d9ea03c80e6f52e1ca0650a41b60",
+    "retrieved_at": "2026-10-14T09:19:27.967583+00:00"
+  },
+  {
+    "id": "as-AArch64-Opcodes",
+    "url": "https://sourceware.org/binutils/docs/as/AArch64-Opcodes.html",
+    "title": "AArch64-Opcodes",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/AArch64-Opcodes.html",
+    "sha256": "47ca2426650b2b32bc6f7f6e34131b827e34f0dd74712d7f68727712b0da3ed5",
+    "retrieved_at": "2026-10-14T09:19:27.936335+00:00"
+  },
+  {
+    "id": "as-AArch64-Directives",
+    "url": "https://sourceware.org/binutils/docs/as/AArch64-Directives.html",
+    "title": "AArch64-Directives",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/AArch64-Directives.html",
+    "sha256": "22c2e291246d6888c94130951b62376c0a3b5586b7e1bff2499382e7367eb050",
+    "retrieved_at": "2026-10-14T09:19:28.105030+00:00"
+  },
+  {
+    "id": "as-AArch64-Extensions",
+    "url": "https://sourceware.org/binutils/docs/as/AArch64-Extensions.html",
+    "title": "AArch64-Extensions",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/as/AArch64-Extensions.html",
+    "sha256": "35da4e526ba19ea1ccdc0534300bd1f47273f4d7dec1a55a2e18a6d1b568793f",
+    "retrieved_at": "2026-10-14T09:19:28.173893+00:00"
+  },
+  {
+    "id": "gcc-Code-Gen-Options",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Code-Gen-Options.html",
+    "title": "GCC 15.2 Code-Gen-Options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Code-Gen-Options.html",
+    "sha256": "491cb540a718c455675fde401b22b1efc13250a5a68bbdea96c2a21b93898069",
+    "retrieved_at": "2026-10-14T09:17:18.576481+00:00"
+  },
+  {
+    "id": "gcc-Optimize-Options",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Optimize-Options.html",
+    "title": "GCC 15.2 Optimize-Options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Optimize-Options.html",
+    "sha256": "a178e2d7e568b29118a769c34ef9c92f4f56888610f6b44086bd94f8c852f100",
+    "retrieved_at": "2026-10-14T09:17:20.600696+00:00"
+  },
+  {
+    "id": "gcc-Instrumentation-Options",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Instrumentation-Options.html",
+    "title": "GCC 15.2 Instrumentation-Options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Instrumentation-Options.html",
+    "sha256": "9119b19d927f333782487b691d29eedb754bf6dd1d96c685e77cd4dcb7493d9f",
+    "retrieved_at": "2026-10-14T09:17:19.543367+00:00"
+  },
+  {
+    "id": "cmake-build",
+    "url": "https://cmake.org/cmake/help/v4.1/manual/cmake-buildsystem.7.html",
+    "title": "CMake Buildsystem",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/manual/cmake-buildsystem.7.html",
+    "sha256": "52d0886482e8d9edb5892143cf00e7a4ca586c0a5aa4de9dc90cd6b53cd2a0eb",
+    "retrieved_at": "2026-10-14T09:17:18.971221+00:00"
+  },
+  {
+    "id": "cmake-compile",
+    "url": "https://cmake.org/cmake/help/v4.1/command/target_compile_options.html",
+    "title": "CMake target compile options",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/command/target_compile_options.html",
+    "sha256": "816143ca24e04f020367f3deace524c83ddad08d8eb86fa8e79a80b22e0d193e",
+    "retrieved_at": "2026-10-14T09:17:18.792269+00:00"
+  },
+  {
+    "id": "cmake-link",
+    "url": "https://cmake.org/cmake/help/v4.1/command/target_link_libraries.html",
+    "title": "CMake target link libraries",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/command/target_link_libraries.html",
+    "sha256": "0b484b15cb3535addede51fccb52c1da465aa61271c62d0c2d0a760646de145f",
+    "retrieved_at": "2026-10-14T09:17:18.901668+00:00"
+  },
+  {
+    "id": "cmake-test",
+    "url": "https://cmake.org/cmake/help/v4.1/command/add_test.html",
+    "title": "CMake add_test",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://cmake.org/cmake/help/v4.1/command/add_test.html",
+    "sha256": "4b070644aa3bdf4c5f6eab6ff654dc074f2055e2177b56d256a72c6f196df714",
+    "retrieved_at": "2026-10-14T09:17:19.225404+00:00"
+  },
+  {
+    "id": "ld-script",
+    "url": "https://sourceware.org/binutils/docs/ld/Scripts.html",
+    "title": "GNU ld linker scripts overview",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://sourceware.org/binutils/docs/ld/Scripts.html",
+    "sha256": "e53136aa28107705ba70bd481d3d82e40584b59b2d98b24b0c73dae31c7a503a",
+    "retrieved_at": "2026-10-14T09:17:19.475485+00:00"
+  },
+  {
+    "id": "fdl",
+    "url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+    "title": "GNU Free Documentation License full text",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://www.gnu.org/licenses/fdl-1.3.txt",
+    "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+    "retrieved_at": "2026-10-14T09:17:19.619440+00:00"
+  },
+  {
+    "id": "ccby",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "title": "Creative Commons BY-SA 4.0 legal code",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+    "retrieved_at": "2026-10-14T09:17:19.367801+00:00"
+  },
+  {
+    "id": "abi-license",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/LICENSE.md",
+    "title": "Arm ABI license notice",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/LICENSE.md",
+    "sha256": "3768af8cb59d3e3e96ecb4e0e769f0465b06e2cc95637347097aed5dedc25423",
+    "retrieved_at": "2026-10-14T09:17:19.777185+00:00"
+  },
+  {
+    "id": "acle-license",
+    "url": "https://raw.githubusercontent.com/ARM-software/acle/main/LICENSE.md",
+    "title": "Arm ACLE license notice",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/acle/main/LICENSE.md",
+    "sha256": "2ed1c316123364759b68aaac4074d33a92d5872d1e80783c9edea4dcc53b69f2",
+    "retrieved_at": "2026-10-14T09:17:19.873064+00:00"
+  },
+  {
+    "id": "arm-full-license",
+    "url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aapcs64/LICENSE",
+    "title": "Arm ABI full license",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aapcs64/LICENSE",
+    "sha256": "4d13e65ea7651e3c123542711858fa5de1cac35dfc21e53d754dd553a915d750",
+    "retrieved_at": "2026-10-14T09:17:19.970548+00:00"
+  },
+  {
+    "id": "llvm-license",
+    "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/LICENSE.TXT",
+    "title": "LLVM copyright and license",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://raw.githubusercontent.com/llvm/llvm-project/main/LICENSE.TXT",
+    "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "retrieved_at": "2026-10-14T09:17:19.908982+00:00"
+  },
+  {
+    "id": "cmake-license-rst",
+    "url": "https://raw.githubusercontent.com/Kitware/CMake/v4.1.3/LICENSE.rst",
+    "title": "CMake original license",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://raw.githubusercontent.com/Kitware/CMake/v4.1.3/LICENSE.rst",
+    "sha256": "1e0d48f16c60f400838a96989684ae12cec35cb96688db11e8cb0204058cf4b8",
+    "retrieved_at": "2026-10-14T09:23:37.801093+00:00"
+  },
+  {
+    "id": "gcc-copying",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Copying.html",
+    "title": "GCC manual copying notice",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Copying.html",
+    "sha256": "efc84e168a31ea48c230fb2898c4ab954232f13dad631eb8608937836c1d7756",
+    "retrieved_at": "2026-10-14T09:23:38.193397+00:00"
+  },
+  {
+    "id": "gcc-funding",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Funding.html",
+    "title": "GCC invariant section Funding Free Software",
+    "version": "Official rolling snapshot, 2026-10-14",
+    "resolved_url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Funding.html",
+    "sha256": "5eeeb3a645321044c25b577495131c2881017e761c930447b38096a76363cdb6",
+    "retrieved_at": "2026-10-14T09:27:56.103736+00:00"
+  }
+]

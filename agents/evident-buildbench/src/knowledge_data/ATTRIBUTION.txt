@@ -1,0 +1,7 @@
+架构知识库扩充版；2026-10-14。
+新增部分为官方文档选段及中文适用范围、工程提示。原文仅转换排版并按自然段分段，保留来源 URL、版本、版权和许可。
+Arm ABI/ACLE/Neon 摘录及相应整理按 CC BY-SA 4.0 + 原始专利许可；GNU 文档摘录及相应整理按原 GNU FDL 条款；CMake 保留 BSD 三条款；LLVM 保留 Apache 2.0 with LLVM exception。各部分不合并成不同的统一许可。详见 LICENSES/ 及 consolidated-sources.json。
+GNU Front-Cover Text: A GNU Manual
+GNU Back-Cover Text: You have freedom to copy and modify this GNU Manual, like GNU software. Copies published by the Free Software Foundation raise funds for GNU development.
+GNU invariant section Funding Free Software preserved in LICENSES/gcc-funding.html.
+工程提示不是官方对任何实际修复结果的承诺。

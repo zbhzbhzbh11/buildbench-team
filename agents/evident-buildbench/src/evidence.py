@@ -14,6 +14,7 @@ class EvidenceState:
         if feedback['status']=='success' and not feedback.get('artifacts'):raise ValueError('success_requires_artifacts')
         if self.feedback:self.history.append({'feedback':self.feedback})
         self.feedback=feedback
+        self.knowledge=[]
     def current(self,candidate):
         return {'feedback':self.feedback,'history':self.history,'findings':self.findings,'knowledge':self.knowledge,
                 'candidate_hash':candidate,'current_build_status':self.feedback.get('status','unverified') if self.feedback.get('candidate_hash')==candidate else 'unverified'}

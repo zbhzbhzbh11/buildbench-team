@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "corpus_version": "20261014-complete",
+  "libraries": {
+    "riscv64": {
+      "file": "risc_v_knowledge_base.csv",
+      "sha256": "2ace04ba46930f76f911812d06bbc95fa1ca32d20b07dc9627ccc78228ff5c6b",
+      "records": 790,
+      "local_case_hashes": [
+        "aefaf8b057384850aaffdb1e4e21d1d5c6bd6a460597f130d017f70bdc5899d7",
+        "9acba879f3ff0c85349a2d735dfdc091682f9836f51b19373e784d878a318a56",
+        "a0223c23d1b0ee0f32a1f8bdadabd4f814090e80bff26aaa64b81faaa68e52a5",
+        "f55a44cd3e824c3b43f055f284e490c4a09e0fef1ace34447ea2e46a966ea384",
+        "7f9e0596c774021a1362898daae03a86f28ae75b1c9bfbee29f579ff385c2275",
+        "cf71d7d522d83f67868ca46bf3815e394aa086a8e69e3ef768c4eb5dab1d330a",
+        "f96dd34b4152aeadbce989e289f7d062fae3ca49497c033b22cb02a00638abe7",
+        "478a2896635a331297f06d023f7fa1285f63d971c9664dd1838505ee3a97dc47",
+        "90c74b7121e54839aea55f5e4000a090d54f9fbbf56df364d726e2276f4b271b"
+      ],
+      "default_sources": [
+        "https://github.com/zcyyc/EvidenT/tree/5eb128f95159edd91aa86ec0c02c7828f03b70ac/knowledge_base"
+      ]
+    },
+    "aarch64": {
+      "file": "arm64_knowledge_base.csv",
+      "sha256": "ec77bbfd144a3752b8fad470c324490d8d078acc5eaa846893aa923e13ca2ce5",
+      "records": 1531,
+      "local_case_hashes": [],
+      "default_sources": []
+    },
+    "x86_64": {
+      "file": "x86_64_knowledge_base.csv",
+      "sha256": "562d719be2671980de83960b7556d8aaf8d4ffe01ec169690800b3589e2a5183",
+      "records": 687,
+      "local_case_hashes": [],
+      "default_sources": []
+    }
+  }
+}

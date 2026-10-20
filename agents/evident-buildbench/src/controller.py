@@ -10,6 +10,7 @@ from .debian_tools import metadata, log_excerpt
 from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
+from .knowledge import ArchitectureKnowledge
 
 PARAMETERS={
  'get_file_content_tool':{'file_path':'string'},
@@ -18,6 +19,7 @@ PARAMETERS={
  'modify_file_tool':{'file_path':'string','new_content':'string','expected_hash':'string'},
  'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
  'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
+ 'arch_knowledge_read_tool':{'record_id':'string','start':'integer'},
  'check_build_result':{},'finish':{'summary':'string'}}
 DESCRIPTIONS={
  'get_file_content_tool':'Read a full UTF8 file. Returns current hash for guarded full-file editing.',
@@ -27,20 +29,22 @@ DESCRIPTIONS={
  'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',
  'read_log':'Read exact original log lines by one-based inclusive range, up to2001 lines.',
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
- 'arch_knowledge_search_tool':'Get source-attributed applicable architecture references. May return no matches.',
+ 'arch_knowledge_search_tool':'Search offline target/source architecture CSVs using exact errors, compiler options or API symbols. Returns bounded passages, architecture roles, sources and version hashes; unrelated queries may have no matches.',
+ 'arch_knowledge_read_tool':'Read up to 4000 characters of a returned architecture reference by its exact id, starting at a zero-based character offset. Follow next_start to continue.',
  'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
  'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.'}
 def specs(names=None):
     return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
 class AutoRepairClient:
-    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
+    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,knowledge=None):
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
         self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
         self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
                                   'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
         self.events=[];self.builds=0
+        self.knowledge=knowledge if knowledge is not None else ArchitectureKnowledge()
     def verify(self):
         h=tree_hash(self.context.repo)
         if self.context.mode!='development' or self.backend is None:return unavailable(h)
@@ -62,7 +66,14 @@ class AutoRepairClient:
             elif name=='modify_file_tool':
                 r=self.files.replace(args['file_path'],args['new_content'],args['expected_hash']);self.state.edited(r,tree_hash(self.context.repo))
             elif name=='dependency_constrain_tool':r=metadata(self.files)
-            elif name=='arch_knowledge_search_tool':r={'matches':self.state.knowledge,'history_case_library':'disabled_pending_overlap_review'}
+            elif name=='arch_knowledge_search_tool':
+                r=self.knowledge.search(args['query'],self.context.target_arch,self.context.source_arch)
+                self.state.knowledge=r['matches']
+                r={**r,'query':args['query'][:12000],'candidate_hash':tree_hash(self.context.repo),
+                   'feedback_log_path':self.state.feedback.get('log_path'),
+                   'history_case_library':'disabled_pending_overlap_review'}
+            elif name=='arch_knowledge_read_tool':
+                r=self.knowledge.read(args['record_id'],args['start'],self.context.target_arch,self.context.source_arch)
             elif name in ('log_anomaly_detection_tool','read_log'):
                 r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
             elif name=='check_build_result':r=self.verify()
