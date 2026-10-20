@@ -1,0 +1,54 @@
+{
+  "agent_version": "0.1.5",
+  "branch": "evident-cross-architecture-20261016",
+  "code_commit": "bfbaabdd6ab0e569a14b9883b827ccde555c770b",
+  "zip": "D:\\竞赛\\build-bench\\测试结果\\evident-cross015-hosted-20261020\\evident-buildbench-0.1.5.zip",
+  "zip_sha256": "7264eed24a71e5bb67d33cfeea2d471a18544400beea9ee1314010365e6fb4ce",
+  "zip_bytes": 23592,
+  "zip_source_identity": "18/18 byte-identical",
+  "offline_tests": [
+    {
+      "runtime": "WSL Ubuntu24.04 Python3.12",
+      "total": 82,
+      "passed": 82,
+      "skipped": 0
+    },
+    {
+      "runtime": "Docker python:3.11.9-slim --network none",
+      "total": 82,
+      "passed": 82,
+      "skipped": 0
+    },
+    {
+      "runtime": "WSL host validation",
+      "total": 41,
+      "passed": 39,
+      "skipped": 2
+    }
+  ],
+  "official_static_check": "passed",
+  "submission_id": "20261020T072145Z-5fd9a470",
+  "smoke": "failed",
+  "last_visible_stage": "model_access",
+  "final_competition_selection": "not confirmed",
+  "personal_model_requests": 0,
+  "platform_usage": "platform-managed; no personal CNY ledger changes",
+  "smoke_passed": 0,
+  "smoke_total": 1,
+  "http_status": 502,
+  "agent_exit_code": 1,
+  "model_access": "failed: response or usage not fully confirmed",
+  "agent_execution": "failed",
+  "final_validation": "not_run",
+  "request_number": null,
+  "upstream_cause": null,
+  "automatic_retries": 0,
+  "hosted_run_id": "hosted-20261020T072145Z-5fd9a470-b2614719c7f1",
+  "evidence": {
+    "official-smoke-visible.txt": "117dbb1f4bade6b2188a51c2f7552b8331bd02ceb55305cc53eb800cdbcbf2c9",
+    "official-smoke.png": "4163306dae34675f48de84e1e5b5d9dab858ecf7610712076696f82d210fdac8",
+    "bb-check.json": "2b9d8486a2fce677767e79fbd90b7eeed5a458b7e2f1745d8e8c0a3c59aa3aef",
+    "staged-files.json": "1b28d47c1c016a8872019c91a08d86655fc59f399c69a651f7921f61487db2db"
+  },
+  "artifact_access_note": "Browser attachment download did not complete; direct unauthenticated GET returned 401. Visible official log and screenshot are archived. No claim of raw artifact download."
+}

@@ -13,3 +13,38 @@ Agent 测试32项：文件越界/链接/输入保护、长文件与重复读取�
 包不含旧EvidenT外部引用、MCP/SDK安装要求、宿主工具、数据集、密钥或账本。未运行bb ready；不称比赛就绪。真实模型/Case及网页成绩仍待M2—M4。
 
 当前官方团队已登录“西电构智”，历史6次验证均终态，无活动任务。数据集显示v0.1-target-evidence-20260912T1308Z，与历史验证一致。网页当前接收manifest.json和各Case的worktree/input完整Debian源包。
+
+
+## 2026-10-20 跨架构分支 0.1.5 官方接口与 Hosted Smoke
+
+本节是新一轮结果，不覆盖以上历史记录。分支为 `evident-cross-architecture-20261016`，代码提交 `bfbaabdd6ab0e569a14b9883b827ccde555c770b`。
+
+### 修改
+
+正式入口使用 `BB_MODEL_BASE_URL`、`BB_MODEL_NAME`、`BB_MODEL_TOKEN_FILE` 调用 Chat Completions。保持完整 assistant/tool 消息，发送 store=false、n=1、max_completion_tokens，关闭自动重试。错误返回失败回执和非零退出。平台用量独立于个人人民币账本。
+
+兼容 task.json/manifest 工作区及其修改路径规则。默认 Linux Agent 初始化至控制器执行1200秒，单次模型完整响应600秒且受剩余总预算约束。最终回执序列化跟在控制器预算之后，不将其描述为绝对覆盖全部进程生命周期。
+
+个人 LongCat/DeepSeek 仍可在显式 development 模式使用。本地 Smoke 启动器同步传入开发模式。原控制器轮数、修复策略、提示词和全文编辑方式保留，未迁入0.2.x的symbols/ABI限制。
+
+### 验证
+
+- WSL Python3.12：82/82通过，无跳过。
+- Docker python:3.11.9-slim，关闭外网：82/82通过，无跳过。测试中的HTTP服务仅为容器内合成服务，没有真实模型调用。
+- 宿主验证工具：41项中39通过、2跳过；不把跳过计为通过。
+- 官方 Starter Kit rc.4 下载SHA256核对一致。执行 runner.check_agent 与 runner.package_agent（bb check/package对应实现），检查通过。
+- 提交ZIP含18文件，23592字节。SHA256：`7264eed24a71e5bb67d33cfeea2d471a18544400beea9ee1314010365e6fb4ce`。18个文件与代码工作树逐字节一致。
+
+### 官网结果
+
+提交ID：`20261020T072145Z-5fd9a470`。Run：`hosted-20261020T072145Z-5fd9a470-b2614719c7f1`。
+
+官网静态检查通过，公开hello初始构建失败复现通过。Hosted Smoke最终 **0/1**：模型接入失败，Agent执行失败，最终构建未运行。Agent日志明确显示 `model_error: hosted_http_error (HTTP 502)`，退出码1。页面说明“响应或用量未完整确认，已阻止继续调用”。
+
+这是本次新运行的实际结果，不引用历史0.2.5的通过记录。现有证据不能确认第几次请求失败、上游原始错误或用量结算；也不能据此认定 Agent 修复能力下降，或者声称适配已经端到端成功。本实现使用 stream=false，页面通用的流式处理建议本身不证明客户端流式逻辑有错。
+
+未自动重试或切换个人接口。没有确认最终参赛版本，没有执行24例评估，没有运行bb ready，不能称为ready。个人账本未变；官方用量由平台计量，不将未知官方消耗写成0元。
+
+完整回执见 [cross015-hosted-receipt.json](cross015-hosted-receipt.json)。外部证据目录：`D:/竞赛/build-bench/测试结果/evident-cross015-hosted-20261020`，含ZIP、官方可见日志、截图、静态检查和文件哈希。原始附件下载未完成，不冒充已取得原始运行产物。
+
+下一步：凭上述提交ID和Run获取组织方502的脱敏原因、失败请求位置及通道恢复信息。若确认平台恢复，可对同一个冻结ZIP再做一次Smoke；若诊断指出客户端具体参数问题，再定向修改和回归。无需无依据改变修复策略。
