@@ -83,6 +83,18 @@ class HostedDiagnostics(unittest.TestCase):
         self.assertTrue(error['body_truncated'])
         self.assertEqual(error['body_format'],'non_json_or_truncated')
 
+    def test_upstream_status_in_message_survives_without_free_text(self):
+        self.body=json.dumps({'error':{'code':'upstream_rejected',
+            'message':'Upstream returned HTTP 429; '+self.secret+' PRIVATE_SOURCE_CONTENT'}}).encode()
+        record=self.fail_request()
+        self.assertEqual(record['http_error_diagnostic'].get('message_http_statuses'),[429])
+
+    def test_structured_upstream_status_is_recorded_as_integer_only(self):
+        self.body=json.dumps({'error':{'code':'upstream_rejected','upstream_status':400,
+            'message':self.secret+' PRIVATE_SOURCE_CONTENT'}}).encode()
+        record=self.fail_request()
+        self.assertEqual(record['http_error_diagnostic'].get('upstream_status'),400)
+
     def test_dripping_error_body_cannot_extend_existing_request_deadline(self):
         self.drip=True;self.provider.timeout=.2
         started=time.monotonic();record=self.fail_request()

@@ -136,10 +136,16 @@ class HostedChatProvider:
                 for name in ('code','type','param'):
                     value=safe_atom(detail.get(name))
                     if value:result[name]=value
+                for name in ('upstream_status','upstream_status_code','status_code'):
+                    value=detail.get(name)
+                    if type(value) is int and 400<=value<=599:result[name]=value
                 # Free-form messages may echo tokens/source. Emit only fixed categories.
                 message=detail.get('message')
                 if isinstance(message,str):
                     lower=message.lower()
+                    result['message_http_statuses']=sorted({int(value) for value in re.findall(
+                        r'\b(?:http(?:/\d(?:\.\d)?)?(?:\s+status(?:\s+code)?)?|status(?:_code|\s+code)?)\s*[:=]?\s*([45]\d\d)\b',
+                        lower)})
                     result['message_categories']=[word for word in (
                         'timeout','timed out','usage','incomplete','context','token limit',
                         'tool','reasoning','invalid','rate limit','upstream','connection')

@@ -1,4 +1,8 @@
-# EvidenT Build-Bench 0.1.7
+# EvidenT Build-Bench 0.1.8
+
+Also retains numeric upstream HTTP status fields and explicit HTTP/status-code
+mentions in error messages. The 0.1.7 category-only diagnostic could discard
+these useful numbers. Free-form messages remain unlogged; no retry is added.
 
 Adds per-request diagnostic metadata to stdout and trajectory: elapsed time,
 message field shapes and byte sizes, tool names and argument sizes, bounded
