@@ -711,7 +711,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
+    "state": "interrupted_without_terminal_result",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,

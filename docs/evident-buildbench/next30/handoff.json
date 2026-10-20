@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-20T01:15:27.744257+00:00",
-  "state": "running_deepseek_timed24",
+  "generated_at_utc": "2026-10-20T02:21:43.003210+00:00",
+  "state": "ended_paused_deepseek_timed24",
   "prior_history": {
     "handoff": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/handoff.json",
@@ -119,22 +119,22 @@
     "records": 2981
   },
   "current_timed01324_evaluation": {
-    "state": "running",
+    "state": "ended_paused",
     "run": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z",
     "summary": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-v44-summary.json",
-      "sha256": "d61551e23292c5f82f271b7c87e614e611b745dd44bb9b719c4b68b292f8bd00",
-      "bytes": 1300
+      "sha256": "841259468c04d122dcf9c77f125c2dbf880a3b0a60ed4a1f41d7e6981b55b0b4",
+      "bytes": 1818
     },
     "cases": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-v44-cases.json",
-      "sha256": "f1457e5405ff584aa1a29e88bc6c234c8be0346a686702b67dc74fa64cfdb226",
-      "bytes": 73005
+      "sha256": "09e2d6dcf758887889969ed4f3bff43f7b949a542c3e35d81d8ae779370eb335",
+      "bytes": 73033
     },
     "table": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-table-v44.md",
-      "sha256": "ef0babd892d7889fb819989c61063afa9d63658c164e89e5f5810591bd050fdf",
-      "bytes": 3079
+      "sha256": "95e08abc5620831a4cc5ee7c1ec3225f7c38fe36c32fb2543d9a338f8b51aa54",
+      "bytes": 3107
     },
     "full24_completed": false,
     "old_results_included": false
@@ -150,7 +150,7 @@
     "execution_code_already_pushed": true,
     "force": false,
     "merge_main": false,
-    "latest_automatic_checkpoint": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/reports/20261020T011527Z/publication.json"
+    "latest_automatic_checkpoint": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/reports/20261020T022143Z/publication.json"
   },
   "resume_conditions": [
     "Only this independent DeepSeek24 queue authorized. Existing old LongCat queues stay stopped. Each Case once.",

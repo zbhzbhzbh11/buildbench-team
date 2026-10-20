@@ -8,7 +8,7 @@
 |2|launchpad-focal-arm64-amd64-cysignals-efa90da21cf9|通过|terminal|build_verified|succeeded|True|
 |3|launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0|通过|terminal|build_verified|succeeded|True|
 |4|launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824|失败|terminal|model_error|build_failed|False|
-|5|launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502|失败|running|not_terminal|not_terminal|未终态|
+|5|launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502|失败|interrupted_without_terminal_result|not_terminal|not_terminal|未终态|
 |6|launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203|通过|not_run|not_terminal|not_terminal|未终态|
 |7|launchpad-focal-arm64-amd64-pyfftw-f9b533c96808|超时|not_run|not_terminal|not_terminal|未终态|
 |8|launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4|通过|not_run|not_terminal|not_terminal|未终态|
