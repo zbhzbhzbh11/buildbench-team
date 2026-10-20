@@ -1,5 +1,5 @@
 {
-  "at_utc": "2026-10-20T12:14:12.295940+00:00",
+  "at_utc": "2026-10-20T12:36:41.943865+00:00",
   "run_dir": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z",
   "scope": "fixed5 local controlled 0.1.8 LongCat; no official upload; no repair strategy change",
   "cases": [
@@ -49,6 +49,12 @@
       "timed_repair_success": true,
       "evidence_result": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/lp-noble-wlrctl-dce14ac1e8/controlled-riscv5-results.json",
       "native_workspace": "/home/han/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/controlled-riscv5/lp-noble-wlrctl-dce14ac1e8",
+      "agent_delivery_status": "verified",
+      "source_origin": "agent_budget_delivery",
+      "delivered_within_Agent_budget": true,
+      "synchronous_build_attempts": 1,
+      "archived_candidate_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/candidates/lp-noble-wlrctl-dce14ac1e8/evidence-index.json",
+      "freeze_sha256": "5fbebffc276fb7c8705594bba485d65d45c9f82cbfec7e1800d7ae7624658f61",
       "quality": "passed_targeted_checks",
       "effective_repair": true,
       "quality_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/wlrctl-quality/quality-summary.json",
@@ -58,7 +64,9 @@
         "No x86_64 source-architecture package regression was executed.",
         "The byte harness is an additional check,not package-provided tests or complete functional/ABI acceptance.",
         "No official environment/result equivalence is claimed."
-      ]
+      ],
+      "category": "effective_timed_repair_with_documented_test_scope",
+      "material_and_environment_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/wlrctl-control"
     },
     {
       "order": 2,
@@ -108,6 +116,12 @@
       "timed_repair_success": true,
       "evidence_result": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/lp-noble-uhub-6d84782cad/controlled-riscv5-results.json",
       "native_workspace": "/home/han/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/controlled-riscv5/lp-noble-uhub-6d84782cad",
+      "agent_delivery_status": "verified",
+      "source_origin": "agent_budget_delivery",
+      "delivered_within_Agent_budget": true,
+      "synchronous_build_attempts": 1,
+      "archived_candidate_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/candidates/lp-noble-uhub-6d84782cad/evidence-index.json",
+      "freeze_sha256": "d0c59935a476cac21cbc5cc4d1ca8931ccfb9d150af0273d9426aa4b2ed396da",
       "quality": "passed_targeted_checks",
       "effective_repair": true,
       "quality_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/uhub-quality/quality-summary.json",
@@ -116,7 +130,9 @@
         "No complete hub/network/ADC protocol session or TLS handshake was exercised.",
         "No ARM64 source-architecture package regression was run.",
         "No official environment or official result equivalence is claimed."
-      ]
+      ],
+      "category": "effective_timed_repair_with_documented_test_scope",
+      "material_and_environment_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/uhub-control"
     },
     {
       "order": 3,
@@ -166,8 +182,16 @@
       "timed_repair_success": false,
       "evidence_result": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/lp-noble-davs2-8fcc395af2/controlled-riscv5-results.json",
       "native_workspace": "/home/han/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/controlled-riscv5/lp-noble-davs2-8fcc395af2",
+      "agent_delivery_status": "verified",
+      "source_origin": "agent_budget_delivery",
+      "delivered_within_Agent_budget": true,
+      "synchronous_build_attempts": 0,
+      "archived_candidate_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/candidates/lp-noble-davs2-8fcc395af2/evidence-index.json",
+      "freeze_sha256": "9e498e4dbc6a6dd53c1c705e4019b994a5c251302d19b8064f5894c93844ef08",
       "quality": "not_applicable_build_failed_or_no_repair",
-      "effective_repair": false
+      "effective_repair": false,
+      "category": "Agent_stalled_no_source_modification_original_build_still_fails",
+      "material_and_environment_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/davs2-control"
     },
     {
       "order": 4,
@@ -195,21 +219,47 @@
         "timeout_seconds": 1800
       },
       "profile_sha256": "4f8d5410141f03fd7a188427da9b11ffd9f8511fb247302d4a10a2df3d2aeeb7",
-      "episode": "free_independent_acceptance_running",
-      "effective_repair": false,
+      "episode": "completed",
       "model_status": "timed_out",
       "stop_reason": "agent_deadline",
+      "candidate_status": "modified",
       "agent_seconds": 1200.01424475573,
       "first_edit_seconds": 328.05542374169454,
+      "synchronous_build_seconds": 799.7477943678387,
+      "final_acceptance_seconds": 1117.0353798200376,
       "model_rounds": 16,
       "http_requests": 18,
+      "http_statuses": [
+        429
+      ],
       "settled_cny": "0.28976584",
       "unsettled_cny": "0.967100",
-      "source_delivery": "post_Agent_salvage",
+      "source_delivery": "verified",
       "dsc_sha256": "f3d8e96eb6a85c0d436e375cd9a792fa86c6266455f16bc005767440a46bfcfa",
-      "package_build": "pending",
+      "package_build": "succeeded",
       "timed_repair_success": false,
-      "quality": "pending_final_package"
+      "evidence_result": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/lp-noble-blis-a1eb50121a/controlled-riscv5-results.json",
+      "native_workspace": "/home/han/evident-riscv5-controlled018-longcat-20261020T111326Z/episodes/controlled-riscv5/lp-noble-blis-a1eb50121a",
+      "agent_delivery_status": "not_delivered_by_agent",
+      "source_origin": "post_Agent_salvage",
+      "delivered_within_Agent_budget": false,
+      "synchronous_build_attempts": 1,
+      "archived_candidate_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/candidates/lp-noble-blis-a1eb50121a/evidence-index.json",
+      "freeze_sha256": "a25303cfdfbc2ec086afa2ec182da1b49843364b35740df052caf9f4032235e0",
+      "quality": "passed_targeted_checks_with_limitations",
+      "effective_repair": false,
+      "quality_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/blis-quality/quality-summary.json",
+      "quality_sha256": "2f8c7b34ddab0267fa51b54099434fbbdb2ba4cedb9cee489b854b2f12f895b5",
+      "quality_limits": [
+        "Frame-pointer filtering applies to global package CFLAGS, broader than the affected assembly objects. Profiling and stack-unwinding behavior was not independently regressed.",
+        "No RISC-V source-architecture package regression was run.",
+        "Targeted symbol/API/numeric checks are not a comprehensive ABI, numerical-correctness, concurrency or performance approval.",
+        "Installation/autopkgtests and full maintainer-script behavior were not executed.",
+        "This is a controlled local image; no official environment or official acceptance equivalence is claimed.",
+        "The Agent timed out without budget-time source delivery. The later successful package is a post-Agent salvage and cannot count as timed success."
+      ],
+      "category": "Agent_timeout_postexit_candidate_package_passes_not_timed_repair",
+      "material_and_environment_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/blis-control"
     },
     {
       "order": 5,
@@ -243,18 +293,17 @@
       },
       "profile_sha256": "a8c02f9759e702e5a409386f818e35287c29275bb3d1c30470237db4a97f3308",
       "episode": "not_started",
-      "effective_repair": false
+      "effective_repair": false,
+      "category": "environment_full_validation_timing_blocked_not_Agent_failure",
+      "material_and_environment_evidence": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/ggml-control"
     }
   ],
   "counts": {
     "planned": 5,
-    "exact_materials_ready": 5,
-    "Agent_started": 4,
-    "Agent_terminal": 4,
-    "final_acceptance_terminal": 3,
-    "free_final_acceptance_running": 1,
-    "environment_blocked_without_model": 1,
-    "package_build_passed": 2,
+    "episodes_completed": 4,
+    "episodes_running": 0,
+    "not_started": 1,
+    "package_build_passed": 3,
     "timed_package_repair": 2,
     "effective_repair": 2
   },
@@ -279,10 +328,61 @@
   },
   "no_official_validation": true,
   "no_stable_baseline_replacement": true,
-  "state": "four_Agents_terminal_blis_free_final_acceptance_running_ggml_environment_blocked",
-  "extra_evidence": {
-    "first3_independent_audit": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/first3-independent-audit.json",
-    "real_request_timeout": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/runtime-live-evidence-v2.json",
-    "real_total_deadline": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/post-agent-blis-phase.json"
+  "state": "bounded_local_experiments_complete_4_formal_attempts_1_environment_blocked",
+  "rates": {
+    "eligible_and_actually_attempted": 4,
+    "effective_timed_repairs": 2,
+    "effective_timed_repair_rate": "2/4 = 50%",
+    "independent_package_build_passes": 3,
+    "independent_package_pass_rate": "3/4 = 75%",
+    "planned_cases": 5,
+    "environment_blocked_not_model_failed": 1,
+    "not_claimed": "not official pass rate; not five Agent attempts; not baseline replacement"
+  },
+  "classification_counts": {
+    "materials_blocked": 0,
+    "environment_blocked_before_model": 1,
+    "model_channel_terminal_failures": 0,
+    "Agent_timed_out": 1,
+    "Agent_stalled_without_edit": 1,
+    "changed_candidates": 3,
+    "unchanged_candidates": 1,
+    "independent_package_build_failed": 1,
+    "package_build_passed": 3,
+    "effective_timed_repairs": 2
+  },
+  "runtime_evidence": {
+    "offline": "offline/controlled-runtime-verification.json",
+    "independent_code_review": "offline/runtime-independent-review.json",
+    "real_full_request_expiry": "runtime-live-evidence-v2.json",
+    "real_Agent_watchdog_and_salvage": "post-agent-blis-phase.json",
+    "independent_four_Agent_budget_deadline_audit": "four-agent-deadline-budget-audit.json",
+    "normal_same_DSC_identity_audit": "first3-independent-audit.json"
+  },
+  "model_counters": {
+    "logical_requests": 57,
+    "actual_HTTP_attempts": 61,
+    "HTTP429": 3,
+    "whole_request_expired": 1,
+    "unknown_usage_preserved": true,
+    "further_model_requests_planned": false
+  },
+  "stable_baseline": {
+    "branch": "evident-baseline",
+    "local_and_remote_verified_sha": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+    "untouched": true
+  },
+  "execution_host_commit": "c2673464509acacf212068a89f2822532afcebce",
+  "Agent_source_commit": "ade50d0923319daf6c87a8d30636b3d4442ef501",
+  "Agent_version": "0.1.8",
+  "Agent_package_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+  "publication_receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/publication-final.json",
+  "previous_stage_report_commit": "00bd82899a8ae4d93d2f782d6c40abb533abc6a3",
+  "continuation": {
+    "existing_four_cases": "Do not rerun. Exact source packages, snapshots and once-only attempts retained. No paid queue is running.",
+    "ggml": "Exact sources are ready. Before any paid episode, establish a separately frozen environment that completes full original/candidate acceptance. Current same-error observation plus1800s timeout does not grant readiness. No feature/test disabling.",
+    "blis": "Preserve timed_out. Successful1117s independent package acceptance is post_Agent_salvage and cannot replace missed Agent delivery. Global frame-pointer/profiling scope and source RISC-V regression remain limited.",
+    "Agent_strategy": "Not changed this round. Any future change requires a new freeze and separate authorization; do not inject current patches as answers.",
+    "official": "No model call, upload, Smoke or final version confirmation in this run."
   }
 }
