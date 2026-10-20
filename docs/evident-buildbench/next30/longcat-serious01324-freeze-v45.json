@@ -1,0 +1,80 @@
+{
+  "at_utc": "2026-10-20T02:27:09.140697+00:00",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z",
+  "case_ids": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "host_commit": "d7f0e2d2cbcee09ff5758e6d39be13706c88bc63",
+  "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+  "freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/freeze.json",
+    "sha256": "2ae7a61eda09e870d04324fa484958179ce9c692ba2eb0046c51f15bd6d0f294",
+    "bytes": 6433
+  },
+  "identity": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/execution-identity.json",
+    "sha256": "21d623e2791700f1c61295988b7d67dd97769cde0a2f086e9db696a00b8e1c03",
+    "bytes": 5920
+  },
+  "helpers_addendum": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/execution-helpers-addendum.json",
+    "sha256": "447fceae9de89deb01c57d3ea8c142a9ebee6d7d1e9c9d941481bb653a62c0c1",
+    "bytes": 2085
+  },
+  "provider": {
+    "name": "longcat",
+    "model": "LongCat-2.0",
+    "protocol": "responses",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 2,
+    "cached_input_cny_per_m": 0.04,
+    "output_cny_per_m": 8,
+    "checked_at_utc": "20261020T022539Z",
+    "source": "https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html",
+    "invoice_authoritative": true
+  },
+  "original_source_each_case": true,
+  "old_results_not_counted": true,
+  "serious_blockers_only": true,
+  "deepseek_manual_stop": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/user-interruption.json",
+    "sha256": "8c1d880a98d584c18039421f7c68f5c8b7dcf26412c0a87bc1a7d5fbd9bd4d2d",
+    "bytes": 496
+  },
+  "initial_budget": {
+    "settled_cny": "51.00249376",
+    "unknown_reserved_cny": "21.569068",
+    "available_cny": "27.42843824",
+    "records": 2981
+  }
+}

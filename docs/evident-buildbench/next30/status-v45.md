@@ -10,3 +10,4 @@
 +
 +LongCat实际模型ID、接口、原新Key身份和当前费率在启动前冻结，既有20分钟自动汇报按用户要求保持关闭。原累计100元账，结算51.00249376元、预留21.569068元、可用27.42843824元；不释放旧未知预留，不保证最坏情况下预算足够跑完24例。只在严重故障或预算约束下停止。本轮不调用官方模型、不上传源码或Agent、不运行Smoke、不替换稳定基线。
 +
+实际新轮：`/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z`。冻结宿主`d7f0e2d2cbcee09ff5758e6d39be13706c88bc63`，Agent源包SHA`e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016`。个人LongCat-2.0，接口`https://api.longcat.chat/openai/v1/responses`，非思考、非流式、输出16000、单请求180秒及原2次重试。使用已保存新Key，认证值不入报告。按[当前官方页面](https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html)的限时价2/0.04/8元每百万token估算，平台账单为准。LongCat没有本轮DeepSeek闲时等待，立即开始首例。

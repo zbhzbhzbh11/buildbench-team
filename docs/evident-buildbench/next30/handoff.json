@@ -1,14 +1,19 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-20T02:21:43.003210+00:00",
-  "state": "ended_paused_deepseek_timed24",
+  "generated_at_utc": "2026-10-20T02:27:09.140697+00:00",
+  "state": "prepared_longcat_serious_only24",
   "prior_history": {
     "handoff": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/handoff.json",
-      "sha256": "78d4905f35e3f818e7acaed1e7791ea4e7bf77aead3b2813975f707f3dc4636d",
-      "bytes": 9786
+      "sha256": "86c061af63a7abccff9fca23b39c35a1eb764cd35e1581e0ce460603a3c4b173",
+      "bytes": 7564
     },
-    "preserved_snapshot": "handoff-v42-live.json",
+    "snapshot": "handoff-v44-user-switch.json",
+    "deepseek_manual_stop": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/user-interruption.json",
+      "sha256": "8c1d880a98d584c18039421f7c68f5c8b7dcf26412c0a87bc1a7d5fbd9bd4d2d",
+      "bytes": 496
+    },
     "old_results_not_counted": true
   },
   "active_branch_policy": {
@@ -19,24 +24,24 @@
     "baseline_replaced": false
   },
   "execution_freeze": {
-    "name": "0.1.3 + 限时适配 + DeepSeek (independent24)",
-    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "name": "0.1.3 + 限时适配 + LongCat (v45 serious blockers only)",
+    "host_commit": "d7f0e2d2cbcee09ff5758e6d39be13706c88bc63",
     "agent_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
     "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
     "freeze": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/freeze.json",
-      "sha256": "94f31bbca23cfed3d49806be6ae7e66c81af8fb423c4413ec41b2d4c308e1cb0",
-      "bytes": 6698
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/freeze.json",
+      "sha256": "2ae7a61eda09e870d04324fa484958179ce9c692ba2eb0046c51f15bd6d0f294",
+      "bytes": 6433
     },
     "execution_identity": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/execution-identity.json",
-      "sha256": "6559cbde5011867bb6a3e0d83de44f6f7e04589649db84ab858a136bb74e4032",
-      "bytes": 5864
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/execution-identity.json",
+      "sha256": "21d623e2791700f1c61295988b7d67dd97769cde0a2f086e9db696a00b8e1c03",
+      "bytes": 5920
     },
     "helpers_addendum": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/execution-helpers-addendum.json",
-      "sha256": "05711ce06451cfc434a7e4ba490e0b9ca78beb1e6de7dce2f39bd55952d3377c",
-      "bytes": 2187
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/execution-helpers-addendum.json",
+      "sha256": "447fceae9de89deb01c57d3ea8c142a9ebee6d7d1e9c9d941481bb653a62c0c1",
+      "bytes": 2085
     },
     "agent_runtime_source_diff": []
   },
@@ -61,81 +66,73 @@
       "bytes": 1450841
     },
     "preflight24": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/material-preflight24.json",
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/material-preflight24.json",
       "sha256": "7837193e620b63220586c307b8d61f496de8359d3048bea735145e8e357b2d98",
       "bytes": 22273
-    },
-    "no_historical_candidate_as_input": true
+    }
   },
   "model": {
     "provider": {
-      "name": "deepseek",
-      "model": "deepseek-flash",
+      "name": "longcat",
+      "model": "LongCat-2.0",
       "protocol": "responses",
-      "endpoint": "https://api.deepseek.com/responses",
+      "endpoint": "https://api.longcat.chat/openai/v1/responses",
       "reasoning": {
         "effort": "none"
       }
     },
     "pricing": {
       "currency": "CNY",
-      "uncached_input_cny_per_m": 1,
-      "cached_input_cny_per_m": 0.02,
-      "output_cny_per_m": 4,
-      "period": "OFF-PEAK ONLY",
-      "checked_at_utc": "20261019T140212Z",
-      "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-      "reported_model_version": "DeepSeek-V4.1-Flash-1017",
-      "peak_rates_cny_per_m": {
-        "uncached_input": 2,
-        "cached_input": 0.04,
-        "output": 8
-      },
-      "schedule": "Beijing weekdays9-12/14-18 conservatively treated as peak; weekends offpeak. Before each actual Agent launch require1205s offpeak window, wait on host outside Agent clock. No invoice-based reconciliation without evidence.",
-      "settlement": "usage estimate at offpeak rate; provider invoice authoritative; old records never revalued"
+      "uncached_input_cny_per_m": 2,
+      "cached_input_cny_per_m": 0.04,
+      "output_cny_per_m": 8,
+      "checked_at_utc": "20261020T022539Z",
+      "source": "https://longcat.chat/platform/docs/Pricing/LongCat-2.0.html",
+      "invoice_authoritative": true
     },
     "max_output_tokens": 16000,
     "tool_rounds_per_attempt": 30,
     "max_build_attempts": 3,
     "retries": 2,
-    "no_http_count_hard_cap": true,
-    "official_provider": false
+    "no_http_total_hard_cap": true,
+    "credentials_in_reports": false
   },
   "timing": {
+    "total_seconds": 1200,
     "work_seconds": 1080,
     "closing_seconds": 120,
-    "total_seconds": 1200,
-    "request_seconds": 180,
+    "request_max_seconds": 180,
     "independent_final_acceptance_outside_agent": true,
-    "host_price_window_wait_outside_agent": true,
-    "not_official_competition_limit": true
+    "not_official_competition_limit": true,
+    "no_price_window_delay_for_LongCat": true
+  },
+  "queue_policy": {
+    "version": "v45",
+    "isolated_case_failures_continue": true,
+    "consecutive_terminal_channel_failures_to_pause": 2,
+    "fatal_status_codes": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      415
+    ],
+    "budget_environment_cleanup_faults_pause": true,
+    "failure_episodes_not_restarted": true
   },
   "budget": {
     "limit_cny": "100",
     "settled_cny": "51.00249376",
-    "reserved_including_inflight_cny": "21.569068",
-    "historical_unknown_at_start_cny": "21.569068",
+    "unknown_reserved_cny": "21.569068",
     "available_cny": "27.42843824",
-    "records": 2981
+    "records": 2981,
+    "all_old_records_and_unknown_retained": true
   },
   "current_timed01324_evaluation": {
-    "state": "ended_paused",
-    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z",
-    "summary": {
-      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-v44-summary.json",
-      "sha256": "841259468c04d122dcf9c77f125c2dbf880a3b0a60ed4a1f41d7e6981b55b0b4",
-      "bytes": 1818
-    },
-    "cases": {
-      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-v44-cases.json",
-      "sha256": "09e2d6dcf758887889969ed4f3bff43f7b949a542c3e35d81d8ae779370eb335",
-      "bytes": 73033
-    },
-    "table": {
-      "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/deepseek-timed01324-table-v44.md",
-      "sha256": "95e08abc5620831a4cc5ee7c1ec3225f7c38fe36c32fb2543d9a338f8b51aa54",
-      "bytes": 3107
-    },
+    "run": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z",
+    "planned24": 24,
+    "completed": 0,
     "full24_completed": false,
     "old_results_included": false
   },
@@ -149,28 +146,7 @@
     "branch": "experiment/evident-013-timed24",
     "execution_code_already_pushed": true,
     "force": false,
-    "merge_main": false,
-    "latest_automatic_checkpoint": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/reports/20261020T022143Z/publication.json"
+    "merge_main": false
   },
-  "resume_conditions": [
-    "Only this independent DeepSeek24 queue authorized. Existing old LongCat queues stay stopped. Each Case once.",
-    "Unrecovered channel/environment/cleanup fault or insufficient cumulative100 budget stops new requests.",
-    "Same freeze and environment; full24 result incomplete until all24 terminal; build and extra quality separate."
-  ],
-  "queue_control": {
-    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z",
-    "freeze": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/control-freeze.json",
-      "sha256": "da4fa397ae60fae53806500287fb5bb44355743c16f6a05ae3565b8c4fd788ce",
-      "bytes": 8438
-    },
-    "prior_control_stopped": true,
-    "old_pause_is_history_only": true,
-    "output_limit_is_case_local": true,
-    "launch_freeze": {
-      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/launch-freeze.json",
-      "sha256": "8aaf232de65918e86fc0ac0ca291976fbb86704fd41dc99db193c4857036ad06",
-      "bytes": 1887
-    }
-  }
+  "periodic_chat_reporting": "paused_by_user; not resumed"
 }
