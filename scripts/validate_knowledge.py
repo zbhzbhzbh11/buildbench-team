@@ -1,6 +1,6 @@
-"""Validate packaged entrypoint retrieval in six isolated offline repair runs.
+"""Validate architecture and history retrieval in six isolated packaged repair runs.
 
-The deterministic model transport is a test double. CSV reads, model request
+The deterministic model transport is a test double. CSV/JSONL reads, model request
 payloads, guarded edits and main() are production code; no model API or build is run.
 """
 import argparse
@@ -30,8 +30,10 @@ def worker(agent, root, source, target):
     from src import main
     from src.provider import Provider
     from src import knowledge
+    from src import history
 
     assert Path(knowledge.__file__).resolve().is_relative_to(agent.resolve()), 'loaded_wrong_agent'
+    assert Path(history.__file__).resolve().is_relative_to(agent.resolve()), 'loaded_wrong_history_module'
     for rel in ('input', 'work/repo', 'output'):
         (root / rel).mkdir(parents=True)
     save(root / 'input/case.json', {'case_id': source + '-to-' + target,
@@ -40,6 +42,7 @@ def worker(agent, root, source, target):
     (root / 'input/initial-build.log').write_text('Synthetic retrieval acceptance: ' + QUERIES[target], encoding='utf-8')
     (root / 'work/repo/main.c').write_text('int main(void) { return 1; }\n', encoding='utf-8')
     observed = []
+    history_observed = []
     requested = False
 
     def transport(raw):
@@ -52,19 +55,25 @@ def worker(agent, root, source, target):
         else:
             output = next(i for i in reversed(payload['input']) if i.get('type') == 'function_call_output')
             value = json.loads(output['output'])
-            if 'matches' in value:
+            if 'searched_libraries' in value:
                 hits = [h for h in value['matches'] if h['architecture'] == target]
                 assert value['status'] == 'matched' and hits, 'target_reference_missing'
                 observed.extend(hits)
-                if hits[0]['truncated']:
-                    name, args = 'arch_knowledge_read_tool', {'record_id': hits[0]['id'], 'start': 0}
+                name, args = 'history_case_tool', {'query_log': '_libexecdir tmpfiles.d fail2ban.conf'}
+            elif 'matches' in value:
+                assert value['status'] == 'matched' and value['matches'], 'history_reference_missing'
+                assert value['matches'][0]['id'] == 'obs-issue-10186-row-21', 'wrong_historical_case'
+                assert value['matches'][0]['methods'] and not value['matches'][0]['current_repair_verified']
+                history_observed.extend(value['matches'])
+                if observed[0]['truncated']:
+                    name, args = 'arch_knowledge_read_tool', {'record_id': observed[0]['id'], 'start': 0}
                 else:
                     name, args = 'get_file_content_tool', {'file_path': 'main.c'}
             elif value.get('status') == 'read':
                 assert value['id'] == observed[0]['id'] and value['content'], 'reference_expansion_failed'
                 name, args = 'get_file_content_tool', {'file_path': 'main.c'}
             elif value.get('complete'):
-                assert observed, 'edit_without_retrieval'
+                assert observed and history_observed, 'edit_without_both_retrievals'
                 name, args = 'modify_file_tool', {'file_path': 'main.c',
                     'new_content': '/* retrieved ' + observed[0]['id'] + ' */\nint main(void) { return 0; }\n',
                     'expected_hash': value['sha256']}
@@ -85,12 +94,18 @@ def worker(agent, root, source, target):
     os.environ.pop('EVIDENT_LEDGER', None)
     os.environ['EVIDENT_KNOWLEDGE'] = 'on'
     os.environ['EVIDENT_KNOWLEDGE_LOCAL_CASES'] = 'off'
+    os.environ['EVIDENT_HISTORY_MODE'] = 'enriched'
+    os.environ['EVIDENT_HISTORY_METHODS'] = 'show'
+    os.environ.pop('EVIDENT_HISTORY_EXCLUSIONS_PATH', None)
     assert main.main() == 0, 'entrypoint_failed'
     result = json.loads((root / 'output/case-result.json').read_text(encoding='utf-8'))
     assert result['model_status'] == 'completed' and result['stop_reason'] == 'model_finish', 'repair_loop_did_not_finish'
     assert result['candidate_status'] == 'modified' and result['build_status'] == 'unverified'
     assert observed and 'return 0;' in (root / 'work/repo/main.c').read_text(encoding='utf-8')
     save(root / 'output/model-observed-references.json', observed)
+    save(root / 'output/model-observed-history.json', history_observed)
+    state = json.loads((root / 'output/evidence-state.json').read_text(encoding='utf-8'))
+    assert state['knowledge'] and state['historical_knowledge'], 'reference_slots_lost'
 
 
 def validate(output):
@@ -114,6 +129,8 @@ def validate(output):
     manifest = json.loads((package / 'src/knowledge_data/manifest.json').read_text(encoding='utf-8'))
     for spec in manifest['libraries'].values():
         assert hashlib.sha256((package / 'src/knowledge_data' / spec['file']).read_bytes()).hexdigest() == spec['sha256']
+    history_manifest = json.loads((package / 'src/history_data/manifest.json').read_text(encoding='utf-8'))
+    assert hashlib.sha256((package / 'src/history_data/build_history_enriched.jsonl').read_bytes()).hexdigest() == history_manifest['sha256']
     runs = []
     for source, target in itertools.permutations(QUERIES, 2):
         workspace = output / (source + '-to-' + target)
@@ -128,19 +145,25 @@ def validate(output):
         assert any(e.get('tool') == 'finish' and e['result'].get('finish') for e in trajectory), 'missing_finish_call'
         target_hits = [h for h in lookup['matches'] if h['architecture'] == target]
         assert target_hits[0]['library_sha256'] == manifest['libraries'][target]['sha256']
+        historical = next(e['result'] for e in trajectory if e.get('tool') == 'history_case_tool')
+        assert historical['library_sha256'] == history_manifest['sha256']
+        assert historical['matches'][0]['id'] == 'obs-issue-10186-row-21'
         runs.append({'direction': workspace.name, 'retrieval_status': lookup['status'],
                      'target_library': target_hits[0]['library_file'],
                      'target_library_sha256': target_hits[0]['library_sha256'],
                      'target_titles': [h['title'] for h in target_hits],
                      'tools': [e['tool'] for e in trajectory if 'tool' in e],
                      'trajectory': str(workspace / 'output/trajectory.json'),
+                     'historical_case_ids': [h['id'] for h in historical['matches']],
+                     'history_library_sha256': historical['library_sha256'],
+                     'model_received_history': True,
                      'model_received_reference': True, 'guarded_edit_verified': True})
-    summary = {'verified': len(runs) == 6, 'scope': 'packaged main entrypoint and real CSV retrieval',
+    summary = {'verified': len(runs) == 6, 'scope': 'packaged main entrypoint and real architecture CSV plus historical JSONL retrieval',
                'model': 'deterministic offline transport', 'real_model_api_calls': 0,
                'native_builds': 0, 'repair_success_rate_established': False,
                'package': str(archive), 'package_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
                'agent_version': json.loads((output / 'run-config.json').read_text(encoding='utf-8'))['agent_version'],
-               'libraries': manifest['libraries'], 'runs': runs}
+               'libraries': manifest['libraries'], 'history_library': history_manifest, 'runs': runs}
     save(output / 'verification.json', summary)
     print(json.dumps({'verified': summary['verified'], 'directions': len(runs), 'real_model_api_calls': 0}))
 

@@ -5,6 +5,7 @@ class EvidenceState:
     history:list=field(default_factory=list)
     findings:dict=field(default_factory=dict)
     knowledge:list=field(default_factory=list)
+    historical_knowledge:list=field(default_factory=list)
     def edited(self,receipt,candidate):
         if receipt.get('changed'):
             self.history.append({'candidate_hash':candidate,'edit':receipt});self.findings.clear()
@@ -15,6 +16,8 @@ class EvidenceState:
         if self.feedback:self.history.append({'feedback':self.feedback})
         self.feedback=feedback
         self.knowledge=[]
+        self.historical_knowledge=[]
     def current(self,candidate):
         return {'feedback':self.feedback,'history':self.history,'findings':self.findings,'knowledge':self.knowledge,
+                'historical_knowledge':self.historical_knowledge,
                 'candidate_hash':candidate,'current_build_status':self.feedback.get('status','unverified') if self.feedback.get('candidate_hash')==candidate else 'unverified'}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "corpus_version": "reviewed-build-history-c02f0ed39db4",
+  "file": "build_history_enriched.jsonl",
+  "sha256": "c02f0ed39db4ad9e4938a122ef982f08ece9a3b8c63411d25dbf413ac66b6eec",
+  "records": 208,
+  "domains": {
+    "software_package_build": 28,
+    "build_platform": 180
+  },
+  "source_identity_confirmed": true,
+  "independently_reproduced": false
+}

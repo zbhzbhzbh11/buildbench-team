@@ -11,6 +11,7 @@ from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
 from .knowledge import ArchitectureKnowledge
+from .history import BuildHistory
 
 PARAMETERS={
  'get_file_content_tool':{'file_path':'string'},
@@ -20,6 +21,7 @@ PARAMETERS={
  'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
  'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
  'arch_knowledge_read_tool':{'record_id':'string','start':'integer'},
+ 'history_case_tool':{'query_log':'string'},
  'check_build_result':{},'finish':{'summary':'string'}}
 DESCRIPTIONS={
  'get_file_content_tool':'Read a full UTF8 file. Returns current hash for guarded full-file editing.',
@@ -31,13 +33,14 @@ DESCRIPTIONS={
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
  'arch_knowledge_search_tool':'Search offline target/source architecture CSVs using exact errors, compiler options or API symbols. Returns bounded passages, architecture roles, sources and version hashes; unrelated queries may have no matches.',
  'arch_knowledge_read_tool':'Read up to 4000 characters of a returned architecture reference by its exact id, starting at a zero-based character offset. Follow next_start to continue.',
+ 'history_case_tool':'Search reviewed historical build diagnostics. Returns at most three bounded references, separated confirmed historical methods and unverified suggestions, source links, domain and applicability. Platform advice may be outside editable package scope. Current package identity and configured overlaps are excluded. Historical feedback never proves the current repair.',
  'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
  'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.'}
 def specs(names=None):
     return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
 class AutoRepairClient:
-    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,knowledge=None):
+    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,knowledge=None,history_library=None):
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
         self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
@@ -45,6 +48,27 @@ class AutoRepairClient:
                                   'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
         self.events=[];self.builds=0
         self.knowledge=knowledge if knowledge is not None else ArchitectureKnowledge()
+        self.history_library=history_library if history_library is not None else BuildHistory()
+        self.initial_history_scope=self._history_scope()
+    def _history_scope(self):
+        # The repair model can edit Debian recipes; overlap guards must retain
+        # the original source identity even if those files are renamed/deleted.
+        raw=self.context.raw
+        names=[]
+        package=raw.get('package')
+        if isinstance(package,str):names.append(package)
+        elif isinstance(package,dict) and isinstance(package.get('name'),str):names.append(package['name'])
+        try:
+            details=metadata(self.files)
+            if details.get('package'):names.append(details['package'])
+            names += [line.split(':',1)[1].strip() for line in details.get('control','').split('\n') if line.startswith('Source:')]
+        except (OSError,ValueError,UnicodeError):
+            pass
+        patches=raw.get('patch_ids',[])
+        self.history_scope_error=not isinstance(patches,list) or any(not isinstance(p,str) for p in patches)
+        return {'packages':tuple(sorted(set(n for n in names if n))),
+                'source_urls':tuple(raw[k] for k in ('source_url','upstream_url') if isinstance(raw.get(k),str)),
+                'patch_ids':tuple(patches) if not self.history_scope_error else ()}
     def verify(self):
         h=tree_hash(self.context.repo)
         if self.context.mode!='development' or self.backend is None:return unavailable(h)
@@ -71,9 +95,15 @@ class AutoRepairClient:
                 self.state.knowledge=r['matches']
                 r={**r,'query':args['query'][:12000],'candidate_hash':tree_hash(self.context.repo),
                    'feedback_log_path':self.state.feedback.get('log_path'),
-                   'history_case_library':'disabled_pending_overlap_review'}
+                   'history_case_library':'separate_history_case_tool'}
             elif name=='arch_knowledge_read_tool':
                 r=self.knowledge.read(args['record_id'],args['start'],self.context.target_arch,self.context.source_arch)
+            elif name=='history_case_tool':
+                if self.history_scope_error:raise ValueError('invalid_case_patch_ids')
+                r=self.history_library.search(args['query_log'],**self.initial_history_scope)
+                self.state.historical_knowledge=r['matches']
+                r={**r,'query_log':args['query_log'][:12000],'candidate_hash':tree_hash(self.context.repo),
+                   'feedback_log_path':self.state.feedback.get('log_path')}
             elif name in ('log_anomaly_detection_tool','read_log'):
                 r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
             elif name=='check_build_result':r=self.verify()

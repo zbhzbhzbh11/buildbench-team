@@ -1,2 +1,3 @@
 # Preserve frozen CSV bytes and manifest SHA-256 on Windows checkouts.
 agents/evident-buildbench/src/knowledge_data/*.csv -text
+agents/evident-buildbench/src/history_data/*.jsonl -text
