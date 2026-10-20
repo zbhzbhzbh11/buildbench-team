@@ -27,7 +27,7 @@ def run_config(argv):
 def main(argv=()):
     started=ENTRY_STARTED if __name__=='__main__' else time.monotonic()
     root=pathlib.Path(os.environ.get('BB_WORKSPACE','/workspace'))
-    ctx=None;client=None;protocol=None;phase='run_config'
+    ctx=None;client=None;provider=None;hosted=False;protocol=None;phase='run_config'
     try:
         with Deadline(1200,started=started).guard():config=run_config(argv)
         deadline=Deadline(config['agent_timeout_seconds'],started=started)
@@ -59,6 +59,11 @@ def main(argv=()):
         if ctx is not None and client is not None:
             final=inventory(ctx.repo);changed=sorted(n for n in set(final)|set(client.initial) if final.get(n)!=client.initial.get(n))
         protocol={'schema_version':'0.1','status':'failed','message':'Agent stopped at '+phase+': '+type(exc).__name__,'modified_paths':changed}
+    if hosted and provider is not None:
+        model=provider.summary()
+        protocol['message']+='; model_requests='+str(model['http_calls'])+'; model_successes='+str(model['successful_calls'])
+        if model['last_error']:
+            protocol['message']+='; failed_request='+str(model['http_calls'])+'; request_phase='+('initial' if model['http_calls']==1 else 'continuation')
     output=root/'output'
     if output.is_dir() and not output.is_symlink() and output.resolve().parent==root.resolve():
         (output/'agent-result.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

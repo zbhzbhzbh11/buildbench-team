@@ -19,6 +19,23 @@ AGENT=pathlib.Path(__file__).resolve().parents[1]
 
 
 class OfficialEntrypoint(unittest.TestCase):
+    def test_visible_receipt_distinguishes_first_request_502(self):
+        process,receipt=self.run_entry('502')
+        self.assertNotEqual(process.returncode,0)
+        for value in ('HTTP 502','model_requests=1','model_successes=0','failed_request=1','request_phase=initial'):
+            self.assertIn(value,receipt['message'])
+            self.assertIn(value,process.stdout)
+        self.assertEqual(len(self.observed),1)
+
+    def test_visible_receipt_distinguishes_continuation_502(self):
+        process,receipt=self.run_entry('late502')
+        self.assertNotEqual(process.returncode,0)
+        for value in ('HTTP 502','model_requests=3','model_successes=2','failed_request=3','request_phase=continuation'):
+            self.assertIn(value,receipt['message'])
+            self.assertIn(value,process.stdout)
+        self.assertEqual(len(self.observed),3)
+        self.assertEqual(receipt['modified_paths'],['source'])
+
     def test_actual_entry_preserves_safe_http_failure_code(self):
         process,receipt=self.run_entry('401')
         self.assertNotEqual(process.returncode,0);self.assertEqual(len(self.observed),1)
@@ -44,8 +61,8 @@ class OfficialEntrypoint(unittest.TestCase):
                 owner.personal_connects.append(self.path);self.send_error(403)
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])));observed.append(body);turn=len(observed)
-                if owner.behavior in ('401','429') or owner.behavior=='partial' and turn==3:
-                    self.send_response(429 if owner.behavior=='partial' else int(owner.behavior));self.end_headers();return
+                if owner.behavior in ('401','429','502') or owner.behavior in ('partial','late502') and turn==3:
+                    self.send_response(429 if owner.behavior=='partial' else 502 if owner.behavior=='late502' else int(owner.behavior));self.end_headers();return
                 if owner.behavior=='timeout':time.sleep(.6)
                 if turn==1:name,args='get_file_content_tool',{'file_path':'source'}
                 elif turn==2:name,args='modify_file_tool',{'file_path':'source','expected_hash':hashlib.sha256(b'before\n').hexdigest(),'new_content':'after\n'}

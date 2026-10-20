@@ -1,4 +1,10 @@
-# EvidenT Build-Bench 0.1.5
+# EvidenT Build-Bench 0.1.6
+
+Restores package-type and three-architecture guidance from the verified 0.2.5
+prompt while retaining the cross-architecture baseline repair loop and full-file
+tools. Hosted receipts and stdout include request counts, confirmed successful
+response counts and failed request position. They contain no tokens or request
+bodies. This diagnostic change does not claim to fix an upstream HTTP 502.
 
 Supports x86_64/amd64, aarch64/arm64 and riscv64 as both source and target
 architectures, including all six cross-architecture directions. Direction
