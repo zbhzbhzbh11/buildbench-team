@@ -1,4 +1,4 @@
-# EvidenT Build-Bench 0.1.4
+# EvidenT Build-Bench 0.1.5
 
 Supports x86_64/amd64, aarch64/arm64 and riscv64 as both source and target
 architectures, including all six cross-architecture directions. Direction
@@ -21,9 +21,23 @@ The existing repository Agent and Hello example are separate implementations.
 Python3.11 standard library only; entrypoint `python -m src.main`.
 Reads BB_WORKSPACE/input; edits BB_WORKSPACE/work/repo; writes output including
 agent-result.json, case-result.json and candidate-bound evidence/trajectory.
-Supply DEEPSEEK_API_KEY in runtime environment and explicitly enable external
-model connectivity through competition policy. Endpoint/model are the configured
-official DeepSeek Responses deepseek-flash, reasoning effort none.
+Competition mode requires organizer-injected BB_MODEL_BASE_URL, BB_MODEL_NAME
+and BB_MODEL_TOKEN_FILE. It calls /v1/chat/completions with store=false, n=1,
+max_completion_tokens and complete assistant/tool history. No personal-key
+fallback or automatic HTTP retry is allowed; platform usage is recorded separately
+from personal CNY accounting. HTTP errors and incomplete responses produce failed
+receipts. Both case.json and Starter Kit task.json/manifest.json layouts are
+supported; Starter Kit manifest patch paths are enforced.
+
+The managed Linux entrypoint defaults to a 1200-second wall-clock budget from
+initialization through controller execution and 600 seconds per complete model
+response, capped by the remaining Agent budget. Final receipt serialization follows.
+These are current Hosted Smoke limits, not a claim about unpublished formal Case
+limits. Linux signal cancellation is required; unsupported platforms fail closed.
+
+Personal LongCat/DeepSeek Responses access is retained only for explicit development
+mode: pass --run-config with a JSON file containing {"mode":"development"}.
+Existing personal-provider credentials, endpoints and rate configuration still apply.
 
 EVIDENT_LEDGER optionally points to one persistent external ledger shared across
 smoke, pilots and evaluation. Default limit30CNY, peak no-cache input2/output8
@@ -39,7 +53,7 @@ the bytes or lines. The original stays intact and the model receives the reason.
 This is a conservative fragment guard, not proof of semantic completeness; large
 legitimate reductions may be rejected. Full-file editing semantics are unchanged.
 
-A Responses max_output_tokens interruption is metered and retried once as a fresh
+In personal development mode, a Responses max_output_tokens interruption is metered and retried once as a fresh
 complete response at the same output limit. Partial tool calls are never executed
 or appended to the conversation. Every transport attempt reserves budget first;
 unknown usage stays reserved. Persistent truncation stops as response_output_limit;
@@ -55,4 +69,5 @@ the replayed candidate hash, compares copied source contents, and verifies sourc
 name/version/architecture plus checksums and identities of binary artifacts.
 
 Run tests outside the submission: python -m unittest discover -s tests -q.
-No ready claim: official bb ready has not been executed.
+Official Hosted Smoke qualification must be checked against the exact uploaded
+ZIP; offline tests or historical versions do not establish this version's readiness.

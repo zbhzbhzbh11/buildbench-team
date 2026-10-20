@@ -161,8 +161,10 @@ def smoke(run,native):
     model_env=provider_environment(config,key)
     if model_env['EVIDENT_PROVIDER']=='longcat':env.pop('DEEPSEEK_API_KEY',None)
     env.update(model_env)
+    entry_config=root/'entrypoint-config.json'
+    save(entry_config,{'mode':'development','agent_timeout_seconds':1200,'model_timeout_seconds':600})
     with (run/'smoke-entrypoint.log').open('wb') as f:
-        proc=subprocess.run([sys.executable,'-m','src.main'],cwd=agent,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
+        proc=subprocess.run([sys.executable,'-m','src.main','--run-config',str(entry_config)],cwd=agent,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=1800)
     result=json.loads((root/'output/case-result.json').read_text(encoding='utf-8-sig'));protocol=json.loads((root/'output/agent-result.json').read_text(encoding='utf-8-sig'))
     actual=(root/'work/repo/message.py').read_text(encoding='utf-8-sig');compile(actual,'message.py','exec');ns={};exec(actual,ns)
     passed=proc.returncode==0 and result['model_status']=='completed' and ns['message']()=='Hello' and result['candidate_status']=='modified'

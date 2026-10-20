@@ -36,7 +36,7 @@ def specs(names=None):
 class AutoRepairClient:
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
-        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
+        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo,context.raw.get('patch_policy'))
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
         self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
                                   'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
@@ -78,6 +78,8 @@ class AutoRepairClient:
         for attempt in range(1,attempts+1):
             items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
                 'case_id':self.context.case_id,'source_arch':self.context.source_arch,'target_arch':self.context.target_arch,
+                'package_type':self.context.raw.get('package_type','deb'),'build_recipe':self.context.raw.get('build',{}).get('recipe'),
+                'patch_policy':self.context.raw.get('patch_policy'),
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.state.current(tree_hash(self.context.repo))},ensure_ascii=False)}]
             stagnant=0;force_finish=False;observations=set()
             for turn in range(self.max_rounds+1):
@@ -88,7 +90,7 @@ class AutoRepairClient:
                     calls=parse_response(response)
                 except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
                 except IncompleteResponse as e:status='model_error';reason=e.code;stop=True;break
-                except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
+                except Exception as e:status='model_error';reason=getattr(e,'safe_code',type(e).__name__);stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
                 finish=False;built=False;new_evidence=False
