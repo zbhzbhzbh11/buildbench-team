@@ -35,6 +35,14 @@ class OfficialEntrypoint(unittest.TestCase):
             self.assertIn(value,process.stdout)
         self.assertEqual(len(self.observed),3)
         self.assertEqual(receipt['modified_paths'],['source'])
+        diagnostics=[json.loads(line.split(' ',1)[1]) for line in process.stdout.splitlines()
+                     if line.startswith('[model-diagnostic] ')]
+        self.assertEqual([entry['http_call'] for entry in diagnostics],[1,2,3])
+        self.assertEqual([entry['status'] for entry in diagnostics],['completed','completed','failed'])
+        self.assertEqual(diagnostics[-1]['http_error_diagnostic']['code'],'upstream_incomplete_response')
+        self.assertEqual(diagnostics[-1]['request_phase'],'continuation')
+        self.assertEqual(diagnostics[0]['response_message']['tools'][0]['name'],'get_file_content_tool')
+        self.assertEqual(diagnostics[1]['response_message']['tools'][0]['name'],'modify_file_tool')
 
     def test_actual_entry_preserves_safe_http_failure_code(self):
         process,receipt=self.run_entry('401')
@@ -62,7 +70,9 @@ class OfficialEntrypoint(unittest.TestCase):
             def do_POST(self):
                 body=json.loads(self.rfile.read(int(self.headers['Content-Length'])));observed.append(body);turn=len(observed)
                 if owner.behavior in ('401','429','502') or owner.behavior in ('partial','late502') and turn==3:
-                    self.send_response(429 if owner.behavior=='partial' else 502 if owner.behavior=='late502' else int(owner.behavior));self.end_headers();return
+                    self.send_response(429 if owner.behavior=='partial' else 502 if owner.behavior=='late502' else int(owner.behavior))
+                    error=json.dumps({'error':{'code':'upstream_incomplete_response','message':SECRET}}).encode()
+                    self.send_header('Content-Length',str(len(error)));self.end_headers();self.wfile.write(error);return
                 if owner.behavior=='timeout':time.sleep(.6)
                 if turn==1:name,args='get_file_content_tool',{'file_path':'source'}
                 elif turn==2:name,args='modify_file_tool',{'file_path':'source','expected_hash':hashlib.sha256(b'before\n').hexdigest(),'new_content':'after\n'}

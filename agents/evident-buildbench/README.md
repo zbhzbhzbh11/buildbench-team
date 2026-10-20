@@ -1,4 +1,12 @@
-# EvidenT Build-Bench 0.1.6
+# EvidenT Build-Bench 0.1.7
+
+Adds per-request diagnostic metadata to stdout and trajectory: elapsed time,
+message field shapes and byte sizes, tool names and argument sizes, bounded
+HTTP error codes and request IDs. Raw source, messages, arguments, credentials
+and free-form server error text are not logged. Error bodies are read up to
+8193 bytes within the existing request deadline and a two-second diagnostic
+cap. Failures still stop without retries; repair strategy and model inputs
+are unchanged. This release diagnoses HTTP 502; it does not claim to fix it.
 
 Restores package-type and three-architecture guidance from the verified 0.2.5
 prompt while retaining the cross-architecture baseline repair loop and full-file

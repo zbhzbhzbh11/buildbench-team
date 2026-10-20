@@ -6,6 +6,8 @@ automatic retry, shared server conversation, or invented CNY accounting.
 import copy
 import json
 import pathlib
+import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +17,27 @@ from .provider import IncompleteResponse, parse_response
 from .deadline import Deadline
 
 CONFIG_KEYS=('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')
+
+
+def message_shape(message,tool_names):
+    """Metadata only: never copy message values, arguments, paths or call IDs."""
+    fields=('role','content','tool_calls','tool_call_id','reasoning_content','refusal')
+    size=lambda value:len(value.encode('utf-8')) if isinstance(value,str) else 0
+    calls=message.get('tool_calls')
+    result={'role':message.get('role') if message.get('role') in ('system','user','assistant','tool') else 'unknown',
+            'fields':[key for key in fields if key in message],
+            'unknown_field_count':len(set(message)-set(fields)),
+            'content_bytes':size(message.get('content')),
+            'reasoning_bytes':size(message.get('reasoning_content')),
+            'tool_call_count':len(calls) if isinstance(calls,list) else 0}
+    result['tools']=[]
+    for call in (calls if isinstance(calls,list) else [])[:8]:
+        function=call.get('function',{}) if isinstance(call,dict) else {}
+        if not isinstance(function,dict):continue
+        name=function.get('name')
+        result['tools'].append({'name':name if isinstance(name,str) and name in tool_names else 'unknown',
+                                'arguments_bytes':size(function.get('arguments'))})
+    return result
 
 
 class HostedModelError(RuntimeError):
@@ -85,7 +108,47 @@ class HostedChatProvider:
             'Authorization':'Bearer '+self.key,'Content-Type':'application/json','Accept-Encoding':'identity'})
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
         with self.deadline.guard(min(self.timeout,600)):
-            with opener.open(request,timeout=self.deadline.remaining(min(self.timeout,600))) as response:return json.loads(response.read())
+            try:
+                with opener.open(request,timeout=self.deadline.remaining(min(self.timeout,600))) as response:return json.loads(response.read())
+            except urllib.error.HTTPError as exc:
+                # Read within the original request timer, with a tighter diagnostic cap.
+                exc.safe_diagnostic=self.http_error_diagnostic(exc)
+                raise
+
+    def http_error_diagnostic(self,error):
+        def safe_atom(value):
+            if not isinstance(value,str) or self.key in value:return None
+            return value if re.fullmatch(r'[A-Za-z0-9_.:/-]{1,128}',value) else None
+        result={'request_ids':{}}
+        for name in ('x-request-id','request-id','x-correlation-id','traceparent'):
+            value=safe_atom((error.headers or {}).get(name))
+            if value:result['request_ids'][name]=value
+        try:
+            with self.deadline.guard(2):
+                body=error.read(8193)
+            result.update(body_read='completed',body_bytes_read=len(body),body_truncated=len(body)>8192)
+            try:parsed=json.loads(body) if len(body)<=8192 else None
+            except (ValueError,UnicodeError):parsed=None
+            result['body_format']='json' if isinstance(parsed,dict) else 'non_json_or_truncated'
+            detail=parsed.get('error',parsed) if isinstance(parsed,dict) else {}
+            if isinstance(detail,str):detail={'code':detail,'message':detail}
+            if isinstance(detail,dict):
+                for name in ('code','type','param'):
+                    value=safe_atom(detail.get(name))
+                    if value:result[name]=value
+                # Free-form messages may echo tokens/source. Emit only fixed categories.
+                message=detail.get('message')
+                if isinstance(message,str):
+                    lower=message.lower()
+                    result['message_categories']=[word for word in (
+                        'timeout','timed out','usage','incomplete','context','token limit',
+                        'tool','reasoning','invalid','rate limit','upstream','connection')
+                        if word in lower]
+        except Exception:
+            result['body_read']='unavailable'
+        finally:
+            error.close()
+        return result
 
     def request(self,items,tools,stage,force=None):
         if self.last_error:raise HostedModelError('hosted_previous_request_failed')
@@ -99,6 +162,11 @@ class HostedChatProvider:
         if len(raw)>16*1024*1024:raise ValueError('hosted_request_too_large')
         self.calls+=1;audit={'stage':stage,'protocol':'chat_completions','model_alias':self.model,'http_call':self.calls,
                             'request_body_bytes':len(raw),'cost_cny':None,'accounting':'platform_managed'}
+        tool_names={tool['name'] for tool in tools};started=time.monotonic()
+        audit.update(request_message_count=len(payload['messages']),
+                     request_messages=[message_shape(message,tool_names) for message in payload['messages'][-8:]],
+                     request_messages_omitted=max(0,len(payload['messages'])-8),
+                     request_phase='initial' if self.calls==1 else 'continuation')
         try:
             response=self.http(raw)
             choices=response.get('choices')
@@ -107,6 +175,7 @@ class HostedChatProvider:
             if reason not in ('stop','tool_calls'):raise IncompleteResponse('max_output_tokens' if reason=='length' else None)
             raw_message=choice.get('message')
             if not isinstance(raw_message,dict) or raw_message.get('role')!='assistant':raise ValueError('hosted_invalid_assistant')
+            audit['response_message']=message_shape(raw_message,tool_names)
             if raw_message.get('refusal'):raise IncompleteResponse(None)
             message=copy.deepcopy(raw_message)
             if message.get('content') is not None and not isinstance(message['content'],str):raise ValueError('hosted_invalid_content')
@@ -136,10 +205,14 @@ class HostedChatProvider:
             status=exc.code if isinstance(exc,urllib.error.HTTPError) else getattr(exc,'http_status',None)
             self.last_error={'error_type':type(exc).__name__,'http_status':status,
                              'error_code':'hosted_http_error' if isinstance(exc,urllib.error.HTTPError) else getattr(exc,'safe_code',type(exc).__name__)}
+            if isinstance(exc,urllib.error.HTTPError):
+                self.last_error['http_error_diagnostic']=getattr(exc,'safe_diagnostic',{'body_read':'not_captured'})
             audit.update(status='failed',failure_stage='model_access',**self.last_error)
             if isinstance(exc,urllib.error.HTTPError):raise HostedModelError('hosted_http_error',status) from None
             raise
         finally:
+            audit['elapsed_seconds']=round(time.monotonic()-started,3)
+            print('[model-diagnostic] '+json.dumps(audit,ensure_ascii=False),flush=True)
             self.trace.mkdir(parents=True,exist_ok=True)
             (self.trace/(uuid.uuid4().hex+'.json')).write_text(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
 
