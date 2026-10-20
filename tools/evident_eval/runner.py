@@ -197,6 +197,9 @@ def freeze(run,native,mode):
     save(run/'pending.json',{cid:{'status':'pending'} for cid in config['case_ids']})
     return config
 def run_cases(run,native,ids,pilot=False):
+    if json.loads((pathlib.Path(run)/'run-config.json').read_text(encoding='utf-8-sig')).get('controlled_runtime'):
+        from .controlled_runtime import run_cases as controlled_cases
+        return controlled_cases(run,native,ids,pilot=pilot)
     agent=snapshot(run,native);sys.path.insert(0,str(agent))
     from src.case_adapter import CaseContext
     from src.controller import AutoRepairClient

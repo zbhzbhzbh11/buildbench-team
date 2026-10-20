@@ -1,0 +1,17 @@
+# Current Agent controlled local evaluation
+
+This opt-in host path runs the staged Agent unchanged in explicit development mode. It does not alter prompts, editing rules, round counts or retries, and never calls the organizer model. The old fixed24 and its freezes stay independent.
+
+`tools.evident_eval.runner.run_cases` routes configurations with `controlled_runtime` to an independent Linux Agent process. Freeze the complete run-config.json, including the current host commit, Agent ZIP SHA, exact Case manifest/source archive and pinned local profile. The two configuration files must be identical. Use an isolated host checkout so report commits cannot change the execution HEAD.
+
+The controlled-runtime object requires `authorization_baseline` and `authorization_baseline_sha256`, `agent_total_seconds` (1200 or less), and `request_seconds` (600 or less). The fixed personal profile remains LongCat-2.0/Responses, 16000 output tokens, 30 rounds per attempt, 3 build feedback opportunities and the existing 2 retries. This evaluation retains the configured180-second request timeout: each complete request is limited by the smaller of that value,600, and remaining Agent time.
+
+The authorization baseline points to the existing100-CNY shared ledger, records the immutable prefix count and settled/unknown-reserved totals, and caps added settled plus unknown reservations at10CNY across the whole five-Case group. Every Case uses the same baseline. Before each request, one ledger lock covers both cumulative and group checks plus reservation append. Missing ledgers, changed prefixes or changed authorization SHA fail before requests. No default ledger is created. Unknown usage is retained.
+
+Agent wall time begins before independent process launch and includes initialization, model requests/retry waits, tools, synchronous host builds, source export and delivery. Linux signals enforce whole-request and Agent deadlines; a separate parent watchdog cancels descendants and workspace-owned containers. Cleanup is separate, recorded, and cannot extend repair time. Transport starts and completions, atomic trajectory checkpoints, first-edit time, feedback time and immutable process receipts are retained. Unsupported hosts fail closed.
+
+A normal result reuses the exact DSC and attachments exported within Agent time. The parent verifies their hashes and the clean unpacked tree, then builds that source in a separate workspace with the same pinned profile. It never gives this final result back to the exited Agent. Post-timeout recovery is explicitly salvage and cannot become timed success. Unchanged originals, model errors, cleanup errors, deadline expiry and failed exports do not count as timed repairs even if a later package build passes. Function/ABI review remains separate.
+
+Local controlled environments need actual unchanged-source reproduction of the relevant original failure before paid repair, plus a recorded image/compiler/dependency/resource snapshot. Reproduction supports this before/after experiment; it does not prove official environment equivalence or general calibration.
+
+Free validation for this change:14 controlled-runtime tests (including actual WSL process and Docker cancellation),53 tool tests passed with2 existing optional skips, and90 current Agent tests passed. Detailed RED/GREEN logs are outside Git in the independent controlled018 RISC-V five-Case result directory. No paid model or source Case build is part of those software tests.
