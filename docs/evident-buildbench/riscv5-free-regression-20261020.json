@@ -1,0 +1,410 @@
+{
+  "at_utc": "2026-10-20T13:55:35.887444+00:00",
+  "kind": "free offline experimental regression; no new scored Agent episodes",
+  "parent_commit": "851f4553f5becad6229574c72621eb1081ed9e60",
+  "freeze": {
+    "label": "0.1.8-derived experimental tool visibility and opt-in host candidate-first delivery",
+    "base_source_commit": "ade50d0923319daf6c87a8d30636b3d4442ef501",
+    "parent_report_commit": "851f4553f5becad6229574c72621eb1081ed9e60",
+    "base_ZIP_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+    "Agent_delivery_entries": [
+      {
+        "path": "README.md",
+        "sha256": "4264154b048b3135514d17153bc87b31afd61b1bbc36d1571e48317233c6c064",
+        "original_sha256": "4264154b048b3135514d17153bc87b31afd61b1bbc36d1571e48317233c6c064",
+        "changed": false
+      },
+      {
+        "path": "agent.yaml",
+        "sha256": "5505b8856842a89fb37ed454adca08fad00a8131b71508a9b9b771cb573aa190",
+        "original_sha256": "5505b8856842a89fb37ed454adca08fad00a8131b71508a9b9b771cb573aa190",
+        "changed": false
+      },
+      {
+        "path": "requirements.lock",
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+        "original_sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+        "changed": false
+      },
+      {
+        "path": "src/LICENSE",
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25",
+        "original_sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25",
+        "changed": false
+      },
+      {
+        "path": "src/__init__.py",
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+        "original_sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+        "changed": false
+      },
+      {
+        "path": "src/architecture.py",
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed",
+        "original_sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed",
+        "changed": false
+      },
+      {
+        "path": "src/budget.py",
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+        "original_sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+        "changed": false
+      },
+      {
+        "path": "src/case_adapter.py",
+        "sha256": "387507f66c53795b66d201b191e075e2128dd0cfbf5b3756906206fac99fa812",
+        "original_sha256": "387507f66c53795b66d201b191e075e2128dd0cfbf5b3756906206fac99fa812",
+        "changed": false
+      },
+      {
+        "path": "src/controller.py",
+        "sha256": "5434943933001e970bf9787c8312db4a3f9a93b872af73e3eea78274641017f2",
+        "original_sha256": "5434943933001e970bf9787c8312db4a3f9a93b872af73e3eea78274641017f2",
+        "changed": false
+      },
+      {
+        "path": "src/deadline.py",
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+        "original_sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+        "changed": false
+      },
+      {
+        "path": "src/debian_tools.py",
+        "sha256": "08f5318327bd4b6649ca7a9a9e23d2338319731cf9c5718676c4b86e510916a6",
+        "original_sha256": "08f5318327bd4b6649ca7a9a9e23d2338319731cf9c5718676c4b86e510916a6",
+        "changed": false
+      },
+      {
+        "path": "src/evidence.py",
+        "sha256": "6679667faea9eef5d74303e187600f4a242bdd569b1c0581b69aedf65ef226d2",
+        "original_sha256": "6679667faea9eef5d74303e187600f4a242bdd569b1c0581b69aedf65ef226d2",
+        "changed": false
+      },
+      {
+        "path": "src/feedback.py",
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+        "original_sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+        "changed": false
+      },
+      {
+        "path": "src/file_tools.py",
+        "sha256": "13d814fbc7b9350c007c1d4c278e18841db5a2652f11f58b970c4ffb4279a299",
+        "original_sha256": "34c2ef3671ea43ba2d32c9e6e74d0b703f332a1e61af425c937d558bbe4dfd01",
+        "changed": true
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "sha256": "d387e8082116d24885b8d74594f02f0300c3cc8369fbe1b2eab8de2c0b11a683",
+        "original_sha256": "d387e8082116d24885b8d74594f02f0300c3cc8369fbe1b2eab8de2c0b11a683",
+        "changed": false
+      },
+      {
+        "path": "src/main.py",
+        "sha256": "47eb1fe77b6a011379be46fe1a37755fdb5f1017145a15db88d65e8f46542edc",
+        "original_sha256": "47eb1fe77b6a011379be46fe1a37755fdb5f1017145a15db88d65e8f46542edc",
+        "changed": false
+      },
+      {
+        "path": "src/prompt.txt",
+        "sha256": "c11e602aa9f4d8508a0c7c84fce49992f94f1256aa6eeff3d836570e2c9559fa",
+        "original_sha256": "c11e602aa9f4d8508a0c7c84fce49992f94f1256aa6eeff3d836570e2c9559fa",
+        "changed": false
+      },
+      {
+        "path": "src/provider.py",
+        "sha256": "8c1f22840c629af4ed04c5dec99d225d4ab7ee780a49b202820a6c5ef6f65f08",
+        "original_sha256": "8c1f22840c629af4ed04c5dec99d225d4ab7ee780a49b202820a6c5ef6f65f08",
+        "changed": false
+      }
+    ],
+    "changed_Agent_entries": [
+      "src/file_tools.py"
+    ],
+    "controller_prompt_provider_unchanged": true,
+    "host_script_sha256": "a21ecfd628942265aa257ccafc644076fe2440b80133db56364c9bc1a4670a37",
+    "new_mode": {
+      "controlled_runtime": {
+        "delivery_policy": "candidate_first",
+        "agent_total_seconds": 1200
+      }
+    },
+    "old_mode": "default synchronous_feedback unchanged",
+    "evaluation_counts_changed": false,
+    "new_formal_Agent_episodes": 0,
+    "not_a_new_ready_or_official_baseline": true
+  },
+  "new_personal_model_calls": 0,
+  "new_official_calls_uploads_Smoke": 0,
+  "new_paid_cost_cny": "0",
+  "blis_historical_result": "timed_out; post-Agent salvage package passed; not timed success",
+  "unit_tests": {
+    "Agent": {
+      "run": 103,
+      "passed": 103
+    },
+    "tools": {
+      "run": 69,
+      "passed": 67,
+      "skipped_original_optional": 2
+    },
+    "controlled_runtime_subset": {
+      "run": 22,
+      "passed": 22,
+      "new": 8,
+      "old": 14
+    },
+    "success_trace_synthetic_subset": {
+      "run": 6,
+      "passed": 6
+    },
+    "file_visibility_new_subset": {
+      "run": 13,
+      "passed": 13
+    },
+    "counts_overlap_and_must_not_be_added": true
+  },
+  "davs2": {
+    "real_source_tests": 4,
+    "non_utf8_problem_files": 5,
+    "search_non_utf8_files_reported": 32,
+    "definition_found": "source/common/mc.cc:632",
+    "original_tree_unchanged": true,
+    "original_tree_hash": "12c9975041afd817ed9de5bb46e289c319da0333429671d6d1ef04875467a4e1",
+    "non_utf8_edit_policy": "explicit read-only; no encoding guessing or lossy writes",
+    "new_Agent_attempt": false,
+    "remaining_behavior_limit": "no new proof of edit/repair; forced-finish prose-only behavior not changed"
+  },
+  "candidate_first": {
+    "opt_in": true,
+    "default_path_unchanged": "synchronous_feedback",
+    "stops_at": "first verify of a modified candidate after verified source export",
+    "changes_development_feedback_conditions": true,
+    "old_scores_not_relabelled": true,
+    "preserved_proof": {
+      "agent_seconds": 0.7921156631782651,
+      "budget_seconds": 2,
+      "independent_final_seconds": 3.0046850899234414,
+      "dsc_sha256": "c9721334e5a49e87b107781c392457960f4bf0e31de2116ace75c92b8ee6f005",
+      "Agent_build_status": "unverified",
+      "acceptance_status": "success",
+      "fixture_only": true,
+      "real_dsc_export_unpack": true,
+      "real_model_calls": 0,
+      "real_package_builds": 0
+    }
+  },
+  "successful_replays": [
+    {
+      "case_id": "lp-noble-wlrctl-dce14ac1e8",
+      "requests": 3,
+      "tool_calls": 3,
+      "original_candidate_hash": "b2d5bceb29993a7e32d02ffbf52e6a5721a2c189d36359173db9a166349ddbb5",
+      "baseline_changed_requests_equal_after_controlled_path_normalization": true,
+      "baseline_changed_tools_exact_equal": true,
+      "baseline_changed_trajectory_exact_equal": true,
+      "baseline_changed_inventory_exact_equal": true
+    },
+    {
+      "case_id": "lp-noble-uhub-6d84782cad",
+      "requests": 7,
+      "tool_calls": 11,
+      "original_candidate_hash": "d63be42e972df9d9442a7c8e1d93a956dd6f7626c90d058fedfee1a1f51b1fc2",
+      "baseline_changed_requests_equal_after_controlled_path_normalization": true,
+      "baseline_changed_tools_exact_equal": true,
+      "baseline_changed_trajectory_exact_equal": true,
+      "baseline_changed_inventory_exact_equal": true
+    }
+  ],
+  "positive_replay_scope": "archived answer and exact-candidate feedback compatibility only, not newly generated repair or new build",
+  "ggml": {
+    "host_total_seconds": 227.9518141336739,
+    "host_within_240s": true,
+    "environment_scope": "controlled-local-only",
+    "official_environment": false,
+    "concurrency_difference": {
+      "old_full_baseline_DEB_BUILD_OPTIONS": "parallel=2",
+      "new_full_attempt_DEB_BUILD_OPTIONS": "parallel=1",
+      "docker_cpu_quota_unchanged": 2,
+      "make_job_count_is_not_shader_internal_slot_count": true
+    },
+    "docker_exit_code": 124,
+    "host_timeout": false,
+    "inner_status": "inner_deadline_or_interruption",
+    "full_build_exit_code": null,
+    "full_entrypoint_natural_exit": false,
+    "first_error": null,
+    "configure_start": {
+      "utc": "2026-10-20T13:46:32.739341+00:00",
+      "elapsed_seconds": 26.878949703648686,
+      "stage": "full-build",
+      "line": 18,
+      "text": "dh_auto_configure -- -DGGML_NATIVE=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DGGML_BUILD_NUMBER=0.9.8-2 -DGGML_BUILD_TESTS=ON -DGGML_BUILD_EXAMPLES=OFF -DGGML_INSTALL_TESTS=ON -DGGML_BACKEND_DL=ON -DGGML_BACKEND_DIR=/usr/lib/riscv64-linux-gnu/ggml/backends0 -DGGML_CPU_ALL_VARIANTS=ON -DGGML_BLAS=ON -DGGML_VULKAN=ON"
+    },
+    "make_j1_start": {
+      "utc": "2026-10-20T13:47:06.425654+00:00",
+      "elapsed_seconds": 60.566313695628196,
+      "stage": "full-build",
+      "line": 88,
+      "text": "\tcd obj-riscv64-linux-gnu && make -j1 INSTALL=\"install --strip-program=true\" VERBOSE=1"
+    },
+    "first_cpu_compiler_command": null,
+    "failure_exit_events": [],
+    "checks": {
+      "cmake_argv_exactly_equal_baseline": true,
+      "required_cache_flags_on": {
+        "GGML_BUILD_TESTS": true,
+        "GGML_CPU_ALL_VARIANTS": true,
+        "GGML_BLAS": true,
+        "GGML_VULKAN": true,
+        "GGML_BACKEND_DL": true,
+        "GGML_INSTALL_TESTS": true
+      },
+      "source_rules_unchanged": true,
+      "make_j1_observed": true,
+      "make_j2_or_j8_observed": false,
+      "same_cpu_error_observed": false,
+      "vulkan_helper_build_marker_observed": false,
+      "shader_source_command_count": 0,
+      "dh_auto_test_observed": false,
+      "installed_packages_match_baseline": true
+    },
+    "source_unchanged": true,
+    "installed_packages_unchanged": true,
+    "cpu_compiler_argv_equal_except_build_root": null,
+    "generated_cpu_flags_equal_except_build_root": true,
+    "generated_makefile2_graph_equal_except_build_root": true,
+    "container_removed": true,
+    "full_original_full_entrypoint_attempt": true,
+    "full_original_natural_negative_confirmed": false,
+    "full_case_acceptance": false,
+    "full_success_acceptance": false,
+    "candidate_acceptance": false,
+    "paid_ready": false
+  },
+  "independent_review": {
+    "verdict": "no_blocking_findings",
+    "findings": [],
+    "executions": [
+      {
+        "command": "WSL python3 -B -m unittest tools.evident_eval.tests.test_candidate_delivery tools.evident_eval.tests.test_success_trace_replay",
+        "exit_code": 0,
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "seconds": 10.287,
+        "notes": "Synthetic temporary fixture ledgers and provider transports only. Includes synthetic dpkg-source export/unpack test; no Case package build or model call."
+      },
+      {
+        "command": "WSL inline synthetic verified_delivery tamper checks",
+        "exit_code": 0,
+        "checks": 7,
+        "outcomes": [
+          "intact accepted",
+          "DSC tamper rejected",
+          "attachment tamper rejected",
+          "roundtrip tamper rejected",
+          "candidate tamper rejected",
+          "attachment symlink rejected",
+          "DSC symlink rejected"
+        ],
+        "notes": "Fresh temporary fixtures only; no network or build."
+      }
+    ]
+  },
+  "budget": {
+    "ledger_byte_unchanged": true,
+    "records": 3133,
+    "ledger_sha256": "af75048da20b83c5372094b3185c6bd50c63223b1128463fe5700781c57cbc34",
+    "settled_cny": "53.48196184",
+    "unknown_reserved_cny": "29.222300",
+    "old_unknown_preserved_cny": "27.067658",
+    "available_cny": "17.29573816",
+    "limit_cny": "100"
+  },
+  "stable_baseline_not_changed": true,
+  "stable_replacement_gate": "0.1.3 + LongCat original24 official package passes >=14/24, old successes individually explained; quality separate",
+  "next": {
+    "paid_calls_started_or_scheduled": false,
+    "possible_targeted_scope_if_later_authorized": [
+      "lp-noble-davs2-8fcc395af2",
+      "lp-noble-blis-a1eb50121a"
+    ],
+    "requires_new_freeze_and_live_budget_price_check": true,
+    "ggml": "full acceptance still blocked; no model until independently established; no more builds started this turn"
+  },
+  "evidence_root": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-controlled018-longcat-20261020T111326Z/free-regression-20261020",
+  "evidence_index": [
+    {
+      "path": "start.json",
+      "sha256": "66f80d271b9e2c873aae040eedbcacb39cd6443328d235f7f260c7b019785543"
+    },
+    {
+      "path": "freeze.json",
+      "sha256": "52a92d8e064096c6b51828a100fd6a8e38d1e198b62e9b4d15bfdfc27ae8d997"
+    },
+    {
+      "path": "file-tools/summary.json",
+      "sha256": "902f335d3398c9702bbca50336b4c335679d7977fb3ef2a001b31453e7b8c890"
+    },
+    {
+      "path": "file-tools/red-unittest.log",
+      "sha256": "2a5e7d9e3cc00dd2e7b33fd0dde7f19aa7dd6375b3f05010ba9b5e4d6de5b60c"
+    },
+    {
+      "path": "file-tools/green-unittest.log",
+      "sha256": "bab39ff7217a4e1121bb88c4f370af600ad5dede485e0560c305ea77d9c85a8b"
+    },
+    {
+      "path": "file-tools/red-real-source.json",
+      "sha256": "4847e6c5faf64a6f1559dc20a5affef0b50bac4b890471f54eb0fe39a42faebd"
+    },
+    {
+      "path": "file-tools/green-real-source.json",
+      "sha256": "3408d0b0517743144995e7a980b8124916de90a37ff07124426047a7896501c9"
+    },
+    {
+      "path": "file-tools/green-full-suite.log",
+      "sha256": "a5f3fc78ecabee8aae532f05f20252d9911f8f3665db14b5028884fa1e49c122"
+    },
+    {
+      "path": "candidate-delivery-red.log",
+      "sha256": "7da8ff12a690c22de76b3c5d0ffdbaff246d431f6ea094521f11f24c47870636"
+    },
+    {
+      "path": "runtime-regression.log",
+      "sha256": "9ba36222bf8c97c8065b16a1ae1a13feaa2b812a9a80565535bc39c9d438d4f9"
+    },
+    {
+      "path": "tools-suite.log",
+      "sha256": "8178e5c56a2edb84918f97ba9fcb549f7520106425bc0c40a7f8fa5823ac55f7"
+    },
+    {
+      "path": "candidate-delivery-proof.json",
+      "sha256": "40c55e012d270cf26ac673307129faf7e30f86eaad3b7ba84135066661402feb"
+    },
+    {
+      "path": "positive-replay/comparison-summary.json",
+      "sha256": "71d6f54e6352a327d75afb1b2a97c47e7b4cad150fc5c2ab8e62fa9843f18ed2"
+    },
+    {
+      "path": "ggml/full-j1-summary.json",
+      "sha256": "9ace471d4411ac8ed890c32a8140949518b0ef7da325ac11a084eda6739e9575"
+    },
+    {
+      "path": "ggml/方案与验收边界.md",
+      "sha256": "82370aadec1ebcdd56bd81b52ff1cbf3fc0f202c7a529fcadf37c27527e6b757"
+    },
+    {
+      "path": "ggml/prior-evidence-verification.json",
+      "sha256": "ca336b89cf49764a9c7aa79bf472bcfea5c4d7c58218c9dae95c62c94125fdf0"
+    },
+    {
+      "path": "ggml/full-experiment-output-verification.json",
+      "sha256": "d482eb667a8a61b4d8cf10f55e7580540c102a7e7f3c0d9cb2551e45dec8d917"
+    },
+    {
+      "path": "independent-review.json",
+      "sha256": "45cc4339dfe93c42cfbceeac2c36529f7317619fa065ef690afe7be73880527f"
+    }
+  ]
+}

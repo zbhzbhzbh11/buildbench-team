@@ -35,6 +35,12 @@ class RequestExpired(TimeoutError):
     pass
 
 
+class CandidateSaved(BaseException):
+    """Operational stop: do not let the Controller turn this into another attempt."""
+    def __init__(self, delivery, seconds):
+        self.delivery, self.seconds = delivery, seconds
+
+
 def _read(path):
     return json.loads(pathlib.Path(path).read_text(encoding='utf-8-sig'))
 
@@ -221,6 +227,26 @@ def _builder(workspace, case, run, config):
     return Builder(workspace, case, run, environment=profile)
 
 
+def _export_candidate(workspace, config):
+    """Source identity only; this function never grants build acceptance."""
+    out = workspace/'output'
+    exporter = config['controlled_runtime'].get('exporter')
+    if exporter:
+        export = _callable(exporter)
+    else:
+        from .source import export_worktree
+        export = export_worktree
+    try:
+        delivery = export(workspace, out/'agent-delivery')
+        if delivery.get('status') == 'verified':
+            from .source import inventory
+            delivery['roundtrip_inventory_sha256'] = hashlib.sha256(
+                json.dumps(inventory(out/'agent-delivery/roundtrip'), sort_keys=True).encode()).hexdigest()
+        return delivery
+    except Exception as exc:
+        return {'status': 'failed', 'reason': type(exc).__name__}
+
+
 def execute(job, secret):
     """Child only: current staged classes, operational wrappers only."""
     ws = pathlib.Path(job['workspace']); out = ws/'output'; cfg = job['config']
@@ -309,27 +335,35 @@ def execute(job, secret):
                     checkpoint()
             def verify():
                 deadline.remaining()
+                if cfg['controlled_runtime'].get('delivery_policy', 'synchronous_feedback') == 'candidate_first':
+                    candidate = tree_hash(context.repo)
+                    if candidate == client.initial_hash:
+                        from src.feedback import unavailable
+                        return {**unavailable(candidate), 'reason': 'no_modified_candidate_to_deliver'}
+                    delivery = _export_candidate(ws, cfg)
+                    deadline.remaining()
+                    raise CandidateSaved(delivery, time.monotonic()-job['started_monotonic'])
                 with deadline.guard():
                     return original_verify()
             provider.request, client.dispatch, client.verify = request, dispatch, verify
             result = client.run()
             deadline.remaining(); checkpoint()
-            exporter = cfg['controlled_runtime'].get('exporter')
-            if exporter:
-                export = _callable(exporter)
-            else:
-                from .source import export_worktree
-                export = export_worktree
-            try:
-                result['agent_delivery'] = export(ws, out/'agent-delivery')
-                roundtrip = out/'agent-delivery/roundtrip'
-                if result['agent_delivery'].get('status') == 'verified':
-                    from .source import inventory
-                    result['agent_delivery']['roundtrip_inventory_sha256'] = hashlib.sha256(
-                        json.dumps(inventory(roundtrip), sort_keys=True).encode()).hexdigest()
-            except Exception as exc:
-                result['agent_delivery'] = {'status': 'failed', 'reason': type(exc).__name__}
+            result['agent_delivery'] = _export_candidate(ws, cfg)
             deadline.remaining(); result['delivery_completed_seconds'] = time.monotonic()-job['started_monotonic']
+    except CandidateSaved as saved:
+        verified = saved.delivery.get('status') == 'verified'
+        result = {'model_status': 'completed' if verified else 'delivery_error',
+            'stop_reason': 'candidate_saved_for_independent_acceptance' if verified else 'candidate_source_export_failed',
+            'build_status': 'unverified', 'agent_delivery': saved.delivery,
+            'delivery_completed_seconds': saved.seconds, 'controller_returned': False,
+            'delivery_policy': 'candidate_first',
+            'independent_acceptance_status': 'pending' if verified else 'not_ready'}
+        client.events.append({'operational_event': 'candidate_delivery_stop',
+            'source_delivery_status': saved.delivery.get('status'), 'build_status': 'unverified',
+            'candidate_hash': tree_hash(context.repo)})
+        save(out/'trajectory.json', client.events)
+        save(out/'evidence-state.json', client.state.current(tree_hash(context.repo)))
+        save(out/'candidate-delivery-status.json', result)
     except AgentExpired:
         result = {'model_status': 'timed_out', 'stop_reason': 'agent_deadline', 'build_status': 'unverified'}
     except Exception as exc:
@@ -358,6 +392,8 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
         raise ValueError('invalid_agent_total_seconds')
     if config['provider']['name'] != 'longcat' or config['mode'] != 'development':
         raise ValueError('controlled_personal_longcat_development_required')
+    if control.get('delivery_policy', 'synchronous_feedback') not in ('synchronous_feedback', 'candidate_first'):
+        raise ValueError('invalid_delivery_policy')
     if (ws/'agent-process-start.json').exists():
         raise ValueError('preserve_existing_agent_episode')
     if secret is None:
@@ -445,7 +481,8 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
         save(trajectory, _read(checkpoint) if checkpoint.exists() else [])
         recovered = True
     result['trajectory_recovery'] = {'recovered_from_checkpoint': recovered,
-        'complete_history': not recovered and not receipt['watchdog_timeout'] and result['model_status'] != 'timed_out',
+        'complete_history': not recovered and not receipt['watchdog_timeout'] and result['model_status'] != 'timed_out'
+                            and result.get('controller_returned', True),
         'scope': 'only observed completed outputs/tools; an interrupted in-flight tool result is not invented'}
     observations = ws/'output/transport-observations.jsonl'; events = []
     if observations.exists():
@@ -568,6 +605,12 @@ def run_cases(run, native, ids, pilot=False):
             result['package_build_status'] = 'source_export_failed'
         result['independent_final_acceptance_seconds'] = time.monotonic()-started
         result['independent_acceptance_after_agent_exit'] = started >= result['agent_process']['exited_monotonic']
+        result['independent_acceptance_status'] = result.get('final_acceptance', {}).get('status', 'not_ready')
+        save(ws/'output/independent-acceptance-result.json', {
+            'status': result['independent_acceptance_status'],
+            'seconds': result['independent_final_acceptance_seconds'],
+            'after_agent_exit': result['independent_acceptance_after_agent_exit'],
+            'dsc_sha256': export.get('dsc_sha256'), 'candidate_hash': result['candidate_hash']})
         result['timed_repair_success'] = bool(result['model_status'] in ('completed', 'build_verified', 'build_failed')
             and result['agent_delivery'].get('status') == 'verified' and not result['agent_process']['watchdog_timeout']
             and not result['agent_process']['cleanup_error']
