@@ -1,0 +1,341 @@
+{
+  "at_utc": "2026-10-20T14:41:32.773664+00:00",
+  "scope": "two independent fresh Agent episodes, controlled local targets, candidate_first development",
+  "run_dir": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z",
+  "host_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+  "Agent_source_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+  "base_Agent_commit": "ade50d0923319daf6c87a8d30636b3d4442ef501",
+  "Agent_variant": "0.1.8-derived; not original0.1.8 ZIP or stable baseline",
+  "Agent_ZIP_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+  "delivery_policy": "candidate_first",
+  "Agent_total_seconds": 1200,
+  "request_wall_limit": "min(180 configured,600 authorized,remaining Agent)",
+  "independent_build_seconds": 1800,
+  "original_precheck": "reused exact-identity valid natural failures",
+  "model": {
+    "at_utc": "2026-10-20T14:04:01.205571+00:00",
+    "provider": "personal LongCat",
+    "model": "LongCat-2.0",
+    "protocol": "responses",
+    "endpoint": "https://api.longcat.chat/openai/v1/responses",
+    "reasoning": {
+      "effort": "none"
+    },
+    "stream": false,
+    "max_output_tokens": 16000,
+    "transport_retries": 2,
+    "rates_cny_per_million": {
+      "uncached_input": "2",
+      "cached_input": "0.04",
+      "output": "8"
+    },
+    "official_pricing_verified_url": "https://longcat.chat/platform/docs/pricing/longcat-2.0",
+    "official_API_verified_url": "https://longcat.chat/platform/docs/api/responses",
+    "pricing_note": "limited-time posted price, billing platform authoritative; usage-unknown reservations retained",
+    "configured_credential_source": "existing api-key-new.dpapi via Windows DPAPI, stdin only",
+    "new_model_probe_sent": false,
+    "official_provider_disabled": true
+  },
+  "sampling": "temperature/top_p not explicitly sent; no inferred defaults",
+  "cases": [
+    {
+      "case_id": "lp-noble-davs2-8fcc395af2",
+      "name": "davs2",
+      "version": "1.6-1build1",
+      "direction": "RISC-V → ARM64",
+      "history": {
+        "model_status": "stalled",
+        "stop_reason": "legal_finish_not_returned",
+        "agent_seconds": 204.35242099827155,
+        "first_edit_seconds": null,
+        "synchronous_build_seconds": 0,
+        "final_acceptance_seconds": 69.4493246441707,
+        "model_rounds": 31,
+        "http_requests": 33,
+        "settled_cny": "0.42219344",
+        "unsettled_cny": "1.187542",
+        "package_build": "build_failed",
+        "timed_repair_success": false,
+        "agent_delivery_status": "verified",
+        "quality": "not_applicable_build_failed_or_no_repair"
+      },
+      "original_tree_sha256": "12c9975041afd817ed9de5bb46e289c319da0333429671d6d1ef04875467a4e1",
+      "candidate_tree_sha256": "72a5a0e805eb96f6a38e5d7aafb3f98192455ca9da1c81dbe9c8f500af65a84c",
+      "changed_paths": [
+        "build/linux/Makefile"
+      ],
+      "source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/episodes/targeted-riscv2/lp-noble-davs2-8fcc395af2/output/agent-delivery/davs2_1.6-1build1.dsc",
+        "dsc_sha256": "6ebfd053c4e86686d047b2843a106edb42bbf056fad6421424b15c584ac6d48d",
+        "source_files": [
+          {
+            "name": "davs2_1.6.orig.tar.gz",
+            "bytes": 531443,
+            "sha256": "de93800f016cbaf08cb40184a8069050dc625da5240a528155137052d1cf81c8"
+          },
+          {
+            "name": "davs2_1.6-1build1.debian.tar.xz",
+            "bytes": 10544,
+            "sha256": "ceeb27cd1a6c8e06edaed29b6322a5fa0ad6b79cc8dfd23cf11feb129ea4f6a1"
+          }
+        ],
+        "identity": {
+          "Source": "davs2",
+          "Version": "1.6-1build1"
+        },
+        "candidate_hash": "72a5a0e805eb96f6a38e5d7aafb3f98192455ca9da1c81dbe9c8f500af65a84c",
+        "metadata_changes": [
+          "debian/patches/debian-changes-1.6-1build1",
+          "debian/patches/series"
+        ],
+        "tree_files": 134,
+        "roundtrip_inventory_sha256": "5b26763c460ac61307c6068dcf73addd7bae1eda1d210d02716d7569b0c390a2",
+        "source_origin": "agent_budget_delivery"
+      },
+      "original_bundle_sha256": "fa16339ae4736ce9f77df28e19b6caecc9dc1bdc81176823f1a216502400c914",
+      "environment": {
+        "aarch64": {
+          "image": "sha256:b1fb371801e7abb40132c8f28e2dd2ad70477e8d1ef1b464454ab7f2efc848cf",
+          "architecture": "aarch64",
+          "distribution": "ubuntu",
+          "release": "24.04",
+          "series": "noble",
+          "network": "none",
+          "timeout_seconds": 1800
+        }
+      },
+      "Agent_seconds": 213.37261048564687,
+      "first_edit_seconds": 145.1415942418389,
+      "model_rounds": 16,
+      "HTTP_requests": 16,
+      "HTTP_errors": 0,
+      "stop_reason": "candidate_saved_for_independent_acceptance",
+      "controller_returned": false,
+      "complete_history": false,
+      "synchronous_feedback_seconds": 0,
+      "independent_acceptance_seconds": 132.7396090729162,
+      "package_build_seconds": 132.525,
+      "package_build": "succeeded",
+      "artifact_count": 5,
+      "timed_package_repair_success": true,
+      "targeted_effective_repair": true,
+      "quality_status": "passed_targeted_checks_including_one_public_sample_with_limits",
+      "quality_limits": [
+        "One public 8-bit YUV420 random-access stream with 100 frames and one decoder thread is not full codec/conformance approval.",
+        "No 10-bit, multi-thread real-stream, performance, or cross-architecture frame equivalence validation.",
+        "No reference YUV file or independent RD19.2 decode; independently calculated candidate whole-output MD5 matches the published upstream golden reconstruction checksum.",
+        "Real bitstream was decoded by the statically linked CLI; the separate public shared library was dynamically linked and exercised only for lifecycle/bad-packet checks.",
+        "No original RISC-V rebuild, installation/autopkgtest, complete ABI, or full maintainer-script validation.",
+        "HAVE_NEON stays defined but no ARM64 optimized decoder objects exist in this input; checked artifact uses generic C paths.",
+        "Local controlled results do not establish official competition environment or acceptance equivalence."
+      ],
+      "full_ABI_approval": false,
+      "official_status": "not_submitted",
+      "settled_cny": "0.39756608",
+      "unknown_cny": "0",
+      "evidence": {
+        "candidate": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/candidates/lp-noble-davs2-8fcc395af2/evidence-index.json",
+          "sha256": "9537d56673040c45f680ed3c8e2f7443b45442f90073ce40d8f188892b802a2f"
+        },
+        "quality": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/davs2/quality-summary.json",
+          "sha256": "9da05ff1d464fbe1bc97916aeff8173117d6512096179eaf2ae2633a5d00829d"
+        },
+        "episode": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/episodes/lp-noble-davs2-8fcc395af2/targeted-riscv2-results.json",
+          "sha256": "461075cc3200fd5827abcc83cbf04ab98e2e2b8dee9eb66d9458cc0fdcfd105c"
+        }
+      }
+    },
+    {
+      "case_id": "lp-noble-blis-a1eb50121a",
+      "name": "blis",
+      "version": "0.9.0-1build1",
+      "direction": "RISC-V → x86_64",
+      "history": {
+        "model_status": "timed_out",
+        "stop_reason": "agent_deadline",
+        "agent_seconds": 1200.01424475573,
+        "first_edit_seconds": 328.05542374169454,
+        "synchronous_build_seconds": 799.7477943678387,
+        "final_acceptance_seconds": 1117.0353798200376,
+        "model_rounds": 16,
+        "http_requests": 18,
+        "settled_cny": "0.28976584",
+        "unsettled_cny": "0.967100",
+        "package_build": "succeeded",
+        "timed_repair_success": false,
+        "agent_delivery_status": "not_delivered_by_agent",
+        "quality": "passed_targeted_checks_with_limitations"
+      },
+      "original_tree_sha256": "0fb69c615f95b0269d55fa3fb7de31bc1e3673c5b749e422e445e9241960f504",
+      "candidate_tree_sha256": "ad2bafb9b9cb7d7e9430d33dbfd29c9dcff41c4618e38cb5522e53d56ebfcd85",
+      "changed_paths": [
+        "debian/rules"
+      ],
+      "source_export": {
+        "status": "verified",
+        "dsc": "/home/han/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/episodes/targeted-riscv2/lp-noble-blis-a1eb50121a/output/agent-delivery/blis_0.9.0-1build1.dsc",
+        "dsc_sha256": "b4924e38d60d3826c5b2e3f2bffc027e85731eb8ccb0d534185d4acca5798bc7",
+        "source_files": [
+          {
+            "name": "blis_0.9.0.orig.tar.gz",
+            "bytes": 15078619,
+            "sha256": "1135f664be7355427b91025075562805cdc6cc730d3173f83533b2c5dcc2f308"
+          },
+          {
+            "name": "blis_0.9.0-1build1.debian.tar.xz",
+            "bytes": 14796,
+            "sha256": "2d209c0c7b2b14271dd26b2615694c8ba837915d9c511c610f834b6bd916da34"
+          }
+        ],
+        "identity": {
+          "Source": "blis",
+          "Version": "0.9.0-1build1"
+        },
+        "candidate_hash": "ad2bafb9b9cb7d7e9430d33dbfd29c9dcff41c4618e38cb5522e53d56ebfcd85",
+        "metadata_changes": [],
+        "tree_files": 2269,
+        "roundtrip_inventory_sha256": "ad2bafb9b9cb7d7e9430d33dbfd29c9dcff41c4618e38cb5522e53d56ebfcd85",
+        "source_origin": "agent_budget_delivery"
+      },
+      "original_bundle_sha256": "d55a7f649515e69d2385875c9bea0884ee87bf2d40783db15e2c8092f5341344",
+      "environment": {
+        "x86_64": {
+          "image": "sha256:b813dbf996246947468acf66d585b2ea349e2daaf4dab79b9fd2b5baff5cf071",
+          "architecture": "x86_64",
+          "distribution": "ubuntu",
+          "release": "24.04",
+          "series": "noble",
+          "network": "none",
+          "timeout_seconds": 1800
+        }
+      },
+      "Agent_seconds": 196.10381610691547,
+      "first_edit_seconds": 111.64566502673551,
+      "model_rounds": 11,
+      "HTTP_requests": 11,
+      "HTTP_errors": 0,
+      "stop_reason": "candidate_saved_for_independent_acceptance",
+      "controller_returned": false,
+      "complete_history": false,
+      "synchronous_feedback_seconds": 0,
+      "independent_acceptance_seconds": 1085.2344844290055,
+      "package_build_seconds": 1083.401,
+      "package_build": "succeeded",
+      "artifact_count": 22,
+      "timed_package_repair_success": true,
+      "targeted_effective_repair": true,
+      "quality_status": "passed_targeted_checks_with_limitations",
+      "quality_limits": [
+        "Global removal of frame-pointer flags is broader than affected assembly objects; profiling/stack-unwinding behavior was not regressed.",
+        "Original make check ignores checker nonzero status; this conclusion therefore uses all 78 raw completed outputs plus checker messages, not package exit alone.",
+        "Targeted symbols/API/numeric samples do not establish complete ABI, full numerical correctness, concurrency or performance.",
+        "No original RISC-V package regression, installation/autopkgtest or full maintainer-script checks.",
+        "Old salvage differs only in comments but is a distinct candidate/DSC identity; its successful tests are not substituted for this run.",
+        "This controlled local image does not establish official environment or acceptance equivalence."
+      ],
+      "full_ABI_approval": false,
+      "official_status": "not_submitted",
+      "settled_cny": "0.30647880",
+      "unknown_cny": "0",
+      "evidence": {
+        "candidate": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/candidates/lp-noble-blis-a1eb50121a/evidence-index.json",
+          "sha256": "7eedf8f070e06525fa875c6fa378c34a4640c3eaf7ff4b2e61198bf1ef87e444"
+        },
+        "quality": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/blis/quality-summary.json",
+          "sha256": "e047302040132e84d4397304b0252c05feafc62f232c2bd1df4ea7e35f963b3a"
+        },
+        "episode": {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/episodes/lp-noble-blis-a1eb50121a/targeted-riscv2-results.json",
+          "sha256": "cedeb4b47b9a2b40d4e9ea199c85aa747d246dfc29a3d07e8586fd3c85227c14"
+        }
+      }
+    }
+  ],
+  "counts": {
+    "planned": 2,
+    "Agent_episodes": 2,
+    "terminal": 2,
+    "HTTP_requests": 27,
+    "HTTP_errors": 0,
+    "package_pass": 2,
+    "in_budget_modified_delivery": 2,
+    "targeted_effective_repair": 2,
+    "Agent_timeout": 0,
+    "unmodified": 0,
+    "delivery_error": 0,
+    "unrun": 0
+  },
+  "budget": {
+    "baseline_settled_cny": "53.48196184",
+    "baseline_reserved_cny": "29.222300",
+    "prefix_exactly_preserved": true,
+    "all_prior_unknown_reservations_preserved": true,
+    "new_settled_cny": "0.70404488",
+    "new_reserved_including_inflight_cny": "0",
+    "total_settled_cny": "54.18600672",
+    "total_reserved_cny": "29.222300",
+    "total_committed_cny": "83.40830672"
+  },
+  "budget_available_cny": "16.59169328",
+  "group_cap_cny": "5",
+  "cumulative_cap_cny": "100",
+  "historical_blis_remains_timed_out": true,
+  "historical_results_not_combined": true,
+  "stable_baseline_not_replaced": true,
+  "ggml_paid_ready": false,
+  "no_more_paid_episodes": true,
+  "no_official_calls_uploads_Smoke": true,
+  "code_changes_this_round": [],
+  "evidence": {
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/freeze.json",
+      "sha256": "42bb4740cbac477c5b52bb1c39ca1c8ace5fae223e6f4008e4c3dc31ad172f91"
+    },
+    "terminal_audit": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/offline-preflight/final-audit.json",
+      "sha256": "ebc3fd3ae107b1b1458f70b4f2b53d6e4723471e9aefdf99adcd265bab74542f"
+    },
+    "actual_model_shape": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/offline-preflight/actual-model-request-shape.json",
+      "sha256": "df1d2b34cafa7a1db8ff53789bce63ecec251edfda443a165d0538f88a353558"
+    },
+    "trajectory_review": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/offline-preflight/trajectory-review.json",
+      "sha256": "ae0eccc5b635948987ce4a1b58c87899407ca1d28cb1d9faca5b6367a0fc7327"
+    },
+    "original_material_preflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/offline-preflight/preflight.json",
+      "sha256": "344d810341c4e6e1f917df70e4797eab5c0216e6c9346bbab5288bb5ddfdac60"
+    },
+    "worker_ended": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/worker-ended.json",
+      "sha256": "ad6b0bc72cf92c6aba6b2ba059c50498e8f801805278485c6524f9f54cde9b77"
+    },
+    "candidate_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/candidate-archive-index.json",
+      "sha256": "1901f776ae97f5de8c9b911869f022d7057477a876c9bdf094b672114f301c3c"
+    },
+    "blis_tests": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/blis/original-tests-review.json",
+      "sha256": "bba9d35726b5b759593ef48612cca978678ef157c1fb1589addb5fdf7c1a3fc2"
+    },
+    "blis_payload": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/blis-artifact-check-receipt.json",
+      "sha256": "4da2d974a0432c35f4e029c7e5752ab4b4e7b9e8f33522385bcb526bdd653e8d"
+    },
+    "davs2_decode": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/davs2/real-decode-receipt.json",
+      "sha256": "12cb0f85c75106152668deb0983208f808974a4e6930b515b1ee7fc509386e37"
+    },
+    "davs2_fixture": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv2-candidatefirst-12f158d-longcat-20261020T140041Z/quality/davs2/sample-materials/provenance.json",
+      "sha256": "266f43dd87f3c9b11df6ec4a5db69bf52ac158e6cd002bd0d83645290a994b84"
+    }
+  }
+}
