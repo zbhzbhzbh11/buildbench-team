@@ -110,10 +110,23 @@ class BuildHistory:
         return {k: sorted(set(v)) for k, v in result.items()}
 
     @staticmethod
-    def _view(row, query, show_methods):
+    def _view(row, query, show_methods, bounded=True):
+        truncated = []
+        def clip(value, size, field):
+            value = str(value or '')
+            if bounded and len(value) > size:
+                truncated.append(field)
+                return value[:size]
+            return value
+        def take(values, size, field):
+            if bounded and len(values) > size:
+                truncated.append(field)
+                return values[:size]
+            return values
         methods, candidates = [], []
         if show_methods:
-            for method in row['methods']:
+            for index, method in enumerate(row['methods']):
+                prefix = 'methods[%d]' % index
                 evidence = [e for e in method.get('evidence', []) if isinstance(e, dict)
                             and isinstance(e.get('url'), str) and e['url'].startswith(('http://', 'https://'))
                             and isinstance(e.get('quote'), str) and e['quote'].strip()]
@@ -121,38 +134,88 @@ class BuildHistory:
                              and method.get('effect_status') in FEEDBACK_STATUSES and bool(evidence))
                 evidence.sort(key=lambda e: ('反馈' not in str(e.get('kind', '')),
                     not bool(re.search(r'succeed|worked|resolved|成功|有效|解决', e['quote'], re.I))))
-                value = {'action': str(method.get('action', ''))[:500], 'scope': str(method.get('scope', ''))[:350],
-                         'effect_status': str(method.get('effect_status', '未验证'))[:100],
-                         'result': str(method.get('result', ''))[:250], 'historical_effect_confirmed': confirmed,
+                value = {'action': clip(method.get('action'), 500, prefix + '.action'),
+                         'scope': clip(method.get('scope'), 350, prefix + '.scope'),
+                         'effect_status': clip(method.get('effect_status', '未验证'), 100, prefix + '.effect_status'),
+                         'result': clip(method.get('result'), 250, prefix + '.result'), 'historical_effect_confirmed': confirmed,
                          'current_repair_verified': False, 'independent_reproduction': '未复现',
-                         'evidence': [{'url': e['url'], 'kind': str(e.get('kind', ''))[:80], 'quote': e['quote'][:350]}
-                                      for e in evidence[:2]], 'evidence_count': len(evidence)}
+                         'evidence': [{'url': e['url'], 'kind': clip(e.get('kind'), 80, prefix + '.evidence.kind'),
+                                       'quote': clip(e['quote'], 350, prefix + '.evidence.quote')}
+                                      for e in take(evidence, 2, prefix + '.evidence')], 'evidence_count': len(evidence)}
                 (methods if confirmed else candidates).append(value)
         log = diagnostic(row.get('error_log'))
         applicability = row.get('applicability') or {}
-        applicability = ({str(k)[:80]: ({'value': str(v.get('value', ''))[:250],
-                            'status': str(v.get('status', ''))[:60], 'note': str(v.get('note', ''))[:150]}
-                            if isinstance(v, dict) else str(v)[:350])
-                          for k, v in list(applicability.items())[:4]}
-                         if isinstance(applicability, dict) else {'note': str(applicability)[:500]})
+        if bounded and isinstance(applicability, dict):
+            projected = {}
+            for k, v in take(list(applicability.items()), 4, 'applicability'):
+                key = clip(k, 80, 'applicability.key')
+                if isinstance(v, dict):
+                    if set(v) - {'value', 'status', 'note'}:
+                        truncated.append('applicability.' + key)
+                    projected[key] = {name: clip(v.get(name), size, 'applicability.' + key + '.' + name)
+                                      for name, size in (('value', 250), ('status', 60), ('note', 150))}
+                else:
+                    projected[key] = clip(v, 350, 'applicability.' + key)
+            applicability = projected
+        elif not isinstance(applicability, dict):
+            applicability = {'note': clip(applicability, 500, 'applicability')}
         view = {'id': row['id'], 'package_name': row.get('package_name', ''),
-                'title': diagnostic(row.get('title'))[:350], 'stage': str(row.get('stage', ''))[:120],
-                'domain': row['domain'], 'category': str(row.get('category', ''))[:150],
+                'title': clip(diagnostic(row.get('title')), 350, 'title'), 'stage': clip(row.get('stage'), 120, 'stage'),
+                'domain': row['domain'], 'category': clip(row.get('category'), 150, 'category'),
                 'source_url': row['source_url'], 'source_identity_confirmed': True,
-                'source_identity_scope': str(row.get('source_identity_scope', ''))[:350],
+                'source_identity_scope': clip(row.get('source_identity_scope'), 350, 'source_identity_scope'),
                 'source_record_sha256': row.get('source_record_sha256'), 'selected': row.get('selected') is True,
-                'log_excerpt': excerpt(log, query, size=1000), 'log_truncated': len(log) > 1000,
-                'log_evidence': [{'url': e.get('url'), 'quote': diagnostic(e.get('quote'))[:350]}
-                                 for e in row.get('log_evidence', [])[:2] if isinstance(e, dict)],
-                'root_cause': str(row.get('root_cause') or '')[:450] if show_methods else None,
+                'log_excerpt': excerpt(log, query, size=1000) if bounded else log, 'log_truncated': bounded and len(log) > 1000,
+                'log_evidence': [{'url': e.get('url'), 'quote': clip(diagnostic(e.get('quote')), 350, 'log_evidence.quote')}
+                                 for e in take(row.get('log_evidence', []), 2, 'log_evidence') if isinstance(e, dict)],
+                'root_cause': clip(row.get('root_cause'), 450, 'root_cause') if show_methods else None,
                 'applicability': applicability,
-                'methods': methods[:1], 'candidate_methods': candidates[:1],
+                'methods': take(methods, 1, 'methods'), 'candidate_methods': take(candidates, 1, 'candidate_methods'),
                 'method_counts': {'confirmed': len(methods), 'candidate': len(candidates)},
                 'methods_hidden': not show_methods,
-                'missing_materials': [str(m)[:250] for m in row.get('missing_materials', [])[:3]] if show_methods else [],
+                'missing_materials': [clip(m, 250, 'missing_materials.item')
+                                      for m in take(row.get('missing_materials', []), 3, 'missing_materials')] if show_methods else [],
                 'current_repair_verified': False,
                 'verification_status': '未独立复现；历史反馈不代表当前修复成功'}
-        return view
+        if view['log_truncated']:
+            truncated.append('error_log')
+        return {**view, 'truncated': bool(truncated), 'truncated_fields': sorted(set(truncated))}
+
+    @staticmethod
+    def _blocked(row, exclusions):
+        return (row.get('package_name', '').casefold().strip() in {p.casefold().strip() for p in exclusions['packages']}
+                or canonical(row['source_url']) in {canonical(u) for u in exclusions['source_urls']}
+                or patch_overlap(row.get('patch_ids', []), exclusions['patch_ids']))
+
+    def read(self, record_id, start, library_sha256, *, packages=(), source_urls=(), patch_ids=()):
+        """Version-bound complete reference projection, never a raw policy bypass."""
+        mode = os.getenv('EVIDENT_HISTORY_MODE', 'enriched')
+        if mode == 'off':
+            return {'status': 'disabled'}
+        try:
+            policy = os.getenv('EVIDENT_HISTORY_METHODS', 'show')
+            if mode != 'enriched' or policy not in {'show', 'hide'}:
+                raise ValueError('invalid_history_mode_or_method_policy')
+            if type(start) is not int or start < 0:
+                raise ValueError('invalid_reference_offset')
+            manifest, (indexed, _, _) = self._load()
+            if library_sha256 != manifest['sha256']:
+                raise ValueError('stale_reference_version')
+            exclusions = self._exclusions(packages, source_urls, patch_ids)
+            row = next((r for r, _ in indexed if r['id'] == record_id), None)
+            if row is None or self._blocked(row, exclusions):
+                raise ValueError('reference_not_found_or_excluded')
+            content = json.dumps(self._view(row, set(), policy == 'show', bounded=False), ensure_ascii=False, sort_keys=True)
+            if start >= len(content):
+                raise ValueError('reference_offset_outside_content')
+            end = min(start + 4000, len(content))
+            return {'status': 'read', 'id': record_id, 'library_sha256': manifest['sha256'],
+                    'corpus_version': manifest['corpus_version'], 'methods_hidden': policy == 'hide',
+                    'content_sha256': hashlib.sha256(content.encode('utf-8')).hexdigest(),
+                    'content_characters': len(content), 'start': start, 'content': content[start:end],
+                    'next_start': end if end < len(content) else None, 'current_repair_verified': False}
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            return {'status': 'unavailable', 'errors': [{'reason': str(exc)[:200]}]}
 
     def search(self, query_log, *, packages=(), source_urls=(), patch_ids=(), limit=3):
         result = {'status': 'no_match', 'matches': [], 'errors': [], 'current_repair_verified': False}
@@ -168,13 +231,9 @@ class BuildHistory:
                           records=manifest['records'], exclusions=exclusions)
             query = (terms(diagnostic(query_log[:12000])) - LOG_STOP) & weights.keys()
             query_norm = math.sqrt(sum(weights[t] ** 2 for t in query))
-            blocked_packages = {p.casefold().strip() for p in exclusions['packages']}
-            blocked_sources = {canonical(u) for u in exclusions['source_urls']}
             ranked = []
             for row, tokens in indexed:
-                if (row.get('package_name', '').casefold().strip() in blocked_packages
-                        or canonical(row['source_url']) in blocked_sources
-                        or patch_overlap(row.get('patch_ids', []), exclusions['patch_ids'])):
+                if self._blocked(row, exclusions):
                     continue
                 overlap = query & tokens
                 if not overlap or not query_norm or not norms[row['id']]:

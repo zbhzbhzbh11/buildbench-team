@@ -46,7 +46,7 @@ class RepairKnowledgeFlow(unittest.TestCase):
                     response(call('finish', {'summary': 'architecture references read'}, 'done'))])
                 result = AutoRepairClient(context, provider).run()
                 trajectory = json.loads((context.output / 'trajectory.json').read_text(encoding='utf-8'))
-                tool_result = next(e['result'] for e in trajectory if e.get('tool') == 'arch_knowledge_search_tool')
+                tool_result = next(e['result'] for e in trajectory if e.get('tool') == 'arch_knowledge_search_tool' and not e.get('origin'))
                 self.assertEqual(tool_result.get('status'), 'matched')
                 hits = [h for h in tool_result['matches'] if h['architecture'] == target]
                 self.assertTrue(hits, f'no real {target} reference returned')

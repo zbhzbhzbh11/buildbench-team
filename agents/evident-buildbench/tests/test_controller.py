@@ -22,7 +22,8 @@ class Controller(unittest.TestCase):
     def test_two_tools_paired_once_and_edit_real_file(self):
         import hashlib
         provider=Sequence([response(call('get_file_content_tool',{'file_path':'README'}),call('get_structure_of_files',{'path':'.'},'c2')),
-            response(call('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest()},'c3')),
+            response(call('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest(),
+                'knowledge_ids':[],'knowledge_reason':'Use current source and failure text; no retrieved method adopted.'},'c3')),
             response(call('finish',{'summary':'candidate awaiting validation'},'c4'))])
         result=AutoRepairClient(self.ctx,provider,max_rounds=8).run()
         self.assertEqual((self.root/'work/repo/README').read_bytes(),b'new\n');self.assertEqual(result['model_status'],'completed')
@@ -62,7 +63,8 @@ class Controller(unittest.TestCase):
         self.assertEqual(r['model_status'],'completed')
     def test_network_error_keeps_completed_edits(self):
         import hashlib
-        provider=Sequence([response(call('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest()}))])
+        provider=Sequence([response(call('modify_file_tool',{'file_path':'README','new_content':'new\n','expected_hash':hashlib.sha256(b'old\n').hexdigest(),
+            'knowledge_ids':[],'knowledge_reason':'Source evidence justifies this edit.'}))])
         r=AutoRepairClient(self.ctx,provider,max_rounds=3).run()
         self.assertEqual(r['model_status'],'model_error');self.assertEqual(r['candidate_status'],'modified')
     def test_competition_has_no_build_backend(self):

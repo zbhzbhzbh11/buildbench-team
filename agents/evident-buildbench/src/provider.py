@@ -58,6 +58,15 @@ class Provider:
         req=urllib.request.Request(self.endpoint,data=data,
             headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=self.timeout) as r:return json.loads(r.read())
+    def _payload(self,items,tools,force=None):
+        payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,
+                 'reasoning':{'effort':'none'},'stream':False}
+        if force:payload['tool_choice']={'type':'function','name':force}
+        return json.dumps(payload,ensure_ascii=False).encode('utf-8')
+    def _reservation(self,raw):
+        return (Decimal(len(raw)+8192)*self.input_cny_per_m+Decimal(self.max_output)*self.output_cny_per_m)/1000000
+    def budget_status(self,items,tools):
+        return {**self.ledger.summary(),'next_reservation_cny':float(self._reservation(self._payload(items,tools)))}
     def request(self,items,tools,stage,force=None):
         # One fresh regeneration; never splice incomplete arguments into a tool call.
         try:return self._request(items,tools,stage,force)
@@ -66,11 +75,8 @@ class Provider:
         recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. For modify_file_tool provide the ENTIRE updated file, never a fragment. If the full file cannot fit, call finish honestly with the unresolved limitation.'}
         return self._request([*items,recovery],tools,stage,force)
     def _request(self,items,tools,stage,force=None):
-        payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,
-                 'reasoning':{'effort':'none'},'stream':False}
-        if force:payload['tool_choice']={'type':'function','name':force}
-        raw=json.dumps(payload,ensure_ascii=False).encode('utf-8')
-        reserve=(Decimal(len(raw)+8192)*self.input_cny_per_m+Decimal(self.max_output)*self.output_cny_per_m)/1000000
+        raw=self._payload(items,tools,force)
+        reserve=self._reservation(raw)
         for attempt in range(self.retries+1):
             ticket=self.ledger.reserve(reserve,stage)
             self.trace.mkdir(parents=True,exist_ok=True)

@@ -33,7 +33,7 @@ class HistoricalRepairFlow(unittest.TestCase):
                 response(call('finish', {'summary': 'historical reference read, current build unverified'}, 'done'))])
             result = AutoRepairClient(context, provider).run()
             trajectory = json.loads((context.output / 'trajectory.json').read_text(encoding='utf-8'))
-            lookup = next(e['result'] for e in trajectory if e.get('tool') == 'history_case_tool')
+            lookup = next(e['result'] for e in trajectory if e.get('tool') == 'history_case_tool' and not e.get('origin'))
             self.assertEqual(lookup.get('status'), 'matched')
             self.assertEqual(lookup['library_sha256'], LIBRARY_HASH)
             self.assertEqual(lookup['matches'][0]['id'], 'obs-issue-10186-row-21')
@@ -43,7 +43,8 @@ class HistoricalRepairFlow(unittest.TestCase):
             self.assertEqual(wire['matches'], lookup['matches'])
             evidence = json.loads((context.output / 'evidence-state.json').read_text(encoding='utf-8'))
             self.assertEqual(evidence['historical_knowledge'], lookup['matches'])
-            self.assertEqual(evidence['knowledge'], [])
+            preflight = json.loads(provider.requests[0][1]['content'])['knowledge_preflight']
+            self.assertEqual(evidence['knowledge'], preflight['architecture']['matches'])
             self.assertEqual(result['build_status'], 'unverified')
 
     def test_same_current_source_package_is_automatically_excluded(self):
