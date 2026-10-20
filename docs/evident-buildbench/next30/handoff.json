@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "generated_at_utc": "2026-10-19T15:21:13.515996+00:00",
-  "state": "ended_paused_deepseek_timed24",
+  "generated_at_utc": "2026-10-20T01:12:31.977873+00:00",
+  "state": "continuation_prepared_deepseek_timed24",
   "prior_history": {
     "handoff": {
       "path": "/mnt/d/竞赛/build-bench/tmp/evident-013-timed24/docs/evident-buildbench/next30/handoff.json",
@@ -137,7 +137,9 @@
       "bytes": 3079
     },
     "full24_completed": false,
-    "old_results_included": false
+    "old_results_included": false,
+    "completed": 4,
+    "remaining": 20
   },
   "official_work": {
     "new_official_model_calls": 0,
@@ -156,5 +158,16 @@
     "Only this independent DeepSeek24 queue authorized. Existing old LongCat queues stay stopped. Each Case once.",
     "Unrecovered channel/environment/cleanup fault or insufficient cumulative100 budget stops new requests.",
     "Same freeze and environment; full24 result incomplete until all24 terminal; build and extra quality separate."
-  ]
+  ],
+  "queue_control": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z",
+    "freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/control-freeze.json",
+      "sha256": "da4fa397ae60fae53806500287fb5bb44355743c16f6a05ae3565b8c4fd788ce",
+      "bytes": 8438
+    },
+    "prior_control_stopped": true,
+    "old_pause_is_history_only": true,
+    "output_limit_is_case_local": true
+  }
 }

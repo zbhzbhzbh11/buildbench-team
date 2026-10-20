@@ -1,0 +1,166 @@
+{
+  "at_utc": "20261020T011231Z",
+  "user_authorization": "不需要因为popgen写不完，就停止其他所有Case",
+  "control_segment": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z",
+  "run": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z",
+  "execution_host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+  "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+  "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+  "repair_config": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/freeze.json",
+    "sha256": "94f31bbca23cfed3d49806be6ae7e66c81af8fb423c4413ec41b2d4c308e1cb0",
+    "bytes": 6698
+  },
+  "case_ids": [
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "prior_completed_case_ids": [
+    "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91"
+  ],
+  "remaining_case_ids": [
+    "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "prior_results": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/fixed24-before.json",
+    "sha256": "8ce0f570f2b19e293231cbc84700b019400d118d4ecee12d7050913cba2283ca",
+    "bytes": 413453
+  },
+  "original_control_receipts_preserved": {
+    "freeze.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/freeze.json",
+      "sha256": "94f31bbca23cfed3d49806be6ae7e66c81af8fb423c4413ec41b2d4c308e1cb0",
+      "bytes": 6698
+    },
+    "queue-pause.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/queue-pause.json",
+      "sha256": "8da5cf87ffa79f227e506c14eedfdf48831dbb234063062a7f275c64a43805dc",
+      "bytes": 312
+    },
+    "worker-ended.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/worker-ended.json",
+      "sha256": "ec2a55dcd8982ba7d83ef2b4a97ffc6087f249f74300887b6836cf6606ed65ca",
+      "bytes": 499
+    },
+    "report-watch-ended.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/report-watch-ended.json",
+      "sha256": "4bedf34afb9d538a2de7e1966f4b46713ddec3a89f3333df7feaa873f2c3128e",
+      "bytes": 100
+    },
+    "publication-latest.json": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/publication-latest.json",
+      "sha256": "733a172f3fa2ae9564b5b65e8f60389939dbecb3e9680354ae06c8758bcfaffa",
+      "bytes": 249
+    }
+  },
+  "queue_policy": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/queue-health.py",
+    "sha256": "408f42c8bae392bdd23c2aab0667abfe566e888c5c8494480f7c9ebfd9c62dea",
+    "bytes": 691
+  },
+  "helpers": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/queue-health.py",
+      "sha256": "408f42c8bae392bdd23c2aab0667abfe566e888c5c8494480f7c9ebfd9c62dea",
+      "bytes": 691
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/report-watch.py",
+      "sha256": "434885e12f015dee6e893ac37a7cdd41d4589c254d9b43be1510a4dfbc6139d3",
+      "bytes": 11882
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/status.py",
+      "sha256": "515afd3ae828f46ec862b875d7bb968c05874a95ed895d46e7d5716c6dcefa39",
+      "bytes": 3987
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/worker.py",
+      "sha256": "7ae71c37d0b874729b58eb9ef0881109a8615997c333fc6e382776d50311f88d",
+      "bytes": 5272
+    }
+  ],
+  "changed_only": [
+    "queue classification of explicit response_output_limit",
+    "new continuation control directory",
+    "tolerant status observer decoder"
+  ],
+  "agent_provider_environment_and_deadlines_unchanged": true,
+  "no_case_restarted": true,
+  "prior_completed_not_revalued": true,
+  "budget_at_resume": {
+    "settled_cny": "51.00249376",
+    "unknown_reserved_cny": "21.569068",
+    "available_cny": "27.42843824",
+    "records": 2981
+  },
+  "tests": [
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-queue-output-limit-offline-v44/queue-and-timed-green.log",
+      "sha256": "b250db5b5de9f71e189422f77eb2d58f7102455c97d3e6c6abfcddf75f8f2242",
+      "bytes": 3257
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-queue-output-limit-offline-v44/queue-red.log",
+      "sha256": "c7b1007f92ed8ed560298ca1d6aa1bfb97c7c7b7d7525e01397e135a405cb8b3",
+      "bytes": 3074
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/status-parser-red.log",
+      "sha256": "467f9e60bcdae9418bcc554df96fa0b63210b8a438535c78b232aa5b33fbc84b",
+      "bytes": 69
+    },
+    {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/status-parser-green.log",
+      "sha256": "94c2eb9942cf5621fada63398221e91e25f1ebd960a21463a787544df3130026",
+      "bytes": 90
+    }
+  ],
+  "official_model_calls": 0,
+  "new_source_uploads": 0,
+  "smoke": 0
+}
