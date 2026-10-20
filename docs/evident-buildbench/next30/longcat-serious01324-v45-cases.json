@@ -564,12 +564,128 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "model_error",
+    "stop_reason": "RequestExpired",
+    "candidate_status": "unchanged",
+    "changed_paths": [],
+    "initial_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "agent_wall_seconds": 1042.7764926869422,
+    "first_edit_seconds": null,
+    "model_rounds": 14,
+    "successful_response_rounds": 13,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 0,
+    "independent_final_acceptance_seconds": 503.18087867461145,
+    "delivery_completed_seconds": 1042.7539231148548,
+    "build_attempts": 0,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [],
+      "net_modified": false,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 18,
+    "transport_error_count": 5,
+    "transport_http_statuses": [],
+    "http_calls": 18,
+    "cost_cny": 0.13221312,
+    "reserved_cny": 2.986928,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-export-001/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 18664,
+          "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+      "metadata_changes": [],
+      "tree_files": 88
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/agent-delivery/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 18664,
+          "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+      "metadata_changes": [],
+      "tree_files": 88
+    },
+    "agent_process": {
+      "started_monotonic": 2878706.900426107,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1448791,
+      "exit_code": 0,
+      "agent_wall_seconds": 1042.7764926869422,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.7202389016747475,
+      "exited_monotonic": 2879749.676918794,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": false,
+    "host_preparation_seconds": 1.438356984872371,
+    "build_receipt": {
+      "path": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+      "sha256": "73c21d6ffb2eb89f3d68e9885d87f6d6fc3a8b0e4ee58ca5c8c46ea8532255b1",
+      "bytes": 203330
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/archived-source-audit.json",
+      "sha256": "2f25cbe62e99cd681c472a4e50e0d174647cd3edf215c8687e9289453675df8a",
+      "bytes": 1146
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/postflight/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/extra-artifact-review.json",
+      "sha256": "b05fd2313ebbb2ba59271fb006a79b109e63e2dbd05c644bf1960829acd84b32",
+      "bytes": 1822
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 5,
@@ -603,7 +719,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "not_run",
+    "state": "running",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,
