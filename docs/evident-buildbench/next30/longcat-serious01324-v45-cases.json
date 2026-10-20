@@ -388,12 +388,149 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "running",
-    "model_status": "not_terminal",
-    "package_build_status": "not_terminal",
-    "timed_repair_success": null,
-    "quality_manual": "not_reviewed",
-    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+    "state": "terminal",
+    "model_status": "timed_out",
+    "stop_reason": "work_deadline",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "debian/libbpp-raa4.symbols.amd64"
+    ],
+    "initial_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+    "candidate_hash": "491f1b4babf913e06454b6c4afbb1b0f2fd896b58b652d2e1c72c5b7c8e8792c",
+    "agent_wall_seconds": 1081.781491199974,
+    "first_edit_seconds": 93.40839886805043,
+    "model_rounds": 16,
+    "successful_response_rounds": 16,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 728.1383137078956,
+    "independent_final_acceptance_seconds": 497.08110081916675,
+    "delivery_completed_seconds": 1081.75567993382,
+    "build_attempts": 2,
+    "episode_build_status": "unverified",
+    "package_build_status": "succeeded",
+    "build_status": "review_required",
+    "quality": {
+      "status": "review_required",
+      "findings": [
+        {
+          "path": "debian/libbpp-raa4.symbols.amd64",
+          "code": "symbol_coverage_changed",
+          "severity": "review_required",
+          "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+        }
+      ],
+      "changed_paths": [
+        "debian/libbpp-raa4.symbols.amd64"
+      ],
+      "net_modified": true,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 16,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 16,
+    "cost_cny": 0.33002744,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-export-001/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "634e3df1189b0c17c9d378345109e51b1b5e61c56e61ac7fa972c62e0e33f96e",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11680,
+          "sha256": "a19100b056d8b454094375ae2b3c0984b87b1ab243ba789dfa0329baca03d369"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "491f1b4babf913e06454b6c4afbb1b0f2fd896b58b652d2e1c72c5b7c8e8792c",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/agent-delivery/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "634e3df1189b0c17c9d378345109e51b1b5e61c56e61ac7fa972c62e0e33f96e",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11680,
+          "sha256": "a19100b056d8b454094375ae2b3c0984b87b1ab243ba789dfa0329baca03d369"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "491f1b4babf913e06454b6c4afbb1b0f2fd896b58b652d2e1c72c5b7c8e8792c",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "agent_process": {
+      "started_monotonic": 2877124.775652999,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1440394,
+      "exit_code": 0,
+      "agent_wall_seconds": 1081.781491199974,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [
+        {
+          "id": "88ba6ad1f84be3590aa779f92211e7472e265c909217c189dac5f4a4c30f66b1",
+          "name": "/bb-align-obs-6c2c3ad43ccb59bf",
+          "matching_mounts": [
+            "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-002/build/engine",
+            "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-002/build/engine/case"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "post_exit_cleanup_seconds": 0.7083179960027337,
+      "exited_monotonic": 2878206.557144199,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": false,
+    "host_preparation_seconds": 1.375240398105234,
+    "build_receipt": {
+      "path": "/home/han/evident-longcat-serious013-fixed24-20261020T022539Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-003/build/receipt.json",
+      "sha256": "ed9c59841bab61ec65fb87043d5982b139a599d6c172037af17b8998e12050ae",
+      "bytes": 195323
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/archived-source-audit.json",
+      "sha256": "c0795c50807e42c3e4d9066e36c08138464481d25500d53757121b603e01aac5",
+      "bytes": 1124
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-longcat-serious013-fixed24-20261020T022539Z/postflight/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/extra-artifact-review.json",
+      "sha256": "38c351098c5fdd50ba15b6e591d24d816999b9ca4450711c74013ae9a01f3924",
+      "bytes": 3895
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
   },
   {
     "order": 4,
@@ -427,7 +564,7 @@
       "different_time_environment_conditions": true
     },
     "official_this_round": "not_submitted",
-    "state": "not_run",
+    "state": "running",
     "model_status": "not_terminal",
     "package_build_status": "not_terminal",
     "timed_repair_success": null,
