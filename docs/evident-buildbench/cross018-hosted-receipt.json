@@ -1,0 +1,96 @@
+{
+  "agent_version": "0.1.8",
+  "branch": "feature/evident-official-model-adapter",
+  "source_commit": "f83e8e517c90b1be1e472b354b82474af12f2d3e",
+  "zip_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+  "zip_bytes": 25638,
+  "source_identity": "18/18 files byte-identical",
+  "offline_tests": {
+    "skipped": 0,
+    "python": "3.11.9",
+    "total": 90,
+    "passed": 90
+  },
+  "static_check": "passed",
+  "submission_id": "20261020T083019Z-d1f20bf4",
+  "smoke": "failed",
+  "last_observed_phase": "model_access",
+  "final_version_confirmed": false,
+  "automatic_retries": 0,
+  "passed": 0,
+  "total": 1,
+  "http_status": 502,
+  "model_requests": 1,
+  "model_successes": 0,
+  "failed_request": 1,
+  "request_phase": "initial",
+  "agent_exit_code": 1,
+  "final_validation": "not_run",
+  "run_id": "hosted-20261020T083019Z-d1f20bf4-46dc9070f46b",
+  "diagnostics": [
+    {
+      "stage": "hello",
+      "protocol": "chat_completions",
+      "model_alias": "buildbench-official",
+      "http_call": 1,
+      "request_body_bytes": 13267,
+      "cost_cny": null,
+      "accounting": "platform_managed",
+      "request_message_count": 2,
+      "request_messages": [
+        {
+          "role": "system",
+          "fields": [
+            "role",
+            "content"
+          ],
+          "unknown_field_count": 0,
+          "content_bytes": 2859,
+          "reasoning_bytes": 0,
+          "tool_call_count": 0,
+          "tools": []
+        },
+        {
+          "role": "user",
+          "fields": [
+            "role",
+            "content"
+          ],
+          "unknown_field_count": 0,
+          "content_bytes": 6717,
+          "reasoning_bytes": 0,
+          "tool_call_count": 0,
+          "tools": []
+        }
+      ],
+      "request_messages_omitted": 0,
+      "request_phase": "initial",
+      "status": "failed",
+      "failure_stage": "model_access",
+      "error_type": "HTTPError",
+      "http_status": 502,
+      "error_code": "hosted_http_error",
+      "http_error_diagnostic": {
+        "request_ids": {},
+        "body_read": "completed",
+        "body_bytes_read": 142,
+        "body_truncated": false,
+        "body_format": "json",
+        "code": "upstream_rejected",
+        "type": "buildbench_gateway_error",
+        "message_http_statuses": [],
+        "message_categories": [
+          "upstream"
+        ]
+      },
+      "elapsed_seconds": 0.741
+    }
+  ],
+  "evidence_sha256": {
+    "official-smoke-visible.txt": "feea280682a02a50ff892b9d0068ac1f24fb4cec767e5aad12f8fe0488d0d4c1",
+    "official-smoke.png": "485be30bef3f0b2080d2023ed71ede03996dbfb2e78acba3b9704368fbc41e24",
+    "bb-check.json": "f6a58c8c852e1588f796e47d99a192f050914316fdbca77b037c5d41c154f453",
+    "staged-files.json": "cbae0e2a61f2a105c2a61886b221410af3c914d9a72c03b66a9ce9333251652a",
+    "offline-tests.txt": "a2a0824680516ac6582f808c7c0039cc5021944bd4717bd6e204600370a73b32"
+  }
+}

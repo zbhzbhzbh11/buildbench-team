@@ -1,0 +1,26 @@
+{
+  "purpose": "Unmodified historical passing package control in current hosted environment",
+  "agent_version": "0.2.5",
+  "reference_commit": "0b57690b4384fe414a22c0f3d96516b1c1f1b534",
+  "zip_sha256": "d9bf3632420b64bc4b39131e3dd7c962c1991a6e02e4574a4689eae02f492453",
+  "source_identity": "18/18 original files match historical commit",
+  "historical_passing_submission": "20261016T150613Z-4f351fa7",
+  "submission_id": "20261020T082203Z-5a5ead68",
+  "smoke": "failed",
+  "static_check": "passed",
+  "final_version_confirmed": false,
+  "source_changes": false,
+  "passed": 0,
+  "total": 1,
+  "agent_exit_code": 1,
+  "model_error": "HostedModelError",
+  "http_status": null,
+  "failed_request": null,
+  "final_validation": "not_run",
+  "run_id": "hosted-20261020T082203Z-5a5ead68-73a19bcbd7f4",
+  "evidence_sha256": {
+    "official-smoke-visible.txt": "78c830f68261ac1dbfa3861423e64d9f345a9a3e1d25edb1990dd0decb742ac0",
+    "official-smoke.png": "fe10c4380883f5b29b3ebc9facddf107e43a322fdaa0159e1630b8a1e82ee687",
+    "offline-comparison.json": "813de71ca087a1f3dee044b68999e79e22dd80171032675464551fae22440f3f"
+  }
+}
