@@ -1,0 +1,45 @@
+{
+  "scope": "Host-only compatibility for a fresh personal DeepSeek original24 evaluation",
+  "at_beijing": "2026-10-21",
+  "agent_source_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+  "agent_variant": "0.1.8-derived experimental; unchanged Agent, prompt, tools and repair strategy",
+  "agent_zip_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+  "stable_baseline_commit": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+  "changes": [
+    "Validate explicit personal DeepSeek development/Responses profile and pass actual frozen input/cache/output tariffs to Provider, avoiding default peak tariff inheritance.",
+    "Opt in to remaining_shared_limit for this authorized original24 group while preserving legacy additional10 cap and all historical shared-ledger prefix records and reservations.",
+    "Pass exact Agent-budget or post-exit salvaged DSC audit into independent final acceptance. Do not regenerate a different candidate.",
+    "Use SHA-locked eight-file v29 environment adapter only; never import its historical Agent, controller or runner. Original failed source remains the quality-review comparison.",
+    "Check DSC/attachments and actual roundtrip identity, including legitimate quilt metadata differences and the historical post-Agent export schema.",
+    "Separate timed_package_build_success from timed_repair_success. Preserve package success independently of quality rejection or pending ABI review."
+  ],
+  "offline_checks": {
+    "platform": "Ubuntu-24.04 WSL, Python3.12",
+    "host_suite": {"tests": 90, "skipped": 2, "result": "OK", "seconds": 44.083},
+    "agent_suite": {"tests": 103, "result": "OK", "seconds": 12.555},
+    "bridge_tests": {"tests": 9, "result": "OK"},
+    "real_material_routing": ["libunwind", "libgnomecanvasmm2-6"],
+    "routing_limit": "Real original source export/unpack and actual PracticalBuilder input routing; build backend mocked. Not a real package build, repair or environment-equivalence claim.",
+    "material_check": {"cases": 24, "original_files": 89, "environment_references": 96, "pinned_images_present": true},
+    "evidence_directories": ["tmp/deepseek-host-adapter-offline-20261021", "tmp/deepseek24-bridge-offline-20261021", "测试结果/evident-deepseek-candidatefirst12-fixed24-20261020T180158Z/offline-preflight"]
+  },
+  "evaluation_contract": {
+    "provider": "personal deepseek-flash, https://api.deepseek.com/responses",
+    "tariff": "offpeak CNY1/0.02/4 per million uncached/cache/output tokens; host start gate requires1205s offpeak window",
+    "agent_total_seconds": 1200,
+    "request_wall_seconds": "min(180,600,remaining Agent)",
+    "rounds": 30,
+    "max_builds_parameter": 3,
+    "delivery_policy": "candidate_first: exit after verified candidate export, independent final acceptance follows",
+    "v29_final_guard": "14400s per-case contract;3600s local diagnostic guard is inconclusive",
+    "source": "Original development source ZIP only; no historical answer injection",
+    "budget": "Original cumulative100CNY cap, all historical unknown reservations retained; no new funding or HTTP-count cap",
+    "new_run": "测试结果/evident-deepseek-candidatefirst12-fixed24-20261020T180158Z"
+  },
+  "limitations": [
+    "No new paid model call or real final package build is represented by this readiness report.",
+    "v29 remains a practical local precheck:17 positive-supported,5 negative-only,pyfftw timeout risk and esbuild new-positive/first-error risks.",
+    "New original24 results will be independent of historical DeepSeek and LongCat results. This does not replace stable baseline or establish official14/24 regression compliance.",
+    "No official model, upload, Hosted Smoke or final competition confirmation."
+  ]
+}

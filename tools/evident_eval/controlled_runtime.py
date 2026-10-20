@@ -51,6 +51,32 @@ def _totals(records):
     return spent, held
 
 
+def _provider_parameters(config):
+    """Explicit personal development profiles; never select an official model."""
+    provider = config.get('provider')
+    if config.get('mode') != 'development' or not isinstance(provider, dict):
+        raise ValueError('controlled_personal_development_provider_required')
+    if provider.get('name') == 'longcat':
+        from .runner import provider_parameters
+        return provider_parameters(config)
+    if (provider.get('name') != 'deepseek' or provider.get('model') != 'deepseek-flash'
+            or provider.get('protocol') != 'responses'
+            or provider.get('endpoint') != 'https://api.deepseek.com/responses'):
+        raise ValueError('controlled_provider_config_invalid')
+    pricing = config.get('pricing', {})
+    try:
+        rates = tuple(D(str(pricing.get(name))) for name in (
+            'uncached_input_cny_per_m', 'cached_input_cny_per_m', 'output_cny_per_m'))
+    except decimal.InvalidOperation:
+        raise ValueError('provider_pricing_invalid') from None
+    if (pricing.get('currency') != 'CNY'
+            or rates not in ((D(1), D('0.02'), D(4)), (D(2), D('0.04'), D(8)))):
+        raise ValueError('provider_pricing_invalid')
+    return {'endpoint': provider['endpoint'], 'model': provider['model'],
+            'input_cny_per_m': str(rates[0]), 'cached_input_cny_per_m': str(rates[1]),
+            'output_cny_per_m': str(rates[2])}
+
+
 def authorization(config, run):
     """Validate before Ledger.__init__, which otherwise creates new files."""
     control = config['controlled_runtime']
@@ -82,7 +108,14 @@ def authorization(config, run):
     if spent + held != D(baseline['baseline_committed_cny']):
         raise ValueError('ledger_prefix_committed_changed')
     limit = D(baseline['additional_limit_cny'])
-    if not limit.is_finite() or not 0 < limit <= 10:
+    scope = baseline.get('additional_budget_scope')
+    if scope is None:
+        maximum = D(10)  # Original additional-five authorization remains capped.
+    elif scope == 'remaining_shared_limit':
+        maximum = D(100)-spent-held
+    else:
+        raise ValueError('additional_group_limit_invalid')
+    if not limit.is_finite() or not 0 < limit <= maximum:
         raise ValueError('additional_group_limit_invalid')
     return path, prefix, limit
 
@@ -264,6 +297,7 @@ def execute(job, secret):
             'active_build_started_monotonic': active_build})
     try:
         with deadline.guard():
+            parameters = _provider_parameters(cfg)
             sys.path.insert(0, job['agent_root'])
             from src.case_adapter import CaseContext
             from src.controller import AutoRepairClient
@@ -271,14 +305,13 @@ def execute(job, secret):
             from src.budget import Ledger, BudgetExceeded
             from src.provider import Provider
             from src import provider as provider_module
-            from .runner import provider_parameters
             path, prefix, group_limit = authorization(cfg, job['run'])
             ledger = GroupLedger(Ledger(path, 100), prefix, group_limit, BudgetExceeded, deadline)
             context = CaseContext.load(ws, 'development')
             factory = cfg['controlled_runtime'].get('provider_factory')
             provider = (_callable(factory)(secret, ledger, out/'wire', cfg, ws) if factory else
                         Provider(secret, ledger, out/'wire', retries=cfg['transport_retries'],
-                            max_output=cfg['max_output_tokens'], timeout=cfg['timeout_seconds'], **provider_parameters(cfg)))
+                            max_output=cfg['max_output_tokens'], timeout=cfg['timeout_seconds'], **parameters))
             secret = ''; original_transport = provider.transport
             cap = min(cfg['timeout_seconds'], cfg['controlled_runtime'].get('request_seconds', 600), 600)
             def transport(raw):
@@ -390,8 +423,7 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
     control = config['controlled_runtime']; seconds = control.get('agent_total_seconds', 1200)
     if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 < seconds <= 1200:
         raise ValueError('invalid_agent_total_seconds')
-    if config['provider']['name'] != 'longcat' or config['mode'] != 'development':
-        raise ValueError('controlled_personal_longcat_development_required')
+    _provider_parameters(config)
     if control.get('delivery_policy', 'synchronous_feedback') not in ('synchronous_feedback', 'candidate_first'):
         raise ValueError('invalid_delivery_policy')
     if (ws/'agent-process-start.json').exists():
@@ -593,6 +625,7 @@ def run_cases(run, native, ids, pilot=False):
             shutil.copytree(roundtrip, final/'work/repo', symlinks=True)
             shutil.copytree(roundtrip, final/'original-source', symlinks=True)
             shutil.copytree(ws/'input', final/'input', symlinks=True); (final/'output').mkdir()
+            save(final/'input/delivered-source.json', export)
             receipt = _builder(final, case, run, config)(candidate_digest(final/'work/repo'))
             result['final_acceptance'] = receipt
             result['episode_build_status'] = result.get('build_status')
@@ -611,10 +644,16 @@ def run_cases(run, native, ids, pilot=False):
             'seconds': result['independent_final_acceptance_seconds'],
             'after_agent_exit': result['independent_acceptance_after_agent_exit'],
             'dsc_sha256': export.get('dsc_sha256'), 'candidate_hash': result['candidate_hash']})
-        result['timed_repair_success'] = bool(result['model_status'] in ('completed', 'build_verified', 'build_failed')
+        result['timed_package_build_success'] = bool(result['model_status'] in ('completed', 'build_verified', 'build_failed')
             and result['agent_delivery'].get('status') == 'verified' and not result['agent_process']['watchdog_timeout']
             and not result['agent_process']['cleanup_error']
             and result['candidate_status'] == 'modified' and result['package_build_status'] == 'succeeded')
+        final_feedback = result.get('final_acceptance', {})
+        quality = final_feedback.get('quality', {})
+        quality_approved = final_feedback.get('valid_repair', True) is True
+        if isinstance(quality, dict) and 'status' in quality:
+            quality_approved = quality_approved and quality['status'] == 'clean'
+        result['timed_repair_success'] = result['timed_package_build_success'] and quality_approved
         save(ws/'output/case-result.json', result); rows.append(result); save(result_file, rows)
         if result['model_status'] in ('budget_exhausted', 'environment_error') or result['agent_process']['cleanup_error']:
             break
