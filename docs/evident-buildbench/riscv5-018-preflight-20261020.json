@@ -1,0 +1,257 @@
+{
+  "schema": "evident.riscv5.preflight.v1",
+  "at_utc": "2026-10-20T11:04:39.534113+00:00",
+  "at_beijing": "2026-10-20T19:04:39.534113+08:00",
+  "state": "all5_materials_blocked_no_paid_evaluation_started",
+  "run_dir": "/mnt/d/竞赛/build-bench/测试结果/evident-riscv5-current018-longcat-20261020T105447Z",
+  "agent_source_commit": "ade50d0923319daf6c87a8d30636b3d4442ef501",
+  "agent_version": "0.1.8",
+  "agent_zip_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+  "branch": "feature/evident-official-model-adapter",
+  "repair_strategy_changed": false,
+  "planned_cases": 5,
+  "material_checks_completed": 5,
+  "source_complete_exact_cases": 1,
+  "paired_logs_verified_cases": 5,
+  "environment_ready_cases": 0,
+  "original_reproductions": 0,
+  "agent_episodes": 0,
+  "model_calls": 0,
+  "official_calls": 0,
+  "uploads": 0,
+  "new_builds": 0,
+  "effective_repairs": 0,
+  "eligible_and_executed_denominator": 0,
+  "repair_success_rate": null,
+  "not_run_count": 5,
+  "not_model_failures": 5,
+  "budget": {
+    "limit_cny": "100",
+    "group_additional_limit_cny": "10",
+    "settled_cny": "52.68064128",
+    "reserved_cny": "27.067658",
+    "available_cny": "20.25170072",
+    "new_cost_cny": "0",
+    "new_reservations_cny": "0",
+    "records": 3072,
+    "ledger_sha256_after": "a735b94bb8e34c6d5648ca39fda79c23b3daa7fd46fa630b99e59fcc8d986b1f",
+    "same_count_and_totals_as_start": true
+  },
+  "runtime_readiness": "not_accepted; current runner default30 ledger, bypassed Agent deadline, personal complete request guard and extra10 reserve gate pending",
+  "runtime_findings": "readiness-runtime.json",
+  "resume_conditions": [
+    "Recover exact versioned DSC+attachments for uhub/davs2/blis/ggml; wlrctl source already recovered",
+    "Recover each Case source/target manifest, buildconfig and pinned dependency artifacts from checksum inventory; cached validator image is already the exact archived ID",
+    "Reproduce original target failure in that frozen environment before any model request",
+    "If a Case becomes material-ready, first minimally adapt and offline validate current018 runner for1200s Agent total, complete-request cap<=600, cancellation/receipt and shared100+additional10 budget gates; do not change repair strategy",
+    "Recheck pricing, credentials availability without printing key, ledger and per-process official Provider overrides before paid start"
+  ],
+  "search_limitations": [
+    "Local bounded search, not proof of global absence",
+    "WSL native search had19 permission errors; exact paths retained",
+    "No network retrieval performed; archived URLs are sources to fetch after material provenance is settled"
+  ],
+  "history_answers_excluded": true,
+  "no_historical_case_replacement": true,
+  "cases": [
+    {
+      "order": 1,
+      "case_id": "lp-noble-wlrctl-dce14ac1e8",
+      "name": "wlrctl",
+      "version": "0.2.2-1",
+      "direction": "x86_64 → RISC-V",
+      "source_aggregate_sha256": "805798d1059daca70356652f642573055c9c5e6e748e1df230c00975f8e54256",
+      "source_complete_exact": true,
+      "archived_paired_logs_verified": true,
+      "target_environment_complete": false,
+      "cached_validator_image_identity_verified": true,
+      "status": "materials_blocked",
+      "blockers": [
+        "source/target Case buildconfig, manifest and pinned dependency set missing"
+      ],
+      "original_reproduction": "not_run_materials_blocked",
+      "agent_status": "not_started",
+      "candidate_status": "not_generated",
+      "clean_replay_status": "not_run",
+      "package_build_status": "not_run",
+      "required_tests": "not_run",
+      "artifacts": "not_run",
+      "quality": "not_reviewed",
+      "effective_repair": null,
+      "agent_seconds": null,
+      "model_calls": 0,
+      "cost_cny": "0",
+      "hash_inventory": {
+        "present_exact": 22,
+        "recovered_exact": 5,
+        "missing": 609
+      },
+      "inventory_entries": 636,
+      "evidence": [
+        "audit-first3.json",
+        "materials/lp-noble-wlrctl-dce14ac1e8/logs/"
+      ],
+      "source_extraction_receipt": "wlrctl-source-extraction.json"
+    },
+    {
+      "order": 2,
+      "case_id": "lp-noble-uhub-6d84782cad",
+      "name": "uhub",
+      "version": "0.4.1-3.2build2",
+      "direction": "ARM64 → RISC-V",
+      "source_aggregate_sha256": "47663a3bec9459844cb7014b6a2da96497216cda37ff2a295b57a92cf07d07f3",
+      "source_complete_exact": false,
+      "archived_paired_logs_verified": true,
+      "target_environment_complete": false,
+      "cached_validator_image_identity_verified": true,
+      "status": "materials_blocked",
+      "blockers": [
+        "exact source DSC and all attachments missing",
+        "source/target Case buildconfig, manifest and pinned dependency set missing"
+      ],
+      "original_reproduction": "not_run_materials_blocked",
+      "agent_status": "not_started",
+      "candidate_status": "not_generated",
+      "clean_replay_status": "not_run",
+      "package_build_status": "not_run",
+      "required_tests": "not_run",
+      "artifacts": "not_run",
+      "quality": "not_reviewed",
+      "effective_repair": null,
+      "agent_seconds": null,
+      "model_calls": 0,
+      "cost_cny": "0",
+      "hash_inventory": {
+        "present_exact": 22,
+        "recovered_exact": 2,
+        "missing": 565
+      },
+      "inventory_entries": 589,
+      "evidence": [
+        "audit-first3.json",
+        "materials/lp-noble-uhub-6d84782cad/logs/"
+      ],
+      "source_extraction_receipt": null
+    },
+    {
+      "order": 3,
+      "case_id": "lp-noble-davs2-8fcc395af2",
+      "name": "davs2",
+      "version": "1.6-1build1",
+      "direction": "RISC-V → ARM64",
+      "source_aggregate_sha256": "fb2ce365f53cc646dd8c5489c8aeb855d2a651bc0d2e9963ebabb8c7b5deb820",
+      "source_complete_exact": false,
+      "archived_paired_logs_verified": true,
+      "target_environment_complete": false,
+      "cached_validator_image_identity_verified": true,
+      "status": "materials_blocked",
+      "blockers": [
+        "exact source DSC and all attachments missing",
+        "source/target Case buildconfig, manifest and pinned dependency set missing"
+      ],
+      "original_reproduction": "not_run_materials_blocked",
+      "agent_status": "not_started",
+      "candidate_status": "not_generated",
+      "clean_replay_status": "not_run",
+      "package_build_status": "not_run",
+      "required_tests": "not_run",
+      "artifacts": "not_run",
+      "quality": "not_reviewed",
+      "effective_repair": null,
+      "agent_seconds": null,
+      "model_calls": 0,
+      "cost_cny": "0",
+      "hash_inventory": {
+        "present_exact": 21,
+        "recovered_exact": 2,
+        "missing": 580
+      },
+      "inventory_entries": 603,
+      "evidence": [
+        "audit-first3.json",
+        "materials/lp-noble-davs2-8fcc395af2/logs/"
+      ],
+      "source_extraction_receipt": null
+    },
+    {
+      "order": 4,
+      "case_id": "lp-noble-blis-a1eb50121a",
+      "name": "blis",
+      "version": "0.9.0-1build1",
+      "direction": "RISC-V → x86_64",
+      "source_aggregate_sha256": "1f927194436de891d1e5f84b29ec2f76fba5c23cf7912c07c284e7d965f2ee85",
+      "source_complete_exact": false,
+      "archived_paired_logs_verified": true,
+      "target_environment_complete": false,
+      "cached_validator_image_identity_verified": true,
+      "status": "materials_blocked",
+      "blockers": [
+        "exact source DSC and all attachments missing",
+        "source/target Case buildconfig, manifest and pinned dependency set missing"
+      ],
+      "original_reproduction": "not_run_materials_blocked",
+      "agent_status": "not_started",
+      "candidate_status": "not_generated",
+      "clean_replay_status": "not_run",
+      "package_build_status": "not_run",
+      "required_tests": "not_run",
+      "artifacts": "not_run",
+      "quality": "not_reviewed",
+      "effective_repair": null,
+      "agent_seconds": null,
+      "model_calls": 0,
+      "cost_cny": "0",
+      "hash_inventory": {
+        "present_exact": 22,
+        "recovered_exact": 2,
+        "missing": 550
+      },
+      "inventory_entries": 574,
+      "evidence": [
+        "audit-last2.json",
+        "materials/lp-noble-blis-a1eb50121a/logs/"
+      ],
+      "source_extraction_receipt": null
+    },
+    {
+      "order": 5,
+      "case_id": "lp-resolute-ggml-4c144b6f6b",
+      "name": "ggml",
+      "version": "0.9.8-2",
+      "direction": "ARM64 → RISC-V",
+      "source_aggregate_sha256": "e9ebf017989b368a40358eebff9d900dabfb29fad753237f2fbe1a80cc86f5a8",
+      "source_complete_exact": false,
+      "archived_paired_logs_verified": true,
+      "target_environment_complete": false,
+      "cached_validator_image_identity_verified": true,
+      "status": "materials_blocked",
+      "blockers": [
+        "exact source DSC and all attachments missing",
+        "source/target Case buildconfig, manifest and pinned dependency set missing"
+      ],
+      "original_reproduction": "not_run_materials_blocked",
+      "agent_status": "not_started",
+      "candidate_status": "not_generated",
+      "clean_replay_status": "not_run",
+      "package_build_status": "not_run",
+      "required_tests": "not_run",
+      "artifacts": "not_run",
+      "quality": "not_reviewed",
+      "effective_repair": null,
+      "agent_seconds": null,
+      "model_calls": 0,
+      "cost_cny": "0",
+      "hash_inventory": {
+        "present_exact": 22,
+        "recovered_exact": 2,
+        "missing": 625
+      },
+      "inventory_entries": 649,
+      "evidence": [
+        "audit-last2.json",
+        "materials/lp-resolute-ggml-4c144b6f6b/logs/"
+      ],
+      "source_extraction_receipt": null
+    }
+  ]
+}
