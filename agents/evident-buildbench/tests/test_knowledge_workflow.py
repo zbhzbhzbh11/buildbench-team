@@ -280,4 +280,3 @@ class HistoryExpansion(unittest.TestCase):
         self.assertEqual(len(value['candidate_methods']), 3)
         for offset in (-1, True, 99999999):
             self.assertEqual(self.library.read('obs-issue-13582-row-360', offset, LIBRARY_HASH)['status'], 'unavailable')
-
