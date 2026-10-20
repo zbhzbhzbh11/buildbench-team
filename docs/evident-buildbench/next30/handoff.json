@@ -168,6 +168,11 @@
     },
     "prior_control_stopped": true,
     "old_pause_is_history_only": true,
-    "output_limit_is_case_local": true
+    "output_limit_is_case_local": true,
+    "launch_freeze": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/launch-freeze.json",
+      "sha256": "8aaf232de65918e86fc0ac0ca291976fbb86704fd41dc99db193c4857036ad06",
+      "bytes": 1887
+    }
   }
 }

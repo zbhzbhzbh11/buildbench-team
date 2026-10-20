@@ -1,0 +1,36 @@
+{
+  "at_utc": "2026-10-20T01:15:02.466552+00:00",
+  "original_control_freeze": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/control-freeze.json",
+    "sha256": "da4fa397ae60fae53806500287fb5bb44355743c16f6a05ae3565b8c4fd788ce",
+    "bytes": 8438
+  },
+  "queue_policy_commit": "cfce7071a98715d6b80b69b2c3ff0c2fddef5cd3",
+  "actual_worker": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/worker-live.py",
+    "sha256": "3dd4bd7e0731ef62193bc274b4514bf2e1af990cf6b8ae2d9bd3dbb0c7dc702c",
+    "bytes": 5545
+  },
+  "actual_observer": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/status-live.py",
+    "sha256": "38083800c990b46065a2277ce767c1c6f76dde008caf60d436b4db561f0258ba",
+    "bytes": 4227
+  },
+  "reporter": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/report-watch.py",
+    "sha256": "434885e12f015dee6e893ac37a7cdd41d4589c254d9b43be1510a4dfbc6139d3",
+    "bytes": 11882
+  },
+  "queue_policy": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/queue-health.py",
+    "sha256": "408f42c8bae392bdd23c2aab0667abfe566e888c5c8494480f7c9ebfd9c62dea",
+    "bytes": 691
+  },
+  "prelaunch_guard_test": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/continuations/20261020T011231Z/launch-guard-check.log",
+    "sha256": "8b80823f31672b50b0a061c0cc9bfcfdf7baad7477fff877d913aff205a0e18f",
+    "bytes": 88
+  },
+  "source_and_parameters_unchanged": true,
+  "before_paid_continuation": true
+}
