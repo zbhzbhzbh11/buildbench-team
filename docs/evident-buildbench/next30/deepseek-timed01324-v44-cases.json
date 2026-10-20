@@ -1,0 +1,1498 @@
+[
+  {
+    "queue_policy_epoch": "v43",
+    "order": 1,
+    "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "profile_sha256": "5c788a52f042dcde9ccabe2b82d930d699084bd11d27ac8cc5d39ad43ad7d0f7",
+      "locked_dependencies_verified": 283,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "terminal",
+    "model_status": "completed",
+    "stop_reason": "model_finish",
+    "candidate_status": "unchanged",
+    "changed_paths": [],
+    "initial_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+    "agent_wall_seconds": 183.48769960273057,
+    "first_edit_seconds": null,
+    "model_rounds": 93,
+    "successful_response_rounds": 93,
+    "forced_finish_requests": [
+      {
+        "at_seconds": 49.57817097194493,
+        "reason": "round_limit"
+      },
+      {
+        "at_seconds": 113.39737189514562,
+        "reason": "round_limit"
+      },
+      {
+        "at_seconds": 174.86892938008532,
+        "reason": "round_limit"
+      }
+    ],
+    "synchronous_build_feedback_seconds": 0,
+    "independent_final_acceptance_seconds": 1435.1257727760822,
+    "delivery_completed_seconds": 183.47519502369687,
+    "build_attempts": 0,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [],
+      "net_modified": false,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 93,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 93,
+    "cost_cny": 1.50110032,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91-export-001/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 24308,
+          "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "metadata_changes": [],
+      "tree_files": 931
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/agent-delivery/libunwind_1.8.1-0.1.dsc",
+      "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+      "source_files": [
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "name": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        },
+        {
+          "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 24308,
+          "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+        }
+      ],
+      "identity": {
+        "Source": "libunwind",
+        "Version": "1.8.1-0.1"
+      },
+      "candidate_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+      "metadata_changes": [],
+      "tree_files": 931
+    },
+    "agent_process": {
+      "started_monotonic": 2828525.639915944,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1387224,
+      "exit_code": 0,
+      "agent_wall_seconds": 183.48769960273057,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6883662049658597,
+      "exited_monotonic": 2828709.127615547,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": false,
+    "host_preparation_seconds": 2.155849213246256,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/output/delivery-001/build/receipt.json",
+      "sha256": "772faacff1009190a59349ab74c8366c774cf9bb19aa751f06fc81d12127e996",
+      "bytes": 427916
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/archived-source-audit.json",
+      "sha256": "ba4a9a14ea68f2451b4da739864e015366a63c515784af654756c6fa65961219",
+      "bytes": 1292
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/extra-artifact-review.json",
+      "sha256": "9c71e20d7f02e49643bc91752ce79006a56e4a138e95ac7ca14935da5c3ab5d7",
+      "bytes": 1977
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
+  },
+  {
+    "queue_policy_epoch": "v43",
+    "order": 2,
+    "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "profile_sha256": "d49c76cc563d7022852d49cf33512bfe4dafadd96b6fd715a86d1a7b44ed3480",
+      "locked_dependencies_verified": 304,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "terminal",
+    "model_status": "build_verified",
+    "stop_reason": "external_build_artifacts_verified",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "debian/adhoc/wrappers/cysignals-CSI"
+    ],
+    "initial_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+    "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+    "agent_wall_seconds": 663.0860817213543,
+    "first_edit_seconds": 27.045308850239962,
+    "model_rounds": 22,
+    "successful_response_rounds": 22,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 630.7641686024144,
+    "independent_final_acceptance_seconds": 614.3494270863011,
+    "delivery_completed_seconds": 663.0745860850438,
+    "build_attempts": 1,
+    "episode_build_status": "success",
+    "package_build_status": "succeeded",
+    "build_status": "success",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "debian/adhoc/wrappers/cysignals-CSI"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": true,
+    "timed_repair_success": true,
+    "actual_transport_attempts": 22,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 22,
+    "cost_cny": 0.03765996,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9-export-001/cysignals_1.10.2+ds-3build1.dsc",
+      "dsc_sha256": "9bc941628f6ce40be257fbb9f56d43d9a20218f2457ebb3bb9ef5e0e4a85ef06",
+      "source_files": [
+        {
+          "name": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        },
+        {
+          "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12928,
+          "sha256": "70075cfdf90982892c8628a730c61c2b1e15c0e7225882be3c1f776948a95b5a"
+        }
+      ],
+      "identity": {
+        "Source": "cysignals",
+        "Version": "1.10.2+ds-3build1"
+      },
+      "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+      "metadata_changes": [],
+      "tree_files": 79
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/agent-delivery/cysignals_1.10.2+ds-3build1.dsc",
+      "dsc_sha256": "9bc941628f6ce40be257fbb9f56d43d9a20218f2457ebb3bb9ef5e0e4a85ef06",
+      "source_files": [
+        {
+          "name": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        },
+        {
+          "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12928,
+          "sha256": "70075cfdf90982892c8628a730c61c2b1e15c0e7225882be3c1f776948a95b5a"
+        }
+      ],
+      "identity": {
+        "Source": "cysignals",
+        "Version": "1.10.2+ds-3build1"
+      },
+      "candidate_hash": "5c83fee51ea02a34ded0be0c45c47cf77fa65f20581eb018ffd6964ead9c47c9",
+      "metadata_changes": [],
+      "tree_files": 79
+    },
+    "agent_process": {
+      "started_monotonic": 2830148.692319629,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1393713,
+      "exit_code": 0,
+      "agent_wall_seconds": 663.0860817213543,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6419399147853255,
+      "exited_monotonic": 2830811.77840135,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": true,
+    "host_preparation_seconds": 1.9578454182483256,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/output/delivery-002/build/receipt.json",
+      "sha256": "60ace3c8a907f2a608bbdb76451b87424c584846c62231a7b238fb0e50077588",
+      "bytes": 267699
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/archived-source-audit.json",
+      "sha256": "cef6e1d85806608fd9b1ef7930da90d1801beb3ce6bc73304a816e002a7bd44b",
+      "bytes": 1159
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/extra-artifact-review.json",
+      "sha256": "4d58763fbce41b9a89c25cead261fbe761347c70493a9202b777e47d35cbb71f",
+      "bytes": 8548
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
+  },
+  {
+    "queue_policy_epoch": "v43",
+    "order": 3,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "profile_sha256": "de56e9f8faf450549bbf2af86107b1b6f9c17057a8b3b4bce38b78100380ce98",
+      "locked_dependencies_verified": 223,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "terminal",
+    "model_status": "build_verified",
+    "stop_reason": "external_build_artifacts_verified",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "debian/changelog",
+      "debian/libbpp-raa4.symbols.amd64"
+    ],
+    "initial_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+    "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+    "agent_wall_seconds": 535.909183180891,
+    "first_edit_seconds": 25.398009296972305,
+    "model_rounds": 21,
+    "successful_response_rounds": 21,
+    "forced_finish_requests": [],
+    "synchronous_build_feedback_seconds": 479.95394547469914,
+    "independent_final_acceptance_seconds": 479.9693717416376,
+    "delivery_completed_seconds": 535.8800888420083,
+    "build_attempts": 2,
+    "episode_build_status": "success",
+    "package_build_status": "succeeded",
+    "build_status": "review_required",
+    "quality": {
+      "status": "review_required",
+      "findings": [
+        {
+          "path": "debian/libbpp-raa4.symbols.amd64",
+          "code": "symbol_coverage_changed",
+          "severity": "review_required",
+          "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+        }
+      ],
+      "changed_paths": [
+        "debian/changelog",
+        "debian/libbpp-raa4.symbols.amd64"
+      ],
+      "net_modified": true,
+      "valid_repair": false,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": true,
+    "actual_transport_attempts": 21,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 21,
+    "cost_cny": 0.10297464,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0-export-001/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "9f9268f409849dcfcb63b7fc8edd012c31b5f4edc50369000bd51b5b40201835",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11572,
+          "sha256": "dc7f7d4517c2b15151fff1d1af51caaf125252235d3008d6e50e8ece450b4615"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/agent-delivery/libbpp-raa_2.4.1-5.dsc",
+      "dsc_sha256": "9f9268f409849dcfcb63b7fc8edd012c31b5f4edc50369000bd51b5b40201835",
+      "source_files": [
+        {
+          "name": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        },
+        {
+          "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11572,
+          "sha256": "dc7f7d4517c2b15151fff1d1af51caaf125252235d3008d6e50e8ece450b4615"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-raa",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "f06ae096e223f2694113dc4dfb8fcbd8c0e4052d2d01ef41643eb79e432ebf93",
+      "metadata_changes": [],
+      "tree_files": 34
+    },
+    "agent_process": {
+      "started_monotonic": 2831429.331896474,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1404488,
+      "exit_code": 0,
+      "agent_wall_seconds": 535.909183180891,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.6501399436965585,
+      "exited_monotonic": 2831965.241079655,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": true,
+    "host_preparation_seconds": 1.4878921112976968,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/output/delivery-003/build/receipt.json",
+      "sha256": "2a4640df7c5f8f54bf0ae3dc6c9e60f652cd763a3895b35860c4e8fafd156f88",
+      "bytes": 195309
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/archived-source-audit.json",
+      "sha256": "929a618f2faef96ea36450884b0a8094480a249331e69c151dfa8dbbd2939e00",
+      "bytes": 1122
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/extra-artifact-review.json",
+      "sha256": "7d38e21c3efc2b5b11c66d9fe1d9d4058dbc7533d0b46a36b0f687e807ca1a06",
+      "bytes": 3919
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
+  },
+  {
+    "queue_policy_epoch": "v43",
+    "order": 4,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "profile_sha256": "68e6fb0da1c9a25c64c85fa17d7c788fd4e5e1bb0eb8b413aacb83e68c52483f",
+      "locked_dependencies_verified": 219,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可运行但尚未校准",
+    "prediction_limits": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "terminal",
+    "model_status": "model_error",
+    "stop_reason": "response_output_limit",
+    "candidate_status": "modified",
+    "changed_paths": [
+      "src/Bpp/PopGen/DataSet/Io/GeneMapper/GeneMapperCsvExport.cpp"
+    ],
+    "initial_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+    "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+    "agent_wall_seconds": 169.35398512380198,
+    "first_edit_seconds": 88.20956922275946,
+    "model_rounds": 53,
+    "successful_response_rounds": 52,
+    "forced_finish_requests": [
+      {
+        "at_seconds": 44.606184266041964,
+        "reason": "round_limit"
+      }
+    ],
+    "synchronous_build_feedback_seconds": 0,
+    "independent_final_acceptance_seconds": 498.56689933501184,
+    "delivery_completed_seconds": 169.32508928095922,
+    "build_attempts": 0,
+    "episode_build_status": "unverified",
+    "package_build_status": "build_failed",
+    "build_status": "build_failed",
+    "quality": {
+      "status": "clean",
+      "findings": [],
+      "changed_paths": [
+        "src/Bpp/PopGen/DataSet/Io/GeneMapper/GeneMapperCsvExport.cpp"
+      ],
+      "net_modified": true,
+      "valid_repair": true,
+      "algorithm": "generic-candidate-review-v3"
+    },
+    "valid_repair": false,
+    "timed_repair_success": false,
+    "actual_transport_attempts": 54,
+    "transport_error_count": 0,
+    "transport_http_statuses": [],
+    "http_calls": 54,
+    "cost_cny": 0.57245916,
+    "reserved_cny": 0.0,
+    "source_export": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824-export-001/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "95b92106403bf9cd71a35e561803a73e1cc39d7efcde0b8b67f8c7bfc9f8ad01",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 19392,
+          "sha256": "ec6729dcb6b0435a23d56372288ad1c23c5e414df07f8e8ae39632001bee386d"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+      "metadata_changes": [
+        "debian/patches/debian-changes-2.4.1-5",
+        "debian/patches/series"
+      ],
+      "tree_files": 88
+    },
+    "source_validation": "verified",
+    "agent_delivery": {
+      "status": "verified",
+      "dsc": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/agent-delivery/libbpp-popgen_2.4.1-5.dsc",
+      "dsc_sha256": "95b92106403bf9cd71a35e561803a73e1cc39d7efcde0b8b67f8c7bfc9f8ad01",
+      "source_files": [
+        {
+          "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        },
+        {
+          "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 19392,
+          "sha256": "ec6729dcb6b0435a23d56372288ad1c23c5e414df07f8e8ae39632001bee386d"
+        }
+      ],
+      "identity": {
+        "Source": "libbpp-popgen",
+        "Version": "2.4.1-5"
+      },
+      "candidate_hash": "56c50f20de0f52d2c8c81dd258d8fe84293685d72231ba76acaba4e530fdcf00",
+      "metadata_changes": [
+        "debian/patches/series",
+        "debian/patches/debian-changes-2.4.1-5"
+      ],
+      "tree_files": 88
+    },
+    "agent_process": {
+      "started_monotonic": 2832448.260429324,
+      "total_seconds": 1200,
+      "reserve_seconds": 120,
+      "work_seconds": 1080,
+      "scope": "independent Agent process launch through process exit; parent preparation and final acceptance separate",
+      "pid": 1411694,
+      "exit_code": 0,
+      "agent_wall_seconds": 169.35398512380198,
+      "watchdog_timeout": false,
+      "work_stop_triggered": true,
+      "work_signal_sent": false,
+      "cancelled_processes": [],
+      "owned_container_cleanup": [],
+      "post_exit_cleanup_seconds": 0.64195048622787,
+      "exited_monotonic": 2832617.614414448,
+      "cleanup_error": null
+    },
+    "raw_adapter_timed_repair_success": false,
+    "host_preparation_seconds": 1.2380057354457676,
+    "build_receipt": {
+      "path": "/home/han/evident-deepseek-timed013-fixed24-20261019T140212Z/fixed24/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/output/delivery-001/build/receipt.json",
+      "sha256": "4d2c7b1883dbced73ac3a5427b0ae37a4bf1019cf801c3296a83ef258899be7f",
+      "bytes": 204829
+    },
+    "evidence_archive": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/archive/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/archived-source-audit.json",
+      "sha256": "38b622d58eef393731c73fea76fab68a28edeb42509e28fbc62a5f45d897d81e",
+      "bytes": 1220
+    },
+    "postflight": {
+      "path": "/mnt/d/竞赛/build-bench/测试结果/evident-deepseek-timed013-fixed24-20261019T140212Z/postflight/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/extra-artifact-review.json",
+      "sha256": "1b22b387382b9c1e69665e902f76ac014edd2120409cfa6a2604cf0bcc9a1388",
+      "bytes": 1892
+    },
+    "quality_manual": "pending_log_function_ABI_review",
+    "required_tests": "See actual build log; package success alone is not full test approval.",
+    "old_success_explanation": "Compare source edits, timing, package and quality separately. Different local/official conditions prevent a direct capability regression claim."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 5,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "profile_sha256": "f4458c32ae9d58b8bdbed2dcba55f8846419fce513a00b52a4511b15756ce980",
+      "locked_dependencies_verified": 215,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可运行但尚未校准",
+    "prediction_limits": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "running",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 6,
+    "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "profile_sha256": "94e416c0d4a27126569339ca25fd3e09ff291d870db55f5b190e7a5a2b52ac2a",
+      "locked_dependencies_verified": 423,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 7,
+    "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "profile_sha256": "cf38113f07f13303001224bc54800052fe1029051d8df5704be56da64deb052d",
+      "locked_dependencies_verified": 274,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "distribution macros focal substituted; bootstrap remains borrowed Jammy"
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "已知需官网复核",
+    "prediction_limits": "本地功能通过、官网超时风险未解决；其中一份原外层总计时缺口仍保留。",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "超时",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 8,
+    "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "profile_sha256": "f8830a26f9d3cc4618d59a46ec340b316a39344c8203f312d2c8b98bb8f6cddf",
+      "locked_dependencies_verified": 316,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to focal; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 9,
+    "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "profile_sha256": "3cf8d88d29c5c6631cac5d67809ce6fcbfc13ec1388aefeb02124d6e93821c62",
+      "locked_dependencies_verified": 215,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 10,
+    "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "profile_sha256": "88d1d0ec5239bd98c389c4929d552a3521519cb3dfae2ebc741a7518aed497c7",
+      "locked_dependencies_verified": 248,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Prefer exact libncurses5-dev when libncurses-dev also provides that virtual name. The selected transitional package requires libncurses-dev, retaining both locked versions as seen unpacked/configured in the archived official pyml log. No dependency is removed or upgraded.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 11,
+    "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "profile_sha256": "5c55a41a49aa2c0ae016c5e7d807832d80bed63cb4e4c50ed172c88182841a19",
+      "locked_dependencies_verified": 321,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 12,
+    "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "profile_sha256": "b54e1e5c0e29e53d377ac71e5a5c3739c06547f926ca91dfd4b437eef5be2e4f",
+      "locked_dependencies_verified": 305,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 13,
+    "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "profile_sha256": "16beec0d95940569c20368e839e943eb94b996414b818555712a8e1088ba51ba",
+      "locked_dependencies_verified": 250,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 14,
+    "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "profile_sha256": "c8247faf5e75bee3ece1fd06247c13f628cee41e58764df742a45a4e96b47877",
+      "locked_dependencies_verified": 354,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence.",
+        "distribution macros kinetic substituted; bootstrap remains borrowed Jammy",
+        "Remove borrowed Jammy-only preinstall libapparmor1, absent from exact Kinetic closure and not required by its apt or candidate. No locked payload or source requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "已知需官网复核",
+    "prediction_limits": "旧负例判定一致、新通过候选仍需复核。旧负例当前首错不同；没有可核验官网通过候选，本轮不无限追查。",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 15,
+    "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "profile_sha256": "0775e33c54c08c55288d0d9012314dac6652efd5cda2a3c7530357af382213f1",
+      "locked_dependencies_verified": 304,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Use OBS supported direct dsc engine after legacy debootstrap failed before compilation; exact DEBs and candidate remain unchanged. This is an explicit experimental preparation-path difference, not official equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 16,
+    "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "profile_sha256": "3f7a7664ed92341025d8b39c4d168a3035dd77ff1b421af6341439786ea8bf2f",
+      "locked_dependencies_verified": 245,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 17,
+    "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "profile_sha256": "3a51a1bad88d270f6798c6be68a596669776f7d23fc4cc0c34063b029bd3f2f3",
+      "locked_dependencies_verified": 315,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 18,
+    "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "profile_sha256": "5d529c98a0df95abb5ccf34169c9fcd9534c1d16c4d72939992dcb95ccc61814",
+      "locked_dependencies_verified": 489,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可运行但尚未校准",
+    "prediction_limits": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 19,
+    "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "profile_sha256": "8299de2543592db4c546749944237878eff0b6157950c6ebf5bc57d2d7ef6138",
+      "locked_dependencies_verified": 361,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed jammy template distribution macros changed to mantic; official exact buildconfig unavailable.",
+        "Preinstall exact locked init-system-helpers before x11-common postinst calls update-rc.d. Repair borrowed bootstrap ordering; no package or test is removed.",
+        "Prefer real libjpeg-dev when libjpeg-turbo8-dev also provides its virtual name. Real libjpeg-dev requires libjpeg8-dev then libjpeg-turbo8-dev; keep all exact locked payloads. Official installed-set evidence for this fragment is unavailable, so this is an explicit substitute resolution choice, not a claim of official installation equality.",
+        "Explicit OBS supported direct dsc initialization for legacy distribution; source, locked closure and tests unchanged. Not official preparation-path equivalence."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 20,
+    "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "profile_sha256": "68e4a9c39dec3e640483b9b26935e5161c2877a8920e5968599b233a04ff9dde",
+      "locked_dependencies_verified": 238,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Remove borrowed-template-only fakeroot requirement: absent from exact published closure; no locked dependency changed and no source/test requirement removed."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可运行但尚未校准",
+    "prediction_limits": "Existing v27 exact-candidate full build reused; no source or relevant environment change.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 21,
+    "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "profile_sha256": "1f515c4a97424eed9acf7e240b351c3f0e6d82a6b1ef4dda75ebdb348d39a896",
+      "locked_dependencies_verified": 286,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 22,
+    "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "profile_sha256": "e0bf4e50ef1cf5af4cdbf1d82481764d194d7700b95426aad46e18228e8569c9",
+      "locked_dependencies_verified": 270,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to oracular; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 23,
+    "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "profile_sha256": "8b18461b9970d486e99809a864031d06d1f6e834ff11c388689b897a52f0eed1",
+      "locked_dependencies_verified": 537,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to questing; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可作为本地开发依据",
+    "prediction_limits": "One archived exact positive under this fixed profile; not an estimate over new candidates or all24. Test scope and quality are separate.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "通过",
+      "passed": true,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  },
+  {
+    "queue_policy_epoch": "v44",
+    "order": 24,
+    "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+    "host_commit": "388a303f1e51f571bbcba9e9bbf8649fe6c91f89",
+    "agent_source_commit": "6df2b0acf0fd3a07c218797cb9ec05230818a5b8",
+    "agent_zip_sha256": "e5c3533c39b2ee38a12fb5ebbe6b0e26bf87c66886084d77fecc506a1f1d2016",
+    "model": "deepseek-flash",
+    "mode": "development",
+    "environment": {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "profile_sha256": "e0eaf9cb3ffbaf7be143ece24f011411d7679e41980a0ace0e0134f4e320d503",
+      "locked_dependencies_verified": 344,
+      "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+      "image_architecture": "arm64",
+      "known_limits": [
+        "official CPU, emulation, orchestration clocks unknown; v29 per-Case limitations retained",
+        "3600s local diagnostic guard is inconclusive, not official task timeout"
+      ],
+      "differences": [
+        "Borrowed noble template distribution macros changed to resolute; official exact buildconfig unavailable.",
+        "Remove stale borrowed Support libsub-override-perl: absent from exact published closure and not a dependency of its newer libfile-stripnondeterminism-perl. Source Build-Depends, all payloads and tests remain unchanged.",
+        "Remove extra borrowed Support bash-completion where absent from published closure. DSC and all locked strong dependencies do not require it; source, payloads and test commands unchanged."
+      ],
+      "strict_official_contract_preserved": true
+    },
+    "environment_category": "可运行但尚未校准",
+    "prediction_limits": "Negative-only evidence; matching failure state does not prove matching first error or positive acceptance.",
+    "historical013_official": {
+      "run_id": "DV-20261015T105533Z-54379012",
+      "status": "失败",
+      "passed": false,
+      "different_time_environment_conditions": true
+    },
+    "official_this_round": "not_submitted",
+    "state": "not_run",
+    "model_status": "not_terminal",
+    "package_build_status": "not_terminal",
+    "timed_repair_success": null,
+    "quality_manual": "not_reviewed",
+    "old_success_explanation": "Historical result retained; no terminal result under this freeze, not counted as regression."
+  }
+]
