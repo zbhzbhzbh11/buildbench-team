@@ -1,0 +1,1634 @@
+{
+  "dataset": "buildbench-development-cases-v0.1",
+  "version": "v0.1",
+  "archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+  "manifest_sha256": "375ce50f7a7ea1ae2d6ff868d0b82ff4564c447db05abbdcb2b24d6aec9351c3",
+  "historical_sources": {
+    "experiment.json": "2557a62f8262c288e5dcc372e9e8900c22256c2e55ebcdaf97fd125b647281d7",
+    "native-experiment.json": "b83b34246c9199cca85b7613aaf5a13cf09b585c31e8f332596514e2e5d50b99",
+    "fixed24-results.json": "581828c57d32b9bffd5c6beee2bb1917d7a770cc905c3e33bc05b340b37f323e"
+  },
+  "cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96"
+      },
+      "source_files": [
+        {
+          "path": "cysignals_1.10.2+ds-3_1.10.2+ds-3build1.diff.gz",
+          "bytes": 319,
+          "sha256": "d0aa8b37c529e64f37362b89dabaf1be49f86f392b22b491993935cbe457dcd5"
+        },
+        {
+          "path": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+          "bytes": 12744,
+          "sha256": "c9ed92058ef02e18d30f23a14d878280aeed1e77b83e2e1732bde90c178a40f0"
+        },
+        {
+          "path": "cysignals_1.10.2+ds-3build1.dsc",
+          "bytes": 2703,
+          "sha256": "d0f3f55d23bdcdccba5a444ed1c7f0cb0904fc740a45214622fdbeff7a254b83"
+        },
+        {
+          "path": "cysignals_1.10.2+ds.orig.tar.xz",
+          "bytes": 49384,
+          "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+        }
+      ],
+      "log_sha256": "cba792c60bd626c993601accac0e33c0d3a7f1c9ea23fac568aab8cbe2193d37",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+        "package": {
+          "name": "cysignals",
+          "version": "1.10.2+ds-3build1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "focal",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "b1be7893c4c28eb04aaada23f9261b5ecd3fd7434f1f57c78794dc3a84e34e96"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb"
+      },
+      "source_files": [
+        {
+          "path": "libbpp-raa_2.4.1-5.debian.tar.xz",
+          "bytes": 11640,
+          "sha256": "a0242cb67faa46d4e73a8aef36fb3fbf1fd9d98a60e256c4941e88d8e6a856a7"
+        },
+        {
+          "path": "libbpp-raa_2.4.1-5.dsc",
+          "bytes": 2131,
+          "sha256": "6845fea2665c809a21646e0f362d7a53b9ee6a1db89e2055ba93f34dad8eff4d"
+        },
+        {
+          "path": "libbpp-raa_2.4.1.orig.tar.gz",
+          "bytes": 83211,
+          "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+        }
+      ],
+      "log_sha256": "7c3f9452b8203104f5ab4851c757b290aba8e980d9d745eb064b63fae2dd5f84",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+        "package": {
+          "name": "libbpp-raa",
+          "version": "2.4.1-5",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "6d7ca5f00fabbfa6044e2774356037a96a8f333f1e1bae62d1fed1b8a4828cbb"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca"
+      },
+      "source_files": [
+        {
+          "path": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+          "bytes": 18656,
+          "sha256": "31a1492ccdab316d1ff5193a52cdd9e3b26c1294a6641480ba83dfb07d0c8e0c"
+        },
+        {
+          "path": "libbpp-popgen_2.4.1-5.dsc",
+          "bytes": 2178,
+          "sha256": "70330627b951e0cab664e4f9219c0cd34beeadae1e8d639bc2e4113fc7bcc469"
+        },
+        {
+          "path": "libbpp-popgen_2.4.1.orig.tar.gz",
+          "bytes": 116874,
+          "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+        }
+      ],
+      "log_sha256": "f5df41c6d1bf879ae99c73ccb4e73605ea70ece174135dcde1b8eb751ccaa09d",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+        "package": {
+          "name": "libbpp-popgen",
+          "version": "2.4.1-5",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "d8e76207386f75c5665950099c018eabde540e5515baf474c00750692f995dca"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b"
+      },
+      "source_files": [
+        {
+          "path": "libbpp-seq_2.4.1-6.debian.tar.xz",
+          "bytes": 27796,
+          "sha256": "05b8225d573c2e583e171e56d6e9c17d4979da512ddd9fee4e9606f9c44e56ba"
+        },
+        {
+          "path": "libbpp-seq_2.4.1-6.dsc",
+          "bytes": 2125,
+          "sha256": "fab89ac6990acde1dbcc517d549091c2e0bdb868d0d2f294ab6a2c48faff4e8d"
+        },
+        {
+          "path": "libbpp-seq_2.4.1.orig.tar.gz",
+          "bytes": 322620,
+          "sha256": "dbfcb04803e4b7f08f9f159da8a947c91906c3ca8b20683ac193f6dc524d4655"
+        }
+      ],
+      "log_sha256": "386676ced4d794ddfbfc7ea49bc3187ace585328ebd7fac37053a736d379eb59",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+        "package": {
+          "name": "libbpp-seq",
+          "version": "2.4.1-6",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "e1b4f9e561e352307c6603f42218d804b4965175615c2c5ef7f9b408448ccf2b"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a"
+      },
+      "source_files": [
+        {
+          "path": "libgnomecanvasmm2.6_2.26.0-3_2.26.0-3build1.diff.gz",
+          "bytes": 351,
+          "sha256": "b6e1fdfc40a29ce0bb087c89ef52f25ced4a3785e50761be71664fed70f94dba"
+        },
+        {
+          "path": "libgnomecanvasmm2.6_2.26.0-3build1.debian.tar.xz",
+          "bytes": 5816,
+          "sha256": "c1cac56726c3f8577d4cf1ee87b076b4b44ef411b3219cbf605291f8ae7bdc8d"
+        },
+        {
+          "path": "libgnomecanvasmm2.6_2.26.0-3build1.dsc",
+          "bytes": 2151,
+          "sha256": "bfb2738147da48b1f8b606bc3b23a5303e3244dda303e68c309e45ed1ee8bb9c"
+        },
+        {
+          "path": "libgnomecanvasmm2.6_2.26.0.orig.tar.gz",
+          "bytes": 494500,
+          "sha256": "0fab3ea271df0c4f7b6b32c7eac5a4afb63bc40f778dd32caed31e1c4ee142a4"
+        }
+      ],
+      "log_sha256": "8d4aae3fa54452d89ac16b3b60762471f44a9264897119d7916780b3cc321fc2",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+        "package": {
+          "name": "libgnomecanvasmm2.6",
+          "version": "2.26.0-3build1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "focal",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "1b64d1abd0f28e8e255ed2c694f57b2c5ca666ca99ee1e9873b85f1ac905044a"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf"
+      },
+      "source_files": [
+        {
+          "path": "pyfftw_0.11.1-3build1_0.11.1-3ubuntu1.diff.gz",
+          "bytes": 1083,
+          "sha256": "4a49369a1bda0934055c0e1d89b942008e2470728e2f705a903244a382268f2c"
+        },
+        {
+          "path": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+          "bytes": 6264,
+          "sha256": "2a48fdbace79d0c2fe55efc306742d6ac1e10f56d552242e854d5635bb814f47"
+        },
+        {
+          "path": "pyfftw_0.11.1-3ubuntu1.dsc",
+          "bytes": 2441,
+          "sha256": "35c401c31df812dc9060e904deceb9356f76dd18ce314061d63f490dff276586"
+        },
+        {
+          "path": "pyfftw_0.11.1.orig.tar.gz",
+          "bytes": 144055,
+          "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67"
+        }
+      ],
+      "log_sha256": "384723d643168c8061833f8b25c5f8c9b2551d14cdc6d51a24160fd7c295572e",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+        "package": {
+          "name": "pyfftw",
+          "version": "0.11.1-3ubuntu1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "focal",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "766bb9a48e7cf3c9e0827b6dec01250696c7066bf4d7bb9488ea463b5411aeaf"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a"
+      },
+      "source_files": [
+        {
+          "path": "python-pysam_0.15.3+ds-1_0.15.3+ds-2.diff.gz",
+          "bytes": 721415,
+          "sha256": "dd5f0099b5ff413e05d5c80e44fecc22c2f3de65b6226c5176b102ac905e45e6"
+        },
+        {
+          "path": "python-pysam_0.15.3+ds-2.debian.tar.xz",
+          "bytes": 373252,
+          "sha256": "893bb5c3f3b10e389e605def891d334bc9f524ac08712336dbad82e593e5b5b0"
+        },
+        {
+          "path": "python-pysam_0.15.3+ds-2.dsc",
+          "bytes": 2536,
+          "sha256": "a35498edd8034775ef701224452a51864cc2a82a11d55da5637cb2da616b5bfb"
+        },
+        {
+          "path": "python-pysam_0.15.3+ds.orig.tar.xz",
+          "bytes": 1364456,
+          "sha256": "0968a90e5b1d5418d21f94cdb6f43cd9f496f04fdfeefc8bf5b50aae8e2b950d"
+        }
+      ],
+      "log_sha256": "c08437bb83c63dfa52793c033da8a2bb212188db5a18b2babb28cbc96d942c2b",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+        "package": {
+          "name": "python-pysam",
+          "version": "0.15.3+ds-2",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "focal",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "7765ded5801ddab1a9f76d8d83dea0a9eb6808414761d4faa17dbc5695ccf02a"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224"
+      },
+      "source_files": [
+        {
+          "path": "libbpp-core_2.4.1-6.debian.tar.xz",
+          "bytes": 32856,
+          "sha256": "dd38be550f3949bd338d1857bf48531faac6d43b520a7db1c3c6241bc938398d"
+        },
+        {
+          "path": "libbpp-core_2.4.1-6.dsc",
+          "bytes": 2119,
+          "sha256": "da821a02d131172c57a9831333a07bcffa1ad3636b4cf8ed65857d22dc979926"
+        },
+        {
+          "path": "libbpp-core_2.4.1.orig.tar.gz",
+          "bytes": 361311,
+          "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6"
+        }
+      ],
+      "log_sha256": "8e04fbd181175a35f089985bf49667b0813e519cdc39aa3f3e60958d4059c7af",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "package": {
+          "name": "libbpp-core",
+          "version": "2.4.1-6",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "440b65893280775367fc69ad6b8d9a9f97ee1ce2ed26662280acf74228972224"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb"
+      },
+      "source_files": [
+        {
+          "path": "pyml_20211015-1_20211015-1build1.diff.gz",
+          "bytes": 319,
+          "sha256": "8de020efaffc02e1450c66b3d4d1510ddc4d119dda235c3e0b39cf2fff1e21d3"
+        },
+        {
+          "path": "pyml_20211015-1build1.debian.tar.xz",
+          "bytes": 3920,
+          "sha256": "f223afba4fba315ad3a0aaace8b0798a21ec3ea193a8472a04587e08e6148b3c"
+        },
+        {
+          "path": "pyml_20211015-1build1.dsc",
+          "bytes": 2180,
+          "sha256": "ed22dc53a564bc23adf07b2c409bba71b001f07bf138d3ed726bc61066efc796"
+        },
+        {
+          "path": "pyml_20211015.orig.tar.gz",
+          "bytes": 82742,
+          "sha256": "4ef930b3ff8c7c4115b87eabd194795fa1da3aedbebbdcddf82af84eadbb94ab"
+        }
+      ],
+      "log_sha256": "eb245a6b4f098d4d7a466900d0343f5369afdaea1de5dea6f62133cf695138a2",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+        "package": {
+          "name": "pyml",
+          "version": "20211015-1build1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "745ad37dfc371573c972296615534290fb6b3527b5e7a14ea9b4c9d11561f3bb"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919"
+      },
+      "source_files": [
+        {
+          "path": "python-reportlab_3.6.5-1_3.6.6-1.diff.gz",
+          "bytes": 8931,
+          "sha256": "5e79df606b907d7ae5625a2527acebb3393e1b13f34c82ef16cb51626165226a"
+        },
+        {
+          "path": "python-reportlab_3.6.6-1.debian.tar.xz",
+          "bytes": 13152,
+          "sha256": "2db4f89b952e804800e4dce210d4760797dab8aebbc1787dcb0d78376304a6a0"
+        },
+        {
+          "path": "python-reportlab_3.6.6-1.dsc",
+          "bytes": 2160,
+          "sha256": "412efdd25f95b2d0e2f54935e1238595cd0f4643849679b9134cde7cb8765748"
+        },
+        {
+          "path": "python-reportlab_3.6.6.orig.tar.gz",
+          "bytes": 4509457,
+          "sha256": "dd1cdb62dc123f5859ca514eb639f70660bdc818c95fb0ee2370a175a0e20ce4"
+        }
+      ],
+      "log_sha256": "b7635ce1470fb814518c43b0c74ae79e8655ff16596bba7b792b845578f68fec",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+        "package": {
+          "name": "python-reportlab",
+          "version": "3.6.6-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "5c8e589279f7c4048f2e5382a991daeece585838ee86b299ea281a655fd88919"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421"
+      },
+      "source_files": [
+        {
+          "path": "python-reportlab_4.0.4-2_4.0.4-5.diff.gz",
+          "bytes": 609,
+          "sha256": "83914df8fad429af62cc3aedda479495e74e87df84c872ec7933866da057d87a"
+        },
+        {
+          "path": "python-reportlab_4.0.4-5.debian.tar.xz",
+          "bytes": 12428,
+          "sha256": "08e89e32dd001d9673fd5f707ae6d127ab28d55f7b58c6023daa867eb3702e42"
+        },
+        {
+          "path": "python-reportlab_4.0.4-5.dsc",
+          "bytes": 2290,
+          "sha256": "841205f3fb893d5aaa5e54b35a8791a70645ab7faa62dd0fd010d0e46eb2d0d6"
+        },
+        {
+          "path": "python-reportlab_4.0.4.orig.tar.gz",
+          "bytes": 3132866,
+          "sha256": "7f70b3b56aff5f11cb4136c51a0f5a56fe6e4c8fbbac7b903076db99a8ef31c1"
+        }
+      ],
+      "log_sha256": "a1e4b2db40c869f78d429646f3cdcda4bf9de2edfb4e28a7b81b0da1f390a99f",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+        "package": {
+          "name": "python-reportlab",
+          "version": "4.0.4-5",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "mantic",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "3177da58bc457c3690858c2ab5eeffd74b3f2f73c0e30bfc9a0fbf6d02759421"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace"
+      },
+      "source_files": [
+        {
+          "path": "eegdev_0.2-8.1.debian.tar.xz",
+          "bytes": 11228,
+          "sha256": "710024bf943dc16f12139924c558969e9ecd6250132a027f95efb057e74b4a55"
+        },
+        {
+          "path": "eegdev_0.2-8.1.dsc",
+          "bytes": 2197,
+          "sha256": "534a08801d8f76ee326397402996ef3a367993991778517375b7b54b95319b66"
+        },
+        {
+          "path": "eegdev_0.2-8_0.2-8.1.diff.gz",
+          "bytes": 1295,
+          "sha256": "b6b1187c050549a75e2ccd385abbd14ac6669680c8ef740b4d2620fda64257d3"
+        },
+        {
+          "path": "eegdev_0.2.orig.tar.bz2",
+          "bytes": 687600,
+          "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714"
+        }
+      ],
+      "log_sha256": "3e70b149264767089514c6b1895c97ada263424dd8613a25a7e355c9decaf15e",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+        "package": {
+          "name": "eegdev",
+          "version": "0.2-8.1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "noble",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "3faae2c76c94abea25fe8503e37931cfc3dec8c25fc35caff8b473adc0e00ace"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "direction": "aarch64-to-x86_64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57"
+      },
+      "source_files": [
+        {
+          "path": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+          "bytes": 7844,
+          "sha256": "ce95bd86f3381b83ee620e5c4cf48449c324a9bf80917ed98ab8e61b3da42c58"
+        },
+        {
+          "path": "golang-github-evanw-esbuild_0.14.25-1.dsc",
+          "bytes": 2510,
+          "sha256": "50277e97227bcba42553f1956ee258b6920093e0bd48004911bd789d0eef8985"
+        },
+        {
+          "path": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+          "bytes": 1574314,
+          "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236"
+        }
+      ],
+      "log_sha256": "ff1c4d146b6c4bac4133c194de38d5d44ffcd29e0dda36c451c636210a39f91a",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+        "package": {
+          "name": "golang-github-evanw-esbuild",
+          "version": "0.14.25-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "kinetic",
+          "source_arch": "aarch64",
+          "target_arch": "x86_64",
+          "direction": "aarch64-to-x86_64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "f9d393facde06bf1804f89d30a12ef36a2ddea38fc3cdccd7143f35601ff8d57"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78"
+      },
+      "source_files": [
+        {
+          "path": "golang-v2ray-core_4.34.0-2_4.34.0-3.diff.gz",
+          "bytes": 3048,
+          "sha256": "d428b9c26fb552514595723342e12bf2e6ceb1512191a1136136fc6d6e32fd63"
+        },
+        {
+          "path": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+          "bytes": 17308,
+          "sha256": "2ced0a38ed92a854a83906cfda4ff1c68c178421f41167c784a157caf24fd1d1"
+        },
+        {
+          "path": "golang-v2ray-core_4.34.0-3.dsc",
+          "bytes": 2595,
+          "sha256": "33909130663abef0967dd4953fdc3f92d90edea6565581304d5097eb0f07c3ba"
+        },
+        {
+          "path": "golang-v2ray-core_4.34.0.orig.tar.gz",
+          "bytes": 2211084,
+          "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee"
+        }
+      ],
+      "log_sha256": "d1831d32e92442ebc5f850470d39f74848e58abe35bfb88f995761e8440e086e",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+        "package": {
+          "name": "golang-v2ray-core",
+          "version": "4.34.0-3",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "04a32145d196f11af0589632cc4099c31500821aafeb14bcb67a7755575b4c78"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f"
+      },
+      "source_files": [
+        {
+          "path": "rust-blake3_0.3.7-1_1.2.0-1.diff.gz",
+          "bytes": 32019,
+          "sha256": "0ff8ed5b4109d9cd317436dbaae230c743de463e638e5ba2538a7beb180ef0c0"
+        },
+        {
+          "path": "rust-blake3_1.2.0-1.debian.tar.xz",
+          "bytes": 7828,
+          "sha256": "372971d34a245ca4536759b58e9d32ef0cbcf76462f80e50524cdba3ebc27257"
+        },
+        {
+          "path": "rust-blake3_1.2.0-1.dsc",
+          "bytes": 2506,
+          "sha256": "f3c93d0235918ce4e089a9d802b631491259615517208a2226f5ae10f6c0fb44"
+        },
+        {
+          "path": "rust-blake3_1.2.0.orig.tar.gz",
+          "bytes": 156645,
+          "sha256": "526c210b4520e416420759af363083471656e819a75e831b8d2c9d5a584f2413"
+        }
+      ],
+      "log_sha256": "6d1a73f014f2f210a3fac70875234725cbfc2985d979839ba54b50e9e5e7301d",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+        "package": {
+          "name": "rust-blake3",
+          "version": "1.2.0-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "dab8fec4f4ce37124bc3100f687b4df948409af6e0b549f524b7dfb82bbcaf9f"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493"
+      },
+      "source_files": [
+        {
+          "path": "node-re2_1.15.9+~cs1.8.18-2_1.16.0+~cs2.12.8-1.diff.gz",
+          "bytes": 91407,
+          "sha256": "febcfc67f7f9712b2d820f523e84a543164187706b6fc8fb2bcac0d5384e39cb"
+        },
+        {
+          "path": "node-re2_1.16.0+~cs2.12.8-1.debian.tar.xz",
+          "bytes": 16800,
+          "sha256": "11aaf1a8477581e878649b8203efe48592b07ef0aee3987d86900a354adc64a3"
+        },
+        {
+          "path": "node-re2_1.16.0+~cs2.12.8-1.dsc",
+          "bytes": 2749,
+          "sha256": "e3a5cfd56f4109ac103f25a12d7afc1c5d445f335631845977db16048eb513f1"
+        },
+        {
+          "path": "node-re2_1.16.0+~cs2.12.8.orig-install-artifact-from-github.tar.gz",
+          "bytes": 7499,
+          "sha256": "22cb08cf8d00609798e50d83104e40ac6db8d2ea1c218826894f6d130591569d"
+        },
+        {
+          "path": "node-re2_1.16.0+~cs2.12.8.orig-types-re2.tar.gz",
+          "bytes": 1097,
+          "sha256": "71c7088f1520c32c663c604fa7c5941567e6164e7e608246b8e9d6e14d96e0d5"
+        },
+        {
+          "path": "node-re2_1.16.0+~cs2.12.8.orig.tar.gz",
+          "bytes": 38904,
+          "sha256": "1f59293128e527942e3b5a372bcbf1f73abb3eb767b8a3958718bb67daa8e16b"
+        }
+      ],
+      "log_sha256": "aafe26fa39d19d2036818a820b79cc2f546c0f5eacb79dc7eee64d6df69961aa",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+        "package": {
+          "name": "node-re2",
+          "version": "1.16.0+~cs2.12.8-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "jammy",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "ef6893f1485e5bdb2e78a7a11f957318329f83ac6237b2ee28133f3864d93493"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e"
+      },
+      "source_files": [
+        {
+          "path": "lib2geom_1.3-1.debian.tar.xz",
+          "bytes": 4280,
+          "sha256": "4e26bfb337241b7c8cab8e4550b29bb32390e9259bce599dfef2ad5e9edd124b"
+        },
+        {
+          "path": "lib2geom_1.3-1.dsc",
+          "bytes": 2136,
+          "sha256": "bd297a415530339236e523326ebd8a7651349c95e892adb1ebad5f84617bac8d"
+        },
+        {
+          "path": "lib2geom_1.3.orig.tar.bz2",
+          "bytes": 1275751,
+          "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9"
+        }
+      ],
+      "log_sha256": "6e9039443d88673fe16315b7b9b1b86451ff222a70dc54381cc360b2b1cb372c",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+        "package": {
+          "name": "lib2geom",
+          "version": "1.3-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "mantic",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "4f3404e40a0a440ff63ccf4afcfecb5f20c30132fc67bdd94b634b71b08b783e"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be"
+      },
+      "source_files": [
+        {
+          "path": "r-cran-digest_0.6.32-1.debian.tar.xz",
+          "bytes": 3236,
+          "sha256": "353ab674763accf4bb4c455a7b3d98f02a8e6ad2821b33543c57bbce72ae50d5"
+        },
+        {
+          "path": "r-cran-digest_0.6.32-1.dsc",
+          "bytes": 1875,
+          "sha256": "69c99aa5ab4f6122a7a93879efe166e6a23853b9faae3e0c3e0d166247c65162"
+        },
+        {
+          "path": "r-cran-digest_0.6.32.orig.tar.gz",
+          "bytes": 177411,
+          "sha256": "f319ffc05f017b873ad890026e0d998bc570afe2fe8bf3a23f46e77cc44739b1"
+        }
+      ],
+      "log_sha256": "046784be0eaa169a4b7573a73c708684975717ffe7bcefb3fe2be8497e7e21c9",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+        "package": {
+          "name": "r-cran-digest",
+          "version": "0.6.32-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "mantic",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "a5a03fc950238e4c140dd9abe5b2140b32daa02fa5b37b724e8e2d762d5e55be"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de"
+      },
+      "source_files": [
+        {
+          "path": "ocaml-sedlex_3.2-1_3.2-1build1.diff.gz",
+          "bytes": 314,
+          "sha256": "c608a10fcc93bac68ef2dff81b728af9719423cc462097131d0dbb7354c0f2e3"
+        },
+        {
+          "path": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+          "bytes": 3380,
+          "sha256": "84045fd3660ede0ed0ea7d6e2eb329883aa93af1e6ff42b20d03c72abb9999d8"
+        },
+        {
+          "path": "ocaml-sedlex_3.2-1build1.dsc",
+          "bytes": 2421,
+          "sha256": "f0b04ae527cb9d7733c05802d22441c3978b9add67b408dced981b47b7943e20"
+        },
+        {
+          "path": "ocaml-sedlex_3.2.orig.tar.gz",
+          "bytes": 134560,
+          "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d"
+        }
+      ],
+      "log_sha256": "e33d74903407add43bbf61fee0ec66f5d6b1de8aeff8a37c1107ad7fef99a3df",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+        "package": {
+          "name": "ocaml-sedlex",
+          "version": "3.2-1build1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "noble",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "d0675716143fb244fbc8de354bda6b64a8210af6decc5e61c0aa90f25bd4c3de"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a"
+      },
+      "source_files": [
+        {
+          "path": "python-jellyfish_0.10.0-1_0.10.0-2.diff.gz",
+          "bytes": 423,
+          "sha256": "3164a78eaef99dcb0e4de54a148f415a455aab80c9f17989320f0b332345752f"
+        },
+        {
+          "path": "python-jellyfish_0.10.0-2.debian.tar.xz",
+          "bytes": 4520,
+          "sha256": "0036385c1a16bb783a989573d991f0965afd7a3d06d36ded162040afba89448a"
+        },
+        {
+          "path": "python-jellyfish_0.10.0-2.dsc",
+          "bytes": 2307,
+          "sha256": "5ac914c3ce806493c2fcb4ac61a4a9bca58109de617b404eff4ea7207aa0b85f"
+        },
+        {
+          "path": "python-jellyfish_0.10.0.orig.tar.gz",
+          "bytes": 126123,
+          "sha256": "490266aab002c933bcd37a0c877e3e9354f6cc0f008d5322ce28f77490656da8"
+        }
+      ],
+      "log_sha256": "da60b526215b41385381100368774cfe2be967b342cfb79c70718ac32530c35a",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+        "package": {
+          "name": "python-jellyfish",
+          "version": "0.10.0-2",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "noble",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "4e5e9d2d129235c1e1147d9e94a3413aba46b6cc45c168e6da2ba8a1a1394b1a"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8"
+      },
+      "source_files": [
+        {
+          "path": "lua-struct_0.3-1.debian.tar.xz",
+          "bytes": 2300,
+          "sha256": "8b8ac5343b5cb261c2defe78702cbcd3c6b087541a42e49323a6a7a66d09c2ba"
+        },
+        {
+          "path": "lua-struct_0.3-1.dsc",
+          "bytes": 1404,
+          "sha256": "afc25ee48a3fff4d03fdbfd23f036351b6381bbaac8d77e2588ac540772ed233"
+        },
+        {
+          "path": "lua-struct_0.3.orig.tar.gz",
+          "bytes": 8534,
+          "sha256": "1669dda189f87cf8b180652411a9974d9327367f762c290962fa0d89530707f6"
+        }
+      ],
+      "log_sha256": "26da1eb6f6cbb2bc29f003e49ee02c3ed36988af9afe3c2cfb755225c383496c",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+        "package": {
+          "name": "lua-struct",
+          "version": "0.3-1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "oracular",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "0eec671666cdd9d0ca490452048625b166c2aaadca6017dca8e9d9ebe285fed8"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf"
+      },
+      "source_files": [
+        {
+          "path": "libunwind_1.7.2-1_1.8.1-0.1.diff.gz",
+          "bytes": 292923,
+          "sha256": "23d9c9109c901456238bf55b732a0f6f231f1c8ca185028b86d87a324ca4da9d"
+        },
+        {
+          "path": "libunwind_1.8.1-0.1.debian.tar.xz",
+          "bytes": 24308,
+          "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+        },
+        {
+          "path": "libunwind_1.8.1-0.1.dsc",
+          "bytes": 2888,
+          "sha256": "4b071876adf07c089437947f1a7241409527ed9a0558ee1efa3812eab0104309"
+        },
+        {
+          "path": "libunwind_1.8.1.orig.tar.gz",
+          "bytes": 958468,
+          "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+        },
+        {
+          "path": "libunwind_1.8.1.orig.tar.gz.asc",
+          "bytes": 833,
+          "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+        }
+      ],
+      "log_sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "package": {
+          "name": "libunwind",
+          "version": "1.8.1-0.1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "plucky",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "3d72daa4d4ad3e4dff94a09329a2c4e60c0034a49f2f9088ceafb1f203edfabf"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92"
+      },
+      "source_files": [
+        {
+          "path": "kdsoap_2.2.0+dfsg-3ubuntu2.debian.tar.xz",
+          "bytes": 10652,
+          "sha256": "70d48f15d32be9e18965379629ae34988e552b02a66f157b4821280160cb3e9e"
+        },
+        {
+          "path": "kdsoap_2.2.0+dfsg-3ubuntu2.dsc",
+          "bytes": 2594,
+          "sha256": "51beaf38980d4a054d451357e62d628667cf71b11c0f8ae906fb1eaff802a1e7"
+        },
+        {
+          "path": "kdsoap_2.2.0+dfsg.orig.tar.xz",
+          "bytes": 692232,
+          "sha256": "d012a22424c9523d93d012f3ef0ac6745395cc34a595188e48fb5e7656c984b1"
+        }
+      ],
+      "log_sha256": "7385399e3870d707e572e5c925064508439f449eb47bf0a00e89d7d968471cb6",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+        "package": {
+          "name": "kdsoap",
+          "version": "2.2.0+dfsg-3ubuntu2",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "questing",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "65d1eeadeaaf4e8e4ec82764e7206a6f23ddd7e110f3b07baeeabb93d1f35d92"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "direction": "x86_64-to-aarch64",
+      "release": {
+        "dataset": "buildbench-development-cases-v0.1",
+        "version": "v0.1",
+        "generated_at_utc": "2026-09-07T01:22:06Z"
+      },
+      "source_integrity": {
+        "source_input_aggregate_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a"
+      },
+      "source_files": [
+        {
+          "path": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+          "bytes": 7528,
+          "sha256": "60f766ff22790c399741247c61503e8bfb5520fdf75bd1ce25717ce5b41aa057"
+        },
+        {
+          "path": "xsimd_14.0.0-2ubuntu1.dsc",
+          "bytes": 2317,
+          "sha256": "9b4c9ffaea4708a2b56cdb305fe96b37622042b1771a1834a38d4a0fe25f08da"
+        },
+        {
+          "path": "xsimd_14.0.0.orig.tar.gz",
+          "bytes": 306182,
+          "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce"
+        }
+      ],
+      "log_sha256": "35165332e58d84befc4f5f905edf46058227b01c9f4c262d3e80a7d3f31f07ee",
+      "case": {
+        "schema_version": "buildbench.case.v0.1",
+        "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+        "package": {
+          "name": "xsimd",
+          "version": "14.0.0-2ubuntu1",
+          "source_format": "debian-source-package"
+        },
+        "platform": {
+          "distribution": "ubuntu",
+          "series": "resolute",
+          "source_arch": "x86_64",
+          "target_arch": "aarch64",
+          "direction": "x86_64-to-aarch64"
+        },
+        "task": {
+          "type": "cross_arch_package_build_repair",
+          "goal": "Repair the package so it builds successfully on the target architecture.",
+          "initial_failure_evidence": "logs/target-failure.log"
+        },
+        "paths": {
+          "source_input": "source/input",
+          "target_failure_log": "logs/target-failure.log",
+          "source_input_checksums": "checksums/source-input.sha256.json"
+        },
+        "integrity": {
+          "source_input_aggregate_sha256": "e72cb329bf50c0afe4ae1fbd7ea58f7bbfaeb56f996ab64626ea60f082d9172a"
+        },
+        "release": {
+          "dataset": "buildbench-development-cases-v0.1",
+          "version": "v0.1",
+          "generated_at_utc": "2026-09-07T01:22:06Z"
+        }
+      }
+    }
+  ]
+}
