@@ -1,0 +1,45 @@
+{
+  "source_url": "https://matrix.cstcloud.cn/build-bench/my-submissions.html?lang=zh",
+  "submission_id": "20261021T114236Z-0d9ab9fe",
+  "run_id": "hosted-20261021T114236Z-0d9ab9fe-1214e9db6744",
+  "zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+  "status": "passed",
+  "model_access": "passed",
+  "agent_execution": "passed",
+  "independent_final_validation": "passed",
+  "passed": 1,
+  "total": 1,
+  "official_cost_cny": null,
+  "personal_key_used": false,
+  "final_version_confirmed": false,
+  "start_actions": 1,
+  "retry_actions": 0,
+  "agent_source_commit": "9c7b0acb49f89536557e461ce4317cb869180d5a",
+  "identity_limit": "Uploaded ZIP and displayed SHA prefix associated with submission; server ZIP not independently downloaded",
+  "evidence": [
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/agent-upload-ax.txt",
+      "sha256": "96f466b01b3888994f6fb1d395e6f3a7837e8b8aaa637bb7ff91692705b381b5"
+    },
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/smoke-details-observation-2.txt",
+      "sha256": "f967ed538c1222524be2a005c923debf71c07ba28eaa980019e165710c576663"
+    },
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/smoke-original.log",
+      "sha256": "cec9228ebbfdba4c0249fc51fc765fbfae5d831bc138c3a013558f4047f008e6"
+    },
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/smoke-agent-result.json",
+      "sha256": "21d20d12e3d0d62bd6b05bd02b39946574c9d1f7270571994661a960cfc0824e"
+    },
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/smoke-build.log",
+      "sha256": "4b64835dcc3709c96f44d0da4ab9819b9bd88313e0721037bb49f269e67d66c0"
+    },
+    {
+      "path": "/mnt/d/\u7ade\u8d5b/build-bench/\u6d4b\u8bd5\u7ed3\u679c/evident-platform-rounds-20261021/smoke-passed.png",
+      "sha256": "27e6101518dc97c12d435547c5144f92af2044c9d92ca4de29eb304453e38d61"
+    }
+  ]
+}

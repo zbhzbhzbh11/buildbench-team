@@ -435,9 +435,10 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
     if control.get('delivery_policy', 'synchronous_feedback') not in ('synchronous_feedback', 'candidate_first','after_delivery'):
         raise ValueError('invalid_delivery_policy')
     if control.get('delivery_policy') == 'after_delivery':
-        from .platform_rounds import require_smoke,require_log_audit
+        from .platform_rounds import require_smoke,require_log_audit,require_price_window
         require_smoke(config)
         require_log_audit(config)
+        require_price_window(config,seconds)
         if config['max_build_attempts'] != 0 or config['max_tool_rounds_per_attempt'] != 30:
             raise ValueError('external_round_requires_zero_internal_builds_and_30_turns')
     if (ws/'agent-process-start.json').exists():

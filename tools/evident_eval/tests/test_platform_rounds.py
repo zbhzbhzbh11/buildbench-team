@@ -18,6 +18,15 @@ class Rounds(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'smoke'):
             rounds.require_smoke({'package_sha256':'x'})
 
+    def test_tariff_must_cover_full_episode_before_paid_start(self):
+        import datetime
+        now=datetime.datetime(2026,10,21,23,50,tzinfo=datetime.timezone.utc)
+        with self.assertRaisesRegex(ValueError,'pricing_window'):
+            rounds.require_price_window({},1200,now)
+        with self.assertRaisesRegex(ValueError,'pricing_window_insufficient'):
+            rounds.require_price_window({'pricing_valid_until_utc':'2026-10-22T00:00:00Z'},1200,now)
+        rounds.require_price_window({'pricing_valid_until_utc':'2026-10-22T01:00:00Z'},1200,now)
+
     def test_smoke_requires_exact_zip_all_stages_and_original_evidence(self):
         package=self.root/'agent.zip';package.write_bytes(b'exact zip')
         evidence=self.root/'raw.json'; evidence.write_text('{"official":"fixture"}')

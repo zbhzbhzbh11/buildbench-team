@@ -121,6 +121,16 @@ def require_log_audit(config):
     return value
 
 
+def require_price_window(config,seconds,now=None):
+    """A frozen tariff window must cover the entire paid Agent episode."""
+    expiry=config.get('pricing_valid_until_utc')
+    if not expiry:raise ValueError('verified_pricing_window_required')
+    end=datetime.datetime.fromisoformat(expiry.replace('Z','+00:00'))
+    now=now or datetime.datetime.now(datetime.timezone.utc)
+    if end.tzinfo is None or (end-now).total_seconds()<seconds+5:
+        raise ValueError('verified_pricing_window_insufficient_no_paid_start')
+
+
 def authorize_200(ledger, receipt):
     """One explicit migration of the existing shared book, no new empty ledger.
 

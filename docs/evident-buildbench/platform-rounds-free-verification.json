@@ -1,7 +1,7 @@
 {
   "agent_tests": 107,
   "agent_failures": 0,
-  "host_tests": 107,
+  "host_tests": 108,
   "host_failures": 0,
   "host_skipped": 2,
   "bb_check_exit": 0,
@@ -15,6 +15,7 @@
   "files": {
     "bb-check.log": "c839281be971b4eeb09697bc8d23dd1b5195242552c99b7a76e8c1a23ef25aad",
     "platform-agent-verified.log": "3f3b4ba15870514f727ac22d0c76cc106f41593dfa9c3ddb455eb31ee327d0cc",
-    "platform-host-verified-final.log": "086e392d0c4e423f8e0adaa2d9d94ad19bbb6d10e294893b6098bc68398dbf2a"
+    "platform-host-verified-final.log": "086e392d0c4e423f8e0adaa2d9d94ad19bbb6d10e294893b6098bc68398dbf2a",
+    "platform-host-pricing-verified.log": "a7f58f982b0a9f05944070327563674fd7ebf60783263e047bf5a158a8d8e8c0"
   }
 }

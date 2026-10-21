@@ -93,6 +93,7 @@ class ControlledDeepSeek(unittest.TestCase):
             'uploaded_bundle_sha256':sha(source),'candidate_dsc_sha256':hashlib.sha256(b'fixture dsc').hexdigest(),
             'evidence':[{'path':str(evidence),'sha256':sha(evidence)}]})
         cfg.update(log_archive_audit=str(audit),log_archive_audit_sha256=sha(audit))
+        cfg['pricing_valid_until_utc']='2100-01-01T00:00:00Z'
         return cfg
 
     def test_platform_round_real_process_check_continue_finish_no_builder(self):
