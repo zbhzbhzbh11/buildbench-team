@@ -90,11 +90,49 @@ def snapshot(run,native):
         for name in z.namelist():
             if not name.endswith('/') and (dest/name).read_bytes()!=z.read(name):raise ValueError('snapshot_package_mismatch')
     return dest
+def frozen_output_limit(config, freeze_config=None):
+    """Keep old runs at 16k; one separately frozen seq/core host-only supplement.
+
+    This changes the transport's output allowance, not Agent tools or strategy.
+    The original experiment, qualified ZIP and shared ledger remain identifiable.
+    """
+    profile = config.get('output_limit_supplement')
+    original_profile = (freeze_config or {}).get('output_limit_supplement')
+    if profile is None and original_profile is None:
+        return 16000
+    if not isinstance(profile, dict) or freeze_config is None or profile != original_profile:
+        raise ValueError('frozen_output_supplement_changed')
+    ids = {'launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502',
+           'launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280'}
+    if (profile.get('profile') != 'seq-core-whole-file-v1'
+            or len(config['case_ids']) != 2 or set(config['case_ids']) != ids
+            or config.get('result_scope') != 'deepseek-seq-core-output-supplement'
+            or config['mode'] != 'development'
+            or config.get('provider') != {'name': 'deepseek', 'model': 'deepseek-flash',
+                'protocol': 'responses', 'endpoint': 'https://api.deepseek.com/responses'}
+            or config.get('controlled_runtime', {}).get('delivery_policy') != 'after_delivery'
+            or config['controlled_runtime'].get('agent_total_seconds') != 1200):
+        raise ValueError('invalid_output_supplement_scope')
+    parent_path = pathlib.Path(profile.get('parent_freeze', ''))
+    if not parent_path.is_file() or sha(parent_path) != profile.get('parent_freeze_sha256'):
+        raise ValueError('output_supplement_parent_changed')
+    parent = json.loads(parent_path.read_text(encoding='utf-8-sig'))
+    if (parent.get('frozen') is not True or parent.get('max_output_tokens') != 16000
+            or parent.get('output_limit_supplement') is not None
+            or not ids.issubset(parent.get('case_ids', []))
+            or any(parent.get(field) != config.get(field) for field in
+                ('package_sha256', 'ledger_path', 'provider', 'source_archive',
+                 'source_archive_sha256', 'hosted_smoke_receipt', 'hosted_smoke_receipt_sha256'))):
+        raise ValueError('output_supplement_parent_identity_mismatch')
+    return 196608
+
+
 def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if config.get('frozen') is not True:raise ValueError('evaluation_requires_freeze')
     if config.get('code_commit')!=current_commit or config.get('package_sha256')!=sha(package) or config.get('case_ids')!=case_ids:raise ValueError('frozen_identity_mismatch')
     if config.get('mode') not in ('competition','development'):raise ValueError('frozen_mode_invalid')
-    expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':16000,'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
+    expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':frozen_output_limit(config,freeze_config),
+              'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     deferred=config.get('controlled_runtime',{}).get('delivery_policy')=='after_delivery'
     if config['max_build_attempts']!=(3 if config['mode']=='development' and not deferred else 0):raise ValueError('frozen_build_parameters_changed')
