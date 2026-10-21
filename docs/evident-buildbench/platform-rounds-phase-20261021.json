@@ -1,0 +1,2349 @@
+{
+  "schema": "evident-platform-phase-v1",
+  "observed_at_utc": "2026-10-21T15:25:47.143859+00:00",
+  "complete": false,
+  "agent_version": "0.1.9",
+  "agent_commit": "9c7b0acb49f89536557e461ce4317cb869180d5a",
+  "frozen_host_commit": "d743b5f68e55632ae653736a2e5aea6fb0202b13",
+  "zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+  "freeze_sha256": "8d95a66915ebfe0634d9ba1bbcc04723787bdb764be6beabcb941810869ed783",
+  "original_case_manifest_sha256": "77a362fc75f94fa6c8e4b2c00693dee273c189da70d201ad60182ee75eeca591",
+  "source_archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+  "official_task_id": "DV-20261021T125836Z-1a0339cd",
+  "counts": {
+    "environment_error": 2,
+    "valid_repair": 4,
+    "package_pass_quality_review": 1,
+    "unchanged_package_pass": 2,
+    "pending": 2,
+    "delivery_failed": 2,
+    "build_failed": 11
+  },
+  "rates": [
+    {
+      "through_round": 1,
+      "confirmed_package_passes": 7,
+      "confirmed_valid_repairs": 4,
+      "denominator": 24,
+      "confirmed_package_rate": 0.2916666666666667,
+      "confirmed_valid_rate": 0.16666666666666666,
+      "package_pass_quality_pending": 1,
+      "unchanged_package_passes": 2,
+      "complete": false,
+      "interpretation": "Confirmed lower bound at phase snapshot; later rounds have no official validation yet, not a final three-round result."
+    },
+    {
+      "through_round": 2,
+      "confirmed_package_passes": 7,
+      "confirmed_valid_repairs": 4,
+      "denominator": 24,
+      "confirmed_package_rate": 0.2916666666666667,
+      "confirmed_valid_rate": 0.16666666666666666,
+      "package_pass_quality_pending": 1,
+      "unchanged_package_passes": 2,
+      "complete": false,
+      "interpretation": "Confirmed lower bound at phase snapshot; later rounds have no official validation yet, not a final three-round result."
+    },
+    {
+      "through_round": 3,
+      "confirmed_package_passes": 7,
+      "confirmed_valid_repairs": 4,
+      "denominator": 24,
+      "confirmed_package_rate": 0.2916666666666667,
+      "confirmed_valid_rate": 0.16666666666666666,
+      "package_pass_quality_pending": 1,
+      "unchanged_package_passes": 2,
+      "complete": false,
+      "interpretation": "Confirmed lower bound at phase snapshot; later rounds have no official validation yet, not a final three-round result."
+    }
+  ],
+  "round1": {
+    "agent_runs": 24,
+    "delivered": 22,
+    "delivery_failed": 2,
+    "official_terminal": 20,
+    "official_package_passes": 7,
+    "official_failed": 13,
+    "normalized_source_or_test_failed": 11,
+    "normalized_environment_blocked": 2,
+    "official_pending": 2
+  },
+  "round2": {
+    "agent_runs": 11,
+    "delivered": 7,
+    "delivery_failed": 4,
+    "officially_uploaded": 0,
+    "official_new_successes": null
+  },
+  "round3": {
+    "agent_runs": 0,
+    "official_new_successes": null
+  },
+  "model": {
+    "name": "deepseek",
+    "model": "deepseek-flash",
+    "protocol": "responses",
+    "endpoint": "https://api.deepseek.com/responses"
+  },
+  "actual_models": {
+    "request": [
+      "deepseek-flash"
+    ],
+    "response": [
+      "deepseek-flash"
+    ]
+  },
+  "wire_counts": {
+    "request": 663,
+    "response": 663
+  },
+  "request_parameter_sets": [
+    "{\"reasoning\": {\"effort\": \"none\"}, \"stream\": false}"
+  ],
+  "max_observed_request_timeout_seconds": 180,
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 1,
+    "cached_input_cny_per_m": 0.02,
+    "output_cny_per_m": 4,
+    "status": "verified_offpeak_only_guarded_whole_episode",
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "verified_date_beijing": "2026-10-21",
+    "peak_schedule": "Weekdays 09:00-12:00 and 14:00-18:00 Beijing excluding statutory holidays",
+    "next_possible_peak": "2026-10-22T09:00:00+08:00"
+  },
+  "pricing_valid_until_utc": "2026-10-22T01:00:00Z",
+  "limits": {
+    "external_rounds": 3,
+    "tool_rounds_per_episode": 30,
+    "http_request_count_cap": null,
+    "agent_seconds": 1200,
+    "request_seconds": 180,
+    "transport_retries": 2,
+    "max_output_tokens": 16000,
+    "synchronous_build_attempts": 0
+  },
+  "timing_scope": {
+    "agent": "initialization, model, tools and delivery included",
+    "build": "official backend build stage including preparation, independent of Agent",
+    "waiting": "task creation to validator entry, not pure queue; exact queue timestamps unknown",
+    "unknown": "null is unknown, not zero",
+    "local_20min": "local setting only, not claimed official cross-round standard"
+  },
+  "budget": {
+    "cap_cny": "200",
+    "settled_cny": "71.69380384",
+    "unknown_reserved_cny": "38.901192",
+    "inflight_reserved_cny": "0",
+    "remaining_cny": "89.40500416",
+    "records": 4843,
+    "historical_prefix_records": 4081,
+    "prefix_unchanged": true,
+    "original_settled_cny": "62.96585552",
+    "original_unknown_reserved_cny": "36.192438",
+    "additional_unknown_reserved_cny": "2.708754",
+    "main_round1_settled_cny": "3.24281096",
+    "main_round2_settled_cny": "4.04922672",
+    "high_output_supplement_settled_cny": "0.96428788",
+    "partial_edit_supplement_settled_cny": "0.47162276",
+    "official_cost_cny": null,
+    "official_cost_status": "undisclosed_unknown",
+    "ledger_path": "/mnt/d/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json"
+  },
+  "archive_index": "archive-index-20261021T151854Z.json",
+  "archives": {
+    "count": 35,
+    "bytes": 369886079
+  },
+  "actual_round2_binding_count": 11,
+  "smoke": {
+    "submission_id": "20261021T114236Z-0d9ab9fe",
+    "run_id": "hosted-20261021T114236Z-0d9ab9fe-1214e9db6744",
+    "status": "passed",
+    "model_access": "passed",
+    "agent_execution": "passed",
+    "independent_final_validation": "passed"
+  },
+  "round2_bundle": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/round-2-31242f25e5d1ed21-candidates.zip",
+    "sha256": "768bd69625d03e57ddbe355a1dfcba2589e285f8c60e0566295b471104fd3bb7",
+    "bytes": 9166007,
+    "case_ids": [
+      "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+    ],
+    "round": 2,
+    "upload_id": "round-2-31242f25e5d1ed21",
+    "dsc_sha256": {
+      "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9": "2a57d51e383f67f0b899d130ad322ea363a99248a49dabf47dd0cbc437129a66",
+      "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0": "0b1f9a1650dd5c4ab4a33abf416cb26a2dad4d49c49481b8c5e554ef6f83e4cb",
+      "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3": "18747e78ddb5121ee8dbe9e50713ff250e6336dcb32c5f67989981b05982fed6",
+      "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17": "b0ee51f87f133d2bda0d5931390b99bd983df0c56a25e8ddddbebb715f7fd62c",
+      "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30": "2eea6b1be6ddd2d245b9f2ddd68ebecc9686a3eedcb18864e3b0407339d692bf",
+      "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3": "244487ccd9eac7eaf71e9b9f0ea1c360541fe7b54598489764768e5560dcd70e",
+      "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889": "df91f79662c43eb0d221444ffae0a452d8d6cd642c6dc3c7005408d70cb19e87"
+    },
+    "upload_state": "intent_only_not_submitted",
+    "warning": "Reconcile uncertain upload outcome; never auto-resubmit"
+  },
+  "official_upload_blocker": {
+    "status": "waiting_official_active_task_slot",
+    "active_task_id": "DV-20261021T125836Z-1a0339cd",
+    "reason": "Official Development Validation permits one active task per team. Current task still building pyfftw/pysam. New candidates cannot be submitted yet. Do not terminate or duplicate current task.",
+    "unsubmitted_upload_id": "round-2-31242f25e5d1ed21",
+    "zip_sha256": "768bd69625d03e57ddbe355a1dfcba2589e285f8c60e0566295b471104fd3bb7",
+    "evidence": [
+      {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/task-status-phase-original.txt",
+        "sha256": "4d8cd2379cd8dd452cde75d28a31d0cefed44a4c7e3a0b50cacd64764919606f"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": "build_failed",
+          "reason": "help2man cannot obtain --help from debian/adhoc/wrappers/cysignals-CSI at debian/rules:50; exact command available; wrapper stderr not exposed, root cause unresolved",
+          "agent_seconds": 44.39998462097719,
+          "build_seconds": 2394,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 6.002285,
+          "pure_queue_seconds": null,
+          "download_seconds": 44.1341,
+          "cost_cny": "0.05829972",
+          "reserved_cny": "0",
+          "tool_rounds": 19,
+          "http_attempts": 19,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+          "round_start_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+          "dsc_sha256": "ba3faad23d4453ac8a8988c620385743890ded7ba7bd9ca1d77dbd2e69d3a2b4",
+          "source_files": [
+            {
+              "name": "cysignals_1.10.2+ds.orig.tar.xz",
+              "bytes": 49384,
+              "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+            },
+            {
+              "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+              "bytes": 12888,
+              "sha256": "31e0cbfe6b7d23608dab0a0f5fabb57b4e0fbda12d1cbfa414c74821132e0781"
+            }
+          ],
+          "candidate_tree_sha256": "3fcd809b24a819380de51c7471282e9aea340b9513b21db7c38024695c48c470",
+          "log_sha256": "602f5303786971e302d75c9ba75e7a9fcd72ca072ca4f83e6fffe4fd35c977f0",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 46.651390032842755,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.14355256",
+          "reserved_cny": "0",
+          "tool_rounds": 18,
+          "http_attempts": 18,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/adhoc/wrappers/cysignals-CSI",
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "1178a01bdde527f98ff455fc2d04dfc3f5e30c99a03db0b1ed63579d6cdb9b57",
+          "round_start_hash": "3fcd809b24a819380de51c7471282e9aea340b9513b21db7c38024695c48c470",
+          "dsc_sha256": "2a57d51e383f67f0b899d130ad322ea363a99248a49dabf47dd0cbc437129a66",
+          "source_files": [
+            {
+              "name": "cysignals_1.10.2+ds.orig.tar.xz",
+              "bytes": 49384,
+              "sha256": "03229e96a7fe4631ca730be6421fd0b1ca148c135d222ef800ad8cdce0a631e8"
+            },
+            {
+              "name": "cysignals_1.10.2+ds-3build1.debian.tar.xz",
+              "bytes": 13296,
+              "sha256": "a8f5fef5dbc11af03488028674c515715fe1b1464a0cba4022773d6546109b35"
+            }
+          ],
+          "candidate_tree_sha256": "fa2fbb14bdbdb4de427433af434670d6f439521a5bfeaa595f3c67e2a67f81a7",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-focal-arm64-amd64-cysignals-efa90da21cf9/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 91.05137465381995,
+      "known_build_seconds": 2394,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 6.002285,
+      "pure_queue_seconds": null,
+      "download_seconds": 44.1341,
+      "settled_cny": "0.20185228",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": "build_failed",
+          "reason": "dpkg-gensymbols existing symbol removals with complete diff; dependency_preflight passed 223/223",
+          "agent_seconds": 18.309515588916838,
+          "build_seconds": 1229.898655,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 200.853915,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.9584,
+          "cost_cny": "0.02237644",
+          "reserved_cny": "0",
+          "tool_rounds": 11,
+          "http_attempts": 11,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+          "round_start_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+          "dsc_sha256": "25abbb67454277ad4ea0ff5c9e1b77b7938056a66a6bce5d7f26f63f79244882",
+          "source_files": [
+            {
+              "name": "libbpp-raa_2.4.1.orig.tar.gz",
+              "bytes": 83211,
+              "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+            },
+            {
+              "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+              "bytes": 11688,
+              "sha256": "34db549732e54d5f71cc9738139a22a7ae0aa98f674ad04372fba4c270de37c0"
+            }
+          ],
+          "candidate_tree_sha256": "19fde1fd23c8ceb0550e3e1138ac527c8d142183a25ac0c70e30c5a2f251f2af",
+          "log_sha256": "56e10fe52202efb31d55b22cec50f5ff9ee5fe681ee96882a9a1ecee2ed807ba",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 57.18449677573517,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.12964272",
+          "reserved_cny": "0",
+          "tool_rounds": 17,
+          "http_attempts": 17,
+          "quality": {
+            "status": "review_required",
+            "findings": [
+              {
+                "path": "debian/libbpp-raa4.symbols.amd64",
+                "code": "symbol_coverage_changed",
+                "severity": "review_required",
+                "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+              }
+            ],
+            "changed_paths": [
+              "debian/libbpp-raa4.symbols.amd64"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "1644fb88470617f63db8270026ce3386a20bd3b9a5762025b2da40c2046de407",
+          "round_start_hash": "19fde1fd23c8ceb0550e3e1138ac527c8d142183a25ac0c70e30c5a2f251f2af",
+          "dsc_sha256": "0b1f9a1650dd5c4ab4a33abf416cb26a2dad4d49c49481b8c5e554ef6f83e4cb",
+          "source_files": [
+            {
+              "name": "libbpp-raa_2.4.1.orig.tar.gz",
+              "bytes": 83211,
+              "sha256": "21ed87b5c0c80f5b1632493127b30a77ae92ac0853985c048f31bed5fd0fb301"
+            },
+            {
+              "name": "libbpp-raa_2.4.1-5.debian.tar.xz",
+              "bytes": 11564,
+              "sha256": "ba0667b6e12b957f9e0d5433d466926a5b2f12feb8d3bfe4ea125eeb96ddd438"
+            }
+          ],
+          "candidate_tree_sha256": "f13a41d673db53f152b517a74ce67710f7b72efeb812afed028af1874c6b7e15",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 75.49401236465201,
+      "known_build_seconds": 1229.898655,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 200.853915,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.9584,
+      "settled_cny": "0.15201916",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": "build_failed",
+          "reason": "dpkg-gensymbols existing symbols disappeared with complete diff, dependency_preflight passed 219/219",
+          "agent_seconds": 95.46743264095858,
+          "build_seconds": 2018,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 4.893748,
+          "pure_queue_seconds": null,
+          "download_seconds": 45.0662,
+          "cost_cny": "0.29463372",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 31,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+          "round_start_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+          "dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+          "source_files": [
+            {
+              "name": "libbpp-popgen_2.4.1.orig.tar.gz",
+              "bytes": 116874,
+              "sha256": "03b57d71a63c8fa7f11c085e531d0d691fc1d40d4ea541070dabde0ab3baf413"
+            },
+            {
+              "name": "libbpp-popgen_2.4.1-5.debian.tar.xz",
+              "bytes": 18664,
+              "sha256": "b353f5046c3776be784c6ddcaf72754e340b1253bbb84b818794e8bc5adbc727"
+            }
+          ],
+          "candidate_tree_sha256": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+          "log_sha256": "aa258813a12c1be8c512d41ea5276795e01506dffd273529040a2d2bb9632270",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "response_output_limit",
+          "agent_seconds": 88.66702577937394,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.39647856",
+          "reserved_cny": "0",
+          "tool_rounds": 3,
+          "http_attempts": 4,
+          "quality": null,
+          "original_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+          "round_start_hash": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 184.13445842033252,
+      "known_build_seconds": 2018,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 4.893748,
+      "pure_queue_seconds": null,
+      "download_seconds": 45.0662,
+      "settled_cny": "0.69111228",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "category": "delivery_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "response_output_limit",
+          "agent_seconds": 118.03177015064284,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.35148068",
+          "reserved_cny": "0",
+          "tool_rounds": 22,
+          "http_attempts": 23,
+          "quality": null,
+          "original_hash": "80c251ad399d8cb2a86ecb1d30e75532b45899aa5bb777481e285a032588db01",
+          "round_start_hash": "80c251ad399d8cb2a86ecb1d30e75532b45899aa5bb777481e285a032588db01",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 118.03177015064284,
+      "known_build_seconds": 0,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 0,
+      "pure_queue_seconds": null,
+      "download_seconds": 0,
+      "settled_cny": "0.35148068",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "category": "package_pass_quality_review",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "quality_pending",
+          "official_status": "passed",
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 30.900328469928354,
+          "build_seconds": 3780.0,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 6.18531,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.6803,
+          "cost_cny": "0.04282704",
+          "reserved_cny": "0",
+          "tool_rounds": 15,
+          "http_attempts": 15,
+          "quality": {
+            "status": "review_required",
+            "findings": [
+              {
+                "code": "docs_graph_generation_disabled",
+                "severity": "review_required",
+                "detail": "Original CLASS_DIAGRAMS/HAVE_DOT/CLASS_GRAPH/GRAPHICAL_HIERARCHY/GENERATE_LEGEND enabled; candidate disables them. Package success cannot establish equivalent documentation functionality.",
+                "receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/quality-reviews/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-round-1.json",
+                "receipt_sha256": "29acd7e8c3fda70ff2aa9b0d345fbb9a078c37449eb6acae4be88cbf940670ba"
+              }
+            ],
+            "changed_paths": [
+              "debian/rules",
+              "docs/reference/Doxyfile.in"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "3b30f105d603a2b10c7118f670104f1112fd4a775cf633f2ace9172d448d83c3",
+          "round_start_hash": "3b30f105d603a2b10c7118f670104f1112fd4a775cf633f2ace9172d448d83c3",
+          "dsc_sha256": "21c24281a3d58585e28208de66989bcc8ea616b00a19dbe43e044ece65c49bc2",
+          "source_files": [
+            {
+              "name": "libgnomecanvasmm2.6_2.26.0.orig.tar.gz",
+              "bytes": 494500,
+              "sha256": "0fab3ea271df0c4f7b6b32c7eac5a4afb63bc40f778dd32caed31e1c4ee142a4"
+            },
+            {
+              "name": "libgnomecanvasmm2.6_2.26.0-3build1.debian.tar.xz",
+              "bytes": 6708,
+              "sha256": "c35d6015098857ce0ed3272e0996721e57103674beea9b236bf1486c8ed96a19"
+            }
+          ],
+          "candidate_tree_sha256": "9ff36b9b97a09de76330c32ca4962e9271bd3386165cdc1056035ffc1d90b654",
+          "log_sha256": "b406241acbe9ac44cd2c051d11460f402fafa848878c297d23dbb7094afa5080",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 30.900328469928354,
+      "known_build_seconds": 3780.0,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 6.18531,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.6803,
+      "settled_cny": "0.04282704",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "category": "pending",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "building",
+          "normalized_status": "pending",
+          "reason": "Official build still running in tests; no terminal or timeout, no next round",
+          "agent_seconds": 54.897632042877376,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": 8113,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": 44.5809,
+          "cost_cny": "0.08499444",
+          "reserved_cny": "0",
+          "tool_rounds": 27,
+          "http_attempts": 27,
+          "quality": {
+            "status": "rejected",
+            "findings": [
+              {
+                "path": "test/test_pyfftw_dask_interface.py",
+                "code": "numeric_tolerance_changed",
+                "severity": "review_required",
+                "detail": "numeric tolerance changed; inspect numerical requirement, do not infer correctness from build success"
+              },
+              {
+                "path": "test/test_pyfftw_dask_interface.py",
+                "code": "exact_equality_assertion_weakened_to_approximate_allclose",
+                "severity": "rejected",
+                "detail": "numpy.alltrue(input_array == orig_input_array) -> _compute_allclose(input_array, orig_input_array)"
+              }
+            ],
+            "changed_paths": [
+              "test/test_pyfftw_dask_interface.py"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3",
+            "supplemental_review": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/quality-reviews/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808-round-1.json",
+            "supplemental_review_sha256": "9c1e670c40b16051de5470093634bf07f2856492cdf23561cd5330e6ccf9eac5"
+          },
+          "original_hash": "498b5630feba828fb52f980d2651733eca229f1af6f1f3f2bf43c797272386f4",
+          "round_start_hash": "498b5630feba828fb52f980d2651733eca229f1af6f1f3f2bf43c797272386f4",
+          "dsc_sha256": "ba0e979dd892f8b4b8775a25d0225b8df6b5385a2b1ebf0a5a1396bdb1563e56",
+          "source_files": [
+            {
+              "name": "pyfftw_0.11.1.orig.tar.gz",
+              "bytes": 144055,
+              "sha256": "54db6dd0c290b4a1f7b80d0a66a6022ed6fd66dd67acf1ff3ecb533459175d67"
+            },
+            {
+              "name": "pyfftw_0.11.1-3ubuntu1.debian.tar.xz",
+              "bytes": 7452,
+              "sha256": "cfcd3fc43c2c8ec85e1dfedc111823dd68dd0ec888e29b61b2e4381bb1983287"
+            }
+          ],
+          "candidate_tree_sha256": "533d904679c5d0a48361e1c51ab351339ec34172774d14d792cd62048a26b591",
+          "log_sha256": "5e962de49658a82bb8434ad6ac2a90c3ba1992d9ca29d0673187c6f6270ae06c",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-focal-arm64-amd64-pyfftw-f9b533c96808/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 54.897632042877376,
+      "known_build_seconds": 0,
+      "build_time_complete": false,
+      "waiting_until_validator_seconds": null,
+      "pure_queue_seconds": null,
+      "download_seconds": 44.5809,
+      "settled_cny": "0.08499444",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "category": "pending",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "building",
+          "normalized_status": "pending",
+          "reason": "Official build still running in compilation; no terminal or timeout, no next round",
+          "agent_seconds": 25.502301823347807,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": 7888,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": 46.9473,
+          "cost_cny": "0.03606248",
+          "reserved_cny": "0",
+          "tool_rounds": 12,
+          "http_attempts": 12,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/python-pysam-tests.README.Debian",
+              "debian/python-pysam-tests.docs"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "760d5b483ab6fb4e9744b064d881df5da177326d2f3843ef9e01bc6e9fbe1964",
+          "round_start_hash": "760d5b483ab6fb4e9744b064d881df5da177326d2f3843ef9e01bc6e9fbe1964",
+          "dsc_sha256": "86606380b623166bab781db45d078db86901ca66f3863b38c112f625278749ad",
+          "source_files": [
+            {
+              "name": "python-pysam_0.15.3+ds.orig.tar.xz",
+              "bytes": 1364456,
+              "sha256": "0968a90e5b1d5418d21f94cdb6f43cd9f496f04fdfeefc8bf5b50aae8e2b950d"
+            },
+            {
+              "name": "python-pysam_0.15.3+ds-2.debian.tar.xz",
+              "bytes": 373272,
+              "sha256": "947f0ebda887c6ce56b53dc7615890066d21423d4ba5fc0a11db2d0ecc6808fa"
+            }
+          ],
+          "candidate_tree_sha256": "85651082875ef8617b44214b4b5b98309efdbea22f1bfe70934d49a3fc6839ec",
+          "log_sha256": "71856394b819ecd566d11a7dd88b0792d167ea37cc826ab0216cfb00c14fc22e",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 25.502301823347807,
+      "known_build_seconds": 0,
+      "build_time_complete": false,
+      "waiting_until_validator_seconds": null,
+      "pure_queue_seconds": null,
+      "download_seconds": 46.9473,
+      "settled_cny": "0.03606248",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "category": "delivery_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "response_output_limit",
+          "agent_seconds": 127.2098095533438,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.35901212",
+          "reserved_cny": "0",
+          "tool_rounds": 17,
+          "http_attempts": 18,
+          "quality": null,
+          "original_hash": "b86c57fb22b3ec7dc77b94311db979e1dcad42a13c334b2dca57d1051a9541dd",
+          "round_start_hash": "b86c57fb22b3ec7dc77b94311db979e1dcad42a13c334b2dca57d1051a9541dd",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 127.2098095533438,
+      "known_build_seconds": 0,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 0,
+      "pure_queue_seconds": null,
+      "download_seconds": 0,
+      "settled_cny": "0.35901212",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": "build_failed",
+          "reason": "pyml_tests run file with filename receives SEGV under qemu; source versus emulation root cause unresolved; compiler succeeded, numpy tests unavailable before candidate edits",
+          "agent_seconds": 48.38232691260055,
+          "build_seconds": 1115,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 1436.689769,
+          "pure_queue_seconds": null,
+          "download_seconds": 45.0937,
+          "cost_cny": "0.14897232",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "f01c6eb7bcc0580131d4e1c9b00bf970405d594c534424b623798020e7031940",
+          "round_start_hash": "f01c6eb7bcc0580131d4e1c9b00bf970405d594c534424b623798020e7031940",
+          "dsc_sha256": "0f8bba7944f0bdd8da6d5bc2cd34cb2f992daa93d6509075a7dde3907cf02cf6",
+          "source_files": [
+            {
+              "name": "pyml_20211015.orig.tar.gz",
+              "bytes": 82742,
+              "sha256": "4ef930b3ff8c7c4115b87eabd194795fa1da3aedbebbdcddf82af84eadbb94ab"
+            },
+            {
+              "name": "pyml_20211015-1build1.debian.tar.xz",
+              "bytes": 3924,
+              "sha256": "38b65da409e80c3b1f422e88a58c0e0d6b446776079a12417c264bc75c091454"
+            }
+          ],
+          "candidate_tree_sha256": "f01c6eb7bcc0580131d4e1c9b00bf970405d594c534424b623798020e7031940",
+          "log_sha256": "7a6bd1b0317e47d0c5f98ad13b1a7a10a41d37cc9d683ce24f68bb2e2a950c50",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "response_output_limit",
+          "agent_seconds": 134.85109991021454,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.39828256",
+          "reserved_cny": "0",
+          "tool_rounds": 6,
+          "http_attempts": 8,
+          "quality": null,
+          "original_hash": "f01c6eb7bcc0580131d4e1c9b00bf970405d594c534424b623798020e7031940",
+          "round_start_hash": "f01c6eb7bcc0580131d4e1c9b00bf970405d594c534424b623798020e7031940",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-pyml-d615cc69fb95/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 183.2334268228151,
+      "known_build_seconds": 1115,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 1436.689769,
+      "pure_queue_seconds": null,
+      "download_seconds": 45.0937,
+      "settled_cny": "0.54725488",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "ModuleNotFoundError: reportlab in docs/genAll.py; full PYTHONPATH invocation and traceback available",
+          "agent_seconds": 35.92477513058111,
+          "build_seconds": 1596,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 2029.590144,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.8616,
+          "cost_cny": "0.05737188",
+          "reserved_cny": "0",
+          "tool_rounds": 14,
+          "http_attempts": 14,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "782c3a4b6d8c1e58ea1095c392db4a49796dc649151b4fd9735749a1f3af4d26",
+          "round_start_hash": "782c3a4b6d8c1e58ea1095c392db4a49796dc649151b4fd9735749a1f3af4d26",
+          "dsc_sha256": "b1f1a4fd18b81c37df555fc3d356abc501d450f1ca45c561433d37abf0595859",
+          "source_files": [
+            {
+              "name": "python-reportlab_3.6.6.orig.tar.gz",
+              "bytes": 4509457,
+              "sha256": "dd1cdb62dc123f5859ca514eb639f70660bdc818c95fb0ee2370a175a0e20ce4"
+            },
+            {
+              "name": "python-reportlab_3.6.6-1.debian.tar.xz",
+              "bytes": 13224,
+              "sha256": "f4ac5afa04f7a049f9452097075d036bc8ab965e9637c075787fd8b943b41706"
+            }
+          ],
+          "candidate_tree_sha256": "40b0dbbfb330efbdd9f5743b6d1c9574a160434fc8dcedd830a3119c4746de5d",
+          "log_sha256": "7b27e4baf68ec7b7ad4956322ecc9c369ee9bfde2465d0e3ba60ecb99e272603",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 44.582361673004925,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.15642236",
+          "reserved_cny": "0",
+          "tool_rounds": 12,
+          "http_attempts": 12,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "782c3a4b6d8c1e58ea1095c392db4a49796dc649151b4fd9735749a1f3af4d26",
+          "round_start_hash": "40b0dbbfb330efbdd9f5743b6d1c9574a160434fc8dcedd830a3119c4746de5d",
+          "dsc_sha256": "18747e78ddb5121ee8dbe9e50713ff250e6336dcb32c5f67989981b05982fed6",
+          "source_files": [
+            {
+              "name": "python-reportlab_3.6.6.orig.tar.gz",
+              "bytes": 4509457,
+              "sha256": "dd1cdb62dc123f5859ca514eb639f70660bdc818c95fb0ee2370a175a0e20ce4"
+            },
+            {
+              "name": "python-reportlab_3.6.6-1.debian.tar.xz",
+              "bytes": 13296,
+              "sha256": "64c81921698d617527a04c7cbd4989f133755246559802a1923ed754e2c8dabe"
+            }
+          ],
+          "candidate_tree_sha256": "e2b4a0ab26fa4133109b1f000786a1a72d495a6f3ce89b5d7543919e98275111",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 80.50713680358604,
+      "known_build_seconds": 1596,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 2029.590144,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.8616,
+      "settled_cny": "0.21379424",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "category": "unchanged_package_pass",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "quality_pending",
+          "official_status": "passed",
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 49.8453619312495,
+          "build_seconds": 252.92431,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3634.391189,
+          "pure_queue_seconds": null,
+          "download_seconds": 47.6692,
+          "cost_cny": "0.14957344",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "087fd9cac2c496ccbaf06f92beec236bf45f63fd18f8221df5f7fb3cf6fe7132",
+          "round_start_hash": "087fd9cac2c496ccbaf06f92beec236bf45f63fd18f8221df5f7fb3cf6fe7132",
+          "dsc_sha256": "65d139b4fc68c8673921eab08fdfe0b1391d270262d2b284cddbede4d9e6aff8",
+          "source_files": [
+            {
+              "name": "python-reportlab_4.0.4.orig.tar.gz",
+              "bytes": 3132866,
+              "sha256": "7f70b3b56aff5f11cb4136c51a0f5a56fe6e4c8fbbac7b903076db99a8ef31c1"
+            },
+            {
+              "name": "python-reportlab_4.0.4-5.debian.tar.xz",
+              "bytes": 12428,
+              "sha256": "08e89e32dd001d9673fd5f707ae6d127ab28d55f7b58c6023daa867eb3702e42"
+            }
+          ],
+          "candidate_tree_sha256": "087fd9cac2c496ccbaf06f92beec236bf45f63fd18f8221df5f7fb3cf6fe7132",
+          "log_sha256": "8169840e66e22aa631da90b80ec5487649270bd2f33c5860a05f94329b249822",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 49.8453619312495,
+      "known_build_seconds": 252.92431,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3634.391189,
+      "pure_queue_seconds": null,
+      "download_seconds": 47.6692,
+      "settled_cny": "0.14957344",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "configure compiler probe rejects -fno-cf-protection in recorded CFLAGS; full conftest command and config.log available; no package compile/test executed",
+          "agent_seconds": 22.717061896808445,
+          "build_seconds": 2028.0,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 2557.772802,
+          "pure_queue_seconds": null,
+          "download_seconds": 45.2023,
+          "cost_cny": "0.02323176",
+          "reserved_cny": "0",
+          "tool_rounds": 13,
+          "http_attempts": 13,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "13c6b6be1ee075d59c515f21c3bd237e75c6ddb26049d8bea81a6c93660db31e",
+          "round_start_hash": "13c6b6be1ee075d59c515f21c3bd237e75c6ddb26049d8bea81a6c93660db31e",
+          "dsc_sha256": "cd1daebea2c48d34b290f331dd756283bf0b3d06df679fbeb32e59dcba509715",
+          "source_files": [
+            {
+              "name": "eegdev_0.2.orig.tar.bz2",
+              "bytes": 687600,
+              "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714"
+            },
+            {
+              "name": "eegdev_0.2-8.1.debian.tar.xz",
+              "bytes": 11416,
+              "sha256": "3adcb2ccaad4efbd7958a73726c0dc27b4de3f74e5719b6558a7c9795010bda1"
+            }
+          ],
+          "candidate_tree_sha256": "c81ede26c55bfb17eb6e41b58a9e53ea9dc2eb86f344f300d085fe18eb13643b",
+          "log_sha256": "c846ac6f8df25fd713d802ec4330a8f251479c16847e9cf9b90655585cf33a12",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 35.22043413389474,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.07199264",
+          "reserved_cny": "0",
+          "tool_rounds": 12,
+          "http_attempts": 12,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "13c6b6be1ee075d59c515f21c3bd237e75c6ddb26049d8bea81a6c93660db31e",
+          "round_start_hash": "c81ede26c55bfb17eb6e41b58a9e53ea9dc2eb86f344f300d085fe18eb13643b",
+          "dsc_sha256": "b0ee51f87f133d2bda0d5931390b99bd983df0c56a25e8ddddbebb715f7fd62c",
+          "source_files": [
+            {
+              "name": "eegdev_0.2.orig.tar.bz2",
+              "bytes": 687600,
+              "sha256": "3ad091a9659974247850477b227da06ff77ba09a07047ecf3bc2fbff9ceed714"
+            },
+            {
+              "name": "eegdev_0.2-8.1.debian.tar.xz",
+              "bytes": 11524,
+              "sha256": "4c33c108fb7a0e767646f3dad3ada7dfaabef21594cf61b4b344e4d479ee70d8"
+            }
+          ],
+          "candidate_tree_sha256": "d7f1566d8b0b7aa5eb1ae869aaf2c6acb5f34e85f465710d177818a3cd939b91",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 57.93749603070319,
+      "known_build_seconds": 2028.0,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 2557.772802,
+      "pure_queue_seconds": null,
+      "download_seconds": 45.2023,
+      "settled_cny": "0.09522440",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "category": "environment_error",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "environment_error",
+          "reason": "Go 1.18 package-loader runtime crashes: lfstack.push invalid packing / fatal error lfstack.push; no source-caused diagnosis established; final no-Go-files error is secondary",
+          "agent_seconds": 38.87315718503669,
+          "build_seconds": 1181,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 2407.581741,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.4783,
+          "cost_cny": "0.07097096",
+          "reserved_cny": "0",
+          "tool_rounds": 13,
+          "http_attempts": 13,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "scripts/esbuild.js"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "374c456b936fe8165146a83f4d9d502f2d0ef82c6f58e4574e42502ae572656e",
+          "round_start_hash": "374c456b936fe8165146a83f4d9d502f2d0ef82c6f58e4574e42502ae572656e",
+          "dsc_sha256": "20ffb30d6caefdd254baa7ea393363565a4b0437a6eb9865066ab72db5efd2cd",
+          "source_files": [
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25.orig.tar.gz",
+              "bytes": 1574314,
+              "sha256": "fca00b5895abd33aca1290cacf7dfafb642fedc1548c82ecec5b638a85419236"
+            },
+            {
+              "name": "golang-github-evanw-esbuild_0.14.25-1.debian.tar.xz",
+              "bytes": 10256,
+              "sha256": "d90a9809bbea29e6bae0bdbb65524a2594a00b91c980f6eeb18953fd6f1356af"
+            }
+          ],
+          "candidate_tree_sha256": "9e6beee6bdaf8b80b479aa82ff857facbef49dfe678607fc8b5dd4a0e6b920a4",
+          "log_sha256": "1355dae0bd17c07a97edce427d178f53a5c405723102c14d13cadc152bc9217d",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 38.87315718503669,
+      "known_build_seconds": 1181,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 2407.581741,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.4783,
+      "settled_cny": "0.07097096",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "nil-pointer panic at transport/internet/headers/http/http_test.go:70 in target test process; compiler completed; not a Go loader runtime panic",
+          "agent_seconds": 55.19763500709087,
+          "build_seconds": 400,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 2978.744876,
+          "pure_queue_seconds": null,
+          "download_seconds": 44.0634,
+          "cost_cny": "0.16045608",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "9ed8bc6b541a70cd68dcdcfc8d53192beb0cc30eb57628f507598de43ee58b44",
+          "round_start_hash": "9ed8bc6b541a70cd68dcdcfc8d53192beb0cc30eb57628f507598de43ee58b44",
+          "dsc_sha256": "f1f076624688cee373893ba77d8f33cca1133200bf205a710196ba687fd0c955",
+          "source_files": [
+            {
+              "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+              "bytes": 2211084,
+              "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee"
+            },
+            {
+              "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+              "bytes": 17316,
+              "sha256": "b1594ed381d1970ef82fad01d1027f497c3fb3d97af953a5937eb0804256d7f1"
+            }
+          ],
+          "candidate_tree_sha256": "9ed8bc6b541a70cd68dcdcfc8d53192beb0cc30eb57628f507598de43ee58b44",
+          "log_sha256": "4b1f642514c0f88928ec70dee1fc609b52418d7b234f3369e5d8de10c72fb6aa",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 63.843772896099836,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.22563896",
+          "reserved_cny": "0",
+          "tool_rounds": 20,
+          "http_attempts": 20,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "transport/internet/headers/http/linkedreadRequest.go"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "9ed8bc6b541a70cd68dcdcfc8d53192beb0cc30eb57628f507598de43ee58b44",
+          "round_start_hash": "9ed8bc6b541a70cd68dcdcfc8d53192beb0cc30eb57628f507598de43ee58b44",
+          "dsc_sha256": "2eea6b1be6ddd2d245b9f2ddd68ebecc9686a3eedcb18864e3b0407339d692bf",
+          "source_files": [
+            {
+              "name": "golang-v2ray-core_4.34.0.orig.tar.gz",
+              "bytes": 2211084,
+              "sha256": "b250f569cb0369f394f63184e748f1df0c90500feb8a1bf2276257c4c8b81bee"
+            },
+            {
+              "name": "golang-v2ray-core_4.34.0-3.debian.tar.xz",
+              "bytes": 18212,
+              "sha256": "9f62122d318232c7421f1ec3100582ff050c4e9ebf80eba98a0d2e72afc1b5bc"
+            }
+          ],
+          "candidate_tree_sha256": "38d9d81561e06b8eff877ff9df828b5f1127db6971aece387309a9268c294870",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 119.0414079031907,
+      "known_build_seconds": 400,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 2978.744876,
+      "pure_queue_seconds": null,
+      "download_seconds": 44.0634,
+      "settled_cny": "0.38609504",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "category": "valid_repair",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "succeeded",
+          "official_status": null,
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 39.9289059843868,
+          "build_seconds": 197.182588,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3468.832618,
+          "pure_queue_seconds": null,
+          "download_seconds": 45.9948,
+          "cost_cny": "0.04463128",
+          "reserved_cny": "0",
+          "tool_rounds": 19,
+          "http_attempts": 19,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "build.rs",
+              "debian/patches/fix-build.rs"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "b1ef62baddd64897befceda5c684b23ceee2284b434e96973a71f9af72983334",
+          "round_start_hash": "b1ef62baddd64897befceda5c684b23ceee2284b434e96973a71f9af72983334",
+          "dsc_sha256": "59a4270b18de05061e1a6f7b3ca8458cfc6aae559cb19f498b5ed759aed3aa74",
+          "source_files": [
+            {
+              "name": "rust-blake3_1.2.0.orig.tar.gz",
+              "bytes": 156645,
+              "sha256": "526c210b4520e416420759af363083471656e819a75e831b8d2c9d5a584f2413"
+            },
+            {
+              "name": "rust-blake3_1.2.0-1.debian.tar.xz",
+              "bytes": 8024,
+              "sha256": "f76737975493f40013f3c076f273aa36ee76076240b90957c814a8bed557aa92"
+            }
+          ],
+          "candidate_tree_sha256": "112ec28b39c5e5a32e7e1cec587f4a1a2f7b5c1f045d70de14a79f6acb40bb49",
+          "log_sha256": "80131b8e195dda22c8d199b7894531ce428f0be524d99238437582fd30160e79",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 39.9289059843868,
+      "known_build_seconds": 197.182588,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3468.832618,
+      "pure_queue_seconds": null,
+      "download_seconds": 45.9948,
+      "settled_cny": "0.04463128",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "category": "valid_repair",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "succeeded",
+          "official_status": null,
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 8.181886503938586,
+          "build_seconds": 242.182279,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3386.747258,
+          "pure_queue_seconds": null,
+          "download_seconds": 45.2004,
+          "cost_cny": "0.00942644",
+          "reserved_cny": "0",
+          "tool_rounds": 4,
+          "http_attempts": 4,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "83cdb8c0f6fc6d2e591317fb5b7aace267382240d2acf3ffbf24c58c83ff2bd0",
+          "round_start_hash": "83cdb8c0f6fc6d2e591317fb5b7aace267382240d2acf3ffbf24c58c83ff2bd0",
+          "dsc_sha256": "149ed3796df73e7dc3ca713e8960fb0d6a167055114c992289bf68236a55d48d",
+          "source_files": [
+            {
+              "name": "node-re2_1.16.0+~cs2.12.8.orig-install-artifact-from-github.tar.gz",
+              "bytes": 7499,
+              "sha256": "22cb08cf8d00609798e50d83104e40ac6db8d2ea1c218826894f6d130591569d"
+            },
+            {
+              "name": "node-re2_1.16.0+~cs2.12.8.orig-types-re2.tar.gz",
+              "bytes": 1097,
+              "sha256": "71c7088f1520c32c663c604fa7c5941567e6164e7e608246b8e9d6e14d96e0d5"
+            },
+            {
+              "name": "node-re2_1.16.0+~cs2.12.8.orig.tar.gz",
+              "bytes": 38904,
+              "sha256": "1f59293128e527942e3b5a372bcbf1f73abb3eb767b8a3958718bb67daa8e16b"
+            },
+            {
+              "name": "node-re2_1.16.0+~cs2.12.8-1.debian.tar.xz",
+              "bytes": 16820,
+              "sha256": "4860d4a2483417d6bfe579874a6cd19e642423cf32f6f969dcd89947d428803f"
+            }
+          ],
+          "candidate_tree_sha256": "1d784cc3a9d51dc19c7ad50dc71e2558f7e9d8ee217935ca73286531e8c8f6a4",
+          "log_sha256": "a5899f33eab3ca33a3a2f9cc671bea683a13a715b68a7d6b2b73d3afdd49a742",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-jammy-amd64-arm64-node-re2-836a739b9d33/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 8.181886503938586,
+      "known_build_seconds": 242.182279,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3386.747258,
+      "pure_queue_seconds": null,
+      "download_seconds": 45.2004,
+      "settled_cny": "0.00942644",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "r1.size() 0 versus expected 2 at tests/elliptical-arc-test.cpp:187; 23/24 CTest targets passed",
+          "agent_seconds": 51.892240720801055,
+          "build_seconds": 614,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3596.49687,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.9934,
+          "cost_cny": "0.26643616",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+          "round_start_hash": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+          "dsc_sha256": "b0d01b728c6d88bb3c09f5381403c1b945f43aa72aa4f4017b8a63ab1063760f",
+          "source_files": [
+            {
+              "name": "lib2geom_1.3.orig.tar.bz2",
+              "bytes": 1275751,
+              "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9"
+            },
+            {
+              "name": "lib2geom_1.3-1.debian.tar.xz",
+              "bytes": 4280,
+              "sha256": "4e26bfb337241b7c8cab8e4550b29bb32390e9259bce599dfef2ad5e9edd124b"
+            }
+          ],
+          "candidate_tree_sha256": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+          "log_sha256": "cc87cf974cd0c7b87a85cdf05f64de0b0d7d8c349cc2f16003039522598514ae",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 100.8513481230475,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.43987304",
+          "reserved_cny": "0",
+          "tool_rounds": 10,
+          "http_attempts": 11,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "src/2geom/ellipse.cpp"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+          "round_start_hash": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+          "dsc_sha256": "244487ccd9eac7eaf71e9b9f0ea1c360541fe7b54598489764768e5560dcd70e",
+          "source_files": [
+            {
+              "name": "lib2geom_1.3.orig.tar.bz2",
+              "bytes": 1275751,
+              "sha256": "bd07f2a1322fcad16a55a1901207faa55dffdecebc56a00eabd4575f62e043c9"
+            },
+            {
+              "name": "lib2geom_1.3-1.debian.tar.xz",
+              "bytes": 5688,
+              "sha256": "7cea71ccac9463fb6d804c8f870d1200d45a21ed9c7ba781d853e088a64104f5"
+            }
+          ],
+          "candidate_tree_sha256": "aef300b31e06bef637b853dc8e22956df403788ae410f1ef907841cdf62d124f",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 152.74358884384856,
+      "known_build_seconds": 614,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3596.49687,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.9934,
+      "settled_cny": "0.70630920",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "category": "valid_repair",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "succeeded",
+          "official_status": "passed",
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 21.042904044035822,
+          "build_seconds": 225.022491,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3635.454516,
+          "pure_queue_seconds": null,
+          "download_seconds": 44.2401,
+          "cost_cny": "0.03290660",
+          "reserved_cny": "0",
+          "tool_rounds": 12,
+          "http_attempts": 12,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "src/crc32c/crc32c_config.h"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "5f0ff3dc3a7cc870b67037b99577c7d746dcda11ef8a30849d02478129347392",
+          "round_start_hash": "5f0ff3dc3a7cc870b67037b99577c7d746dcda11ef8a30849d02478129347392",
+          "dsc_sha256": "7fbc9e5e88c543c34d8840c93136ae30eb86a917d3ee2b54dc2e35958212fdf3",
+          "source_files": [
+            {
+              "name": "r-cran-digest_0.6.32.orig.tar.gz",
+              "bytes": 177411,
+              "sha256": "f319ffc05f017b873ad890026e0d998bc570afe2fe8bf3a23f46e77cc44739b1"
+            },
+            {
+              "name": "r-cran-digest_0.6.32-1.debian.tar.xz",
+              "bytes": 4132,
+              "sha256": "64b9ee29de60a073d1f306c6f97be6ac2e47c4a90d237ba70b2d5756a5e0c793"
+            }
+          ],
+          "candidate_tree_sha256": "220b703cd14593b9d5fb7fa374b9c17b63ddbb4d7d5e95aca17ed8b83982b740",
+          "log_sha256": "93fb8d1bf691a9941954c0948e616a62489685c94fc306c7bfd72d1dede7222e",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 21.042904044035822,
+      "known_build_seconds": 225.022491,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3635.454516,
+      "pure_queue_seconds": null,
+      "download_seconds": 44.2401,
+      "settled_cny": "0.03290660",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "category": "environment_error",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "environment_error",
+          "reason": "Installed dependency /usr/lib/ocaml/jane-street-headers/jane_street_headers.cmxa rejected as not a compilation unit description during inline-test linkage; dependency artifact/compiler compatibility unresolved, no source-only repair evidence",
+          "agent_seconds": 28.244226787239313,
+          "build_seconds": 217.062824,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3672.988867,
+          "pure_queue_seconds": null,
+          "download_seconds": 47.0652,
+          "cost_cny": "0.04446616",
+          "reserved_cny": "0",
+          "tool_rounds": 18,
+          "http_attempts": 18,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "test/dune"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "2affb9f6e65d055e1851d2a34fe7b3f437cf336bd2b3593e6c6ef01f030a1fc8",
+          "round_start_hash": "2affb9f6e65d055e1851d2a34fe7b3f437cf336bd2b3593e6c6ef01f030a1fc8",
+          "dsc_sha256": "aa56a34521a6c4865777d8c15a64997bcba84d83d19884e12b8c06f6f079b404",
+          "source_files": [
+            {
+              "name": "ocaml-sedlex_3.2.orig.tar.gz",
+              "bytes": 134560,
+              "sha256": "c8c8c89283d7c62cde1d9d70483664395636400d34e01f1982887c68c6623e9d"
+            },
+            {
+              "name": "ocaml-sedlex_3.2-1build1.debian.tar.xz",
+              "bytes": 4072,
+              "sha256": "7cc1454a648f35ee75d43577e494f18c2a8d958d194ed2ff1b8fbbca3778f3ae"
+            }
+          ],
+          "candidate_tree_sha256": "2d598c67c64d85f3692a5ddbd4dca66d21c5257dcf92bdfb6e103bc5251453b4",
+          "log_sha256": "b6758c77723fc7b0f76335fa2b1c814bb6e88607bf14cc83d8c62342827bd104",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 28.244226787239313,
+      "known_build_seconds": 217.062824,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3672.988867,
+      "pure_queue_seconds": null,
+      "download_seconds": 47.0652,
+      "settled_cny": "0.04446616",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "category": "valid_repair",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "succeeded",
+          "official_status": "passed",
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 12.623031587805599,
+          "build_seconds": 273.115813,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3801.127161,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.7547,
+          "cost_cny": "0.01387484",
+          "reserved_cny": "0",
+          "tool_rounds": 7,
+          "http_attempts": 7,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "debian/rules"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "9a8fef4149d1202a20f2ceea720b0eef2d9bad30ef7919c98f7e294cb32de92f",
+          "round_start_hash": "9a8fef4149d1202a20f2ceea720b0eef2d9bad30ef7919c98f7e294cb32de92f",
+          "dsc_sha256": "4df79cceb93f21fc30e9533936630826d791c779e50d5f02397d66d07792c3f2",
+          "source_files": [
+            {
+              "name": "python-jellyfish_0.10.0.orig.tar.gz",
+              "bytes": 126123,
+              "sha256": "490266aab002c933bcd37a0c877e3e9354f6cc0f008d5322ce28f77490656da8"
+            },
+            {
+              "name": "python-jellyfish_0.10.0-2.debian.tar.xz",
+              "bytes": 4520,
+              "sha256": "d0ffa4c8654443124d25b57ff2426c7aa8bbd11912f60af555eed60427f74a03"
+            }
+          ],
+          "candidate_tree_sha256": "05911fc1d3f5bc57f99350d8986c3f6b71c52fcbfc51b62a44d0a527cd968bf5",
+          "log_sha256": "fc9aad6f8d44155de486f90db6637fe3fc3c9e00a83e82f15c4f63eca4803a3a",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 12.623031587805599,
+      "known_build_seconds": 273.115813,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3801.127161,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.7547,
+      "settled_cny": "0.01387484",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "All Lua versions compiled; Lua 5.1 dynamic test teststruct.lua line 87 assertion failed. Full named test and terminal context usable. Prior round quality rejection is retained.",
+          "agent_seconds": 26.70741927018389,
+          "build_seconds": 182.276664,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3866.464646,
+          "pure_queue_seconds": null,
+          "download_seconds": 28.7824,
+          "cost_cny": "0.04091852",
+          "reserved_cny": "0",
+          "tool_rounds": 9,
+          "http_attempts": 9,
+          "quality": {
+            "status": "rejected",
+            "findings": [
+              {
+                "code": "test_unpack_position_invariant_weakened",
+                "severity": "rejected",
+                "detail": "Candidate changes only teststruct.lua, accepts size(>lBxxH)+5 for 64-bit long instead of original +1. struct.c b_unpack returns pos+1 and b_size returns the same layout size; no implementation repair. Added unrelated tests do not justify relaxing this invariant.",
+                "receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/quality-reviews/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d-round-1.json",
+                "receipt_sha256": "d01dde1b11c6908e9b060fa40c829916051465b13a4567eb9ab4392cdf95c08f"
+              }
+            ],
+            "changed_paths": [
+              "teststruct.lua"
+            ],
+            "net_modified": true,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "776aa3251bf7338bf4c0c7cf71723fb9bb457c644270ee162af7055a27b9ea49",
+          "round_start_hash": "776aa3251bf7338bf4c0c7cf71723fb9bb457c644270ee162af7055a27b9ea49",
+          "dsc_sha256": "ecf80514810af242c3338ed9d94d10b5578a1be0b28160e9e2c99f652263bbdb",
+          "source_files": [
+            {
+              "name": "lua-struct_0.3.orig.tar.gz",
+              "bytes": 8534,
+              "sha256": "1669dda189f87cf8b180652411a9974d9327367f762c290962fa0d89530707f6"
+            },
+            {
+              "name": "lua-struct_0.3-1.debian.tar.xz",
+              "bytes": 3416,
+              "sha256": "c600c244212224e3e41ccc0f63ee7deea2c51e97daeaccd62bc4498df84f1c45"
+            }
+          ],
+          "candidate_tree_sha256": "d1439d14a9ef34ea7c268d573e45b9efce8bae81152a191d07161ecaba040786",
+          "log_sha256": "397ff3dd00f67ea3619ce26ab66e8a081bdc2f94b9984a25992ab5b0581d0eaa",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "dpkg-source rejects malformed quilt patch debian/patches/debian-changes-0.3-1 at line72; model_finish is not verified delivery",
+          "agent_seconds": 120.3111858596094,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.33247904",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": null,
+          "original_hash": "776aa3251bf7338bf4c0c7cf71723fb9bb457c644270ee162af7055a27b9ea49",
+          "round_start_hash": "d1439d14a9ef34ea7c268d573e45b9efce8bae81152a191d07161ecaba040786",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 147.0186051297933,
+      "known_build_seconds": 182.276664,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3866.464646,
+      "pure_queue_seconds": null,
+      "download_seconds": 28.7824,
+      "settled_cny": "0.37339756",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "Current-task GCC14 aarch64 libgcc hidden __aarch64_cas8_acq_rel referenced by DSO linking Lperf-simple and Gperf-trace; full link command and terminal failure available. Historical record is comparison only.",
+          "agent_seconds": 55.67169336788356,
+          "build_seconds": 342.773574,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3894.043577,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.7512,
+          "cost_cny": "0.24934420",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "round_start_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "dsc_sha256": "2f17e0ba5e8c8fe71ac721443e5cd9125b207401212e0ce8eee094b31981070f",
+          "source_files": [
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz",
+              "bytes": 958468,
+              "sha256": "ddf0e32dd5fafe5283198d37e4bf9decf7ba1770b6e7e006c33e6df79e6a6157"
+            },
+            {
+              "name": "libunwind_1.8.1.orig.tar.gz.asc",
+              "bytes": 833,
+              "sha256": "880fdf506d8982aa2d6d96c56fa1fb46be8897a3951005126a800d1d2da497b8"
+            },
+            {
+              "name": "libunwind_1.8.1-0.1.debian.tar.xz",
+              "bytes": 24308,
+              "sha256": "e4f20e08b1ef9e9bb6a95c2580118ec326d431e5e46401ef7484d156d3e9bce9"
+            }
+          ],
+          "candidate_tree_sha256": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "log_sha256": "97eb0328b839e9461af373bc4da439d782bc53215b42e8e8c465d2dfcc2a8d1a",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivery_failed",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "source export roundtrip differs: src/Makefile.am omitted by existing extend-diff-ignore; no salvage",
+          "agent_seconds": 165.26357784913853,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.92982128",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": null,
+          "original_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "round_start_hash": "65a4a4cb1538dd3e0f7d4fdd19a6fb590b01b72d481047f5a45b7eb97dc15230",
+          "dsc_sha256": null,
+          "source_files": null,
+          "candidate_tree_sha256": null,
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 220.9352712170221,
+      "known_build_seconds": 342.773574,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3894.043577,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.7512,
+      "settled_cny": "1.17916548",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "category": "unchanged_package_pass",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "quality_pending",
+          "official_status": "passed",
+          "normalized_status": "success",
+          "reason": "model_finish",
+          "agent_seconds": 57.680006803013384,
+          "build_seconds": 570.867787,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 3897.263362,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.6616,
+          "cost_cny": "0.29784800",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "4022f7dacc4b9a7ca639696743a2385f08497883734b5a4a221bb1c2f8b8661a",
+          "round_start_hash": "4022f7dacc4b9a7ca639696743a2385f08497883734b5a4a221bb1c2f8b8661a",
+          "dsc_sha256": "a2c9952c0d99027e9696f1447d02ec9100c0a3e279dfcb111179b9dccffefffb",
+          "source_files": [
+            {
+              "name": "kdsoap_2.2.0+dfsg.orig.tar.xz",
+              "bytes": 692232,
+              "sha256": "d012a22424c9523d93d012f3ef0ac6745395cc34a595188e48fb5e7656c984b1"
+            },
+            {
+              "name": "kdsoap_2.2.0+dfsg-3ubuntu2.debian.tar.xz",
+              "bytes": 10652,
+              "sha256": "33a2a5dcacc084d93392ff0464e23f4c1f7b447648f7a6996b37fd9148635f90"
+            }
+          ],
+          "candidate_tree_sha256": "4022f7dacc4b9a7ca639696743a2385f08497883734b5a4a221bb1c2f8b8661a",
+          "log_sha256": "54c4fcc1a989d17a51321e17f84d3790eef94db8480cac547d94774672e6be08",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7/round-1"
+        }
+      ],
+      "cumulative_agent_seconds": 57.680006803013384,
+      "known_build_seconds": 570.867787,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 3897.263362,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.6616,
+      "settled_cny": "0.29784800",
+      "reserved_cny": "0"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "category": "build_failed",
+      "rounds": [
+        {
+          "round": 1,
+          "state": "delivered",
+          "official_status": "failed",
+          "normalized_status": "build_failed",
+          "reason": "Compilation completed; doctest 343 cases, 333 passed, 10 failed, zero skipped; bool mask/count and compress/expand assertions fail on aarch64. Full failing assertions and terminal context usable; no tests may be removed or relaxed.",
+          "agent_seconds": 56.51786851417273,
+          "build_seconds": 1580.989504,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": 4054.752998,
+          "pure_queue_seconds": null,
+          "download_seconds": 43.5404,
+          "cost_cny": "0.38269568",
+          "reserved_cny": "0",
+          "tool_rounds": 30,
+          "http_attempts": 30,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [],
+            "net_modified": false,
+            "valid_repair": false,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "d1798cff1e2299ae4c378b6f67d1d8511d84777612ef0fa34ebea99fe8731e15",
+          "round_start_hash": "d1798cff1e2299ae4c378b6f67d1d8511d84777612ef0fa34ebea99fe8731e15",
+          "dsc_sha256": "70ab3e08e22aca5ce73445a21b93359bcffc013f3f0e1fc5078a4b0629ea3533",
+          "source_files": [
+            {
+              "name": "xsimd_14.0.0.orig.tar.gz",
+              "bytes": 306182,
+              "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce"
+            },
+            {
+              "name": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+              "bytes": 7532,
+              "sha256": "fd350c7edef5ac76ce8977c471a83c3deb33b031b410847a1cdfc041bb964402"
+            }
+          ],
+          "candidate_tree_sha256": "d1798cff1e2299ae4c378b6f67d1d8511d84777612ef0fa34ebea99fe8731e15",
+          "log_sha256": "eb4985559837eb0afdba48d6be074f3c1b687ae93203a7add4a2a8d773373c63",
+          "task_id": "DV-20261021T125836Z-1a0339cd",
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/round-1"
+        },
+        {
+          "round": 2,
+          "state": "delivered",
+          "official_status": null,
+          "normalized_status": null,
+          "reason": "model_finish",
+          "agent_seconds": 196.40842774603516,
+          "build_seconds": null,
+          "build_elapsed_lower_bound_seconds": null,
+          "waiting_until_validator_seconds": null,
+          "pure_queue_seconds": null,
+          "download_seconds": null,
+          "cost_cny": "0.82504300",
+          "reserved_cny": "0",
+          "tool_rounds": 24,
+          "http_attempts": 26,
+          "quality": {
+            "status": "clean",
+            "findings": [],
+            "changed_paths": [
+              "include/xsimd/arch/common/xsimd_common_logical.hpp"
+            ],
+            "net_modified": true,
+            "valid_repair": true,
+            "algorithm": "generic-candidate-review-v3"
+          },
+          "original_hash": "d1798cff1e2299ae4c378b6f67d1d8511d84777612ef0fa34ebea99fe8731e15",
+          "round_start_hash": "d1798cff1e2299ae4c378b6f67d1d8511d84777612ef0fa34ebea99fe8731e15",
+          "dsc_sha256": "df91f79662c43eb0d221444ffae0a452d8d6cd642c6dc3c7005408d70cb19e87",
+          "source_files": [
+            {
+              "name": "xsimd_14.0.0.orig.tar.gz",
+              "bytes": 306182,
+              "sha256": "17de0236954955c10c09d6938d4c5f3a3b92d31be5dadd1d5d09fc1b15490dce"
+            },
+            {
+              "name": "xsimd_14.0.0-2ubuntu1.debian.tar.xz",
+              "bytes": 8320,
+              "sha256": "f094e6227fa9ce99603edca1bd60883ad67dabe6ebd122b90ddb33b0e012c5e0"
+            }
+          ],
+          "candidate_tree_sha256": "200f37044e8aa68cb3fb7d872b6fe16b0c107b7fcd8eaa545bbdb62733123949",
+          "log_sha256": null,
+          "task_id": null,
+          "workspace": "/home/han/evident-platform-rounds-20261021/episodes/launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889/round-2"
+        }
+      ],
+      "cumulative_agent_seconds": 252.9262962602079,
+      "known_build_seconds": 1580.989504,
+      "build_time_complete": true,
+      "waiting_until_validator_seconds": 4054.752998,
+      "pure_queue_seconds": null,
+      "download_seconds": 43.5404,
+      "settled_cny": "1.20773868",
+      "reserved_cny": "0"
+    }
+  ],
+  "quality_counts_note": "Generic host quality_pending state includes two unchanged package passes. Semantic quality pending among passed packages is one (libgnomecanvasmm), not three. raa round2 ABI review is separate and unvalidated.",
+  "quality_review_evidence": [
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "ce6bed8b605b14aaaa2936c71509ccd48d124e4a3c9a21cfe846dbddfcebc78a",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "111d0a9799b9687e337f0392dfbd102f3d1e9bafa0bc5c836ed05248c4ce6263",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "2960f8d3c13dd4de722763e92b3fa0be9ba4c52517457571f5d745205b4b56d2",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "round": 2,
+      "status": "review_required",
+      "net_modified": true,
+      "diff_sha256": "ad0f5786175ec5f3d7263ade041ea9130088e43b441cdaf58b8f87d0bb0ecca4",
+      "findings": [
+        {
+          "path": "debian/libbpp-raa4.symbols.amd64",
+          "code": "symbol_coverage_changed",
+          "severity": "review_required",
+          "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+        }
+      ]
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "round": 1,
+      "status": "review_required",
+      "net_modified": true,
+      "diff_sha256": "d18264e83f2c2970c6bfd606c33d8c4a1c9ff0ba9c976a8a350aaf14b42b5bdc",
+      "findings": [
+        {
+          "code": "docs_graph_generation_disabled",
+          "severity": "review_required",
+          "detail": "Original CLASS_DIAGRAMS/HAVE_DOT/CLASS_GRAPH/GRAPHICAL_HIERARCHY/GENERATE_LEGEND enabled; candidate disables them. Package success cannot establish equivalent documentation functionality.",
+          "receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/quality-reviews/launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203-round-1.json",
+          "receipt_sha256": "29acd7e8c3fda70ff2aa9b0d345fbb9a078c37449eb6acae4be88cbf940670ba"
+        }
+      ]
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "round": 1,
+      "status": "rejected",
+      "net_modified": true,
+      "diff_sha256": "a20f38b3e0b4d433f00d710c43e317ecc5883790c7026446f9165ce6ba4e6084",
+      "findings": [
+        {
+          "path": "test/test_pyfftw_dask_interface.py",
+          "code": "numeric_tolerance_changed",
+          "severity": "review_required",
+          "detail": "numeric tolerance changed; inspect numerical requirement, do not infer correctness from build success"
+        },
+        {
+          "path": "test/test_pyfftw_dask_interface.py",
+          "code": "exact_equality_assertion_weakened_to_approximate_allclose",
+          "severity": "rejected",
+          "detail": "numpy.alltrue(input_array == orig_input_array) -> _compute_allclose(input_array, orig_input_array)"
+        }
+      ]
+    },
+    {
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "72202e6e86fe05240a428685cb694d9063d3e653ab1dde4ddd47cc6074b08a9f",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "ce60df90432a00cdfa6eb1ea8dd74e04cbd97c3f71b57074d6292c74dd4149f5",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "ea3e802f41b5d4c2159d8c818fa348401896ca46de706486bb15ea46c9d340c9",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "18c6356da4376adfa24c11a6b0bb39bd1373a519772778fdb18d37e761cc5686",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "bf91142e97760cc6cab87c0e60c5604fda014d1548485ba41eb1d625b8db3150",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "a63290aeace6b401f651712060d0a197fb07305776440e279e41d70f5f393682",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "a497334cfe32478341f9ed0255c04d222338d933b2e28068dc81882292321fef",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "00a5f8951d7a25423db6f381df1275752b74f6811162438796b2837fa04ac6df",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "d41edc568ceb943d182b9a136c75dfb6ed8981dfecc186b5f44cd14dfe6e6161",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "2be1fe4653a30fae1e9a26260212bf2bd18c373c45632e1bdf56be665f74bdb8",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "cffc7e943bd819f9d72af23ba7252d7f349b2fc96da36d6795064c98f1ddc1a8",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "5abc8d9bbb6b5cde1a3a95421e8c37206e9f2ed4b836a8b82ce3742b4d4b473e",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "round": 1,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "2f5cb2b3d8dd49275fedf962da1188195c1146d09da40efedc960f3ffc3453f8",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "round": 1,
+      "status": "rejected",
+      "net_modified": true,
+      "diff_sha256": "ed3b5cc9ccb97cf34380857c3e3a8586c59b014117532aafc22263c68a3705c7",
+      "findings": [
+        {
+          "code": "test_unpack_position_invariant_weakened",
+          "severity": "rejected",
+          "detail": "Candidate changes only teststruct.lua, accepts size(>lBxxH)+5 for 64-bit long instead of original +1. struct.c b_unpack returns pos+1 and b_size returns the same layout size; no implementation repair. Added unrelated tests do not justify relaxing this invariant.",
+          "receipt": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/quality-reviews/launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d-round-1.json",
+          "receipt_sha256": "d01dde1b11c6908e9b060fa40c829916051465b13a4567eb9ab4392cdf95c08f"
+        }
+      ]
+    },
+    {
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "round": 1,
+      "status": "clean",
+      "net_modified": false,
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "findings": []
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "round": 2,
+      "status": "clean",
+      "net_modified": true,
+      "diff_sha256": "34f8d1aa883661dbfa68d2744cffc41258f550a0213fb3784c387d1dcc6c16bc",
+      "findings": []
+    }
+  ],
+  "supplements": "Independent 0.1.10 seq/core evidence is separate; never substitutes main delivery failures or changes denominator24.",
+  "source_identity_limit": "Official server ZIP not independently downloadable; upload filechooser SHA, exact task Case set and DSC manifest bind local uploaded source. Participant logs may bound unrelated early output; all actionable final failure contexts reviewed."
+}
