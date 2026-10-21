@@ -1,0 +1,112 @@
+{
+  "schema": "evident-platform-rounds-start-v1",
+  "at_beijing": "2026-10-21T20:01:19.319918+08:00",
+  "state": "round_1_in_progress_not_full_evaluation",
+  "agent_source_commit": "9c7b0acb49f89536557e461ce4317cb869180d5a",
+  "execution_host_commit": "d743b5f68e55632ae653736a2e5aea6fb0202b13",
+  "zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+  "freeze_sha256": "8d95a66915ebfe0634d9ba1bbcc04723787bdb764be6beabcb941810869ed783",
+  "manifest_sha256": "77a362fc75f94fa6c8e4b2c00693dee273c189da70d201ad60182ee75eeca591",
+  "source_archive_sha256": "94372a28dbd81ece8f5007b83ec4b4ff1b0590de43a528be4461ae7f2bbd675d",
+  "hosted_smoke_run": "hosted-20261021T114236Z-0d9ab9fe-1214e9db6744",
+  "smoke_stages": "all_three_passed",
+  "log_read_archive_gate": "verified_existing_libunwind_task_candidate_and_excerpt",
+  "max_external_rounds": 3,
+  "max_internal_builds": 0,
+  "max_tool_turns": 30,
+  "agent_seconds": 1200,
+  "request_seconds": 180,
+  "provider": {
+    "name": "deepseek",
+    "model": "deepseek-flash",
+    "protocol": "responses",
+    "endpoint": "https://api.deepseek.com/responses"
+  },
+  "pricing": {
+    "currency": "CNY",
+    "uncached_input_cny_per_m": 1,
+    "cached_input_cny_per_m": 0.02,
+    "output_cny_per_m": 4,
+    "status": "verified_offpeak_only_guarded_whole_episode",
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "verified_date_beijing": "2026-10-21",
+    "peak_schedule": "Weekdays 09:00-12:00 and 14:00-18:00 Beijing excluding statutory holidays",
+    "next_possible_peak": "2026-10-22T09:00:00+08:00"
+  },
+  "pricing_valid_until_utc": "2026-10-22T01:00:00Z",
+  "shared_limit_cny": 200,
+  "budget_start": {
+    "settled_cny": "62.96585552",
+    "unknown_reserved_cny": "36.192438",
+    "additional_remaining_cny": "100.84170648",
+    "records": 4081
+  },
+  "historical_prefix_unchanged": true,
+  "live_snapshot": {
+    "at_beijing": "2026-10-21T20:01:19.319918+08:00",
+    "cases": [
+      {
+        "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+        "status": "delivered",
+        "model_status": "completed",
+        "stop_reason": "model_finish",
+        "calls": 19,
+        "agent_seconds": 44.39998462097719,
+        "cost_cny": "0.05829972",
+        "net_modified": true,
+        "quality": "clean"
+      },
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+        "status": "delivered",
+        "model_status": "completed",
+        "stop_reason": "model_finish",
+        "calls": 11,
+        "agent_seconds": 18.309515588916838,
+        "cost_cny": "0.02237644",
+        "net_modified": true,
+        "quality": "clean"
+      },
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+        "status": "running",
+        "model_status": null,
+        "stop_reason": null,
+        "calls": null,
+        "agent_seconds": null,
+        "cost_cny": null,
+        "net_modified": null,
+        "quality": null
+      },
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "status": "delivered",
+        "model_status": "completed",
+        "stop_reason": "model_finish",
+        "calls": 30,
+        "agent_seconds": 55.67169336788356,
+        "cost_cny": "0.24934420",
+        "net_modified": false,
+        "quality": "clean"
+      }
+    ],
+    "budget": {
+      "settled": "63.48820780",
+      "reserved_including_inflight": "36.192438",
+      "remaining": "100.31935420",
+      "records": 4170
+    },
+    "worker_ended": null
+  },
+  "live_directory": "D:/竞赛/build-bench/测试结果/evident-platform-rounds-20261021",
+  "native_root": "/home/han/evident-platform-rounds-20261021/episodes",
+  "single_executor": true,
+  "old_longcat_resumed": false,
+  "final_version_confirmed": false,
+  "limitations": [
+    "No new official Case validation yet",
+    "Partial progress is not a complete 24-case success rate",
+    "generic quality clean is scoped; function and ABI acceptance remain separate",
+    "Official Smoke usage and fees undisclosed"
+  ]
+}
