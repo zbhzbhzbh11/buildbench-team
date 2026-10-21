@@ -1,10 +1,12 @@
 """One metered Responses API provider for the main loop and analysis calls."""
-import json, os, time, urllib.request
+import json, os, pathlib, time, urllib.request, urllib.parse, urllib.error
 from decimal import Decimal
 from .budget import BudgetExceeded
+from .runtime import TimeBudget, TimeBudgetExceeded, bounded_call
 
 DEEPSEEK_ENDPOINT='https://api.deepseek.com/responses'
 LONGCAT_ENDPOINT='https://api.longcat.chat/openai/v1/responses'
+NOVACODE_ENDPOINT='https://ai.novacode.top/v1/responses'
 
 class IncompleteResponse(ValueError):
     def __init__(self,reason):
@@ -15,8 +17,15 @@ def provider_from_environment(ledger,trace,environ=None):
     env=os.environ if environ is None else environ
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
-        return Provider(env.get('DEEPSEEK_API_KEY',''),ledger,trace,
-            endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash')
+        if env.get('DEEPSEEK_MODEL','deepseek-flash')!='deepseek-flash' or env.get('DEEPSEEK_RESPONSES_URL',DEEPSEEK_ENDPOINT)!=DEEPSEEK_ENDPOINT:
+            raise ValueError('deepseek_profile_mismatch')
+        billing=env.get('DEEPSEEK_BILLING_MODE','metered')
+        if billing not in ('usage_only','metered'):raise ValueError('invalid_deepseek_billing_mode')
+        key=env.get('DEEPSEEK_API_KEY','')
+        if not key and env.get('DEEPSEEK_API_KEY_FILE'):
+            key=pathlib.Path(env['DEEPSEEK_API_KEY_FILE']).read_text().strip()
+        return Provider(key,ledger,trace,endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash',
+            store=False if billing=='usage_only' else None,usage_only=billing=='usage_only')
     if name=='longcat':
         endpoint=env.get('LONGCAT_RESPONSES_URL',LONGCAT_ENDPOINT)
         model=env.get('LONGCAT_MODEL','LongCat-2.0')
@@ -25,6 +34,22 @@ def provider_from_environment(ledger,trace,environ=None):
             input_cny_per_m=env.get('LONGCAT_INPUT_CNY_PER_M','2'),
             cached_input_cny_per_m=env.get('LONGCAT_CACHED_INPUT_CNY_PER_M','0.04'),
             output_cny_per_m=env.get('LONGCAT_OUTPUT_CNY_PER_M','8'))
+    if name=='novacode':
+        endpoint=env.get('NOVACODE_RESPONSES_URL',NOVACODE_ENDPOINT)
+        model=env.get('NOVACODE_MODEL','gpt-5.6-luna')
+        if endpoint!=NOVACODE_ENDPOINT or model!='gpt-5.6-luna':raise ValueError('novacode_profile_mismatch')
+        fields=('NOVACODE_INPUT_CNY_PER_M','NOVACODE_CACHED_INPUT_CNY_PER_M','NOVACODE_OUTPUT_CNY_PER_M')
+        billing=env.get('NOVACODE_BILLING_MODE','usage_only')
+        if billing not in ('usage_only','metered'):raise ValueError('invalid_novacode_billing_mode')
+        if billing=='metered' and any(not env.get(field) for field in fields):raise ValueError('novacode_pricing_required')
+        key=env.get('NOVACODE_API_KEY','')
+        if not key and env.get('NOVACODE_API_KEY_FILE'):
+            key=pathlib.Path(env['NOVACODE_API_KEY_FILE']).read_text().strip()
+        try:timeout_retries=int(env.get('NOVACODE_TIMEOUT_RETRIES','2'))
+        except (TypeError,ValueError):raise ValueError('invalid_timeout_retries') from None
+        return Provider(key,ledger,trace,endpoint=endpoint,model=model,
+            input_cny_per_m=env.get(fields[0],0),cached_input_cny_per_m=env.get(fields[1],0),output_cny_per_m=env.get(fields[2],0),
+            https_proxy=env.get('NOVACODE_HTTPS_PROXY'),store=False,usage_only=billing=='usage_only',retries=timeout_retries)
     raise ValueError('provider_not_supported')
 
 def parse_response(response):
@@ -42,13 +67,21 @@ def parse_response(response):
     return calls
 
 class Provider:
-    def __init__(self,key,ledger,trace,transport=None,retries=2,max_output=16000,timeout=180,
+    def __init__(self,key,ledger,trace,transport=None,retries=0,max_output=16000,timeout=180,
                  endpoint=DEEPSEEK_ENDPOINT,model='deepseek-flash',input_cny_per_m=2,
-                 cached_input_cny_per_m='0.04',output_cny_per_m=8):
+                 cached_input_cny_per_m='0.04',output_cny_per_m=8,time_budget=None,https_proxy=None,store=None,usage_only=False):
         if not key:raise ValueError('credential_unavailable')
+        if type(retries) is not int or not 0<=retries<=2:raise ValueError('invalid_timeout_retries')
         self.key=key;self.ledger=ledger;self.trace=trace;self.transport=transport or self.http
         self.retries=retries;self.max_output=max_output;self.timeout=timeout
         self.endpoint=endpoint;self.model=model
+        if https_proxy:
+            proxy=urllib.parse.urlsplit(https_proxy)
+            if proxy.scheme!='http' or not proxy.hostname or proxy.username or proxy.password:
+                raise ValueError('invalid_provider_proxy')
+        self.https_proxy=https_proxy;self.store=store;self.usage_only=usage_only
+        self.time_budget=time_budget or TimeBudget.from_environment()
+        self._request_timeout=timeout
         self.input_cny_per_m=Decimal(str(input_cny_per_m))
         self.cached_input_cny_per_m=Decimal(str(cached_input_cny_per_m))
         self.output_cny_per_m=Decimal(str(output_cny_per_m))
@@ -57,33 +90,46 @@ class Provider:
     def http(self,data):
         req=urllib.request.Request(self.endpoint,data=data,
             headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
-        with urllib.request.urlopen(req,timeout=self.timeout) as r:return json.loads(r.read())
+        if self.https_proxy:
+            opener=urllib.request.build_opener(urllib.request.ProxyHandler({'https':self.https_proxy}))
+            with opener.open(req,timeout=self._request_timeout) as r:return json.loads(r.read())
+        with urllib.request.urlopen(req,timeout=self._request_timeout) as r:return json.loads(r.read())
     def request(self,items,tools,stage,force=None):
-        # One fresh regeneration; never splice incomplete arguments into a tool call.
-        try:return self._request(items,tools,stage,force)
-        except IncompleteResponse as exc:
-            if exc.code!='response_output_limit':raise
-        recovery={'role':'user','content':'The previous response exceeded the output limit and none of its tool calls were executed. Regenerate one complete declared tool call without lengthy explanation. For modify_file_tool provide the ENTIRE updated file, never a fragment. If the full file cannot fit, call finish honestly with the unresolved limitation.'}
-        return self._request([*items,recovery],tools,stage,force)
+        return self._request(items,tools,stage,force)
+    def _wait_before_retry(self,attempt):
+        self.time_budget.check()
+        delay=2**(attempt+1)
+        if self.time_budget.remaining()<=delay:raise TimeBudgetExceeded('insufficient_time_for_retry')
+        time.sleep(delay)
+        self.time_budget.check()
     def _request(self,items,tools,stage,force=None):
         payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,
                  'reasoning':{'effort':'none'},'stream':False}
+        if self.store is not None:payload['store']=self.store
         if force:payload['tool_choice']={'type':'function','name':force}
         raw=json.dumps(payload,ensure_ascii=False).encode('utf-8')
         reserve=(Decimal(len(raw)+8192)*self.input_cny_per_m+Decimal(self.max_output)*self.output_cny_per_m)/1000000
         for attempt in range(self.retries+1):
-            ticket=self.ledger.reserve(reserve,stage)
+            self.time_budget.check()
+            ticket=self.ledger.record_unpriced(stage,self.model) if self.usage_only else self.ledger.reserve(reserve,stage)
             self.trace.mkdir(parents=True,exist_ok=True)
             (self.trace/(ticket+'-request.json')).write_bytes(raw)
             try:
-                result=self.transport(raw)
+                self._request_timeout=self.time_budget.request_timeout(self.timeout)
+                result=bounded_call(self.transport,self._request_timeout,raw)
             except Exception as exc:
-                (self.trace/(ticket+'-error.json')).write_text(json.dumps({'type':type(exc).__name__,'usage':'unknown_reservation_retained'}))
-                if attempt==self.retries:raise
-                time.sleep(min(2**attempt,4));continue
+                timeout=isinstance(exc,TimeoutError) or (isinstance(exc,urllib.error.URLError) and isinstance(exc.reason,TimeoutError))
+                retry=timeout and not isinstance(exc,TimeBudgetExceeded) and attempt<self.retries
+                (self.trace/(ticket+'-error.json')).write_text(json.dumps({'type':type(exc).__name__,
+                    'usage':'unknown_reservation_retained','attempt':attempt+1,'retry_scheduled':retry}))
+                if not retry:raise
+                self._wait_before_retry(attempt)
+                continue
             (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
             usage=result.get('usage')
-            if isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
+            if self.usage_only:
+                self.ledger.attach_unpriced_usage(ticket,usage)
+            elif isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
                 details=usage.get('input_tokens_details')
                 cached=details.get('cached_tokens') if isinstance(details,dict) else None
                 if type(cached)!=int or not 0<=cached<=usage['input_tokens']:cached=0

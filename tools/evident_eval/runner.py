@@ -211,7 +211,7 @@ def stage_agent(run):
     import re
     config=json.loads((run/'run-config.json').read_text())
     if config['frozen']:raise ValueError('cannot_change_frozen_agent')
-    agent=REPO/'agents/evident-buildbench';version=re.search(r'^  version:\s*"([0-9.]+)"',(agent/'agent.yaml').read_text(),re.M)[1]
+    agent=REPO/'agents/evident-buildbench';version=re.search(r'^  version:\s*"([0-9A-Za-z.+-]+)"',(agent/'agent.yaml').read_text(),re.M)[1]
     dest=run/('submission-source-'+version)
     if dest.exists():raise ValueError('preserve_existing_submission_stage')
     dest.mkdir(parents=True)

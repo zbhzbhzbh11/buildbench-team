@@ -34,7 +34,22 @@ class Ledger:
     def summary(self):
         v=self.load();spent=sum((D(str(x['cost_cny'])) for x in v['records'] if x['status']=='settled'),D(0))
         reserved=sum((D(str(x['reservation_cny'])) for x in v['records'] if x['status']!='settled'),D(0))
-        return {'spent_cny':float(spent),'reserved_cny':float(reserved),'remaining_cny':float(self.limit-spent-reserved),'http_calls':len(v['records'])}
+        unpriced=[x for x in v['records'] if x['status']=='unpriced']
+        return {'spent_cny':float(spent),'reserved_cny':float(reserved),'remaining_cny':float(self.limit-spent-reserved),'http_calls':len(v['records']),
+                'unpriced_http_calls':len(unpriced),'cost_complete':all(x['status']=='settled' for x in v['records'])}
+    def record_unpriced(self,stage,model):
+        with self.lock():
+            v=self.load();ticket=uuid.uuid4().hex
+            v['records'].append({'id':ticket,'stage':stage,'model':model,'status':'unpriced',
+                                 'reservation_cny':0,'cost_cny':None,'usage':None})
+            self.save(v);return ticket
+    def attach_unpriced_usage(self,ticket,usage):
+        with self.lock():
+            v=self.load();row=next(x for x in v['records'] if x['id']==ticket)
+            if row['status']!='unpriced':raise ValueError('not_unpriced_request')
+            if isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
+                row['usage']=usage
+            self.save(v)
     def reserve(self,amount,stage):
         amount=D(str(amount))
         if not amount.is_finite() or amount<=0:raise ValueError('invalid_reservation')

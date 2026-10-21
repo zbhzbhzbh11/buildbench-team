@@ -1,17 +1,35 @@
-import json, os, pathlib
-from .case_adapter import CaseContext
-from .controller import AutoRepairClient
-from .budget import Ledger
-from .provider import provider_from_environment
+import time
+_ENTRY_STARTED = time.monotonic()
+import json, os, pathlib, sys
+from .runtime import TimeBudget, supervise
 
 def main():
+    try:
+        budget=TimeBudget.from_environment(started=_ENTRY_STARTED)
+        command=[sys.executable,'-B','-c',
+                 'import sys; from src.main import run_worker; raise SystemExit(run_worker(float(sys.argv[1]), float(sys.argv[2])))',
+                 str(budget.started),str(budget.total)]
+        root=pathlib.Path(os.environ.get('BB_WORKSPACE','/workspace'))
+        return supervise(command,root/'output',budget)
+    except Exception as e:
+        print('Agent stopped: '+type(e).__name__);return 1
+
+def run_worker(started=None,total=None):
+    # Deferred imports and initialization consume the same entrypoint budget.
+    from .case_adapter import CaseContext
+    from .controller import AutoRepairClient
+    from .budget import Ledger
+    from .provider import provider_from_environment
     root=pathlib.Path(os.environ.get('BB_WORKSPACE','/workspace'))
     try:
+        budget=TimeBudget.from_environment(started=started) if total is None else TimeBudget(total,started)
         ctx=CaseContext.load(root)
         ledger=Ledger(os.environ.get('EVIDENT_LEDGER',str(ctx.output/'model-ledger.json')),limit=30)
         provider=provider_from_environment(ledger,ctx.output/'wire')
-        result=AutoRepairClient(ctx,provider).run();result['budget']=ledger.summary()
+        result=AutoRepairClient(ctx,provider,time_budget=budget).run();result['budget']=ledger.summary()
         (ctx.output/'case-result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        if result['model_status']=='model_error':
+            print('Agent stopped: '+result['stop_reason']);return 1
         protocol={'schema_version':'0.1','status':'completed','message':result['model_status']+': '+result['stop_reason'],
                   'modified_paths':result['changed_paths']}
         (ctx.output/'agent-result.json').write_text(json.dumps(protocol,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

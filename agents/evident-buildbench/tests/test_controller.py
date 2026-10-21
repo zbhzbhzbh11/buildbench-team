@@ -102,7 +102,7 @@ class Controller(unittest.TestCase):
         p=Provider('key',l,self.root/'output',transport=transport,retries=0)
         p.request([{'role':'user','content':'x'}],[],'test')
         self.assertAlmostEqual(l.summary()['spent_cny'],.00012)
-    def test_output_limit_recovery_discards_partial_call_and_accounts_both_requests(self):
+    def test_output_limit_discards_partial_call_without_regeneration(self):
         import hashlib
         seen=[];l=Ledger(self.root/'ledger',30)
         def transport(raw):
@@ -115,14 +115,12 @@ class Controller(unittest.TestCase):
             return response(call('finish',{'summary':'cannot safely fit full file'}))
         p=Provider('offline-key',l,self.root/'output/wire',transport=transport,retries=0)
         result=AutoRepairClient(self.ctx,p,max_rounds=2).run()
-        self.assertEqual(result['model_status'],'completed')
+        self.assertEqual(result['model_status'],'model_error')
+        self.assertEqual(result['stop_reason'],'response_output_limit')
         self.assertEqual((self.root/'work/repo/README').read_bytes(),b'old\n')
-        self.assertEqual(len(seen),2);self.assertEqual(l.summary()['http_calls'],2)
-        self.assertAlmostEqual(l.summary()['spent_cny'],.00024)
+        self.assertEqual(len(seen),1);self.assertEqual(l.summary()['http_calls'],1)
+        self.assertAlmostEqual(l.summary()['spent_cny'],.00012)
         self.assertEqual(l.summary()['reserved_cny'],0)
-        self.assertNotIn('BROKEN',json.dumps(seen[1]['input']))
-        self.assertIn('complete',seen[1]['input'][-1]['content'].lower())
-        self.assertEqual(seen[1]['max_output_tokens'],seen[0]['max_output_tokens'])
     def test_repeated_output_limit_has_specific_stop_reason_and_no_unbounded_retry(self):
         seen=[];l=Ledger(self.root/'ledger',30)
         def transport(raw):
@@ -133,8 +131,8 @@ class Controller(unittest.TestCase):
         result=AutoRepairClient(self.ctx,p).run()
         self.assertEqual(result['model_status'],'model_error')
         self.assertEqual(result['stop_reason'],'response_output_limit')
-        self.assertEqual(len(seen),2);self.assertEqual(l.summary()['http_calls'],2)
-    def test_output_limit_recovery_stops_before_budget_overrun(self):
+        self.assertEqual(len(seen),1);self.assertEqual(l.summary()['http_calls'],1)
+    def test_output_limit_stops_without_spending_on_regeneration(self):
         seen=[];l=Ledger(self.root/'ledger',30)
         l.settle(l.reserve(29.8,'prior'),29.8,{})
         def transport(raw):
@@ -143,7 +141,7 @@ class Controller(unittest.TestCase):
                     'usage':{'input_tokens':10000,'output_tokens':16000}}
         p=Provider('offline-key',l,self.root/'output/wire',transport=transport,retries=0)
         result=AutoRepairClient(self.ctx,p).run()
-        self.assertEqual(result['model_status'],'budget_exhausted')
+        self.assertEqual(result['model_status'],'model_error')
         self.assertEqual(len(seen),1);self.assertLessEqual(l.summary()['spent_cny'],30)
     def test_other_incomplete_reason_is_not_retried_as_output_limit(self):
         seen=[];l=Ledger(self.root/'ledger',30)

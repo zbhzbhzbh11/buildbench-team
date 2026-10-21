@@ -1,10 +1,12 @@
 import difflib, hashlib, json, os, pathlib, stat, tempfile
+from .runtime import checkpoint
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 
 def inventory(root):
     result={}
-    for p in sorted(pathlib.Path(root).rglob('*')):
+    for p in pathlib.Path(root).rglob('*'):
+        checkpoint()
         rel=p.relative_to(root)
         if any(x in ('.git','.pc','__pycache__') for x in rel.parts):continue
         if p.is_symlink():result[rel.as_posix()]={'link':os.readlink(p)}
@@ -27,9 +29,11 @@ class Files:
         if p.is_file() and p.stat().st_nlink>1:raise ValueError('hardlink_not_allowed')
         return p
     def read(self,path):
+        checkpoint()
         raw=self.path(path).read_bytes()
         return {'path':path,'content':raw.decode('utf-8'),'sha256':digest(raw),'bytes':len(raw),'complete':True}
     def replace(self,path,new_content,expected_hash):
+        checkpoint()
         if not isinstance(new_content,str):raise ValueError('content_must_be_string')
         p=self.path(path);old=p.read_bytes()
         if digest(old)!=expected_hash:raise ValueError('stale_hash_read_current_file')
@@ -61,11 +65,13 @@ class Files:
     def search(self,query,path='.'):
         if not isinstance(query,str) or not query:raise ValueError('query_required')
         p=self.path(path);hits=[]
-        for f in ([p] if p.is_file() else sorted(p.rglob('*'))):
+        for f in ([p] if p.is_file() else p.rglob('*')):
+            checkpoint()
             if not f.is_file() or f.is_symlink() or any(x in ('.git','.pc') for x in f.relative_to(self.root).parts):continue
             try:lines=f.read_text(encoding='utf-8').splitlines()
             except (UnicodeError,OSError):continue
             for n,line in enumerate(lines,1):
+                if n % 256 == 0:checkpoint()
                 if query.lower() in line.lower():hits.append({'path':f.relative_to(self.root).as_posix(),'line':n,'text':line[:1000]})
                 if len(hits)>=100:return {'hits':hits,'truncated':True}
         return {'hits':hits,'truncated':False}

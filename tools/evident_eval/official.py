@@ -1,0 +1,266 @@
+"""宿主侧官方工具：仅预检，或在 Agent 退出后独立验证完整源码包。"""
+import argparse
+import contextlib
+import errno
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import uuid
+from .source import export_worktree, save, sha
+
+IMAGE='sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641'
+SCRIPT_SHA256='d2f86f6ab79f07142ca78dd98c22d973db3d95dfd82fed8a0df34b63b5717fef'
+BUNDLE='/opt/buildbench-official10/buildbench-local-development-v1'
+SOCKET='unix:///run/buildbench-official10/docker.sock'
+
+
+def inside(root, relative):
+    root=Path(root).resolve();name=Path(relative)
+    if name.is_absolute() or '..' in name.parts or not name.parts:
+        raise ValueError('unsafe_official_path')
+    target=root/name
+    if not target.resolve().is_relative_to(root):raise ValueError('unsafe_official_path')
+    return target
+
+
+def pin_profile(bundle, case_id, docker_host=SOCKET):
+    if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',case_id):raise ValueError('invalid_case_id')
+    if not docker_host.startswith('unix:///'):raise ValueError('local_docker_socket_required')
+    bundle=Path(bundle).resolve();case=bundle/'cases'/case_id
+    if not (case/'manifest.json').is_file():raise ValueError('official_material_unavailable')
+    manifest=json.loads((case/'manifest.json').read_text(encoding='utf-8-sig'))
+    if manifest.get('case_id')!=case_id:raise ValueError('official_identity_mismatch')
+    names=['manifest.json',manifest['build']['buildconfig'],manifest['build']['dependency_lock']]
+    return {'case_id':case_id,'case_dir':str(case),'bundle_root':str(bundle),'image':IMAGE,
+            'architecture':manifest['build']['architecture'],'docker_host':docker_host,
+            'script_sha256':sha(bundle/'tools/build-case-docker'),
+            'material_sha256':{name:sha(inside(case,name)) for name in names}}
+
+
+def verify_profile(profile):
+    if profile.get('image')!=IMAGE:raise ValueError('official_runtime_identity_changed')
+    case=Path(profile['case_dir']);bundle=Path(profile['bundle_root'])
+    if sha(bundle/'tools/build-case-docker')!=profile['script_sha256']:raise ValueError('official_material_changed:script')
+    for name,digest in profile['material_sha256'].items():
+        if sha(inside(case,name))!=digest:raise ValueError('official_material_changed:'+name)
+    manifest=json.loads((case/'manifest.json').read_text(encoding='utf-8-sig'))
+    if manifest['case_id']!=profile['case_id'] or manifest['build']['architecture']!=profile['architecture']:
+        raise ValueError('official_identity_mismatch')
+    return manifest
+
+
+def _link_or_copy(source, destination):
+    # 只对以只读方式挂载的官方配置和冻结依赖复用 inode；跨盘自动复制。
+    if Path(source).is_symlink():raise ValueError('official_symlink_not_supported')
+    try:os.link(source,destination)
+    except OSError as error:
+        if error.errno not in (errno.EXDEV,errno.EPERM,errno.EACCES,errno.ENOTSUP):raise
+        shutil.copy2(source,destination)
+
+
+def stage_case(profile, exported, destination):
+    manifest=verify_profile(profile);template=Path(profile['case_dir']);exported=Path(exported);destination=Path(destination)
+    if destination.exists():raise ValueError('preserve_existing_stage')
+    recipe=inside(template,manifest['build']['recipe']).name
+    if not recipe.endswith('.dsc') or not (exported/recipe).is_file():raise ValueError('official_source_recipe_mismatch')
+    if (exported/recipe).is_symlink():raise ValueError('unsafe_source_package')
+    if len(list(exported.glob('*.dsc')))!=1:raise ValueError('expected_one_source_dsc')
+    def identity(path):
+        text=path.read_text(encoding='utf-8')
+        fields=[re.search(r'^'+name+r':\s*(.+)$',text,re.M) for name in ('Source','Version')]
+        if not all(fields):raise ValueError('source_identity_missing')
+        return tuple(field[1].strip() for field in fields)
+    if identity(exported/recipe)!=identity(inside(template,manifest['build']['recipe'])):
+        raise ValueError('source_identity_changed')
+    shutil.copytree(template,destination,ignore=shutil.ignore_patterns('input'),copy_function=_link_or_copy)
+    source=destination/'input';source.mkdir()
+    for path in exported.iterdir():
+        if path.is_file() and not path.is_symlink() and (path.name.endswith('.dsc') or '.tar.' in path.name or path.name.endswith('.diff.gz')):
+            shutil.copy2(path,source/path.name)
+    return destination
+
+
+def result_status(result, diagnostics, profile):
+    aliases={'arm64':'aarch64','amd64':'x86_64'}
+    actual=aliases.get(result.get('target_arch'),result.get('target_arch'))
+    expected=aliases.get(profile['architecture'],profile['architecture'])
+    if result.get('case_id')!=profile['case_id'] or actual!=expected:raise ValueError('official_result_identity_mismatch')
+    if result.get('timed_out'):return 'timeout'
+    if result.get('status')=='succeeded':
+        valid=(result.get('build_exit_code')==0 and result.get('artifact_validation_passed') is True
+               and any(x.get('kind')=='binary' for x in result.get('artifacts',[])))
+        return 'success' if valid else 'environment_error'
+    execution=diagnostics.get('execution',{})
+    return 'build_failed' if execution.get('stage')=='package_build' and execution.get('reached_real_build') is True else 'environment_error'
+
+
+def resource_arguments(environment):
+    result=[]
+    quota=environment.get('EVIDENT_OFFICIAL_CPUS')
+    cpuset=environment.get('EVIDENT_OFFICIAL_CPUSET_CPUS')
+    if quota is not None:
+        try:value=float(quota)
+        except (TypeError,ValueError):raise ValueError('invalid_cpu_quota') from None
+        if not math.isfinite(value) or value<=0:raise ValueError('invalid_cpu_quota')
+        result.append('--cpus='+str(quota))
+    if cpuset is not None:
+        if not isinstance(cpuset,str) or not re.fullmatch(r'[0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*',cpuset):
+            raise ValueError('invalid_cpuset_cpus')
+        for part in cpuset.split(','):
+            bounds=list(map(int,part.split('-')))
+            if len(bounds)==2 and bounds[0]>bounds[1]:raise ValueError('invalid_cpuset_cpus')
+        result.append('--cpuset-cpus='+cpuset)
+    return result
+
+
+def docker_arguments(arguments, job):
+    if not arguments or arguments[0]!='run':return arguments
+    valued={'-e','--env','-v','--volume','--user','--group-add','--entrypoint','--mount','--platform','--name','--label','--network'}
+    flags={'--rm','--privileged','--read-only','-i','-t'}
+    index=1
+    while index<len(arguments) and arguments[index].startswith('-'):
+        option=arguments[index]
+        if option in valued:index+=2
+        elif option in flags or '=' in option:index+=1
+        else:raise ValueError('unsupported_official_docker_option')
+    if index>=len(arguments) or arguments[index]!=IMAGE:raise ValueError('official_runtime_identity_changed')
+    return ['run','--pull=never','--network=none','--memory=8g',*resource_arguments(os.environ),
+            '--label=evident.baseline.official='+job,*arguments[1:]]
+
+
+def run_docker_shim():
+    binary=os.environ['EVIDENT_REAL_DOCKER']
+    os.execv(binary,[binary,*docker_arguments(sys.argv[1:],os.environ['EVIDENT_OFFICIAL_JOB'])])
+
+
+def execution_environment(profile, output):
+    if os.name!='posix':raise ValueError('official_tool_requires_linux_host')
+    binary=shutil.which('docker')
+    if not binary:raise ValueError('docker_unavailable')
+    directory=Path(output)/'bin';directory.mkdir()
+    script=directory/'docker'
+    script.write_text('#!/usr/bin/python3\nfrom tools.evident_eval.official import run_docker_shim\nrun_docker_shim()\n')
+    script.chmod(0o755)
+    env=dict(os.environ)
+    if profile.get('cpu_quota') is not None:env['EVIDENT_OFFICIAL_CPUS']=str(profile['cpu_quota'])
+    if profile.get('cpuset_cpus') is not None:env['EVIDENT_OFFICIAL_CPUSET_CPUS']=profile['cpuset_cpus']
+    env.update(DOCKER_HOST=profile['docker_host'],DOCKER_DEFAULT_PLATFORM='linux/arm64',
+        BUILD_CASE_RUNTIME_IMAGE=IMAGE,EVIDENT_REAL_DOCKER=binary,EVIDENT_OFFICIAL_JOB=uuid.uuid4().hex,
+        PYTHONPATH=str(Path(__file__).resolve().parents[2]),PATH=str(directory)+os.pathsep+env.get('PATH',''))
+    save(Path(output)/'job.json',{'job':env['EVIDENT_OFFICIAL_JOB'],'docker_host':profile['docker_host']})
+    return env
+
+
+def cleanup(environment):
+    command=[environment['EVIDENT_REAL_DOCKER'],'ps','-q','--filter','label=evident.baseline.official='+environment['EVIDENT_OFFICIAL_JOB']]
+    ids=subprocess.run(command,env=environment,capture_output=True,text=True,timeout=10,check=True).stdout.split()
+    if ids:subprocess.run([environment['EVIDENT_REAL_DOCKER'],'kill',*ids],env=environment,capture_output=True,timeout=10,check=True)
+
+
+def run_logged(command, environment, log, timeout, stderr_log=None):
+    with contextlib.ExitStack() as stack:
+        stream=stack.enter_context(Path(log).open('wb'))
+        errors=stack.enter_context(Path(stderr_log).open('wb')) if stderr_log else subprocess.STDOUT
+        process=subprocess.Popen(command,env=environment,stdout=stream,stderr=errors,start_new_session=True)
+        try:
+            try:return {'exit_code':process.wait(timeout=timeout),'timed_out':False}
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid,signal.SIGKILL);process.wait()
+                return {'exit_code':124,'timed_out':True}
+        finally:
+            if process.poll() is None:os.killpg(process.pid,signal.SIGKILL);process.wait()
+            cleanup(environment)
+
+
+def preflight(profile, output):
+    verify_profile(profile);output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    environment=execution_environment(profile,output)
+    check=subprocess.run(['docker','image','inspect','--format','{{.Id}}',IMAGE],env=environment,capture_output=True,text=True,timeout=15,check=True)
+    if check.stdout.strip()!=IMAGE:raise ValueError('official_runtime_identity_changed')
+    code=('import json; from pathlib import Path; from build_case.manifest import load_manifest; '
+          'from build_case.preflight import inspect_dependencies; m=load_manifest(Path("/case")); '
+          'r=inspect_dependencies(m,Path("/case")); print(json.dumps({"case_id":m.case_id,"preflight":r.to_dict()})); '
+          'raise SystemExit(0 if r.passed else 1)')
+    command=['docker','run','--rm','--entrypoint','python3','-e','PYTHONPATH=/opt/docker-validator/src',
+             '-v',profile['case_dir']+':/case:ro',IMAGE,'-c',code]
+    execution=run_logged(command,environment,output/'preflight.log',180,output/'stderr.log')
+    if execution['exit_code']!=0:raise ValueError('official_preflight_failed:'+str(output/'preflight.log'))
+    receipt=json.loads((output/'preflight.log').read_text(encoding='utf-8'))
+    if receipt.get('case_id')!=profile['case_id'] or receipt.get('preflight',{}).get('passed') is not True:
+        raise ValueError('official_preflight_identity_mismatch')
+    verify_profile(profile);receipt.update(image=IMAGE,official_environment=True)
+    save(output/'receipt.json',receipt);return receipt
+
+
+def validate(profile, output, workspace=None, source_dir=None, timeout=None):
+    started=time.monotonic();manifest=verify_profile(profile);output=Path(output)
+    output.mkdir(parents=True,exist_ok=False)
+    save(output/'profile.json',profile)
+    preflight(profile,output/'preflight')
+    staged=Path(profile['case_dir']);candidate=None
+    if workspace:
+        audit=export_worktree(Path(workspace),output/'export')
+        source_dir=Path(audit['dsc']).parent;candidate=audit['candidate_hash']
+    if source_dir:staged=stage_case(profile,source_dir,output/'case')
+    environment=execution_environment(profile,output)
+    command=['bash',str(Path(profile['bundle_root'])/'tools/build-case-docker'),
+             '--worker-mode','isolated-chroot','--input',str(staged),'--output',str(output/'official-output')]
+    limit=manifest['build']['timeout_seconds']
+    if timeout is not None:
+        if timeout<=0:raise ValueError('invalid_build_timeout')
+        limit=min(limit,timeout)
+    remaining=limit-(time.monotonic()-started)
+    if remaining<=0:raise ValueError('build_budget_consumed_by_preparation')
+    save(output/'launch.json',{'command':command,'image':IMAGE,'candidate_hash':candidate,
+         'cpu_quota':os.environ.get('EVIDENT_OFFICIAL_CPUS'),
+         'cpuset_cpus':os.environ.get('EVIDENT_OFFICIAL_CPUSET_CPUS'),
+         'memory_bytes':8*1024**3,'timeout_seconds':limit,'material_sha256':profile['material_sha256']})
+    execution=run_logged(command,environment,output/'driver.log',remaining)
+    feedback={'case_id':profile['case_id'],'candidate_hash':candidate,'validator':'official_build_case_docker',
+              'status':'timeout' if execution['timed_out'] else 'environment_error','artifacts':[],
+              'exit_code':execution['exit_code'],'official_environment':True,
+              'log_path':str(output/'official-output/build.log'),'elapsed_seconds':round(time.monotonic()-started,3)}
+    if not execution['timed_out']:
+        result=json.loads((output/'official-output/build-result.json').read_text(encoding='utf-8'))
+        diagnostics=json.loads((output/'official-output/build-diagnostics.json').read_text(encoding='utf-8'))
+        feedback['status']=result_status(result,diagnostics,profile)
+        if feedback['status']=='success':
+            for item in result['artifacts']:
+                if item.get('kind')!='binary':continue
+                path=inside(output/'official-output',item['path'])
+                if path.is_symlink() or not path.is_file() or sha(path)!=item['sha256'] or path.stat().st_size!=item['size_bytes']:
+                    raise ValueError('official_artifact_changed')
+                feedback['artifacts'].append({**item,'path':str(path)})
+    verify_profile(profile);save(output/'feedback.json',feedback);return feedback
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--bundle',type=Path,default=Path(BUNDLE));p.add_argument('--case-id',required=True)
+    p.add_argument('--docker-host',default=SOCKET);p.add_argument('--output',type=Path)
+    mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--check',action='store_true');mode.add_argument('--validate',action='store_true')
+    source=p.add_mutually_exclusive_group();source.add_argument('--workspace',type=Path);source.add_argument('--source-dir',type=Path)
+    p.add_argument('--timeout',type=int);a=p.parse_args()
+    if a.check and (a.workspace or a.source_dir):p.error('--check does not accept source inputs')
+    if a.timeout is not None and a.timeout<=0:p.error('--timeout must be positive')
+    profile=pin_profile(a.bundle,a.case_id,a.docker_host)
+    if profile['script_sha256']!=SCRIPT_SHA256:p.error('official script version changed; review pins before running')
+    output=(a.output or a.bundle.parent/'baseline-official-results'/(a.case_id+'-'+time.strftime('%Y%m%dT%H%M%S')+'-'+uuid.uuid4().hex[:8])).resolve()
+    if output.is_relative_to(a.bundle.resolve()):p.error('output must be outside official bundle')
+    if os.name!='posix':p.error('run on the configured Linux/WSL host')
+    import fcntl
+    with (a.bundle.parent/'baseline-official.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        result=preflight(profile,output) if a.check else validate(profile,output,a.workspace,a.source_dir,a.timeout)
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+    return 0 if a.check or result['status']=='success' else 1
+
+
+if __name__=='__main__':sys.exit(main())

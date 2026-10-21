@@ -10,6 +10,7 @@ from .debian_tools import metadata, log_excerpt
 from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
+from .runtime import TimeBudget, TimeBudgetExceeded, activate
 
 PARAMETERS={
  'get_file_content_tool':{'file_path':'string'},
@@ -34,7 +35,9 @@ def specs(names=None):
     return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
 class AutoRepairClient:
-    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None):
+    def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,time_budget=None):
+        self.time_budget=time_budget or TimeBudget.from_environment()
+        if hasattr(provider,'time_budget'):provider.time_budget=self.time_budget
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
         self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
@@ -70,9 +73,17 @@ class AutoRepairClient:
             if name in ('dependency_constrain_tool','get_structure_of_files','search_files'):
                 self.state.findings[name+json.dumps(args,sort_keys=True)]={'candidate_hash':tree_hash(self.context.repo),'result':r}
             return r
+        except TimeBudgetExceeded:raise
         except (OSError,ValueError,UnicodeError) as e:return {'success':False,'error':type(e).__name__,'reason':str(e)[:300]}
     def run(self):
-        status='round_limit';reason='tool_round_limit';start=time.monotonic();stop=False
+        with activate(self.time_budget):
+            try:
+                return self._run()
+            except TimeBudgetExceeded:
+                pass
+        return self._finalize('time_budget_exhausted','time_budget_exhausted')
+    def _run(self):
+        status='round_limit';reason='tool_round_limit';stop=False
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
         attempts=self.max_builds if self.context.mode=='development' else 1
         for attempt in range(1,attempts+1):
@@ -81,18 +92,23 @@ class AutoRepairClient:
                 'mode':self.context.mode,'build_attempt':attempt,'evidence':self.state.current(tree_hash(self.context.repo))},ensure_ascii=False)}]
             stagnant=0;force_finish=False;observations=set()
             for turn in range(self.max_rounds+1):
+                self.time_budget.check()
                 if turn==self.max_rounds:force_finish=True
                 if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
                 try:
                     response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
                     calls=parse_response(response)
+                except TimeBudgetExceeded:raise
                 except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True;break
                 except IncompleteResponse as e:status='model_error';reason=e.code;stop=True;break
-                except Exception as e:status='model_error';reason=type(e).__name__;stop=True;break
+                except Exception as e:
+                    self.time_budget.check()
+                    status='model_error';reason=type(e).__name__;stop=True;break
                 before=tree_hash(self.context.repo);items.extend(response['output'])
                 self.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
                 finish=False;built=False;new_evidence=False
                 for c in calls:
+                    self.time_budget.check()
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
                     else:result=self.dispatch(c['name'],c['arguments'])
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
@@ -118,11 +134,14 @@ class AutoRepairClient:
             current=self.state.current(tree_hash(self.context.repo))
             if stop or current['current_build_status']=='success' or self.context.mode!='development' or self.builds>=self.max_builds:break
             if status=='completed' and current['current_build_status']=='unverified':break
+        with activate(None):
+            return self._finalize(status,reason)
+    def _finalize(self,status,reason):
         final=inventory(self.context.repo);changed=sorted(n for n in set(final)|set(self.initial) if final.get(n)!=self.initial.get(n))
         result={'case_id':self.context.case_id,'mode':self.context.mode,'model_status':status,
                 'candidate_status':'modified' if changed else 'unchanged','changed_paths':changed,'candidate_hash':tree_hash(self.context.repo),
                 'initial_hash':self.initial_hash,'build_status':self.state.current(tree_hash(self.context.repo))['current_build_status'] if changed or self.builds else 'unverified',
-                'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(time.monotonic()-start,3),'worktree':str(self.context.repo)}
+                'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(self.time_budget.clock()-self.time_budget.started,3),'worktree':str(self.context.repo)}
         self.context.output.mkdir(parents=True,exist_ok=True)
         for name,value in [('case-result.json',result),('evidence-state.json',self.state.current(tree_hash(self.context.repo))),('trajectory.json',self.events)]:
             (self.context.output/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
