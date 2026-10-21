@@ -1,0 +1,38 @@
+{
+  "recorded_at_beijing": "2026-10-21T12:42:50+08:00",
+  "submission_id": "20261020T083019Z-d1f20bf4",
+  "agent_version": "0.1.8",
+  "source_commit_recorded_for_submission": "f83e8e517c90b1be1e472b354b82474af12f2d3e",
+  "submission_zip_sha256": "a92d7eeccb62d8826c2c900eb722645070978c3257b90f413f5de09c81702a8e",
+  "submission_zip_bytes": 25638,
+  "validation_type": "submitted Agent Smoke Test",
+  "latest_result": "passed",
+  "evidence_source": "direct user confirmation in this conversation",
+  "user_statements": ["这个重新测后通过了", "这是提交的smoketest"],
+  "latest_run_id": null,
+  "latest_official_receipt_archived": false,
+  "independently_queried_in_this_update": false,
+  "model_call_count": null,
+  "agent_exit_code": null,
+  "independent_final_validation_details": null,
+  "official_usage_or_cost": null,
+  "historical_failure": {
+    "run_id": "hosted-20261020T083019Z-d1f20bf4-46dc9070f46b",
+    "result": "failed",
+    "stage": "initial model access",
+    "http_status": 502,
+    "receipt": "cross018-hosted-receipt.json",
+    "receipt_sha256_preserved": "8a3952592514d8b7ed023451d69d91530e8a79029a4da190cc102b073e35d2a1",
+    "old_receipt_not_overwritten": true
+  },
+  "scope": {
+    "latest_submission_status": "Smoke retest passed, user confirmed; supersedes describing the submission as currently never passed",
+    "raw_old_run_status": "unchanged historical failure",
+    "local_deepseek24_results": "unchanged; this is an Agent Smoke submission, not a per-Case Development Validation result",
+    "current_12f158d_zip_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+    "current_experimental_zip_is_same_as_this_submission": false,
+    "smoke_qualification_transferred_to_another_zip": false,
+    "final_competition_version_confirmed": false,
+    "new_model_calls_or_uploads_started": false
+  }
+}
