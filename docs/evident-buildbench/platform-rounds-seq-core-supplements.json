@@ -1,0 +1,236 @@
+{
+  "schema": "seq-core-supplements-v1",
+  "at_beijing": "2026-10-21T21:58:51.451180+08:00",
+  "primary_results_not_replaced": true,
+  "primary_denominator": 24,
+  "high_output_only": {
+    "agent_version": "0.1.9",
+    "zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+    "host_commit": "3281cc154daeb54f7beafdb12d3c1d620c00df92",
+    "max_output_tokens": 196608,
+    "rows": [
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+        "status": "delivered",
+        "candidate_status": "unchanged",
+        "stop_reason": "model_finish",
+        "agent_seconds": 229.06075261393562,
+        "cost_cny": "0.17187724",
+        "unknown_reserved_cny": "1.114811",
+        "http_requests": 24,
+        "tool_rounds": 23,
+        "valid_repair": false
+      },
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "status": "delivered",
+        "candidate_status": "unchanged",
+        "stop_reason": "model_finish",
+        "agent_seconds": 252.75560515001416,
+        "cost_cny": "0.79241064",
+        "unknown_reserved_cny": "1.593943",
+        "http_requests": 31,
+        "tool_rounds": 30,
+        "valid_repair": false
+      }
+    ],
+    "official_upload": "not_uploaded_no_net_source_change",
+    "settled_cny": "0.96428788",
+    "unknown_reserved_cny": "2.708754",
+    "outcome": "no repair: both normal finish but unchanged; increasing output limit did not establish a solution"
+  },
+  "partial_edit": {
+    "agent_source_commit": "472d50e627bbad0d41fb5ef29adab138776720c9",
+    "zip": {
+      "agent_source_commit": "472d50e627bbad0d41fb5ef29adab138776720c9",
+      "version": "0.1.10",
+      "zip_sha256": "e4f1672a5ebaa0815adf22673ebe3655022c94e8094e3ac47fcc1f5382ffcc01",
+      "bytes": 30066,
+      "files": 18,
+      "purpose": "separate partial-edit supplement, main 0.1.9 unchanged",
+      "bb_check": "Agent: evident-buildbench 0.1.10\nEntrypoint: python -m src.main\nFiles: 18\nBytes: 75068\n✓ Agent submission is valid\n",
+      "bb_ready_run": false,
+      "smoke_status": "not_started",
+      "official_cost_cny": null
+    },
+    "smoke": {
+      "submission_id": "20261021T132353Z-36f297ca",
+      "run_id": "hosted-20261021T132353Z-36f297ca-e2158d640d31",
+      "source_url": "https://matrix.cstcloud.cn/build-bench/my-submissions.html?lang=zh",
+      "zip_sha256": "e4f1672a5ebaa0815adf22673ebe3655022c94e8094e3ac47fcc1f5382ffcc01",
+      "model_access": "passed",
+      "agent_execution": "passed",
+      "independent_final_validation": "passed",
+      "status": "passed",
+      "evidence": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/upload-original.txt",
+          "sha256": "35b680e8742946af10858553d41c7fb726a3d9657b232e3cd2e0454e65cd4b93"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/smoke-status-latest.txt",
+          "sha256": "24065fb3236874857dc80c060848e515e2f4b114b473fc810465191163c1ecea"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/smoke-original.log",
+          "sha256": "c3d3b524584f53658bf9a57c746a54fcb3072fc5fbd9700e575749a16f33182a"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/smoke-agent-result.json",
+          "sha256": "7dd3ac3c4d96bfa5ac546cb6d9c33b48d7ff041d33d07e83fe7e61064f1f4117"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/smoke-build.log",
+          "sha256": "b2cd988d32dd7bab5fadaf16a73fc6b804352fb3888f3a20f9cb333400d09b8b"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/smoke-passed.png",
+          "sha256": "225db693498f9337acebad625e5bafffa724063e90a6ce53364f61c7704dea66"
+        }
+      ],
+      "starts": 1,
+      "retries": 0,
+      "official_model_cost_cny": null,
+      "official_model_cost_status": "unknown_not_disclosed",
+      "final_version_confirmed": false
+    },
+    "freeze_sha256": "d4d4df1049495ba71cce5c206bccd2388865f84005c418ba26ce928eafd2c782",
+    "max_output_tokens": 16000,
+    "max_tool_rounds": 30,
+    "agent_seconds": 1200,
+    "request_seconds": 180,
+    "http_retries": 2,
+    "max_internal_builds": 0,
+    "rows": [
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+        "status": "delivered",
+        "agent_seconds": 48.610063650179654,
+        "cost_cny": "0.22029872",
+        "reserved_cny": "0",
+        "tool_rounds": 22,
+        "http_requests": 22,
+        "candidate_status": "modified",
+        "max_output_tokens": [
+          16000
+        ],
+        "actual_max_output_tokens": 700,
+        "incomplete_responses": 0,
+        "replace_text_calls": 11,
+        "successful_text_edits": 9,
+        "quality": {
+          "status": "review_required",
+          "findings": [
+            {
+              "path": "debian/libbpp-seq12.symbols.amd64",
+              "code": "symbol_coverage_changed",
+              "severity": "review_required",
+              "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+            }
+          ],
+          "changed_paths": [
+            "debian/libbpp-seq12.symbols.amd64",
+            "src/Bpp/Seq/Container/SiteContainerTools.cpp"
+          ],
+          "net_modified": true,
+          "valid_repair": false,
+          "algorithm": "generic-candidate-review-v3"
+        },
+        "dsc_sha256": "c2fab1b8e5f45b408204c2d03aae3b1750587181e2653ad284ea270012a6a100",
+        "original_hash": "80c251ad399d8cb2a86ecb1d30e75532b45899aa5bb777481e285a032588db01",
+        "round_start_hash": "80c251ad399d8cb2a86ecb1d30e75532b45899aa5bb777481e285a032588db01"
+      },
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "status": "delivered",
+        "agent_seconds": 62.84849597001448,
+        "cost_cny": "0.25132404",
+        "reserved_cny": "0",
+        "tool_rounds": 22,
+        "http_requests": 22,
+        "candidate_status": "modified",
+        "max_output_tokens": [
+          16000
+        ],
+        "actual_max_output_tokens": 3223,
+        "incomplete_responses": 0,
+        "replace_text_calls": 23,
+        "successful_text_edits": 12,
+        "quality": {
+          "status": "review_required",
+          "findings": [
+            {
+              "path": "debian/libbpp-core4.symbols.amd64",
+              "code": "symbol_coverage_changed",
+              "severity": "review_required",
+              "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+            }
+          ],
+          "changed_paths": [
+            "debian/libbpp-core4.symbols.amd64"
+          ],
+          "net_modified": true,
+          "valid_repair": false,
+          "algorithm": "generic-candidate-review-v3"
+        },
+        "dsc_sha256": "0847b91720c768bc6623bf86a468f74bdda4817cec4fbd64e49c66738e0a137d",
+        "original_hash": "b86c57fb22b3ec7dc77b94311db979e1dcad42a13c334b2dca57d1051a9541dd",
+        "round_start_hash": "b86c57fb22b3ec7dc77b94311db979e1dcad42a13c334b2dca57d1051a9541dd"
+      }
+    ],
+    "official_upload": {
+      "at_utc": "2026-10-21T13:55:30.118477+00:00",
+      "state": "candidate_bundle_prepared_not_uploaded",
+      "blocker": "one_active_development_validation_per_team",
+      "blocking_task_id": "DV-20261021T125836Z-1a0339cd",
+      "blocking_task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T125836Z-1a0339cd",
+      "bundle": {
+        "path": "/mnt/d/竞赛/build-bench/测试结果/evident-seq-core-partial-edit-supplement-20261021/round-1-70051d1a800fee3e-candidates.zip",
+        "sha256": "57eec7c09ea13242083e54fd3e3ef73d6ec2354542cc096e195b64808c13b050",
+        "bytes": 745560,
+        "case_ids": [
+          "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+          "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502"
+        ],
+        "round": 1,
+        "upload_id": "round-1-70051d1a800fee3e",
+        "dsc_sha256": {
+          "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502": "c2fab1b8e5f45b408204c2d03aae3b1750587181e2653ad284ea270012a6a100",
+          "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280": "0847b91720c768bc6623bf86a468f74bdda4817cec4fbd64e49c66738e0a137d"
+        },
+        "upload_state": "intent_only_not_submitted",
+        "warning": "Reconcile uncertain upload outcome; never auto-resubmit"
+      },
+      "primary_failures_unchanged": true,
+      "evidence": [
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/official22-created-original.txt",
+          "sha256": "cfbcb28a90235470a8b07be23bdcf17c68ef4e666fed7355ba14707278c9051d"
+        },
+        {
+          "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/official22-stage-latest.txt",
+          "sha256": "bae1cbb124623c188ff0e4333ef50acdc92b45d769fb65d839230f1e210e98b2"
+        }
+      ],
+      "retry_policy": "do not upload until the existing official task is terminal; do not merge with main experiment candidates"
+    },
+    "settled_cny": "0.47162276",
+    "unknown_reserved_cny": "0",
+    "valid_repairs_confirmed": 0,
+    "package_build_passes_confirmed": 0,
+    "outcome": "2 modified deliveries, no output truncation, both ABI review required, official rebuild not yet submitted",
+    "permissions": "same source root, write policy, forbidden paths, UTF8, current hash, atomic write and cumulative shrink guards; no command execution or synchronous build added",
+    "free_checks": {
+      "agent_141_passed": "verified existing source-branch agent-tests.log, source files pinned to same commit",
+      "host_114": "112 passed, 2 existing optional Docker skips, verified existing source-branch host-tests.log",
+      "bb_check": "newly run for exact staged package, passed",
+      "bb_ready_run": false
+    },
+    "model_id_requests": "deepseek-flash",
+    "model_id_responses": "deepseek-flash",
+    "protocol": "responses"
+  },
+  "official_model_cost_cny": null,
+  "official_model_cost_status": "not_disclosed",
+  "budget": "all personal charges use original shared 200 CNY cumulative ledger, no fresh ledger and no released unknown reservation"
+}
