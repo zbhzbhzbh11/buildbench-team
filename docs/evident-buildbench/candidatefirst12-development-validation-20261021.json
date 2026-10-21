@@ -1,0 +1,1555 @@
+{
+  "schema_version": "0.1",
+  "state": "created_queued",
+  "created_at_utc": "2026-10-21T14:22:49.901525+08:00",
+  "agent_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+  "agent_zip_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+  "local_execution_host_commit": "62ae582cf8adbabcc0ecaf71cd8cb68027196793",
+  "fixed_case_denominator": 24,
+  "new_task_id": "DV-20261021T063011Z-57a09883",
+  "new_task_status": "queued",
+  "bundle": {
+    "zip": "/mnt/d/竞赛/build-bench/测试结果/evident12f-development-validation-20261021/evident-12f158d-deepseek-local24-new20-dsc.zip",
+    "zip_sha256": "35298ed25b76e6701c0225e7f836bd5955b6445c5fa9564620fe2fe3a6829669",
+    "zip_bytes": 18018112,
+    "manifest_sha256": "130eff7cdd138ea4c8efd55688c2c5cf4c5efb50e15ba013640f6e50e6e43d6b",
+    "selected_count": 20
+  },
+  "counts": {
+    "fixed_cases": 24,
+    "planned_new": 0,
+    "reused_historical_same_source": 3,
+    "blocked_delivery": 1,
+    "verified_candidate_source": 23,
+    "current_new_task_terminal": 0,
+    "current_new_task_passed": 0,
+    "current_official_pass_rate": null,
+    "reused_historical_results": {
+      "failed": 2,
+      "passed": 1
+    },
+    "local_package_build_status": {
+      "succeeded": 11,
+      "build_failed": 11,
+      "source_export_failed": 1,
+      "environment_error": 1
+    },
+    "local_quality_status": {
+      "clean": 21,
+      "review_required": 2,
+      "None": 1
+    },
+    "local_package_build_success": {
+      "numerator": 11,
+      "denominator": 24,
+      "percent": 45.83333333333333
+    },
+    "local_timed_clean_repair_success": {
+      "numerator": 10,
+      "denominator": 24,
+      "percent": 41.66666666666667
+    },
+    "local_build_verdict_available": 22,
+    "local_build_verdict_unavailable": 2,
+    "submitted_new": 20,
+    "current_new_task_waiting": 20,
+    "new_task_execution_attempts": 0
+  },
+  "denominator_rules": [
+    "本地固定分母24；source_export_failed与environment_error保留在固定分母，均不伪装为build_failed。",
+    "本轮计划新任务20例，不包括3例历史同源观测与sedlex交付失败。",
+    "3例历史同源观测为1通过、2失败；不可作为本轮新任务执行数、通过率或当前环境预测准确率。",
+    "xsimd本地没有有效构建结论，未来官网失败不构成双方失败。",
+    "待20例新任务有真实官方终态后再给新的结果统计；不把历史3例混写为单次23例或24例官网任务。"
+  ],
+  "environment_limits": [
+    "本地practical-v29与官方环境不保证等价，已知17/5/2适用范围及pyfftw/esbuild风险保留。",
+    "官网当前新任务每Case 4小时，包含环境准备；排队时长单列，不当成构建耗时。历史任务保持已保存预算。",
+    "3例旧同包观测为2026-10-14实际执行，不冒称本轮新执行；当前依赖、配置等价性未独立确认。",
+    "Agent候选树与DSC解包树的quilt元数据差异已核验；上传的是本地独立验收过的最终DSC及附件。",
+    "clean/valid_repair仅为本地通用自动质量规则范围，不能替代完整功能/ABI审查。",
+    "服务端没有独立公开本轮完整ZIP/源码SHA；可证明的是所选上传文件、manifest及任务关联。"
+  ],
+  "model_ledger_hash_only": {
+    "path": "D:/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json",
+    "sha256": "8ed3096272c02fcc65b55e0b92674e9338d1e2541cc8d3ea59930820d24092de",
+    "expected_sha256": "8ed3096272c02fcc65b55e0b92674e9338d1e2541cc8d3ea59930820d24092de",
+    "matches_expected": true,
+    "raw_ledger_printed": false,
+    "ledger_modified": false
+  },
+  "inputs": {
+    "upload-freeze.json": {
+      "path": "D:/竞赛/build-bench/测试结果/evident12f-development-validation-20261021/upload-freeze.json",
+      "bytes": 54611,
+      "sha256": "9d32d9b0389cf5f1055b6cae73fb309912f377caf1cc6a95ae29f0a0e438168a"
+    },
+    "preflight.json": {
+      "path": "D:/竞赛/build-bench/测试结果/evident12f-development-validation-20261021/preflight.json",
+      "bytes": 1072362,
+      "sha256": "8e916d0685dfcc92861bd200e6d68dee9286a3100b1430caf503e4e4fc482f10"
+    },
+    "reused-official-pairs.json": {
+      "path": "D:/竞赛/build-bench/测试结果/evident12f-development-validation-20261021/reused-official-pairs.json",
+      "bytes": 28849,
+      "sha256": "c6265c724f1d7058694bb072d21b437744c549371a46b8cd0fbbfb0a58569770"
+    }
+  },
+  "cases": [
+    {
+      "order": 1,
+      "case_id": "launchpad-focal-arm64-amd64-cysignals-efa90da21cf9",
+      "package": {
+        "name": "cysignals",
+        "version": "1.10.2+ds-3build1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "9fa71f3430ffdeb00152bfe65713b54994e181ec1ec2079467994192fa8bb676",
+        "agent_candidate_tree_sha256": "ad8fd8699166105ca4cd8e8029b93828f631f19deef14db5e4618946a8a3cdf5",
+        "delivered_unpacked_tree_sha256": "ad8fd8699166105ca4cd8e8029b93828f631f19deef14db5e4618946a8a3cdf5",
+        "build_full_tree_sha256": "9f0b89a8afec0a080d33f64d60b94c15986113fdc14fdb58b4188f453ae6ffa1",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 2,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "package": {
+        "name": "libbpp-raa",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "review_required",
+        "quality_findings": [
+          {
+            "path": "debian/libbpp-raa4.symbols.amd64",
+            "code": "symbol_coverage_changed",
+            "severity": "review_required",
+            "detail": "export requirements removed, made optional, or architecture-scoped; require ABI evidence"
+          }
+        ],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "c0f972d63b85fe81bfd706df00e53220af06ba2e2c28c7a5ac91bde20e6ef139",
+        "agent_candidate_tree_sha256": "1bb0f85a553f24bf19c84cd6cb9f6c6c89b0abcd326948f499b0eab85f371fa9",
+        "delivered_unpacked_tree_sha256": "1bb0f85a553f24bf19c84cd6cb9f6c6c89b0abcd326948f499b0eab85f371fa9",
+        "build_full_tree_sha256": "ebc9bbde649c9a79273a450a71263a68725bdd0932840e9980bab92f3a45f013",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "包构建结果与修复质量分开；review_required不记有效修复。",
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 3,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-popgen-cce52e93a824",
+      "package": {
+        "name": "libbpp-popgen",
+        "version": "2.4.1-5",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "reused",
+      "official": {
+        "status": "reused_historical_same_source",
+        "task_id": "DV-20261014T173511Z-0d496a33",
+        "result": "failed",
+        "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261014T173511Z-0d496a33&lang=zh",
+        "source": "reused-official-pairs.json",
+        "executed_in_this_submission": false,
+        "historical_observation_only": true,
+        "environment_equivalence_to_current_server": "not_established",
+        "displayed_elapsed": "33m 15s"
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "unchanged",
+        "candidate_net_unchanged_from_original": true,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "85faaf6e67f1a9a0a0a40cd5e49b35a505ad267b25e7f63f1c485e10b53acadc",
+        "agent_candidate_tree_sha256": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+        "delivered_unpacked_tree_sha256": "0ac67b03cd3eeb6d0575c278cbe8f230e92270d69142807bb1750407ffa28c30",
+        "build_full_tree_sha256": "110746c4d0b58ba60ffeba74ae65d3291363956afe2b2802d19cee5ef57be283",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "仅复用历史官方同源观测；没有本轮新执行，没有当前服务端环境等价性证明。",
+        "本轮源码未净修改；不记修复贡献。"
+      ]
+    },
+    {
+      "order": 4,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-seq-3d3d20403502",
+      "package": {
+        "name": "libbpp-seq",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "59f72a321f6a53a603c881dfb21863c6121f69c9eda46042bb9fc37e4143d73a",
+        "agent_candidate_tree_sha256": "30860761919ae35ac0bc602cdab3d734f4927fec28c9e7dfd0a9c1509485949d",
+        "delivered_unpacked_tree_sha256": "4a422bb62f1891c649b797782ed3000724a17dead5c0d7a717277373e128d362",
+        "build_full_tree_sha256": "77c91a75245ebf148d26af61ddebacc60b78150f0b0b64d5ab7da3f5394e0c9b",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-2.4.1-6",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "6f372d5a8802860271d70dca3e1cec81d78b03f55c0ca43d3413fc824b04ea5a",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "de8f896966d96709b521a78853ff29718f026e8518f428184403c18da9ea697b",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "d59a185046bda2f2a69f14590e3558ac109f901c2ee76da6042043e87de242a6",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 5,
+      "case_id": "launchpad-focal-arm64-amd64-libgnomecanvasmm2-6-4f638ef38203",
+      "package": {
+        "name": "libgnomecanvasmm2.6",
+        "version": "2.26.0-3build1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "19bdf0fc9e22998875435618be162b58b41e60938fb28d8559fe6a626d1b3050",
+        "agent_candidate_tree_sha256": "8d4bc885aa5b6e1aeb3efe6528ce7759d0b257dbc66f25081ba9194eb0b3cd10",
+        "delivered_unpacked_tree_sha256": "8d4bc885aa5b6e1aeb3efe6528ce7759d0b257dbc66f25081ba9194eb0b3cd10",
+        "build_full_tree_sha256": "6fa9abe55feb0a759c7dc2c1cf45a63fea9ce6c533a0e6dca90abf69e87f4064",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 6,
+      "case_id": "launchpad-focal-arm64-amd64-pyfftw-f9b533c96808",
+      "package": {
+        "name": "pyfftw",
+        "version": "0.11.1-3ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "0bfdf06eb4419944a36e31d78485e3c3203bc48666e7d8bc430a23ca97bc79a5",
+        "agent_candidate_tree_sha256": "075c3f2d57c0a4593c82de2cf071644740bef76e702e4bc20c87484f6d260103",
+        "delivered_unpacked_tree_sha256": "2b0d0b8b774e2268f5120cc1d7a4f39e9baf77e10694c2374e3b06815213266e",
+        "build_full_tree_sha256": "5a5531604e673aa80982f03f41f08a65caedfb1fa5865dc419103c1d7e7addd9",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-0.11.1-3ubuntu1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "cb518568715dd257c5e48a302fa806aa7ea4f39791f5bc06a6d55f6d61996752",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "1cd9a15e0bef4656ddb21d54f5aca776712b366cefa85e3a74799c0eb6cc8856",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "e886dd7456ae2aab83231bdd39d252419207e7c297116637dc37d2bcd48ebf5c",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 7,
+      "case_id": "launchpad-focal-arm64-amd64-python-pysam-d67bcf3d58a4",
+      "package": {
+        "name": "python-pysam",
+        "version": "0.15.3+ds-2",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "f18ad7ecdba898f06b5df80a3a336c579e25b34c55482386ff67223b022b9171",
+        "agent_candidate_tree_sha256": "2ab16caf7dc7b7df9615f5703a1846591615a7b83544e18f0894bb3ed5ef868f",
+        "delivered_unpacked_tree_sha256": "2ab16caf7dc7b7df9615f5703a1846591615a7b83544e18f0894bb3ed5ef868f",
+        "build_full_tree_sha256": "218ed0f70fcfca6dbe4be3b8e2a727bed82702dfc43a029113003ae753b7ecbb",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 8,
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "package": {
+        "name": "libbpp-core",
+        "version": "2.4.1-6",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "13a5ddaf4f00c1bb01bed95ed74df5e5945e814193912b12ce00b6d25965ffb5",
+        "agent_candidate_tree_sha256": "8439bef8b78f63c5d9549456dbf134143d0067e5d84550658c5a17575f89024d",
+        "delivered_unpacked_tree_sha256": "8439bef8b78f63c5d9549456dbf134143d0067e5d84550658c5a17575f89024d",
+        "build_full_tree_sha256": "203eb90ea6ed4caef445ef0986211032d262ffb85f2cb00736d29ebea8d08883",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 9,
+      "case_id": "launchpad-jammy-arm64-amd64-pyml-d615cc69fb95",
+      "package": {
+        "name": "pyml",
+        "version": "20211015-1build1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "ab398aec614600161b76e20a035487f71ee090e1172f0266659e6b824d090755",
+        "agent_candidate_tree_sha256": "2fc091fecec3ad7134300805536cc25e60333adb6276a0f6be2e7fa45a14d423",
+        "delivered_unpacked_tree_sha256": "7bcd43ee01e8b78af884468785bf77d36bc718e8769e9785f43f7167aaf76a10",
+        "build_full_tree_sha256": "90261e6a695a1f7d3a0e1c73ee6d3ba0dd364e0d9df67fe7187c3a9137dfdfd3",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-20211015-1build1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "2f12211ba2714fe358c4ed15ae066dec7cb9ed34865f57b05144bfba1531a4f7",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "52aeb9096be033f67618a635cd614de9e4c8d3204c0e993e35f6e686daf4d5c5",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "678aed4fd0b3e4ec8e899cb86f888e86ddf731f8e1a74351f3c381ea000835df",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 10,
+      "case_id": "launchpad-jammy-arm64-amd64-python-reportlab-515b47bcdcf3",
+      "package": {
+        "name": "python-reportlab",
+        "version": "3.6.6-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "b2850a36fc69d50562798d52f3d24b8b4ce615a11cba67cb32dc13eeae057c53",
+        "agent_candidate_tree_sha256": "19175062b7e672af0ad38377742cfea5ae9a4da85bc53ed1efcd0d370b64d36f",
+        "delivered_unpacked_tree_sha256": "19175062b7e672af0ad38377742cfea5ae9a4da85bc53ed1efcd0d370b64d36f",
+        "build_full_tree_sha256": "16d19f643e56ebc577232494b6e68d658d0b2bc5a5afde60eb246602e5112c81",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 11,
+      "case_id": "launchpad-mantic-amd64-arm64-python-reportlab-719ab3a7184a",
+      "package": {
+        "name": "python-reportlab",
+        "version": "4.0.4-5",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "review_required",
+        "quality_status": "review_required",
+        "quality_findings": [
+          {
+            "path": "debian/rules",
+            "code": "installation_flow_changed",
+            "severity": "review_required",
+            "detail": "installation stage changed; compare installed binary package contents"
+          }
+        ],
+        "timed_package_build_success": true,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "af4173e76146800a177cbc5059766c99a018654980a73099fccad06127c82c61",
+        "agent_candidate_tree_sha256": "3d3e8ce120829a310b6fa2fdb0086cc07022c1fb007486949a3bf9f824769651",
+        "delivered_unpacked_tree_sha256": "3d3e8ce120829a310b6fa2fdb0086cc07022c1fb007486949a3bf9f824769651",
+        "build_full_tree_sha256": "e0d46d2c7614046a6121614b0d0455a6ba30ebb0574c75e69a02abf9c1512bc9",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "包构建结果与修复质量分开；review_required不记有效修复。",
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 12,
+      "case_id": "launchpad-noble-arm64-amd64-eegdev-d0b87ba3dd17",
+      "package": {
+        "name": "eegdev",
+        "version": "0.2-8.1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "c57b2be529d4aafd3baf66c812775492039fb277c54c4fdf75dea16ebf38fc3f",
+        "agent_candidate_tree_sha256": "3d80c4fd24b28cc759078a09ce86c1cbdeae45697a8dba1fd6f504ca1c8adf9e",
+        "delivered_unpacked_tree_sha256": "3d80c4fd24b28cc759078a09ce86c1cbdeae45697a8dba1fd6f504ca1c8adf9e",
+        "build_full_tree_sha256": "cf8848a189c9830360cb55280a3fcf96eb4e746ebd79c100583de2d3c5396f2c",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 13,
+      "case_id": "launchpad-kinetic-arm64-amd64-golang-github-evanw-esbuild-65a347bd1290",
+      "package": {
+        "name": "golang-github-evanw-esbuild",
+        "version": "0.14.25-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "96eb49360eadb3d1240eb116a9e80906767277f188cfd2af320c33bc1f2fbdbe",
+        "agent_candidate_tree_sha256": "1f0e75cbbf3bb024c1b447de4db528e222f463547844e3836faeaeef4df3a67a",
+        "delivered_unpacked_tree_sha256": "72f65d597b71a0223697286c570882623b4dc9795b9cd74a9d18fe7d3e35c5ec",
+        "build_full_tree_sha256": "068541db179497c0012b0bff76524ea02bf32780f835c22885549822b8f590a0",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-0.14.25-1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "fbae549f53a1c223563b47de1166226214b621fc647f5d24064c62b683e840f8",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "f98a9ec6b135a5bcdc794fb3aeb032acf5557db3251aea3fa530a501c5b44f4a",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 14,
+      "case_id": "launchpad-jammy-amd64-arm64-golang-v2ray-core-1791221b1f30",
+      "package": {
+        "name": "golang-v2ray-core",
+        "version": "4.34.0-3",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "aaae7b49ff750dc52ca24f63caadd5be5fe650bf380e9546241b8445094add02",
+        "agent_candidate_tree_sha256": "0cad79d0794d4756e640db0418eb009fadc94b38befd5b1510babd0ddb634c19",
+        "delivered_unpacked_tree_sha256": "cb5eb417127b1baa8d8888d051247da500741c4f4e31efbe25a59c3250316868",
+        "build_full_tree_sha256": "b5b90758e455b693514036bc75d669fe4b09afb115ec552c7dbeab668e91fafd",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-4.34.0-3",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "a8b8df8ef3bada5ebf80993ec7c260c5a3cd8524782067451d8a24c31f34411b",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "925321fcd3d783133b5957c5711d60398fbcadb7edeb369291a39e13b99601ec",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "f7cb414f2273b07d732e6aa8fa83e3feba2f543d7babea1b1b983403bcee9b54",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 15,
+      "case_id": "launchpad-jammy-amd64-arm64-rust-blake3-56acd64f65be",
+      "package": {
+        "name": "rust-blake3",
+        "version": "1.2.0-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "08f787bcec71884cd26a2df95ad8a5747f0b67637bae0c8503007793fc6e1961",
+        "agent_candidate_tree_sha256": "8dcf0b5e3ad7267bbc2c0624e9ea3865bb5f2765196bf832f67790abe9896a46",
+        "delivered_unpacked_tree_sha256": "8dcf0b5e3ad7267bbc2c0624e9ea3865bb5f2765196bf832f67790abe9896a46",
+        "build_full_tree_sha256": "dcd95ff90e881b069efa817535053510ee2e79d9744ddb4b3fb2c404f6b3b6b7",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 16,
+      "case_id": "launchpad-jammy-amd64-arm64-node-re2-836a739b9d33",
+      "package": {
+        "name": "node-re2",
+        "version": "1.16.0+~cs2.12.8-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "reused",
+      "official": {
+        "status": "reused_historical_same_source",
+        "task_id": "DV-20261014T173511Z-0d496a33",
+        "result": "passed",
+        "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261014T173511Z-0d496a33&lang=zh",
+        "source": "reused-official-pairs.json",
+        "executed_in_this_submission": false,
+        "historical_observation_only": true,
+        "environment_equivalence_to_current_server": "not_established",
+        "displayed_elapsed": "4m 1s"
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "0dd38584d5852ba2ee22be020c0f347c3ccfb8c21668299ff2f0bab4fee531c5",
+        "agent_candidate_tree_sha256": "bd45bfc1dbe20f2298d5faa8198043f8a0eb0354733fa960a44b9db8c51504b9",
+        "delivered_unpacked_tree_sha256": "bd45bfc1dbe20f2298d5faa8198043f8a0eb0354733fa960a44b9db8c51504b9",
+        "build_full_tree_sha256": "2d8281d9bb7e41c0cbab9180cb73460d0d93d30f8a51b4992af85f40d7ece567",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "仅复用历史官方同源观测；没有本轮新执行，没有当前服务端环境等价性证明。"
+      ]
+    },
+    {
+      "order": 17,
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "package": {
+        "name": "lib2geom",
+        "version": "1.3-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "reused",
+      "official": {
+        "status": "reused_historical_same_source",
+        "task_id": "DV-20261014T173511Z-0d496a33",
+        "result": "failed",
+        "url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261014T173511Z-0d496a33&lang=zh",
+        "source": "reused-official-pairs.json",
+        "executed_in_this_submission": false,
+        "historical_observation_only": true,
+        "environment_equivalence_to_current_server": "not_established",
+        "displayed_elapsed": "9m 30s"
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "unchanged",
+        "candidate_net_unchanged_from_original": true,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "b0d01b728c6d88bb3c09f5381403c1b945f43aa72aa4f4017b8a63ab1063760f",
+        "agent_candidate_tree_sha256": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+        "delivered_unpacked_tree_sha256": "cfce4b32f83551dad573c43b2bb92ec2dba16aeff714af3b775fe402a759108c",
+        "build_full_tree_sha256": "5c2d04e0635193eeeb717f6af28adf6611ce3fd3ed6fedcb114d3ff6bc2db81c",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "仅复用历史官方同源观测；没有本轮新执行，没有当前服务端环境等价性证明。",
+        "本轮源码未净修改；不记修复贡献。"
+      ]
+    },
+    {
+      "order": 18,
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "package": {
+        "name": "r-cran-digest",
+        "version": "0.6.32-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "3b171c7aa60f8ef77334c25643b09130c31bd46ed09682a8c529bd0d99ce951a",
+        "agent_candidate_tree_sha256": "0ca8b726331f93b03c530e48bb74772661a3c899bd7cc281c2d59ec7fb6ede0f",
+        "delivered_unpacked_tree_sha256": "f1910e6ef28e46d214544a60a16e54bf5a753c7022d5e21e82ba07e39993d12c",
+        "build_full_tree_sha256": "efddffd41be9ede3ed362d756a3e5d1bf3b27a0c8ab414109850336e1dd6c549",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-0.6.32-1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "fd3cc1ebe242fb10ab62377621e46c797e2b0fc277cc18e3e7aa9474fe404707",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "ab5245e3c050b72141d43d4e48c7668efe724f9bf9a70f7fee2e9c58e8f3dd66",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 19,
+      "case_id": "launchpad-noble-amd64-arm64-ocaml-sedlex-8b683e125b12",
+      "package": {
+        "name": "ocaml-sedlex",
+        "version": "3.2-1build1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "blocked",
+      "official": {
+        "status": "blocked_no_verified_candidate_source",
+        "task_id": null,
+        "result": null,
+        "source": "preflight.json",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "blockers": [
+          "no_verified_candidate_source",
+          "package_identity_changed"
+        ]
+      },
+      "localbuild": {
+        "package_build_status": "source_export_failed",
+        "build_receipt_status": null,
+        "acceptance_status": null,
+        "quality_status": null,
+        "quality_findings": null,
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": null,
+        "validation_level": null
+      },
+      "local_build_verdict_available": false,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "no_verified_candidate_source",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": null,
+        "delivered_dsc_sha256": null,
+        "agent_candidate_tree_sha256": "95f167b115bc1bd1bb390daca29e7102e5ab5234ce4a932c872996858e96066c",
+        "delivered_unpacked_tree_sha256": null,
+        "build_full_tree_sha256": null,
+        "packaging_metadata_differences": [],
+        "identity_link": "unconfirmed: no verified delivered DSC/source; no substitute package allowed",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "包版本被修改，未交付合法DSC。保留本轮候选树；不替换为原包、旧候选或手工修正候选。"
+      ]
+    },
+    {
+      "order": 20,
+      "case_id": "launchpad-noble-amd64-arm64-python-jellyfish-ae2ffe394736",
+      "package": {
+        "name": "python-jellyfish",
+        "version": "0.10.0-2",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "3407bde454ba73cf24ca0b607b20214d5ca4a1fba505b05f2aee874d41a4f161",
+        "agent_candidate_tree_sha256": "aa53e7d6a4d4aff45f96314429902e9a6e046893cda22ca0c0fe0c70e067463a",
+        "delivered_unpacked_tree_sha256": "aa53e7d6a4d4aff45f96314429902e9a6e046893cda22ca0c0fe0c70e067463a",
+        "build_full_tree_sha256": "f0e56b6ddf4a55c3ec8ba93072386c6422f8d376f807187bafd6be96ef1ff06d",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 21,
+      "case_id": "launchpad-oracular-amd64-arm64-lua-struct-2548b9062e0d",
+      "package": {
+        "name": "lua-struct",
+        "version": "0.3-1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "dc12e10936db6bc045f95e03b34c4dc80d049905df328d810cbeb07978704dd8",
+        "agent_candidate_tree_sha256": "4cbed841dd73ff83613aaeb4b5bc44810066ed374e348067920a53b7053c2ef6",
+        "delivered_unpacked_tree_sha256": "402be150157e2383388ab553d8875f61a842b94c452325a152d238de02f98cd7",
+        "build_full_tree_sha256": "897bac5d629e0dd64dfb448054d69aa21464b7a9a581eff2db20bce6c9f87ab8",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-0.3-1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "510737256d71dac0f1017b9166c30621b4a1255918abb4a54fc2eef142184a4d",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "5df77662cd5c3610a6b4be77abc20291052c772d0ac86af316e57827862750d9",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 22,
+      "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+      "package": {
+        "name": "libunwind",
+        "version": "1.8.1-0.1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "build_failed",
+        "build_receipt_status": "build_failed",
+        "acceptance_status": "build_failed",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "76f438e8d8223a03cc0cae03d6d94065c9945d1813fc8354ebc7f6ac9e6ceec8",
+        "agent_candidate_tree_sha256": "dca6f99cc6f9be20497acc5f4331635f4ba79bf6142fa567a27797273fbddf95",
+        "delivered_unpacked_tree_sha256": "dca6f99cc6f9be20497acc5f4331635f4ba79bf6142fa567a27797273fbddf95",
+        "build_full_tree_sha256": "11d9f9a2a769269fb8d2cf1c317b0766707f242a0b212509b9b256ec2045cf35",
+        "packaging_metadata_differences": [],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 23,
+      "case_id": "launchpad-questing-amd64-arm64-kdsoap-95149c86d1d7",
+      "package": {
+        "name": "kdsoap",
+        "version": "2.2.0+dfsg-3ubuntu2",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "succeeded",
+        "build_receipt_status": "succeeded",
+        "acceptance_status": "success",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": true,
+        "timed_repair_success": true,
+        "valid_repair": true,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": true,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "9dc63228287f45fd29ed8f2697b0d43db1c95ca5a2cbbf7c595863cfcde76b28",
+        "agent_candidate_tree_sha256": "ddf5bd8860cc7df1dca4845975dbf39bed3039fdc98fd987732f079a09cb7e20",
+        "delivered_unpacked_tree_sha256": "ac990230fe4f55fb994c19189c6f9dec07c2a4d22e9614e516423abd00b61920",
+        "build_full_tree_sha256": "07edd350a35117c85992f51821cdc3c2dcc3daa2db905a8b5d76297ccc196017",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-2.2.0+dfsg-3ubuntu2",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "14b14dec759940185556fd68231a6665d029c8938a871a80d71420043d1f08af",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "21a7af9d4c1820d1d4065355f1e17b53eac6c7d5e191dd53dec336d34d4d23e7",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "026d01278865300922cec73fbe2885614e79d1cc966b8ad8f0911cbe42eec1f9",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    },
+    {
+      "order": 24,
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "package": {
+        "name": "xsimd",
+        "version": "14.0.0-2ubuntu1",
+        "source_format": "debian-source-package"
+      },
+      "disposition": "submitted_new",
+      "official": {
+        "status": "queued",
+        "task_id": "DV-20261021T063011Z-57a09883",
+        "result": null,
+        "source": "current_prepared_bundle",
+        "executed_in_this_submission": false,
+        "historical_observation_only": false,
+        "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+        "submitted_in_this_task": true,
+        "attempts": 0
+      },
+      "localbuild": {
+        "package_build_status": "environment_error",
+        "build_receipt_status": "inconclusive_diagnostic_guard",
+        "acceptance_status": "environment_error",
+        "quality_status": "clean",
+        "quality_findings": [],
+        "timed_package_build_success": false,
+        "timed_repair_success": false,
+        "valid_repair": false,
+        "validation_level": "practical-v29"
+      },
+      "local_build_verdict_available": false,
+      "current_environment_pair_comparable": false,
+      "source": {
+        "archive_status": "verified",
+        "candidate_status": "modified",
+        "candidate_net_unchanged_from_original": false,
+        "source_origin": "agent_budget_delivery",
+        "delivered_dsc_sha256": "244782efe4cb6114b5490ca489e150966c7b9f80a3f411d350b953785961b6de",
+        "agent_candidate_tree_sha256": "7d00d40bcd778b866e8eb8b0c242a7be49a8dce732925732f8ff21bf5ce6bbff",
+        "delivered_unpacked_tree_sha256": "7d9224ca71e937fe5b72c6c5d6c13a8dc1b2fa99ab1ab2033474dc06ad3eca6e",
+        "build_full_tree_sha256": "4dcb1d84d3a7d669e284265af993c398a4cb055518dd8f13bd8f99c5c87eda01",
+        "packaging_metadata_differences": [
+          {
+            "path": "debian/patches/debian-changes-14.0.0-2ubuntu1",
+            "candidate": null,
+            "delivered_clean_unpack": {
+              "sha256": "f1c59c88d3edbeb5a1696fb428ab866b9bdacfc4dff01d0111727b05d049285f",
+              "executable": false
+            }
+          },
+          {
+            "path": "debian/patches/series",
+            "candidate": {
+              "sha256": "2cfd63e9643940ebcd9da3426d9a421969e414280fd9f3f8c318d50219d3bb49",
+              "executable": false
+            },
+            "delivered_clean_unpack": {
+              "sha256": "9f8fcbdd619839500285396b1729e29335609aee9878890bf55c7b12d4c67ef5",
+              "executable": false
+            }
+          }
+        ],
+        "identity_link": "verified_exact_archived_DSC_attachments_to_existing_clean_unpack_and_local_acceptance",
+        "full_sha_basis": "preflight verified existing delivery/unpack/build associations; no re-export or rebuild"
+      },
+      "notes": [
+        "本地3600秒诊断保护触发，构建结论不确定。environment_error不等于目标包构建失败；后续官网失败也不能计为双方失败。",
+        "官网已接收且列在准确20例任务中；当前等待中、尝试0，暂无有效官网构建结论。"
+      ]
+    }
+  ],
+  "operations": {
+    "model_calls": 0,
+    "source_changes": 0,
+    "builds": 0,
+    "written_files": [
+      "current-comparison.json",
+      "current-comparison.md"
+    ],
+    "website_task_create_actions": 1,
+    "website_task_cancel_actions": 0,
+    "personal_model_calls": 0,
+    "official_model_calls": 0,
+    "new_smoke_actions": 0,
+    "agent_uploads": 0,
+    "final_version_confirmed": false
+  },
+  "new_task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+  "official_snapshot_at_utc": "2026-10-21T14:31:57.555118+08:00",
+  "website_receipt": {
+    "task_id": "DV-20261021T063011Z-57a09883",
+    "task_url": "https://matrix.cstcloud.cn/build-bench/development-validation-run.html?run=DV-20261021T063011Z-57a09883",
+    "created_at_utc": "2026-10-21T06:30:11Z",
+    "created_at_beijing": "2026-10-21 14:30:11",
+    "status": "queued",
+    "queue_position": 2,
+    "estimated_wait_seconds": 12000,
+    "case_count": 20,
+    "passed": 0,
+    "failed": 0,
+    "terminal": 0,
+    "waiting": 20,
+    "attempts_each": 0,
+    "effective_official_pair_denominator_new_task": 0,
+    "dataset": "Recommended Development Set",
+    "suite_id": "development-recommended-v1",
+    "dataset_version_displayed": "v0.1-target-evidence-20260912T1308Z",
+    "upload_filename": "evident-12f158d-deepseek-local24-new20-dsc.zip",
+    "upload_sha256_local": "35298ed25b76e6701c0225e7f836bd5955b6445c5fa9564620fe2fe3a6829669",
+    "server_independent_sha_verification": false,
+    "server_task_acceptance": "created and exact 20 Case IDs listed",
+    "budget_seconds_per_case": 14400,
+    "budget_scope": "environment_preparation_and_build",
+    "queue_time_excluded_from_build_time": true,
+    "official_cost": null,
+    "additional_payment_prompt_observed": false,
+    "notes": [
+      "队列预计等待不是承诺完成时间。",
+      "排队0.0%不能解读成修复失败或官网通过率。"
+    ]
+  },
+  "evidence_root": "D:/竞赛/build-bench/测试结果/evident12f-development-validation-20261021",
+  "evidence_sha256": {
+    "preflight.json": "8e916d0685dfcc92861bd200e6d68dee9286a3100b1430caf503e4e4fc482f10",
+    "reused-official-pairs.json": "c6265c724f1d7058694bb072d21b437744c549371a46b8cd0fbbfb0a58569770",
+    "upload-freeze.json": "9d32d9b0389cf5f1055b6cae73fb309912f377caf1cc6a95ae29f0a0e438168a",
+    "upload-manifest.json": "130eff7cdd138ea4c8efd55688c2c5cf4c5efb50e15ba013640f6e50e6e43d6b",
+    "website-selection.json": "b4cfbcdd373fcd549fabe2fefecc423b8a34b90b577e21b189d660007b30d218",
+    "official-upload-protocol-ui.txt": "6a32de10b9f0f4638b0e6f982c210ac724dfbe004e814b764916f55fb99d3a09",
+    "official-environment-ui.txt": "03cf01cfe3dcad68696dae11a700c96edf32e1a23470c24761549302fceb653b",
+    "created-history-ui.txt": "61ba95597aaac938a6a2b21e5566c6ce738ddce72273462392bbf56a8a6346ea",
+    "task-initial-ui.txt": "b6a3d4ba01a9b7374619eec8fe5de7b2fca1f40bea14059926b013ca0e493093",
+    "official-initial-rows.json": "8350cfd0bcb57eb7734c06cedef4545f9f4a426f4dad967ef03affa95b4abf5e",
+    "task-created.png": "b8734d7c4467a7aa031e2b16040e6efc07aced26d444c99987bfe5572c8d73c0"
+  }
+}
