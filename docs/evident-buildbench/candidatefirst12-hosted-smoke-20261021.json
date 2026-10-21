@@ -1,0 +1,88 @@
+{
+  "schema": "evident-hosted-smoke-receipt-v1",
+  "observed_at": "2026-10-21T13:05:23+08:00",
+  "source_of_result": "Authenticated official website UI and downloaded official agent-result.json",
+  "submission_id": "20261021T045547Z-ccab41f0",
+  "run_id": "hosted-20261021T045547Z-ccab41f0-8cafe5c7faf8",
+  "submitted_at_utc": "2026-10-21T04:55:47Z",
+  "page_url": "https://matrix.cstcloud.cn/build-bench/my-submissions.html?lang=zh",
+  "agent": {
+    "name": "evident-buildbench",
+    "yaml_version": "0.1.8",
+    "identity_label": "0.1.8-derived-12f158d experimental",
+    "source_commit": "12f158de78ec76cbf085905b08b594f8fa2767d5",
+    "entrypoint": ["python", "-m", "src.main"],
+    "zip_path": "D:/竞赛/build-bench/测试结果/evident-deepseek-candidatefirst12-fixed24-20261020T180158Z/agent-0.1.8-derived-12f158d.zip",
+    "zip_sha256": "f435ecba1da51c4321f77357480ace50ea640255c23e91522e7df00f4956bf27",
+    "zip_bytes": 26056,
+    "file_count": 18,
+    "files_byte_identical_to_commit_and_evaluation_freeze": "18/18",
+    "repacked_or_modified_for_upload": false,
+    "server_displayed_sha_prefix": "f435ecba1da5",
+    "server_identity_limit": "The archived upload is associated with this submission and the displayed SHA prefix matches. Server ZIP bytes were not independently downloaded and hashed."
+  },
+  "preflight": {
+    "sdk": "0.1.0-rc.4",
+    "environment": "WSL Ubuntu-24.04, cached managed Python 3.11.9 image",
+    "bb_check_exit_code": 0,
+    "bb_ready_run": false,
+    "official_static_check": "passed",
+    "hosted_configuration_review": "Organizer-injected BB_MODEL_* selects HostedChatProvider; incomplete injection fails closed; no personal-key fallback."
+  },
+  "smoke": {
+    "status": "passed",
+    "passed": 1,
+    "total": 1,
+    "case": "hello",
+    "model_access": "passed",
+    "agent_execution": "passed",
+    "independent_final_validation": "passed",
+    "initial_build_failure_reproduced": true,
+    "canonical_patch_generated": true,
+    "agent_result_status": "completed",
+    "agent_result_message": "completed: model_finish; model_requests=4; model_successes=4",
+    "model_requests": 4,
+    "model_successes": 4,
+    "modified_paths": ["input/buildbench-hello.spec"],
+    "start_actions": 1,
+    "retry_actions": 0,
+    "official_model_usage": null,
+    "official_cost_cny": null,
+    "accounting": "platform_managed; unknown usage/cost is not recorded as zero",
+    "browser_download_timeouts": "Some attachment navigation/download controls timed out. These are evidence-retrieval failures, not Smoke/model failures. The Agent result download and terminal UI were successfully archived."
+  },
+  "scope": {
+    "exact_zip_has_own_smoke_result": true,
+    "same_zip_as_just_finished_local_deepseek24": true,
+    "local_evaluation_host_commit": "62ae582cf8adbabcc0ecaf71cd8cb68027196793",
+    "local_host_candidate_first_and_v29_wrappers_in_zip": false,
+    "local_deepseek24_package_passes_unchanged": "11/24",
+    "does_not_establish_24_case_official_results_or_quality_approval": true,
+    "other_018_zip_a92_qualification_not_reused": true,
+    "final_version_confirmed": false,
+    "stable_baseline_local_and_live_remote_unchanged": "31e7d002c6d27dc6d8861c9e6f43951359cd4ab7",
+    "agent_and_runner_source_changed": false
+  },
+  "personal_budget": {
+    "ledger_sha256": "8ed3096272c02fcc65b55e0b92674e9338d1e2541cc8d3ea59930820d24092de",
+    "records": 3937,
+    "settled_cny": "61.11811856",
+    "unsettled_reserved_cny": "29.222300",
+    "available_under_100_cny": "9.65958144",
+    "historical_unknown_reservations_preserved": true,
+    "personal_model_calls_this_task": 0
+  },
+  "evidence_root": "D:/竞赛/build-bench/测试结果/evident12f-hosted-smoke-20261021T045547Z",
+  "evidence_sha256": {
+    "official-smoke-visible.txt": "6dd214a507365206b3aba2e814679a76cc3ed6763cc5458559bfe8a41b963215",
+    "official-smoke.png": "bf3cff97611620cb333a96583d38f150751c7b0e50231834d2168b9fa7323c99",
+    "agent-result.json": "21d20d12e3d0d62bd6b05bd02b39946574c9d1f7270571994661a960cfc0824e"
+  },
+  "official_artifact_links_observed": {
+    "agent_log": "/build-bench/api/submissions/20261021T045547Z-ccab41f0/smoke-artifacts/agent.log",
+    "agent_result": "/build-bench/api/submissions/20261021T045547Z-ccab41f0/smoke-artifacts/agent-result.json",
+    "initial_build_log": "/build-bench/api/submissions/20261021T045547Z-ccab41f0/smoke-artifacts/initial-build.log",
+    "summary_log": "/build-bench/api/submissions/20261021T045547Z-ccab41f0/log?lang=zh&download=1"
+  },
+  "raw_log_limit": "Full Agent/build logs and detailed token usage were not archived by this run; terminal UI and agent-result.json establish the reported pass and 4/4 requests. No absence-of-retries, token-cost, or full quality claim is inferred."
+}
