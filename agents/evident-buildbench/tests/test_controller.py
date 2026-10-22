@@ -1,6 +1,6 @@
 import json, pathlib, tempfile, unittest
 from src.case_adapter import CaseContext
-from src.controller import AutoRepairClient
+from src.controller import AutoRepairClient, specs
 from src.budget import Ledger
 from src.provider import Provider, parse_response
 
@@ -19,6 +19,106 @@ class Controller(unittest.TestCase):
         (self.root/'input/case.json').write_text(json.dumps({'case_id':'some-case','platform':{'source_arch':'aarch64','target_arch':'x86_64'}}))
         (self.root/'input/initial-build.log').write_text('error: wrong text\n')
         (self.root/'work/repo/README').write_bytes(b'old\n');self.ctx=CaseContext.load(self.root)
+    def test_local_edit_schema_is_nested_and_rejects_malformed_replacements(self):
+        edit=next(x for x in specs() if x['name']=='edit_file_tool')
+        schema=edit['parameters']['properties']['replacements']
+        self.assertEqual(schema['type'],'array')
+        self.assertEqual(schema['items']['type'],'object')
+        self.assertEqual(set(schema['items']['required']),{'old_text','new_text'})
+        self.assertFalse(schema['items']['additionalProperties'])
+        client=AutoRepairClient(self.ctx,Sequence([]))
+        token=client.files.read('README')['version_id']
+        for invalid in ('[]',[{'old_text':'old','new_text':1}],[{'old_text':'old','new_text':'x','extra':True}]):
+            result=client.dispatch('edit_file_tool',json.dumps({'file_path':'README','version_id':token,'replacements':invalid}))
+            self.assertEqual(result['error'],'invalid_arguments')
+        self.assertEqual(client.state.history,[])
+        self.assertEqual((self.root/'work/repo/README').read_bytes(),b'old\n')
+
+    def test_local_edit_failure_reread_success_and_honest_finish_through_deepseek(self):
+        from src.provider import provider_from_environment
+        seen=[]
+        def transport(raw):
+            request=json.loads(raw);seen.append(request);step=len(seen)-1
+            self.assertEqual(request['model'],'deepseek-flash')
+            self.assertEqual(next(t for t in request['tools'] if t['name']=='edit_file_tool')['parameters']['properties']['replacements']['type'],'array')
+            outputs=[json.loads(i['output']) for i in request['input'] if i.get('type')=='function_call_output']
+            if step in (0,2):
+                if step==2:
+                    self.assertEqual(outputs[-1]['error'],'old_text_not_found')
+                    self.assertIn('recovery',outputs[-1])
+                tool=call('get_file_content_tool',{'file_path':'README'},'read-'+str(step))
+            elif step in (1,3):
+                token=outputs[-1]['version_id']
+                tool=call('edit_file_tool',{'file_path':'README','version_id':token,
+                    'replacements':[{'old_text':'missing' if step==1 else 'old','new_text':'new'}]},'edit-'+str(step))
+            else:
+                self.assertTrue(outputs[-1]['changed']);tool=call('finish',{'summary':'candidate only, unverified'},'finish')
+            return {**response(tool),'model':'deepseek-flash'}
+        ledger=Ledger(self.root/'deepseek-ledger.json')
+        provider=provider_from_environment(ledger,self.root/'wire',{
+            'EVIDENT_PROVIDER':'deepseek','DEEPSEEK_API_KEY':'offline-fixture','DEEPSEEK_BILLING_MODE':'usage_only'})
+        provider.transport=transport
+        client=AutoRepairClient(self.ctx,provider,max_rounds=8);result=client.run()
+        self.assertEqual(len(seen),5)
+        self.assertEqual(result['model_status'],'completed');self.assertEqual(result['candidate_status'],'modified')
+        self.assertEqual(result['build_status'],'unverified')
+        self.assertEqual(result['edit_interface_version'],'local-exact-v1')
+        self.assertEqual((self.root/'work/repo/README').read_bytes(),b'new\n')
+        self.assertEqual(len(client.state.history),1)
+        self.assertEqual(ledger.summary()['unpriced_http_calls'],5)
+        self.assertNotIn('offline-fixture',json.dumps(seen))
+
+    def test_local_edit_failure_can_finish_without_a_candidate(self):
+        class Reactive:
+            count=0
+            def request(inner,items,tools,stage,force=None):
+                inner.count+=1
+                if inner.count==1:return response(call('edit_file_tool',{'file_path':'README','version_id':'unknown',
+                    'replacements':[{'old_text':'old','new_text':'new'}]},'bad'))
+                self.assertEqual(json.loads(items[-1]['output'])['error'],'unknown_version')
+                return response(call('finish',{'summary':'unable to edit; no candidate'},'finish'))
+        client=AutoRepairClient(self.ctx,Reactive());result=client.run()
+        self.assertEqual(result['candidate_status'],'unchanged');self.assertEqual(client.state.history,[])
+        self.assertEqual(result['model_status'],'completed')
+        self.assertEqual(result['build_status'],'unverified')
+
+    def test_noop_edits_are_not_new_evidence_or_modification_progress(self):
+        class Reactive:
+            requests=0;token=None
+            def request(inner,items,tools,stage,force=None):
+                inner.requests+=1
+                if force:return response(call('finish',{'summary':'no progress'},'finish'))
+                if inner.requests==1:return response(call('get_file_content_tool',{'file_path':'README'},'read'))
+                if inner.token is None:inner.token=json.loads(items[-1]['output'])['version_id']
+                else:
+                    previous=json.loads(items[-1]['output'])
+                    self.assertTrue(previous['success']);self.assertFalse(previous['changed'])
+                return response(call('edit_file_tool',{'file_path':'README','version_id':inner.token,
+                    'replacements':[{'old_text':'old','new_text':'old'}]},'noop-'+str(inner.requests)))
+        provider=Reactive();client=AutoRepairClient(self.ctx,provider,stagnation=2,max_rounds=12)
+        result=client.run()
+        self.assertEqual(provider.requests,4);self.assertEqual(client.state.history,[])
+        self.assertEqual(result['model_status'],'completed')
+        self.assertEqual(result['candidate_status'],'unchanged')
+
+    def test_repeat_file_read_version_does_not_create_false_progress(self):
+        class Reactive:
+            requests=0
+            def request(inner,items,tools,stage,force=None):
+                inner.requests+=1
+                if force:return response(call('finish',{'summary':'repeated read'},'finish'))
+                return response(call('get_file_content_tool',{'file_path':'README'},str(inner.requests)))
+        provider=Reactive();AutoRepairClient(self.ctx,provider,stagnation=2,max_rounds=12).run()
+        self.assertEqual(provider.requests,4)
+
+    def test_failed_local_write_does_not_register_successful_edit(self):
+        from unittest.mock import patch
+        client=AutoRepairClient(self.ctx,Sequence([]));token=client.files.read('README')['version_id']
+        with patch('src.file_tools.os.replace',side_effect=OSError('injected write failure')):
+            result=client.dispatch('edit_file_tool',json.dumps({'file_path':'README','version_id':token,
+                'replacements':[{'old_text':'old','new_text':'new'}]}))
+        self.assertFalse(result['success']);self.assertEqual(result['error'],'OSError')
+        self.assertEqual(client.state.history,[]);self.assertEqual((self.root/'work/repo/README').read_bytes(),b'old\n')
     def test_two_tools_paired_once_and_edit_real_file(self):
         import hashlib
         provider=Sequence([response(call('get_file_content_tool',{'file_path':'README'}),call('get_structure_of_files',{'path':'.'},'c2')),

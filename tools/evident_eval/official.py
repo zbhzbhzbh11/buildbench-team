@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import errno
+import hashlib
 import json
 import math
 import os
@@ -13,7 +14,7 @@ import subprocess
 import sys
 import time
 import uuid
-from .source import export_worktree, save, sha
+from .source import export_worktree, save, sha, inventory
 
 IMAGE='sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641'
 SCRIPT_SHA256='d2f86f6ab79f07142ca78dd98c22d973db3d95dfd82fed8a0df34b63b5717fef'
@@ -206,7 +207,25 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None):
     preflight(profile,output/'preflight')
     staged=Path(profile['case_dir']);candidate=None
     if workspace:
-        audit=export_worktree(Path(workspace),output/'export')
+        try:audit=export_worktree(Path(workspace),output/'export')
+        except ValueError as error:
+            # Known source export rejections are actionable candidate feedback.
+            # Preserve real exporter logs; do not relabel infrastructure errors.
+            code=str(error).split(':',1)[0]
+            if code not in {'package_identity_changed','source_command_failed','expected_one_export_dsc',
+                           'dsc_checksum_mismatch','missing_source_files','roundtrip_file_or_mode_changed',
+                           'patch_sequence_changed'}:raise
+            log=output/'export-rejection.log'
+            with log.open('wb') as stream:
+                stream.write(('Candidate export rejected: '+code+'\n').encode())
+                for name in ('source-build.log','roundtrip.log'):
+                    path=output/'export'/name
+                    if path.is_file():stream.write(('\n'+name+'\n').encode()+path.read_bytes())
+            feedback={'case_id':profile['case_id'],'status':'candidate_rejected','reason':code,
+                      'candidate_hash':hashlib.sha256(json.dumps(inventory(Path(workspace)/'work/repo'),sort_keys=True).encode()).hexdigest(),
+                      'artifacts':[],'log_path':str(log),'official_environment':True,'target_build_started':False,
+                      'elapsed_seconds':round(time.monotonic()-started,3)}
+            save(output/'feedback.json',feedback);return feedback
         source_dir=Path(audit['dsc']).parent;candidate=audit['candidate_hash']
     if source_dir:staged=stage_case(profile,source_dir,output/'case')
     environment=execution_environment(profile,output)

@@ -46,6 +46,37 @@ class TimeBudget:
         return min(configured, 600.0, self.remaining())
 
 
+class RoundTimeBudget(TimeBudget):
+    """本地development循环逐轮计时；宿主构建不占Agent活动预算。"""
+    def __init__(self,total=1200,started=None,clock=None,status_path=None):
+        super().__init__(total,started,clock)
+        self.episode_started=self.started;self.round=0;self.paused=0.;self.status_path=status_path
+
+    def publish(self):
+        if self.status_path:
+            path=pathlib.Path(self.status_path);path.parent.mkdir(parents=True,exist_ok=True)
+            temporary=path.with_suffix('.tmp')
+            temporary.write_text(json.dumps({'round':self.round,'started':self.started,'paused':self.paused,'total':self.total}))
+            os.replace(temporary,path)
+
+    def start_round(self,number):
+        if number!=self.round+1 or not 1<=number<=3:raise ValueError('invalid_repair_round_transition')
+        started=self.started if number==1 else self.clock()
+        super().__init__(self.total,started,self.clock)
+        self.round=number;self.paused=0.;self.publish()
+
+    @contextlib.contextmanager
+    def exclude_build(self):
+        self.check();started=self.clock()
+        try:
+            with activate(None):yield
+        finally:
+            elapsed=self.clock()-started
+            self.paused+=elapsed;self.work_deadline+=elapsed;self.hard_deadline+=elapsed;self.publish()
+
+    def active_elapsed(self):return max(0.,self.clock()-self.started-self.paused)
+
+
 _active = contextvars.ContextVar('evident_time_budget', default=None)
 
 

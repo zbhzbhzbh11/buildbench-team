@@ -99,6 +99,31 @@ class OfficialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'source_identity_changed'):
             official.stage_case(self.profile,exported,self.root/'stage')
 
+    def test_export_rejection_writes_feedback_without_starting_target_build(self):
+        output=self.root/'rejected';ws=self.root/'workspace';(ws/'work/repo').mkdir(parents=True)
+        with patch.object(official,'preflight'),patch.object(official,'export_worktree',side_effect=ValueError('package_identity_changed')), \
+             patch.object(official,'run_logged') as build:
+            result=official.validate(self.profile,output,workspace=ws)
+        self.assertEqual(result['status'],'candidate_rejected')
+        self.assertEqual(result['reason'],'package_identity_changed')
+        self.assertEqual(json.loads((output/'feedback.json').read_text()),result)
+        self.assertIn('package_identity_changed',pathlib.Path(result['log_path']).read_text())
+        build.assert_not_called()
+
+    @unittest.skipUnless(__import__('shutil').which('dpkg-source'),'Debian source tooling required')
+    def test_invalid_candidate_source_returns_real_export_log_for_next_attempt(self):
+        ws=self.root/'invalid-source';(ws/'work/repo/debian').mkdir(parents=True)
+        (ws/'input/source').mkdir(parents=True)
+        (ws/'work/repo/debian/changelog').write_text('not a valid Debian changelog\n')
+        (ws/'work/repo/debian/control').write_text('Source: p\n')
+        output=self.root/'rejected-source'
+        with patch.object(official,'preflight'),patch.object(official,'run_logged') as build:
+            result=official.validate(self.profile,output,workspace=ws)
+        self.assertEqual(result['status'],'candidate_rejected')
+        self.assertEqual(result['reason'],'source_command_failed')
+        self.assertIn('dpkg-source',pathlib.Path(result['log_path']).read_text())
+        self.assertFalse(result['target_build_started']);build.assert_not_called()
+
     def test_artifact_tampering_is_not_accepted_as_success(self):
         output=self.root/'run'
         def fake_run(command,environment,log,timeout):

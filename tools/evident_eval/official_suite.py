@@ -14,6 +14,17 @@ import time
 import zipfile
 from .source import sha, save, inventory
 from . import official
+from .official_feedback import run_feedback_episode as _run_feedback_episode
+
+
+def run_feedback_episode(run,row,config,baseline,env,mark,phase_runner=None):
+    return _run_feedback_episode(run,row,config,baseline,env,mark,phase_runner or phase)
+
+
+def feedback_entry_ready(run,config):
+    if config.get('repair_protocol')!='agent-feedback-v1':return config.get('repair_rounds',1)==1
+    return all((Path(run)/'agent/src'/name).is_file() and not (Path(run)/'agent/src'/name).is_symlink()
+               and (Path(run)/'agent/src'/name).stat().st_size>0 for name in ('local_eval.py','feedback.py','runtime.py'))
 
 
 def model_settings(config):
@@ -31,12 +42,15 @@ def model_settings(config):
         raise ValueError('unsupported_resource_profile')
     seconds=config.get('agent_seconds',1200)
     if type(seconds) is not int or not 1<=seconds<=1200:raise ValueError('invalid_agent_seconds')
+    rounds=config.get('repair_rounds',3)
+    if type(rounds) is not int or not 1<=rounds<=3:raise ValueError('invalid_repair_rounds')
+    if config.get('repair_protocol','agent-feedback-v1')!='agent-feedback-v1':raise ValueError('unsupported_repair_protocol')
     limits={}
     if config.get('cpu_quota') is not None:limits['EVIDENT_OFFICIAL_CPUS']=str(config['cpu_quota'])
     if config.get('cpuset_cpus') is not None:limits['EVIDENT_OFFICIAL_CPUSET_CPUS']=config['cpuset_cpus']
     official.resource_arguments(limits)
     return {'provider':name,'model':model,'endpoint':endpoint,'billing_mode':'usage_only',
-            'agent_seconds':seconds,'concurrent_cases':1,'memory_gib':8,
+            'agent_seconds':seconds,'repair_rounds':rounds,'repair_protocol':'agent-feedback-v1','concurrent_cases':1,'memory_gib':8,
             'cpu_quota':config.get('cpu_quota'),'cpuset_cpus':config.get('cpuset_cpus')}
 
 
@@ -44,7 +58,7 @@ def agent_environment(run,config,environ=None):
     selected=model_settings(config)
     env=dict(os.environ if environ is None else environ)
     for name in tuple(env):
-        if name.startswith(('DEEPSEEK_','NOVACODE_','LONGCAT_','BB_MODEL_','EVIDENT_OFFICIAL_CPU')):
+        if name.startswith(('DEEPSEEK_','NOVACODE_','LONGCAT_','BB_MODEL_','EVIDENT_OFFICIAL_CPU')) or name=='EVIDENT_LOCAL_REPAIR_CONTEXT':
             env.pop(name)
     env.update(PYTHONPATH=str(Path(run)/'implementation'),PYTHONDONTWRITEBYTECODE='1',
                EVIDENT_PROVIDER=selected['provider'],EVIDENT_LEDGER=str(Path(run)/'model-ledger.json'),
@@ -187,11 +201,15 @@ def check_ready(run):
     key=Path(config['key_file'])
     key_ok=key.is_file() and not key.is_symlink() and key.stat().st_size>0 and not key.stat().st_mode&0o077
     for row in config['cases']:official.verify_profile(row['profile'])
-    return {'ready':not missing and key_ok and cpu_ok and sys.version_info>=(3,11),'cases':len(config['cases']),
+    feedback_ready=feedback_entry_ready(run,config)
+    return {'ready':not missing and key_ok and cpu_ok and feedback_ready and sys.version_info>=(3,11),'cases':len(config['cases']),
             'frozen_files':len(freeze['files']),'missing_tools':missing,'credential_present_secure':bool(key_ok),
             'stopped':(run/'STOP').exists(),'provider':selected['provider'],'model':selected['model'],
             'endpoint':selected['endpoint'],'billing_mode':selected['billing_mode'],
             'cpu_quota':selected['cpu_quota'],'cpuset_cpus':selected['cpuset_cpus'],'cpu_available':cpu_ok,
+            'repair_rounds':config.get('repair_rounds',1),
+            'repair_protocol':config.get('repair_protocol','legacy-single'),
+            'feedback_backend_ready':feedback_ready,
             'model_requests_this_check':0,'case_builds_this_check':0}
 
 
@@ -245,6 +263,8 @@ def execute(run):
     ready=check_ready(run)
     if not ready['ready']:raise ValueError('run_not_ready')
     config=json.loads((run/'run-config.json').read_text(encoding='utf-8'))
+    if config.get('repair_rounds',1)>1 and config.get('repair_protocol')!='agent-feedback-v1':
+        raise ValueError('retired_outer_protocol_prepare_new_run')
     progress=json.loads((run/'progress.json').read_text(encoding='utf-8'));results=json.loads((run/'results.json').read_text(encoding='utf-8'))
     env=agent_environment(run,config)
     for row,state in zip(config['cases'],progress):
@@ -262,6 +282,10 @@ def execute(run):
             phase(run,[*base,'--output',str(out/'baseline')],run/'implementation',env,out/'baseline-console.log',out/'baseline',limit)
             baseline=json.loads((out/'baseline/feedback.json').read_text(encoding='utf-8'));record['baseline']=baseline
             if baseline['status']!='build_failed':record['status']='baseline_already_passes' if baseline['status']=='success' else 'environment_blocked'
+            elif config.get('repair_protocol')=='agent-feedback-v1':
+                def round_mark(event):
+                    state.update(event);save(run/'progress.json',progress)
+                record.update(run_feedback_episode(run,row,config,baseline,env,round_mark))
             else:
                 mark('agent_running');env['BB_WORKSPACE']=str(workspace)
                 agent_command=[sys.executable,'-B','-m','src.main']
