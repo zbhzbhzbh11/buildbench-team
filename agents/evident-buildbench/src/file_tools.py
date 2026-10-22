@@ -1,4 +1,4 @@
-import difflib, fnmatch, hashlib, json, os, pathlib, stat, tempfile
+import difflib, fnmatch, hashlib, json, os, pathlib, re, stat, tempfile
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 
@@ -23,6 +23,95 @@ def _text_view(raw):
 def _escape_bytes(text):
     # Keep byte escapes unambiguous and avoid lone surrogates in JSON tool output.
     return ''.join('\\x%02x'%(ord(c)-0xdc00) if 0xdc80<=ord(c)<=0xdcff else ('\\\\' if c=='\\' else c) for c in text)
+
+_HUNK=re.compile(r'^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@(?:.*)$')
+_PATCH_PREAMBLE=re.compile(r'^(?:Description|Author|Origin|Forwarded|Last-Update|Bug(?:-[^: ]+)?|Applied-Upstream|Reviewed-By|From|Date|Subject|To|Cc|Message-Id|MIME-Version|Content-Type|Content-Transfer-Encoding):')
+_PATCH_META=('index ','new file mode ','deleted file mode ','old mode ','new mode ',
+             'similarity index ','dissimilarity index ','rename from ','rename to ','copy from ','copy to ')
+
+def _patch_lines(text):
+    # Patch records are physical LF lines. Source text can itself contain VT,
+    # form-feed, U+0085 or U+2028, which str.splitlines would incorrectly split.
+    lines=text.split('\n')
+    if lines[-1]=='':lines.pop()
+    return [line.removesuffix('\r') for line in lines]
+
+def _strong_patch_signature(text):
+    lines=_patch_lines(text)
+    mail=bool(lines and re.fullmatch(r'From [0-9a-fA-F]{7,64} Mon Sep 17 00:00:00 2001',lines[0]))
+    for i,line in enumerate(lines):
+        if line.startswith('--- '):
+            return (i+2<len(lines) and lines[i+1].startswith('+++ ')
+                    and _HUNK.fullmatch(lines[i+2]) is not None)
+        if (mail or not line or line=='---' or line[0].isspace() or _PATCH_PREAMBLE.match(line)
+                or line.startswith(('From ','diff ','Index:',*_PATCH_META))
+                or re.fullmatch(r'=+',line)):
+            continue
+        return False
+    return False
+
+def _patch_error(path,line,reason,expected=None,actual=None,unsupported=False):
+    # Keep the complete diagnostic within the controller's existing 300-char
+    # feedback limit. Never echo patch body/source text or host absolute paths.
+    location=repr(path)[1:-1][:80]
+    counts='' if expected is None else ' expected old/new %d/%d, actual %d/%d;'%(*expected,*actual)
+    code='patch_format_unsupported' if unsupported else 'patch_format_invalid'
+    raise ValueError('%s: %s hunk line %d:%s %s'%(code,location,line,counts,reason))
+
+def _validate_unified_patch(path,text):
+    """Syntax only: neither apply a patch nor infer source/build acceptance."""
+    lines=_patch_lines(text);i=0;have_file=False;file_hunks=0;hunks=0;pending_file=False
+    while i<len(lines):
+        line=lines[i]
+        if line.startswith(('diff --cc ','diff --combined ','@@@','GIT binary patch','Binary files ','*** ')) or line=='***************':
+            _patch_error(path,i+1,'only unified text patches are supported',unsupported=True)
+        if line.startswith('--- '):
+            if have_file and not file_hunks:_patch_error(path,i+1,'previous file has no hunk')
+            if len(line)==4 or i+1>=len(lines) or not lines[i+1].startswith('+++ ') or len(lines[i+1])==4:
+                _patch_error(path,i+1,'expected paired ---/+++ file headers')
+            have_file=True;file_hunks=0;pending_file=False;i+=2;continue
+        if line.startswith('@@'):
+            match=_HUNK.fullmatch(line)
+            if match is None or any(len(x)>18 for x in match.groups() if x is not None):
+                _patch_error(path,i+1,'invalid unified hunk header')
+            if not have_file or pending_file:_patch_error(path,i+1,'hunk requires paired ---/+++ file headers')
+            expected=(int(match[2] or '1'),int(match[4] or '1'));old=new=changes=0;header=i+1;i+=1;previous_body=False
+            while i<len(lines):
+                body=lines[i]
+                # Counts delimit ambiguous ---/+++ body lines. Until the
+                # declared body is complete, these can be literal -/+ content.
+                paired=(body.startswith('--- ') and i+1<len(lines) and lines[i+1].startswith('+++ '))
+                if body.startswith(('@@','diff ','Index:')) or (paired and old>=expected[0] and new>=expected[1]):break
+                if body=='-- ' and (old,new)==expected:break  # explicit mail signature
+                if body=='\\ No newline at end of file':
+                    if not previous_body:_patch_error(path,header,'orphan or repeated no-newline marker',expected,(old,new))
+                    previous_body=False;i+=1;continue
+                if body.startswith(' '):old+=1;new+=1
+                elif body.startswith('-'):old+=1;changes+=1
+                elif body.startswith('+'):new+=1;changes+=1
+                else:break
+                if i==len(lines)-1 and not text.endswith('\n'):
+                    _patch_error(path,header,'unterminated hunk body line',expected,(old,new))
+                previous_body=True;i+=1
+            if (old,new)!=expected:_patch_error(path,header,'hunk body count mismatch',expected,(old,new))
+            if not changes:_patch_error(path,header,'hunk has no changes',expected,(old,new))
+            file_hunks+=1;hunks+=1;continue
+        if line.startswith(('diff ','Index:')):
+            if have_file and not file_hunks:_patch_error(path,i+1,'previous file has no hunk')
+            pending_file=True;i+=1;continue
+        if line.startswith(_PATCH_META) or re.fullmatch(r'=+',line):
+            if have_file and not pending_file:_patch_error(path,i+1,'unexpected diff metadata after hunk')
+            i+=1;continue
+        if line=='-- ' and have_file and file_hunks and not pending_file:
+            for n,tail in enumerate(lines[i+1:],i+2):
+                if tail.startswith(('--- ','+++ ','@@','diff ','Index:','GIT binary patch','Binary files ','*** ')):
+                    _patch_error(path,n,'multiple patch payloads after mail footer are unsupported',unsupported=True)
+            break
+        if line.startswith(('+++ ','\\')):_patch_error(path,i+1,'orphan file header or no-newline marker')
+        if line and have_file:_patch_error(path,i+1,'unexpected text outside unified hunk')
+        i+=1  # DEP-3/mail preamble, or an empty separator outside the body.
+    if not have_file or not hunks or pending_file or not file_hunks:
+        _patch_error(path,len(lines) or 1,'expected unified file headers and complete hunks')
 
 class Files:
     def __init__(self,root,write_policy=None):
@@ -84,12 +173,29 @@ class Files:
             raise
         finally:
             if os.path.exists(temp):os.unlink(temp)
+    def _guard_patch(self,path,p,old_content,new_content):
+        canonical=p.relative_to(self.root).as_posix()
+        if canonical=='debian/patches/series':return
+        identified=p.suffix.lower() in ('.patch','.diff')
+        if not identified and canonical.startswith('debian/patches/'):
+            series=self.path('debian/patches/series')
+            if series.is_file():
+                for line in series.read_text(encoding='utf-8').split('\n'):
+                    fields=line.split()
+                    if not fields or fields[0].startswith('#'):continue
+                    rel=pathlib.PurePosixPath(fields[0])
+                    if not rel.is_absolute() and '..' not in rel.parts and canonical==(pathlib.PurePosixPath('debian/patches')/rel).as_posix():
+                        identified=True;break
+        if not identified and not p.name.lower().startswith('readme'):
+            identified=_strong_patch_signature(old_content)
+        if identified:_validate_unified_patch(path,new_content)
     def _replace(self,path,p,old,old_content,new_content,concise=False):
         new=new_content.encode('utf-8');changed=old!=new
         if changed:
             baseline=self._initial_contents.setdefault(p,old)
             self._guard_replacement(old,new)
             if baseline!=old:self._guard_replacement(baseline,new)
+            self._guard_patch(path,p,old_content,new_content)
             self._atomic_write(p,old,new)
         diff=difflib.unified_diff(old_content.splitlines(True),new_content.splitlines(True),fromfile=path,tofile=path)
         receipt={'success':True,'path':path,'before_hash':digest(old),'after_hash':digest(new),'changed':changed}

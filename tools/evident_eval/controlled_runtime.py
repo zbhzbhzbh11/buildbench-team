@@ -263,6 +263,71 @@ def _builder(workspace, case, run, config):
     return Builder(workspace, case, run, environment=profile)
 
 
+def _delivery_failure(workspace, exc):
+    """Expose bounded, allowlisted facts; arbitrary error/log text stays local."""
+    result = {'status': 'failed', 'reason': type(exc).__name__,
+              'error': 'source_delivery_exception', 'stage': 'source_delivery',
+              'summary': 'Source delivery failed; cause unclassified.',
+              'log_status': 'unavailable'}
+    if isinstance(exc, TimeoutError):
+        result.update(error='source_delivery_timeout', summary='Source delivery timed out.')
+        return result
+    code, _, claimed_log = str(exc).partition(':')
+    known = {
+        'source_command_failed': ('source_export', 'Source package command failed.'),
+        'expected_one_export_dsc': ('source_identity', 'Expected exactly one exported DSC.'),
+        'package_identity_changed': ('source_identity', 'Exported source identity changed.'),
+        'dsc_checksum_mismatch': ('source_identity', 'Exported source checksum mismatch.'),
+        'unsafe_dsc_reference': ('source_identity', 'Exported source reference is unsafe.'),
+        'missing_source_files': ('source_identity', 'Exported source files are missing.'),
+        'roundtrip_file_or_mode_changed': ('source_roundtrip_identity', 'Clean unpack changed file content or mode.'),
+        'patch_sequence_changed': ('source_roundtrip_identity', 'Clean unpack changed the patch sequence.'),
+        'model_tree_changed_during_export': ('source_export_identity', 'Candidate changed during source export.')}
+    if not isinstance(exc, ValueError) or code not in known:
+        return result
+    stage, summary = known[code]
+    result.update(error=code, stage=stage, summary=summary)
+    root = pathlib.Path(workspace).absolute()
+    destination = root/'output/agent-delivery'
+    try:
+        if code == 'source_command_failed':
+            log = pathlib.Path(claimed_log).absolute()
+            if log not in (destination/'source-build.log', destination/'roundtrip.log'):
+                return result
+            if log.name == 'roundtrip.log':
+                result['stage'] = 'source_roundtrip_unpack'
+        else:
+            log = destination/('roundtrip.log' if stage == 'source_roundtrip_identity' else 'source-build.log')
+        # The Agent has exited. Still refuse escaped, linked or missing evidence.
+        relative = log.relative_to(root)
+        if any((root/pathlib.Path(*relative.parts[:n])).is_symlink()
+               for n in range(len(relative.parts)+1)):
+            return result
+        if not log.is_file() or log.stat().st_nlink != 1:
+            return result
+        with log.open('rb') as stream:
+            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+            size = stream.seek(0, os.SEEK_END)
+            offset = max(0, size-65536)
+            stream.seek(offset)
+            tail = stream.read(65536).decode('utf-8', errors='replace')
+            if offset:
+                tail = tail.partition('\n')[2]  # Ignore a possibly partial record.
+        result.update(log_status='available', log=relative.as_posix(),
+                      log_sha256=digest, log_bytes=size)
+        # Templates, optional numeric locations only: no paths, headers, secrets
+        # or arbitrary log lines are copied into the top-level delivery result.
+        if code == 'source_command_failed':
+            line = re.search(r'^(?:patch: \*{4} malformed|error: corrupt) patch at line (\d{1,9})(?::|$)', tail, re.M)
+            if line:
+                result.update(detail_code='malformed_patch', summary='Malformed patch at line '+line[1]+'.')
+            elif re.search(r'^dpkg-source: error: unexpected end of diff(?:\s|$)', tail, re.M):
+                result.update(detail_code='unexpected_end_of_diff', summary='Source command failed: unexpected end of diff.')
+    except (OSError, ValueError):
+        pass
+    return result
+
+
 def _export_candidate(workspace, config):
     """Source identity only; this function never grants build acceptance."""
     out = workspace/'output'
@@ -280,7 +345,7 @@ def _export_candidate(workspace, config):
                 json.dumps(inventory(out/'agent-delivery/roundtrip'), sort_keys=True).encode()).hexdigest()
         return delivery
     except Exception as exc:
-        return {'status': 'failed', 'reason': type(exc).__name__}
+        return _delivery_failure(workspace, exc)
 
 
 def execute(job, secret):
