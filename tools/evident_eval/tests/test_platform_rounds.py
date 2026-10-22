@@ -27,6 +27,17 @@ class Rounds(unittest.TestCase):
             rounds.require_price_window({'pricing_valid_until_utc':'2026-10-22T00:00:00Z'},1200,now)
         rounds.require_price_window({'pricing_valid_until_utc':'2026-10-22T01:00:00Z'},1200,now)
 
+    def test_optional_tariff_start_blocks_early_and_includes_start_boundary(self):
+        import datetime
+        start=datetime.datetime(2026,10,23,1,0,tzinfo=datetime.timezone.utc)
+        config={'pricing_valid_from_utc':'2026-10-23T01:00:00Z',
+                'pricing_valid_until_utc':'2026-10-23T02:00:00Z'}
+        with self.assertRaisesRegex(ValueError,'not_started'):
+            rounds.require_price_window(config,1200,start-datetime.timedelta(microseconds=1))
+        rounds.require_price_window(config,1200,start)
+        with self.assertRaises(ValueError):
+            rounds.require_price_window({**config,'pricing_valid_from_utc':'2026-10-23T01:00:00'},1200,start)
+
     def test_smoke_requires_exact_zip_all_stages_and_original_evidence(self):
         package=self.root/'agent.zip';package.write_bytes(b'exact zip')
         evidence=self.root/'raw.json'; evidence.write_text('{"official":"fixture"}')

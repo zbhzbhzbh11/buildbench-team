@@ -51,17 +51,28 @@ class AutoRepairClient:
         external=context.raw.get('external_round')
         if external is not None:
             import hashlib
+            source=external.get('feedback_source','official_development_validation')
             if (self.delivery_policy!='after_delivery' or external['case_id']!=context.case_id
+                    or source not in ('official_development_validation','local_development')
                     or external['round_start_hash']!=self.initial_hash
                     or external['log_sha256']!=hashlib.sha256(context.log.read_bytes()).hexdigest()
-                    or any(h['case_id']!=context.case_id for h in external['history'])):
+                    or any(h['case_id']!=context.case_id or
+                           h.get('feedback',{}).get('feedback_source',source)!=source for h in external['history'])):
                 raise ValueError('external_round_evidence_identity_mismatch')
             self.state.history.extend(external['history'])
             if external['history']:
                 previous=external['history'][-1]['feedback']
-                self.state.feedback.update(validator='official_development_validation',status=previous['status'],
-                    task_id=previous['task_id'],submitted_dsc_sha256=previous['dsc_sha256'],
-                    timeout_diagnosis=previous.get('timeout_diagnosis'))
+                if source=='local_development':
+                    # Prior acceptance is retained verbatim in history. It is
+                    # not acceptance of this new Agent episode, including when
+                    # only independent quality findings require another edit.
+                    self.state.feedback.update(validator=source,status='unverified',
+                        evidence_scope='prior_round',prior_build_status=previous['status'],
+                        submitted_dsc_sha256=previous['dsc_sha256'])
+                else:
+                    self.state.feedback.update(validator=source,status=previous['status'],
+                        task_id=previous['task_id'],submitted_dsc_sha256=previous['dsc_sha256'],
+                        timeout_diagnosis=previous.get('timeout_diagnosis'))
     def verify(self):
         h=tree_hash(self.context.repo)
         if self.delivery_policy=='after_delivery':

@@ -58,7 +58,9 @@ class PracticalFinalBridge:
     def __init__(self, workspace, case, run, config):
         self.workspace, self.case, self.run = pathlib.Path(workspace), case, pathlib.Path(run)
         self.config = config
-        if config['mode'] != 'development' or config['controlled_runtime'].get('delivery_policy') != 'candidate_first':
+        policy = config['controlled_runtime'].get('delivery_policy')
+        local_round = policy == 'after_delivery' and config.get('validation_source') == 'local_development'
+        if config['mode'] != 'development' or not (policy == 'candidate_first' or local_round):
             raise ValueError('bridge_explicit_candidate_first_development_required')
         self.profile = _catalog(config, case['case_id'])
 

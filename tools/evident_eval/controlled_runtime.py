@@ -89,7 +89,7 @@ def authorization(config, run):
         raise ValueError('existing_shared_ledger_required')
     book = _read(path)
     shared_limit = D(200) if (control.get('delivery_policy') == 'after_delivery'
-        and baseline.get('authorization_kind') == 'user-platform-rounds-200cny'
+        and baseline.get('authorization_kind') in ('user-platform-rounds-200cny','user-local-rounds-200cny')
         and config.get('budget_cap_cny') == 200) else D(100)
     if D(str(book['limit_cny'])) != shared_limit or D(str(baseline['limit_cny'])) != shared_limit:
         raise ValueError('shared_ledger_limit_must_remain100')
@@ -585,6 +585,9 @@ def run_cases(run, native, ids, pilot=False):
     config = _read(run/'run-config.json')
     if config.get('controlled_runtime',{}).get('delivery_policy') == 'after_delivery':
         if pilot:raise ValueError('platform_rounds_has_no_pilot')
+        if config.get('validation_source') == 'local_development':
+            from .local_rounds import run_cases as local_cases
+            return local_cases(run, native, ids)
         from .platform_rounds import run_batch
         return run_batch(run, native, ids)
     if pilot:

@@ -1,4 +1,4 @@
-import json, pathlib, re
+import hashlib, json, pathlib, re
 from dataclasses import dataclass
 from .architecture import ALIASES, case_architectures, normalize_arch
 
@@ -39,5 +39,27 @@ class CaseContext:
             src='unspecified';tgt=normalize_arch(c['build'].get('architecture'))
         else:
             src,tgt=case_architectures(c.get('platform',{}))
+        external=c.get('external_round',{})
+        reference=external.get('quality_feedback_ref')
+        if reference is not None:
+            def checked(relative, expected):
+                rel=pathlib.PurePosixPath(relative)
+                path=root/rel
+                if (rel.is_absolute() or '..' in rel.parts or '\\' in relative or not rel.parts or rel.parts[0]!='input'
+                        or path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root/'input')
+                        or any(p.is_symlink() for p in path.parents if p!=root and p.is_relative_to(root))
+                        or hashlib.sha256(path.read_bytes()).hexdigest()!=expected):
+                    raise ValueError('independent_quality_evidence_identity_mismatch')
+                return path
+            payload=json.loads(checked(reference['path'],reference['sha256']).read_text(encoding='utf-8-sig'))
+            if (external.get('feedback_source')!='local_development' or payload.get('schema')!='evident-independent-quality-input-v1'
+                    or payload.get('feedback_source')!='local_development' or payload.get('case_id')!=cid
+                    or payload.get('round')!=external['number'] or payload.get('prior_round')!=external['number']-1
+                    or payload.get('candidate_hash')!=external['round_start_hash']
+                    or payload.get('dsc_sha256')!=external['history'][-1]['feedback']['dsc_sha256']
+                    or payload.get('review')!=external['history'][-1].get('quality_review')):
+                raise ValueError('independent_quality_feedback_binding_mismatch')
+            checked(payload['log_path'],payload['log_sha256'])
+            external['quality_feedback']=payload
         if not paths[1].read_bytes():raise ValueError('initial_log_empty')
         return cls(cid,c.get('release',{}).get('version','unspecified'),src,tgt,paths[2],paths[1],paths[3],mode,c)

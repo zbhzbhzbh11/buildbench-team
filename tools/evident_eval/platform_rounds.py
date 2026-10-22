@@ -127,6 +127,10 @@ def require_price_window(config,seconds,now=None):
     if not expiry:raise ValueError('verified_pricing_window_required')
     end=datetime.datetime.fromisoformat(expiry.replace('Z','+00:00'))
     now=now or datetime.datetime.now(datetime.timezone.utc)
+    if config.get('pricing_valid_from_utc'):
+        start=datetime.datetime.fromisoformat(config['pricing_valid_from_utc'].replace('Z','+00:00'))
+        if start.tzinfo is None:raise ValueError('verified_pricing_window_start_timezone_required')
+        if now<start:raise ValueError('verified_pricing_window_not_started_no_paid_start')
     if end.tzinfo is None or (end-now).total_seconds()<seconds+5:
         raise ValueError('verified_pricing_window_insufficient_no_paid_start')
 
@@ -242,7 +246,9 @@ def frozen(run):
     return cfg,cases
 
 
-def prepare_round(archive, case, workspace, previous, rows):
+def prepare_round(archive, case, workspace, previous, rows, *,
+                  feedback_source='official_development_validation',
+                  feedback_validator=None, round_selector=None):
     """No patch replay: dpkg-source output already has quilt patches applied."""
     from .controlled_runtime import verified_delivery
     workspace = pathlib.Path(workspace)
@@ -252,8 +258,8 @@ def prepare_round(archive, case, workspace, previous, rows):
     else:
         previous = pathlib.Path(previous)
         delivery = verified_delivery(previous, rows[-1]['delivery'])
-        feedback = rows[-1]['validation']; validate_feedback(rows[-1],feedback)
-        if next_round(rows) is None:
+        feedback = rows[-1]['validation']; (feedback_validator or validate_feedback)(rows[-1],feedback)
+        if (round_selector or next_round)(rows) is None:
             raise ValueError('no_actionable_previous_round')
         if workspace.exists():raise ValueError('preserve_existing_round_workspace')
         (workspace/'input/source').mkdir(parents=True);(workspace/'output').mkdir()
@@ -278,9 +284,14 @@ def prepare_round(archive, case, workspace, previous, rows):
             'candidate_hash':row['delivery']['roundtrip_inventory_sha256'],
             'delivery':row['delivery'],'feedback':row.get('validation'),
             'quality':row['quality'],'trajectory':read(trajectory),'trajectory_sha256':sha(trajectory)})
+        if row.get('quality_review') is not None:
+            history[-1]['quality_review']=row['quality_review']
+            history[-1]['quality_review_evidence']=row['quality_review_evidence']
     external={'number':len(rows)+1,'max_rounds':3,'case_id':case['case_id'],
         'original_hash':original_hash,'round_start_hash':digest(inventory(workspace/'work/repo')),
         'history':history,'log_sha256':sha(workspace/'input/initial-build.log')}
+    if feedback_source!='official_development_validation':
+        external['feedback_source']=feedback_source
     save(workspace/'input/external-history.json',external)
     save(workspace/'input/case.json',{**case,'external_round':external})
     return external

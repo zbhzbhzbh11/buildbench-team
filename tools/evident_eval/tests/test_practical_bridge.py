@@ -125,3 +125,13 @@ class PracticalBridgeTests(unittest.TestCase):
             ws,final,run,config,audit=self.fixture(pathlib.Path(d))
             with self.assertRaisesRegex(ValueError,'bridge_independent_final_only'):
                 bridge.from_run(ws,{'case_id':'outside-strict9'},run,config)(candidate_digest(ws/'work/repo'))
+
+    def test_local_after_delivery_can_reuse_the_same_independent_bridge(self):
+        bridge = self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            _, final, run, config, _ = self.fixture(pathlib.Path(directory))
+            config['controlled_runtime']['delivery_policy'] = 'after_delivery'
+            config['validation_source'] = 'local_development'
+            self.assertEqual(bridge.from_run(final, {'case_id':'outside-strict9'}, run, config).workspace, final)
+            config['validation_source'] = 'official_development_validation'
+            with self.assertRaises(ValueError): bridge.from_run(final, {'case_id':'outside-strict9'}, run, config)
