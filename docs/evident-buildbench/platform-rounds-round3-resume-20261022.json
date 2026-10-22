@@ -1,0 +1,65 @@
+{
+  "phase": "round3_resumed",
+  "started_at_utc": "2026-10-22T04:40:07.238652+00:00",
+  "round3_case_ids": [
+    "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+    "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+    "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889"
+  ],
+  "agent_zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+  "host_commit": "d743b5f68e55632ae653736a2e5aea6fb0202b13",
+  "pricing": {
+    "verified_at_utc": "2026-10-22T04:39:24.801945+00:00",
+    "source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "source_sha256": "556097caba8adfeeed6455714bffd731c7f60db520fcee06a922eba5840663a3",
+    "window": "2026-10-22 Beijing 12:00-14:00 offpeak",
+    "rates_cny_per_m": {
+      "uncached_input": 1,
+      "cached_input": 0.02,
+      "output": 4
+    },
+    "valid_until_utc": "2026-10-22T06:00:00Z",
+    "old_config_sha256": "8d95a66915ebfe0634d9ba1bbcc04723787bdb764be6beabcb941810869ed783",
+    "new_config_sha256": "9b6abf9865fcf8fc2906be6422e090e349acd0e01bb8274a287e69cd3c6c5c86",
+    "changed_fields": [
+      "pricing.verified_date_beijing",
+      "pricing_valid_until_utc"
+    ],
+    "agent_zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+    "agent_or_host_changed": false,
+    "ledger_records_unchanged": true
+  },
+  "before_budget": {
+    "settled_cny": "71.69380384",
+    "unknown_reserved_cny": "38.901192",
+    "inflight_reserved_cny": "0",
+    "remaining_cny": "89.40500416",
+    "ledger_record_count": 4843
+  },
+  "old_model_and_candidate_records_preserved": true,
+  "current_rows_at_documentation": [
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-raa-dbef5d241db0",
+      "round": 3,
+      "status": "delivered",
+      "agent_seconds": 55.90023958962411,
+      "cost_cny": "0.24896332"
+    },
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-lib2geom-a9e4a4a637b3",
+      "round": 3,
+      "status": "delivered",
+      "agent_seconds": 145.2495512929745,
+      "cost_cny": "0.69973500"
+    },
+    {
+      "case_id": "launchpad-resolute-amd64-arm64-xsimd-d8f9ebb3c889",
+      "round": 3,
+      "status": "running",
+      "agent_seconds": null,
+      "cost_cny": null
+    }
+  ],
+  "complete": false,
+  "formal_score": null
+}

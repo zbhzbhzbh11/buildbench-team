@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "scope": "round3_resume_and_delivery_with_official_validation_pending",
+  "agent_zip_sha256": "e61937fd89047ce8e76b11c8c153350ff9b299ffe33fc89ff16c6eaccfc54019",
+  "frozen_host_commit": "d743b5f68e55632ae653736a2e5aea6fb0202b13",
+  "agent_changed": false,
+  "host_code_changed": false,
+  "only_config_changes": [
+    "pricing.verified_date_beijing",
+    "pricing_valid_until_utc"
+  ],
+  "old_config_sha256": "8d95a66915ebfe0634d9ba1bbcc04723787bdb764be6beabcb941810869ed783",
+  "new_config_sha256": "9b6abf9865fcf8fc2906be6422e090e349acd0e01bb8274a287e69cd3c6c5c86",
+  "agent_cases_delivered": 3,
+  "actual_model_http_calls": 64,
+  "tool_rounds_total": 62,
+  "internal_build_attempts": 0,
+  "prior_round_candidate_log_history_binding_verified": 3,
+  "actual_case_round_records": 38,
+  "complete_round_archives_verified": 38,
+  "report_evidence_sha_verified": 184,
+  "free_host_and_reporting_tests_passed": 57,
+  "free_test_log": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/round3-resume-20261022/related-free-regressions.log",
+    "sha256": "15636ab191b12e9d0c38b3f00da598a9f943d59ad87f8d591d4911be50943dff"
+  },
+  "official_task": "DV-20261022T045459Z-39767fdc",
+  "official_state": "queued",
+  "submit_actions": 1,
+  "official_cost_cny": null,
+  "current_confirmed_passes": 12,
+  "pending_round3_cases": 3,
+  "official_final_score": null,
+  "old4843_prefix_unchanged": true,
+  "old4081_prefix_unchanged": true,
+  "unknown_reservations_preserved": true,
+  "round3_cost_cny": "2.82408060",
+  "settled_total_cny": "74.51788444",
+  "unknown_reserved_cny": "38.901192",
+  "inflight_reserved_cny": "0",
+  "remaining_cny": "86.58092356",
+  "screenshot": {
+    "path": "/mnt/d/竞赛/build-bench/测试结果/evident-platform-rounds-20261021/round3-resume-20261022/official-round3-task.png",
+    "sha256": "4f944405db76a76d5891d3841d215dfe041d952c5db5472a51e5a83376ff00de"
+  },
+  "report_sha256": "51365da3a25967c9c22e3418934191292cf2c99480453aa0e504b2f726156250"
+}
