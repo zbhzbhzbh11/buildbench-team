@@ -39,7 +39,7 @@ def parse_review_result(response, packet):
     coverage=packet.get('error_coverage',{})
     if decision=='ready' and coverage.get('unchanged_required'):
         raise AgentError('candidate_review_unresolved_errors: '+','.join(coverage['unchanged_required']))
-    if decision=='ready' and coverage.get('truncated'):
+    if decision=='ready' and coverage.get('evidence_truncated',coverage.get('truncated')):
         raise AgentError('candidate_review_coverage_incomplete')
     if decision == 'ready' and (packet['diff_truncated'] or not packet['root_error_refs']
                                 or not packet['source_receipts']):

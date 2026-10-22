@@ -32,6 +32,9 @@ def _architecture(metadata: dict, side: str) -> str:
             architecture = container.get(key)
             if isinstance(architecture, dict) and side in architecture:
                 return normalize_arch(_arch_value(architecture[side]))
+    build=metadata.get('build',{})
+    if side=='target' and isinstance(build,dict) and 'architecture' in build:
+        return normalize_arch(build['architecture'])
     return "unknown"
 
 
@@ -50,7 +53,7 @@ def profile(metadata: dict, repo: Path | str | None = None) -> dict:
     ecosystems = {"debian": "debian", "deb": "debian", "dpkg": "debian", "rpm": "rpm"}
     ecosystem = ecosystems.get(str(ecosystem_value).lower(), "unknown")
     build_value = _metadata_value(metadata, "build_system")
-    systems = {"cmake", "meson", "autotools", "python", "cargo", "make", "ninja"}
+    systems = {"cmake", "meson", "autotools", "python", "cargo", "make", "ninja", "dune", "go"}
     build_system = str(build_value).lower() if str(build_value).lower() in systems else "unknown"
     signals: dict[str, list[str]] = {"ecosystem": [], "build_system": []}
     if repo is not None:
@@ -78,6 +81,11 @@ def profile(metadata: dict, repo: Path | str | None = None) -> dict:
         if build_value is None and signals["build_system"]:
             # Prefer declarative inputs over a generated Makefile/build.ninja.
             build_system = signals["build_system"][0]
+        for system,markers in [('dune',('dune-project','dune-workspace','dune')),('go',('go.mod','go.work'))]:
+            if any(ordinary(marker) for marker in markers):
+                signals['build_system'].append(system)
+                if build_value is None and build_system in {'unknown','make','ninja'}:
+                    build_system=system
     toolchain = _metadata_value(metadata, "toolchain_version")
     if toolchain is None:
         toolchain = "unknown"

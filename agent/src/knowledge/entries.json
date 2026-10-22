@@ -1,5 +1,5 @@
 {
-  "knowledge_version": "buildbench-original.2",
+  "knowledge_version": "buildbench-original.3",
   "license": {
     "spdx": "MIT",
     "copyright": "Copyright (c) 2026 BuildBench contributors",
@@ -260,6 +260,30 @@
       ],
       "diagnostic": "Read every changed line of the observed symbols diff and the matching current template entries. A minimum-version bump cannot restore an absent exported symbol. Determine whether missing entries are public ABI or private compiler-emitted C++ instantiations/inline artifacts. Debian supports per-entry (optional) tags for private symbols whose disappearance does not break ABI, including many C++ template instantiations; retained entries keep their original minimum versions. For a justified private entry, insert the tag directly before its symbol name; do not edit unrelated entries. Architecture tags require evidence about which architectures actually provide that symbol. Public ABI disappearance instead requires restoring the implementation/export or deliberate ABI migration. Verify every proposed old_text differs from new_text. A candidate still needs a real target build.",
       "risk": "Do not disable dpkg-gensymbols or mark the entire symbols file optional. A missing public interface must not be hidden by metadata changes. Check all missing entries, not only the first diagnostic hunk."
+    },
+    {
+      "id": "debian-test-backend-contract",
+      "title": "Preserve the selected test backend and parameter semantics",
+      "source": "https://manpages.debian.org/testing/debhelper/dh_auto_test.1.en.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Debian manual consulted 2026-10-19. No case names, answers or copied patches. MIT applies to this summary, not the upstream manual.",
+      "version": "1",
+      "conditions": {"ecosystem": ["debian"], "stage": ["test", "configure", "package"]},
+      "symptoms": ["dh_auto_test", "backend", "parameter forwarding", "dune runtest", "make test"],
+      "diagnostic": "dh_auto_test detects a build system and forwards arguments after -- to its chosen program. Replacing a direct test command with this wrapper can select a different backend, especially where multiple build systems coexist. Read the actual debian/rules override, build-system declarations, working directory and dependency search configuration. Check the forwarded arguments against the selected backend. Preserve the original registered test set; retaining a command named test does not establish equivalent execution. Current documentation may describe a newer debhelper than the case, so bind conclusions to the recorded version.",
+      "risk": "A helper can exit successfully without running a test suite. Do not disable tests or assume wrapper/backend equivalence without source evidence."
+    },
+    {
+      "id": "cargo-generated-source-provenance",
+      "title": "Trace generated sources through Cargo build scripts",
+      "source": "https://doc.rust-lang.org/cargo/reference/build-scripts.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Cargo Book consulted 2026-10-19. No benchmark identifiers, historical patches or copied implementation. MIT applies to this summary; upstream documentation retains its license.",
+      "version": "1",
+      "conditions": {"build_system": ["cargo"], "stage": ["configure", "compile", "link", "test", "package"]},
+      "symptoms": ["OUT_DIR", "build.rs", "generated bindings", "rerun-if-changed", "CARGO_MANIFEST_DIR", "rustc-link-lib"],
+      "diagnostic": "When generated code is absent, inspect build.rs, generator dependencies, templates and inputs, and the source include/use sites that consume OUT_DIR. Trace emitted compiler/link directives and their ordering. Check the case's Cargo version before choosing directive syntax. The absence of a generated output is not evidence that its generator or source-side helper is unavailable. Follow source provenance without executing generators in formal mode; distinguish known inputs from inferred generated contents.",
+      "risk": "Do not invent generated bindings, overwrite unknown generated code or treat generator rules as proof of the exact generated output. Link metadata must preserve the intended static/dynamic dependency contract."
     }
   ]
 }

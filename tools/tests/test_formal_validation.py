@@ -265,6 +265,10 @@ class FormalValidationTests(unittest.TestCase):
         case={'case_id':'synthetic','platform':{'distribution':'ubuntu','series':'mantic','target_arch':'aarch64'},
               'package':{'name':'example','version':'1.0'}}
         def dpkg(command,**kwargs):
+            if '--fsys-tarfile' in command:
+                import tarfile
+                with tarfile.open(fileobj=kwargs['stdout'],mode='w'):pass
+                return subprocess.CompletedProcess(command,0)
             name=Path(command[2]).name
             native='native' in name
             return subprocess.CompletedProcess(command,0,stdout='Package: example-'+('native' if native else 'data')+'\nVersion: 1.0\nArchitecture: '+('arm64' if native else 'all')+'\n',stderr='')

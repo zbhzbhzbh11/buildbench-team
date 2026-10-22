@@ -45,7 +45,10 @@ class ReviewLoopTests(unittest.TestCase):
             packet = json.loads(next(x['output'] for x in reversed(history)
                                      if x.get('type') == 'function_call_output'))['review_packet']
             return {'action':'review_candidate', 'candidate_sha256':packet['candidate_sha256'],
-                    'decision':'ready', 'reason':'Observed constant changed, no callers or tests affected.'}
+                    'decision':'ready', 'reason':'Observed constant changed, no callers or tests affected.',
+                    'issue_reviews':[{'issue_id':q['id'],'disposition':'addressed',
+                        'reason':'The invalid constant in this log is corrected by the observed diff.',
+                        'evidence_ids':packet['inquiry']['available_evidence_ids'][:1]} for q in packet['inquiry']['issues']]}
         report, provider, ledger = self.run_script([
             {'action':'read_file','path':'input/value.c'}, self.edit(), review,
             {'action':'finish'}], candidate_review_enabled=True)

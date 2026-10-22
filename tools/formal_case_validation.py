@@ -6,6 +6,7 @@ at 57e04d777027c3a5f41d933211bdfa0cf2b49152; no Agent/controller/model imports.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -26,6 +27,18 @@ SERIES = {'focal':'20.04','groovy':'20.10','hirsute':'21.04','impish':'21.10','j
           'lunar':'23.04','mantic':'23.10','noble':'24.04','oracular':'24.10','plucky':'25.04','questing':'25.10','resolute':'26.04'}
 PROTECTED = {'.git','.env','.ssh','manifest.json','task.json','case.json','agent-result.json','build-result.json'}
 MAX_SOURCE_BYTES = 2 * 1024 * 1024 * 1024
+
+
+def _host_module(name):
+    spec=importlib.util.spec_from_file_location('_bb_host_'+name,Path(__file__).with_name(name+'.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def inspect_deb_payload(package,target,package_arch):
+    import tarfile
+    try:return _host_module('elf').inspect_deb_payload(package,target,package_arch)
+    except tarfile.TarError:raise ValueError('invalid_package_payload') from None
 
 
 def digest(data):
@@ -106,8 +119,9 @@ def exclusive(path):
 class BuildMeter:
     """Reserved attempts never reset; a persistent running slot enforces one build."""
     def __init__(self,path,max_build_calls=9):
-        if type(max_build_calls) is not int or not 1 <= max_build_calls <= 9:
+        if type(max_build_calls) is not int or max_build_calls<1:
             raise ValueError('invalid_build_cap')
+        self.initial_max_build_calls=max_build_calls
         self.path=no_links(path)
         self.lock=self.path.with_name(self.path.name+'.lock')
         self.active=self.path.with_name(self.path.name+'.running')
@@ -118,11 +132,11 @@ class BuildMeter:
 
     def _read(self):
         if not self.path.exists():
-            return {'schema_version':'formal-build-meter.1','max_build_calls':9,'attempts':[]}
+            return {'schema_version':'formal-build-meter.1','max_build_calls':self.initial_max_build_calls,'attempts':[]}
         data=json.loads(ordinary(self.path).read_text(encoding='utf-8'))
         if (not isinstance(data,dict) or data.get('schema_version')!='formal-build-meter.1'
-                or type(data.get('max_build_calls')) is not int or not 1 <= data['max_build_calls'] <= 9
-                or not isinstance(data.get('attempts'),list) or len(data['attempts'])>9):
+                or type(data.get('max_build_calls')) is not int or data['max_build_calls']<1
+                or not isinstance(data.get('attempts'),list)):
             raise ValueError('invalid_build_meter')
         return data
 
@@ -296,7 +310,7 @@ def reject_noop_overrides(old: str, new: str) -> None:
 
 def build_profile(case):
     platform=case.get('platform',{})
-    arch={'x86_64':'amd64','amd64':'amd64','aarch64':'arm64','arm64':'arm64'}.get(platform.get('target_arch'))
+    arch=_host_module('build_environment').validate_direction(platform)['debian']
     series=platform.get('series')
     if platform.get('distribution')!='ubuntu' or series not in SERIES or arch is None:
         raise ValueError('unsupported_case_build_profile')
@@ -596,9 +610,21 @@ printf passed > /results/preflight-status
 '''
 
 
+def prepared_preflight_script():
+    # Python is used only for an extra filesystem/exec probe, not by the host
+    # controller inside this image. Package-required Python is still enforced
+    # by dpkg-checkbuilddeps. A C-only prepared image must not need Python just
+    # to satisfy an optional validator probe.
+    return PREFLIGHT_SCRIPT.replace('python3 -c ',
+        'if command -v python3 >/dev/null 2>&1; then\npython3 -c ',1).replace(
+        'python3 --version > /results/python-version.txt',
+        'python3 --version > /results/python-version.txt\n'
+        'else\nprintf unavailable_optional_probe > /results/python-version.txt\n/bin/true\nfi',1)
+
+
 def execution_script(configuration,preparation_timeout=1800,build_timeout=1800):
     for value in (preparation_timeout,build_timeout):
-        if type(value) is not int or not 1<=value<=1800:
+        if type(value) is not int or value<1:
             raise ValueError('invalid_phase_timeout')
     script=historical_build_script(configuration.get('historical_toolchain'))
     prepare,build=script.split('printf build > /results/phase\n',1)
@@ -628,19 +654,44 @@ def phase_timings(artifacts):
     return result
 
 
-def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None,historical_toolchain_manifest=None,preparation_timeout=1800):
-    if type(timeout) is not int or not 1<=timeout<=1800 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):
+def docker_command(source_dir,artifacts,case,container,timeout=1800,*,configuration=None,historical_toolchain_manifest=None,preparation_timeout=1800,build_environment=None):
+    if type(timeout) is not int or timeout<1 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',container):
         raise ValueError('invalid_build_timeout_or_container')
     profile=build_profile(case)
     bundle=load_historical_toolchain(historical_toolchain_manifest) if historical_toolchain_manifest is not None else None
     config=configuration_with_toolchain(configuration,bundle,profile['architecture'])
-    return ['docker','run','--name',container,'--platform',profile['platform'],'--cpus',config['cpus'],'--memory',config['memory'],'--pids-limit',config['pids_limit'],
+    prepared=_host_module('build_environment').BuildEnvironment.from_dict(build_environment,case) if build_environment is not None else None
+    if prepared and prepared.timeout_seconds is not None:timeout=min(timeout,prepared.timeout_seconds)
+    if prepared and bundle:raise ValueError('prepared_environment_cannot_install_toolchain')
+    script=execution_script(config,preparation_timeout,timeout)
+    if prepared:
+        _,build=script.split('cat /proc/uptime > /results/build-start',1)
+        preparation='''set -eu
+test "$(dpkg --print-architecture)" = "$BB_EXPECTED_ARCH"
+. /etc/os-release
+test "$ID" = "$BB_EXPECTED_DISTRIBUTION"
+test "$VERSION_ID" = "$BB_EXPECTED_RELEASE"
+'''+prepared_preflight_script()+'''printf copy > /results/phase
+mkdir /build
+cp -a /source /build/repo
+diff -qr --no-dereference /source /build/repo
+cd /build/repo
+printf dependencies > /results/phase
+dpkg-checkbuilddeps
+dpkg-query -W > /results/installed-packages.txt
+dpkg-architecture -qDEB_HOST_ARCH > /results/target-architecture.txt
+uname -m > /results/kernel-architecture.txt
+gcc --version > /results/gcc-version.txt
+dpkg --version > /results/dpkg-version.txt
+'''
+        script='set -eu\nexport GIT_DIR=/nonexistent-buildbench-git GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null\ncat /proc/uptime > /results/preparation-start\ntimeout '+str(preparation_timeout)+' sh -c '+shlex.quote(preparation)+'\ncat /proc/uptime > /results/preparation-end\ncat /proc/uptime > /results/build-start'+build
+    return ['docker','run',*(['--pull','never','--network','none'] if prepared else []),'--name',container,'--platform',profile['platform'],'--cpus',config['cpus'],'--memory',config['memory'],'--pids-limit',config['pids_limit'],
             *(['--cpuset-cpus',config['cpuset_cpus']] if config['cpuset_cpus'] else []),
             *[item for key,value in config['environment'].items() for item in ('-e',key+'='+value)],'-e','BB_SERIES='+profile['series'],
-            '-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro','-v',str(no_links(source_dir))+':/source:ro',
+            *(['-e','BB_EXPECTED_ARCH='+profile['architecture'],'-e','BB_EXPECTED_DISTRIBUTION='+prepared.distribution,'-e','BB_EXPECTED_RELEASE='+prepared.release] if prepared else ['-v','/etc/ssl/certs/ca-certificates.crt:/host-ca.crt:ro']),'-v',str(no_links(source_dir))+':/source:ro',
             '-v',str(no_links(artifacts))+':/results',
             *(['-v',bundle['directory']+':/historical-toolchain:ro'] if bundle else []),
-            profile['image'],'timeout',str(preparation_timeout+timeout+30),'sh','-c',execution_script(config,preparation_timeout,timeout)]
+            prepared.image if prepared else profile['image'],'timeout',str(preparation_timeout+timeout+30),'sh','-c',script]
 
 
 def deb822(text):
@@ -719,6 +770,7 @@ def audit_artifacts(artifacts,case,source_dir,*,exit_code):
             if arch not in {target,'all'} or package.get('Version')!=case['package']['version']:
                 raise ValueError('binary_version_or_architecture_mismatch')
             entry.update(package=pkg,architecture=arch)
+            entry['elf_payload']=inspect_deb_payload(path,target,arch)
             if name.endswith('.deb') and not (pkg or '').endswith('-dbgsym'):
                 if pkg in binary or pkg not in expected or expected[pkg]!=arch:
                     raise ValueError('unexpected_or_duplicate_binary_package')
@@ -840,7 +892,17 @@ def _prepare_case(archive,case,root,*,archive_sha256=None):
     return result
 
 
-def source_roundtrip(workspace,output,modified_paths):
+def source_roundtrip_equivalent(before,after):
+    if before==after:return True
+    # dpkg-source normalizes group-write permission under the extracting umask.
+    # Real Linux reproduction: unchanged debian/rules 0755 became 0775. This
+    # grants no content/executable/special-bit changes and is recorded explicitly.
+    return (isinstance(before,dict) and isinstance(after,dict) and set(before)==set(after)=={'sha256','mode'} and
+            before['sha256']==after['sha256'] and type(before['mode']) is int and type(after['mode']) is int and
+            (before['mode']^after['mode'])==0o020)
+
+
+def source_roundtrip(workspace,output,modified_paths,*,remaining=None):
     workspace,output=no_links(workspace),no_links(output)
     source=workspace/'work/repo/input'
     original=tree_state(source)
@@ -867,21 +929,24 @@ def source_roundtrip(workspace,output,modified_paths):
                 raise ValueError('missing_source_format')
             source_format=deb822(ordinary(dscs[0]).read_text(encoding='utf-8')).get('Format')
         built=subprocess.run(['dpkg-source',*(['--auto-commit'] if source_format=='3.0 (quilt)' else []),'-b','candidate'],
-                             cwd=temporary,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
+                             cwd=temporary,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=min(180,remaining()) if remaining else 180)
         (output/'repackage.log').write_bytes(built.stdout)
         dscs=list(temporary.glob('*.dsc'))
         if built.returncode or len(dscs)!=1:
             raise ValueError('source_repack_failed')
         extracted=subprocess.run(['dpkg-source','-x','--',dscs[0].name,'roundtrip'],cwd=temporary,
-                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=180)
+                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=min(180,remaining()) if remaining else 180)
         (output/'source-roundtrip.log').write_bytes(extracted.stdout)
         if extracted.returncode:
             raise ValueError('source_reextract_failed')
         after=tree_state(temporary/'roundtrip')
         different=sorted(name for name in original.keys()|after.keys() if original.get(name)!=after.get(name))
-        generated=[]
+        generated=[];permission_normalizations=[]
         for name in different:
-            if name.startswith('.pc/') or name.startswith('debian/patches/debian-changes') and name not in original:
+            if source_roundtrip_equivalent(original.get(name),after.get(name)):
+                permission_normalizations.append({'path':name,'before':original[name]['mode'],'after':after[name]['mode'],
+                                                  'reason':'dpkg_source_group_write_normalization'})
+            elif name.startswith('.pc/') or name.startswith('debian/patches/debian-changes') and name not in original:
                 generated.append(name)
             elif name=='debian/patches/series' and 'input/'+name not in modified_paths:
                 before_text=(source/name).read_text(encoding='utf-8') if name in original else ''
@@ -894,7 +959,7 @@ def source_roundtrip(workspace,output,modified_paths):
                 raise ValueError('source_roundtrip_bytes_or_modes_mismatch:'+name)
         for path in modified_paths:
             name=path[len('input/'):]
-            if original.get(name)!=after.get(name):
+            if not source_roundtrip_equivalent(original.get(name),after.get(name)):
                 raise ValueError('intended_patch_missing_from_source_package')
         packaged=output/'source-package'
         packaged.mkdir()
@@ -921,6 +986,7 @@ def source_roundtrip(workspace,output,modified_paths):
         result={'status':'repacked','source_format':source_format,'dsc':dscs[0].name,'dsc_sha256':file_digest(dscs[0]),
                 'source_tree_sha256':tree_digest(original),'roundtrip_tree_sha256':tree_digest(after),
                 'modified_paths':modified_paths,'generated_quilt_metadata':generated,
+                'permission_normalizations':permission_normalizations,
                 'source_package_dir':str(packaged),'source_package_files':retained}
     if tree_state(source)!=original:
         raise ValueError('candidate_changed_during_roundtrip')
@@ -942,7 +1008,7 @@ def to_build_feedback(validation,output):
         raise ValueError('feedback_requires_candidate_and_environment_hashes')
     profile=validation.get('profile')
     package_target=profile.get('architecture') if isinstance(profile,dict) else None
-    target={'amd64':'x86_64','arm64':'aarch64'}.get(package_target)
+    target={'amd64':'x86_64','arm64':'aarch64','riscv64':'riscv64'}.get(package_target)
     if target is None:
         raise ValueError('feedback_requires_supported_target_profile')
     status={'success':'succeeded','build_failed':'failed','environment_error':'environment_error',
@@ -1019,7 +1085,7 @@ def to_build_feedback(validation,output):
     return feedback
 
 
-def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False,historical_toolchain_manifest=None,preparation_timeout=1800):
+def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sha256,kind='candidate',timeout=1800,*,environment=None,diagnostics=False,configuration=None,resource_observation=False,historical_toolchain_manifest=None,preparation_timeout=1800,build_environment=None,session_timeout=None):
     """Explicitly launch one counted full target build, then audit its evidence."""
     source,output=no_links(source_dir),no_links(output)
     if output.exists() or output.is_relative_to(source) or source.is_relative_to(output):
@@ -1028,8 +1094,13 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
         if not isinstance(value,str) or not re.fullmatch(r'[a-f0-9]{64}',value):
             raise ValueError('missing_candidate_or_environment_hash')
     profile=build_profile(case)
+    prepared=_host_module('build_environment').BuildEnvironment.from_dict(build_environment,case) if build_environment is not None else None
+    if prepared and prepared.timeout_seconds is not None:timeout=min(timeout,prepared.timeout_seconds)
     if type(diagnostics) is not bool or type(resource_observation) is not bool:
         raise ValueError('invalid_diagnostics_option')
+    if session_timeout is not None and (type(session_timeout) not in (int,float) or not 0<session_timeout<float('inf')):
+        raise ValueError('invalid_session_timeout')
+    process_timeout=min(preparation_timeout+timeout+120,session_timeout) if session_timeout is not None else preparation_timeout+timeout+120
     bundle=load_historical_toolchain(historical_toolchain_manifest) if historical_toolchain_manifest is not None else None
     configuration=configuration_with_toolchain(configuration,bundle,profile['architecture'])
     source_inventory=tree_state(source)
@@ -1039,7 +1110,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     if not isinstance(environment,dict):
         raise ValueError('formal_environment_profile_required')
     actual_environment=digest((json.dumps(environment,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode())
-    target={'x86_64':'amd64','amd64':'amd64','aarch64':'arm64','arm64':'arm64'}.get(environment.get('target_arch'))
+    target=_host_module('build_environment').architecture_profile(environment.get('target_arch'))['debian']
     if actual_environment!=environment_sha256 or target!=profile['architecture']:
         raise ValueError('formal_environment_hash_or_target_mismatch')
     container='bb-formal-'+uuid.uuid4().hex
@@ -1048,7 +1119,9 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     artifacts.mkdir()
     staged=stage_historical_toolchain(bundle,output/'historical-toolchain') if bundle else None
     command=docker_command(source,artifacts,case,container,timeout,configuration=configuration,preparation_timeout=preparation_timeout,
+                           build_environment=build_environment,
                            **({'historical_toolchain_manifest':staged['manifest_path']} if staged else {}))
+    prepared=_host_module('build_environment').BuildEnvironment.from_dict(build_environment,case) if build_environment is not None else None
     attempt_id=meter.reserve(kind,json.dumps({'case_id':case.get('case_id'),'candidate_sha256':candidate_sha256,
                                              'environment_sha256':environment_sha256},sort_keys=True))
     meter.start(attempt_id)
@@ -1062,13 +1135,15 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
     if bundle:
         result['historical_toolchain']={'manifest':bundle['manifest'],'input_manifest':bundle['manifest_path'],
                                         'staged_directory':staged['directory']}
+    if prepared:
+        result.update(dependency_cache='pinned_offline_prepared_image',build_environment=build_environment)
     write_json(output/'launch.json',result)
     started,executable_missing,cleanup_ok=time.monotonic(),False,False
     log=output/'target-build.log'
     try:
         with log.open('wb') as stream:
-            launched=(run_observed_command(command,stream,preparation_timeout+timeout+120,container,output/'resources.json') if resource_observation
-                else subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=preparation_timeout+timeout+120))
+            launched=(run_observed_command(command,stream,process_timeout,container,output/'resources.json') if resource_observation
+                else subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=process_timeout))
         inspected=subprocess.run(['docker','inspect',container],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
         if inspected.returncode:
             raise ValueError('docker_container_state_unavailable')
@@ -1081,6 +1156,7 @@ def validate_target(source_dir,case,output,meter,candidate_sha256,environment_sh
             raise ValueError('actual_build_resources_mismatch')
         state=container_state['State']
         result.update(exit_code=state['ExitCode'],image_sha256=container_state['Image'],oom_killed=state.get('OOMKilled',False))
+        if prepared and container_state['Image']!=prepared.image:raise ValueError('prepared_image_identity_mismatch')
         if resource_observation:
             result['resource_observation_sha256']=file_digest(output/'resources.json') if (output/'resources.json').exists() else None
         if state.get('Status')!='exited' or launched.returncode!=state['ExitCode'] or type(state['ExitCode']) is not int:

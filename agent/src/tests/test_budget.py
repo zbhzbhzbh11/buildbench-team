@@ -54,12 +54,10 @@ class LedgerTests(unittest.TestCase):
             ledger.settle(attempt, usage)
             self.assertAlmostEqual(ledger.summary()["cost_cny"], 0.000812)
 
-    def test_smoke_case_and_hello_limits_count_failed_and_auxiliary_calls(self):
-        ledger = Ledger(self.path)
+    def test_explicit_global_limit_counts_all_stages_without_hidden_stage_cap(self):
+        ledger = Ledger(self.path,max_attempts=54)
         for stage, limit in [("smoke", 6), ("case1", 24), ("case2", 24)]:
             for _ in range(limit):
-                self.reserve(ledger, provider='luna-case2' if stage=='case2' else 'luna', stage=stage)
-            with self.assertRaises(BudgetError):
                 self.reserve(ledger, provider='luna-case2' if stage=='case2' else 'luna', stage=stage)
         with self.assertRaises(BudgetError):
             self.reserve(ledger, stage="hello")
@@ -82,17 +80,11 @@ class LedgerTests(unittest.TestCase):
             self.reserve(ledger)
         self.assertEqual(ledger.summary()["attempts"], 1)
 
-    def test_cannot_raise_persisted_or_global_hard_caps(self):
-        with self.assertRaises(ValueError):
-            Ledger(self.path, max_cny=11)
-        with self.assertRaises(ValueError):
-            Ledger(self.path, max_attempts=91)
-        with self.assertRaises(ValueError):
-            Ledger(self.path, provider_limits={"luna": 31})
-        Ledger(self.path, max_attempts=1)
+    def test_cannot_raise_persisted_caps_even_with_larger_new_configuration(self):
+        Ledger(self.path, max_cny=11,max_attempts=1,provider_limits={'luna':31})
         self.reserve(Ledger(self.path))
         with self.assertRaises(BudgetError):
-            self.reserve(Ledger(self.path))
+            self.reserve(Ledger(self.path,max_cny=100,max_attempts=1000,provider_limits={'luna':500}))
 
     def test_bad_stage_price_or_output_cannot_reserve(self):
         ledger = Ledger(self.path)

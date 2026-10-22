@@ -112,6 +112,8 @@ def _validate(value, schema):
                     pass
             if (name == "allOf" and matches != len(schema[name])) or (name == "anyOf" and not matches) or (name == "oneOf" and matches != 1):
                 raise ValueError("invalid_tool_parameters")
+    if ('anyOf' in schema or 'oneOf' in schema) and not set(schema)-{'anyOf','oneOf','description','title'}:
+        return
     if type(value) is dict:
         properties = schema.get("properties", {})
         if not set(schema.get("required", [])).issubset(value):
@@ -154,6 +156,7 @@ def _parameter_refusal(value,schema,path='arguments',location=None):
     """Find a bounded schema field without echoing the rejected model value."""
     from .diagnosis_contract import refusal,diagnosis_refusal,schema_correction
     location=path if location is None else location
+    schema = _variant_schema(value, schema)
     def facts(result):
         return schema_correction(result,schema,location)
     if path=='diagnosis.stage':return facts(diagnosis_refusal('Unknown diagnosis stage'))
@@ -192,6 +195,7 @@ def _strict_schema(schema):
 
 
 def _original_args(value, schema):
+    schema = _variant_schema(value, schema)
     if type(value) is dict:
         required = set(schema.get("required", []))
         properties = schema.get("properties", {})
@@ -200,6 +204,16 @@ def _original_args(value, schema):
     if type(value) is list:
         return [_original_args(item, schema.get("items", {})) for item in value]
     return value
+
+
+def _variant_schema(value, schema):
+    """Select by declared discriminant even when required payload is missing."""
+    if isinstance(value,dict):
+        for child in schema.get('anyOf',schema.get('oneOf',[])):
+            discriminator=child.get('properties',{}).get('kind',{})
+            if 'const' in discriminator and value.get('kind')==discriminator['const']:
+                return child
+    return schema
 
 
 @dataclass
@@ -221,6 +235,7 @@ class ModelResponse:
     error: str | None = None
     pairable: bool = True
     status: str | None = None
+    refusal: dict | None = None
 
 
 class TransportError(RuntimeError):
@@ -326,6 +341,7 @@ class Provider:
             body = {"model": self.model, "messages": [{"role": "system", "content": prompt}, *deepcopy(history)],
                     cap.output_parameter: max_output, "stream": False}
         body.update(deepcopy(cap.parameters))
+        if cap.provider=='organizer':body.update(store=False,n=1,parallel_tool_calls=False)
         tools = self.tools(allowed_tools) if self.native_tools or allowed_tools is not None else None
         if self.native_tools:
             body.update(tools=tools, tool_choice=cap.tool_choice)
@@ -341,6 +357,9 @@ class Provider:
         if type(raw) is not dict or any(type(raw.get(name)) is not int or raw[name] < 0 for name in names):
             return None
         safe = {"prompt_tokens": raw[names[0]], "completion_tokens": raw[names[1]]}
+        detail=raw.get('input_tokens_details' if self.protocol=='responses' else 'prompt_tokens_details')
+        cached=detail.get('cached_tokens') if isinstance(detail,dict) else raw.get('prompt_cache_hit_tokens')
+        if type(cached) is int and 0<=cached<=safe['prompt_tokens']:safe['cached_tokens']=cached
         for name in ("id", "model"):
             if isinstance(envelope.get(name), str):
                 safe["request_id" if name == "id" else name] = envelope[name][:256]
@@ -465,6 +484,7 @@ class Provider:
         elif len(texts) != 1:
             batch.error = batch.error or ("multiple_text_actions" if len(texts) > 1 else "no_action")
         elif not batch.error:
+            parsed=None
             try:
                 parsed = strict_json(texts[0])
                 credential_reflected = credential_reflected or self._secret_in(parsed)
@@ -478,6 +498,9 @@ class Provider:
                     batch.history.append({"role": "assistant", "content": texts[0]})
             except (ValueError, TypeError, RecursionError) as exc:
                 batch.error = "body_dsml" if "DSML" in texts[0] else str(exc) if type(exc) is ValueError else "invalid_tool_parameters"
+                if batch.error=='invalid_tool_parameters' and isinstance(parsed,dict) and parsed.get('action') in self.specs:
+                    args={key:value for key,value in parsed.items() if key!='action'}
+                    batch.refusal=_parameter_refusal(args,self.specs[parsed['action']]['parameters'])
         if len(batch.calls) > 8:
             batch.error = "too_many_tool_calls"
         if credential_reflected:

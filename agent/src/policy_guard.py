@@ -7,9 +7,18 @@ from pathlib import Path, PurePosixPath
 
 from .common import AgentError, digest
 
-MAX_FILE_BYTES = 1024 * 1024
-MAX_TREE_BYTES = 64 * 1024 * 1024
-MAX_FILES = 20000
+def _resource_limit(name,default):
+    try:value=int(os.environ.get(name,str(default)))
+    except ValueError:raise AgentError('invalid_source_resource_limit') from None
+    if value<1:raise AgentError('invalid_source_resource_limit')
+    return value
+
+
+# Resource protection, not a hardcoded repair scope. Launcher sets these before
+# process start; pagination still controls what is sent to the model.
+MAX_FILE_BYTES = _resource_limit('BB_AGENT_SOURCE_MAX_FILE_BYTES',1024*1024)
+MAX_TREE_BYTES = _resource_limit('BB_AGENT_SOURCE_MAX_TREE_BYTES',64*1024*1024)
+MAX_FILES = _resource_limit('BB_AGENT_SOURCE_MAX_FILES',20000)
 FORBIDDEN = {".git", ".env", ".ssh", "__pycache__", "node_modules", ".venv"}
 
 
@@ -74,7 +83,7 @@ def checked_source_file(root: Path, relative: str) -> Path:
 def read_text(root: Path, relative: str) -> tuple[bytes, str]:
     path = checked_file(root, relative)
     if path.stat().st_size > MAX_FILE_BYTES:
-        raise AgentError("File exceeds 1 MiB text limit")
+        raise AgentError("File exceeds configured source text limit")
     data = path.read_bytes()
     if len(data) > MAX_FILE_BYTES or b"\0" in data:
         raise AgentError("Unsupported binary or oversized file")

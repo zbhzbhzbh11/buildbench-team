@@ -19,7 +19,9 @@ from .common import BudgetError, atomic_write
 
 
 DEFAULT_CASE_TOKEN_LIMIT = 480000
-MAX_CASE_TOKEN_LIMIT = 2000000
+# Legacy import retained for callers; machine-sized integers are validation,
+# not a repair-strategy ceiling. Actual runs use the explicitly persisted cap.
+MAX_CASE_TOKEN_LIMIT = 2**63-1
 
 
 STAGES = {"smoke": 6, "case1": 24, "case2": 24, "hello": 30}
@@ -51,7 +53,10 @@ def _usage(usage):
     counts = [usage.get(name) for name in names]
     if any(type(count) is not int or count < 0 for count in counts):
         return None
-    return {"prompt_tokens": counts[0], "completion_tokens": counts[1]}
+    result={"prompt_tokens": counts[0], "completion_tokens": counts[1]}
+    cached=usage.get('cached_tokens')
+    if type(cached) is int and 0<=cached<=counts[0]:result['cached_tokens']=cached
+    return result
 
 
 def _error(error):
@@ -115,12 +120,13 @@ class _Store:
 
 
 class Ledger:
-    def __init__(self, path, max_cny=10, max_attempts=90, provider_limits=None):
+    def __init__(self, path, max_cny=10, max_attempts=90, provider_limits=None, *, cached_input_prices=None):
+        self.cached_input_prices={k:_decimal(v) for k,v in (cached_input_prices or {}).items()}
         cny = _decimal(max_cny)
-        if cny > 10 or type(max_attempts) is not int or not 1 <= max_attempts <= 90:
+        if cny <= 0 or type(max_attempts) is not int or max_attempts < 1:
             raise ValueError("global_budget_exceeds_hard_cap")
         limits = dict(provider_limits or {})
-        if any(type(key) is not str or not key or type(limit) is not int or not 1 <= limit <= 30 for key, limit in limits.items()):
+        if any(type(key) is not str or not key or type(limit) is not int or limit < 1 for key, limit in limits.items()):
             raise ValueError("invalid_provider_budget_limit")
         self.store = _Store(path)
         with self.store.lock():
@@ -135,18 +141,23 @@ class Ledger:
                 state["limits"]["max_cny"] = str(min(cny, _decimal(state["limits"]["max_cny"])))
                 state["limits"]["max_attempts"] = min(max_attempts, state["limits"]["max_attempts"])
                 for provider, limit in limits.items():
-                    old = state["limits"]["provider_limits"].get(provider, 30)
+                    old = state["limits"]["provider_limits"].get(provider, state['limits']['max_attempts'])
                     state["limits"]["provider_limits"][provider] = min(limit, old)
+            state.setdefault('ledger_id',uuid.uuid4().hex)
             self.store.write(state)
+
+    @property
+    def identity(self):
+        with self.store.lock():return self._validate(self.store.read())['ledger_id']
 
     @staticmethod
     def _validate(state):
         try:
             limits = state["limits"]
             if (state["schema_version"] != "1" or state["kind"] != "http_ledger" or
-                type(limits["max_attempts"]) is not int or not 1 <= limits["max_attempts"] <= 90 or
-                _decimal(limits["max_cny"]) > 10 or type(limits["provider_limits"]) is not dict or
-                any(type(v) is not int or not 1 <= v <= 30 for v in limits["provider_limits"].values()) or
+                type(limits["max_attempts"]) is not int or limits["max_attempts"] < 1 or
+                _decimal(limits["max_cny"]) <= 0 or type(limits["provider_limits"]) is not dict or
+                any(type(v) is not int or v < 1 for v in limits["provider_limits"].values()) or
                 type(state["provider_pricing"]) is not dict or type(state["records"]) is not list):
                 raise ValueError()
             ids = set()
@@ -159,6 +170,8 @@ class Ledger:
                 ids.add(record["id"])
                 for key in ("input_price", "output_price", "reserved_cny", "charged_cny"):
                     _decimal(record[key])
+                if 'cached_input_price' in record and _decimal(record['cached_input_price'])>_decimal(record['input_price']):
+                    raise ValueError()
                 if record["accounting"] == "known" and _usage(record["usage"]) is None:
                     raise ValueError()
                 if record["accounting"] != "known" and record["usage"] is not None:
@@ -195,14 +208,18 @@ class Ledger:
         price_in, price_out = _decimal(input_price), _decimal(output_price)
         estimated = (prompt * price_in + output * price_out) / 1000000
         pricing = {"input_price": str(price_in), "output_price": str(price_out), "pricing_basis": pricing_basis}
+        if provider in self.cached_input_prices:
+            cache=self.cached_input_prices[provider]
+            if cache>price_in:raise ValueError('cached_price_exceeds_uncached')
+            pricing['cached_input_price']=str(cache)
         with self.store.lock():
             state = self._validate(self.store.read() or {})
             summary = self._summary(state)
             limits = state["limits"]
             used = summary["providers"].get(provider, {"attempts": 0, **{name: 0 for name in STAGES}})
             cost = sum((_decimal(record["charged_cny"]) for record in state["records"]), Decimal(0))
-            if (summary["attempts"] >= limits["max_attempts"] or used["attempts"] >= limits["provider_limits"].get(provider, 30) or
-                used[stage] >= STAGES[stage] or cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])):
+            if (summary["attempts"] >= limits["max_attempts"] or used["attempts"] >= limits["provider_limits"].get(provider, limits['max_attempts']) or
+                cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])):
                 raise BudgetError("http_budget_exhausted")
             existing = state["provider_pricing"].get(provider)
             if existing is not None and existing != pricing:
@@ -224,6 +241,10 @@ class Ledger:
         price_in, price_out = _decimal(input_price), _decimal(output_price)
         estimated = (prompt*price_in+output*price_out)/1000000
         pricing = {'input_price': str(price_in), 'output_price': str(price_out), 'pricing_basis': pricing_basis}
+        if provider in self.cached_input_prices:
+            cache=self.cached_input_prices[provider]
+            if cache>price_in:raise ValueError('cached_price_exceeds_uncached')
+            pricing['cached_input_price']=str(cache)
         with self.store.lock():
             state = self._validate(self.store.read() or {})
             summary = self._summary(state)
@@ -233,10 +254,8 @@ class Ledger:
             code = None
             if summary['attempts'] >= limits['max_attempts']:
                 code = 'global_http_limit_exhausted'
-            elif used['attempts'] >= limits['provider_limits'].get(provider, 30):
+            elif used['attempts'] >= limits['provider_limits'].get(provider, limits['max_attempts']):
                 code = 'provider_http_limit_exhausted'
-            elif used[stage] >= STAGES[stage]:
-                code = 'stage_http_limit_exhausted'
             elif cost >= _decimal(limits['max_cny']):
                 code = 'cost_budget_exhausted'
             elif cost+estimated > _decimal(limits['max_cny']):
@@ -267,7 +286,9 @@ class Ledger:
                 record["accounting"] = "unknown"
             else:
                 record["usage"], record["accounting"] = counts, "known"
-                cost = (counts["prompt_tokens"] * _decimal(record["input_price"]) +
+                cached=counts.get('cached_tokens',0) if 'cached_input_price' in record else 0
+                cost = ((counts["prompt_tokens"]-cached) * _decimal(record["input_price"]) +
+                        cached*_decimal(record.get('cached_input_price',record['input_price'])) +
                         counts["completion_tokens"] * _decimal(record["output_price"])) / 1000000
                 record["charged_cny"] = str(cost)
             self.store.write(state)
@@ -281,7 +302,7 @@ class Ledger:
 class CaseBudget:
     def __init__(self, seconds=600, token_limit=DEFAULT_CASE_TOKEN_LIMIT, max_calls=None, *, state_path=None,
                  clock=time.monotonic, wall_clock=time.time):
-        if (type(seconds) not in (int, float) or not 0 < seconds <= 600 or type(token_limit) is not int or
+        if (type(seconds) not in (int, float) or not 0 < seconds < float('inf') or type(token_limit) is not int or
             not 1 <= token_limit <= MAX_CASE_TOKEN_LIMIT or (max_calls is not None and (type(max_calls) is not int or max_calls < 1))):
             raise ValueError("invalid_case_budget")
         self.store = _Store(state_path) if state_path is not None else None
@@ -293,7 +314,7 @@ class CaseBudget:
         else:
             self.clock = clock
         now = self.clock()
-        initial = {"schema_version": "1", "kind": "case_budget", "started": now, "last_seen": now,
+        initial = {"schema_version": "1", "kind": "case_budget", "budget_id":uuid.uuid4().hex,"started": now, "last_seen": now,
                    "deadline": now + seconds, "seconds": seconds, "token_limit": token_limit,
                    "max_calls": max_calls, "records": []}
         if self.store:
@@ -311,16 +332,21 @@ class CaseBudget:
                     state["deadline"] = min(state["deadline"], state["started"] + seconds)
                     if max_calls is not None:
                         state["max_calls"] = min(max_calls, state["max_calls"] or max_calls)
+                state.setdefault('budget_id',uuid.uuid4().hex)
                 self.store.write(state)
         else:
             self.state = initial
+
+    @property
+    def identity(self):
+        with self._state() as state:return state['budget_id']
 
     @staticmethod
     def _validate(state):
         try:
             if (state["schema_version"] != "1" or state["kind"] != "case_budget" or type(state["records"]) is not list or
                 type(state["token_limit"]) is not int or not 1 <= state["token_limit"] <= MAX_CASE_TOKEN_LIMIT or
-                not 0 < state["seconds"] <= 600 or state["deadline"] > state["started"] + 600):
+                not 0 < state["seconds"] < float('inf') or state["deadline"] > state["started"] + state['seconds']):
                 raise ValueError()
             for key in ("started", "last_seen", "deadline"):
                 _decimal(state[key])

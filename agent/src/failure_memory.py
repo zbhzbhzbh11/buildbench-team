@@ -6,6 +6,19 @@ import re
 from .common import AgentError, digest, json_bytes
 
 
+def failure_category(receipt):
+    code=receipt.get('error_code') or receipt.get('error','')
+    if receipt.get('rejection_category')=='request' or code in {
+            'invalid_tool_parameters','invalid_edit_parameters','Unexpected edit field or missing reason',
+            'Unsupported source edit kind'}:
+        return 'request'
+    if code.startswith('model_') or code=='tool_unavailable':return 'service'
+    if 'stale' in code.lower() or 'changed before' in code.lower():return 'stale_source'
+    if 'inquiry' in code:return 'evidence_gap'
+    if receipt.get('rejection_category')=='policy':return 'policy'
+    return 'static_rejection'
+
+
 def edit_key(decision):
     fields={'edit':('expected_sha256','old_text','new_text'),
             'replace':('expected_sha256','content'),'create':('content',)}
@@ -33,6 +46,7 @@ class FailureMemory:
         self.hypotheses=[]
         self.reads_without_progress=0
         self.log_lines=set()
+        self.categories={}
 
     def guard_edit(self, decision):
         evidence=self._edit_evidence(decision)
@@ -57,13 +71,18 @@ class FailureMemory:
             raise AgentError('reasoning_judgment_requires_observed_evidence')
         record=deepcopy(data)
         record.update(judgment='model_reported',stale=False)
-        self.hypotheses=(self.hypotheses+[record])[-12:]
+        self.hypotheses.append(record)
         return {'recorded':True,'root_cause_verified':False}
 
     def invalidate(self, paths):
         for record in self.hypotheses:
             if any(ref.get('path') in paths for ref in record.get('evidence',[])):
                 record['stale']=True
+
+    def sync_visible(self,observed):
+        """Rejected-edit recovery is relative to evidence visible this request."""
+        self.ranges={(path,record['sha256']):[tuple(r) for r in record['ranges']]
+                     for path,record in observed.items()}
 
     def _observe_range(self,path,version,start,end):
         if end<=start:return False
@@ -98,9 +117,13 @@ class FailureMemory:
         if novel:
             self.epoch+=1
             self.reads_without_progress=0
-        elif name in ('read_file','read_context','search_text','search_log','read_log_window'):
+        elif name in ('read_file','read_context','read_lines','search_text','search_log','read_log_window'):
             self.reads_without_progress+=1
-        if name=='apply_edits' and not receipt.get('ok') and receipt.get('error')!='tool_unavailable':
+        if not receipt.get('ok'):
+            category=failure_category(receipt)
+            self.categories[category]=self.categories.get(category,0)+1
+        if (name=='apply_edits' and not receipt.get('ok')
+                and failure_category(receipt) not in ('request','service','stale_source','evidence_gap')):
             key=edit_key(decision)
             if key not in self.failures and len(self.failures)>=64:self.failures.pop(next(iter(self.failures)))
             group=self.failures.setdefault(key,{})
@@ -113,7 +136,22 @@ class FailureMemory:
 
     def snapshot(self):
         return {'evidence_epoch':self.epoch,'root_cause_verified':False,
-                'hypotheses':deepcopy(self.hypotheses),'reads_without_new_evidence':self.reads_without_progress,
+                'failure_categories':dict(self.categories),
+                'hypotheses':deepcopy(self.hypotheses[-12:]),'hypotheses_total':len(self.hypotheses),
+                'reads_without_new_evidence':self.reads_without_progress,
                 'recent_failures':[{'edit_id':key,**state} for key,group in self.failures.items()
                                    for state in group.values()][-8:],
                 'guidance':'Follow the next discriminating source definition; repeated wording is not evidence. Stale judgments need rechecking.'}
+
+    def export(self):
+        return {'epoch':self.epoch,'ranges':[{'path':p,'sha256':v,'ranges':r} for (p,v),r in self.ranges.items()],
+            'failures':self.failures,'hypotheses':self.hypotheses,'reads_without_progress':self.reads_without_progress,
+            'log_lines':sorted(self.log_lines),'categories':self.categories}
+
+    @classmethod
+    def restore(cls,data):
+        memory=cls();memory.epoch=data['epoch'];memory.failures=data['failures']
+        memory.ranges={(x['path'],x['sha256']):x['ranges'] for x in data['ranges']}
+        memory.hypotheses=data['hypotheses'];memory.reads_without_progress=data['reads_without_progress']
+        memory.log_lines=set(data['log_lines']);memory.categories=data['categories']
+        return memory

@@ -12,10 +12,11 @@ import re
 import stat
 import time
 import uuid
+from copy import deepcopy
 from pathlib import Path
 
 from .candidate import CandidateStore, checked_target
-from .common import AgentError, atomic_write, digest, write_json
+from .common import AgentError, atomic_write, digest, write_json, strict_json
 from .edit_plan import LocalEditError, prepare_local_edit_group
 from .policy_guard import (MAX_FILE_BYTES, MAX_FILES, MAX_TREE_BYTES, checked_file, checked_source_file, editable,
                            inventory, no_links, read_text, relative_path, reject_test_weakening, source_alias)
@@ -69,12 +70,19 @@ class SourceTools:
         if not self.repo.is_dir():
             raise AgentError("Missing source directory")
         self.prefix = getattr(workspace, "prefix", "")
+        self.patch_policy=deepcopy(getattr(workspace,'patch_policy',None))
+        self.manifest_sha256=getattr(workspace,'manifest_sha256',None)
         if self.prefix:
             relative_path(self.prefix)
         self.output = no_links(Path(output))
         if self.output.is_relative_to(self.repo) or self.repo.is_relative_to(self.output):
             raise AgentError("Audit state must be outside source directory")
         self.output.mkdir(parents=True, exist_ok=True)
+        policy_path=no_links(self.output/'write-policy.json')
+        if policy_path.exists():
+            if strict_json(policy_path.read_text(encoding='utf-8'))!={'patch_policy':self.patch_policy}:
+                raise AgentError('Patch policy changed since source state initialization')
+        else:write_json(policy_path,{'patch_policy':self.patch_policy})
         self.store = CandidateStore(self.repo, self.output, self.prefix)
         # Policy evidence comes from immutable original blobs, including after
         # restart. Internal reads for classification grant no edit observation.
@@ -108,6 +116,11 @@ class SourceTools:
         if self.prefix and not path.startswith(self.prefix + "/"):
             raise self._path_error("Source path is outside allowed prefix", "source_path_outside_prefix", field, "policy")
         if writing:
+            if self.manifest_sha256 is not None and digest(checked_file(self.repo,'manifest.json').read_bytes())!=self.manifest_sha256:
+                raise AgentError('Manifest changed after workspace initialization')
+            from .patch_policy import permits
+            if not permits(self.patch_policy,self._relative(path,field).as_posix()):
+                raise self._path_error('Patch policy forbids this write','patch_policy_write_forbidden',field,'policy')
             try:
                 editable(path, self.prefix)
             except AgentError as exc:
@@ -210,6 +223,81 @@ class SourceTools:
                 'content':text[start:end],'total':len(text),'complete':start==0 and end==len(text),
                 'observed_ranges':[list(item) for item in self._observed[path]['ranges']]}
 
+    def read_lines(self,path,start=1,count=80):
+        self._ready()
+        integer(start,'start',1);integer(count,'count',1,1000)
+        _,text,_=self._text(path)
+        rows=text.splitlines(keepends=True)
+        if start>max(1,len(rows)):raise AgentError('source_line_out_of_range')
+        left=sum(map(len,rows[:start-1]))
+        wanted=''.join(rows[start-1:start-1+count])
+        result=self.read_file(path,left,min(MAX_PAGE_CHARS,max(1,len(wanted))))
+        shown=result['content'];partial=len(shown)<len(wanted)
+        end_line=start-1+len(shown.splitlines())
+        return {**result,'line_start':start,'line_end':end_line,'line_truncated':partial,
+            'next_line':end_line if partial else end_line+1 if end_line<len(rows) else None,
+            'guidance':'If a physical line is truncated, continue using read_file next_offset.'}
+
+    def locate_source(self,reference,offset=0,limit=20):
+        from .source_navigation import resolve_reference
+        return resolve_reference(reference,sorted(inventory(self.repo,self.prefix)),offset,limit)
+
+    def _documents(self,paths=None,build_only=False,errors=None):
+        from .build_contracts import relevant
+        names=sorted(inventory(self.repo,self.prefix)) if paths is None else paths
+        documents={}
+        for path in names:
+            if build_only and not relevant(path):continue
+            try:documents[path]=self._text(path)[1]
+            except (AgentError,UnicodeError,OSError):
+                if errors is not None:errors.append({'kind':'unreadable_source','path':path,
+                    'reason':'Source could not be analyzed; inspect format, size, links and permissions. No read authority granted.'})
+        return documents
+
+    def inspect_build(self,metadata=None,paths=None,offset=0,limit=20):
+        from .build_contracts import compare_documents
+        from .source_navigation import page
+        if paths is not None and (not isinstance(paths,list) or any(not isinstance(p,str) for p in paths)):
+            raise AgentError('invalid_build_paths')
+        errors=[]
+        documents=self._documents(paths,build_only=True,errors=errors)
+        before={}
+        for path in documents:
+            try:before[path]=self.store.baseline_content(path).decode('utf-8')
+            except (AgentError,KeyError,UnicodeError):pass
+        result=compare_documents(before,documents,metadata or {})
+        result['warnings']+=errors
+        result.update(scan_complete=not errors,unreadable_files=len(errors),
+                      scan_scope='recognized build/packaging files only')
+        return page(result,
+            ['dependencies','commands','build_systems','generator_references','warnings'],offset,limit)
+
+    def inspect_impact(self,offset=0,limit=20):
+        from .patch_impact import analyze_impact
+        from .source_navigation import page
+        changes={}
+        for path in self.candidate()['modified_paths']:
+            try:
+                original=self.store.baseline_content(path).decode('utf-8') if path in self.store.baseline else ''
+                changes[path]=(original,self._text(path)[1])
+            except (AgentError,UnicodeError):continue
+        errors=[]
+        result=analyze_impact(changes,self._documents(errors=errors))
+        result.update(scan_complete=not errors,unreadable_files=len(errors),warnings=errors)
+        return page(result,['related_sites','warnings'],offset,limit)
+
+    def inspect_relations(self,query,relation='all',offset=0,limit=20):
+        from .source_relations import analyze_relations, TEMPLATES
+        from .source_navigation import page
+        paths=sorted(inventory(self.repo,self.prefix))
+        names=[p for p in paths if Path(p).suffix.lower() in TEXT_SUFFIXES | TEMPLATES
+               or Path(p).name.lower() in TEXT_NAMES or not Path(p).suffix]
+        errors=[];documents=self._documents(names,errors=errors)
+        result=analyze_relations(query,documents,paths,relation)
+        result.update(scan_complete=not errors,unreadable_files=len(errors),warnings=errors,
+            excluded_nontext_paths=len(paths)-len(names),scan_scope='recognized text files and extensionless files; lexical analysis only')
+        return page(result,['sites','artifact_paths','warnings'],offset,limit)
+
     def validate_citations(self, citations):
         if not isinstance(citations,list) or len(citations)>8:
             raise AgentError('invalid_reasoning_evidence')
@@ -288,8 +376,15 @@ class SourceTools:
                 allowed |= {"content", "executable"}
             else:
                 raise AgentError("Unsupported source edit kind")
-            if set(edit) - allowed or not isinstance(edit.get("reason"), str) or not edit["reason"].strip() or len(edit["reason"]) > 4096:
-                raise AgentError("Unexpected edit field or missing reason")
+            required={'kind','path','reason'} | ({'old_text','new_text'} if kind=='edit' else {'content'})
+            missing=sorted(required-set(edit))
+            if missing or set(edit)-allowed or not isinstance(edit.get("reason"), str) or not edit["reason"].strip() or len(edit["reason"]) > 4096:
+                error=AgentError("Unexpected edit field or missing reason")
+                error.refusal={'error_code':'invalid_edit_parameters','field':'edits[]',
+                    'required_fields':missing or ['reason'],'allowed_fields':sorted(allowed),
+                    'rejection_category':'request','retryable':True,
+                    'suggested_next_action':'Correct fields for this edit kind. replace/create need content; edit needs old_text/new_text. No modification was applied.'}
+                raise error
             path = edit.get("path")
             self._path(path, writing=True)
             if path in groups and (kind != 'edit' or groups[path][0]['kind'] != 'edit'):
@@ -336,7 +431,7 @@ class SourceTools:
             except UnicodeEncodeError as exc:
                 raise AgentError("Source must encode as UTF-8") from exc
             if len(after) > MAX_FILE_BYTES:
-                raise AgentError("Source exceeds 1 MiB text limit")
+                raise AgentError("Source exceeds configured source text limit")
             if after == before:
                 raise AgentError("Edit must change source content")
             if "\r\n" in old and re.search(r"(?<!\r)\n", content):

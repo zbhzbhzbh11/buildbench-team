@@ -19,25 +19,25 @@ class EffectiveRequestTests(unittest.TestCase):
         self.assertEqual(len(provider.bodies),14)
         self.assertEqual(ledger.summary()['attempts'],14)
 
-    def test_stage_accepts_twenty_four_but_not_twenty_five(self):
+    def test_explicit_total_limit_controls_stage_without_hidden_twenty_four_cap(self):
         from src.budget import Ledger
-        ledger=Ledger(self.root/'stage-cap.json',max_cny=1)
-        for _ in range(24):
+        ledger=Ledger(self.root/'stage-cap.json',max_cny=1,max_attempts=35)
+        for _ in range(35):
             ident=ledger.reserve('deepseek','case1',1,1,2,8,'offline fixture')
             ledger.settle(ident,{'prompt_tokens':1,'completion_tokens':1})
         self.assertEqual(ledger.preview('deepseek','case1',1,1,2,8,'offline fixture')['code'],
-                         'stage_http_limit_exhausted')
+                         'global_http_limit_exhausted')
         with self.assertRaises(BudgetError):
             ledger.reserve('deepseek','case1',1,1,2,8,'offline fixture')
-        self.assertEqual(ledger.summary()['attempts'],24)
+        self.assertEqual(ledger.summary()['attempts'],35)
 
 class ProfileTests(unittest.TestCase):
-    def test_default_profile_has_twenty_four_requests(self):
+    def test_default_profile_supports_extended_repairs_with_same_money_budget(self):
         with patch.dict(os.environ, {'BB_AGENT_ALLOW_NETWORK':'1','BB_AGENT_PROVIDER':'deepseek',
             'DEEPSEEK_API_KEY':'synthetic','BB_AGENT_INPUT_CNY_PER_M':'2',
             'BB_AGENT_OUTPUT_CNY_PER_M':'8','BB_AGENT_PRICING_BASIS':'offline'}, clear=True):
             config = RuntimeConfig.from_env()
-        self.assertEqual(config.max_attempts,24)
+        self.assertEqual(config.max_attempts,120)
         self.assertEqual(config.max_cny,1)
 
     def test_reserve_reports_call_limit_separately(self):

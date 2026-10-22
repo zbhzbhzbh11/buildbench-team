@@ -5,7 +5,7 @@ mechanically flagged. Changed entries still need ABI/semantic judgment.
 """
 import re
 from pathlib import PurePosixPath
-from .log_analyzer import lines, rank
+from .log_analyzer import lines, rank, failure_kind
 from .common import AgentError
 
 
@@ -15,26 +15,24 @@ class ErrorCoverage:
         self.truncated=False
         seen={}
         for number,text in lines(path):
-            if '[line truncated]' in text:self.truncated=True
             missing=re.search(r'#MISSING:[^#\n]*#\s+(\S+@\S+)',text)
             if missing:
                 kind,key='missing_symbol',missing[1]
             elif rank(text,'unknown')>=85:
-                kind,key='diagnostic',text.strip()[:800]
+                kind,key=failure_kind(text),text.strip()[:800]
             else:continue
             identity=(kind,key)
             if identity in seen:
                 if len(seen[identity]['log_lines'])<20:seen[identity]['log_lines'].append(number)
-                continue
-            if len(self.items)>=128:
-                self.truncated=True
                 continue
             item={'id':'E'+str(len(self.items)+1),'kind':kind,'key':key,'log_lines':[number]}
             if '[line truncated]' in text:self.truncated=True
             seen[identity]=item
             self.items.append(item)
 
-    def audit(self,tools):
+    def audit(self,tools,offset=0,limit=128):
+        if type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=1024:
+            raise AgentError('invalid_error_page')
         modified=tools.candidate()['modified_paths']
         is_symbols=lambda path:bool(re.search(r'\.symbols(?:\.[A-Za-z0-9_-]+)?$',PurePosixPath(path).name))
         def document(path):
@@ -78,6 +76,10 @@ class ErrorCoverage:
                 elif matches and any(not x['unchanged'] for x in matches):
                     item['status']='changed_requires_review'
             items.append(item)
-        return {'items':items,'truncated':self.truncated,'repair_verified':False,
+        return {'items':items[offset:offset+limit],'total':len(items),'offset':offset,
+                'next_offset':offset+limit if offset+limit<len(items) else None,
+                'page_complete':offset+limit>=len(items),
+                'truncated':self.truncated or offset+limit<len(items),
+                'evidence_truncated':self.truncated,'repair_verified':False,
                 'unchanged_required':[item['id'] for item in items if item['status']=='unchanged_required'],
                 'scope':'initial-log static obligations; changed metadata is not proof of valid repair'}

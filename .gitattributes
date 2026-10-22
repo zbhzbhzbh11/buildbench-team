@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the verified Agent submission snapshot.
+agent/** -text

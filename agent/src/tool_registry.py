@@ -48,11 +48,13 @@ def diagnosis_schema():
         ['stage','log_lines','hypothesis','supporting_evidence','opposing_evidence','missing_information','next_step'])
 
 
-def specs():
+def specs(*,typed_edits=False):
     string = {'type':'string'}
     integer = {'type':'integer'}
     strings = {'type':'array', 'items':string}
-    edit = obj({'kind':choices(['replace','edit','create']), 'path':string,
+    # Legacy workflow controller is retained only for comparison/regression.
+    # The formal autonomous entrypoint opts into discriminated alternatives.
+    edit = edit_schema() if typed_edits else obj({'kind':choices(['replace','edit','create']), 'path':string,
         'reason':string, 'expected_sha256':string, 'content':string, 'old_text':string,
         'new_text':string, 'executable':{'type':'boolean'}}, ['kind','path','reason'])
     diagnosis = diagnosis_schema()
@@ -76,3 +78,16 @@ def specs():
         ('finish', 'ALONE: candidate summary/missing evidence; target build unverified.',
              obj({'message':string}))]
     return [{'name':name,'description':description,'parameters':schema} for name,description,schema in definitions]
+
+
+def edit_schema():
+    """Discriminated alternatives: no ambiguous shared optional field bag."""
+    text={'type':'string'}
+    common={'path':text,'reason':{'type':'string','minLength':1,'maxLength':4096}}
+    variants=[]
+    for kind, fields, required in (
+        ('edit',{'expected_sha256':text,'old_text':text,'new_text':text},['old_text','new_text']),
+        ('replace',{'expected_sha256':text,'content':text},['content']),
+        ('create',{'content':text,'executable':{'type':'boolean'}},['content'])):
+        variants.append(obj({'kind':{'const':kind},**common,**fields},['kind','path','reason',*required]))
+    return {'anyOf':variants}

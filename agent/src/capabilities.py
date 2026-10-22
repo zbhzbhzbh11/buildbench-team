@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urlsplit, urlunsplit
 
 
-PROVIDERS = ("openai", "deepseek", "longcat")
+PROVIDERS = ("openai", "deepseek", "longcat", "organizer")
 
 
 def endpoint(base, provider, protocol):
@@ -21,9 +21,11 @@ def endpoint(base, provider, protocol):
     except (ValueError, TypeError):
         raise ValueError("invalid_provider_url") from None
     if (not url.hostname or url.username or url.password or url.query or url.fragment or
-        (url.scheme != "https" and not (url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1", "::1")))):
+        (url.scheme != "https" and not (url.scheme == "http" and (provider=='organizer' or url.hostname in ("localhost", "127.0.0.1", "::1"))))):
         raise ValueError("invalid_provider_url")
     path = url.path.rstrip("/")
+    if provider=='organizer' and (protocol!='chat_completions' or not path.endswith('/v1')):
+        raise ValueError('invalid_hosted_protocol_or_base')
     if path.endswith(("/responses", "/chat/completions")) or "/v1/v1" in path:
         raise ValueError("base_url_must_not_include_operation")
     if provider == "openai" and not path:
@@ -47,7 +49,7 @@ class Capabilities:
     def __post_init__(self):
         if (self.provider not in PROVIDERS or self.protocol not in ("responses", "chat_completions") or
             self.mode not in ("native", "json") or not isinstance(self.model, str) or not self.model.strip() or
-            type(self.timeout) is not int or not 1 <= self.timeout <= 60 or
+            type(self.timeout) is not int or not 1 <= self.timeout <= (600 if self.provider=='organizer' else 60) or
             type(self.output_limit) is not int or not 1 <= self.output_limit <= 16000 or type(self.parameters) is not dict):
             raise ValueError("invalid_provider_config")
         if self.protocol == "responses" and self.provider not in ("openai", "deepseek"):
@@ -59,8 +61,8 @@ class Capabilities:
             raise ValueError("invalid_extra_body")
         self.parameters.update(extra)
         self.output_parameter = self.parameters.pop("output_parameter", "max_output_tokens" if self.protocol == "responses" else
-                                                    "max_completion_tokens" if self.provider == "openai" else "max_tokens")
-        allowed_output = {"max_output_tokens"} if self.protocol == "responses" else {"max_completion_tokens"} if self.provider == "openai" else {"max_tokens"}
+                                                    "max_completion_tokens" if self.provider in ("openai","organizer") else "max_tokens")
+        allowed_output = {"max_output_tokens"} if self.protocol == "responses" else {"max_completion_tokens"} if self.provider in ("openai","organizer") else {"max_tokens"}
         if self.output_parameter not in allowed_output:
             raise ValueError("unsupported_output_parameter")
         self.strict = self.parameters.pop("strict", False)
@@ -85,7 +87,7 @@ class Capabilities:
                 raise ValueError("invalid_reasoning_parameter")
         if "reasoning_effort" in self.parameters and self.parameters["reasoning_effort"] not in ("high", "max"):
             raise ValueError("invalid_reasoning_effort")
-        self.history_fields = ("reasoning_content",) if self.provider == "deepseek" else ()
+        self.history_fields = ("reasoning_content",) if self.provider in ("deepseek","organizer") else ()
         self.reasoning_reservation = 0
 
     def public(self):

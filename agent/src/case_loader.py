@@ -7,7 +7,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
-from .common import AgentError, strict_json, write_json
+from .common import AgentError, strict_json, write_json, digest
 from .policy_guard import checked_file, checked_source_file, inventory, no_links, read_text
 
 MARKER = "development-workspace.json"
@@ -22,6 +22,8 @@ class Workspace:
     baseline: dict
     prefix: str
     development: bool
+    patch_policy: dict | None = None
+    manifest_sha256: str | None = None
 
     @classmethod
     def load(cls, root: Path, development: bool = True) -> "Workspace":
@@ -55,7 +57,19 @@ class Workspace:
                 if not isinstance(task, dict):
                     raise AgentError("Task metadata must be an object")
                 metadata = {**task, **metadata}
-        return cls(root, repo, log, metadata, baseline, prefix, development)
+        patch_policy=None
+        manifest_sha256=None
+        manifest=repo/'manifest.json'
+        if not development and (manifest.exists() or manifest.is_symlink()):
+            from .patch_policy import validate_policy
+            raw,text=read_text(repo,'manifest.json')
+            manifest_sha256=digest(raw)
+            data=strict_json(text)
+            if not isinstance(data,dict):raise AgentError('Invalid workspace manifest')
+            patch_policy=validate_policy(data.get('patch_policy'))
+            metadata={**metadata,'build':data.get('build',{}),'package_type':data.get('package_type'),
+                      'patch_policy':patch_policy,'workspace_layout':'starter_kit_task'}
+        return cls(root, repo, log, metadata, baseline, prefix, development,patch_policy,manifest_sha256)
 
     def output_run(self) -> Path:
         output = no_links(self.root / "output")

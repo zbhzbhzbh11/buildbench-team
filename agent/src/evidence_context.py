@@ -1,0 +1,183 @@
+"""Versioned evidence projection; full audit is kept by the controller.
+
+Projection is deterministic, not an LLM summary. Native call/output groups are
+indivisible. Omitted source must be reread before it can authorize an edit.
+"""
+from copy import deepcopy
+import json
+from .common import AgentError, json_bytes
+
+
+class EvidenceContext:
+    def __init__(self,initial):
+        self.initial=deepcopy(initial)
+        self.sources={};self.logs={};self.groups=[];self.findings={}
+        self.focus={};self.candidate={}
+        self.rebuilds=0;self.active=False
+        for receipt in initial.get('log_windows',[]):self.observe('read_log_window',receipt)
+
+    def invalidate(self,paths):
+        for key in list(self.sources):
+            if key[0] in paths:del self.sources[key]
+        for path in paths:self.focus.pop(path,None)
+        for name in ('inspect_build','inspect_errors','inspect_impact','inspect_relations'):
+            self.findings.pop(name,None)
+
+    def set_candidate(self,candidate):
+        self.candidate=deepcopy(candidate)
+
+    def observe(self,name,receipt):
+        if receipt.get('ok') is False:return
+        refs=receipt.get('matches',[]) if name=='search_text' else [receipt]
+        for ref in refs:
+            text=ref.get('content',ref.get('text') if name=='search_text' else None)
+            if not isinstance(text,str) or not ref.get('path') or not ref.get('sha256'):continue
+            path,version=ref['path'],ref['sha256'];start=ref.get('offset',0)
+            if type(start) is not int or start<0:continue
+            self.focus[path]=(version,start,len(text))
+            for key in list(self.sources):
+                if key[0]==path and key[1]!=version:del self.sources[key]
+            key=(path,version)
+            pieces=self.sources.pop(key,[])+[(start,text)]
+            merged=[]
+            for left,content in sorted(pieces):
+                if merged and left<=merged[-1][0]+len(merged[-1][1]):
+                    old_start,old_text=merged[-1];overlap=old_start+len(old_text)-left
+                    if old_text[left-old_start:left-old_start+min(overlap,len(content))]!=content[:min(overlap,len(content))]:
+                        raise AgentError('inconsistent_source_evidence')
+                    merged[-1]=(old_start,old_text+content[max(0,overlap):])
+                else:merged.append((left,content))
+            self.sources[key]=merged
+        if name in ('search_log','read_log_window'):
+            import re
+            rows=receipt.get('lines',[])
+            if name=='read_log_window':
+                rows=[]
+                for line in receipt.get('text','').splitlines():
+                    m=re.match(r'^(\d+): (.*)',line)
+                    if m:rows.append({'line':int(m[1]),'text':m[2],
+                                      'truncated':m[2].endswith(' [line truncated]')})
+            for row in rows:
+                if type(row.get('line')) is int:self.logs[row['line']]=deepcopy(row)
+        if name in ('inspect_errors','inspect_build','inspect_impact','inspect_relations'):
+            self.findings[name]=deepcopy(receipt)
+
+    def append_group(self,items,receipts):
+        if items:self.groups.append({'items':deepcopy(items),'receipts':deepcopy(receipts)})
+
+    def project(self,byte_limit,recent_groups=2):
+        self.active=True;self.rebuilds+=1
+        initial={k:deepcopy(v) for k,v in self.initial.items() if k not in ('log_windows','source_listing')}
+        initial['evidence_mode']='versioned_projection'
+        initial['source_evidence']=[];initial['log_evidence']=[];initial['recent_findings']={}
+        initial['candidate_state']={k:self.candidate[k] for k in ('candidate_sha256','verification_status') if k in self.candidate}
+        modified=self.candidate.get('modified_paths',[])
+        initial['candidate_state'].update(modified_paths=modified[:40],modified_paths_total=len(modified),
+            modified_paths_omitted=max(0,len(modified)-40),target_build='unverified')
+        initial['limitations']=['Omitted raw evidence remains in the audit, not in this request.',
+            'Read omitted/current source before editing. Locations and analysis scans grant no edit authority.',
+            'Facts are observations; model hypotheses and static checks are not build verification.']
+        history=[{'role':'user','content':json.dumps(initial,ensure_ascii=False)}]
+        selected=[];visible=[]
+        def size():
+            history[0]['content']=json.dumps(initial,ensure_ascii=False)
+            return len(json_bytes(history+selected))
+        # Keep complete latest native groups or none, never orphan outputs.
+        groups=self.groups[-recent_groups:] if recent_groups else []
+        for group in reversed(groups):
+            items=group['items']
+            proposed=items+selected
+            if len(json_bytes(history+proposed))<byte_limit//2:
+                selected=proposed
+                for ref in group['receipts']:
+                    if ref.get('ok') is not False:
+                        visible.extend(self._receipt_sources(ref))
+        # Estimate serialized contribution conservatively, then measure the
+        # finished request exactly in the controller. Avoid O(n * context) JSON
+        # serialization for thousands of observed log lines.
+        used=size();fragments=0
+        def include(container,value):
+            nonlocal used
+            cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
+            if used+cost+256>byte_limit:return False
+            container.append(value);used+=cost;return True
+        chunk=max(128,min(8192,byte_limit//8))
+        for (path,version),pieces in reversed(list(self.sources.items())):
+            parts=[(left+i,text[i:i+chunk]) for left,text in pieces for i in range(0,len(text),chunk)]
+            fragments+=len(parts)
+            anchor=self.focus.get(path,(version,0,0))[1]
+            for offset,text in sorted(parts,key=lambda p:abs(p[0]-anchor)):
+                ref={'path':path,'sha256':version,'offset':offset,'end_offset':offset+len(text),'content':text}
+                if include(initial['source_evidence'],ref):visible.append(ref)
+        for row in reversed(list(self.logs.values())):
+            include(initial['log_evidence'],row)
+        initial['log_evidence'].sort(key=lambda x:x['line'])
+        facts={**self.findings,'candidate_diff':{'diff':self.candidate.get('diff','')[:16000],
+            'diff_truncated':len(self.candidate.get('diff',''))>16000}}
+        for name,value in facts.items():
+            if include([],value):initial['recent_findings'][name]=value
+        initial['omitted_source_ranges']=fragments-len(initial['source_evidence'])
+        initial['omitted_log_lines']=len(self.logs)-len(initial['log_evidence'])
+        size()
+        return history+selected,visible,{'rebuilds':self.rebuilds,'body_history_bytes':len(json_bytes(history+selected)),
+            'source_ranges':len(initial['source_evidence']),'omitted_source_ranges':initial['omitted_source_ranges'],
+            'omitted_log_lines':initial['omitted_log_lines'],'recent_groups':len(selected)}
+
+    @staticmethod
+    def _receipt_sources(receipt):
+        result=[]
+        # search_text returns match records, while read_context uses the same
+        # field for a scalar hit count. The context receipt itself still carries
+        # the exact observed source; a count never grants extra read authority.
+        matches=receipt.get('matches',[])
+        refs=[receipt]+(matches if isinstance(matches,list) else [])
+        for ref in refs:
+            if not isinstance(ref,dict) or ref.get('ok') is False:continue
+            text=ref.get('content',ref.get('text'))
+            if ref.get('path') and ref.get('sha256') and type(ref.get('offset')) is int and isinstance(text,str):
+                result.append({**ref,'content':text})
+        return result
+
+    def restrict_observations(self,tools,visible):
+        tools._observed={}
+        for ref in visible:
+            try:
+                _,text,version=tools._text(ref['path'])
+                offset=ref['offset'];content=ref['content']
+                if version==ref['sha256'] and text[offset:offset+len(content)]==content:
+                    tools._observe(ref['path'],version,offset,offset+len(content))
+            except (AgentError,OSError,ValueError):continue
+
+    @staticmethod
+    def visible_log_lines(history):
+        import re
+        visible=set()
+        for item in history:
+            if item.get('role')=='user':raw=item.get('content')
+            elif item.get('type')=='function_call_output':raw=item.get('output')
+            elif item.get('role')=='tool':raw=item.get('content')
+            else:continue
+            try:data=json.loads(raw)
+            except (TypeError,ValueError):continue
+            if not isinstance(data,dict):continue
+            for row in [*data.get('log_evidence',[]),*data.get('lines',[])]:
+                if isinstance(row,dict) and type(row.get('line')) is int and not row.get('truncated'):
+                    visible.add(row['line'])
+            for row in data.get('text','').splitlines():
+                match=re.match(r'^(\d+): ',row)
+                if match and not row.endswith(' [line truncated]'):visible.add(int(match[1]))
+        return visible
+
+    def export(self):
+        return {'initial':self.initial,'sources':[{'path':p,'sha256':v,'pieces':pieces} for (p,v),pieces in self.sources.items()],
+            'logs':list(self.logs.values()),'groups':self.groups,'findings':self.findings,'rebuilds':self.rebuilds,
+            'candidate':self.candidate,'focus':self.focus}
+
+    @classmethod
+    def restore(cls,data):
+        context=cls(data['initial'])
+        context.sources={(x['path'],x['sha256']):[tuple(p) for p in x['pieces']] for x in data['sources']}
+        context.logs={x['line']:x for x in data['logs']};context.groups=data['groups']
+        context.findings=data['findings'];context.rebuilds=data['rebuilds'];context.active=True
+        context.candidate=data.get('candidate',{});context.focus=data.get('focus',{})
+        return context

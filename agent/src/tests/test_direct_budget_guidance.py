@@ -102,7 +102,7 @@ class DirectBudgetGuidanceTests(unittest.TestCase):
         self.assertEqual(ledger.summary()['attempts'], 0)
         self.assertEqual(report['case_budget']['attempts'], 0)
         self.assertEqual(report['termination']['code'], 'next_request_reservation_insufficient')
-        self.assertLessEqual(len(prepared), 3)
+        self.assertTrue(prepared)  # Multiple local compaction previews never send or charge HTTP.
         self.assertGreater(report['requests'][0]['reserved_tokens'], 10)
 
     def test_unstable_preparation_uses_explicit_lower_bound_and_actual_sent_body_accounting(self):
