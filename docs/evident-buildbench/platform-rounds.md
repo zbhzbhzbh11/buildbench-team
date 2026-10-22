@@ -64,3 +64,8 @@ Smoke 必须是受测 ZIP 自己的模型接入、Agent 执行、最终构建三
 付费前还必须成功完成一次已有失败任务日志的下载、读取及任务/Case/上传候选身份归档核验。
 日志缺失、无法诊断的截断或仅环境错误均不能自动续轮。代码与本地 synthetic fixture 测试
 不能代替官网资格。不确认最终版本，不替换稳定基线。
+
+
+## 开发实验统计说明（2026-10-22修订）
+
+统计按[官网评分规则](https://matrix.cstcloud.cn/build-bench/rules.html?lang=zh#evaluation-scoring)第5.1、5.2、5.4节区分开发验证、正式评分与本地审查。详见[当前统计修订](platform-rounds-statistics-revision-20261022.md)。旧运行时quality_pending还包含未修改通过，不能把它直接算作本地质量不通过或正式no_fix。新离线统计按最初原始源码到当前候选的累计差异重新审查；历史标记保留，但已实际消除的问题不永久继承。冻结Agent与执行控制器未因本次统计修订改变。

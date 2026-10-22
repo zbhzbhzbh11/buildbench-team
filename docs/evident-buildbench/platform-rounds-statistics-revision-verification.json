@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "scope": "statistics_only",
+  "frozen_agent_changed": false,
+  "frozen_execution_host_commit": "d743b5f68e55632ae653736a2e5aea6fb0202b13",
+  "protected_files_unchanged": true,
+  "rounds_state_unchanged": true,
+  "ledger_unchanged": true,
+  "cases": 24,
+  "actual_case_rounds_verified": 35,
+  "reporting_unit_tests_passed": 13,
+  "experiment_runs_started": 0,
+  "model_calls_started": 0,
+  "official_task_actions": 0,
+  "rules_sha256": "5c2a729100819afd0bbcb7ba3b8ee08e2d2714abb9606f57276893db3b0bac2c",
+  "report_sha256": "54a2fb4d223dc8b7275be2d04d79feeae99aba72c0f1f63d43764e4931e42e3a",
+  "statistics_code_sha256": "2f52a9655074424b9a33ef328df21fb167b3bf715b75595eb99b43cf5185e871",
+  "case_audit_count": 35,
+  "test_log_sha256": "eff219de4b4614930b096d793e71573e4d6dad17ee1f11e79a0dcf9a2a3c88f7",
+  "evidence_checks_passed": true,
+  "partition_checks_passed": true,
+  "requested_round3_not_run_cases": 24
+}
