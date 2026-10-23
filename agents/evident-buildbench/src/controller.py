@@ -163,6 +163,13 @@ class AutoRepairClient:
             return run_managed(self)
         status='round_limit';reason='tool_round_limit';stop=False
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
+        if self.context.input_format=='task.json':
+            prompt+=('\nThis run uses the official task.json interface. Package format and architectures '
+                     'are not specified by that input; unspecified is not an architecture. Identify them '
+                     'from the actual worktree, manifest and initial failure log. The earlier Debian-specific '
+                     'guidance applies only when Debian packaging is actually present. RPM .spec files are '
+                     'valid repair targets when supported by the evidence. Paths remain relative to the '
+                     'package worktree, including any input/ subtree. Never invent missing metadata.\n')
         attempts=self.max_builds if self.context.mode=='development' else 1
         for attempt in range(1,attempts+1):
             if self.managed_feedback:

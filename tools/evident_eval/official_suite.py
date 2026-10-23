@@ -1,5 +1,6 @@
 """准备与串行执行固定官方十例；默认不执行模型或构建。"""
 import argparse
+import contextlib
 import csv
 import hashlib
 import json
@@ -11,9 +12,11 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.parse
 import zipfile
 from .source import sha, save, inventory
 from . import official
+from .model_config import local_settings, bb_environment, model_credential, stdin_credential, local_chat_ready
 from .official_feedback import run_feedback_episode as _run_feedback_episode
 
 
@@ -34,13 +37,41 @@ def feedback_entry_ready(run,config):
 def model_settings(config):
     identities={'novacode':('gpt-5.6-luna','https://ai.novacode.top/v1/responses'),
                 'deepseek':('deepseek-flash','https://api.deepseek.com/responses')}
+    # Historical frozen batches without a provider retain their original default.
+    # prepare() explicitly selects official for every new unconfigured batch.
     name=config.get('provider','novacode')
-    if name not in identities:raise ValueError('unsupported_model_profile')
-    model,endpoint=identities[name]
-    if config.get('model',model)!=model or config.get('endpoint',endpoint)!=endpoint:
-        raise ValueError('model_profile_mismatch')
-    if config.get('billing_mode','usage_only')!='usage_only':raise ValueError('usage_only_profile_required')
-    if config.get('reasoning_effort','none')!='none' or config.get('max_output_tokens',16000)!=16000:
+    extra={}
+    local_chat=config.get('model_protocol')=='chat_completions' and name!='official'
+    if config.get('model_protocol') not in (None,'responses','chat_completions'):
+        raise ValueError('unsupported_model_protocol')
+    if local_chat:
+        extra=local_settings(config);model=extra['model'];endpoint=extra['endpoint']
+    elif name=='official':
+        base=config.get('base_url');model=config.get('model')
+        if not all(isinstance(value,str) and value.strip() for value in (base,model)):
+            raise ValueError('official_configuration_missing')
+        base=base.rstrip('/')
+        try:
+            parsed=urllib.parse.urlsplit(base)
+            valid=(parsed.scheme in ('http','https') and parsed.hostname and
+                   not parsed.username and not parsed.password and not parsed.query and not parsed.fragment and
+                   parsed.path.endswith('/v1') and not any(ch.isspace() for ch in base))
+            parsed.port
+        except ValueError:valid=False
+        if not valid:raise ValueError('official_base_url_invalid')
+        endpoint=base+'/chat/completions'
+        if config.get('endpoint',endpoint)!=endpoint:raise ValueError('model_profile_mismatch')
+        if config.get('reasoning_effort') is not None:
+            raise ValueError('provider_runtime_profile_mismatch')
+        extra['base_url']=base
+    else:
+        if name not in identities:raise ValueError('unsupported_model_profile')
+        model,endpoint=identities[name]
+        if config.get('model',model)!=model or config.get('endpoint',endpoint)!=endpoint:
+            raise ValueError('model_profile_mismatch')
+        if config.get('reasoning_effort','none')!='none':raise ValueError('provider_runtime_profile_mismatch')
+    if not local_chat and config.get('billing_mode','usage_only')!='usage_only':raise ValueError('usage_only_profile_required')
+    if config.get('max_output_tokens',16000)!=16000:
         raise ValueError('provider_runtime_profile_mismatch')
     if config.get('concurrent_cases',1)!=1 or config.get('memory_gib',8)!=8:
         raise ValueError('unsupported_resource_profile')
@@ -54,12 +85,12 @@ def model_settings(config):
     if config.get('cpu_quota') is not None:limits['EVIDENT_OFFICIAL_CPUS']=str(config['cpu_quota'])
     if config.get('cpuset_cpus') is not None:limits['EVIDENT_OFFICIAL_CPUSET_CPUS']=config['cpuset_cpus']
     official.resource_arguments(limits)
-    return {'provider':name,'model':model,'endpoint':endpoint,'billing_mode':'usage_only',
+    return {**extra,'provider':name,'model':model,'endpoint':endpoint,'billing_mode':extra.get('billing_mode','usage_only'),
             'agent_seconds':seconds,'repair_rounds':rounds,'repair_protocol':protocol,'concurrent_cases':1,'memory_gib':8,
             'cpu_quota':config.get('cpu_quota'),'cpuset_cpus':config.get('cpuset_cpus')}
 
 
-def agent_environment(run,config,environ=None):
+def agent_environment(run,config,environ=None,token_file=None):
     selected=model_settings(config)
     env=dict(os.environ if environ is None else environ)
     for name in tuple(env):
@@ -68,9 +99,15 @@ def agent_environment(run,config,environ=None):
     env.update(PYTHONPATH=str(Path(run)/'implementation'),PYTHONDONTWRITEBYTECODE='1',
                EVIDENT_PROVIDER=selected['provider'],EVIDENT_LEDGER=str(Path(run)/'model-ledger.json'),
                EVIDENT_RUN_SECONDS=str(selected['agent_seconds']))
-    prefix=selected['provider'].upper()
-    env.update({prefix+'_MODEL':selected['model'],prefix+'_RESPONSES_URL':selected['endpoint'],
-                prefix+'_BILLING_MODE':selected['billing_mode'],prefix+'_API_KEY_FILE':config['key_file']})
+    if selected.get('model_protocol')=='chat_completions':
+        env.update(bb_environment(selected,token_file or config.get('key_file')))
+    elif selected['provider']=='official':
+        env.update(BB_MODEL_BASE_URL=selected['base_url'],BB_MODEL_NAME=selected['model'],
+                   BB_MODEL_TOKEN_FILE=config['key_file'])
+    else:
+        prefix=selected['provider'].upper()
+        env.update({prefix+'_MODEL':selected['model'],prefix+'_RESPONSES_URL':selected['endpoint'],
+                    prefix+'_BILLING_MODE':selected['billing_mode'],prefix+'_API_KEY_FILE':config['key_file']})
     if selected['cpu_quota'] is not None:env['EVIDENT_OFFICIAL_CPUS']=str(selected['cpu_quota'])
     if selected['cpuset_cpus'] is not None:env['EVIDENT_OFFICIAL_CPUSET_CPUS']=selected['cpuset_cpus']
     return env
@@ -116,19 +153,30 @@ def checked_inputs(case, metadata):
 def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=official.BUNDLE, model_profile=None):
     repo,dataset,selection,agent_zip,run=map(lambda p:Path(p).resolve(),(repo,dataset,selection,agent_zip,run))
     supplied=json.loads(Path(model_profile).read_text(encoding='utf-8')) if model_profile else {}
+    supplied.setdefault('provider','official')
+    if supplied['provider']=='official':
+        for field,variable in (('base_url','BB_MODEL_BASE_URL'),('model','BB_MODEL_NAME')):
+            if field not in supplied:supplied[field]=os.environ.get(variable)
     selected=model_settings(supplied)
-    if model_profile and not supplied.get('key_file'):raise ValueError('model_profile_key_required')
+    is_official=selected['provider']=='official'
+    key_env=selected.get('key_env')
+    if model_profile and not is_official and not supplied.get('key_file') and not key_env:raise ValueError('model_profile_key_required')
+    if key_env and key_file:raise ValueError('credential_profile_mismatch')
     if model_profile and key_file is not None and str(key_file)!=supplied.get('key_file'):
-        raise ValueError('credential_profile_mismatch')
-    key_file=key_file or supplied.get('key_file') or '/root/.config/buildbench/novacode.key'
-    if not Path(key_file).is_absolute():raise ValueError('absolute_credential_path_required')
-    rows=list(csv.DictReader(selection.open(encoding='utf-8-sig')));check_selection(rows)
+        if supplied.get('key_file'):raise ValueError('credential_profile_mismatch')
+    key_file=None if key_env else (key_file or supplied.get('key_file') or (os.environ.get('BB_MODEL_TOKEN_FILE') if is_official else '/root/.config/buildbench/novacode.key'))
+    if not key_file and not key_env:raise ValueError('official_configuration_missing')
+    if key_file and not Path(key_file).is_absolute():raise ValueError('absolute_credential_path_required')
+    with selection.open(encoding='utf-8-sig') as stream:rows=list(csv.DictReader(stream))
+    check_selection(rows)
     if run.exists():raise ValueError('preserve_existing_run')
     if sys.version_info<(3,11):raise ValueError('python311_required')
     for command in ('dpkg-source','git','tar','xz'):
         if not shutil.which(command):raise ValueError('missing_host_tool:'+command)
-    if not Path(key_file).is_file() or Path(key_file).stat().st_size==0:raise ValueError('credential_file_unavailable')
-    if Path(key_file).is_symlink() or Path(key_file).stat().st_mode&0o077:raise ValueError('credential_permissions_required_600')
+    if key_file:
+        if not Path(key_file).is_file() or Path(key_file).stat().st_size==0:raise ValueError('credential_file_unavailable')
+        if Path(key_file).is_symlink():raise ValueError('credential_symlink_not_allowed')
+        if not is_official and Path(key_file).stat().st_mode&0o077:raise ValueError('credential_permissions_required_600')
     run.mkdir(parents=True);(run/'STOP').write_text('Prepared only. Explicit authorization required before removing this file.\n')
     shutil.copy2(selection,run/'case-list.csv');shutil.copy2(agent_zip,run/'agent.zip')
     if model_profile:shutil.copy2(model_profile,run/'model-profile.json')
@@ -175,7 +223,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
             save(run/'acceptance'/f'{cid}.json',case_rows[-1]['acceptance_manifest'])
         progress.append({'case_id':cid,'phase':'prepared'})
         print('PREPARED '+cid,flush=True)
-    config={'schema':'evident.official10.v1',**selected,'key_file':str(key_file),'cases':case_rows,
+    config={'schema':'evident.official10.v1',**selected,'key_file':str(key_file) if key_file else None,'cases':case_rows,
             'agent_zip_sha256':sha(run/'agent.zip'),'dataset':str(dataset)}
     if model_profile:config['model_profile_sha256']=sha(run/'model-profile.json')
     save(run/'run-config.json',config);save(run/'progress.json',progress);save(run/'results.json',[])
@@ -201,7 +249,9 @@ def check_ready(run):
     selected=model_settings(config)
     if config.get('model_profile_sha256'):
         profile=json.loads((run/'model-profile.json').read_text(encoding='utf-8'))
-        if sha(run/'model-profile.json')!=config['model_profile_sha256'] or model_settings(profile)!=selected or profile.get('key_file')!=config['key_file']:
+        checked_profile={**selected,**profile} if selected['provider']=='official' else profile
+        profile_key=profile.get('key_file',config['key_file']) if selected['provider']=='official' else profile.get('key_file')
+        if sha(run/'model-profile.json')!=config['model_profile_sha256'] or model_settings(checked_profile)!=selected or profile_key!=config['key_file']:
             raise ValueError('frozen_model_profile_mismatch')
     missing=[name for name in ('dpkg-source','git','tar','xz','docker') if not shutil.which(name)]
     if selected['cpuset_cpus'] and not shutil.which('taskset'):missing.append('taskset')
@@ -210,11 +260,17 @@ def check_ready(run):
         if not part:continue
         bounds=list(map(int,part.split('-')));cpus.update(range(bounds[0],bounds[-1]+1))
     cpu_ok=not cpus or cpus.issubset(os.sched_getaffinity(0))
-    key=Path(config['key_file'])
-    key_ok=key.is_file() and not key.is_symlink() and key.stat().st_size>0 and not key.stat().st_mode&0o077
+    if selected.get('key_env'):
+        key_ok=hasattr(os,'memfd_create') and bool(os.environ.get(selected['key_env'],'').strip())
+    else:
+        key=Path(config['key_file'])
+        key_ok=key.is_file() and not key.is_symlink() and key.stat().st_size>0 and (selected['provider']=='official' or not key.stat().st_mode&0o077)
     for row in config['cases']:official.verify_profile(row['profile'])
     feedback_ready=feedback_entry_ready(run,config)
-    return {'ready':not missing and key_ok and cpu_ok and feedback_ready and sys.version_info>=(3,11),'cases':len(config['cases']),
+    adapter=run/'agent/src/official_provider.py'
+    model_ready=selected['provider']!='official' or (adapter.is_file() and not adapter.is_symlink() and adapter.stat().st_size>0)
+    chat_ready=selected.get('model_protocol')!='chat_completions' or local_chat_ready(run)
+    return {'ready':not missing and key_ok and cpu_ok and feedback_ready and model_ready and chat_ready and sys.version_info>=(3,11),'cases':len(config['cases']),
             'frozen_files':len(freeze['files']),'missing_tools':missing,'credential_present_secure':bool(key_ok),
             'stopped':(run/'STOP').exists(),'provider':selected['provider'],'model':selected['model'],
             'endpoint':selected['endpoint'],'billing_mode':selected['billing_mode'],
@@ -222,6 +278,8 @@ def check_ready(run):
             'repair_rounds':config.get('repair_rounds',1),
             'repair_protocol':config.get('repair_protocol','legacy-single'),
             'feedback_backend_ready':feedback_ready,
+            'official_model_adapter_ready':model_ready,
+            'local_chat_adapter_ready':chat_ready,
             'model_requests_this_check':0,'case_builds_this_check':0}
 
 
@@ -275,10 +333,15 @@ def execute(run):
     ready=check_ready(run)
     if not ready['ready']:raise ValueError('run_not_ready')
     config=json.loads((run/'run-config.json').read_text(encoding='utf-8'))
+    with model_credential(config) as token_file:
+        return _execute(run,config,token_file)
+
+
+def _execute(run,config,token_file):
     if config.get('repair_rounds',1)>1 and config.get('repair_protocol') not in ('agent-feedback-v1','agent-feedback-v2'):
         raise ValueError('retired_outer_protocol_prepare_new_run')
     progress=json.loads((run/'progress.json').read_text(encoding='utf-8'));results=json.loads((run/'results.json').read_text(encoding='utf-8'))
-    env=agent_environment(run,config)
+    env=agent_environment(run,config,token_file=token_file)
     for row,state in zip(config['cases'],progress):
         if not execution_allowed(run,True):break
         if not pending_case(state):continue
@@ -329,9 +392,21 @@ def main():
     mode.add_argument('--prepare',action='store_true');mode.add_argument('--check-ready',action='store_true')
     mode.add_argument('--preflight',action='store_true');mode.add_argument('--execute',action='store_true')
     p.add_argument('--repo',type=Path);p.add_argument('--dataset',type=Path);p.add_argument('--selection',type=Path)
-    p.add_argument('--agent-zip',type=Path);p.add_argument('--key-file');p.add_argument('--model-profile',type=Path)
+    p.add_argument('--agent-zip',type=Path);p.add_argument('--key-file')
+    p.add_argument('--credential-stdin',action='store_true',help='本地 key_env 配置：从标准输入读取临时 JSON 凭据，不保存密钥。')
+    p.add_argument('--model-profile',type=Path,
+                   help='可选模型配置文件；新批次默认 official，读取 BB_MODEL_*。本地模型需显式指定 profile。')
     args=p.parse_args();run=args.run.resolve()
     if args.execute and not execution_allowed(run,True):print('STOPPED: no model requests or builds.');return 0
+    credential_context=contextlib.nullcontext()
+    if args.credential_stdin:
+        profile=args.model_profile if args.prepare else run/'run-config.json'
+        if profile is None:p.error('credential-stdin requires a local model profile')
+        credential_context=stdin_credential(json.loads(profile.read_text(encoding='utf-8')),sys.stdin)
+    with credential_context:return _main_args(args,run,p)
+
+
+def _main_args(args,run,p):
     if args.prepare:
         if not all((args.repo,args.dataset,args.selection,args.agent_zip)):p.error('prepare requires repo, dataset, selection, agent-zip')
         result=prepare(args.repo,args.dataset,args.selection,args.agent_zip,run,args.key_file,model_profile=args.model_profile)

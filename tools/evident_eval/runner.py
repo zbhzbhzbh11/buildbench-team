@@ -1,6 +1,7 @@
 """Single-writer host queue. No diagnosis and no host-written repair patches."""
 import argparse, csv, datetime, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, zipfile
 from .source import prepare_case, export_worktree, export_original_source, make_bundle, save, sha, inventory, clean_replay
+from .model_config import local_settings, bb_environment, memory_token, local_chat_ready
 REPO=pathlib.Path(__file__).resolve().parents[2]
 def workspace_root(repo):
     repo=pathlib.Path(repo)
@@ -20,6 +21,20 @@ def selected_provider(config):
     if provider is None:return {'name':'deepseek'}
     if not isinstance(provider,dict):raise ValueError('provider_config_invalid')
     return provider
+
+def chat_settings(config):
+    provider=selected_provider(config)
+    source={**provider,'provider':provider['name'],'model_protocol':'chat_completions'}
+    for field in ('billing_mode','https_proxy'):
+        if field in config:source[field]=config[field]
+    if 'transport_retries' in config:source['timeout_retries']=config['transport_retries']
+    pricing=config.get('pricing',{})
+    if pricing:
+        if pricing.get('currency')!='CNY':raise ValueError('provider_pricing_invalid')
+        for target,field in (('input_cny_per_m','uncached_input_cny_per_m'),
+                             ('cached_input_cny_per_m','cached_input_cny_per_m'),('output_cny_per_m','output_cny_per_m')):
+            if field in pricing:source[target]=pricing[field]
+    return local_settings(source)
 
 def provider_parameters(config):
     provider=selected_provider(config)
@@ -44,6 +59,12 @@ def provider_parameters(config):
 
 def credentials(config=None):
     provider=selected_provider(config or {})
+    if provider.get('protocol')=='chat_completions':
+        chat_settings(config)
+        path=provider.get('key_file')
+        key=pathlib.Path(path).read_text(encoding='utf-8').strip() if path else os.environ.get(provider['name'].upper()+'_API_KEY','')
+        if not key:raise ValueError('credential_unavailable')
+        return key
     if provider['name']=='longcat':
         if provider.get('model')!='LongCat-2.0' or provider.get('protocol')!='responses':raise ValueError('configured_profile_changed')
         key=os.environ.get('LONGCAT_API_KEY','')
@@ -57,8 +78,12 @@ def credentials(config=None):
         if not m or shlex.split(m[1],comments=True)!=[value]:raise ValueError('configured_profile_changed')
     return (p/'deepseek.key').read_text().strip()
 
-def provider_environment(config,key):
+def provider_environment(config,key=None,*,token_file=None):
     provider=selected_provider(config)
+    if provider.get('protocol')=='chat_completions':
+        env=bb_environment(chat_settings(config),token_file)
+        if 'limit_cny' in config.get('budget',{}):env['EVIDENT_BUDGET_LIMIT_CNY']=str(config['budget']['limit_cny'])
+        return env
     env={'EVIDENT_PROVIDER':provider['name']}
     if provider['name']=='longcat':
         provider_parameters(config)
@@ -113,12 +138,20 @@ def snapshot(run,native):
     with zipfile.ZipFile(package) as z:
         for name in z.namelist():
             if not name.endswith('/') and (dest/name).read_bytes()!=z.read(name):raise ValueError('snapshot_package_mismatch')
+    config=json.loads((run/'run-config.json').read_text())
+    if selected_provider(config).get('protocol')=='chat_completions' and not local_chat_ready(dest,agent_directory=True):
+        raise ValueError('local_chat_agent_required')
     return dest
 def require_freeze(config,package,case_ids,current_commit,freeze_config=None):
     if config.get('frozen') is not True:raise ValueError('evaluation_requires_freeze')
     if config.get('code_commit')!=current_commit or config.get('package_sha256')!=sha(package) or config.get('case_ids')!=case_ids:raise ValueError('frozen_identity_mismatch')
     if config.get('mode') not in ('competition','development'):raise ValueError('frozen_mode_invalid')
     expected={'max_tool_rounds_per_attempt':30,'max_output_tokens':16000,'timeout_seconds':180,'transport_retries':2,'stagnation_rounds':7}
+    if selected_provider(config).get('protocol')=='chat_completions':
+        selected=chat_settings(config)
+        expected['transport_retries']=selected['timeout_retries']
+        if freeze_config is None or selected_provider(config)!=selected_provider(freeze_config) or selected!=chat_settings(freeze_config):
+            raise ValueError('frozen_model_profile_changed')
     if any(config.get(k)!=v for k,v in expected.items()):raise ValueError('frozen_parameters_changed')
     if config['max_build_attempts']!=(3 if config['mode']=='development' else 0):raise ValueError('frozen_build_parameters_changed')
     if freeze_config is not None and freeze_config.get('ledger_path')!=config.get('ledger_path'):raise ValueError('frozen_ledger_path_changed')
@@ -221,13 +254,21 @@ def stage_agent(run):
     save(run/'run-config.json',config)
     return dest
 def smoke(run,native):
+    config=json.loads((run/'run-config.json').read_text())
+    if selected_provider(config).get('protocol')=='chat_completions':
+        with memory_token(credentials(config)) as token_file:return _smoke(run,native,token_file)
+    return _smoke(run,native)
+
+def _smoke(run,native,token_file=None):
     agent=snapshot(run,native);config=json.loads((run/'run-config.json').read_text());root=native/('smoke-'+config.get('agent_version','0.1.0'));(root/'input').mkdir(parents=True);(root/'work/repo').mkdir(parents=True);(root/'output').mkdir()
     save(root/'input/case.json',{'case_id':'generic-smoke','platform':{'source_arch':'aarch64','target_arch':'x86_64'},'release':{'version':'synthetic-smoke'}})
     (root/'work/repo/message.py').write_text('def message():\n    return "Helo"\n')
     (root/'input/initial-build.log').write_text('test_message.py:1: AssertionError: expected message() == "Hello" but got "Helo". Read message.py, correct this spelling, then finish.\n')
-    key=credentials(config)
+    key=None if token_file else credentials(config)
     env={**os.environ,'BB_WORKSPACE':str(root),'EVIDENT_LEDGER':str(budget_ledger_path(run,config))}
-    model_env=provider_environment(config,key)
+    if token_file:
+        env={k:v for k,v in env.items() if not k.startswith(('BB_MODEL_','DEEPSEEK_','LONGCAT_','NOVACODE_'))}
+    model_env=provider_environment(config,key,token_file=token_file)
     if model_env['EVIDENT_PROVIDER']=='longcat':env.pop('DEEPSEEK_API_KEY',None)
     env.update(model_env)
     with (run/'smoke-entrypoint.log').open('wb') as f:
@@ -262,7 +303,7 @@ def run_cases(run,native,ids,pilot=False):
     from src.case_adapter import CaseContext
     from src.controller import AutoRepairClient
     from src.budget import Ledger
-    from src.provider import Provider
+    from src.provider import Provider,provider_from_environment
     from .validator import Builder
     config=json.loads((run/'run-config.json').read_text());require_selection_mode(config);inputs=run_inputs(config)
     cases={entry['case']['case_id']:entry['case'] for entry in inputs};archives={entry['case']['case_id']:entry['archive'] for entry in inputs}
@@ -289,7 +330,12 @@ def run_cases(run,native,ids,pilot=False):
             save(workspace/'output/host-start.json',{'budget_before':before,'ledger_record_ids_before':[r['id'] for r in ledger.load()['records']],'code_commit':git('rev-parse','HEAD'),'scope':scope})
             context=CaseContext.load(workspace,mode)
             builder=builders[cid]
-            provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
+            if selected_provider(config).get('protocol')=='chat_completions':
+                with memory_token(key) as token_file:
+                    provider=provider_from_environment(ledger,workspace/'output/wire',provider_environment(config,token_file=token_file))
+                provider.max_output=config['max_output_tokens'];provider.timeout=config['timeout_seconds']
+            else:
+                provider=Provider(key,ledger,workspace/'output/wire',retries=config['transport_retries'],max_output=config['max_output_tokens'],timeout=config['timeout_seconds'],**provider_parameters(config))
             client=AutoRepairClient(context,provider,max_rounds=config['max_tool_rounds_per_attempt'],max_builds=config.get('max_build_attempts') or 3,feedback_backend=builder)
             if hasattr(builder,'initial_feedback'):
                 initial_feedback=builder.initial_feedback(client.initial_hash)

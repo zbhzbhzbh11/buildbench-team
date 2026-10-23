@@ -7,6 +7,7 @@ from .runtime import TimeBudget, TimeBudgetExceeded, bounded_call
 DEEPSEEK_ENDPOINT='https://api.deepseek.com/responses'
 LONGCAT_ENDPOINT='https://api.longcat.chat/openai/v1/responses'
 NOVACODE_ENDPOINT='https://ai.novacode.top/v1/responses'
+LOCAL_CHAT_PROTOCOL='bb-local-chat-v1'
 
 class IncompleteResponse(ValueError):
     def __init__(self,reason):
@@ -15,6 +16,13 @@ class IncompleteResponse(ValueError):
 
 def provider_from_environment(ledger,trace,environ=None):
     env=os.environ if environ is None else environ
+    if env.get('EVIDENT_PROVIDER')=='official' or any(name.startswith('BB_MODEL_') for name in env):
+        profile=env.get('BB_MODEL_PROVIDER','official')
+        if profile!='official':
+            from .local_chat import LocalChatProvider
+            return LocalChatProvider.from_environment(ledger,trace,env)
+        from .official_provider import OfficialProvider
+        return OfficialProvider.from_environment(ledger,trace,env)
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
         if env.get('DEEPSEEK_MODEL','deepseek-flash')!='deepseek-flash' or env.get('DEEPSEEK_RESPONSES_URL',DEEPSEEK_ENDPOINT)!=DEEPSEEK_ENDPOINT:
@@ -102,13 +110,20 @@ class Provider:
         if self.time_budget.remaining()<=delay:raise TimeBudgetExceeded('insufficient_time_for_retry')
         time.sleep(delay)
         self.time_budget.check()
-    def _request(self,items,tools,stage,force=None):
-        logical_request_id=uuid.uuid4().hex
+    def _payload(self,items,tools,force):
         payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,
                  'reasoning':{'effort':'none'},'stream':False}
         if self.store is not None:payload['store']=self.store
         if force:payload['tool_choice']={'type':'function','name':force}
+        return payload
+    def _validate_payload(self,raw):pass
+    def _response_usage(self,result):return result.get('usage')
+    def _native_response(self,result,usage):return result
+    def _request(self,items,tools,stage,force=None):
+        logical_request_id=uuid.uuid4().hex
+        payload=self._payload(items,tools,force)
         raw=json.dumps(payload,ensure_ascii=False).encode('utf-8')
+        self._validate_payload(raw)
         reserve=(Decimal(len(raw)+8192)*self.input_cny_per_m+Decimal(self.max_output)*self.output_cny_per_m)/1000000
         for attempt in range(self.retries+1):
             self.time_budget.check()
@@ -127,7 +142,7 @@ class Provider:
                 self._wait_before_retry(attempt)
                 continue
             (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
-            usage=result.get('usage')
+            usage=self._response_usage(result)
             if self.usage_only:
                 self.ledger.attach_unpriced_usage(ticket,usage)
             elif isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
@@ -138,11 +153,13 @@ class Provider:
                       Decimal(cached)*self.cached_input_cny_per_m+
                       Decimal(usage['output_tokens'])*self.output_cny_per_m)/1000000
                 self.ledger.settle(ticket,cost,usage)
-            try:parse_response(result)
+            try:
+                normalized=self._native_response(result,usage)
+                parse_response(normalized)
             except (ValueError,TypeError) as exc:
                 self._diagnostic(ticket,exc,logical_request_id,stage,attempt,started,False,result)
                 raise
-            return result
+            return normalized
         raise RuntimeError('unreachable')
 
     def _diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None):

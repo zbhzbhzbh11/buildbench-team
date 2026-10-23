@@ -15,7 +15,7 @@ class ManagedFeedback(unittest.TestCase):
         for p in ('input','work/repo','output'):(self.root/p).mkdir(parents=True)
         (self.root/'input/case.json').write_text(json.dumps({'case_id':'toy-case','platform':{'source_arch':'aarch64','target_arch':'x86_64'}}))
         (self.root/'input/initial-build.log').write_text('original failure\n')
-        (self.root/'work/repo/code').write_text('0\n');self.ctx=CaseContext.load(self.root,mode='development')
+        (self.root/'work/repo/code').write_bytes(b'0\n');self.ctx=CaseContext.load(self.root,mode='development')
         self.now=0.;self.requests=[];self.builds=[]
 
     def budget(self):

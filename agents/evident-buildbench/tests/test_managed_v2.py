@@ -10,7 +10,7 @@ class ManagedV2(unittest.TestCase):
         for n in ('input','work/repo','output'):(self.root/n).mkdir(parents=True)
         (self.root/'input/case.json').write_text(json.dumps({'case_id':'toy','platform':{'source_arch':'arm64','target_arch':'amd64'}}))
         (self.root/'input/initial-build.log').write_text('old failure')
-        (self.root/'work/repo/code').write_text('0\n');self.ctx=CaseContext.load(self.root,mode='development')
+        (self.root/'work/repo/code').write_bytes(b'0\n');self.ctx=CaseContext.load(self.root,mode='development')
         self.clock=0.;self.budget=RoundTimeBudget(1200,clock=lambda:self.clock);self.calls=[];self.requests=[]
     def edit(self):
         text=(self.ctx.repo/'code').read_text()

@@ -1,6 +1,124 @@
-# EvidenT Build-Bench 0.1.5-feedback.1
+# EvidenT Build-Bench 0.1.7-unified.2
 
-## 当前版本：三轮反馈协议 v2
+## 三家本地模型统一配置
+
+本地 Chat Completions 统一读取 `BB_MODEL_BASE_URL`、`BB_MODEL_NAME`、`BB_MODEL_TOKEN_FILE`。
+额外显式设置 `BB_MODEL_PROVIDER=deepseek|longcat|novacode`，选择对应的参数、重试与计费策略。
+没有这个选择时，BB 配置仍走官方模式；不会根据地址或残留的 `EVIDENT_PROVIDER` 猜测本地策略。
+配置不完整或模型/地址不匹配会在请求前失败，不回退其它凭据。
+
+| BB_MODEL_PROVIDER | BB_MODEL_BASE_URL | BB_MODEL_NAME | 默认计费 | 超时重试次数 |
+| --- | --- | --- | --- | --- |
+| deepseek | `https://api.deepseek.com/v1` | `deepseek-flash` | metered | 0 |
+| longcat | `https://api.longcat.chat/openai/v1` | `LongCat-2.0` | metered | 0 |
+| novacode | `https://ai.novacode.top/v1` | `gpt-5.6-luna` | usage_only | 2 |
+
+`BB_MODEL_TOKEN_FILE` 指向外部 UTF-8 纯文本凭据文件，不可直接指向 LongCat 的加密 XML。
+密钥不放入源码、模型 profile 或 Agent 包。旧供应商变量在新本地 Chat 模式下不参与配置。
+DeepSeek/LongCat 使用 `max_tokens=16000`；DeepSeek 设置 `reasoning_effort=none`，
+LongCat 设置 `thinking={"type":"disabled"}`。NovaCode 使用 `max_completion_tokens=16000`、
+`reasoning_effort=none`，三家保持非流式、单结果与原生工具回执配对。
+
+NovaCode 本次实测会忽略 Chat 的两种输出额度字段，原 Responses 的 max_output_tokens 也出现相同行为。
+因此本地 Chat 适配器在按实际用量记账、通过原有完整性校验后，对完整且合法的超额回复仅记录
+`model_output_limit_ignored` 告警，继续原工具执行与修复循环，不因 token 数超额提前结束或新增重试。
+告警同步写入运行日志及当前 wire 目录的 `*-warning.json`，只含供应商档位和请求/实际 token 数，
+不包含凭据或回复内容；告警文件写入失败不改变合法回复的处理。
+真正截断（`finish_reason=length`）、拒答、内容过滤及非法回复格式继续按原策略失败，不执行部分工具。
+服务端已生成的 token 仍会消耗用量，客户端无法保证服务端的生成额度；原时间监督、重试、
+账本结算及金额未知状态保持，默认请求额度仍为 16000。
+
+`BB_MODEL_BILLING_MODE` 保留原有选择：DeepSeek 支持 metered/usage_only，LongCat 保留 metered，
+NovaCode 默认 usage_only，选 metered 时必须提供三个明确单价。单价变量为
+`BB_MODEL_INPUT_CNY_PER_M`、`BB_MODEL_CACHED_INPUT_CNY_PER_M`、`BB_MODEL_OUTPUT_CNY_PER_M`；
+DeepSeek/LongCat 默认值仍为 2/0.04/8 元每百万 token。缺失用量保留未结算预留，截断回复先按已知用量
+结算再报错，不执行部分工具。usage_only 记录实际 token，金额未知，不冒充零成本。
+
+NovaCode 继续支持 `BB_MODEL_TIMEOUT_RETRIES=0|1|2`（默认 2），只重试超时；
+`BB_MODEL_HTTPS_PROXY` 对应原 NovaCode 显式 HTTP 代理配置。DeepSeek/LongCat 不开放新增重试或代理策略。
+原有单次请求超时、活动预算、墙钟监督、账本额度和修复循环均继续生效。
+
+### 批量启动器
+
+新本地 `tools.evident_eval.official_suite` profile 显式增加 `model_protocol="chat_completions"`，
+同时提供 `provider`、`base_url`、`model`、`billing_mode`、`key_file`；如需保留当前 DeepSeek 批次的
+usage_only 策略，profile 继续写 `billing_mode="usage_only"`。`timeout_retries`、三个单价和
+`https_proxy` 会随连接配置一起冻结，执行时生成对应 `BB_MODEL_*`，不继承其它供应商残留变量。
+未配置本地 profile 的新批次仍默认官方模式；无新协议字段的历史冻结批次继续使用 Responses。
+新批次默认生成 STOP，准备和检查不会执行模型或构建，已有冻结目录不原地改写。
+
+LongCat 等本地 profile 也可用 `key_env="LONGCAT_API_KEY"` 代替 `key_file`。
+Linux 启动器在执行期间创建权限 0600 的匿名内存文件，用 `/proc/父进程/fd/描述符` 将凭据提供给
+受监督的 Agent 子进程；退出后关闭，批次仅保存来源名称。`--credential-stdin` 可读取
+`{"key":"..."}` 到临时环境，调用结束恢复原环境；适合由 Windows 已有 SecureString XML 加载器
+解密后通过管道传给 WSL，不在命令参数中填写明文密钥。
+
+通用 `tools.evident_eval.runner` 的新 profile 使用
+`provider={"name":"longcat","model":"LongCat-2.0","protocol":"chat_completions", ...}`，
+`provider.base_url` 与 `provider.key_file` 指定连接和文件凭据；未提供 key_file 时读取同名供应商
+API_KEY 环境变量，并在运行期间转换为匿名凭据文件。旧 Responses profile 和冻结记录保持兼容。
+
+## 当前版本：官方 task.json 输入与安全启动诊断
+
+支持官方 Runner 的 `input/task.json`（schema_version、case_id、worktree、initial_build_log），
+固定逻辑路径映射到 `BB_WORKSPACE`，继续拒绝软链接和越界路径。官方输入未声明架构时记录
+`unspecified`，由实际工作树、manifest 与日志提供依据；仅此格式补充通用包格式提示，
+允许按证据处理 RPM `.spec`，不内置 hello 或其它案例的修复。
+
+`input/case.json` 存在时优先沿用原有输入格式、架构规范化和 Debian 提示；旧输入损坏时
+不会静默切换到 task.json。现有三轮宿主反馈、唯一修复循环、本地模型配置和时间限制保持。
+
+启动异常在标准输出中记录阶段、异常类型和受控原因码；可安全写入时，在 `output/startup-error.json`
+保存同样的诊断。阶段包括依赖加载、运行预算、输入加载、账本、模型、控制器初始化与结果写入。
+不写入异常原文、凭据、模型地址或任意输入内容；失败继续非零退出，不伪造 completed。
+诊断目录或文件为软链接、目标文件为硬链接时不写入诊断，保留标准输出。
+
+前版 0.1.6-official.1 已上传并在 Hosted Smoke 的 Agent 阶段失败，离线复现发现 task.json
+输入缺口。本版先做阻断网络的离线回归，再重新打包验证；官网实际结果以该版本的提交记录为准。
+
+## 官方 Chat Completions 适配
+
+新增独立的官方模型适配器，复用原有 `AutoRepairClient` 修复循环、全文/局部编辑工具、
+证据记录、正式入口监督和 1200/1140/1190 秒时间限制。没有增加第二个修复循环。
+离线 fixture 与本地打包验证不调用真实模型或构建，不能证明官方模型调用成功或修复有效。
+
+### 官方配置与接口
+
+平台注入以下三个变量时自动选择官方适配器；也可用 `EVIDENT_PROVIDER=official` 显式要求该模式：
+
+| 变量 | 用途 |
+| --- | --- |
+| `BB_MODEL_BASE_URL` | 已包含 `/v1` 的基地址，适配器请求其 `/chat/completions` |
+| `BB_MODEL_NAME` | 原样传递的官方模型别名 |
+| `BB_MODEL_TOKEN_FILE` | 只读短期凭证文件路径，运行时读取，不写入包或日志 |
+
+任意一个官方变量存在时，都必须提供完整有效的官方配置；配置缺失不会回退个人服务。
+未显式指定 `BB_MODEL_PROVIDER` 时，官方配置优先于残留的本地供应商选择。
+新的本地 Chat 实验按上表显式配置；旧本地 Responses 实验须清除残留的 `BB_MODEL_*`。
+官方 HTTP 客户端禁用环境代理和全部HTTP重定向，凭证只发往注入的地址，不使用个人端点或个人代理。
+
+官方模式使用非流式 Chat Completions，显式设置 `store=false`、`n=1`、
+`parallel_tool_calls=false`、`max_completion_tokens=16000`。输出额度上限为32768，
+请求体按实际UTF-8字节限制为16MiB。超限在记账和传输前报错，不静默截断证据。
+工具声明、assistant工具调用和带原始ID的tool回执在适配层转换；控制器仍使用原来的内部表示。
+只有完整结束且用量可确认的响应才会交给控制器；截断、拒答和失败响应不会执行部分工具。
+
+官方模式没有自动重试，并拒绝同一个适配器上的并发模型请求。超时、断流、HTTP错误或响应/用量不完整后，
+该通道停止新增调用，避免迟到传输与新请求重叠。现有单请求墙钟监督和剩余时间约束继续生效。
+官方模型只记录真实token用量和未定价调用，不套用DeepSeek/LongCat单价，也不因旧金额账本余额不足而拒绝调用。
+
+### 保留的本地模型配置
+
+未提供官方变量时，原有默认DeepSeek、`EVIDENT_PROVIDER=longcat`、
+`EVIDENT_PROVIDER=novacode`配置、端点、凭证读取、计价和重试策略保持不变。
+默认DeepSeek/LongCat不自动重试；NovaCode沿用`NOVACODE_TIMEOUT_RETRIES`，默认两次。
+这些本地设置不会用于官方模式。`src.local_eval`及feedback-v1/v2仍仅服务本地宿主，
+正式`src.main`不依赖宿主反馈文件，也不会主动请求官方构建。
+
+新增离线测试：`python -B -m unittest discover -s tests -p 'test_official*.py' -v`。
+其中正式入口测试只替换外部HTTP响应，实际执行生产入口、控制器、编辑、账本与监督代码。
+
+## 本地开发：三轮反馈协议 v2（沿用0.1.5）
 
 新独立批次显式选择 `agent-feedback-v2`，仍由一个 `AutoRepairClient` 进程掌管最多三轮修复。
 `repair_round`、唯一 `validation_id`、实际 `build_attempt` 分开记录；预检拒绝可在本轮剩余预算内纠正。
@@ -18,7 +136,7 @@
 不重新执行诊断。competition 或旧宿主能力不可用时如实降级，不开放 shell 或 Docker Socket。
 `continue_repair` 在普通交互中记录具体下一步，不增加工具轮数或模型调用预算。
 
-DeepSeek 沿用已配置的官方 `deepseek-flash` Responses 接口和原有重试策略；只增加脱敏接口诊断。
+DeepSeek 沿用供应商 `deepseek-flash` Responses 接口和原有重试策略；保留脱敏接口诊断。
 旧 `agent-feedback-v1` 路径兼容保留，不迁移历史冻结批次。以下 `.6` 与 v1 内容为版本沿革，
 其中“无新候选即结束”“构建成功即结束”的行为仅描述旧协议。
 
@@ -151,7 +269,7 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 - 从入口模块加载开始统一计时，包含工作进程启动、初始化、模型请求、工具操作与收尾。
 - 默认总预算 1200 秒；1140 秒停止新增工作，保留已应用的修改并写出结果，停止原因为 `time_budget_exhausted`，不再请求模型 finish。
 - 1190 秒仍未结束时，由入口监督进程强制终止工作进程。Linux 同时终止该进程组；退出码 124，写出 `runtime-error.json`，不留下成功完成记录。强制终止可能无法保存完整轨迹。
-- 单次模型请求默认最多 180 秒，并取剩余工作时间和 600 秒上限的较小值；墙钟等待覆盖完整响应，防止慢速持续收包绕过 socket 超时。超时或断流不自动重试，输出截断也不自动再生成，未完成的工具调用不执行。
+- 单次模型请求默认最多 180 秒，并取剩余工作时间和 600 秒上限的较小值；墙钟等待覆盖完整响应，防止慢速持续收包绕过 socket 超时。官方模式及默认DeepSeek/LongCat超时或断流不自动重试；本地NovaCode保留其独立的超时重试配置。输出截断不自动再生成，未完成的工具调用不执行。
 - 文件遍历和搜索定期检查截止时间，阻塞 I/O 由监督进程兜底。已完成的文件修改仍采用原子替换与哈希保护。
 - `EVIDENT_RUN_SECONDS` 只允许将总预算缩短为正数，不允许超过 1200 秒或使用 NaN/无穷大。两个停止阈值等比例缩短，适合快速测试。
 - 必须通过正式入口获得进程终止保障；直接调用内部 `AutoRepairClient.run()` 或 `run_worker()` 不会创建监督进程。历史宿主多案例运行器尚未迁移到监督入口，不作为本次时间限制验收路径，也不得把其整例构建耗时等同于 Agent 运行时间。
@@ -160,7 +278,7 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 
 ## 模型与费用
 
-沿用 baseline 模型接口：默认读取 `DEEPSEEK_API_KEY` 使用 DeepSeek Responses；设 `EVIDENT_PROVIDER=longcat` 时读取 `LONGCAT_API_KEY`，使用 LongCat-2.0 Responses。未接入官方 Chat Completions；本次实现不能作为 Hosted Smoke 合规或通过证明。凭证仅在运行时提供，不写入提交包。
+本地模式沿用 baseline 模型接口：默认读取 `DEEPSEEK_API_KEY` 使用 DeepSeek Responses；设 `EVIDENT_PROVIDER=longcat` 时读取 `LONGCAT_API_KEY`，使用 LongCat-2.0 Responses。官方 Chat Completions 模式及其未定价用量记录见本文开头。当前离线验证不能作为 Hosted Smoke 通过证明。凭证仅在运行时提供，不写入提交包。
 
 默认费用预算 30 元；`EVIDENT_LEDGER` 可指定共享账本。每次调用先预留费用，用量未知时保留全部预留，缓存费用只根据已验证用量结算。预算是保守估算，不是供应商账单。
 
@@ -172,4 +290,4 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 
 在本 Agent 目录执行 `python -B -m unittest discover -s tests -q`。`tests/test_runtime.py` 覆盖累计超时、初始化共享预算、收尾保留修改、阻塞请求、禁止重试以及通过正式模块入口终止阻塞进程。
 
-本次测试不调用真实模型、不运行真实软件包构建；未上传官网或运行 Hosted Smoke、bb ready。提交 ZIP 仅包含 agent.yaml、requirements.lock、README.md 与 src，不含测试、凭证、费用账本和案例源码。
+本地测试不调用真实模型、不运行真实软件包构建；官网 Hosted Smoke 结果单独记录，不与离线通过混同。提交 ZIP 仅包含 agent.yaml、requirements.lock、README.md 与 src，不含测试、凭证、费用账本和案例源码。
