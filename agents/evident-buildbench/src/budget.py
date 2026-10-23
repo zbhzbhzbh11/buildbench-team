@@ -50,6 +50,12 @@ class Ledger:
             if isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):
                 row['usage']=usage
             self.save(v)
+    def attach_usage_facts(self,ticket,facts):
+        with self.lock():
+            v=self.load();row=next(x for x in v['records'] if x['id']==ticket)
+            if row.get('usage_facts') is not None and row['usage_facts']!=facts:raise ValueError('usage_facts_conflict')
+            row['usage_facts']=facts
+            self.save(v)
     def reserve(self,amount,stage):
         amount=D(str(amount))
         if not amount.is_finite() or amount<=0:raise ValueError('invalid_reservation')

@@ -223,8 +223,12 @@ class OfficialProvider(Provider):
             self.trace.mkdir(parents=True, exist_ok=True)
             self._trace(ticket, 'request', payload)
             started = time.monotonic()
+            response=None;received=False
             try:
                 response = bounded_call(self.transport, self._request_timeout, raw)
+                received=True
+                from .usage import usage_facts
+                self.ledger.attach_usage_facts(ticket,usage_facts(response))
                 self._trace(ticket, 'response', response)
                 if not isinstance(response, dict) or response.get('error'):
                     raise OfficialProtocolError('official_model_error')
@@ -234,7 +238,7 @@ class OfficialProvider(Provider):
             except Exception as error:
                 # A timed-out transport may still be running. Never start another one.
                 self._stopped = True
-                self._diagnostic(ticket, error, uuid.uuid4().hex, stage, 0, started, False)
+                self._diagnostic(ticket, error, uuid.uuid4().hex, stage, 0, started, False,response,response_received=received)
                 try:
                     path = self.trace/(ticket+'-error.json')
                     fact = json.loads(path.read_text(encoding='utf-8'))

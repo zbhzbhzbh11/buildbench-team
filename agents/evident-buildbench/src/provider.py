@@ -142,6 +142,8 @@ class Provider:
                 self._wait_before_retry(attempt)
                 continue
             (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
+            from .usage import usage_facts
+            self.ledger.attach_usage_facts(ticket,usage_facts(result))
             usage=self._response_usage(result)
             if self.usage_only:
                 self.ledger.attach_unpriced_usage(ticket,usage)
@@ -162,7 +164,7 @@ class Provider:
             return normalized
         raise RuntimeError('unreachable')
 
-    def _diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None):
+    def _diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None,response_received=None):
         headers=getattr(error,'headers',None)
         server=(headers.get('x-request-id') or headers.get('request-id')) if headers else None
         if server and not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',server):server=None
@@ -178,5 +180,12 @@ class Provider:
               'server_request_id':server,'stage':'response_parsing' if response is not None else 'unknown',
               'summary':text,'retry_scheduled':retry,'retry_policy':'existing_timeout_only',
               'usage_known':isinstance(response,dict) and isinstance(response.get('usage'),dict)}
+        from .usage import usage_facts
+        received=response is not None if response_received is None else response_received
+        row=next((x for x in self.ledger.load()['records'] if x['id']==ticket),{})
+        facts=row.get('usage_facts') or usage_facts(response,received)
+        fact.update(response_received=received,usage_known=facts['status']=='complete',usage_facts=facts,
+                    usage_recorded=row.get('usage') is not None,ledger_status=row.get('status'),
+                    stage='response_parsing' if received else 'unknown')
         try:(self.trace/(ticket+'-error.json')).write_text(json.dumps(fact))
         except OSError:pass  # The original transport/parse exception remains authoritative.
