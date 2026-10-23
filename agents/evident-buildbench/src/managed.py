@@ -9,11 +9,17 @@ from .feedback import unavailable
 
 
 def continuation(client,args):
+    from .controller import validate_arguments
+    invalid=validate_arguments('continue_repair',args)
+    if invalid:return invalid
+    client.time_budget.check()
     allowed={'get_file_content_tool','search_files','query_dependencies','read_diagnostics','read_log'}
     try:data=json.loads(args['arguments'])
     except ValueError:return {'success':False,'error':'invalid_next_action'}
-    if args['tool_name'] not in allowed or not isinstance(data,dict) or not args['reason'].strip():
+    if args['tool_name'] not in allowed or not args['reason'].strip():
         return {'success':False,'error':'concrete_next_action_required'}
+    invalid=validate_arguments(args['tool_name'],data)
+    if invalid:return invalid
     if args['tool_name'] in ('query_dependencies','search_files') and not data.get('query','').strip():
         return {'success':False,'error':'specific_query_required'}
     if args['tool_name']=='get_file_content_tool':

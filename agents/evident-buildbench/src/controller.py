@@ -71,6 +71,18 @@ def valid_argument(value,schema):
                 all(valid_argument(value[key],schema['properties'][key]) for key in value))
     return valid_argument(value,schema['type'])
 
+def validate_arguments(name,args):
+    def invalid(field,expected):
+        return {'success':False,'error':'invalid_arguments','field':field,'expected':expected,
+                'required':PARAMETERS.get(name),'hint':'Correct the field and retry within the remaining budget.'}
+    if name not in PARAMETERS:return invalid('tool_name','declared tool')
+    if type(args) is not dict:return invalid('$','object')
+    for key,schema in PARAMETERS[name].items():
+        if key not in args:return invalid(key,'required field')
+        if not valid_argument(args[key],schema):return invalid(key,schema)
+    if set(args)-set(PARAMETERS[name]):return invalid(sorted(set(args)-set(PARAMETERS[name]))[0],'no additional fields')
+    return None
+
 class AutoRepairClient:
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,time_budget=None):
         self.time_budget=time_budget or TimeBudget.from_environment()
@@ -119,9 +131,8 @@ class AutoRepairClient:
     def dispatch(self,name,raw):
         try:
             args=json.loads(raw)
-            if name not in PARAMETERS or not isinstance(args,dict) or set(args)!=set(PARAMETERS[name]):raise ValueError('schema_mismatch')
-            for k,v in args.items():
-                if not valid_argument(v,PARAMETERS[name][k]):raise ValueError('invalid_type')
+            invalid=validate_arguments(name,args)
+            if invalid:return invalid
         except (ValueError,TypeError):return {'success':False,'error':'invalid_arguments','required':PARAMETERS.get(name)}
         try:
             if name=='get_file_content_tool':r=self.files.read(args['file_path'])
