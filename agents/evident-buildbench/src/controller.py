@@ -109,7 +109,7 @@ class AutoRepairClient:
         except (OSError,ValueError,UnicodeError) as e:return {'success':False,'error':type(e).__name__,'reason':str(e)[:300]}
     def run(self):
         status='round_limit';reason='tool_round_limit';start=time.monotonic();stop=False
-        recovery_used=False
+        recovery_used=False;closing_reminded=False
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
         if self.delivery_policy=='after_delivery':
             prompt=prompt.replace('In synchronous-feedback development mode, check_build_result invokes the configured external builder with this exact candidate hash when available; otherwise it returns unverified. Failed candidates and new full log references are retained for the next attempt. In competition mode no complete local build is available; keep build status unverified and finish honestly. Never claim success without fresh validated artifacts. There is one repair loop; the host executes and reports feedback without diagnosing or writing patches.',
@@ -128,6 +128,10 @@ class AutoRepairClient:
             turn_count=self.max_rounds if self.delivery_policy=='after_delivery' else self.max_rounds+1
             for turn in range(turn_count):
                 if turn==turn_count-1:force_finish=True
+                remaining=turn_count-turn
+                if self.delivery_policy=='after_delivery' and not force_finish and not closing_reminded and remaining<=5:
+                    items.append({'role':'user','content':f'At this request, this attempt has at most {remaining} model request turns remaining (including this request), with at most {remaining-1} turns still able to edit; the final turn is reserved for finish. Time, budget and stagnation may end it earlier. If the failure evidence and source support a minimal safe candidate, apply it within the remaining editable turns; otherwise you may finish without further edits and name the specific missing evidence. An unapplied proposal is not an edit, and an unvalidated candidate remains unverified.'})
+                    closing_reminded=True
                 if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
                 names=['finish'] if force_finish else ([n for n in PARAMETERS if n!='modify_file_tool'] if recovery_used else None)
                 try:
