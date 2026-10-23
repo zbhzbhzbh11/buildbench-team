@@ -3,7 +3,7 @@ import time
 STARTED=time.monotonic()
 import json,os,pathlib
 from .runtime import RoundTimeBudget
-from .feedback import FeedbackProxy
+from .feedback import FeedbackProxy,FeedbackProxyV2
 from .main import run_worker
 
 
@@ -17,7 +17,9 @@ def main():
     case=json.loads((root/'input/case.json').read_text())
     if config['case_id']!=case['case_id']:raise ValueError('feedback_case_mismatch')
     budget=RoundTimeBudget(config['agent_seconds'],started=STARTED,status_path=channel/'runtime.json')
-    return run_worker(mode='development',feedback_backend=FeedbackProxy(channel,case['case_id']),round_budget=budget,max_builds=maximum)
+    proxy=(FeedbackProxyV2(channel,case['case_id'],budget,config)
+           if config.get('protocol')=='agent-feedback-v2' else FeedbackProxy(channel,case['case_id']))
+    return run_worker(mode='development',feedback_backend=proxy,round_budget=budget,max_builds=maximum)
 
 
 if __name__=='__main__':raise SystemExit(main())

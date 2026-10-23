@@ -42,7 +42,9 @@ PARAMETERS={
                            'required':['old_text','new_text'],'additionalProperties':False}}},
  'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
  'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
- 'check_build_result':{},'finish':{'summary':'string'}}
+ 'check_build_result':{},'finish':{'summary':'string'},
+ 'query_dependencies':{'query':'string'},'read_diagnostics':{},
+ 'continue_repair':{'tool_name':'string','arguments':'string','reason':'string'}}
 DESCRIPTIONS={
  'get_file_content_tool':'Read a complete UTF8 file. Internal source symlinks are readable; resolved_path is the canonical source-relative path to use for editing with the returned version_id or sha256. Writing through symlink aliases stays forbidden.',
  'get_structure_of_files':'List immediate directory entries; paths relative to source root.',
@@ -54,7 +56,10 @@ DESCRIPTIONS={
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
  'arch_knowledge_search_tool':'Get source-attributed applicable architecture references. May return no matches.',
  'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
- 'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.'}
+ 'finish':'End the current analysis/edit attempt with an honest summary. Without external evidence builds remain unverified.',
+ 'query_dependencies':'Ask a capable development host for bounded read-only frozen package evidence for an exact filename/package. Package contents do not prove installation. Unavailable in competition.',
+ 'read_diagnostics':'Read existing candidate-bound execution/crash evidence from host; never reruns tests or fabricates a stack.',
+ 'continue_repair':'Record a specific next-round read/search/query action and concrete reason when no new candidate exists. Does not itself execute, build, or add a round; host limits still apply.'}
 def specs(names=None):
     return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} if isinstance(v,str) else copy.deepcopy(v) for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
@@ -78,7 +83,12 @@ class AutoRepairClient:
         self.events=[];self.builds=0
         self.managed_feedback=bool(getattr(feedback_backend,'round_managed',False))
         self.rounds=[];self.attempt=0;self.validated_hashes={self.initial_hash};self.validation_skip=None
+        self.protocol=getattr(feedback_backend,'protocol','agent-feedback-v1')
+        self.validation_requests=0;self.next_action=None;self.used_continuations=set()
     def verify(self):
+        if self.protocol=='agent-feedback-v2':
+            from .managed import verify_v2
+            return verify_v2(self)
         h=tree_hash(self.context.repo)
         if self.context.mode!='development' or self.backend is None:return unavailable(h)
         if self.builds>=self.max_builds:return {**unavailable(h),'reason':'build_attempt_limit'}
@@ -126,6 +136,12 @@ class AutoRepairClient:
             elif name in ('log_anomaly_detection_tool','read_log'):
                 r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
             elif name=='check_build_result':r=self.verify()
+            elif name in ('query_dependencies','read_diagnostics'):
+                if self.context.mode!='development' or self.protocol!='agent-feedback-v2':r={'status':'unavailable','reason':'host_capability_unavailable'}
+                else:r=self.backend.request(tree_hash(self.context.repo),self.attempt,'dependencies' if name=='query_dependencies' else 'diagnostics',args)
+            elif name=='continue_repair':
+                from .managed import continuation
+                r=continuation(self,args)
             else:r={'success':True,'finish':True,'summary':args['summary']}
             if name in ('dependency_constrain_tool','get_structure_of_files','search_files'):
                 self.state.findings[name+json.dumps(args,sort_keys=True)]={'candidate_hash':tree_hash(self.context.repo),'result':r}
@@ -142,6 +158,9 @@ class AutoRepairClient:
         with activate(None):self._record_round('time_budget_exhausted')
         return self._finalize('time_budget_exhausted','time_budget_exhausted')
     def _run(self):
+        if self.protocol=='agent-feedback-v2':
+            from .managed import run_managed
+            return run_managed(self)
         status='round_limit';reason='tool_round_limit';stop=False
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
         attempts=self.max_builds if self.context.mode=='development' else 1
@@ -241,6 +260,12 @@ class AutoRepairClient:
                 'initial_hash':self.initial_hash,'build_status':self.state.current(tree_hash(self.context.repo))['current_build_status'] if changed or self.builds else 'unverified',
                 'stop_reason':reason,'build_attempts':self.builds,'elapsed_seconds':round(self.time_budget.clock()-getattr(self.time_budget,'episode_started',self.time_budget.started),3),'worktree':str(self.context.repo)}
         if self.managed_feedback:result['rounds']=self.rounds
+        if self.protocol=='agent-feedback-v2':
+            current=self.state.current(tree_hash(self.context.repo))['feedback']
+            bound=current.get('candidate_hash')==result['candidate_hash']
+            result.update(repair_protocol=self.protocol,validation_requests=self.validation_requests,
+                          patch_review=current.get('patch_review',{'status':'not_run'}) if bound else {'status':'not_run'},
+                          effective_repair=current.get('effective_repair','pending') if bound else 'pending')
         self.context.output.mkdir(parents=True,exist_ok=True)
         for name,value in [('case-result.json',result),('evidence-state.json',self.state.current(tree_hash(self.context.repo))),('trajectory.json',self.events)]:
             (self.context.output/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

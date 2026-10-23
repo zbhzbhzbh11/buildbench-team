@@ -55,6 +55,12 @@ class RoundTimeBudget(TimeBudget):
     def publish(self):
         if self.status_path:
             path=pathlib.Path(self.status_path);path.parent.mkdir(parents=True,exist_ok=True)
+            if self.round:
+                marker=path.parent/'runtime-rounds'/f'{self.round:03d}.json';marker.parent.mkdir(exist_ok=True)
+                if not marker.exists():
+                    temp=marker.with_suffix('.tmp');temp.write_text(json.dumps({'round':self.round,'started':self.started,'total':self.total}))
+                    os.replace(temp,marker)
+                elif json.loads(marker.read_text())['started']!=self.started:raise ValueError('round_budget_reset')
             temporary=path.with_suffix('.tmp')
             temporary.write_text(json.dumps({'round':self.round,'started':self.started,'paused':self.paused,'total':self.total}))
             os.replace(temporary,path)
@@ -75,6 +81,16 @@ class RoundTimeBudget(TimeBudget):
             self.paused+=elapsed;self.work_deadline+=elapsed;self.hard_deadline+=elapsed;self.publish()
 
     def active_elapsed(self):return max(0.,self.clock()-self.started-self.paused)
+
+    def account_build_wait(self,elapsed):
+        elapsed=float(elapsed)
+        if not math.isfinite(elapsed) or elapsed<0:raise ValueError('invalid_build_wait')
+        self.paused+=elapsed;self.work_deadline+=elapsed;self.hard_deadline+=elapsed;self.publish()
+
+    def reconcile_build_wait(self,delta):
+        delta=float(delta)
+        if not math.isfinite(delta) or self.paused+delta < -0.000001:raise ValueError('invalid_build_wait_correction')
+        self.paused=max(0.,self.paused+delta);self.work_deadline+=delta;self.hard_deadline+=delta;self.publish()
 
 
 _active = contextvars.ContextVar('evident_time_budget', default=None)

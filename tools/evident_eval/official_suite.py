@@ -18,13 +18,17 @@ from .official_feedback import run_feedback_episode as _run_feedback_episode
 
 
 def run_feedback_episode(run,row,config,baseline,env,mark,phase_runner=None):
+    if config.get('repair_protocol')=='agent-feedback-v2':
+        from .official_feedback_v2 import run_episode
+        return run_episode(run,row,config,baseline,env,mark,phase_runner or phase)
     return _run_feedback_episode(run,row,config,baseline,env,mark,phase_runner or phase)
 
 
 def feedback_entry_ready(run,config):
-    if config.get('repair_protocol')!='agent-feedback-v1':return config.get('repair_rounds',1)==1
+    if config.get('repair_protocol') not in ('agent-feedback-v1','agent-feedback-v2'):return config.get('repair_rounds',1)==1
+    required=('local_eval.py','feedback.py','runtime.py')+ (('managed.py',) if config.get('repair_protocol')=='agent-feedback-v2' else ())
     return all((Path(run)/'agent/src'/name).is_file() and not (Path(run)/'agent/src'/name).is_symlink()
-               and (Path(run)/'agent/src'/name).stat().st_size>0 for name in ('local_eval.py','feedback.py','runtime.py'))
+               and (Path(run)/'agent/src'/name).stat().st_size>0 for name in required)
 
 
 def model_settings(config):
@@ -44,13 +48,14 @@ def model_settings(config):
     if type(seconds) is not int or not 1<=seconds<=1200:raise ValueError('invalid_agent_seconds')
     rounds=config.get('repair_rounds',3)
     if type(rounds) is not int or not 1<=rounds<=3:raise ValueError('invalid_repair_rounds')
-    if config.get('repair_protocol','agent-feedback-v1')!='agent-feedback-v1':raise ValueError('unsupported_repair_protocol')
+    protocol=config.get('repair_protocol','agent-feedback-v1')
+    if protocol not in ('agent-feedback-v1','agent-feedback-v2'):raise ValueError('unsupported_repair_protocol')
     limits={}
     if config.get('cpu_quota') is not None:limits['EVIDENT_OFFICIAL_CPUS']=str(config['cpu_quota'])
     if config.get('cpuset_cpus') is not None:limits['EVIDENT_OFFICIAL_CPUSET_CPUS']=config['cpuset_cpus']
     official.resource_arguments(limits)
     return {'provider':name,'model':model,'endpoint':endpoint,'billing_mode':'usage_only',
-            'agent_seconds':seconds,'repair_rounds':rounds,'repair_protocol':'agent-feedback-v1','concurrent_cases':1,'memory_gib':8,
+            'agent_seconds':seconds,'repair_rounds':rounds,'repair_protocol':protocol,'concurrent_cases':1,'memory_gib':8,
             'cpu_quota':config.get('cpu_quota'),'cpuset_cpus':config.get('cpuset_cpus')}
 
 
@@ -136,6 +141,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
                 target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(z.read(item))
     implementation=run/'implementation/tools/evident_eval';implementation.mkdir(parents=True)
     for path in (repo/'tools/evident_eval').glob('*.py'):shutil.copy2(path,implementation/path.name)
+    for path in (repo/'tools/evident_eval').glob('*.pl'):shutil.copy2(path,implementation/path.name)
     (run/'implementation/tools/__init__.py').write_text('')
     progress=[];case_rows=[]
     for index,row in enumerate(rows,1):
@@ -162,6 +168,11 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
             if path.is_file():path.chmod(0o444)
         case_rows.append({**row,'order':index,'workspace':str(workspace),'profile':profile,
                           'initial_tree':inventory(workspace/'work/repo')})
+        if selected['repair_protocol']=='agent-feedback-v2':
+            from .acceptance import default_manifest
+            initial_hash=hashlib.sha256(json.dumps(case_rows[-1]['initial_tree'],sort_keys=True).encode()).hexdigest()
+            case_rows[-1]['acceptance_manifest']=default_manifest(cid,initial_hash)
+            save(run/'acceptance'/f'{cid}.json',case_rows[-1]['acceptance_manifest'])
         progress.append({'case_id':cid,'phase':'prepared'})
         print('PREPARED '+cid,flush=True)
     config={'schema':'evident.official10.v1',**selected,'key_file':str(key_file),'cases':case_rows,
@@ -179,6 +190,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
         for base in (ws/'input',ws/'original-source'):
             for path in base.rglob('*'):
                 if path.is_file() and not path.is_symlink():pins[path.relative_to(run).as_posix()]=sha(path)
+    for path in (run/'acceptance').glob('*.json'):pins[path.relative_to(run).as_posix()]=sha(path)
     save(run/'freeze.json',{'files':pins,'prepared_at':time.strftime('%Y-%m-%dT%H:%M:%S%z')})
     return check_ready(run)
 
@@ -263,7 +275,7 @@ def execute(run):
     ready=check_ready(run)
     if not ready['ready']:raise ValueError('run_not_ready')
     config=json.loads((run/'run-config.json').read_text(encoding='utf-8'))
-    if config.get('repair_rounds',1)>1 and config.get('repair_protocol')!='agent-feedback-v1':
+    if config.get('repair_rounds',1)>1 and config.get('repair_protocol') not in ('agent-feedback-v1','agent-feedback-v2'):
         raise ValueError('retired_outer_protocol_prepare_new_run')
     progress=json.loads((run/'progress.json').read_text(encoding='utf-8'));results=json.loads((run/'results.json').read_text(encoding='utf-8'))
     env=agent_environment(run,config)
@@ -282,7 +294,7 @@ def execute(run):
             phase(run,[*base,'--output',str(out/'baseline')],run/'implementation',env,out/'baseline-console.log',out/'baseline',limit)
             baseline=json.loads((out/'baseline/feedback.json').read_text(encoding='utf-8'));record['baseline']=baseline
             if baseline['status']!='build_failed':record['status']='baseline_already_passes' if baseline['status']=='success' else 'environment_blocked'
-            elif config.get('repair_protocol')=='agent-feedback-v1':
+            elif config.get('repair_protocol') in ('agent-feedback-v1','agent-feedback-v2'):
                 def round_mark(event):
                     state.update(event);save(run/'progress.json',progress)
                 record.update(run_feedback_episode(run,row,config,baseline,env,round_mark))

@@ -1,5 +1,5 @@
 """One metered Responses API provider for the main loop and analysis calls."""
-import json, os, pathlib, time, urllib.request, urllib.parse, urllib.error
+import json, os, pathlib, time, urllib.request, urllib.parse, urllib.error,uuid,re
 from decimal import Decimal
 from .budget import BudgetExceeded
 from .runtime import TimeBudget, TimeBudgetExceeded, bounded_call
@@ -103,6 +103,7 @@ class Provider:
         time.sleep(delay)
         self.time_budget.check()
     def _request(self,items,tools,stage,force=None):
+        logical_request_id=uuid.uuid4().hex
         payload={'model':self.model,'input':items,'tools':tools,'max_output_tokens':self.max_output,
                  'reasoning':{'effort':'none'},'stream':False}
         if self.store is not None:payload['store']=self.store
@@ -114,14 +115,14 @@ class Provider:
             ticket=self.ledger.record_unpriced(stage,self.model) if self.usage_only else self.ledger.reserve(reserve,stage)
             self.trace.mkdir(parents=True,exist_ok=True)
             (self.trace/(ticket+'-request.json')).write_bytes(raw)
+            started=time.monotonic()
             try:
                 self._request_timeout=self.time_budget.request_timeout(self.timeout)
                 result=bounded_call(self.transport,self._request_timeout,raw)
             except Exception as exc:
                 timeout=isinstance(exc,TimeoutError) or (isinstance(exc,urllib.error.URLError) and isinstance(exc.reason,TimeoutError))
                 retry=timeout and not isinstance(exc,TimeBudgetExceeded) and attempt<self.retries
-                (self.trace/(ticket+'-error.json')).write_text(json.dumps({'type':type(exc).__name__,
-                    'usage':'unknown_reservation_retained','attempt':attempt+1,'retry_scheduled':retry}))
+                self._diagnostic(ticket,exc,logical_request_id,stage,attempt,started,retry)
                 if not retry:raise
                 self._wait_before_retry(attempt)
                 continue
@@ -137,6 +138,28 @@ class Provider:
                       Decimal(cached)*self.cached_input_cny_per_m+
                       Decimal(usage['output_tokens'])*self.output_cny_per_m)/1000000
                 self.ledger.settle(ticket,cost,usage)
-            parse_response(result)
+            try:parse_response(result)
+            except (ValueError,TypeError) as exc:
+                self._diagnostic(ticket,exc,logical_request_id,stage,attempt,started,False,result)
+                raise
             return result
         raise RuntimeError('unreachable')
+
+    def _diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None):
+        headers=getattr(error,'headers',None)
+        server=(headers.get('x-request-id') or headers.get('request-id')) if headers else None
+        if server and not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',server):server=None
+        text=str(error).replace(self.key,'[REDACTED]')
+        text=re.sub(r'(?i)(authorization|cookie)\s*[:=][^\r\n]*',r'\1: [REDACTED]',text)
+        text=re.sub(r'\bsk-[A-Za-z0-9_-]+','[REDACTED]',text)[:400]
+        fact={'type':type(error).__name__,'usage':'unknown_reservation_retained' if response is None else 'response_received',
+              'logical_request_id':logical,'attempt_id':ticket,'case_id':case,'attempt':attempt+1,
+              'repair_round':getattr(self,'repair_round',None),
+              'time':time.time(),'elapsed_seconds':round(time.monotonic()-started,3),
+              'requested_model':self.model,'returned_model':response.get('model') if isinstance(response,dict) else None,
+              'http_status':error.code if isinstance(error,urllib.error.HTTPError) else None,
+              'server_request_id':server,'stage':'response_parsing' if response is not None else 'unknown',
+              'summary':text,'retry_scheduled':retry,'retry_policy':'existing_timeout_only',
+              'usage_known':isinstance(response,dict) and isinstance(response.get('usage'),dict)}
+        try:(self.trace/(ticket+'-error.json')).write_text(json.dumps(fact))
+        except OSError:pass  # The original transport/parse exception remains authoritative.

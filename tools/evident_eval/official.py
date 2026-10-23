@@ -200,14 +200,27 @@ def preflight(profile, output):
     save(output/'receipt.json',receipt);return receipt
 
 
-def validate(profile, output, workspace=None, source_dir=None, timeout=None):
+def validate(profile, output, workspace=None, source_dir=None, timeout=None, prepared_export=None):
     started=time.monotonic();manifest=verify_profile(profile);output=Path(output)
     output.mkdir(parents=True,exist_ok=False)
     save(output/'profile.json',profile)
     preflight(profile,output/'preflight')
     staged=Path(profile['case_dir']);candidate=None
     if workspace:
-        try:audit=export_worktree(Path(workspace),output/'export')
+        try:
+            if prepared_export:
+                audit=json.loads(Path(prepared_export).read_text())
+                expected=hashlib.sha256(json.dumps(inventory(Path(workspace)/'work/repo'),sort_keys=True).encode()).hexdigest()
+                if audit.get('status')!='verified' or audit.get('candidate_hash')!=expected:raise ValueError('prepared_export_candidate_mismatch')
+                dsc=Path(audit['dsc'])
+                if dsc.is_symlink() or dsc.parent.resolve()!=Path(prepared_export).parent.resolve() or sha(dsc)!=audit['dsc_sha256']:
+                    raise ValueError('prepared_export_changed')
+                for ref in audit['source_files']:
+                    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',ref['name']):raise ValueError('unsafe_source_name')
+                    path=dsc.parent/ref['name']
+                    if path.is_symlink() or sha(path)!=ref['sha256'] or path.stat().st_size!=ref['bytes']:raise ValueError('prepared_export_changed')
+                save(output/'export/source-audit.json',audit)
+            else:audit=export_worktree(Path(workspace),output/'export')
         except ValueError as error:
             # Known source export rejections are actionable candidate feedback.
             # Preserve real exporter logs; do not relabel infrastructure errors.
@@ -243,6 +256,7 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None):
          'memory_bytes':8*1024**3,'timeout_seconds':limit,'material_sha256':profile['material_sha256']})
     execution=run_logged(command,environment,output/'driver.log',remaining)
     feedback={'case_id':profile['case_id'],'candidate_hash':candidate,'validator':'official_build_case_docker',
+              'target_build_started':True,
               'status':'timeout' if execution['timed_out'] else 'environment_error','artifacts':[],
               'exit_code':execution['exit_code'],'official_environment':True,
               'log_path':str(output/'official-output/build.log'),'elapsed_seconds':round(time.monotonic()-started,3)}
@@ -266,7 +280,8 @@ def main():
     p.add_argument('--docker-host',default=SOCKET);p.add_argument('--output',type=Path)
     mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--check',action='store_true');mode.add_argument('--validate',action='store_true')
     source=p.add_mutually_exclusive_group();source.add_argument('--workspace',type=Path);source.add_argument('--source-dir',type=Path)
-    p.add_argument('--timeout',type=int);a=p.parse_args()
+    p.add_argument('--timeout',type=int);p.add_argument('--prepared-export',type=Path);a=p.parse_args()
+    if a.prepared_export and not (a.validate and a.workspace):p.error('--prepared-export requires --validate --workspace')
     if a.check and (a.workspace or a.source_dir):p.error('--check does not accept source inputs')
     if a.timeout is not None and a.timeout<=0:p.error('--timeout must be positive')
     profile=pin_profile(a.bundle,a.case_id,a.docker_host)
@@ -277,7 +292,7 @@ def main():
     import fcntl
     with (a.bundle.parent/'baseline-official.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        result=preflight(profile,output) if a.check else validate(profile,output,a.workspace,a.source_dir,a.timeout)
+        result=preflight(profile,output) if a.check else validate(profile,output,a.workspace,a.source_dir,a.timeout,a.prepared_export)
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0 if a.check or result['status']=='success' else 1
 
