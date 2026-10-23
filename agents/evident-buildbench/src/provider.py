@@ -61,12 +61,14 @@ def provider_from_environment(ledger,trace,environ=None):
     raise ValueError('provider_not_supported')
 
 def parse_response(response):
+    if not isinstance(response,dict):raise ValueError('invalid_response_object')
     if response.get('status')=='incomplete':
         details=response.get('incomplete_details')
         raise IncompleteResponse(details.get('reason') if isinstance(details,dict) else None)
     if response.get('status')!='completed':raise ValueError('response_not_completed')
     output=response.get('output')
     if not isinstance(output,list):raise ValueError('missing_response_output')
+    if any(not isinstance(x,dict) for x in output):raise ValueError('invalid_response_output_item')
     calls=[x for x in output if x.get('type')=='function_call'];ids=[]
     for c in calls:
         if not isinstance(c.get('call_id'),str) or not c['call_id'] or c['call_id'] in ids:raise ValueError('invalid_call_pairing')
@@ -144,7 +146,12 @@ class Provider:
             (self.trace/(ticket+'-response.json')).write_text(json.dumps(result,ensure_ascii=False))
             from .usage import usage_facts
             self.ledger.attach_usage_facts(ticket,usage_facts(result))
-            usage=self._response_usage(result)
+            try:
+                if not isinstance(result,dict):raise ValueError('invalid_response_object')
+                usage=self._response_usage(result)
+            except (ValueError,TypeError) as exc:
+                self._diagnostic(ticket,exc,logical_request_id,stage,attempt,started,False,result,response_received=True)
+                raise
             if self.usage_only:
                 self.ledger.attach_unpriced_usage(ticket,usage)
             elif isinstance(usage,dict) and all(type(usage.get(k))==int and usage[k]>=0 for k in ('input_tokens','output_tokens')):

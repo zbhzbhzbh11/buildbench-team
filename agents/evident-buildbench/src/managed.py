@@ -39,8 +39,10 @@ def verify_v2(client):
     client.validation_requests+=1
     previous=client.state.current(h)['feedback']
     operation='review' if previous.get('candidate_hash')==h and previous.get('review_pending_action') else 'validate'
+    client.before_validation(h)
     feedback=client.backend.request(h,client.attempt,operation)
     client.state.update_feedback(feedback,h)
+    client.after_validation(feedback,h)
     if feedback.get('target_build_started'):client.builds+=1
     client.validation_skip=feedback.get('reason') if feedback.get('reused') else None
     return feedback
@@ -92,9 +94,12 @@ def run_managed(client):
                 finished=False;preflight_failed=False;new_evidence=False;before=tree_hash(client.context.repo)
                 for call in calls:
                     client.time_budget.check()
+                    client.forced_finish=force
                     result=({'success':False,'error':'finish_only_required'} if force and call['name']!='finish'
                             else client.dispatch(call['name'],call['arguments']))
                     client.events.append({'attempt':attempt,'call_id':call['call_id'],'tool':call['name'],'result':result})
+                    if not force and client.investigation_checkpoint(call['name'],result):
+                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs first; query host capabilities before requesting retained-step diagnostics. Record a specific capability/material/budget gap if stopping.',turn)
                     if call['name']=='search_files' and isinstance(result,dict) and isinstance(result.get('hits'),list):
                         empty_searches=0 if result['hits'] else empty_searches+1
                     elif isinstance(result,dict) and (result.get('complete') or result.get('changed')):empty_searches=0

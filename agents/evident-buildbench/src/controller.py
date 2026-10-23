@@ -11,6 +11,7 @@ from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
 from .runtime import TimeBudget, TimeBudgetExceeded, activate
+from .investigation_tools import InvestigationTools,TOOL_PARAMETERS
 
 DECISION_POLICY_VERSION='evidence-to-candidate-v1'
 ANALYSIS_CHECKPOINT_TURN=20
@@ -60,8 +61,18 @@ DESCRIPTIONS={
  'query_dependencies':'Ask a capable development host for bounded read-only frozen package evidence for an exact filename/package. Package contents do not prove installation. Unavailable in competition.',
  'read_diagnostics':'Read existing candidate-bound execution/crash evidence from host; never reruns tests or fabricates a stack.',
  'continue_repair':'Record a specific next-round read/search/query action and concrete reason when no new candidate exists. Does not itself execute, build, or add a round; host limits still apply.'}
+PARAMETERS.update(TOOL_PARAMETERS)
+PARAMETERS['read_diagnostics']={'evidence_id':'string','start':'integer','count':'integer'}
+DESCRIPTIONS.update({
+ 'get_diagnostic_capabilities':'Read declared host capabilities and retained step IDs. Does not execute diagnostics.',
+ 'record_investigation':'Record JSON issue_id, question, facts, missing_evidence, next_action, optional stop_reason and evidence-linked relation. Reads alone are not progress.',
+ 'record_repair':'Record JSON hypothesis, original_failure, prerequisites (objects), intended_changes, expected_observation (objects with observation_id), unresolved_edges. Boolean fields must be booleans. Advice, not an edit gate.',
+ 'update_hypothesis':'Apply event_json with event_id, hypothesis_id, expected_revision, state, reason, evidence_refs and source. Replay is idempotent; do not invent evidence.',
+ 'request_diagnostic':'Request host-listed link_failure or test_crash using kind, step_id, question. No commands; host enforces capability and activity budget.',
+ 'read_diagnostics':'With no arguments read existing host candidate diagnostics; with evidence_id/start/count read indexed evidence. Never executes.'})
+
 def specs(names=None):
-    return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} if isinstance(v,str) else copy.deepcopy(v) for k,v in a.items()},'required':list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
+    return [{'type':'function','name':n,'description':DESCRIPTIONS[n],'parameters':{'type':'object','properties':{k:{'type':v} if isinstance(v,str) else copy.deepcopy(v) for k,v in a.items()},'required':[] if n=='read_diagnostics' else list(a),'additionalProperties':False}} for n,a in PARAMETERS.items() if names is None or n in names]
 
 def valid_argument(value,schema):
     if isinstance(schema,str):return type(value) is {'string':str,'integer':int}[schema]
@@ -77,13 +88,14 @@ def validate_arguments(name,args):
                 'required':PARAMETERS.get(name),'hint':'Correct the field and retry within the remaining budget.'}
     if name not in PARAMETERS:return invalid('tool_name','declared tool')
     if type(args) is not dict:return invalid('$','object')
+    if name=='read_diagnostics' and not args:return None
     for key,schema in PARAMETERS[name].items():
         if key not in args:return invalid(key,'required field')
         if not valid_argument(args[key],schema):return invalid(key,schema)
     if set(args)-set(PARAMETERS[name]):return invalid(sorted(set(args)-set(PARAMETERS[name]))[0],'no additional fields')
     return None
 
-class AutoRepairClient:
+class AutoRepairClient(InvestigationTools):
     def __init__(self,context,provider,max_rounds=30,max_builds=3,stagnation=7,feedback_backend=None,time_budget=None):
         self.time_budget=time_budget or TimeBudget.from_environment()
         if hasattr(provider,'time_budget'):provider.time_budget=self.time_budget
@@ -97,6 +109,7 @@ class AutoRepairClient:
         self.rounds=[];self.attempt=0;self.validated_hashes={self.initial_hash};self.validation_skip=None
         self.protocol=getattr(feedback_backend,'protocol','agent-feedback-v1')
         self.validation_requests=0;self.next_action=None;self.used_continuations=set()
+        self.init_investigation()
     def verify(self):
         if self.protocol=='agent-feedback-v2':
             from .managed import verify_v2
@@ -135,7 +148,11 @@ class AutoRepairClient:
             if invalid:return invalid
         except (ValueError,TypeError):return {'success':False,'error':'invalid_arguments','required':PARAMETERS.get(name)}
         try:
-            if name=='get_file_content_tool':r=self.files.read(args['file_path'])
+            if name in TOOL_PARAMETERS:return self.investigation_dispatch(name,args)
+            if name=='read_diagnostics' and args:return self.state.investigation.read(args['evidence_id'],args['start'],args['count'])
+            if name=='get_file_content_tool':
+                r=self.files.read(args['file_path'])
+                r['evidence_id']=self.state.investigation.index_file(self.files.path(r.get('resolved_path',args['file_path'])),tree_hash(self.context.repo),'source')
             elif name=='get_structure_of_files':r=self.files.list(args['path'])
             elif name=='search_files':r=self.files.search(**args)
             elif name=='modify_file_tool':
@@ -146,6 +163,8 @@ class AutoRepairClient:
             elif name=='arch_knowledge_search_tool':r={'matches':self.state.knowledge,'history_case_library':'disabled_pending_overlap_review'}
             elif name in ('log_anomaly_detection_tool','read_log'):
                 r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
+                r['evidence_id']=self.state.investigation.index_file(self.state.feedback.get('log_path') or self.context.log,
+                    self.state.feedback.get('candidate_hash',self.initial_hash),'build_log')
             elif name=='check_build_result':r=self.verify()
             elif name in ('query_dependencies','read_diagnostics'):
                 if self.context.mode!='development' or self.protocol!='agent-feedback-v2':r={'status':'unavailable','reason':'host_capability_unavailable'}
@@ -153,7 +172,7 @@ class AutoRepairClient:
             elif name=='continue_repair':
                 from .managed import continuation
                 r=continuation(self,args)
-            else:r={'success':True,'finish':True,'summary':args['summary']}
+            else:r=self.investigation_finish(args['summary'])
             if name in ('dependency_constrain_tool','get_structure_of_files','search_files'):
                 self.state.findings[name+json.dumps(args,sort_keys=True)]={'candidate_hash':tree_hash(self.context.repo),'result':r}
             return r
@@ -219,9 +238,12 @@ class AutoRepairClient:
                 finish=False;built=False;new_evidence=False
                 for c in calls:
                     self.time_budget.check()
+                    self.forced_finish=force_finish
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
                     else:result=self.dispatch(c['name'],c['arguments'])
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
+                    if not force_finish and self.investigation_checkpoint(c['name'],result):
+                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs before requesting host diagnostics; record a specific capability/material/budget gap if stopping.',turn)
                     if c['name']=='search_files' and isinstance(result,dict) and isinstance(result.get('hits'),list):
                         empty_search_streak=0 if result['hits'] else empty_search_streak+1
                     elif isinstance(result,dict) and (result.get('complete') or result.get('changed')):

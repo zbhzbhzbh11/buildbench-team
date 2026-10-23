@@ -75,8 +75,8 @@ class OfficialV2(unittest.TestCase):
         self.assertEqual(len(self.h.builds),2,result);self.assertEqual(len(result['agent']['rounds']),3)
         self.assertEqual([x['round'] for x in result['rounds']],[1,3])
     def test_Q3_real_wait_excludes_only_build(self):
-        self.h.delay=2.1
-        result=self.episode(['success'],seconds=2)
+        self.h.delay=7
+        result=self.episode(['success'],seconds=6)
         self.assertEqual(result['agent']['build_status'],'success',result)
     def test_B4_blocked_model_is_killed_and_no_following_worker_starts(self):
         start=time.monotonic();result=self.episode([],mode='hang',seconds=1)
@@ -125,10 +125,10 @@ class OfficialV2(unittest.TestCase):
         calls=[]
         def review(backend,feedback,preflight,deadline):
             calls.append(1)
-            if len(calls)==1:time.sleep(2.1)
+            if len(calls)==1:time.sleep(max(0,deadline-time.monotonic())+.05)
             return {**feedback,'patch_review':{'status':'pending' if len(calls)==1 else 'pass'},
                     'review_pending_action':len(calls)==1}
-        with patch.object(Backend,'post_review',review):result=self.episode(['success'],mode='review',seconds=2)
+        with patch.object(Backend,'post_review',review):result=self.episode(['success'],mode='review',seconds=6)
         self.assertEqual(result['agent']['build_attempts'],1,result)
         self.assertEqual(result['agent']['build_status'],'success',result)
         self.assertEqual(len(result['agent']['rounds']),2,result)

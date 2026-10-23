@@ -353,6 +353,13 @@ def _execute(run,config,token_file):
             mark('baseline_running')
             base=[sys.executable,'-B','-m','tools.evident_eval.official','--case-id',cid,
                   '--bundle',row['profile']['bundle_root'],'--validate']
+            if row['profile'].get('failure_capture'):
+                from .official_feedback_v2 import environment_identity
+                from .official_feedback import candidate_hash
+                capture={**row['profile']['failure_capture'],'environment':environment_identity(row['profile']),
+                         'candidate_hash':candidate_hash(workspace/'work/repo')}
+                save(out/'baseline-capture-config.json',capture)
+                base+=['--capture-config',str(out/'baseline-capture-config.json')]
             limit=official.verify_profile(row['profile'])['build']['timeout_seconds']+240
             phase(run,[*base,'--output',str(out/'baseline')],run/'implementation',env,out/'baseline-console.log',out/'baseline',limit)
             baseline=json.loads((out/'baseline/feedback.json').read_text(encoding='utf-8'));record['baseline']=baseline

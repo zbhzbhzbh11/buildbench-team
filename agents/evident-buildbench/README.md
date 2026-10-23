@@ -1,4 +1,19 @@
-# EvidenT Build-Bench 0.1.7-unified.2
+# EvidenT Build-Bench 0.1.8-integrated.1
+
+## 官方适配与调查诊断整合
+
+保留官方 `task.json` 和显式 development 入口，复用单一 `AutoRepairClient` / feedback-v2 三轮循环。
+续轮嵌套参数与直接调用共用严格校验，错误返回字段和纠正提示；纠正不增加轮次、不返还活动时间或调用额度。
+用量事实单独记录 complete/partial/missing/invalid；收到响应、可执行性、已知用量和账本状态相互独立，重试策略不变。
+
+同一 EvidenceState 持有 Investigation，保存证据引用、假设版本、事件、修复声明与失败迁移。
+已有证据优先用 `read_diagnostics` 分页读取；连续阅读停滞时最多两次定向纠正提示，不强迫猜测性编辑。
+development 宿主通过 `get_diagnostic_capabilities` / `request_diagnostic` 提供受控失败步骤诊断；正式入口明确不支持生成诊断。
+宿主 profile 必须显式配置 `failure_capture` 的 `code_root`、`tools_root`、完整 `pins`，基线及候选构建分别导出现场。
+宿主需已有固定 `EVIDENT_DIAGNOSTIC_IMAGE=sha256:...` 和冻结原生工具；缺少现场、描述符上下文、匹配架构或工具时返回 unavailable，不编造栈。
+只有正式构建等待免计时，调查、预检、审查及纠正均计入活动预算；诊断不会自动重跑模型阶段。
+候选先导出与干净重放，再做隔离 Automake 检查；未知条件只提示，确定输入不一致或明确脚本错误阻止提交。
+构建通过与有效修复仍分别报告，独立功能/ABI/源架构验收要求不变。
 
 ## 三家本地模型统一配置
 
@@ -284,7 +299,7 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 
 ## 修复与验证边界
 
-完整文件替换拒绝清空非空文件，并拒绝对大文件进行缺失大半内容的可疑替换；这是片段防护，不是功能正确性证明。竞赛模式不启动 Docker，缺少外部验证时保持 unverified。开发模式使用绑定候选哈希的宿主构建回调；宿主不负责诊断或修改源码。
+完整文件替换拒绝清空非空文件，并拒绝对大文件进行缺失大半内容的可疑替换；这是片段防护，不是功能正确性证明。竞赛模式不启动 Docker，缺少外部验证时保持 unverified。开发模式使用绑定候选哈希的宿主构建回调；显式配置的宿主可执行受控诊断，诊断副本隔离，宿主不修改 Agent 源码工作区。
 
 ## 测试
 

@@ -8,6 +8,9 @@ from .official_feedback import candidate_hash
 PROTOCOL='agent-feedback-v2'
 LIMITS={'preflight':120.,'query':5.,'review':15.,'cleanup':2.}
 
+def environment_identity(profile):
+    return hashlib.sha256(json.dumps({k:profile.get(k) for k in ('image','architecture','cpu_quota','cpuset_cpus')},sort_keys=True).encode()).hexdigest()
+
 
 class Backend:
     def __init__(self,run,row,config,workspace,baseline,env,mark,phase_runner):
@@ -20,7 +23,7 @@ class Backend:
             'series':row.get('target_release','unknown'),'dependency_lock_hash':materials.get('config/dependency-lock.json','unknown'),
             'validator_hash':profile.get('script_sha256','unknown'),
             'buildconfig_hash':hashlib.sha256(json.dumps(materials,sort_keys=True).encode()).hexdigest(),
-            'environment_id':hashlib.sha256(json.dumps({k:profile.get(k) for k in ('image','architecture','cpu_quota','cpuset_cpus')},sort_keys=True).encode()).hexdigest(),
+            'environment_id':environment_identity(profile),
             'review_version':acceptance.POLICY_VERSION}
         self.cache={candidate_hash(self.workspace/'work/repo'):{**baseline,'candidate_hash':candidate_hash(self.workspace/'work/repo'),
                     'target_build_started':False,'reused':True,'reason':'original_failed_baseline'}}
@@ -33,6 +36,17 @@ class Backend:
         save(root.parents[1]/'round-result.json',record)
         self.results[request['validation_id']]=feedback
         return feedback
+
+    def diagnostic_service(self):
+        from .retained_diagnostics import RetainedDiagnostics
+        capture=self.row['profile'].get('failure_capture')
+        if not capture:return None
+        if not hasattr(self,'_diagnostics'):
+            self._diagnostics=RetainedDiagnostics(self.workspace.parent/'diagnostics',capture['tools_root'],self.identity['environment_id'])
+        for feedback in (self.baseline,*self.cache.values()):
+            scene=feedback.get('failure_scene')
+            if scene and Path(scene).is_file():self._diagnostics.register(scene)
+        return self._diagnostics
 
     def inactive(self,request,deadline):
         channel=self.workspace/'output/feedback'
@@ -72,6 +86,13 @@ class Backend:
         inactive=self.inactive(request,deadline)
         if inactive:return self.cancelled(request,inactive)
         operation=request.get('operation')
+        if operation in ('diagnostic_capabilities','request_diagnostic'):
+            service=self.diagnostic_service()
+            if service is None:result={'status':'unavailable','reason':'host_diagnostics_not_configured','kinds':[],'steps':[],'real_diagnostic_runs':0}
+            elif operation=='diagnostic_capabilities':result=service.capabilities()
+            else:result=service.request(request.get('arguments',{}),max(0,deadline-time.monotonic()),cancel=lambda:bool(self.inactive(request,deadline)))
+            self.results[identifier]=result
+            return result
         if operation=='dependencies':
             return evidence_tools.query_packages(self.row['profile'].get('case_dir','/unavailable'),request['arguments'].get('query',''),
                     self.identity,candidate,min(LIMITS['query'],remaining),self.workspace.parent/'package-index.json')
@@ -137,6 +158,9 @@ class Backend:
         command=[sys.executable,'-B','-m','tools.evident_eval.official','--case-id',self.row['case_id'],
                  '--bundle',self.row['profile']['bundle_root'],'--validate','--workspace',str(snapshot),
                  '--prepared-export',checked['source_audit'],'--output',str(output)]
+        if self.row['profile'].get('failure_capture'):
+            capture={**self.row['profile']['failure_capture'],'environment':self.identity['environment_id']}
+            save(root/'capture-config.json',capture);command+=['--capture-config',str(root/'capture-config.json')]
         build_limit=official.verify_profile(self.row['profile'])['build']['timeout_seconds']+240
         started=time.monotonic();event={k:request[k] for k in ('validation_id','case_id','round','candidate_hash')}
         event.update(started=started)
@@ -254,7 +278,7 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
                     data=json.loads(request.read_text());seen.add(request.name)
                     if data['round']!=observed:raise ValueError('invalid_request_round')
                     before=backend.excluded;result=backend.handle(data);deadline+=backend.excluded-before
-                    if data['operation'] in ('validate','review'):
+                    if data['operation'] in ('validate','review','request_diagnostic') and result.get('log_path'):
                         log_path=Path(result['log_path']);dest=channel/'responses'/(data['validation_id']+'-build.log')
                         dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(log_path,dest)
                         result={**result,'log_path':str(dest)}

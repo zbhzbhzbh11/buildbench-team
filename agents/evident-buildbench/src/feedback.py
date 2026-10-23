@@ -44,7 +44,7 @@ class FeedbackProxyV2(FeedbackProxy):
         super().__init__(root,case_id);self.budget=budget;self.config=config
 
     def request(self,candidate,round_number,operation='validate',arguments=None):
-        if not 1<=round_number<=3 or operation not in ('validate','review','dependencies','diagnostics'):
+        if not 1<=round_number<=3 or operation not in ('validate','review','dependencies','diagnostics','diagnostic_capabilities','request_diagnostic'):
             raise ValueError('invalid_feedback_request')
         identifier=uuid.uuid4().hex
         remaining=self.budget.remaining()

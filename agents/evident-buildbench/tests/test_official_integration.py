@@ -130,7 +130,7 @@ class OfficialIntegrationTests(unittest.TestCase):
         package=self.package(); fixture=self.root.parent/'http-fixture';fixture.mkdir()
         (fixture/'sitecustomize.py').write_text(FIXTURE_SITE,encoding='utf-8')
         env={**os.environ,**self.env,'PYTHONPATH':str(fixture),'PYTHONUTF8':'1',
-             'OFFICIAL_FIXTURE_SCENARIO':scenario,'EVIDENT_RUN_SECONDS':'0.8' if scenario=='timeout' else '15'}
+             'OFFICIAL_FIXTURE_SCENARIO':scenario,'EVIDENT_RUN_SECONDS':'2.5' if scenario=='timeout' else '15'}
         # Deliberate stale personal settings must not redirect official requests.
         env.update(EVIDENT_PROVIDER='novacode',NOVACODE_API_KEY='personal-key-not-for-official',NOVACODE_TIMEOUT_RETRIES='2')
         started=time.monotonic()

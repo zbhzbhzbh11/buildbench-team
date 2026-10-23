@@ -90,14 +90,14 @@ class OfficialFeedback(unittest.TestCase):
         self.assertEqual(result['agent']['build_attempts'],3)
 
     def test_official_wait_longer_than_agent_budget_does_not_kill_the_loop(self):
-        self.delay=2.1
-        result=self.episode(['build_failed','success'],seconds=2)
+        self.delay=7
+        result=self.episode(['build_failed','success'],seconds=6)
         self.assertEqual(result['status'],'target_build_verified_pending_review',result)
 
     def test_active_worker_hang_is_still_hard_stopped(self):
-        started=time.monotonic();result=self.episode([],mode='hang',seconds=1)
+        started=time.monotonic();result=self.episode([],mode='hang',seconds=3)
         self.assertEqual(result['status'],'agent_failed',result)
-        self.assertLess(time.monotonic()-started,5)
+        self.assertLess(time.monotonic()-started,7)
         self.assertEqual(self.builds,[])
         self.assertTrue((pathlib.Path(result['workspace'])/'output/runtime-error.json').is_file())
 

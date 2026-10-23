@@ -1,6 +1,7 @@
 import copy,json,unittest
 from test_managed_v2 import ManagedV2
 from src.controller import AutoRepairClient
+import test_record_arguments as atomic_fixtures
 
 class ContinuationContract(ManagedV2):
     def test_A01_A09_invalid_nested_fields_are_recoverable(self):
@@ -9,11 +10,11 @@ class ContinuationContract(ManagedV2):
             ('get_file_content_tool',{'file_path':[]}),('search_files',{'query':'x'}),
             ('read_log',{'start':True,'end':2}),('read_log',{'start':1,'end':2,'extra':0})]:
             with self.subTest(tool=tool,data=data):
-                before=copy.deepcopy(c.state.__dict__)
+                before=atomic_fixtures.RecordArguments.snapshot(self,c)
                 try:r=c.dispatch('continue_repair',json.dumps(dict(tool_name=tool,arguments=json.dumps(data),reason='specific evidence')))
                 except Exception as e:self.fail('invalid model input escaped: '+type(e).__name__)
                 self.assertFalse(r['success']);self.assertIn('field',r)
-                self.assertIsNone(c.next_action);self.assertEqual(c.used_continuations,set());self.assertEqual(before,c.state.__dict__)
+                self.assertIsNone(c.next_action);self.assertEqual(c.used_continuations,set());self.assertEqual(before,atomic_fixtures.RecordArguments.snapshot(self,c))
     def test_A10_correct_in_same_session(self):
         bad=('continue_repair',dict(tool_name='query_dependencies',arguments='{"query":null}',reason='find module'))
         good=('continue_repair',dict(tool_name='query_dependencies',arguments='{"query":"module.mod"}',reason='find module'))

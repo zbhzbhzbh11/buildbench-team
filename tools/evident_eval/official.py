@@ -132,6 +132,11 @@ def docker_arguments(arguments, job):
         elif option in flags or '=' in option:index+=1
         else:raise ValueError('unsupported_official_docker_option')
     if index>=len(arguments) or arguments[index]!=IMAGE:raise ValueError('official_runtime_identity_changed')
+    if os.environ.get('EVIDENT_CAPTURE_CODE'):
+        extra=['-v',os.environ['EVIDENT_CAPTURE_CODE']+':/evident-code:ro',
+               '-v',os.environ['EVIDENT_CAPTURE_TOOLS']+':/evident-native:ro',
+               '-e','EVIDENT_CAPTURE_IDENTITY='+os.environ['EVIDENT_CAPTURE_IDENTITY'],'--entrypoint','/usr/bin/python3']
+        arguments=[*arguments[:index],*extra,arguments[index],'/evident-code/tools/evident_eval/official_capture_entry.py',*arguments[index+1:]]
     return ['run','--pull=never','--network=none','--memory=8g',*resource_arguments(os.environ),
             '--label=evident.baseline.official='+job,*arguments[1:]]
 
@@ -150,6 +155,7 @@ def execution_environment(profile, output):
     script.write_text('#!/usr/bin/python3\nfrom tools.evident_eval.official import run_docker_shim\nrun_docker_shim()\n')
     script.chmod(0o755)
     env=dict(os.environ)
+    for key in ('EVIDENT_CAPTURE_CODE','EVIDENT_CAPTURE_TOOLS','EVIDENT_CAPTURE_IDENTITY'):env.pop(key,None)
     if profile.get('cpu_quota') is not None:env['EVIDENT_OFFICIAL_CPUS']=str(profile['cpu_quota'])
     if profile.get('cpuset_cpus') is not None:env['EVIDENT_OFFICIAL_CPUSET_CPUS']=profile['cpuset_cpus']
     env.update(DOCKER_HOST=profile['docker_host'],DOCKER_DEFAULT_PLATFORM='linux/arm64',
@@ -157,6 +163,24 @@ def execution_environment(profile, output):
         PYTHONPATH=str(Path(__file__).resolve().parents[2]),PATH=str(directory)+os.pathsep+env.get('PATH',''))
     save(Path(output)/'job.json',{'job':env['EVIDENT_OFFICIAL_JOB'],'docker_host':profile['docker_host']})
     return env
+
+
+def capture_environment(capture,profile,output,candidate,is_candidate):
+    code=Path(capture['code_root']).resolve();tools=Path(capture['tools_root']).resolve()
+    pins=capture.get('pins',{})
+    required=set((code/'tools/evident_eval').glob('*.py'))|{tools/'pins.json',tools/'loader',tools/'bin/strace'}
+    if not (code/'tools/evident_eval/official_capture_entry.py').is_file() or not all(p.is_file() for p in required):
+        raise ValueError('failure_capture_material_missing')
+    if not required.issubset({Path(p).resolve() for p in pins}):raise ValueError('failure_capture_requires_complete_pins')
+    for path,digest in pins.items():
+        if sha(Path(path))!=digest:raise ValueError('failure_capture_pin_changed')
+    native=json.loads((tools/'pins.json').read_text())
+    if not native or any(not Path(p).is_file() or sha(Path(p))!=h for p,h in native.items()):raise ValueError('failure_capture_native_pin_changed')
+    identity=dict(origin='candidate' if is_candidate else 'baseline',candidate_hash=candidate or capture.get('candidate_hash'),
+        case_id=profile['case_id'],build_id=hashlib.sha256(str(Path(output).resolve()).encode()).hexdigest()[:24],
+        environment=capture['environment'],target=profile['architecture'])
+    if not identity['candidate_hash']:raise ValueError('failure_capture_candidate_identity_missing')
+    return dict(EVIDENT_CAPTURE_CODE=str(code),EVIDENT_CAPTURE_TOOLS=str(tools),EVIDENT_CAPTURE_IDENTITY=json.dumps(identity))
 
 
 def cleanup(environment):
@@ -244,6 +268,8 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None, pre
     environment=execution_environment(profile,output)
     command=['bash',str(Path(profile['bundle_root'])/'tools/build-case-docker'),
              '--worker-mode','isolated-chroot','--input',str(staged),'--output',str(output/'official-output')]
+    if profile.get('failure_capture'):
+        environment.update(capture_environment(profile['failure_capture'],profile,output,candidate,bool(workspace)))
     limit=manifest['build']['timeout_seconds']
     if timeout is not None:
         if timeout<=0:raise ValueError('invalid_build_timeout')
@@ -271,6 +297,8 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None, pre
                 if path.is_symlink() or not path.is_file() or sha(path)!=item['sha256'] or path.stat().st_size!=item['size_bytes']:
                     raise ValueError('official_artifact_changed')
                 feedback['artifacts'].append({**item,'path':str(path)})
+    scene=output/'official-output/failure-scene/diagnostic-scene.json'
+    if scene.is_file():feedback['failure_scene']=str(scene)
     verify_profile(profile);save(output/'feedback.json',feedback);return feedback
 
 
@@ -280,11 +308,12 @@ def main():
     p.add_argument('--docker-host',default=SOCKET);p.add_argument('--output',type=Path)
     mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--check',action='store_true');mode.add_argument('--validate',action='store_true')
     source=p.add_mutually_exclusive_group();source.add_argument('--workspace',type=Path);source.add_argument('--source-dir',type=Path)
-    p.add_argument('--timeout',type=int);p.add_argument('--prepared-export',type=Path);a=p.parse_args()
+    p.add_argument('--timeout',type=int);p.add_argument('--prepared-export',type=Path);p.add_argument('--capture-config',type=Path);a=p.parse_args()
     if a.prepared_export and not (a.validate and a.workspace):p.error('--prepared-export requires --validate --workspace')
     if a.check and (a.workspace or a.source_dir):p.error('--check does not accept source inputs')
     if a.timeout is not None and a.timeout<=0:p.error('--timeout must be positive')
     profile=pin_profile(a.bundle,a.case_id,a.docker_host)
+    if a.capture_config:profile['failure_capture']=json.loads(a.capture_config.read_text())
     if profile['script_sha256']!=SCRIPT_SHA256:p.error('official script version changed; review pins before running')
     output=(a.output or a.bundle.parent/'baseline-official-results'/(a.case_id+'-'+time.strftime('%Y%m%dT%H%M%S')+'-'+uuid.uuid4().hex[:8])).resolve()
     if output.is_relative_to(a.bundle.resolve()):p.error('output must be outside official bundle')

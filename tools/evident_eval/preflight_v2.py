@@ -2,6 +2,8 @@
 import argparse,json,pathlib,sys,hashlib
 from .source import clean_replay,export_worktree,save
 from .evidence_tools import review_patch,frozen_symbol_parser
+from .candidate_checks import check_candidate,entrypoint_risks,script_advice
+from .isolated_templates import automake_check
 
 
 def run(workspace,output,case_dir,acceptance_manifest=None):
@@ -21,12 +23,19 @@ def run(workspace,output,case_dir,acceptance_manifest=None):
         result['patch_review']=review
         if review['status']=='rejected':result['status']='candidate_rejected'
         else:
-            result['replay']=clean_replay(workspace,output/'replay')
-            flags=result['replay'].get('review_flags',[])
+            def mandatory():
+                result['replay']=clean_replay(workspace,output/'replay')
+                audit=export_worktree(workspace,output/'export')
+                result['source_audit']=str(output/'export/source-audit.json')
+                return audit
+            checks=check_candidate(workspace/'work/repo',output/'checks',mandatory,[automake_check])
+            result['candidate_checks']=checks['checks']
+            if checks['status']!='ready':result.update(status=checks['status'],reason='candidate_checks_failed')
+            result['entrypoint_risks']=entrypoint_risks(workspace/'original-source',workspace/'work/repo')
+            flags=result.get('replay',{}).get('review_flags',[])
             if flags:
                 review['pending'].append({'reason':'replay_flags_require_review','flags':flags})
                 review['status']='pending'
-            audit=export_worktree(workspace,output/'export');result['source_audit']=str(output/'export/source-audit.json')
     except ValueError as error:
         result.update(status='candidate_rejected',reason=str(error).split(':',1)[0])
     log.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
