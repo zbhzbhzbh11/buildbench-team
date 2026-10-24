@@ -153,7 +153,8 @@ class Executor:
                 names = {Path(os.fsdecode(x)).name for x in args if x}
                 if ('qemu-aarch64' in executable or names.intersection({
                         'run.sh', 'build-case-docker', 'run-native-amd64-composite-build-v1.sh',
-                        'vm_worker.py', 'worker.py', 'execute-composite-x86-historical-candidate-v1.sh'})):
+                        'vm_worker.py', 'worker.py', 'vm_agent.py', 'tools.evident_eval.controlled_runtime',
+                        'execute-composite-x86-historical-candidate-v1.sh'})):
                     processes.append({'pid': int(item.name), 'start_token': process_token(item.name),
                                       'exe': executable, 'argv': [os.fsdecode(x) for x in args if x]})
             except (FileNotFoundError, ProcessLookupError):

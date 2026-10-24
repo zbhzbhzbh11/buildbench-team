@@ -22,6 +22,7 @@ import types
 import uuid
 
 from .source import save
+from .vm_broker_client import BrokerUncertain
 
 D = decimal.Decimal
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -377,7 +378,14 @@ def execute(job, secret):
             'active_build_started_monotonic': active_build})
     try:
         with deadline.guard():
-            if cfg['controlled_runtime'].get('delivery_policy') == 'after_delivery':
+            guest = 'vm_broker' in cfg
+            broker = None
+            if guest:
+                from .vm_broker_client import from_config, RemoteLedger
+                # Validate host Smoke/log admission before importing any Agent
+                # context; their frozen evidence paths belong to Windows.
+                broker = from_config(cfg, secret, _read(ws/'input/case.json'), deadline.remaining())
+            if cfg['controlled_runtime'].get('delivery_policy') == 'after_delivery' and not guest:
                 from .platform_rounds import require_smoke,require_log_audit
                 require_smoke(cfg);require_log_audit(cfg)
             parameters = _provider_parameters(cfg)
@@ -388,13 +396,24 @@ def execute(job, secret):
             from src.budget import Ledger, BudgetExceeded
             from src.provider import Provider
             from src import provider as provider_module
-            path, prefix, group_limit = authorization(cfg, job['run'])
-            ledger = GroupLedger(shared_ledger(cfg, path, _read(path)['limit_cny']), prefix, group_limit, BudgetExceeded, deadline)
             context = CaseContext.load(ws, 'development')
+            if guest:
+                ledger = RemoteLedger(broker, out/'broker-rpc-state.json')
+                provider_key = 'host-broker-placeholder'
+            else:
+                path, prefix, group_limit = authorization(cfg, job['run'])
+                ledger = GroupLedger(shared_ledger(cfg, path, _read(path)['limit_cny']), prefix, group_limit, BudgetExceeded, deadline)
+                provider_key = secret
             factory = cfg['controlled_runtime'].get('provider_factory')
-            provider = (_callable(factory)(secret, ledger, out/'wire', cfg, ws) if factory else
-                        Provider(secret, ledger, out/'wire', retries=cfg['transport_retries'],
+            if guest and factory:
+                raise ValueError('broker_guest_requires_frozen_provider')
+            provider = (_callable(factory)(provider_key, ledger, out/'wire', cfg, ws) if factory else
+                        Provider(provider_key, ledger, out/'wire', retries=cfg['transport_retries'],
                             max_output=cfg['max_output_tokens'], timeout=cfg['timeout_seconds'], **parameters))
+            if guest:
+                # Supply the adapter before the first Provider request. The
+                # frozen Provider's reserve/raw transport/settle stay intact.
+                provider.transport = lambda raw: ledger.transport(raw, provider.timeout)
             secret = ''; original_transport = provider.transport
             cap = min(cfg['timeout_seconds'], cfg['controlled_runtime'].get('request_seconds', 600), 600)
             def transport(raw):
@@ -484,6 +503,9 @@ def execute(job, secret):
         save(out/'candidate-delivery-status.json', result)
     except AgentExpired:
         result = {'model_status': 'timed_out', 'stop_reason': 'agent_deadline', 'build_status': 'unverified'}
+    except BrokerUncertain:
+        result = {'model_status': 'environment_error', 'stop_reason': 'broker_request_unknown_requires_recovery',
+                  'build_status': 'unverified'}
     except Exception as exc:
         result = {'model_status': 'environment_error', 'stop_reason': type(exc).__name__, 'build_status': 'unverified'}
     finally:
@@ -502,25 +524,32 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
     if sys.platform != 'linux':
         raise ValueError('controlled_runtime_requires_linux')
     ws, run = pathlib.Path(workspace), pathlib.Path(run)
-    authorization(config, run)
-    before_records = _read(config['ledger_path'])['records']
-    before_ids = {r['id'] for r in before_records}
     control = config['controlled_runtime']; seconds = control.get('agent_total_seconds', 1200)
     if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 < seconds <= 1200:
         raise ValueError('invalid_agent_total_seconds')
+    broker = None
+    if 'vm_broker' in config:
+        from .vm_broker_client import from_config
+        broker = from_config(config, secret, _read(ws/'input/case.json') if (ws/'input/case.json').exists() else case, seconds)
+        before_records = broker.snapshot()['records']
+    else:
+        authorization(config, run)
+        before_records = _read(config['ledger_path'])['records']
+    before_ids = {r['id'] for r in before_records}
     _provider_parameters(config)
     if control.get('delivery_policy', 'synchronous_feedback') not in ('synchronous_feedback', 'candidate_first','after_delivery'):
         raise ValueError('invalid_delivery_policy')
     if control.get('delivery_policy') == 'after_delivery':
         from .platform_rounds import require_smoke,require_log_audit,require_price_window
-        require_smoke(config)
-        require_log_audit(config)
+        if broker is None:
+            require_smoke(config)
+            require_log_audit(config)
         require_price_window(config,seconds)
         if config['max_build_attempts'] != 0 or config['max_tool_rounds_per_attempt'] != 30:
             raise ValueError('external_round_requires_zero_internal_builds_and_30_turns')
     if (ws/'agent-process-start.json').exists():
         raise ValueError('preserve_existing_agent_episode')
-    if secret is None:
+    if secret is None and broker is None:
         from .runner import credentials
         secret = credentials(config)
     job = {'workspace': str(ws), 'agent_root': str(agent_root), 'case': case, 'run': str(run),
@@ -532,9 +561,12 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
     started = time.monotonic(); known = {}; killed = []; watchdog = False
     save(ws/'agent-process-start.json', {'started_monotonic': started, 'total_seconds': seconds})
     with (ws/'agent-process.log').open('wb') as log:
-        proc = subprocess.Popen([sys.executable, '-B', '-m', 'tools.evident_eval.controlled_runtime',
+        proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', '-m', 'tools.evident_eval.controlled_runtime',
             str(ws/'controlled-job.json'), str(started)], cwd=REPO, env=env,
             stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        process_start_token = _processes().get(proc.pid, (None, None, None))[2]
+        save(ws/'agent-process-start.json', {'started_monotonic': started, 'total_seconds': seconds,
+            'pid': proc.pid, 'process_start_token': process_start_token})
         watchdog_event = threading.Event()
         def terminate():
             killed.extend(_kill_owned(proc.pid, known))
@@ -567,6 +599,7 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
     except Exception as exc:
         cleanup_error = type(exc).__name__
     receipt = {'started_monotonic': started, 'exited_monotonic': ended,
+        'pid': proc.pid, 'process_start_token': process_start_token,
         'agent_wall_seconds': ended-started, 'total_seconds': seconds,
         'watchdog_timeout': watchdog or watchdog_event.is_set() or ended > started+seconds,
         'exit_code': proc.returncode, 'cancelled_processes': sorted(set(killed)),
@@ -617,7 +650,7 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
                 pass  # A killed final write is incomplete, never invent a received response.
     starts = [r for r in events if r.get('kind') == 'start']
     ends = [r for r in events if r.get('kind') == 'end']
-    after_records = _read(config['ledger_path'])['records']
+    after_records = broker.snapshot()['records'] if broker is not None else _read(config['ledger_path'])['records']
     if after_records[:len(before_records)] != before_records:
         raise ValueError('episode_prior_ledger_prefix_changed')
     new_records = [r for r in after_records if r['id'] not in before_ids and r['stage'] == case['case_id']]

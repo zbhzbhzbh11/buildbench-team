@@ -80,7 +80,9 @@ def evidence_files(rows):
     if not rows:
         raise ValueError('original_official_evidence_required')
     for item in rows:
-        path = pathlib.Path(item['path'])
+        import os
+        name=item['path']
+        path=pathlib.Path('D:'+name[6:] if os.name=='nt' and name.startswith('/mnt/d/') else name)
         if path.is_symlink() or not path.is_file() or sha(path) != item['sha256']:
             raise ValueError('official_evidence_changed')
 

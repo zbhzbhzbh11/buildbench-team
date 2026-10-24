@@ -23,6 +23,7 @@ import os
 import pathlib
 import re
 import tempfile
+import threading
 import time
 import uuid
 from urllib.parse import urlsplit
@@ -46,6 +47,7 @@ TERMINAL_STATUSES = frozenset(('passed', 'source_failure', 'unknown_failure',
     'environment_failure', 'timed_out', 'success', 'build_failed',
     'environment_error', 'timeout'))
 IDENTITY_FIELDS = ('attempt_id', 'case_id', 'round', 'candidate_hash')
+_HELD_LOCKS = threading.local()
 
 
 def _utcnow():
@@ -98,6 +100,15 @@ def host_lock(path, *, blocking=False, timeout=30):
     path = pathlib.Path(path)
     if path.is_symlink():
         raise ValueError('authority_lock_symlink_forbidden')
+    key = os.path.normcase(str(path.resolve()))
+    held = getattr(_HELD_LOCKS, 'paths', None)
+    if held is None:
+        held = {}; _HELD_LOCKS.paths = held
+    # Reuse only this thread/process's already acquired original OS lock. This
+    # lets authenticated observations capture a checkpoint inside ledger.save.
+    if held.get(key, (None,))[0] == os.getpid():
+        yield
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a+b') as stream:
         if os.fstat(stream.fileno()).st_size == 0:
@@ -119,9 +130,11 @@ def host_lock(path, *, blocking=False, timeout=30):
                 if not blocking or time.monotonic() >= deadline:
                     raise ValueError('host_writer_active') from None
                 time.sleep(0.01)
+        held[key] = (os.getpid(), stream.fileno())
         try:
             yield
         finally:
+            del held[key]
             if os.name == 'nt':
                 stream.seek(0)
                 msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
@@ -218,10 +231,17 @@ class HostSerialGuard:
         if state['active'] is None and (prior['terminal_evidence']['sha256'] != initial_sha
                 or pathlib.Path(prior['terminal_evidence']['path']).resolve() != terminal_path.resolve()):
             raise ValueError('completed_terminal_evidence_changed')
-        if (receipt.get('schema') != 'evident-vm-receipt-v1'
-                or any(receipt.get(k) != identity[k] for k in IDENTITY_FIELDS)
-                or receipt.get('status') not in TERMINAL_STATUSES
-                or type(receipt.get('returncode')) is not int):
+        agent=receipt.get('schema')=='evident-vm-agent-receipt-v1'
+        process=receipt.get('agent_process',{})
+        returncode=process.get('exit_code') if agent else receipt.get('returncode')
+        terminal_status=('agent_timeout' if process.get('watchdog_timeout') else
+                         'agent_completed' if returncode==0 else 'agent_failed') if agent else receipt.get('status')
+        if (receipt.get('schema') not in ('evident-vm-receipt-v1','evident-vm-agent-receipt-v1')
+                or any(receipt.get(k) != identity[k] for k in ('attempt_id','case_id','round'))
+                or (receipt.get('request_sha256') if agent else receipt.get('candidate_hash'))!=identity['candidate_hash']
+                or (not agent and terminal_status not in TERMINAL_STATUSES)
+                or (agent and process.get('cleanup_error') is not None)
+                or type(returncode) is not int):
             raise ValueError('terminal_identity_or_status_invalid')
         if not callable(probe):
             raise ValueError('trusted_live_host_probe_required')
@@ -243,7 +263,7 @@ class HostSerialGuard:
         state['completed'].append({'identity': identity, 'completed_at': _utcnow().isoformat(),
             'terminal_evidence': {'path': str(terminal_path.resolve()),
                 'sha256': initial_sha,
-                'status': receipt['status'], 'returncode': receipt['returncode']},
+                'schema':receipt['schema'],'status':terminal_status,'returncode':returncode},
             'probe': {'source': observed.source, 'complete': True,
                       'processes': [], 'containers': []}})
         state['active'] = None
@@ -324,8 +344,75 @@ def _validate_book(book, prefix):
     _totals(book['records'])
 
 
-def paid_gate(config, *, now=None):
-    """Read-only, fail-closed admission; no credentials or network are consulted."""
+@dataclasses.dataclass(frozen=True)
+class LiveAccountObservation:
+    evidence_path: str
+    evidence_sha256: str
+    source: str = 'trusted_live_account_api'
+
+
+def _account_available(evidence, provider, authority):
+    if (not isinstance(provider, dict) or not provider.get('model')
+            or evidence.get('schema') != 'evident-account-model-balance-v1'
+            or evidence.get('source') != 'authenticated_read_only_provider_api'
+            or evidence.get('provider') != provider
+            or evidence.get('account_identity_sha256') != authority['account_identity_sha256']
+            or evidence.get('credential_identity_sha256') != authority['credential_identity_sha256']
+            or evidence.get('model_id') != provider['model']):
+        raise ValueError('account_model_identity_evidence_invalid')
+    responses = evidence.get('responses', [])
+    if (not isinstance(responses, list) or len(responses) != 2
+            or {row.get('kind') for row in responses if isinstance(row, dict)} != {'balance', 'models'}):
+        raise ValueError('account_response_evidence_required')
+    raw = {}
+    endpoint = urlsplit(provider.get('endpoint', ''))
+    if (endpoint.scheme != 'https' or not endpoint.netloc or endpoint.username
+            or endpoint.password or endpoint.query or endpoint.fragment):
+        raise ValueError('account_response_provider_endpoint_invalid')
+    origin = endpoint.scheme + '://' + endpoint.netloc
+    for row in responses:
+        if (row.get('status') != 200 or type(row.get('status')) is not int
+                or row.get('redirects') != 0 or type(row.get('redirects')) is not int
+                or row.get('retries') != 0 or type(row.get('retries')) is not int
+                or row.get('method') != 'GET'
+                or row.get('url') != origin + ('/user/balance' if row['kind'] == 'balance' else '/models')):
+            raise ValueError('account_response_no_redirect_retry_required')
+        raw[row['kind']] = _pinned(row.get('path', ''), row.get('sha256'), 'account_response')
+    balance = raw['balance']
+    infos = balance.get('balance_infos', [])
+    cny = [row for row in infos if isinstance(row, dict) and row.get('currency') == 'CNY']
+    available = _money(evidence.get('balance_cny'))
+    if (balance.get('is_available') is not True or len(cny) != 1 or available <= 0
+            or _money(cny[0].get('total_balance')) != available
+            or not any(isinstance(row, dict) and row.get('id') == provider['model']
+                       for row in raw['models'].get('data', []))):
+        raise ValueError('actual_account_balance_or_model_unavailable')
+    return available
+
+
+def _account_checkpoint(evidence, book):
+    checkpoint = evidence.get('ledger_checkpoint')
+    if checkpoint is None:
+        return None
+    if (not isinstance(checkpoint, dict)
+            or checkpoint.get('schema') != 'evident-account-ledger-checkpoint-v1'
+            or not _same_path(checkpoint.get('ledger_path'), CANONICAL_LEDGER)
+            or checkpoint.get('historical_prefix_count') != HISTORICAL_PREFIX_COUNT
+            or type(checkpoint.get('records_count')) is not int
+            or not HISTORICAL_PREFIX_COUNT <= checkpoint['records_count'] <= len(book['records'])
+            or not re.fullmatch('[0-9a-f]{64}', str(checkpoint.get('records_prefix_sha256', '')))
+            or not isinstance(checkpoint.get('settled'), dict)):
+        raise ValueError('account_ledger_checkpoint_invalid')
+    rows = {r['id']: r for r in book['records'][HISTORICAL_PREFIX_COUNT:checkpoint['records_count']]}
+    for ticket, cost in checkpoint['settled'].items():
+        row = rows.get(ticket)
+        if row is None or row['status'] != 'settled' or _money(row.get('cost_cny')) != _money(cost):
+            raise ValueError('account_ledger_checkpoint_settlement_changed')
+    return copy.deepcopy(checkpoint)
+
+
+def paid_gate(config, *, now=None, live_account=None):
+    """Fail-closed admission. Only a trusted callback can refresh stale evidence."""
     if config.get('vm_runner', {}).get('paid_enabled') is not True:
         raise ValueError('paid_disabled_until_new_refreeze')
     if os.name != 'nt':
@@ -369,47 +456,30 @@ def paid_gate(config, *, now=None):
             raise ValueError('paid_account_binding_invalid')
     evidence = _pinned(authority.get('account_evidence_path', ''),
                        authority['account_evidence_sha256'], 'account_evidence')
+    available = _account_available(evidence, config.get('provider'), authority)
     observed = _date(evidence.get('observed_at'), 'account_evidence')
     if not -5 <= (current - observed).total_seconds() <= 300:
-        raise ValueError('fresh_account_model_balance_evidence_required')
-    provider = config.get('provider')
-    if (not isinstance(provider, dict) or not provider.get('model')
-            or evidence.get('schema') != 'evident-account-model-balance-v1'
-            or evidence.get('source') != 'authenticated_read_only_provider_api'
-            or evidence.get('provider') != provider
-            or evidence.get('account_identity_sha256') != authority['account_identity_sha256']
-            or evidence.get('credential_identity_sha256') != authority['credential_identity_sha256']
-            or evidence.get('model_id') != provider['model']):
-        raise ValueError('account_model_identity_evidence_invalid')
-    responses = evidence.get('responses', [])
-    if (not isinstance(responses, list) or len(responses) != 2
-            or {row.get('kind') for row in responses if isinstance(row, dict)} != {'balance', 'models'}):
-        raise ValueError('account_response_evidence_required')
-    raw = {}
-    endpoint = urlsplit(provider.get('endpoint', ''))
-    if (endpoint.scheme != 'https' or not endpoint.netloc or endpoint.username
-            or endpoint.password or endpoint.query or endpoint.fragment):
-        raise ValueError('account_response_provider_endpoint_invalid')
-    origin = endpoint.scheme + '://' + endpoint.netloc
-    for row in responses:
-        if (row.get('status') != 200 or type(row.get('status')) is not int
-                or row.get('redirects') != 0 or type(row.get('redirects')) is not int
-                or row.get('retries') != 0 or type(row.get('retries')) is not int
-                or row.get('method') != 'GET'
-                or row.get('url') != origin + ('/user/balance' if row['kind'] == 'balance' else '/models')):
-            raise ValueError('account_response_no_redirect_retry_required')
-        raw[row['kind']] = _pinned(row.get('path', ''), row.get('sha256'), 'account_response')
-    balance = raw['balance']
-    infos = balance.get('balance_infos', [])
-    cny = [row for row in infos if isinstance(row, dict) and row.get('currency') == 'CNY']
-    available = _money(evidence.get('balance_cny'))
-    if (balance.get('is_available') is not True or len(cny) != 1 or available <= 0
-            or _money(cny[0].get('total_balance')) != available
-            or not any(isinstance(row, dict) and row.get('id') == provider['model']
-                       for row in raw['models'].get('data', []))):
-        raise ValueError('actual_account_balance_or_model_unavailable')
+        if not callable(live_account):
+            raise ValueError('fresh_account_model_balance_evidence_required')
+        try:
+            observation = live_account()
+        except Exception:
+            raise ValueError('trusted_live_account_observation_failed') from None
+        if (not isinstance(observation, LiveAccountObservation)
+                or observation.source != 'trusted_live_account_api'):
+            raise ValueError('trusted_live_account_observation_required')
+        evidence = _pinned(observation.evidence_path, observation.evidence_sha256,
+                           'live_account_evidence')
+        observed = _date(evidence.get('observed_at'), 'live_account_evidence')
+        if now is None:
+            current = _utcnow()
+        # Never advance a supplied clock or mutate the frozen configuration.
+        if not -5 <= (current - observed).total_seconds() <= 300:
+            raise ValueError('fresh_account_model_balance_evidence_required')
+        available = _account_available(evidence, config.get('provider'), authority)
     return {'ledger_path': str(CANONICAL_LEDGER), 'limit_cny': 200,
             'ledger_records_prefix': copy.deepcopy(prefix), 'available_balance_cny': str(available),
+            'account_checkpoint': _account_checkpoint(evidence, _read(CANONICAL_LEDGER, 'shared_ledger')),
             'refreeze_sha256': authority['refreeze_sha256']}
 
 
@@ -421,13 +491,28 @@ class HostLedger:
     ledger is never initialized. This is an adapter for a later host HTTP broker;
     it does not inject or change any of the frozen Agent production files.
     """
-    def __init__(self, config):
+    def __init__(self, config, *, live_account=None):
         self.config = copy.deepcopy(config)
-        grant = paid_gate(self.config)
+        self.live_account = live_account
+        grant = paid_gate(self.config, live_account=self.live_account)
         self.path = pathlib.Path(grant['ledger_path'])
         self.limit = D(200)
         self.prefix = grant['ledger_records_prefix']
         self.available = D(grant['available_balance_cny'])
+        self.account_checkpoint = grant.get('account_checkpoint')
+
+    def _refresh(self):
+        grant = paid_gate(self.config, live_account=self.live_account)
+        self.available = D(grant['available_balance_cny'])
+        self.account_checkpoint = grant.get('account_checkpoint')
+        return grant
+
+    def _account_consumed(self, rows):
+        observed = (self.account_checkpoint or {}).get('settled', {})
+        spent = sum((_money(r['cost_cny']) for r in rows if r['status'] == 'settled'
+                     and (r['id'] not in observed or _money(observed[r['id']]) != _money(r['cost_cny']))), D(0))
+        held = sum((_money(r['reservation_cny']) for r in rows if r['status'] != 'settled'), D(0))
+        return spent+held
 
     @contextlib.contextmanager
     def lock(self):
@@ -444,11 +529,23 @@ class HostLedger:
         if not self.path.is_file():
             raise ValueError('existing_shared_ledger_required')
         old = self.load()
-        if len(book['records']) > len(old['records']):
-            paid_gate(self.config)
+        if len(book['records']) < len(old['records']):
+            raise ValueError('shared_ledger_history_cannot_be_removed')
+        for prior, revised in zip(old['records'], book['records']):
+            if prior == revised:
+                continue
+            settled = copy.deepcopy(prior)
+            settled.update(status='settled', cost_cny=revised.get('cost_cny'), usage=revised.get('usage'))
+            if (prior['status'] == 'settled' or revised != settled
+                    or not isinstance(revised.get('usage'), dict)
+                    or _money(revised.get('cost_cny')) > _money(prior['reservation_cny'])):
+                raise ValueError('shared_ledger_history_mutation_forbidden')
+        appending = len(book['records']) > len(old['records'])
+        if appending:
+            self._refresh()
         spent, held = _totals(book['records'])
         new_spent, new_held = _totals(book['records'][len(self.prefix):])
-        if spent+held > self.limit or new_spent+new_held > self.available:
+        if spent+held > self.limit or (appending and self._account_consumed(book['records'][len(self.prefix):]) > self.available):
             raise ValueError('model_budget_insufficient')
         _atomic(self.path, book)
 
@@ -459,25 +556,48 @@ class HostLedger:
                 'remaining_cny': float(self.limit-spent-held),
                 'http_calls': len(book['records'])}
 
-    def reserve(self, amount, stage):
+    def reserve(self, amount, stage, *, ticket=None):
         amount = _money(amount)
         if amount <= 0:
             raise ValueError('invalid_reservation')
         # Freshness/authorization is checked again before each HTTP reservation.
-        paid_gate(self.config)
+        self._refresh()
         with self.lock():
             book = self.load()
+            if ticket is not None:
+                if not re.fullmatch('[0-9a-f]{32}', str(ticket)):
+                    raise ValueError('reservation_ticket_invalid')
+                prior = next((row for row in book['records'] if row['id'] == ticket), None)
+                if prior is not None:
+                    if (ticket in {row['id'] for row in self.prefix}
+                            or _money(prior['reservation_cny']) != amount or prior.get('stage') != stage):
+                        raise ValueError('reservation_ticket_identity_changed')
+                    return ticket
             spent, held = _totals(book['records'])
             new_spent, new_held = _totals(book['records'][len(self.prefix):])
-            if amount > self.limit-spent-held or amount > self.available-new_spent-new_held:
+            if amount > self.limit-spent-held or amount > self.available-self._account_consumed(book['records'][len(self.prefix):]):
                 raise ValueError('model_budget_insufficient')
-            ticket = uuid.uuid4().hex
+            ticket = ticket or uuid.uuid4().hex
             book['records'].append({'id': ticket, 'stage': stage,
                 'reservation_cny': float(amount), 'status': 'unsettled'})
             self.save(book)
             return ticket
 
-    def settle(self, ticket, cost, usage):
+    def authorize_reserved(self, ticket):
+        """Before send, revalidate an existing hold under the original byte lock."""
+        with self.lock():
+            self._refresh()
+            book = self.load()
+            row = next((row for row in book['records'][len(self.prefix):]
+                        if row['id'] == ticket), None)
+            if row is None or row['status'] != 'unsettled':
+                raise ValueError('live_unsettled_ticket_required')
+            spent, held = _totals(book['records'])
+            new_spent, new_held = _totals(book['records'][len(self.prefix):])
+            if spent+held > self.limit or self._account_consumed(book['records'][len(self.prefix):]) > self.available:
+                raise ValueError('model_budget_insufficient')
+
+    def settle(self, ticket, cost, usage, *, idempotent=False):
         cost = _money(cost)
         with self.lock():
             book = self.load()
@@ -487,6 +607,8 @@ class HostLedger:
             if row is None:
                 raise ValueError('reservation_ticket_missing')
             if row['status'] == 'settled':
+                if idempotent and _money(row.get('cost_cny')) == cost and row.get('usage') == usage:
+                    return
                 raise ValueError('already_settled')
             if cost > _money(row['reservation_cny']):
                 raise ValueError('usage_exceeds_reservation')

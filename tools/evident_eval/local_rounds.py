@@ -378,6 +378,17 @@ def run_case(run, native, case_id):
     return row
 
 
+def copy_final_source(workspace, delivery):
+    from .vm_mirror import copy_posix_inventory
+    ws=pathlib.Path(workspace); final=ws/'independent-final-workspace'
+    (final/'work').mkdir(parents=True)
+    roundtrip=pathlib.Path(delivery['dsc']).parent/'roundtrip'
+    for target in (final/'work/repo',final/'original-source'):
+        shutil.copytree(roundtrip,target,symlinks=True)
+        copy_posix_inventory(roundtrip,target)
+    return final
+
+
 def validate_case(run, case_id, round_number=None, *, recover=False):
     from .controlled_runtime import _builder, verified_delivery
     from .validator import candidate_digest
@@ -411,10 +422,7 @@ def validate_case(run, case_id, round_number=None, *, recover=False):
             from .vm_bridge import recover_from_run
             feedback = recover_from_run(final, cases[case_id], run, config)
         else:
-            (final/'work').mkdir(parents=True)
-            roundtrip = pathlib.Path(delivery['dsc']).parent/'roundtrip'
-            shutil.copytree(roundtrip, final/'work/repo', symlinks=True)
-            shutil.copytree(roundtrip, final/'original-source', symlinks=True)
+            final=copy_final_source(ws,delivery)
             shutil.copytree(ws/'input', final/'input', symlinks=True); (final/'output').mkdir()
             save(final/'input/delivered-source.json', delivery)
             acceptance_run = final/'acceptance-run'; acceptance_run.mkdir()

@@ -18,7 +18,8 @@ def inventory(root):
         if any(x in ('.git','.pc') for x in rel.parts):continue
         if p.is_symlink():result[rel.as_posix()]={'link':os.readlink(p)}
         elif p.is_file():result[rel.as_posix()]={'sha256':sha(p),'executable':bool(p.stat().st_mode&0o111)}
-    return result
+    from .vm_mirror import apply_posix_inventory
+    return apply_posix_inventory(pathlib.Path(root),result)
 def command(argv,cwd,log):
     p=run_tool(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
     pathlib.Path(log).write_bytes(p.stdout)
@@ -46,6 +47,7 @@ def prepare_case(archive,case,root):
         if p.is_file():p.chmod(0o444)
     return root
 def clean_replay(workspace,dest):
+    from .vm_mirror import copy_posix_inventory,mode_changes
     workspace=pathlib.Path(workspace);dest=pathlib.Path(dest)
     if dest.exists():
         r=json.loads((dest/'replay-audit.json').read_text(encoding='utf-8-sig'))
@@ -55,6 +57,8 @@ def clean_replay(workspace,dest):
     original=workspace/'original-source';candidate=workspace/'work/repo'
     shutil.copytree(original,dest/'original',symlinks=True,ignore=shutil.ignore_patterns('.pc','.git'))
     shutil.copytree(candidate,dest/'repaired',symlinks=True,ignore=shutil.ignore_patterns('.pc','.git'))
+    proven_original=copy_posix_inventory(original,dest/'original')
+    proven_candidate=copy_posix_inventory(candidate,dest/'repaired')
     diff=subprocess.run(['git','-c','core.autocrlf=false','diff','--no-index','--binary','--no-ext-diff','--no-renames','--','original','repaired'],cwd=dest,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     if diff.returncode not in (0,1):raise ValueError('canonical_diff_failed')
     raw=diff.stdout.replace(b'a/original/',b'a/').replace(b'b/repaired/',b'b/');(dest/'repair.diff').write_bytes(raw)
@@ -63,11 +67,14 @@ def clean_replay(workspace,dest):
         applied=subprocess.run(['git','-c','core.autocrlf=false','apply','--binary','--whitespace=nowarn',str(dest/'repair.diff')],cwd=dest/'replay',stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         (dest/'apply.log').write_bytes(applied.stdout)
         if applied.returncode:raise ValueError('clean_replay_failed')
+    copy_posix_inventory(candidate,dest/'replay')
     if inventory(dest/'replay')!=inventory(candidate):raise ValueError('clean_replay_mismatch')
     flags=[];text=raw.decode('utf-8',errors='replace')
     if re.search(r'^\+[^+].*(?:nocheck|DEB_BUILD_PROFILES.*notest|ctest.*--exclude|pytest.*--ignore)',text,re.M):flags.append('possible_test_bypass')
     if re.search(r'^\+[^+].*(?:override_dh_auto_test|Architecture:|ignore.*test|skip.*test)',text,re.M):flags.append('test_or_architecture_change_requires_review')
-    r={'verified':True,'diff':str(dest/'repair.diff'),'diff_sha256':sha(dest/'repair.diff'),'net_modified':bool(raw),'review_flags':flags}
+    modes=mode_changes(inventory(original),inventory(candidate)) if proven_original and proven_candidate else []
+    r={'verified':True,'diff':str(dest/'repair.diff'),'diff_sha256':sha(dest/'repair.diff'),'net_modified':bool(raw) or bool(modes),'review_flags':flags}
+    if proven_original or proven_candidate:r.update(posix_mode_changes=modes,posix_mode_replay='verified_guest_inventory')
     save(dest/'replay-audit.json',r);return r
 def export_worktree(workspace,dest):
     workspace=pathlib.Path(workspace);dest=pathlib.Path(dest)
