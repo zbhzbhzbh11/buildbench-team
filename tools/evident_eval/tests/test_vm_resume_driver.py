@@ -9,6 +9,15 @@ from tools.evident_eval.vm_bridge import DIGEST, CORE
 
 
 class ResumeDriver(unittest.TestCase):
+    def test_host_workspace_paths_fit_real_result_names_on_windows(self):
+        run=pathlib.Path('D:/竞赛/build-bench/测试结果/evident-core-digest-resumed-20261024T180457Z')
+        instance=driver.Experiment.__new__(driver.Experiment); instance.run_dir=run
+        for cid,alias in ((DIGEST,'digest'),(CORE,'core')):
+            root,_,download=instance.paths(cid,1)
+            self.assertEqual(root.relative_to(run).parts[1],alias)
+            result=download/'workspace/independent-final-workspace/output'/('vm-'+'a'*32)/'output/build-diagnostics.json'
+            self.assertLess(len(str(result)),240)
+
     def test_missing_or_wrong_inherited_round_is_rejected(self):
         config={'vm_resume':{'rounds_consumed':{DIGEST:1,CORE:0}}}
         for rows in ([],[{'round':2}],[{'round':1,'imported_agent_from':{'wrong':True}}]):

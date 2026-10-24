@@ -386,7 +386,10 @@ class Experiment:
             save(self.run_dir/'local-rounds.json', book)
 
     def paths(self, case_id, number):
-        root = self.run_dir/'vm-agent'/case_id/('round-%d'%number)
+        # Keep native Windows result paths below MAX_PATH. Case identity stays
+        # in the frozen manifest and every request/receipt, not in a directory.
+        alias = {DIGEST:'digest', CORE:'core'}.get(case_id, case_id)
+        root = self.run_dir/'vm-agent'/alias/('round-%d'%number)
         return root, root/'intent.json', root/'download'
 
     def previous(self, rows, link):
