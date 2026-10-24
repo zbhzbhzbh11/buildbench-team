@@ -1,0 +1,3063 @@
+{
+  "case_ids": [
+    "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+    "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+  ],
+  "package_sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+  "controlled_runtime": {
+    "feedback_factory": "tools.evident_eval.vm_bridge:from_run",
+    "delivery_policy": "after_delivery",
+    "agent_total_seconds": 1200
+  },
+  "vm_runner": {
+    "schema": "evident-vm-runner-v1",
+    "execution_enabled": false,
+    "expected_vm_uuid": "b301e837-8728-4be3-9da0-4c937104889c",
+    "expected_engine_id": "a753db3b-e459-4c71-83da-b10b1b552e16",
+    "remote_root": "/opt/buildbench-results/runner-vm-v1",
+    "serial_root": "/opt/buildbench-results/runner-vm-v1-serial",
+    "ssh": {
+      "host": "172.18.165.211",
+      "port": 22,
+      "user": "bbvalidator",
+      "host_key_sha256": "SHA256:HY+AWSHZBDk31pvPiI/jsNE9Q2Siyqrd+Uw/+C7m75I",
+      "key_path": null
+    },
+    "routes": {
+      "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f": {
+        "jobs": 2,
+        "official_timeout_seconds": 3600,
+        "website_timeout_seconds": null,
+        "global_lock": "/opt/buildbench-results/source-build-validation-20261023T153915Z/.serial-experiment.lock",
+        "frozen_files": [
+          {
+            "path": "run.sh",
+            "bytes": 2456,
+            "sha256": "113c63563059568ea21ae68ec4d164ef1337592812dc7c642a2fec9601530f5c"
+          },
+          {
+            "path": "tools/build-case-docker",
+            "bytes": 4341,
+            "sha256": "69bbbcb5913d8ecbf1d94f785feb68d1472a0ef60c2ba4b1c104309d4d6da082"
+          },
+          {
+            "path": "SHA256SUMS",
+            "bytes": 50903,
+            "sha256": "80d5b872ac59951130e08848fc3351aa53b4bd2a59d21d75c0dfc2491b86b4f7"
+          }
+        ],
+        "case_inventory": [
+          {
+            "path": "config/dependency-lock.json",
+            "bytes": 86407,
+            "sha256": "3e9df42638360c1b5989f85f1cf401d28106684c2fee9af9299a95287a3c657d"
+          },
+          {
+            "path": "config/ubuntu-mantic-proposed-arm64-buildconfig",
+            "bytes": 1755,
+            "sha256": "cbd6a5ef46c39977ee7c2e0411d88b68ab53e280eb8f1f52fe087e2501976b9b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/adduser_3.134ubuntu1_all.deb",
+            "bytes": 136392,
+            "sha256": "ea541c90639ad504020d847796db36b66eb685f9fabeffcd779256033e19f769"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/autoconf_2.71-3_all.deb",
+            "bytes": 338946,
+            "sha256": "cc3f9f7a1e576173fb59c36652c0a67c6426feae752b352404ba92dfcb1b26c9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/automake_1.16.5-1.3_all.deb",
+            "bytes": 557936,
+            "sha256": "59e3890fc8407bcf8ccc9f709d6513156346d5c942e8c624dc90435e58f6f978"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/autopoint_0.21-12_all.deb",
+            "bytes": 421522,
+            "sha256": "2312220147945e60807e4baf4bdbcecfcb068d3977914ca39f30c2e3fa9635ac"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/autotools-dev_20220109.1_all.deb",
+            "bytes": 44886,
+            "sha256": "d909f0327b09d9a9136239caca975df89782fa28efd721c4eb4caea422d3fc5a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/ca-certificates_20230311ubuntu1_all.deb",
+            "bytes": 152154,
+            "sha256": "afb91d57ac5a34a2f65faa890f28f9596127d1b4131d64aab13acbadb1d5e023"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/debconf_1.5.82_all.deb",
+            "bytes": 125328,
+            "sha256": "737d5a8ba2bfe2984617d7817d6a5deece4e07faf509b00c08a277dbf9d6b0be"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/debhelper_13.11.4ubuntu3_all.deb",
+            "bytes": 924914,
+            "sha256": "5a25d60048d17a2160f7a6af7d36f61d27abcbf0569a94d9eaaf74e1859b48a3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/debootstrap_1.0.132ubuntu1_all.deb",
+            "bytes": 46822,
+            "sha256": "e640b57072b5e57ab1e104864ce24faba3edf6e285d5df2e22c30b42fa033529"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/dh-autoreconf_20_all.deb",
+            "bytes": 16136,
+            "sha256": "74230a67249bd81829a52387cd6874b8ec4b36cda59e1457243c32e041637b59"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/dh-r_20230121ubuntu1_all.deb",
+            "bytes": 37372,
+            "sha256": "317b32748b3a0287735c7f7a31860ab1905b7216cb161a383bdd541478b0bd8a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/dh-strip-nondeterminism_1.13.1-1_all.deb",
+            "bytes": 5362,
+            "sha256": "ee087bd14eac6eae2ce63c54964a8452e01cf29d8b5874b234ebee5396706d4c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/distro-info-data_0.58_all.deb",
+            "bytes": 5996,
+            "sha256": "39a86d457ada22d24a031067cc23bab6ea92e689f5c8e452b638901b2f218436"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/dpkg-dev_1.21.22ubuntu1_all.deb",
+            "bytes": 1118058,
+            "sha256": "40c4b83fe68c56a04563ae8b4a9ac75eb32302a24f6ed489afb2090f57893b57"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/fonts-dejavu-core_2.37-6_all.deb",
+            "bytes": 1136786,
+            "sha256": "7a5ffa4f80edad2abb0155e49355e8cba31b156488b2bf29c01409f684878768"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/init-system-helpers_1.65.2ubuntu1_all.deb",
+            "bytes": 38698,
+            "sha256": "2504d8ba95410473bc48f9a64ddc65056b96a90e64d645f780134e75fb8cfc43"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/intltool-debian_0.35.0+20060710.6_all.deb",
+            "bytes": 23246,
+            "sha256": "fc67e87881e2772eb132c40dff81346d1cfcaac904ce876723d937fa0c865732"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libalgorithm-c3-perl_0.11-2_all.deb",
+            "bytes": 10158,
+            "sha256": "f2941332bda3f7ef61604b72f5216ff257675e6bc0d8324f527e19ee94eca23b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libarchive-zip-perl_1.68-1_all.deb",
+            "bytes": 90188,
+            "sha256": "44273c5a4315f3ef76c43d6cf15ff40f4075a787d8d6005d81275c2dc88035e2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libaudit-common_3.0.9-1_all.deb",
+            "bytes": 5142,
+            "sha256": "4d3d910779f73015e424aa51ea35d6ccd5fd9c6d6c6ca99310b6bedbd2abb3c7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libb-hooks-endofscope-perl_0.26-1_all.deb",
+            "bytes": 17832,
+            "sha256": "b9d876c2fbab2254b369ee421b174c58cb00d2fd2c1f4f2af072e4cfa79aabb6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libclass-c3-perl_0.35-2_all.deb",
+            "bytes": 18392,
+            "sha256": "d2089c0a870431a6fdb9e85389f5a8c5854366821837f5d91dc3fde98c780a1a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libclass-load-perl_0.25-2_all.deb",
+            "bytes": 12664,
+            "sha256": "1a81ac28b1182c633b5bd6c765675b02016a2b29cacd8a91a8e4c52c44e6936f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdata-optlist-perl_0.114-1_all.deb",
+            "bytes": 9708,
+            "sha256": "b5d472f71c34931888668b30ded3cc26396ceac25b4075290f3f345d280200ab"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdebhelper-perl_13.11.4ubuntu3_all.deb",
+            "bytes": 66148,
+            "sha256": "3daae7897ef0d1819ac29fbec832821b3b00a4555cf7d8e601129905411aa8a1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdevel-globaldestruction-perl_0.14-4_all.deb",
+            "bytes": 6114,
+            "sha256": "8bff46849566c0a3c15e4068f072c15e56df8f3bdae3e70fcc452d7ccd64ecf9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdevel-overloadinfo-perl_0.007-1_all.deb",
+            "bytes": 7422,
+            "sha256": "6110befb15c63bd226cc4c18118b6beed8b4405286bab3fdd03b3a98043558a7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdevel-stacktrace-perl_2.0400-2_all.deb",
+            "bytes": 22186,
+            "sha256": "08199e0d6191d30b66ec1da5f3859551bbbd1790c8f8dd8dd918f148c6d9b8f0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdist-checkconflicts-perl_0.11-2_all.deb",
+            "bytes": 9942,
+            "sha256": "76ced157fd3e3a18a1f277c4849627d3143d8b45da2172c13162b745075f267e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdpkg-perl_1.21.22ubuntu1_all.deb",
+            "bytes": 247120,
+            "sha256": "dfca19b043046e796e52f41d5585ae88a94558e0b9c6343643265f5c8af0b2ed"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libdynaloader-functions-perl_0.003-3_all.deb",
+            "bytes": 12098,
+            "sha256": "ba183df4aab98075f731db03198157da046749800e30459e12a929365d08e7a5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libencode-locale-perl_1.05-3_all.deb",
+            "bytes": 11568,
+            "sha256": "11c7ea66f45a1447cc90b3b12d30f8ae30e0aaa16f6808878ca1be04e1dca763"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libeval-closure-perl_0.14-3_all.deb",
+            "bytes": 10068,
+            "sha256": "9b9fe16b31cf98446e03a21d000a9a7f5114279d6c13a264badc7384914ed4ee"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libfile-stripnondeterminism-perl_1.13.1-1_all.deb",
+            "bytes": 18078,
+            "sha256": "a014a7f42921fde6c4468d7c7adc28f895f0ecd638b78c967297cc5bc2e06252"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libfile-which-perl_1.27-2_all.deb",
+            "bytes": 12512,
+            "sha256": "b6739ffa79ccb68591baea7175297d554b47e77358368a6a8aa980335099d163"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libhttp-date-perl_6.05-2_all.deb",
+            "bytes": 9946,
+            "sha256": "ed9f07dd37519cd312800186dd97e15da6be4ca16b80f81939de1f376d0df1de"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libhttp-message-perl_6.44-2ubuntu1_all.deb",
+            "bytes": 78028,
+            "sha256": "cf586cee3a17a3afd4ef79853d2c0366ae8f85486c0a837c0f6a848faa849e79"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libio-html-perl_1.004-3_all.deb",
+            "bytes": 15870,
+            "sha256": "999f8b54d84ac26dda0340ac4ab3263d190688dd92f312e62f3d499807687ed9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/liblwp-mediatypes-perl_6.04-2_all.deb",
+            "bytes": 20102,
+            "sha256": "a8e1de745f650233753c5e7e9d914d357eaedf2a32d333aa98728c5f6601dfcc"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libmodule-implementation-perl_0.09-2_all.deb",
+            "bytes": 12004,
+            "sha256": "1fb753f886494e62198a2f5544e541cacb1369f0ddac706b1ba1df468652d13b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libmodule-runtime-conflicts-perl_0.003-2_all.deb",
+            "bytes": 6956,
+            "sha256": "431a224b379ba064f4cfdeecca69cdae6d7eb1a1ec666d18b8d18e8582a6f21c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libmodule-runtime-perl_0.016-2_all.deb",
+            "bytes": 16400,
+            "sha256": "4d41c41411afc60d0cb94a0a917bb3011a1f8e206e18b3f3a8203dd83c53a166"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libmro-compat-perl_0.15-2_all.deb",
+            "bytes": 10122,
+            "sha256": "262834906fe50c4def72e9e449cb926e05df1801d5957189f95718494e38d32f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libnamespace-clean-perl_0.27-2_all.deb",
+            "bytes": 13996,
+            "sha256": "71d37914ad566ffa5d339c9a131fe427cb5755f461e1f73feb7be76e47b7720b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libpackage-deprecationmanager-perl_0.18-1_all.deb",
+            "bytes": 16686,
+            "sha256": "79ad728a9d573499b52461c83ff266a2f20aad9e97e492c7d73ba51d05a8a91a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libpackage-stash-perl_0.40-1_all.deb",
+            "bytes": 19500,
+            "sha256": "f1ed1a5ebed858006c69d221d94dcd9eef8bf6f11df7d9046f74dc9d9d4ba954"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libpam-runtime_1.5.2-6ubuntu1_all.deb",
+            "bytes": 41520,
+            "sha256": "700c328200308fdc95594d105116d09b6d77f3cc228a918ab9b9ccfc170cd0b7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libsemanage-common_3.4-1build4_all.deb",
+            "bytes": 9852,
+            "sha256": "cf42cbf06a3fa92161dd80a5526790565ae852b5514cd72b8034a6fb8299724e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libsub-exporter-perl_0.989-1_all.deb",
+            "bytes": 48644,
+            "sha256": "3efd196da1b87982aa6f641056cdb74e1c2a837933518233e1696e2bf8f87570"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libsub-exporter-progressive-perl_0.001013-3_all.deb",
+            "bytes": 6718,
+            "sha256": "69c277cb6edc9c2b10a79a00d41300a636757cdc91a0c0c83f037b2b9d9edee7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libsub-install-perl_0.929-1_all.deb",
+            "bytes": 9764,
+            "sha256": "c56357fefea0f9f0f333b4566c39daf55d26145be72cdb9dd4afb4fb9f88ca2a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libsub-override-perl_0.09-4_all.deb",
+            "bytes": 8706,
+            "sha256": "46d7058a55585034f86992465629cd364593a4a827bad4d8a543b0f8cd459432"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libswitch-perl_2.17-3_all.deb",
+            "bytes": 18892,
+            "sha256": "b5b246430d7e98cff6affde6cb3733ba148b85c9dcad1333df875762517ec7e4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libthai-data_0.1.29-1build1_all.deb",
+            "bytes": 161598,
+            "sha256": "63afa587e6d40d6bc71b0e4d353b0936e2d919e48476418f0a0e3d9542d29714"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libtimedate-perl_2.3300-2_all.deb",
+            "bytes": 33972,
+            "sha256": "71c8cf8da8e3f273070268f093cf7b418371be2c8a70566875d0fe6b5d119f89"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libtirpc-common_1.3.3+ds-1_all.deb",
+            "bytes": 7790,
+            "sha256": "336ac21b603bd449e9a780b7619156a1e41b9c9646421a70a78ecbb0d43c977c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libtool_2.4.7-5_all.deb",
+            "bytes": 166440,
+            "sha256": "026760d4ce2c32fe4b56e8ef02e51fea1b7ef3acb2da18382e159bd9f5de1b3e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libtry-tiny-perl_0.31-2_all.deb",
+            "bytes": 20794,
+            "sha256": "d32e6603afcb6250542442cfd853329530f9eaaa678910dd47bae179fc6b8e1a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/liburi-perl_5.19-2_all.deb",
+            "bytes": 81010,
+            "sha256": "68b7bb034d8c7c502778d3aebca19e2176d6d61a9e816f7a412f77885a118410"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libwww-curl-simple-perl_0.100191-3_all.deb",
+            "bytes": 11166,
+            "sha256": "5dc9660ca9b4534fdbe5f8eb765dacccd6f205705f74f12ad83372fec0d28b3a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/libx11-data_1.8.6-1_all.deb",
+            "bytes": 115472,
+            "sha256": "1f3e13eafe837407fff20cf1a65d682162f8444947d3518ae5fbd0f70eaf64e3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/lsb-release_12.0-2_all.deb",
+            "bytes": 6564,
+            "sha256": "0ae566092f2d6f3000ce25a7a68497a97b637abf8dc25cbdf961c8ee66e562a7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/lto-disabled-list_41_all.deb",
+            "bytes": 12374,
+            "sha256": "b1dc35742ad51a2bd84121b00cfb2698c8281b1c77f3eeac0fb5c88341953463"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/ncurses-base_6.4+20230625-1_all.deb",
+            "bytes": 24094,
+            "sha256": "72f40a2a522f11b1395ab34925bbb5deedece5a104dab42de3ed8da3ba0602d7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/perl-modules-5.36_5.36.0-10ubuntu1_all.deb",
+            "bytes": 2984040,
+            "sha256": "253c88c5506f2309519beca8ead4c703822e1005b24506914d8ac9739829e82e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/pkgbinarymangler_153_all.deb",
+            "bytes": 16256,
+            "sha256": "12876a47fe6708234e787be7a2a70b5de4bde7427bac2ce579942175ee05278d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/po-debconf_1.0.21+nmu1_all.deb",
+            "bytes": 233040,
+            "sha256": "ddcc43ce1ca6436b7b7f4a8078aa019f9547539d346c8a0716e134ff37274edd"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/r-base-dev_4.3.1-1_all.deb",
+            "bytes": 4308,
+            "sha256": "9d14100f55e3e577825a8333bb6fce9a7fb4aae52ddf8b08859a885b9387eb35"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/readline-common_8.2-1.3_all.deb",
+            "bytes": 55658,
+            "sha256": "2ae3e0d986d0ee340bd5d6fa9e1a956e5669db29f954cf7ca1e9e7501dfd7280"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/sensible-utils_0.0.20_all.deb",
+            "bytes": 19596,
+            "sha256": "f5632392a07e61f1926f5dc3161d9d29293e653ec4f9d05e31dd3a6dab614ce5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/tzdata_2023c-4exp1ubuntu1_all.deb",
+            "bytes": 271018,
+            "sha256": "bf2e1b191ba7192e51c5625b3e7dc62efb61b5a6224cab9bb9bd96930e3fe41a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/ubuntu-keyring_2021.03.26_all.deb",
+            "bytes": 20856,
+            "sha256": "0d0e7ed6b112f5d03eabf3c7eb01ebdacf9c57714b279e90495cfc58c8c4520f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/ucf_3.0043+nmu1_all.deb",
+            "bytes": 56522,
+            "sha256": "397e541af11db776ed7facf1674ee37b56e7de51348c9f077d7a283912c4b458"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/usr-is-merged_35ubuntu1_all.deb",
+            "bytes": 5576,
+            "sha256": "463b96e3a9006ba7267272c3adedda0a64b9eaf64f34ac59a987b6449c0c9745"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/usrmerge_35ubuntu1_all.deb",
+            "bytes": 58226,
+            "sha256": "cf4fbdb1dda84dd6beefac8066191313e2c3ae02527ef143580659ec7928efc6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/x11-common_7.7+23ubuntu2_all.deb",
+            "bytes": 23380,
+            "sha256": "c0a20d0b7ba899f00d22b6f18e49a336aace0514f9ef7f3858c1ab689011c559"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-all/xdg-utils_1.1.3-4.1ubuntu3_all.deb",
+            "bytes": 61970,
+            "sha256": "499ad8b146f8d6f092ada8f878e7c6d93239caf29ce92c1381fe94e314169986"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/advancecomp_2.5-1_arm64.deb",
+            "bytes": 171346,
+            "sha256": "4eb3f4cf7b61075b8322fada434acedcb6f8c1d34ebdfd450e1787ac3ada0642"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/apt_2.7.1_arm64.deb",
+            "bytes": 1309842,
+            "sha256": "9e0c6b7ac438dfe2c1b08efdc9bb98b63face6f4a7d9ecbf4eba100c3655b9aa"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/base-files_13ubuntu2_arm64.deb",
+            "bytes": 74098,
+            "sha256": "0951cf48bc8f6619780704e0450ae4060bea43bd63b2ee27521aab6764010c5a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/base-passwd_3.6.1_arm64.deb",
+            "bytes": 49616,
+            "sha256": "d3efe5e0c4e9790350a8859f7d7ef766f6e44b2db2466bd977a9817b1069e80a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/bash_5.2.15-2ubuntu1_arm64.deb",
+            "bytes": 779738,
+            "sha256": "3bceac9ec5cabe291afd4738300c86f75232b6a4c265a7cc4f7b1e3bc51698ad"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/binutils-aarch64-linux-gnu_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 3163038,
+            "sha256": "4d7cf1d85a35029d39aa155f70dc6cb038e5ea4b6ed3d52e47f5f0cb2ca1308b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/binutils-common_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 252418,
+            "sha256": "d26179ad9adc3db1a1a09958f9ac8fd5b29e47e2fb540142973c12aa66cddb1b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/binutils_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 18552,
+            "sha256": "c4934950a7ffec4c1420dba13bf0b8537c7bd728d29e23a40689bcb687299c2b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/bsdextrautils_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 68848,
+            "sha256": "54d0e02c8d1f7cc9485adf85c44f19d39b7bb0e9b5b004345e9e5ef8dd41ef7b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/bsdutils_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 94546,
+            "sha256": "7dc83a7fb74339e22db3912a2894d7ae8d7624153e030184c38a47b550361c71"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/build-essential_12.10ubuntu1_arm64.deb",
+            "bytes": 4932,
+            "sha256": "6242b151676903160a5eeaffcddaba3d1c77b1d94d60dfad28c2d8c505cd9dee"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/bzip2_1.0.8-5build1_arm64.deb",
+            "bytes": 34554,
+            "sha256": "914d7370323138336f3cda3534c4b1ccd17f0ddd3c105c3758934fa0e90874ab"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/coreutils_9.1-1ubuntu2_arm64.deb",
+            "bytes": 1346816,
+            "sha256": "b0ac45be1bfb959f70d3ad81a5f49058dc19c9eaa65da8ff5449b5d3478f3501"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/cpp-12_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 9574130,
+            "sha256": "a4227206c3d0f134644c7921c8e30c4dac99fa89824d7a64755e33ca75387e28"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/cpp_12.3.0-1ubuntu2_arm64.deb",
+            "bytes": 28844,
+            "sha256": "d6ee232a679d1ef3141beed80da9a3dfe3329808c193bc39f839fb6aa94b5475"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/dash_0.5.12-2ubuntu1_arm64.deb",
+            "bytes": 87760,
+            "sha256": "464a94209a35a1b8acb5a0b492e8f7e7053cf438e8a238d5cf27eb269acd8463"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/dctrl-tools_2.24-3build2_arm64.deb",
+            "bytes": 65202,
+            "sha256": "cbba4fad14daf1a79281f1fd59ed5d78cbae91be068c119ae34e36eac386c066"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/debianutils_5.8-1_arm64.deb",
+            "bytes": 103236,
+            "sha256": "aace0bf225f9152901d16dcb3a7a88a640823a3b7f6ce2e2c6938cd0ad8870ca"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/debugedit_5.0-5_arm64.deb",
+            "bytes": 45886,
+            "sha256": "dad5ab1143041849bff2835cf106b6161263690e0f02c024350802d213d24c16"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/diffutils_3.8-4_arm64.deb",
+            "bytes": 171636,
+            "sha256": "9f5eed212ffc12cc0e3848441a14f465c6cd12e70c97405d53824463f7c30401"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/distro-info_1.5_arm64.deb",
+            "bytes": 18392,
+            "sha256": "51021406ea19bd3dc6b6e6eaebbe10d2c453404babfbc9e0d45ab525207ea0f5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/dpkg_1.21.22ubuntu1_arm64.deb",
+            "bytes": 1389512,
+            "sha256": "843e1354142ecadbe6555ca9a93492b0f3edc0c04bc528f021990e6844c097ee"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/dwz_0.15-1_arm64.deb",
+            "bytes": 109618,
+            "sha256": "a6e00ce70b7e7f5ddd52cf06df76a30869fc121670a62c5e21d34f4f58402dfe"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/e2fsprogs_1.47.0-1ubuntu2_arm64.deb",
+            "bytes": 591186,
+            "sha256": "86b87877ed14051b31b9a1cd09ef67d4c8b10f6aabf00a7a2550a32e4764a6c0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/fakeroot_1.31-1.2_arm64.deb",
+            "bytes": 59650,
+            "sha256": "44374f554a82b98eab96f272fd8b16dff0ec1e176d4ef598ff8081d055a43300"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/file_5.44-3_arm64.deb",
+            "bytes": 21782,
+            "sha256": "a843d7cdeadbc3ba9bda4d36630ae298482b3e8103447dfb7087767a4e577300"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/findutils_4.9.0-4ubuntu1_arm64.deb",
+            "bytes": 300338,
+            "sha256": "9c0bae725ea2240ba0a12762bcd6709b0d59fb9a56acd3896e08c904350d7107"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/fontconfig-config_2.14.1-4ubuntu1_arm64.deb",
+            "bytes": 35006,
+            "sha256": "76d9ac3e5704f06e1b84697ab1f09b1c89b1c7fea3e092f9a47134bcecb12b04"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/fontconfig_2.14.1-4ubuntu1_arm64.deb",
+            "bytes": 185640,
+            "sha256": "c6392924cebb4c44e3e0ed5a8aa2457ee53f4678227d3527e427816b44da4e31"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/g++-12_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 10874946,
+            "sha256": "6eb3b63111e319492cf75496f0d245d6a49fedbbdcab2e15125a929743454649"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/g++_12.3.0-1ubuntu2_arm64.deb",
+            "bytes": 1110,
+            "sha256": "31a56afe17894acfea7d99e3acd51a407b682dfe02a8c59548cff4d46539c9d6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gcc-12-base_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 42760,
+            "sha256": "ea7bd5e6e938d8c31e638858848e2f7e5656823c73fdcb15d066220ee9d897be"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gcc-12_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 19121950,
+            "sha256": "c7b094c55672b18aebb607c79f7b65f2fb051a50e184fcc365deb660e5156b91"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gcc-13-base_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 41962,
+            "sha256": "ef394db2b70561828875139d8f568fa89fe7874c1df8b1d2ef15d68d7373cfe2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gcc_12.3.0-1ubuntu2_arm64.deb",
+            "bytes": 5178,
+            "sha256": "6cdcee76cad0e99782a9c8ef64287468d3a9239603c59d8a58d1a90cc6c16bfa"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gettext-base_0.21-12_arm64.deb",
+            "bytes": 37038,
+            "sha256": "f808b7ceb281d64a29c7ce4964a6f0249220645c85f990bbbb38f32839eb15bb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gettext_0.21-12_arm64.deb",
+            "bytes": 841908,
+            "sha256": "27321ff1ab3f46f44ce078d6005b91b97ee0f571a637f5465ebbbcb5b9ce770d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gfortran-12_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 10066834,
+            "sha256": "0e94d0ae06f5abc14cc70fe4fdb045d583fec973bde9fb6a167e7d5b096d9624"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gfortran_12.3.0-1ubuntu2_arm64.deb",
+            "bytes": 1172,
+            "sha256": "0a4b7477fe7e69b759e53cbcffeeb733d3c9aa6d0d4a81ca3e5605ce96ae8801"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gpg-agent_2.2.40-1.1ubuntu1_arm64.deb",
+            "bytes": 210584,
+            "sha256": "2f5ff3ff30ac2491627e1744574a12ec6fa33ed1a4734b3b5e7178fe80d493f7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gpg_2.2.40-1.1ubuntu1_arm64.deb",
+            "bytes": 508802,
+            "sha256": "40e11b41e5eaafeb3e57d6d7e902fd56ce8f2547cbbb8c44c7a3c0873d511cf6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gpgconf_2.2.40-1.1ubuntu1_arm64.deb",
+            "bytes": 95252,
+            "sha256": "f4806e39bc10c88179450a5eb3a21ecf5df560445d67cd0223493f55e708bf23"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gpgv_2.2.40-1.1ubuntu1_arm64.deb",
+            "bytes": 135250,
+            "sha256": "1c2fed96b1f49f8043cc6c53ad2f653f5742d4a4a0ae9ec70a3429b7552f1939"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/grep_3.8-5_arm64.deb",
+            "bytes": 156078,
+            "sha256": "17bbda0ab795cd183c0ebdc33f337da1ba89e403cc29ac9c97149b46f229a718"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/groff-base_1.22.4-10_arm64.deb",
+            "bytes": 899326,
+            "sha256": "0944198915f332b22590bca96eef550fa571774fe340539a01f80451c139f192"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/gzip_1.12-1ubuntu1_arm64.deb",
+            "bytes": 96034,
+            "sha256": "292cf61ff4b76205dc240264562bb353ea3d8a04543ab734013b52d0a16914e9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/hostname_3.23+nmu1ubuntu1_arm64.deb",
+            "bytes": 10736,
+            "sha256": "d56ed98f116aa7f9e6524068251fb7776e1d0ad195a9b65520b6093920e8f468"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/icu-devtools_72.1-3ubuntu2_arm64.deb",
+            "bytes": 205572,
+            "sha256": "e5ee49970bcef1e9519845f8fc902007d1cd52909131c2931623aaebb02c007e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libacl1_2.3.1-3_arm64.deb",
+            "bytes": 16278,
+            "sha256": "cb18299dc630c1edd5571b44ee0e259dfbbf6849e4f1ffde86d8b7b53bb5fa7f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libapparmor1_3.0.8-1ubuntu3_arm64.deb",
+            "bytes": 46418,
+            "sha256": "0202f27ae70272fe94b7dd17429deb418bdbc8aa5ab58ed584d5321cce6cfe4b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libapt-pkg6.0_2.7.1_arm64.deb",
+            "bytes": 865042,
+            "sha256": "92bd358a4bab7e5ffbc2e70702d74616112d817b3cb91bf9c024b063ef8bd33a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libargon2-1_0~20190702+dfsg-3_arm64.deb",
+            "bytes": 18940,
+            "sha256": "4858fc5b09880bd6abdd10870cb8b8a04da055db601e5bdbc9d5dc993bbd84d3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libasan8_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 2736904,
+            "sha256": "4bca4a5366548275c56711112bfa7ecef431a1c0709937b590b5a15236e99a89"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libassuan0_2.5.5-5_arm64.deb",
+            "bytes": 35240,
+            "sha256": "b72b1e94437b35f320b682c53c85c4596b06ee7436cd99f5fb71b3de4d0bb367"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libatomic1_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 11618,
+            "sha256": "104650c2d24e2b88b2a51fd9ea8c8a7dfc9b4534a6f423dbd60b1cc008b07689"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libattr1_2.5.1-4_arm64.deb",
+            "bytes": 12210,
+            "sha256": "e2fdbbd3ad051f931676cdfda4cb80e57911d593f5d61721ca079bbb14c28283"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libaudit1_3.0.9-1_arm64.deb",
+            "bytes": 46054,
+            "sha256": "afd92f050944a685d1fc38233146464dd53d49c3b146fdafdc392be1d6b472f7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libb-hooks-op-check-perl_0.22-2build1_arm64.deb",
+            "bytes": 9336,
+            "sha256": "c0809354dcb963faeda22ccf76ec8f9f6c1ef71ef35d2e989b579bd7c69d9034"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libbinutils_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 757040,
+            "sha256": "4cb27a343e7c5ecbe5ace210206f061c38c786e020be989b59ca663a62ae45b0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libblas-dev_3.11.0-2_arm64.deb",
+            "bytes": 110326,
+            "sha256": "245bf3df75b29e961444525a02280e3b8a6f4696bedaafe2d4c6957ccd9b6523"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libblas3_3.11.0-2_arm64.deb",
+            "bytes": 141442,
+            "sha256": "ff016eb770f25c85eb9911f1ebc2f8d9d7367778fc152447eeec6042a8ee91b6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libblkid1_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 109922,
+            "sha256": "785da3246d8db346cb5438eff45ea3930e6675bbb082c2ad7b564b8bd3f74a57"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libbrotli1_1.0.9-2build8_arm64.deb",
+            "bytes": 311504,
+            "sha256": "f15275c734d186d62f6e04bc479dcf5d8359f3c482cb9ada6e999a43df9ddc8d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libbsd0_0.11.7-4_arm64.deb",
+            "bytes": 40784,
+            "sha256": "3a8c92d5cf7b05857b2d6b83613968e4e73526dc44bb64b3bd7d77e01d29341e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libbz2-1.0_1.0.8-5build1_arm64.deb",
+            "bytes": 36016,
+            "sha256": "30fe3f2d662bb1c87a4b77e5b8f17a67dfcadfec319d0da2ece6cba98f9f8cb5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libbz2-dev_1.0.8-5build1_arm64.deb",
+            "bytes": 34494,
+            "sha256": "a190cb6e8b30ebec72d11cd467caeae5e4ba285c9fee2a58933e711d7fb852c0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libc-bin_2.38-1ubuntu6_arm64.deb",
+            "bytes": 590004,
+            "sha256": "d014d5f9e15d21ec8a0474d2da8ef836016466b3ddf908949a1bbd52f5de4fe7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libc-dev-bin_2.38-1ubuntu6_arm64.deb",
+            "bytes": 19432,
+            "sha256": "6ab813a3d7a936e634c9739659260459782bcb6b560d16bcfc2ca9d0e7b4dd9b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libc6-dev_2.38-1ubuntu6_arm64.deb",
+            "bytes": 1573154,
+            "sha256": "96fb49047fe124b800b6268de2522e4ad8fa056c90cddfa66b6ad81cfb70a11c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libc6_2.38-1ubuntu6_arm64.deb",
+            "bytes": 2737998,
+            "sha256": "3598bf2b0966c28bde7205d052a2567ee289a04b2b0d83958291c16b0a78c4af"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcairo2_1.16.0-7_arm64.deb",
+            "bytes": 500850,
+            "sha256": "62707cba8e75a8ffeb4b65dfb4d20917f054220d54efeae6c0812ecb4a3d6588"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcap-ng0_0.8.3-1build2_arm64.deb",
+            "bytes": 14630,
+            "sha256": "0c295408e6fcb06edba34459fd31da3b77ed941f6785eccbb1e7715b8706cd7f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcap2_2.66-4ubuntu1_arm64.deb",
+            "bytes": 29058,
+            "sha256": "24386a4208597c2fd14e2c53a54507e63bf560c4f333d7d2043d63aebfe918f3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcc1-0_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 49572,
+            "sha256": "ce8da1a0ba3e3a77596f68b284715f64bb4f060c1f1ec4e17b604c728bcb1f12"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libclass-load-xs-perl_0.10-2build1_arm64.deb",
+            "bytes": 13504,
+            "sha256": "49779d0c2a7127a313bfbfe4b45df6dd64cca320568233d4f31987735a744122"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libclone-perl_0.46-1_arm64.deb",
+            "bytes": 10526,
+            "sha256": "ebe74efa4969a3d8b5e6fe8f0d9cdcf86b7766a9ac95b966822173425125fe8f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcom-err2_1.47.0-1ubuntu2_arm64.deb",
+            "bytes": 21536,
+            "sha256": "069783440f457ad3b48ce78afb4007c65cad87bb38bf647394e0e7e64d02edee"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcrypt-dev_4.4.35-1_arm64.deb",
+            "bytes": 117650,
+            "sha256": "b75fd67800131e7875e4e7556cd93edb7e6a02dfcb2859b8bfa225fefc0baa7e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcrypt1_4.4.35-1_arm64.deb",
+            "bytes": 85652,
+            "sha256": "4b3a88e682a06cf1b5c257c74acd9b0914b804f9b71943b430a624a31a2a1e05"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcryptsetup12_2.6.1-4ubuntu1_arm64.deb",
+            "bytes": 238002,
+            "sha256": "ccbec049dad802aa158ce4eb7a0920676897fa1dd958b39640d655418c4169c1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libctf-nobfd0_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 96808,
+            "sha256": "a1b4fe745c7cd90dabab432e20ef8ca8016937ecd97818f1fd24b4d5399422ae"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libctf0_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 93234,
+            "sha256": "612561ea79f72d7e88c6dd8a80496db53015203ccc14baab4b0e7a7a0a5b7fe7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcurl3-gnutls_7.88.1-10ubuntu1_arm64.deb",
+            "bytes": 292634,
+            "sha256": "b820fba17e3b657c48ba3f307b2936b29621b31df0e1e24e13aa0af603afa9f2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libcurl4_7.88.1-10ubuntu1_arm64.deb",
+            "bytes": 298886,
+            "sha256": "5712aebc5c3ef4aa8c2b1f4296ffddcf1a427cc8c390e6c31e91a058fb11f2d4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdatrie1_0.2.13-2_arm64.deb",
+            "bytes": 19774,
+            "sha256": "e39534ea64ed96a814aaac778341e06aeaa8a4096afc5e19544f6c3c59d18003"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdb5.3_5.3.28+dfsg2-1_arm64.deb",
+            "bytes": 731932,
+            "sha256": "a44b35fec3597bf03457297e24beff8d7aba017b6c50537e6785f1cf92a68cfb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdebconfclient0_0.267ubuntu1_arm64.deb",
+            "bytes": 7842,
+            "sha256": "df2446d65a5c23bc27cdbfdc01fa5538c690c1848c19e74fff31dec0034e3f98"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdeflate0_1.15-1_arm64.deb",
+            "bytes": 41604,
+            "sha256": "f0c8665b92f8ec2f9a6be356bb234f2fea8e593f0f55847968160002102ab590"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdevel-callchecker-perl_0.008-2_arm64.deb",
+            "bytes": 13818,
+            "sha256": "1fa8ff4723bfb69d888bc9ae74396c8c384ca4e4f1dc7b8d5b7ec40dc69fe504"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdevmapper1.02.1_1.02.185-2ubuntu1_arm64.deb",
+            "bytes": 127888,
+            "sha256": "0a9377613411f0f1eb1a798a9f75f558941c61e17649528ecb4fefec5af0bb01"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libdw1_0.189-2_arm64.deb",
+            "bytes": 252964,
+            "sha256": "7505ce17118ae0387a444b1c6c225f02118d11c2ce095d3df52fcb8f8a86ba1e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libelf1_0.189-2_arm64.deb",
+            "bytes": 56150,
+            "sha256": "ece0f021c5694817b6165a02ef05e464e5a20e2d4938afa7a2ae6123ad60dd76"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libexpat1_2.5.0-2_arm64.deb",
+            "bytes": 72216,
+            "sha256": "16b44f6c570fa98aeb1c363e5f4a71cbf4b2635560de07ec39917e9a06d84b31"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libext2fs2_1.47.0-1ubuntu2_arm64.deb",
+            "bytes": 221066,
+            "sha256": "a94455746dfb6fd4e77a8acc0e457f76c5393d340f532638a95434b18c8accc8"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libfakeroot_1.31-1.2_arm64.deb",
+            "bytes": 31852,
+            "sha256": "7d9a7d8fc775353ec6224d725235b645a694778642242aa99af38452d9a3457b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libfdisk1_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 139964,
+            "sha256": "486af81f4823f3e3db5da713eaab8f4b3d168ec39227cbb68b569ef464aabf8e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libffi8_3.4.4-1_arm64.deb",
+            "bytes": 21882,
+            "sha256": "94171afd319b4fc95acd0083bd263943d8f795d0dbf6c43125706c61f10a27be"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libfontconfig1_2.14.1-4ubuntu1_arm64.deb",
+            "bytes": 138072,
+            "sha256": "a7a060bc14549716606d56c9e58bc3a1e564224cfc42f006d491ba8e62b95285"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libfreetype6_2.12.1+dfsg-5_arm64.deb",
+            "bytes": 384046,
+            "sha256": "031a8cb4a45e42dada37704387e30049068171c900eb2a70110bb1be7c1dfa88"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libfribidi0_1.0.13-3_arm64.deb",
+            "bytes": 26474,
+            "sha256": "8805207add51bdb39185a09d155ab4e5920acb24dc947aa2f393a91408b9b221"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgcc-12-dev_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 1156402,
+            "sha256": "d9a1a8f7e87af7c4057328f44a5c51357144de2a66599c46621287a1def5917e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgcc-s1_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 46674,
+            "sha256": "02de9f44f76858f66c468fafc843699e736ae45d85e36d8be51739d7599cca13"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgcrypt20_1.10.1-3ubuntu1_arm64.deb",
+            "bytes": 464604,
+            "sha256": "dc777dcffb44fb29a76b7143bade95ceab5523ae78cde16b08cd0f9b8d055228"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgdbm-compat4_1.23-3_arm64.deb",
+            "bytes": 6258,
+            "sha256": "6c58ee9038d3ac8dad2938f6fc5d01f6162217059b571c4108cb9710bd6cbeb3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgdbm6_1.23-3_arm64.deb",
+            "bytes": 33304,
+            "sha256": "ef81a66e80a2bdbbbb026dc21d1371b0f90a38cab6c23060b3229157f218684d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgfortran-12-dev_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 471428,
+            "sha256": "adcc25231fc345a0b938fbfc56523fd49e3daadaec7a4a4e5464b8758cee5142"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgfortran5_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 423272,
+            "sha256": "52897ca4650c90ff65b4e8e4d3f0d281594d8cfdaeee60360a670f5de91d6d9d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libglib2.0-0_2.76.3-1ubuntu1_arm64.deb",
+            "bytes": 1489568,
+            "sha256": "3b9033f8487826a1f56daea1796c538f62e2ff7614838e8dbb6f534840c98d2a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgmp-dev_6.3.0+dfsg-2ubuntu4_arm64.deb",
+            "bytes": 329544,
+            "sha256": "1b3cf53edd29dbea4f864a58d7c9651e0e85c4e232f1a474bd223151820180c4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgmp10_6.3.0+dfsg-2ubuntu4_arm64.deb",
+            "bytes": 240826,
+            "sha256": "8f35d6d5564801218d19c864361726bf9ba8a171896e1c183dd7ecb70973592b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgmpxx4ldbl_6.3.0+dfsg-2ubuntu4_arm64.deb",
+            "bytes": 9950,
+            "sha256": "cdb4915a67ad0a143f6fa4fa28e3f76257fc5f90110f8ff4d2c595659b4ab524"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgnutls30_3.7.9-2ubuntu1_arm64.deb",
+            "bytes": 945766,
+            "sha256": "84b199ff4bf5b90006165e11eda22303156719ec1677a61a7feda8a25c8fe7c6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgomp1_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 133764,
+            "sha256": "fe2073bb89eba3676ebb912ee42a6029995696eff3df9d7ae41dfdceaf7b8bc9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgpg-error0_1.46-1_arm64.deb",
+            "bytes": 67938,
+            "sha256": "34934a330292950cf6dfce8a72c8eefb3cfefbcce1083dcd9b6e184313467f66"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgprofng0_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 801528,
+            "sha256": "43cf7f37a1d9a3e155a858d4801e7c87b2c6cb7fcdafa1b912f85e00a3520457"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgraphite2-3_1.3.14-1build2_arm64.deb",
+            "bytes": 68868,
+            "sha256": "7d59dd2ccc523919defb7b1cf705755ad3c0e6756b3220731d619e9034794504"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libgssapi-krb5-2_1.20.1-2_arm64.deb",
+            "bytes": 139192,
+            "sha256": "c13220894c503374d01add261bcb77d1513087329839da90af5c8dabc338d858"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libharfbuzz0b_6.0.0+dfsg-3build1_arm64.deb",
+            "bytes": 409136,
+            "sha256": "2385b8070b230368448508367e32d499ded8072fa2ee08272a252aece7ed82f7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libhogweed6_3.9.1-2_arm64.deb",
+            "bytes": 197590,
+            "sha256": "6b378b847a96dd187789c02a314ea6aa02a9894f53fcbcf166b1f4a7383d596a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libhwasan0_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 1241060,
+            "sha256": "cee3d041595d788e6d4c0bc61a6df995cb1aa0d3701f0f5e7f5e636a4e0d8bf7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libice6_1.0.10-1build2_arm64.deb",
+            "bytes": 41740,
+            "sha256": "920599b77e8adf356afab48b4135f7420725f00780165b874e02dccd863424fe"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libicu-dev_72.1-3ubuntu2_arm64.deb",
+            "bytes": 11752640,
+            "sha256": "fbd4bac031bc051bae86d0d63e569fba227ea7207d90aa5056d9b6a7b55195b3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libicu72_72.1-3ubuntu2_arm64.deb",
+            "bytes": 10694772,
+            "sha256": "d10dfac1a96b644746e10d6e05301eb50829b8d5a35e9b312d74516f5b1ff6d9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libidn2-0_2.3.4-1_arm64.deb",
+            "bytes": 107642,
+            "sha256": "4511fb1837061702929df69fa07c419f82726a0fd72640541898a72d0f8e8952"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libip4tc2_1.8.9-2ubuntu2_arm64.deb",
+            "bytes": 22294,
+            "sha256": "4171dc7f712b34cbd9c5cc5c7f7a5f54967899a1a6ff1417af86c45d64a90416"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libisl23_0.26-3_arm64.deb",
+            "bytes": 713116,
+            "sha256": "b0d3411ad84df6e65007f2b4d40056fecc88a57617a60711f872df42ce67de0f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libitm1_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 27872,
+            "sha256": "8ce20f8398301569ef4387323e12b07a1cfc7f3b737b41edb101e9af78175e44"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjansson4_2.14-2_arm64.deb",
+            "bytes": 34306,
+            "sha256": "478ab73a785918adfe1cd9a5fffc9002105d571402c9c2ea0eed736d6c50a40d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjbig0_2.1-6.1ubuntu1_arm64.deb",
+            "bytes": 28940,
+            "sha256": "eeb4d9232095842da953ef908e5593aa173b782304a511e9d0d23eec2a4a389d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjpeg-dev_8c-2ubuntu11_arm64.deb",
+            "bytes": 1482,
+            "sha256": "58d6765185b95dd10f231a6499ac09b12356824eef9f38ea88345e18363b853a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjpeg-turbo8-dev_2.1.5-2ubuntu1_arm64.deb",
+            "bytes": 304096,
+            "sha256": "8d91c77338c0fe3ec71b6a4501518f43e61dbd62c2c898764bf8e54690d58869"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjpeg-turbo8_2.1.5-2ubuntu1_arm64.deb",
+            "bytes": 159976,
+            "sha256": "77390143061f70a526b0483df499dd05c56a8d5ba09e720f8cfd07d7b37e8c6a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjpeg8-dev_8c-2ubuntu11_arm64.deb",
+            "bytes": 1484,
+            "sha256": "6aef39c6d2d572236a72eacd10bf6f1ec98d3eafae7805ba6daa98a32a5b39d2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjpeg8_8c-2ubuntu11_arm64.deb",
+            "bytes": 2148,
+            "sha256": "6b4bc8f09e565284f72c99bb8f37365b6a49843f80b64bd2b0755ea0622523a4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libjson-c5_0.16-2_arm64.deb",
+            "bytes": 32396,
+            "sha256": "752b1953e9b83e44d123b73dd8e4c23c0e226d7d87c1303b77247cb4fe43a82c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libk5crypto3_1.20.1-2_arm64.deb",
+            "bytes": 84842,
+            "sha256": "0f0e149c690e9fee2c12ad1d7eb15e5025bc651821e2d31097145edca7e38124"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libkeyutils1_1.6.3-2_arm64.deb",
+            "bytes": 9296,
+            "sha256": "5cf158c7fce39c8fcdc203715f5d1d56d3349164d3f47419befa071199f1c18e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libkmod2_30+20221128-1ubuntu1_arm64.deb",
+            "bytes": 47674,
+            "sha256": "1966bc54c8442d63bb645ba2ef658ec3e7cfe03206313b2ad038672f2b8007dc"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libkrb5-3_1.20.1-2_arm64.deb",
+            "bytes": 345420,
+            "sha256": "2b7468c2dabcac372604fad5805324e985735c34c931bef00838a7becbfc966e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libkrb5support0_1.20.1-2_arm64.deb",
+            "bytes": 32606,
+            "sha256": "21a78efca6d12880268524263f2e1e31d8b6f0bb5b3af2b22fde7756aa0f299b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblapack-dev_3.11.0-2_arm64.deb",
+            "bytes": 3686580,
+            "sha256": "2fdc6f90489f6a38aa1616c0db72bd1c1d428a2f016b1e8edba30452aa347f6c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblapack3_3.11.0-2_arm64.deb",
+            "bytes": 2136328,
+            "sha256": "9cfe8e2bf85afbd638477637d6647ee44ea7f21281dd7713cabb5522b05d9038"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libldap2_2.6.4+dfsg-1~exp1ubuntu1_arm64.deb",
+            "bytes": 190480,
+            "sha256": "4caa5820daaee5d3ca4eb28249c73463327ea699df6b1e642956d68107e9c8e5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblerc4_4.0.0+ds-2ubuntu2_arm64.deb",
+            "bytes": 150436,
+            "sha256": "c1c2b066bd3ac6462cefac21144f2586f8543c71ae6559118b8ea4b59080ff1c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblockfile-bin_1.17-1build2_arm64.deb",
+            "bytes": 11552,
+            "sha256": "bf87bd4f40a145de33fd2bfa12b14aebb413841bae882879af81ab47c78c7644"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblockfile1_1.17-1build2_arm64.deb",
+            "bytes": 6948,
+            "sha256": "6b4e37849f7846861051f7e75a1060e2a8c4b1a0f9c7be0d7c4e65fca3bc1c77"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblsan0_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 1183040,
+            "sha256": "8708dec2ad075291a3a5c5a247db8d125b96897e03df3d306c4a4ab8517862a0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblz4-1_1.9.4-1_arm64.deb",
+            "bytes": 63390,
+            "sha256": "3ca249f3f32308f8465b9c7447517b1e860539609e590d98b45c1878fad83c55"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblzma-dev_5.4.1-0.2_arm64.deb",
+            "bytes": 175746,
+            "sha256": "22debd26949d7103e25ee0e41fee50785a85fa3b5dca66323b03ec9e5b784095"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/liblzma5_5.4.1-0.2_arm64.deb",
+            "bytes": 121830,
+            "sha256": "807f78bce53a1a9d09f146a203ee981b29519dfeac3e558cd505eea83caadf61"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmagic-mgc_5.44-3_arm64.deb",
+            "bytes": 292656,
+            "sha256": "23f3414e3826983c6d3d93232cee539240345bdde6eb457255647086b3fea078"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmagic1_5.44-3_arm64.deb",
+            "bytes": 84294,
+            "sha256": "9123fb0745438881e41c33f2efa13ece469573c5691308e1c101084c0f80f300"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmd0_1.1.0-1_arm64.deb",
+            "bytes": 24446,
+            "sha256": "7af2c9cc4863733f7be067e1a9e5577e935fc984e96ac8006b2319b73547afad"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmoose-perl_2.2203-1_arm64.deb",
+            "bytes": 747470,
+            "sha256": "0af3bd5c7fc6f9d51aec97ea5981bc1789b69c5458dbe91daa2daeacfa779bdb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmount1_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 119402,
+            "sha256": "7a24a813e45fead964a6a72a5b5d498ec4a12c6c4c0a19e4f6040b55bfea8a1c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmpc3_1.3.1-1_arm64.deb",
+            "bytes": 55312,
+            "sha256": "9044bd8fe1236262fe53e097c59df1cd67a570166bbf01ae19de634fb6946411"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libmpfr6_4.2.0-1_arm64.deb",
+            "bytes": 255978,
+            "sha256": "ae2e7e7efcf3a789322ebf3f3cfa6dbdab6b5a9c64a38e424b07ccc42c9e9c20"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libncurses-dev_6.4+20230625-1_arm64.deb",
+            "bytes": 378976,
+            "sha256": "7b9d8e486f6c60196f5775dc67b341dd35a09288601654cb23ad3dd8989cb6e2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libncurses6_6.4+20230625-1_arm64.deb",
+            "bytes": 108352,
+            "sha256": "95bf88e19d76b23401920e69cf304dfc10f70bf54a76b1eeeed46d6b04c289fe"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libncursesw6_6.4+20230625-1_arm64.deb",
+            "bytes": 141122,
+            "sha256": "3a50beb47a0dff88c28ead0450b95fbcc98651f14600c0691ad4ae2df83b6158"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libnettle8_3.9.1-2_arm64.deb",
+            "bytes": 190334,
+            "sha256": "0d8860e05b6d440b34edbf46e88db2bfc6298063285b3f9eab567f8aa1af7983"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libnghttp2-14_1.54.0-1_arm64.deb",
+            "bytes": 72030,
+            "sha256": "a244c0121fa2edcbc912eb618b7fdb36b06595a19b1119b35dfe6f9e82151ccd"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libnpth0_1.6-3build2_arm64.deb",
+            "bytes": 8156,
+            "sha256": "433259a1f7ef32e9dcc83c5e2c596cae5571eefd0131e3c44c52fb58f81d6b7c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libnsl-dev_1.3.0-2build2_arm64.deb",
+            "bytes": 72078,
+            "sha256": "4a111ee814455ebf4db3be9caec555752315048cb5ec9c4c076fe3f00da22ec9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libnsl2_1.3.0-2build2_arm64.deb",
+            "bytes": 41420,
+            "sha256": "ab2e58eed36da75635f248fad08a2dd3fbe92c9d1f5e44eb68a99db083e9a9c3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libp11-kit0_0.24.1-2ubuntu1_arm64.deb",
+            "bytes": 225596,
+            "sha256": "dd493123e3083d3d0be6e6676b2e3ce8850e836047235739fd4145799f5d9ae3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpackage-stash-xs-perl_0.30-1build1_arm64.deb",
+            "bytes": 17978,
+            "sha256": "7d1638885c5941a5e9cee62620968717360ec311ffc1790595f22b0f7fc0129b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpam-modules-bin_1.5.2-6ubuntu1_arm64.deb",
+            "bytes": 46060,
+            "sha256": "7a4afe66d55ae1d1731a3b4476084f76b7a4dd0c3023e4112df6b48d454da4fa"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpam-modules_1.5.2-6ubuntu1_arm64.deb",
+            "bytes": 282532,
+            "sha256": "558550ae56a0aeb4339f5f3670195e34ab1e4206e6e1f4e62c41a2d48b1a664b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpam0g_1.5.2-6ubuntu1_arm64.deb",
+            "bytes": 65768,
+            "sha256": "3a9bf5c46a22a99e08a35f0a5df276f3b787f8ae820d381d7e8d071a44b148a1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpango-1.0-0_1.50.14+ds-1_arm64.deb",
+            "bytes": 222872,
+            "sha256": "1a8fc76763197ef8c906bf32c33b286a8dc06d13e2b1eaa360999200ebd9745c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpangocairo-1.0-0_1.50.14+ds-1_arm64.deb",
+            "bytes": 27562,
+            "sha256": "486429c56acaf4138cbd9522ad4369954709bb731203d1155366f8c631d0dc23"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpangoft2-1.0-0_1.50.14+ds-1_arm64.deb",
+            "bytes": 40844,
+            "sha256": "3c8242ecbf4f048de0f60ee1b6d7602b2c1789a4924fbd1fb20833b51740b485"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpaper-utils_1.1.29_arm64.deb",
+            "bytes": 8480,
+            "sha256": "a3a58bb047ff04775429bf6228b3ed7c3d123c07d80636e1e8878db5acf76ea1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpaper1_1.1.29_arm64.deb",
+            "bytes": 13146,
+            "sha256": "34f5e1372967f1118a24fee5ad281b40188ccd9eac029e57e13f3aef9b084b82"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libparams-classify-perl_0.015-2build2_arm64.deb",
+            "bytes": 20554,
+            "sha256": "1caa0257391415d9289614cee814194cee104087d1309b9afb42024c51144ae9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libparams-util-perl_1.102-2_arm64.deb",
+            "bytes": 20938,
+            "sha256": "48d10039bed0d94521fb68528334480595fd400188f88a7ca0b0161333c1db8b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre16-3_8.39-15_arm64.deb",
+            "bytes": 152180,
+            "sha256": "e6202304dc77fa391ee1aff6fc25d8d537224a02693f58acc295333195050c2d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre2-16-0_10.42-1_arm64.deb",
+            "bytes": 194510,
+            "sha256": "57eebf08bdbe811bec968a7b892c1b1046dda5b550abec8dd26a99a8e5c7611b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre2-32-0_10.42-1_arm64.deb",
+            "bytes": 182334,
+            "sha256": "aa6517870a16e85fff657d6bb5ce727c0b73e1b9dc3008a249fe8c4adced18aa"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre2-8-0_10.42-1_arm64.deb",
+            "bytes": 209562,
+            "sha256": "4658d444d9a2dadacbf6c8431add6f57e7e9d8c374d238cfb33e1ef8f17fbed7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre2-dev_10.42-1_arm64.deb",
+            "bytes": 675794,
+            "sha256": "1e8e845d36261e32f52f5e4cfef3ec29e9634e885ced0422c2c72f550ef8e3e1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre2-posix3_10.42-1_arm64.deb",
+            "bytes": 6576,
+            "sha256": "42f880bba563aecf468e6815e49d29219965d99bf721f31d5c4c41c716c2af36"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre3-dev_8.39-15_arm64.deb",
+            "bytes": 532556,
+            "sha256": "d4c018d4ffc56efbf3aa5d9ac01033a180703b4a31a52f796930396cb8e7a558"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre32-3_8.39-15_arm64.deb",
+            "bytes": 143046,
+            "sha256": "c6ff6904b350fa73ffa956471bb3ce7a0b6b94d331a30230dcd581a630087a92"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcre3_8.39-15_arm64.deb",
+            "bytes": 233152,
+            "sha256": "4414ec933be8203caaf1ea5659b7bcf388e46b1ffe941b9d11ecb96cc1ddb40d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpcrecpp0v5_8.39-15_arm64.deb",
+            "bytes": 16056,
+            "sha256": "4eea40216c9d5072b91668066c227b14dc2343abf03d66de84c960429c11b7a2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libperl5.36_5.36.0-10ubuntu1_arm64.deb",
+            "bytes": 4673130,
+            "sha256": "9b2a09b5ab56925d7e45681ec6f436fb4b238abc813a458b5fbc9b78b3ac23e3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpipeline1_1.5.7-1_arm64.deb",
+            "bytes": 23276,
+            "sha256": "d2f463a0eb385090eb36294bb57b191e3350fbeef4ec76fa497bd35910a9bd64"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpixman-1-0_0.42.2-1_arm64.deb",
+            "bytes": 193324,
+            "sha256": "5d1eb149ed6ea5304fb5e285f53fc12fffb42762c1e353da38aff7725e7d30dd"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpkgconf3_1.8.1-2_arm64.deb",
+            "bytes": 31164,
+            "sha256": "527bd70fcebd5e84aca5b5d2fbd20d3e2363a00ea9c632c84948920ca9b9f80e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpng-dev_1.6.40-1_arm64.deb",
+            "bytes": 264382,
+            "sha256": "3a341955c5bb8f49cf5c0d7a57e0aaca4c659d74dfdeae7a6efecdb731eed9a9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpng16-16_1.6.40-1_arm64.deb",
+            "bytes": 181862,
+            "sha256": "1c7d7af987b2aa12251e54d33b4ecb236bda5234ba7a2620ee2367283a14b6c9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libproc2-0_4.0.3-1ubuntu1_arm64.deb",
+            "bytes": 53104,
+            "sha256": "2dc2b6852ce54c3f6cc2a1352ae6452f0f0bbc9e1d70756ab459bb9dde9ac226"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libpsl5_0.21.2-1_arm64.deb",
+            "bytes": 59038,
+            "sha256": "91f110501870fd34af4da57027a7282e72ae2576c4b855b1e60fce91da3a6a39"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libreadline-dev_8.2-1.3_arm64.deb",
+            "bytes": 174812,
+            "sha256": "c63469518cbf4d2a7a35a40a582640deea3bf09782d609dcdd8741d85ae22f91"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libreadline8_8.2-1.3_arm64.deb",
+            "bytes": 149862,
+            "sha256": "03d57b3a9e66c0906b5f1f7da9435a5810eb2ca60e44fbfd25d8b3b0c8154da5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/librtmp1_2.4+20151223.gitfa8646d.1-2build4_arm64.deb",
+            "bytes": 59210,
+            "sha256": "f3b867a5a81382f8edcabfd3415465158eb952f018f960090141b5e188b8b28c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsasl2-2_2.1.28+dfsg1-1_arm64.deb",
+            "bytes": 56250,
+            "sha256": "d03f40467055bdcbd84067b11b83b7402d3a9b2e050685875fb2b52127c7bbb5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsasl2-modules-db_2.1.28+dfsg1-1_arm64.deb",
+            "bytes": 20826,
+            "sha256": "177595fce06e6a7201a10c0d0ccc8d3618e5543c3ed06033be9c128169a0400d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libseccomp2_2.5.4-1ubuntu3_arm64.deb",
+            "bytes": 49278,
+            "sha256": "800733c588cc46aac7735e55e4e82fdfc36ba6ecf690b75098dcfcef85f3f7e2"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libselinux1_3.4-1build4_arm64.deb",
+            "bytes": 77556,
+            "sha256": "fba90dc11e6369b1e6f57d53d707d8c36d60bd988971531425d5611b334151c7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsemanage2_3.4-1build4_arm64.deb",
+            "bytes": 89336,
+            "sha256": "1735434446cb9e45eebc57d2ec99d4e150c5872279c9c5c5e7eed85b33891c20"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsepol2_3.4-2.1_arm64.deb",
+            "bytes": 288316,
+            "sha256": "c1c892cff2d5eba804f0bbc31b4e1807a9c3fb13355c6d2ef826e2bf103a4322"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsframe1_2.40.50.20230701-0ubuntu1_arm64.deb",
+            "bytes": 13512,
+            "sha256": "99dbba5bd4bef2c948128951745900fa8d3e6559a4501653d811987d88c226fe"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsm6_1.2.3-1build2_arm64.deb",
+            "bytes": 16102,
+            "sha256": "4c99ade1b4e3dc768c73a1caf10678b6070abcff77e41c8e965c6592f7cda4cf"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsmartcols1_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 58168,
+            "sha256": "4dbc2bbe0b383730c37cbd5111c10cd77044b9843dfeebedcf91480021d5cff4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsqlite3-0_3.42.0-1_arm64.deb",
+            "bytes": 661500,
+            "sha256": "9bd4928eb794fd8f7c8b69caea2c35fc875d4f707c60ce70bd2711001d5feb0d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libss2_1.47.0-1ubuntu2_arm64.deb",
+            "bytes": 16082,
+            "sha256": "6c9a8253ed8f4ff7ab60cf1ca5391614e3c05cbc12a7f2fe1ebf478a332d35eb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libssh-4_0.10.5-2_arm64.deb",
+            "bytes": 185898,
+            "sha256": "e7d90d53faa9872c48f1a1b35d0a8c4be2cc006cf4398ec42856d998968f1cce"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libssl3_3.0.9-1ubuntu1_arm64.deb",
+            "bytes": 1761200,
+            "sha256": "c737fda01cc8ed804dd956a2615cda7ac36a5db135e33cfb815b9916c06c6c97"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libstdc++-12-dev_12.3.0-3ubuntu1_arm64.deb",
+            "bytes": 2167302,
+            "sha256": "fa3acd81b5c4999fcfd5bb42194003ea90442c0c49449ce217a8001e3033dd5c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libstdc++6_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 731644,
+            "sha256": "0e1ee1dce6df054be577f1e952ea2123ba82708db44e37dc323dde758fb3d87a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsub-identify-perl_0.14-3_arm64.deb",
+            "bytes": 9738,
+            "sha256": "ddf2ba2f7661f8f502c298d18000c111beedeeae2d014805ab592a5905b383af"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsub-name-perl_0.27-1_arm64.deb",
+            "bytes": 10634,
+            "sha256": "c85161dac409141f15a58c148a4babe16fa7e9d3b7a5fa6c4146c3600092c1a1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsystemd-shared_252.5-2ubuntu3_arm64.deb",
+            "bytes": 1750086,
+            "sha256": "e071c85f8b3e527916a279d90f3a7ac44e893104fe5dd4182c0b176f44187423"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libsystemd0_252.5-2ubuntu3_arm64.deb",
+            "bytes": 382288,
+            "sha256": "bc72174c0b006457e5cdfa4113e1c349411815bf5ad8b8150cab11bd84d11f7a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtasn1-6_4.19.0-3_arm64.deb",
+            "bytes": 42818,
+            "sha256": "6ee67d52a802f55d419b52125796407d36a6e731f21f8f5d29101a2086d521bd"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtcl8.6_8.6.13+dfsg-2_arm64.deb",
+            "bytes": 979908,
+            "sha256": "319c4bde133a92fa42dc35042ba91f2e1918fa975fff647e9f19b287b13ab31d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libthai0_0.1.29-1build1_arm64.deb",
+            "bytes": 18420,
+            "sha256": "f09af6bd95835f053dfbc21f16efaf4ae6236165bc984e7fde46534eb4066988"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtiff6_4.5.0-6ubuntu1_arm64.deb",
+            "bytes": 187946,
+            "sha256": "4481a45827dd1f449ed98cf8ccb8c5359f275a568f7bc80487fb1f0bb8863540"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtinfo6_6.4+20230625-1_arm64.deb",
+            "bytes": 103514,
+            "sha256": "377e71868b20bfdb1a3f3ce4562186e1bfa36ed1bdf7e64154c78d9cb6d6ace7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtirpc-dev_1.3.3+ds-1_arm64.deb",
+            "bytes": 199404,
+            "sha256": "af048159efc08880ce4d896e50c9d17e8a55c396a65284db2291726930d78cf0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtirpc3_1.3.3+ds-1_arm64.deb",
+            "bytes": 82092,
+            "sha256": "86f86e234d816d6316f3f762d28ee3b0ace81241c62bf06f766f202623784696"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtk8.6_8.6.13-2_arm64.deb",
+            "bytes": 760386,
+            "sha256": "668e7ba93dbec1e59727a04f8081c54dcb750a507d61b7abb04a57fc1268fa62"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libtsan2_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 2617148,
+            "sha256": "b4b5b0aeffb22c5cf33652ac330822685d366d34782f767f9f89598b25478eb1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libubsan1_13.1.0-6ubuntu1_arm64.deb",
+            "bytes": 1088522,
+            "sha256": "168fe176106ffcfbf5b75e59767b573bd27ba4c56f931ab57341d2f5d70c45f1"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libuchardet0_0.0.7-1build2_arm64.deb",
+            "bytes": 77268,
+            "sha256": "64fcb6916d388d989debc5d9a95870c68ad081607139654420fa127f20accebb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libudev1_252.5-2ubuntu3_arm64.deb",
+            "bytes": 148414,
+            "sha256": "07c1147d83eca470cff9d0d7ba36e2aa538c05d46eebb7e1468d45306c1e7aac"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libunistring2_1.0-2_arm64.deb",
+            "bytes": 534382,
+            "sha256": "7f45d4897ed1c40205f01e9df57c3c34a898269c24f62099ba023f3e79c9fcd7"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libuuid1_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 32512,
+            "sha256": "1882bb13866819e8b5d21d8c644a9ecc9e5b222cda184b4ca1771a9f6ee8c215"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libvariable-magic-perl_0.63-1_arm64.deb",
+            "bytes": 34178,
+            "sha256": "67129877da03d7cb6c9de19d7b7cc22b54e890596470d50e5ee821041b5f0334"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libwebp7_1.2.4-0.2_arm64.deb",
+            "bytes": 195542,
+            "sha256": "7503b919c481a6bb9f88a56280509adcb189d138eaa269ff8ba6d0dd30c9f08c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libwww-curl-perl_4.17-10_arm64.deb",
+            "bytes": 57074,
+            "sha256": "40be50eae062b6ac8a00e6b2d926d36f9328104ed5d7584c67b665873cd78539"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libx11-6_1.8.6-1_arm64.deb",
+            "bytes": 643080,
+            "sha256": "217a8a50c2ea02442af6cc297c28a6b20b1341f345eec092530ec3b591bff1e9"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxau6_1.0.9-1build5_arm64.deb",
+            "bytes": 7624,
+            "sha256": "077ac2db5df32b02e68e3d4de0b4cc11e0114bf2ee8a94866a437757d1722d92"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxcb-render0_1.15-1_arm64.deb",
+            "bytes": 16098,
+            "sha256": "08e4070e79abd6eddb875b2388fa37ac1bb6a8ac5817353e75d90de9fd161d60"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxcb-shm0_1.15-1_arm64.deb",
+            "bytes": 5780,
+            "sha256": "31df5884588c3d1af5c69d647d2580c3ab0a312ab39b95168aa57490a58ac2c5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxcb1_1.15-1_arm64.deb",
+            "bytes": 47580,
+            "sha256": "912307178e8ad226c365f7e8e945723ecd72b75e480e84818f45984b61db19e6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxdmcp6_1.1.3-0ubuntu5_arm64.deb",
+            "bytes": 10808,
+            "sha256": "aa2a89a256c30844db3831e0b027d31c0d3a9f0e3108aa7dd1310a80fa21b453"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxext6_1.3.4-1build1_arm64.deb",
+            "bytes": 31118,
+            "sha256": "8abb17f19b47e22e0e85b85e7c59ed0cba5faea335e18eccbe499242608e984f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxft2_2.3.6-1_arm64.deb",
+            "bytes": 43292,
+            "sha256": "a197bf7e8ee15d2e42dc943164fbda2e15c161b9fdf990d13f144f9b06cbfedc"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxml2_2.9.14+dfsg-1.2_arm64.deb",
+            "bytes": 723192,
+            "sha256": "fbe51f473c70118a75bc81545135d541afbdbfdf06adc82bca9f8e68a46c898f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxmuu1_1.1.3-3_arm64.deb",
+            "bytes": 10368,
+            "sha256": "d463944b78942e39f5b1fa68da554f1129fd04841e71bd7c787667b61d4fff24"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxrender1_0.9.10-1.1_arm64.deb",
+            "bytes": 19114,
+            "sha256": "bfd38a81f50248c25856fc456cf0399310a5501b7bfef950d3df07caf4011b2c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxss1_1.2.3-1build2_arm64.deb",
+            "bytes": 8252,
+            "sha256": "95971b4ae10fd99f8ce4ec8f033d48497134f167b14a24f3fee501f3faf248f0"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxt6_1.2.1-1.1_arm64.deb",
+            "bytes": 166934,
+            "sha256": "d26a3f62e113d056c74c8b34cdb29bb1daf4f0a79b1dbcd44681e8930925312f"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libxxhash0_0.8.1-1_arm64.deb",
+            "bytes": 20106,
+            "sha256": "b8a08b708e903ca865ad74b8236e0e7092bbfd5b3754d862ff553ca8b4a6c95b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/libzstd1_1.5.5+dfsg2-1ubuntu1_arm64.deb",
+            "bytes": 275046,
+            "sha256": "6e612865bf2f86fb48f6f48e1b3fb0b8784a4275b6bb638e3ccb8f6b352d45c5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/linux-libc-dev_6.3.0-7.7_arm64.deb",
+            "bytes": 1517922,
+            "sha256": "1c654682d9d14d5a7e2a82325d9cf5a3dcb4b6b64951fcf348cf757ba0161914"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/lockfile-progs_0.1.19build1_arm64.deb",
+            "bytes": 9784,
+            "sha256": "f8ce2ba349f5ec3f99d19b56c41d3bd2cfe7d808f5d896ecc281739cc385efa5"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/logsave_1.47.0-1ubuntu2_arm64.deb",
+            "bytes": 21430,
+            "sha256": "85a4595e2e29502cda108d34c29eb0c5f05b8ad16f321c1e21f1a5cc93d34740"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/m4_1.4.19-3_arm64.deb",
+            "bytes": 239128,
+            "sha256": "8e19856f4523f2d599943f744f918ae2f7de8905be4ec9031ce68cadca256a93"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/make_4.3-4.1build1_arm64.deb",
+            "bytes": 177046,
+            "sha256": "560a5105bbe3bd33a8c55f10006e3707b77311d19e5928e841f5ee84590a80c6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/man-db_2.11.2-2_arm64.deb",
+            "bytes": 1214674,
+            "sha256": "e553ec715ad9b270d8de680795e313364c104aed760382a22b625ec6dadf0ed3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/mawk_1.3.4.20230525-1_arm64.deb",
+            "bytes": 109182,
+            "sha256": "6bbcb71dd618cffc18bad793125547d7dad56978d689c309d255656a68f32475"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/mount_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 111930,
+            "sha256": "ef14a14019c0e0c2839c1bf8077143c37d5728f2fda00a4de5c4965628453144"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/ncurses-bin_6.4+20230625-1_arm64.deb",
+            "bytes": 183934,
+            "sha256": "a01a1354130362871e615cadca531c2d65e7c6cbe9495311a9e99fcd7d44ee0b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/openssl_3.0.9-1ubuntu1_arm64.deb",
+            "bytes": 1168434,
+            "sha256": "7e2b75478447c7385a8185b374b7d2d1244dfa7d809e49021754d590a556616b"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/optipng_0.7.7-2build1_arm64.deb",
+            "bytes": 84206,
+            "sha256": "9233861de7c81ff2c3d846beff995508ecf0d6200cc81e44dfaa36f07c21a662"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/passwd_4.13+dfsg1-1ubuntu1_arm64.deb",
+            "bytes": 834692,
+            "sha256": "5f0df39d6b6547eae25acc8fb22dfc5cf810195c9d59eebb197582682a1266eb"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/patch_2.7.6-7build2_arm64.deb",
+            "bytes": 104930,
+            "sha256": "3a2e1141508445a00dde34e3993a3d9c5a9e9552cbeb483328f6a729aff7eca3"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/perl-base_5.36.0-10ubuntu1_arm64.deb",
+            "bytes": 1720662,
+            "sha256": "638b0b3bdf4357617ef361736f2a6e9c68894927bbe6af0f4057614c5ef82004"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/perl_5.36.0-10ubuntu1_arm64.deb",
+            "bytes": 235444,
+            "sha256": "f0f2c55f7625c0274ffbc5ec66f481d3947feb8daa7695e408ce1f07c03abd67"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/pinentry-curses_1.2.1-1ubuntu1_arm64.deb",
+            "bytes": 33642,
+            "sha256": "8fc04c5c073f0ac19f1539810d000318eb0c3ba55cf7e5b98ec93633e549d608"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/pkgconf-bin_1.8.1-2_arm64.deb",
+            "bytes": 20386,
+            "sha256": "c3b37ac1ab9133f2e397a6110b0fd7ce296c61a11295f760353fc9128009f620"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/pkgconf_1.8.1-2_arm64.deb",
+            "bytes": 16738,
+            "sha256": "da8aea6f91843b7b28b9062ec6bd9ee89b2fa8a300717cfd4befe04babe867d6"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/procps_4.0.3-1ubuntu1_arm64.deb",
+            "bytes": 606004,
+            "sha256": "9c2d00916c392f33329ffc0d5d339bc3cbf35c3ee7fad594f819071ec9338cec"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/r-base-core_4.3.1-1_arm64.deb",
+            "bytes": 26762390,
+            "sha256": "eeef09dae4ce4d3350eeae1d2532f7454511440c59ad7302a29eaca1826ce3af"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/rpcsvc-proto_1.4.2-0ubuntu6_arm64.deb",
+            "bytes": 65352,
+            "sha256": "07e79aa5de920bbb123d9590cdb2add2a8ec366864d7403794741db604698376"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/sed_4.9-1_arm64.deb",
+            "bytes": 190674,
+            "sha256": "12122c5d5293ea34756afed9b5564e208bacf2aed981ab1677f3e7fa8237e79e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/systemd-sysv_252.5-2ubuntu3_arm64.deb",
+            "bytes": 11514,
+            "sha256": "ff5480e6ddfaac10d65d7561d0feffd42000c525cdf4e2c15707ee220acea534"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/systemd_252.5-2ubuntu3_arm64.deb",
+            "bytes": 2906474,
+            "sha256": "362cdc90379e4a9c1927d25d288d235b4db89371303f422be883bd67fb851c9d"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/sysvinit-utils_3.06-4ubuntu1_arm64.deb",
+            "bytes": 32388,
+            "sha256": "dcd5805e34deb25f543a3b8628923d3ae96d3b014567bed51dc7902fe852d632"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/tar_1.34+dfsg-1.2ubuntu1_arm64.deb",
+            "bytes": 283356,
+            "sha256": "6e0d22b40da27e49c7489d10696f469d3f1e19fb30570e74f31ef59bfb6ed88e"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/unzip_6.0-28ubuntu1_arm64.deb",
+            "bytes": 170332,
+            "sha256": "531308465d3abf3e6ff6cea1ad1fed887b6b69ad1019dfd78e836ff0aee4ebb4"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/util-linux-extra_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 81400,
+            "sha256": "fc89c2fd4149ea5695f9e799c4c7a5b5b7ec341755bccf2195d35a225b6e3d72"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/util-linux_2.38.1-5ubuntu2_arm64.deb",
+            "bytes": 1073992,
+            "sha256": "029500c78a8c3d13dc5289627047fb18b10e73fa8f53770e35aee75841190a41"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/wget_1.21.3-1ubuntu1_arm64.deb",
+            "bytes": 330828,
+            "sha256": "d21d8ca2a6d2e633a8f9cc9350f12e8c48e8a345db65ce273e6f9df230bec431"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/xauth_1.1.2-1_arm64.deb",
+            "bytes": 25442,
+            "sha256": "d2890178c1294899e33737603d94497f10cac8a3d1865798815324d23a9bb34c"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/xz-utils_5.4.1-0.2_arm64.deb",
+            "bytes": 270566,
+            "sha256": "c80a7275584036b0ef94e830c10f08246044aa0dab77d773d3e76d02a6382637"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/zip_3.0-13_arm64.deb",
+            "bytes": 171502,
+            "sha256": "5bc1ec811795cfe968609a39e8cbf2f9dc2f92d38ecfc628926fbfa45d1cd87a"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/zlib1g-dev_1.2.13.dfsg-1ubuntu4_arm64.deb",
+            "bytes": 892988,
+            "sha256": "3aa9a3f8551c764b5e2bc1e205b7dc75f07721cb8d561d1af332918eac59be23"
+          },
+          {
+            "path": "dependencies/ubuntu-mantic-arm64/zlib1g_1.2.13.dfsg-1ubuntu4_arm64.deb",
+            "bytes": 59292,
+            "sha256": "8f64845efaa01fe38e1001b946575163886d379ac75ba217b7e926701960df06"
+          },
+          {
+            "path": "input/r-cran-digest_0.6.32-1.debian.tar.xz",
+            "bytes": 3236,
+            "sha256": "353ab674763accf4bb4c455a7b3d98f02a8e6ad2821b33543c57bbce72ae50d5"
+          },
+          {
+            "path": "input/r-cran-digest_0.6.32-1.dsc",
+            "bytes": 1875,
+            "sha256": "69c99aa5ab4f6122a7a93879efe166e6a23853b9faae3e0c3e0d166247c65162"
+          },
+          {
+            "path": "input/r-cran-digest_0.6.32.orig.tar.gz",
+            "bytes": 177411,
+            "sha256": "f319ffc05f017b873ad890026e0d998bc570afe2fe8bf3a23f46e77cc44739b1"
+          },
+          {
+            "path": "manifest.json",
+            "bytes": 914,
+            "sha256": "4b999ed1cfb8de31eac73ea9b7db2795e2a40cc80430a557577259f3fa95ca0a"
+          }
+        ],
+        "kind": "digest",
+        "root": "/opt/buildbench-local/buildbench-local-rcran-v1",
+        "case_relative": "case",
+        "script": "/opt/buildbench-local/buildbench-local-rcran-v1/run.sh",
+        "script_sha256": "113c63563059568ea21ae68ec4d164ef1337592812dc7c642a2fec9601530f5c",
+        "image_id": "sha256:5d7c27e0ee1e62d90d88e5170f3fa6e6448ad295ef3b87c9f23a15f6393e2967",
+        "image_tag": null,
+        "inner_timeout_seconds": 3600,
+        "local_material_root": "D:\\竞赛\\build-bench\\数据集\\buildbench-local-rcran-v1\\buildbench-local-rcran-v1"
+      },
+      "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280": {
+        "jobs": 2,
+        "official_timeout_seconds": 3600,
+        "website_timeout_seconds": 14400,
+        "global_lock": "/opt/buildbench-results/source-build-validation-20261023T153915Z/.serial-experiment.lock",
+        "frozen_files": [
+          {
+            "path": "run.sh",
+            "bytes": 3914,
+            "sha256": "218dbd8f1e567bc060a1ad95c8c7650e9ee77654a96331036fc9bee5d1618950"
+          },
+          {
+            "path": "tools/build-case-docker",
+            "bytes": 4652,
+            "sha256": "d2f86f6ab79f07142ca78dd98c22d973db3d95dfd82fed8a0df34b63b5717fef"
+          },
+          {
+            "path": "SHA256SUMS",
+            "bytes": 600518,
+            "sha256": "4e15798abf3a4b3e6c3c7a036678b3ef7561b2bc38ae8654303c0d24982b6333"
+          }
+        ],
+        "case_inventory": [
+          {
+            "path": "config/dependency-lock.json",
+            "bytes": 51445,
+            "sha256": "ea68dcfb0304c614b64774c0c8544518edf5600655bc470a9cf3beb4846fbcaa"
+          },
+          {
+            "path": "config/ubuntu-jammy-proposed-amd64-buildconfig",
+            "bytes": 1154,
+            "sha256": "e4e1651c62f0dcacec918c6c44d44e585dffc710bb9383286332ba1d65b55b8a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/adduser_3.118ubuntu5_all.deb",
+            "bytes": 155528,
+            "sha256": "53c30389227d4d16f1108a1df7ae1540c890378318335d1dc7ee95b7257f1f17"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/autoconf_2.71-2_all.deb",
+            "bytes": 337608,
+            "sha256": "96b528889794c4134015a63c75050f93d8aecdf5e3f2a20993c1433f4c61b80e"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/automake_1.16.5-1_all.deb",
+            "bytes": 557902,
+            "sha256": "8d75c9908ab1355524f7b93caf14c6eb5901f92d7bfcc15a919a81bb50a92ca3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/autopoint_0.21-4ubuntu3_all.deb",
+            "bytes": 422392,
+            "sha256": "200e9d890d9f9975cca9e0110ddad3d7f1336a357cee17922893742c91053114"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/autotools-dev_20180224.1+nmu1_all.deb",
+            "bytes": 39428,
+            "sha256": "9980de14e663e137c3111f339b8e4b10912167e65223b4ab395fc6137db92a57"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/ca-certificates_20211016_all.deb",
+            "bytes": 147612,
+            "sha256": "1eb968fb717640d4661f777a3e1ffb4c4fef956bcd24e1084ff1a7e5ee2f4a03"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/cmake-data_3.21.3-5ubuntu1_all.deb",
+            "bytes": 1886390,
+            "sha256": "90f1b6946837071e48938af3c8ad8ed9c4b0b5a04f1c26735540eea4e940cfe1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/d-shlibs_0.103_all.deb",
+            "bytes": 9914,
+            "sha256": "1cdb100746acfe52a41986f289a2cf6f6436749138645e8f5af3ce9fde27defa"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/debconf_1.5.79_all.deb",
+            "bytes": 126200,
+            "sha256": "9d2b4155e35b81710fa183ea4b494da64126d3fc2b11a97c3ed07dfe1455684c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/debhelper_13.3.4ubuntu3_all.deb",
+            "bytes": 921138,
+            "sha256": "724d2353fdb85a103019c39487e6e4143874842a194d1e4e17eb9f9440c9c414"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/debootstrap_1.0.126+nmu1_all.deb",
+            "bytes": 41190,
+            "sha256": "cffb4a2fb8381a77200a6bfcf3fe5d550bff872daa945ca359b7ee5075418756"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/dh-autoreconf_20_all.deb",
+            "bytes": 16136,
+            "sha256": "74230a67249bd81829a52387cd6874b8ec4b36cda59e1457243c32e041637b59"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/dh-elpa-helper_2.0.8ubuntu1_all.deb",
+            "bytes": 7468,
+            "sha256": "7569c7b4ee2f636c2640aa71ea9918d9e7152da86750ec015b4507dc0fa21605"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/dh-strip-nondeterminism_1.12.0-2_all.deb",
+            "bytes": 5208,
+            "sha256": "12e73f3c340eda36885b68864b84346bc24b1b60b60a019721d722a04f19633b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/distro-info-data_0.52_all.deb",
+            "bytes": 5040,
+            "sha256": "aea80822f615d96234179b948d4f9934950f1e03b4c8676ca0b97caa8e6e581c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/dpkg-dev_1.21.1ubuntu2_all.deb",
+            "bytes": 922120,
+            "sha256": "a55a14586b7d577f47dab685e386395d92f1ad7522738dcb0636e29dca366601"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/emacsen-common_3.0.4_all.deb",
+            "bytes": 14892,
+            "sha256": "3563c905c330851ebe707ec3ed0604b681e9e76e6c31b86fd913155ab138f98d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/init-system-helpers_1.62_all.deb",
+            "bytes": 38498,
+            "sha256": "810bc27b9b3cecab056d80d726de535ca68f00fcd955683bf46674d779f4e710"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/intltool-debian_0.35.0+20060710.5_all.deb",
+            "bytes": 24852,
+            "sha256": "697b4fb9d5380cd63fc03106ecafa8bbcf0f26547421007c11b81b4f2e0ebf1a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libarchive-zip-perl_1.68-1_all.deb",
+            "bytes": 90188,
+            "sha256": "44273c5a4315f3ef76c43d6cf15ff40f4075a787d8d6005d81275c2dc88035e2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libaudit-common_3.0.7-1build1_all.deb",
+            "bytes": 4726,
+            "sha256": "86697036d05c956b5b42339bf61ecf3743f7c6fd4d59a67ab16add9a2cd7802a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libdebhelper-perl_13.3.4ubuntu3_all.deb",
+            "bytes": 62446,
+            "sha256": "6cd6ffc67c3e0f0ce006e9009dab7ed051d325dd8e49bc69f758d3e514505b0b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libdpkg-perl_1.21.1ubuntu2_all.deb",
+            "bytes": 236226,
+            "sha256": "7f79b318fa237d714a436c6bd1d7234c182e7029500d0d59cd34c631ee53af79"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libfile-stripnondeterminism-perl_1.12.0-2_all.deb",
+            "bytes": 18018,
+            "sha256": "61f1a8ef745643206e6180c7ce68e0717d90cc75ff4116354884b3229aeaffe0"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libpam-runtime_1.4.0-10ubuntu1_all.deb",
+            "bytes": 40236,
+            "sha256": "6e2741ffee20063046690ad9dfc6612928b743723628f0731cc9df4da5b2d604"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libsemanage-common_3.3-1build2_all.deb",
+            "bytes": 9874,
+            "sha256": "bb60d1049ed3d7838b395785cab09f2210c04878fcae9391ea3499f62d04ec2d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libsub-override-perl_0.09-2_all.deb",
+            "bytes": 9532,
+            "sha256": "3d3cf778557b21d2f8d790887911b12e91b7c47ece7418ddc28b2201449df97b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libtirpc-common_1.3.2-2build1_all.deb",
+            "bytes": 7616,
+            "sha256": "a2746e8c1ae8b1ced2312304e8bd5e3aaabd504377480e743b0edff7b96da6fa"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/libtool_2.4.6-15build1_all.deb",
+            "bytes": 163986,
+            "sha256": "736ea1f54f5a25b770f18135560c4d1c346c2943e0a431d1d3ee09ee1a9d60e9"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/lsb-base_11.1.0ubuntu4_all.deb",
+            "bytes": 12350,
+            "sha256": "23ac3e99b0c2cd0179a7f40fa5a24248345e16c515f222164dad2a638b4f04cf"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/lsb-release_11.1.0ubuntu4_all.deb",
+            "bytes": 10772,
+            "sha256": "184a61e14c3008a250aa639df938331e38d94778ddf5e8f8bb9182c76fee846c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/lto-disabled-list_24_all.deb",
+            "bytes": 12504,
+            "sha256": "c7fed2763b58cec1bc2749e696629ea57aac1d2aa2e231f90ccb16a8a61b16a6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/media-types_7.0.0_all.deb",
+            "bytes": 25510,
+            "sha256": "a993af16a8ccdcefaf75eef360f295f8a3a91a78fd5e5ea1e3fd4f2376df6615"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/ncurses-base_6.2+20210905-1_all.deb",
+            "bytes": 19898,
+            "sha256": "78b63b1f3a106f5fcef3a9956ac9e23f051339ad5786bee461d19ef449836ff5"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/perl-modules-5.34_5.34.0-3ubuntu1_all.deb",
+            "bytes": 2974864,
+            "sha256": "ef70b4a8cccf414f4485b07474a1eba683b5906cb0bff98034f566c035f8cc4a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/po-debconf_1.0.21+nmu1_all.deb",
+            "bytes": 233040,
+            "sha256": "ddcc43ce1ca6436b7b7f4a8078aa019f9547539d346c8a0716e134ff37274edd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/readline-common_8.1.2-1_all.deb",
+            "bytes": 53544,
+            "sha256": "a78d02935f6107a12d3d349c25ce4f92fcdcbf6b65e37f1f5a13a9054b5b9e94"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/sensible-utils_0.0.17_all.deb",
+            "bytes": 20076,
+            "sha256": "68fa82f5a319ffe48f51ea874117be3d6781c5f6b2ac4f172485fa690ebde4a3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/tzdata_2021e-1ubuntu1_all.deb",
+            "bytes": 343020,
+            "sha256": "acc4bbd9d9ad25c9cef9334d9ecefbfae690f80ee15bbea941076e01cb0026ac"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/ubuntu-keyring_2021.03.26_all.deb",
+            "bytes": 20856,
+            "sha256": "0d0e7ed6b112f5d03eabf3c7eb01ebdacf9c57714b279e90495cfc58c8c4520f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-all/usrmerge_25ubuntu2_all.deb",
+            "bytes": 54662,
+            "sha256": "43bed2d23b2005c0690017d7bf8c332d0fd73fea18be245bd838a3fe104c93ad"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/apt_2.3.11_amd64.deb",
+            "bytes": 1390520,
+            "sha256": "1122c5bab1bdfd046735da1655e7dfe469a115885b6591d77c9ee2df79af5b6d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/base-files_12ubuntu4_amd64.deb",
+            "bytes": 62940,
+            "sha256": "e692a0bf2e709b8a46c582a37aed657a03549539e015944987201fc0eeed14e0"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/base-passwd_3.5.52build1_amd64.deb",
+            "bytes": 49100,
+            "sha256": "b82ef485b59eb330ed56bc4afc54c6bd809e158da0019788ff0ba3cbab9d7bf9"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/bash_5.1-6ubuntu1_amd64.deb",
+            "bytes": 768660,
+            "sha256": "543fc0be88d2cf33ada88fe0cf82e1ec3fdcdd56e411dd2958eb3ef6e1a3d2fa"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/binutils-common_2.38-3ubuntu1_amd64.deb",
+            "bytes": 220780,
+            "sha256": "721fcaea1cd4f6748cd3c35b6a16391d164df3882ed55347c5322798ca0d7427"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/binutils-x86-64-linux-gnu_2.38-3ubuntu1_amd64.deb",
+            "bytes": 2327872,
+            "sha256": "377418492b8f90a76245200fdede3a72f9e34149cb71028493ed0cb3e298f265"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/binutils_2.38-3ubuntu1_amd64.deb",
+            "bytes": 3186,
+            "sha256": "0130c483679210d7dcd1095f6757fed4e499ccb23e243717cdc7c54fc39292e5"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/bsdextrautils_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 71140,
+            "sha256": "09ca4e6efa467e267616d0dbf8586cecc86444860eeabf73353e919a6379c431"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/bsdutils_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 80894,
+            "sha256": "cc6e99e2eed030867f9d36d867c82ce05c8a00701794c4e19f76ae34cb41e68e"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/build-essential_12.9ubuntu3_amd64.deb",
+            "bytes": 4744,
+            "sha256": "1e464c41488d154b9f5ca19d2e9ac8b18913ae16e3dca713c3ba0223fae2cccc"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/bzip2_1.0.8-5build1_amd64.deb",
+            "bytes": 34822,
+            "sha256": "1b42d0a7f6c01569ddd9e8e13b25664ff9a038c35b688c8e9f12c476d1b39cfd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/cmake_3.21.3-5ubuntu1_amd64.deb",
+            "bytes": 5003730,
+            "sha256": "28c8f4b7d4f719dae9d59b3abd8a4a4bc5ac3317be43d86a0caea9c1a36411bd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/coreutils_8.32-4.1ubuntu1_amd64.deb",
+            "bytes": 1437656,
+            "sha256": "b4bef42afe93036b1010a8b4cb03f0d3e715eed64d0cd88f7a945be40d0316f6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/cpp-11_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 50715994,
+            "sha256": "e4f6156b4a6227a5b51882102ae057b53ef5dfb8665894630cb14d5a6b0e6345"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/cpp_11.2.0-1ubuntu1_amd64.deb",
+            "bytes": 27700,
+            "sha256": "44f881cf66bfaac163a6c45b4bfb5e79a40780b96af78bec6e9c58f973b8d7bd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/dash_0.5.11+git20210903+057cd650a4ed-1_amd64.deb",
+            "bytes": 92312,
+            "sha256": "9eef554a5cb2d5a2c68a34efafe47551cfd5f20575c62b617ffb5060953918c2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/debianutils_5.5-1_amd64.deb",
+            "bytes": 77538,
+            "sha256": "0fdc35167a866eb08ebc40eb81904c19f319de19a6c23a20c44fee8bb41f2e6c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/debugedit_5.0-0ubuntu2_amd64.deb",
+            "bytes": 47850,
+            "sha256": "948794af56f3f9d4584b78c21c54842b7227fbdb0a38b694ca7664c146a26a79"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/diffutils_3.8-0ubuntu2_amd64.deb",
+            "bytes": 172382,
+            "sha256": "521bdc309168c15662347d4a861ece04d85745dbf9237b1e166d4f90f35c1bb5"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/dpkg_1.21.1ubuntu2_amd64.deb",
+            "bytes": 1239788,
+            "sha256": "457a683c3209ac30338461b0f3f7641879a4ce15adff15fbcbc20f3430d0c84b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/dwz_0.14-1build1_amd64.deb",
+            "bytes": 104424,
+            "sha256": "1eaaa345f08016adfbb5d28877e06dcd9aee76d2e03592dcc692bf42ab86ff2d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/file_5.39-3build1_amd64.deb",
+            "bytes": 24490,
+            "sha256": "94c0ea402b2e7a0332c8c4e6f6169446bed408276d2725b5832faa9ee3ec5a23"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/findutils_4.8.0-1ubuntu3_amd64.deb",
+            "bytes": 331640,
+            "sha256": "36b82c9455c45b4f1b88d07bdf30a1b62a4ad6164595b55254c0def2265ff4d6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/g++-11_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 55460258,
+            "sha256": "28089de02f09dc8910ad0b2fda533bafb11ac731cf2438c172f7738cb5c948a5"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/g++_11.2.0-1ubuntu1_amd64.deb",
+            "bytes": 1412,
+            "sha256": "693080e6d1648f521183c1fa5fcfdd2d357a87f5872511ec12792d9dfe1effdb"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gcc-11-base_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 20964,
+            "sha256": "c95cd3dfc71e4fd7501dfc05fce69ef6d6d081e5cfb5f58ed831489445884ecc"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gcc-11_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 59425812,
+            "sha256": "e9d4c70f5542c94099394c1fb4dfa4982d97da5b26be55b5c469e8d78f542cd7"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gcc_11.2.0-1ubuntu1_amd64.deb",
+            "bytes": 5112,
+            "sha256": "be895c1a9611905254f818c41092f147f5f2a566f87f1817b5c36d977020bea7"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gettext-base_0.21-4ubuntu3_amd64.deb",
+            "bytes": 36644,
+            "sha256": "ff6cdfe734b5bddf6b2d5e3f20d5f2c2196325cb8dfcb57e4e286dfbcff406b1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gettext_0.21-4ubuntu3_amd64.deb",
+            "bytes": 824108,
+            "sha256": "acd52af9a91114f9398a1ae2d5f444689c45605aa9a80b50cfef8349b9d17c15"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gpgv_2.2.27-3ubuntu2_amd64.deb",
+            "bytes": 136750,
+            "sha256": "0fcf296b1b63872b99b80191ff748a40a765a90bc615b3d43274f065247fce63"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/grep_3.7-1_amd64.deb",
+            "bytes": 155822,
+            "sha256": "877e84e477580bf94e966b3ec66e245233cfc26d1b60c8264c9f5358868a3633"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/groff-base_1.22.4-7_amd64.deb",
+            "bytes": 955592,
+            "sha256": "fceae711c92bf1bfbc8bb51a8aedec08664c7dda78a29699ae5ad86a3128c9c3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/gzip_1.10-4ubuntu4_amd64.deb",
+            "bytes": 95986,
+            "sha256": "6d20eef7ea5fdb1e678dc650e5e1068d6d1a09a74274d3f22481c9c9be7a2335"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libacl1_2.3.1-1_amd64.deb",
+            "bytes": 16218,
+            "sha256": "4db2c64ec74f673ed022e92cce7b83d0cbe0b779e02ca60a56ba59ae07754e05"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libapparmor1_3.0.3-0ubuntu2_amd64.deb",
+            "bytes": 37786,
+            "sha256": "eb700292a57bd8ebd0b97cf6163d4a0b1ddff81f62077c8ff684697166a3b5b4"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libapt-pkg6.0_2.3.11_amd64.deb",
+            "bytes": 903716,
+            "sha256": "4980417aa60e2a6ca85499d2344843727d985a04b10562c446234037e229054c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libarchive13_3.4.3-2build1_amd64.deb",
+            "bytes": 361880,
+            "sha256": "8a027ef1e94c32ec53d11e85953468c4c1bd26cc312d6ada0f7ab37670a9056b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libasan6_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 2281862,
+            "sha256": "a49195147358e6f225c8653cf3a3b42da9aa656c516d1e7a73eeea7b92622183"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libatomic1_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 10002,
+            "sha256": "c65858cfbe09e19955ebaaf30887cad94be2cb5a931faa5982a6c6389402e7fe"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libattr1_2.5.1-1_amd64.deb",
+            "bytes": 13334,
+            "sha256": "d5383ff032ae5b0dc1434808a0f1814838d0e8fb406b5bb6f3043b4d27f29394"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libaudit1_3.0.7-1build1_amd64.deb",
+            "bytes": 46920,
+            "sha256": "36710fbc49150a13f14f1f9c2c8288ee840cf9425f8a609c22fefa6b64eb51c1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libbinutils_2.38-3ubuntu1_amd64.deb",
+            "bytes": 661524,
+            "sha256": "c21d6b82049c1d4e435264f03edae57dd9f200b571cd1170613deeb6649e75b9"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libblkid1_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 103218,
+            "sha256": "00d4b7665dd203d637c0a4b76ec7c2f0ae326fa58d48550ebf1143380c82b9ec"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libbrotli1_1.0.9-2build4_amd64.deb",
+            "bytes": 315200,
+            "sha256": "f63d8f4442ec4d5282b58cc643e57cc2a20ffc06b84e660f8306661c6d523cb2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libbz2-1.0_1.0.8-5build1_amd64.deb",
+            "bytes": 34446,
+            "sha256": "3bfeaf4259eadbb7faa09feee86cd6cad172cd95907d7465afd0eb5aebb5433f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libc-bin_2.35-0ubuntu3_amd64.deb",
+            "bytes": 705896,
+            "sha256": "0fbbb920bb9b3b24c357cca9035671fcfee5f9ed49175f6145db979406dbc532"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libc-dev-bin_2.35-0ubuntu3_amd64.deb",
+            "bytes": 20334,
+            "sha256": "cddecdf2fd0c1632295cb44b5031ae5f0d992541c7dc0ff7b62a5eea61dc2a05"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libc6-dev_2.35-0ubuntu3_amd64.deb",
+            "bytes": 2099422,
+            "sha256": "cc37cab5c60bcfe4bbf289a8002f369949a41ed46e8b51a0503a001099370c56"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libc6_2.35-0ubuntu3_amd64.deb",
+            "bytes": 3235142,
+            "sha256": "ea9a27e0ebdd0cfc9c750d94f8074f3a35d1f97dcc77ae04c370fb498a6b6db2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcap-ng0_0.7.9-2.2build3_amd64.deb",
+            "bytes": 11588,
+            "sha256": "124d0c8748a841f279e996298ef8aac69a249e294792f4b5e16dc00496f1d3ac"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcap2_2.44-1build3_amd64.deb",
+            "bytes": 18114,
+            "sha256": "b772624a0c82a7b748290efcfd6ebd3ce733e6f9a5a552ebe9dadd828be1caee"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcc1-0_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 53856,
+            "sha256": "881171f480dd4f3b939359162214716d29eb135a60604905c0077ccc59153685"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcom-err2_1.46.5-2ubuntu1_amd64.deb",
+            "bytes": 9846,
+            "sha256": "fee39a879c6f2f08a7f522c75ad71e18ee6ffafe056fb781336a7dd001ecd7a4"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcrypt-dev_4.4.27-1_amd64.deb",
+            "bytes": 111682,
+            "sha256": "a79be2f6e45823dcc09e04d5e98c88ec88d07d5b8895d05b875a8ade8b345efa"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcrypt1_4.4.27-1_amd64.deb",
+            "bytes": 82004,
+            "sha256": "3fa566e9f861a08736cbc5a97562d9d6e4f0c00450fbeafcb6d7583423b04a98"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libctf-nobfd0_2.38-3ubuntu1_amd64.deb",
+            "bytes": 105998,
+            "sha256": "3f41643a73d2659052c00d1d9c1224a37d4da8660f87efbf5f886ac1b0fa1c04"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libctf0_2.38-3ubuntu1_amd64.deb",
+            "bytes": 102524,
+            "sha256": "aacfaef0eb68c2a35e54dc1870a89d66694fdf8664f1b20c5ef3c956cd431659"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libcurl4_7.74.0-1.3ubuntu2_amd64.deb",
+            "bytes": 273124,
+            "sha256": "44714636901898061c57118646568e3b8c333e7d17a1d40454da1bee84101e9f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libdb5.3_5.3.28+dfsg1-0.8ubuntu3_amd64.deb",
+            "bytes": 721906,
+            "sha256": "ce60e446c9cb0e94bb4b4d0fe4f969e772edec250deb186bacf955e4d196548b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libdebconfclient0_0.261ubuntu1_amd64.deb",
+            "bytes": 7198,
+            "sha256": "508d09720201f533ee98fa139dbf49d7d980a053693809be11609559f81eb2c0"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libdw1_0.185-2_amd64.deb",
+            "bytes": 248962,
+            "sha256": "9f94e5f7a93b8fb9ac6beabe8cb5028fe32128846ba4d2c221de433eef34294d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libelf1_0.185-2_amd64.deb",
+            "bytes": 51308,
+            "sha256": "738b47dff30c894b468ea82e08e0943fb4bc57be30184c8a0e5afebce4b08229"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libexpat1_2.4.1-3_amd64.deb",
+            "bytes": 90104,
+            "sha256": "77bc7ff3c24fe90a2dd0359ac666931d75d3a0a3170194cd5ffd4c33f1787475"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libffi8_3.4.2-4_amd64.deb",
+            "bytes": 22326,
+            "sha256": "b4f88c91fa6f4c942097be6abfc365fb133c5e147640168cbb7704fd855eac10"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgcc-11-dev_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 2531554,
+            "sha256": "b528df40abd889c86134235221bf8f9e2d8c3781cddb1ee29596774bab5d4939"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgcc-s1_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 45556,
+            "sha256": "246a7b58094c75d0866d4a2b9fc850b7c19e11ef199944554ea76085b8d2daf6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgcrypt20_1.9.4-3ubuntu3_amd64.deb",
+            "bytes": 515428,
+            "sha256": "fe7d7e9f83b280f4fafaaa3852e462f43a9e854bc268e06667da2bf1b3e9d658"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgdbm-compat4_1.22-1_amd64.deb",
+            "bytes": 6450,
+            "sha256": "55a3127780bff49ce4f5ce18c6aa20e040a4b774dae2fbf9ab38acffaddab3d1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgdbm6_1.22-1_amd64.deb",
+            "bytes": 35198,
+            "sha256": "8f7b54340f046af682fc0168723031e6f7cf39694dac172b82cd4e9ec98f98fb"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgmp10_6.2.1+dfsg-3ubuntu1_amd64.deb",
+            "bytes": 250148,
+            "sha256": "d199a77e11701d4d620dd4f62e05740e3072dce893856ea3bbaa6ae9fa19fef1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgnutls30_3.7.3-4ubuntu1_amd64.deb",
+            "bytes": 968262,
+            "sha256": "8d79d5790deb88b0746d6ba59be782227c1250396879e0095e7bdbb269af7bbb"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgomp1_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 116702,
+            "sha256": "845ad3e47bc5f69ce34eaca37db427c125e6d5adc9e6b20bedd6b53926392503"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgpg-error0_1.42-3_amd64.deb",
+            "bytes": 68060,
+            "sha256": "c736191ac68a5400eb75fbb8fe27d13119ba996ea14141feb39f945e35725c04"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libgssapi-krb5-2_1.18.3-7_amd64.deb",
+            "bytes": 143112,
+            "sha256": "cb26a66febdb1906b37235cc50a2e8bc73298b4ebf09af89eba976c802084c86"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libhogweed6_3.7.3-1build2_amd64.deb",
+            "bytes": 199324,
+            "sha256": "2402ac51ebc760799b01f3fd4933126c5eb446e5b043832601fb589f5e50c363"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libicu67_67.1-7ubuntu1_amd64.deb",
+            "bytes": 10095050,
+            "sha256": "1191622e56aca7f62c2610d988e3788823f929c91253f59c2d5daebde0619e28"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libidn2-0_2.3.2-2_amd64.deb",
+            "bytes": 66518,
+            "sha256": "8aa700e02a1cc1b6ef52ae0407280748a68b4aedcd0eb849ca5d3870ef0a3978"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libisl23_0.24-2_amd64.deb",
+            "bytes": 727880,
+            "sha256": "64a5e269e6174e8eee702052a6d8fa8760e307bb6cf37ed1bf05c3ef7159adde"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libitm1_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 30014,
+            "sha256": "f9102fef05bbb924419184334de7fde3f6397e4effef4fecdc9fbfdba9974f1d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libjsoncpp24_1.9.4-5_amd64.deb",
+            "bytes": 80272,
+            "sha256": "da1da9da633a87e5182bc0240899456f622bd69fc436b0000bd5b3a1d1be649c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libk5crypto3_1.18.3-7_amd64.deb",
+            "bytes": 86158,
+            "sha256": "c6dfd3e532a002e28a47a87a5c79b1173d63574f9392267dab97c3ec7a5c08ae"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libkeyutils1_1.6.1-2ubuntu3_amd64.deb",
+            "bytes": 10376,
+            "sha256": "940daf78ee0229549b4eabc92ffd79dd038ed96a44e2e912305a23540cf22a0a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libkrb5-3_1.18.3-7_amd64.deb",
+            "bytes": 354608,
+            "sha256": "f36adb2eae9c28254b5a36e53e7d2db32cc89d7527608ae026b98377b867c3ef"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libkrb5support0_1.18.3-7_amd64.deb",
+            "bytes": 32244,
+            "sha256": "cfd1409fff54f3c95d75a867ef1bb78bbab6b703488b357edc55bcd21c6f4e1b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libldap-2.5-0_2.5.6+dfsg-1~exp1ubuntu1_amd64.deb",
+            "bytes": 186274,
+            "sha256": "49f70885e61380eb0aa9bb4809801d97426e208359863000777a192011433e19"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/liblockfile-bin_1.17-1build2_amd64.deb",
+            "bytes": 11710,
+            "sha256": "2ce458967d6769373eeffce40b7031772078bbb1e0a6dcb5f381f4de089fb1d7"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/liblockfile1_1.17-1build2_amd64.deb",
+            "bytes": 7058,
+            "sha256": "fc241318ebeaacd8a6d4fe27ac877596296946e17b4a95dd517f3c159150997f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/liblsan0_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 975726,
+            "sha256": "2d53eaff059eff15e2df772b122c16948dc5e941401262860cc4f9bc156f72ae"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/liblz4-1_1.9.3-2build2_amd64.deb",
+            "bytes": 56930,
+            "sha256": "ac9b54d0feb840345060c74fb687675c5e1eb2b195effafae38c5f9991041e98"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/liblzma5_5.2.5-2ubuntu1_amd64.deb",
+            "bytes": 99544,
+            "sha256": "8f1c46e7d3f5102a5e4fdca7c949728a343ba71c2a7c124118df2c13d4c444f7"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmagic-mgc_5.39-3build1_amd64.deb",
+            "bytes": 235592,
+            "sha256": "f8df6b8178144608fc3450b262482a9e7dd58ed0d63cdcb5e610f78dbee722e6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmagic1_5.39-3build1_amd64.deb",
+            "bytes": 88664,
+            "sha256": "8d3647a69c054a1fb248297ea324e70fe9fdead4b47c78129d06a832865562c6"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmount1_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 121738,
+            "sha256": "ff6df9a35cf99eb009c707faa825901c09ef59da95599f9af94a7f3824d40cb3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmpc3_1.2.1-1_amd64.deb",
+            "bytes": 46906,
+            "sha256": "6b2f438231dec9e15622f5608b7925489c0f7489b61621d75176ffe85d3bcafd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmpdec3_2.5.1-2build2_amd64.deb",
+            "bytes": 86788,
+            "sha256": "941ca0b2e73d26522f75a801b1bf529afa5ceb2ac9b00cbf324b59f474cae813"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libmpfr6_4.1.0-3build3_amd64.deb",
+            "bytes": 1424734,
+            "sha256": "ffdc36247e5fc96ba3fca5a9448856c9327e93631ce5646acd9fffd286d10de3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libncurses6_6.2+20210905-1_amd64.deb",
+            "bytes": 110220,
+            "sha256": "624e72cf7eb627a9531f5fe9891ba09bb6124f7a8a16769a263bc8609dd270a0"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libncursesw6_6.2+20210905-1_amd64.deb",
+            "bytes": 147404,
+            "sha256": "88a1b3ddab07eed68b7c018c25b0a0127f3bc4767e16192f6ff7fb95ddc2b98f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libnettle8_3.7.3-1build2_amd64.deb",
+            "bytes": 158864,
+            "sha256": "6da09e685e5587f8873f662b007de45f75424fb33d2c4a51837380e683d33c7e"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libnghttp2-14_1.43.0-1build1_amd64.deb",
+            "bytes": 76152,
+            "sha256": "7657e7b4be5ca352a0e5c8a48c45e2e7872849cb0a0bccc8e0bd1d91ffdef197"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libnsl-dev_1.3.0-2build2_amd64.deb",
+            "bytes": 71286,
+            "sha256": "e93aa448fe708a4bbfcc40b2a8cab6f5f88896174a301caab2719f734e08a621"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libnsl2_1.3.0-2build2_amd64.deb",
+            "bytes": 42340,
+            "sha256": "cfeef478f96ace59617f4f93c2497776b98a33c99bf3602af46844ccf9cba9d3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libp11-kit0_0.24.0-5_amd64.deb",
+            "bytes": 251752,
+            "sha256": "72de788f01dd3fe3fe874efd48d12c681b0decad0d4e1efbe9127e5b6fef4159"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpam-modules-bin_1.4.0-10ubuntu1_amd64.deb",
+            "bytes": 37434,
+            "sha256": "762a417d0d7333c40f31d465689fb57d002bf50212347448f1b487058076052f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpam-modules_1.4.0-10ubuntu1_amd64.deb",
+            "bytes": 279720,
+            "sha256": "71f220f798edc1e80f58645bdfb813d0edb98e81556b38823bc18908536ca022"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpam0g_1.4.0-10ubuntu1_amd64.deb",
+            "bytes": 61384,
+            "sha256": "8a9974ac520f67c561301ad0fa51d7d8ba635f307ff765579dbd34097260a3a2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpcre2-8-0_10.39-3build1_amd64.deb",
+            "bytes": 219728,
+            "sha256": "166e1162c3e86facf11bd31a3e10ffa67641f9ac295bc8e72e6cdfc494fc64c3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpcre3_8.39-13build5_amd64.deb",
+            "bytes": 245340,
+            "sha256": "d965c9aaf316da69ce7d74697cd606263b7acbefe7602a86671cafc4c9d28162"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libperl5.34_5.34.0-3ubuntu1_amd64.deb",
+            "bytes": 4809334,
+            "sha256": "c11899f1b516ba8ddf6d590af2bea4adf4e97863347af2c115a41c6a03e0a748"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpipeline1_1.5.3-1build1_amd64.deb",
+            "bytes": 23220,
+            "sha256": "3155f3d4cabd46f11d7bb1f1427ad76bd62abcc51ca4afef18760bd998dc95fc"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libprocps8_3.3.17-6ubuntu2_amd64.deb",
+            "bytes": 35960,
+            "sha256": "704dc7268f7751e3ae34db684dd0ac4dbb1578b7ab677cc8b650781888505900"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpsl5_0.21.0-1.2build1_amd64.deb",
+            "bytes": 57548,
+            "sha256": "63b000454552231851faf6d94db7ea1b66db6c67496872c384e846371c1c3348"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpython3-stdlib_3.10.4-0ubuntu2_amd64.deb",
+            "bytes": 6990,
+            "sha256": "82feb27c5a3753d1252c607d3db6b59185a429e39de4a821feb812c59165d412"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpython3.10-minimal_3.10.4-3_amd64.deb",
+            "bytes": 808880,
+            "sha256": "e83f695339a6b6b691ccfe11e50a54693606371d294351bdeaaedf2fcc1ba09a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libpython3.10-stdlib_3.10.4-3_amd64.deb",
+            "bytes": 1829532,
+            "sha256": "9f631dd658cf253c4a0016d17072056218d8f839383fb41c28fbba1f860364d4"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libquadmath0_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 154182,
+            "sha256": "06520f031a2d209161dde39c0bf532029cf8fc9db68b6ea2d1dead65c1b94693"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libreadline8_8.1.2-1_amd64.deb",
+            "bytes": 153210,
+            "sha256": "51fd16f608efa710c987e4b071ffba0bec63a9ac8e55eddd5770f5e5252edc09"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/librhash0_1.4.2-1_amd64.deb",
+            "bytes": 124568,
+            "sha256": "88c2002dc120e663d20d10600c3a073ac30fbfdb869aeb7d10417133330b1316"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/librtmp1_2.4+20151223.gitfa8646d.1-2build3_amd64.deb",
+            "bytes": 58292,
+            "sha256": "dfade840c92b25902f49a469aff7fd154a596858b32b3ec9c1feb1b609f55099"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsasl2-2_2.1.27+dfsg-2.2_amd64.deb",
+            "bytes": 49516,
+            "sha256": "0d3325d0aba94c076e65ee9cca9aa2964bf45ef52e2730e6e8a7616237950f09"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsasl2-modules-db_2.1.27+dfsg-2.2_amd64.deb",
+            "bytes": 15372,
+            "sha256": "1eadb4950d166766b974bc98f8167cd94705503aa73d2ad3b1543d802892967c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libseccomp2_2.5.1-1ubuntu2_amd64.deb",
+            "bytes": 48158,
+            "sha256": "e4b9659ec7ba5c8d15fc12514589ed9b79c71ce1e9d81d2bd2b9bff320bf7b96"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libselinux1_3.3-1build2_amd64.deb",
+            "bytes": 74578,
+            "sha256": "b96c6b40ee2388bd51341cb11c0f1d5bcca29b9180b6e3a77a06b881f2913f7e"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsemanage2_3.3-1build2_amd64.deb",
+            "bytes": 92630,
+            "sha256": "0ab2748fce09293ca2c4c1214460409f834be1736ec1b1841927302efd8fa9da"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsepol2_3.3-1build1_amd64.deb",
+            "bytes": 281694,
+            "sha256": "d47b019f21865a9692e361d260e96a3234fd934cee37026dad8f41228d9363d8"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsigsegv2_2.13-1ubuntu2_amd64.deb",
+            "bytes": 14600,
+            "sha256": "bc5ee97d14957c5f1dda584a46675b6abba444a012537054c9796c2d8f5f4a46"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsmartcols1_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 50924,
+            "sha256": "c9ade97d30da523da030c3b68301e68f8e6b99544d6840456c57bb1d2519eef1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsqlite3-0_3.36.0-2_amd64.deb",
+            "bytes": 640666,
+            "sha256": "69add85ae2ec752ec7fd1551632da8ad29a8e54db6737f27318bda1bf8701992"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libssh-4_0.9.6-1_amd64.deb",
+            "bytes": 185128,
+            "sha256": "403a6e2dcf15b8b5bd62eb62eb95166a842f7c7222f7f6e546a169d0977cff0d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libssl1.1_1.1.1f-1ubuntu2_amd64.deb",
+            "bytes": 1318204,
+            "sha256": "09ee28588a1fb5613ddc6c26a992d5a76931b3cf22c022930da413a5e580599e"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libssl3_3.0.2-0ubuntu1_amd64.deb",
+            "bytes": 1899080,
+            "sha256": "11a83260542e05aebbbafce9164d594287d2584be80972e08708528fe06f80d3"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libstdc++-11-dev_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 2076558,
+            "sha256": "67d95fddd478ae21a61413ddb9ead2c1cbac69bfdadd60e615b73ccf684a793f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libstdc++6_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 653714,
+            "sha256": "6c8f3a7d3e112aeb44915950effaa62bfbb6f5ec3d28bb836c0523ae94588b48"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libsystemd0_249.11-0ubuntu3_amd64.deb",
+            "bytes": 317482,
+            "sha256": "bc6a7bf1d5122b80b409bf63e38c2cfaa149028eaac8110d57e1f255337de10c"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libtasn1-6_4.17.0-2_amd64.deb",
+            "bytes": 43242,
+            "sha256": "484f18efb58fbfb74e0f91c662efc70d05e449ae0aeb298630e642aab2f01836"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libtinfo6_6.2+20210905-1_amd64.deb",
+            "bytes": 104464,
+            "sha256": "ceba8af1c24b33c5000c4d3165de1ed9597a88a0f16eeceb00d518dc5e599d31"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libtirpc-dev_1.3.2-2build1_amd64.deb",
+            "bytes": 191626,
+            "sha256": "771c4e77f06c306b55759d88d5efc64fd438e79a8001a6e107311b193b065564"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libtirpc3_1.3.2-2build1_amd64.deb",
+            "bytes": 81066,
+            "sha256": "e5af8cc79ce2cd14a716922f7936d2a7c26d1e90642aaa7810afe4fcdc1cf2dc"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libtsan0_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 2260150,
+            "sha256": "7456eb72e9a63673a47e3940527dbdc97838c3ae25ffc70a8f16767d2a8f1229"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libubsan1_11.2.0-10ubuntu1_amd64.deb",
+            "bytes": 921338,
+            "sha256": "32ebc6e37ef24f31d92add8f10e52ff7fe7356bb63ec83cc12f4fe7d12cd3fc8"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libuchardet0_0.0.7-1build1_amd64.deb",
+            "bytes": 76738,
+            "sha256": "95d69d72bfe9820af5861efb3a3f79f3de9a20bfc6fa1781db916f05b064ea28"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libudev1_249.11-0ubuntu3_amd64.deb",
+            "bytes": 76912,
+            "sha256": "289e2ba75f458b489435530e6c17e45101556330f1e74adb8ae3da3674419b15"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libunistring2_1.0-1_amd64.deb",
+            "bytes": 553602,
+            "sha256": "988fb59de6a0a313844277e8a6e45d3dc16f5ea75a603a46b16b936426f0ac65"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libuuid1_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 23792,
+            "sha256": "2e592c764997ee7115aa7bc0de1368a41722de0655cb9c637b041011931b5d07"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libuv1_1.40.0-2ubuntu1_amd64.deb",
+            "bytes": 90948,
+            "sha256": "fea596011f58fb8c62c57abdab201d3b0fd8fa43b620654179151e3dd93b93f2"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libxml2_2.9.12+dfsg-5_amd64.deb",
+            "bytes": 761426,
+            "sha256": "b26ea1af3290cde59c4c4d321be22c78c7de8976b6f0421b6c041be980308d0d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libxxhash0_0.8.1-1_amd64.deb",
+            "bytes": 27258,
+            "sha256": "71cf4300213c7ce65deadf37a21dc250d8162cdf1e41d7fda1e279a390051169"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/libzstd1_1.4.8+dfsg-3_amd64.deb",
+            "bytes": 324016,
+            "sha256": "be922c97f18e2a213a5cfbe7f802b0b7aad17af434b2404b527ad4dfa5d3ec19"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/linux-libc-dev_5.15.0-25.25_amd64.deb",
+            "bytes": 1305166,
+            "sha256": "1b2a93020593c9e94a25f750ce442da5a6e8ff48a20f52cec92dfc3fa35336d8"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/lockfile-progs_0.1.19_amd64.deb",
+            "bytes": 10010,
+            "sha256": "0a94a614f3bbfbc6169c2a8d9150e4881915f86d1a29856d4881c95c79523bfd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/m4_1.4.18-5ubuntu1_amd64.deb",
+            "bytes": 198858,
+            "sha256": "2472fb67f967e00f25ddcd2ce078a6ade57abcf560aed0a9b2754d888439c12f"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/make_4.3-4ubuntu2_amd64.deb",
+            "bytes": 178528,
+            "sha256": "78ec73870341e522ea771dc34278b68019d5ca604589e4dc77a9b66fc06eadb9"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/man-db_2.9.4-2build1_amd64.deb",
+            "bytes": 1179766,
+            "sha256": "d6971244e4bd4518e0456305d6f4c1e02e2c8097181eecf316facc9f2ac8e1e7"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/mawk_1.3.4.20200120-3_amd64.deb",
+            "bytes": 103616,
+            "sha256": "73aea4eef18e9960e04ea2de58c3ee1bb552af6c1dc889ab33c6c896d3387c97"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/mount_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 114106,
+            "sha256": "d1f35ba9cc2b1a12d8b85aae2c8262ecef4d2cee09c56e6f9305efbcdf5b8ef8"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/ncurses-bin_6.2+20210905-1_amd64.deb",
+            "bytes": 181136,
+            "sha256": "add0facab80cf1ddbca2ed8f314edb51fa521061e0cfcfab65b3236956006572"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/openssl_3.0.2-0ubuntu1_amd64.deb",
+            "bytes": 1186012,
+            "sha256": "ade3df4e82f3e13b6f0248d06d0652646c39f4dbb97b2cf470d04fbec30acb2a"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/passwd_4.8.1-2ubuntu2_amd64.deb",
+            "bytes": 766558,
+            "sha256": "f01db9b073c3fbbab986247184cb8f6f5480424b4a7d0f096e200953a54ca3d1"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/patch_2.7.6-7build2_amd64.deb",
+            "bytes": 108562,
+            "sha256": "e39822d3f8633220093c0353e9aa92caba541e282aef9214fa85e2f107a4b397"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/perl-base_5.34.0-3ubuntu1_amd64.deb",
+            "bytes": 1761734,
+            "sha256": "1af46dbc6b00bbcff8b5e72eeedbb2bafdec48bf0d470ce461c1e453c2ecdfe8"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/perl_5.34.0-3ubuntu1_amd64.deb",
+            "bytes": 231620,
+            "sha256": "3deb4c4b2ba558e494f2a86ca4d04545b261f295bd5816d939060864355f8962"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/procps_3.3.17-6ubuntu2_amd64.deb",
+            "bytes": 377444,
+            "sha256": "0765957cb0d39763fdb3fce1f097f41096eee13bdeed5e346f49ebe0ea24832b"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/python3-minimal_3.10.4-0ubuntu2_amd64.deb",
+            "bytes": 24406,
+            "sha256": "1df0c7cac8217b3316782d2dcfae8bd66700d34fe0eb8f08baae83e6fe74ec7d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/python3.10-minimal_3.10.4-3_amd64.deb",
+            "bytes": 2245950,
+            "sha256": "beb041e53740a7720e4289f0caf3e418469951cd66bb5efbefb298e6b016a187"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/python3.10_3.10.4-3_amd64.deb",
+            "bytes": 487814,
+            "sha256": "1962234c57e9ea17733b9222068c25926bdc558a2ecbded018eabf980d613d9d"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/python3_3.10.4-0ubuntu2_amd64.deb",
+            "bytes": 22772,
+            "sha256": "50769946d1849fedae36244684a876e7af890d1c3d5632c916c0fd31f3286dcf"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/rpcsvc-proto_1.4.2-0ubuntu6_amd64.deb",
+            "bytes": 68494,
+            "sha256": "447c6d8f7624a3d728a12232440d3f10e6e53bbf60cc202b7beb8a3bc9f7acc9"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/sed_4.8-1ubuntu2_amd64.deb",
+            "bytes": 188226,
+            "sha256": "cb871eba3078dbfe67770e9b8c2087cf568f06769611360a7de293a806f266c5"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/tar_1.34+dfsg-1build3_amd64.deb",
+            "bytes": 294890,
+            "sha256": "d6e4ef9e5793a271764209047ebb78970404b035fd1490cb513302744cfe9a25"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/util-linux_2.37.2-4ubuntu1_amd64.deb",
+            "bytes": 1063480,
+            "sha256": "6b18d7a41d201b3c0a84f1d93fa46e9024503ff6c83738f1dcbd0eec34e50466"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/wget_1.21.2-2ubuntu1_amd64.deb",
+            "bytes": 367378,
+            "sha256": "92f3521e432fd474a1ab814dca3799ea227e0ef8695e1336b2a3ccc6a6e55afd"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/xz-utils_5.2.5-2ubuntu1_amd64.deb",
+            "bytes": 84820,
+            "sha256": "6b5dff988d74cc9b52eaca0c2f843f2330dcdccf981f88d8181009dd3881a7ba"
+          },
+          {
+            "path": "dependencies/ubuntu-jammy-amd64/zlib1g_1.2.11.dfsg-2ubuntu9_amd64.deb",
+            "bytes": 58236,
+            "sha256": "52449467942cc943d651fd16867014e9339f3657935fc09b75b3347aa5a78066"
+          },
+          {
+            "path": "input/libbpp-core_2.4.1-6.debian.tar.xz",
+            "bytes": 32856,
+            "sha256": "dd38be550f3949bd338d1857bf48531faac6d43b520a7db1c3c6241bc938398d"
+          },
+          {
+            "path": "input/libbpp-core_2.4.1-6.dsc",
+            "bytes": 2119,
+            "sha256": "da821a02d131172c57a9831333a07bcffa1ad3636b4cf8ed65857d22dc979926"
+          },
+          {
+            "path": "input/libbpp-core_2.4.1.orig.tar.gz",
+            "bytes": 361311,
+            "sha256": "1150b8ced22cff23dd4770d7c23fad11239070b44007740e77407f0d746c0af6"
+          },
+          {
+            "path": "manifest.json",
+            "bytes": 905,
+            "sha256": "a235609a3c7b1a1e271a1fdc6db34123354d6c4e9d13be5be74eae8707478a15"
+          }
+        ],
+        "kind": "core",
+        "root": "/opt/buildbench-local/buildbench-local-development-v1",
+        "case_relative": "cases/launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "script": "/opt/buildbench-results/source-build-validation-20261023T153915Z/followup-20261024T013159Z/scripts/run-native-amd64-composite-build-v1.sh",
+        "script_sha256": "ff3da6ef9afdd7b29fa1a448118567a2cc2f4373584790497e6241ebe5a0acc8",
+        "image_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+        "image_tag": "buildbench-validator-runtime:local-development-v1",
+        "inner_timeout_seconds": 14400,
+        "native_proof": {
+          "status": "local_native_x86_probe_qualification_accepted",
+          "vm_uuid": "b301e837-8728-4be3-9da0-4c937104889c",
+          "engine_id": "a753db3b-e459-4c71-83da-b10b1b552e16",
+          "runtime_id": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+          "boot_id": "ca0070bd-c712-4156-834a-86d2b14201bf",
+          "verifier_path": "/opt/buildbench-results/source-build-validation-20261023T153915Z/followup-20261024T013159Z/scripts/verify-x86-composite-proof-v1.py",
+          "verifier_sha256": "108d24bc97c317b4c1bf920355ef3056b72cde08c57182077441fb2052ed8ba7",
+          "path": "/opt/buildbench-results/source-build-validation-20261023T153915Z/followup-20261024T013159Z/receipts/native-x86-adapter-gate-20261024T014857Z-752bb347.json",
+          "sha256": "07236a355f8f66d9ff461eddae55612db3fa19c4f5c1e66508c9c4c96d101263",
+          "local_evidence": {
+            "path": "D:\\竞赛\\build-bench\\environment\\official-validator-vm-20261023\\source-build-validation-20261023T153915Z\\followup-20261024T013159Z\\receipts\\core-positive-pre-staging-qualification-qualification.json",
+            "bytes": 94086,
+            "sha256": "07236a355f8f66d9ff461eddae55612db3fa19c4f5c1e66508c9c4c96d101263"
+          },
+          "verified_file_count": 304,
+          "official_gate": "unmet"
+        },
+        "local_material_root": "D:\\竞赛\\build-bench\\数据集\\buildbench-local-development-v1",
+        "website_timeout_scope": "historical positive retained page displayed limit including initialization; backend implementation not independently verified"
+      }
+    },
+    "paid_enabled": false
+  },
+  "vm_runner_sha256": "2461c36fd6491eb0fd9b64b729f8787393fc713dbeddf2b2519d40e539eb2a35",
+  "validation_source": "local_development",
+  "external_max_rounds": 3,
+  "max_build_attempts": 0,
+  "frozen": false,
+  "ledger_path": "D:/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json"
+}

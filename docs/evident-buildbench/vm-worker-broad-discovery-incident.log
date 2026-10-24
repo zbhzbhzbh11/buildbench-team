@@ -1,0 +1,748 @@
+build demo 1 build_failed 0.0
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+fatal: not a git repository: '/mnt/d\竞赛\build-bench\tmp\evident-vm-runner\.git'
+======================================================================
+ERROR: test_explicit_build_request_also_delivers_without_an_extra_model_call (test_candidate_delivery.CandidateDelivery.test_explicit_build_request_also_delivers_without_an_extra_model_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 118, in test_explicit_build_request_also_delivers_without_an_extra_model_call
+    result = self.episode(ws, run, case, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 81, in episode
+    return runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_export_cannot_escape_agent_deadline_or_claim_verified_delivery (test_candidate_delivery.CandidateDelivery.test_export_cannot_escape_agent_deadline_or_claim_verified_delivery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 168, in test_export_cannot_escape_agent_deadline_or_claim_verified_delivery
+    result = self.episode(ws, run, case, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 81, in episode
+    return runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_export_failure_is_delivery_error_not_completed_repair (test_candidate_delivery.CandidateDelivery.test_export_failure_is_delivery_error_not_completed_repair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 159, in test_export_failure_is_delivery_error_not_completed_repair
+    result = self.episode(ws, run, case, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 81, in episode
+    return runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_failed_or_timed_out_final_acceptance_does_not_invent_success (test_candidate_delivery.CandidateDelivery.test_failed_or_timed_out_final_acceptance_does_not_invent_success) (final_status='success')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 136, in test_failed_or_timed_out_final_acceptance_does_not_invent_success
+    row = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_failed_or_timed_out_final_acceptance_does_not_invent_success (test_candidate_delivery.CandidateDelivery.test_failed_or_timed_out_final_acceptance_does_not_invent_success) (final_status='build_failed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 136, in test_failed_or_timed_out_final_acceptance_does_not_invent_success
+    row = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_failed_or_timed_out_final_acceptance_does_not_invent_success (test_candidate_delivery.CandidateDelivery.test_failed_or_timed_out_final_acceptance_does_not_invent_success) (final_status='timeout')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 136, in test_failed_or_timed_out_final_acceptance_does_not_invent_success
+    row = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_finish_saves_candidate_and_exits_without_entering_slow_build (test_candidate_delivery.CandidateDelivery.test_finish_saves_candidate_and_exits_without_entering_slow_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 102, in test_finish_saves_candidate_and_exits_without_entering_slow_build
+    result = self.episode(ws, run, case, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 81, in episode
+    return runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_no_edit_does_not_become_a_successful_agent_repair (test_candidate_delivery.CandidateDelivery.test_no_edit_does_not_become_a_successful_agent_repair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 177, in test_no_edit_does_not_become_a_successful_agent_repair
+    result = self.episode(ws, run, case, cfg)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 81, in episode
+    return runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_deepseek_candidate_first_still_stops_before_feedback_and_preserves_source_identity (test_controlled_deepseek.ControlledDeepSeek.test_deepseek_candidate_first_still_stops_before_feedback_and_preserves_source_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 226, in test_deepseek_candidate_first_still_stops_before_feedback_and_preserves_source_identity
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_deepseek_slow_build_cancels_owned_detached_process (test_controlled_deepseek.ControlledDeepSeek.test_deepseek_slow_build_cancels_owned_detached_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 240, in test_deepseek_slow_build_cancels_owned_detached_process
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_deepseek_slow_transport_retains_unknown_and_enforces_total_deadline (test_controlled_deepseek.ControlledDeepSeek.test_deepseek_slow_transport_retains_unknown_and_enforces_total_deadline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 212, in test_deepseek_slow_transport_retains_unknown_and_enforces_total_deadline
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_expanded_group_keeps_all_unknown_reservations_in_reserve_checks (test_controlled_deepseek.ControlledDeepSeek.test_expanded_group_keeps_all_unknown_reservations_in_reserve_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 322, in test_expanded_group_keeps_all_unknown_reservations_in_reserve_checks
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates (test_controlled_deepseek.ControlledDeepSeek.test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates) (peak=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 198, in test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates (test_controlled_deepseek.ControlledDeepSeek.test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates) (peak=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 198, in test_explicit_deepseek_valley_and_peak_meter_real_child_with_configured_rates
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_explicit_remaining_shared_scope_allows_more_than10_within_original100 (test_controlled_deepseek.ControlledDeepSeek.test_explicit_remaining_shared_scope_allows_more_than10_within_original100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 297, in test_explicit_remaining_shared_scope_allows_more_than10_within_original100
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_final_builder_receives_exact_delivered_or_salvaged_export_metadata (test_controlled_deepseek.ControlledDeepSeek.test_final_builder_receives_exact_delivered_or_salvaged_export_metadata) (mode='normal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 348, in test_final_builder_receives_exact_delivered_or_salvaged_export_metadata
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_final_builder_receives_exact_delivered_or_salvaged_export_metadata (test_controlled_deepseek.ControlledDeepSeek.test_final_builder_receives_exact_delivered_or_salvaged_export_metadata) (mode='slow')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 348, in test_final_builder_receives_exact_delivered_or_salvaged_export_metadata
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_longcat_default_host_constructor_and_metering_remain_compatible (test_controlled_deepseek.ControlledDeepSeek.test_longcat_default_host_constructor_and_metering_remain_compatible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 284, in test_longcat_default_host_constructor_and_metering_remain_compatible
+    result = runtime.run_episode(ws, self.agent(directory), case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_platform_round_real_process_check_continue_finish_no_builder (test_controlled_deepseek.ControlledDeepSeek.test_platform_round_real_process_check_continue_finish_no_builder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 104, in test_platform_round_real_process_check_continue_finish_no_builder
+    result=runtime.run_episode(ws,self.agent(directory),case,run,cfg,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs (test_controlled_deepseek.ControlledDeepSeek.test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs) (label='rejected')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 381, in test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs (test_controlled_deepseek.ControlledDeepSeek.test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs) (label='review_required')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 381, in test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs (test_controlled_deepseek.ControlledDeepSeek.test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs) (label='approved')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 381, in test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs (test_controlled_deepseek.ControlledDeepSeek.test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs) (label='valid_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 381, in test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs (test_controlled_deepseek.ControlledDeepSeek.test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs) (label='invalid_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 381, in test_timed_package_success_keeps_explicit_quality_gate_for_valid_repairs
+    result = runtime.run_cases(run, root/'native', [case['case_id']])[0]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+... command output truncated for persistence ...
+nt-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 292, in test_additional10_includes_group_unknown_and_preserves_original_prefix
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_changed_controlled_config_rejected_by_actual_runner (test_controlled_runtime.ControlledRuntime.test_changed_controlled_config_rejected_by_actual_runner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 331, in test_changed_controlled_config_rejected_by_actual_runner
+    runtime.run_cases(run, pathlib.Path(directory)/'native', [case['case_id']])
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 660, in run_cases
+    agent = runner.snapshot(run, native); cases = runner.evaluation_cases(config, run)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\runner.py", line 75, in evaluation_cases
+    return load_cases(path)
+           ^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\environment.py", line 65, in load_cases
+    value = json.loads(Path(path).read_text(encoding='utf-8-sig'))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\����\\build-bench\\tmp\\evident-vm-runner\\docs\\evident-buildbench\\fixed24.json'
+
+======================================================================
+ERROR: test_complete_request_guard_and_retry_wait_keep_unknown_reservations (test_controlled_runtime.ControlledRuntime.test_complete_request_guard_and_retry_wait_keep_unknown_reservations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 167, in test_complete_request_guard_and_retry_wait_keep_unknown_reservations
+    ws, cfg, result = self.episode(directory, 'drip', .7)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_current018_edit_feedback_and_delivery_work_when_time_available (test_controlled_runtime.ControlledRuntime.test_current018_edit_feedback_and_delivery_work_when_time_available)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 145, in test_current018_edit_feedback_and_delivery_work_when_time_available
+    ws, cfg, result = self.episode(directory)
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_final_acceptance_uses_exact_delivered_package_after_agent_exit (test_controlled_runtime.ControlledRuntime.test_final_acceptance_uses_exact_delivered_package_after_agent_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 259, in test_final_acceptance_uses_exact_delivered_package_after_agent_exit
+    rows = runtime.run_cases(run, root/'native', [case['case_id']])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 665, in run_cases
+    commit = subprocess.check_output(['git', '--git-dir='+gitdir, '--work-tree='+str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '--git-dir=/mnt/d\\����\\build-bench\\tmp\\evident-vm-runner\\.git', '--work-tree=D:\\����\\build-bench\\tmp\\evident-vm-runner', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_hardkill_recovers_atomic_checkpoint_without_inventing_complete_history (test_controlled_runtime.ControlledRuntime.test_hardkill_recovers_atomic_checkpoint_without_inventing_complete_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 201, in test_hardkill_recovers_atomic_checkpoint_without_inventing_complete_history
+    ws, cfg, result = self.episode(directory, 'corrupt-trajectory', .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_slow_feedback_cancel_keeps_edit_and_kills_detached_descendant (test_controlled_runtime.ControlledRuntime.test_slow_feedback_cancel_keeps_edit_and_kills_detached_descendant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 178, in test_slow_feedback_cancel_keeps_edit_and_kills_detached_descendant
+    ws, cfg, result = self.episode(directory, 'slow-build', .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_slow_response_retry_and_tool_cannot_escape_total_deadline (test_controlled_runtime.ControlledRuntime.test_slow_response_retry_and_tool_cannot_escape_total_deadline) (mode='slow')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 159, in test_slow_response_retry_and_tool_cannot_escape_total_deadline
+    ws, cfg, result = self.episode(directory, mode, .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_slow_response_retry_and_tool_cannot_escape_total_deadline (test_controlled_runtime.ControlledRuntime.test_slow_response_retry_and_tool_cannot_escape_total_deadline) (mode='retry')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 159, in test_slow_response_retry_and_tool_cannot_escape_total_deadline
+    ws, cfg, result = self.episode(directory, mode, .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_slow_response_retry_and_tool_cannot_escape_total_deadline (test_controlled_runtime.ControlledRuntime.test_slow_response_retry_and_tool_cannot_escape_total_deadline) (mode='slow-tool')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 159, in test_slow_response_retry_and_tool_cannot_escape_total_deadline
+    ws, cfg, result = self.episode(directory, mode, .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_slow_response_retry_and_tool_cannot_escape_total_deadline (test_controlled_runtime.ControlledRuntime.test_slow_response_retry_and_tool_cannot_escape_total_deadline) (mode='slow-init')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 159, in test_slow_response_retry_and_tool_cannot_escape_total_deadline
+    ws, cfg, result = self.episode(directory, mode, .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_watchdog_preserves_start_of_inflight_request (test_controlled_runtime.ControlledRuntime.test_watchdog_preserves_start_of_inflight_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 191, in test_watchdog_preserves_start_of_inflight_request
+    ws, cfg, result = self.episode(directory, 'watchdog', .6)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 129, in episode
+    result = runtime.run_episode(ws, REPO/'agents/evident-buildbench', case, run, cfg,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_partial_edit_updates_existing_first_edit_observation_without_build (test_partial_runtime.PartialRuntime.test_partial_edit_updates_existing_first_edit_observation_without_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_runtime.py", line 38, in test_partial_edit_updates_existing_first_edit_observation_without_build
+    result=runtime.run_episode(ws,agent,case,run,cfg,secret='offline-placeholder',cleanup=lambda:[])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\controlled_runtime.py", line 491, in run_episode
+    raise ValueError('controlled_runtime_requires_linux')
+ValueError: controlled_runtime_requires_linux
+
+======================================================================
+ERROR: test_git_identity_uses_existing_repo_after_caller_cwd_disappears (test_resume.Resume.test_git_identity_uses_existing_repo_after_caller_cwd_disappears)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_resume.py", line 56, in test_git_identity_uses_existing_repo_after_caller_cwd_disappears
+    os.chdir(dead);dead.rmdir()
+                   ^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\pathlib.py", line 1156, in rmdir
+    os.rmdir(self)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\hxy\\AppData\\Local\\Temp\\tmpj5luupd2\\dead'
+
+======================================================================
+ERROR: test_original_source_fallback_is_a_verified_bundle_input (test_source.Source.test_original_source_fallback_is_a_verified_bundle_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_source.py", line 14, in test_original_source_fallback_is_a_verified_bundle_input
+    subprocess.run(['dpkg-source','-b','toy'],cwd=p,check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] ϵͳ�Ҳ���ָ�����ļ���
+
+======================================================================
+ERROR: test_quilt_existing_patch_applied_once_after_export (test_source.Source.test_quilt_existing_patch_applied_once_after_export)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_source.py", line 42, in test_quilt_existing_patch_applied_once_after_export
+    first=export_worktree(p/'ws',p/'first')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\source.py", line 82, in export_worktree
+    command(argv,dest,dest/'source-build.log');dscs=list(dest.glob('*.dsc'))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\source.py", line 23, in command
+    p=run_tool(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\host_tools.py", line 101, in run_tool
+    return subprocess.run(tool_command(argv, cwd), cwd=cwd, **kwargs)
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\host_tools.py", line 68, in tool_command
+    raise ValueError('debian_host_tools_unavailable_set_pinned_EVIDENT_HOST_TOOLS_IMAGE')
+ValueError: debian_host_tools_unavailable_set_pinned_EVIDENT_HOST_TOOLS_IMAGE
+
+======================================================================
+ERROR: test_source_export_restores_linux_modes_after_shared_filesystem_changes (test_source_modes.SourceModeBridgeTests.test_source_export_restores_linux_modes_after_shared_filesystem_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_source_modes.py", line 14, in test_source_export_restores_linux_modes_after_shared_filesystem_changes
+    subprocess.run(['dpkg-source','-b','demo'],cwd=root,check=True,capture_output=True)
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\hxy\AppData\Local\anaconda3\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] ϵͳ�Ҳ���ָ�����ļ���
+
+======================================================================
+FAIL: test_unknown_delivery_policy_is_rejected_before_model_process (test_candidate_delivery.CandidateDelivery.test_unknown_delivery_policy_is_rejected_before_model_process)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_candidate_delivery.py", line 185, in test_unknown_delivery_policy_is_rejected_before_model_process
+    with self.assertRaisesRegex(ValueError, 'invalid_delivery_policy'):
+AssertionError: "invalid_delivery_policy" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10 (test_controlled_deepseek.ControlledDeepSeek.test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10) (limit='16.59169329', scope='remaining_shared_limit')
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 311, in test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10
+    with self.assertRaisesRegex(ValueError, 'additional_group_limit_invalid'):
+AssertionError: "additional_group_limit_invalid" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10 (test_controlled_deepseek.ControlledDeepSeek.test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10) (limit='10.01', scope=None)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 311, in test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10
+    with self.assertRaisesRegex(ValueError, 'additional_group_limit_invalid'):
+AssertionError: "additional_group_limit_invalid" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10 (test_controlled_deepseek.ControlledDeepSeek.test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10) (limit='16', scope='unknown')
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 311, in test_expanded_group_rejects_over_remaining_unknown_scope_and_legacy_over10
+    with self.assertRaisesRegex(ValueError, 'additional_group_limit_invalid'):
+AssertionError: "additional_group_limit_invalid" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_platform_round_smoke_alone_cannot_bypass_missing_log_audit (test_controlled_deepseek.ControlledDeepSeek.test_platform_round_smoke_alone_cannot_bypass_missing_log_audit)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 153, in test_platform_round_smoke_alone_cannot_bypass_missing_log_audit
+    with self.assertRaisesRegex(ValueError,'log_archive_audit'):
+AssertionError: "log_archive_audit" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_platform_round_without_smoke_never_launches_model (test_controlled_deepseek.ControlledDeepSeek.test_platform_round_without_smoke_never_launches_model)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_deepseek.py", line 120, in test_platform_round_without_smoke_never_launches_model
+    with self.assertRaisesRegex(ValueError,'smoke'):
+AssertionError: "smoke" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_authorization_file_cannot_change_between_cases (test_controlled_runtime.ControlledRuntime.test_authorization_file_cannot_change_between_cases)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 317, in test_authorization_file_cannot_change_between_cases
+    with self.assertRaisesRegex(ValueError, 'authorization_baseline_changed'):
+AssertionError: "authorization_baseline_changed" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_mutated_baseline_prefix_fails_before_agent_launch (test_controlled_runtime.ControlledRuntime.test_mutated_baseline_prefix_fails_before_agent_launch)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 306, in test_mutated_baseline_prefix_fails_before_agent_launch
+    with self.assertRaisesRegex(ValueError, 'ledger_prefix'):
+AssertionError: "ledger_prefix" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_shared_ledger_requires_existing100_and_never_creates_default (test_controlled_runtime.ControlledRuntime.test_shared_ledger_requires_existing100_and_never_creates_default)
+----------------------------------------------------------------------
+ValueError: controlled_runtime_requires_linux
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_controlled_runtime.py", line 274, in test_shared_ledger_requires_existing100_and_never_creates_default
+    with self.assertRaisesRegex(ValueError, 'existing_shared_ledger_required'):
+AssertionError: "existing_shared_ledger_required" does not match "controlled_runtime_requires_linux"
+
+======================================================================
+FAIL: test_multiple_assertion_removals_compare_against_original (test_partial_edit_quality.PartialEditQualityTests.test_multiple_assertion_removals_compare_against_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 64, in test_multiple_assertion_removals_compare_against_original
+    self.replace('tests/test_feature.py', '    assert feature() == 1\n', '')
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 55, in replace
+    self.assertTrue(result.get('success'), result)
+AssertionError: False is not true : {'success': False, 'error': 'ValueError', 'reason': 'old_text_not_found'}
+
+======================================================================
+FAIL: test_multiple_symbols_weakening_edits_require_abi_review (test_partial_edit_quality.PartialEditQualityTests.test_multiple_symbols_weakening_edits_require_abi_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 74, in test_multiple_symbols_weakening_edits_require_abi_review
+    self.replace('debian/libprobe.symbols.amd64', ' foo@Base 1\n', '')
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 55, in replace
+    self.assertTrue(result.get('success'), result)
+AssertionError: False is not true : {'success': False, 'error': 'ValueError', 'reason': 'old_text_not_found'}
+
+======================================================================
+FAIL: test_multiple_test_disabling_edits_remain_rejected (test_partial_edit_quality.PartialEditQualityTests.test_multiple_test_disabling_edits_remain_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 70, in test_multiple_test_disabling_edits_remain_rejected
+    self.replace('debian/rules', '\tdh_auto_test\n', '\ttrue\n')
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 55, in replace
+    self.assertTrue(result.get('success'), result)
+AssertionError: False is not true : {'success': False, 'error': 'ValueError', 'reason': 'old_text_not_found'}
+
+======================================================================
+FAIL: test_symbols_check_disable_is_rejected_after_other_partial_edit (test_partial_edit_quality.PartialEditQualityTests.test_symbols_check_disable_is_rejected_after_other_partial_edit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 79, in test_symbols_check_disable_is_rejected_after_other_partial_edit
+    self.replace('debian/libprobe.symbols.amd64', ' baz@Base 1\n', ' (arch=amd64)baz@Base 1\n')
+  File "D:\����\build-bench\tmp\evident-vm-runner\tools\evident_eval\tests\test_partial_edit_quality.py", line 55, in replace
+    self.assertTrue(result.get('success'), result)
+AssertionError: False is not true : {'success': False, 'error': 'ValueError', 'reason': 'old_text_not_found'}
+
+----------------------------------------------------------------------
+Ran 204 tests in 11.310s
+
+FAILED (failures=13, errors=45, skipped=17)

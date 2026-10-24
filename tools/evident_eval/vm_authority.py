@@ -1,0 +1,494 @@
+"""Host-only serial and budget authority for the independent VM runner.
+
+An OS lock is only mutual exclusion, never evidence that a crashed build stopped.
+The durable active claim survives a manager crash. Only a host-owned, freshly
+invoked transport probe plus an identity-bound terminal receipt can close it.
+Probe callbacks are executable trusted host code, never config/receipt fields.
+
+Paid execution remains closed until a *new* pinned freeze binds the entire
+config, runner revision, original shared ledger prefix and fresh authenticated
+account/model/balance evidence. This module performs no HTTP, credential lookup,
+VM operation or Agent execution. HostLedger implements the existing Ledger
+protocol on the host; it must never be copied into a VM as a second authority.
+"""
+import contextlib
+import copy
+import dataclasses
+import datetime
+import decimal
+import errno
+import hashlib
+import json
+import os
+import pathlib
+import re
+import tempfile
+import time
+import uuid
+from urllib.parse import urlsplit
+
+
+D = decimal.Decimal
+CANONICAL_LEDGER = pathlib.Path(
+    'D:/竞赛/build-bench/测试结果/evident-buildbench-20261014T075107Z/model-ledger.json')
+SERIAL_ROOT = pathlib.Path(
+    'D:/竞赛/build-bench/environment/official-validator-vm-20261023')
+CANONICAL_SERIAL_LOCK = SERIAL_ROOT / 'runner-serial.lock'
+CANONICAL_SERIAL_STATE = SERIAL_ROOT / 'runner-serial.json'
+ORIGINAL_TRIAL = 'evident-core-digest-vm-3round-20261024T151824Z'
+ORIGINAL_STOP = datetime.datetime(2026, 10, 24, 15, 25, 54, tzinfo=datetime.timezone.utc)
+HISTORICAL_PREFIX_COUNT = 5350
+# Read-only verified against original raw ledger SHA 542ecc1e6cc955...59d6f6.
+# Canonical JSON binds every historical field, including all 76 unknown IDs and
+# their reservation amounts; a later freeze cannot invent replacement history.
+HISTORICAL_PREFIX_SHA256 = '5a859ad34f87b067c2091a51fed91cef4faf7ea57aca83441284b068a18c9323'
+TERMINAL_STATUSES = frozenset(('passed', 'source_failure', 'unknown_failure',
+    'environment_failure', 'timed_out', 'success', 'build_failed',
+    'environment_error', 'timeout'))
+IDENTITY_FIELDS = ('attempt_id', 'case_id', 'round', 'candidate_hash')
+
+
+def _utcnow():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _snapshot(path, label):
+    path = pathlib.Path(path)
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(label + '_file_required')
+        raw = path.read_bytes()
+        value = json.loads(raw.decode('utf-8-sig'))
+        if not isinstance(value, dict):
+            raise ValueError(label + '_invalid')
+        return value, hashlib.sha256(raw).hexdigest()
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(label + '_unreadable') from exc
+
+
+def _read(path, label):
+    return _snapshot(path, label)[0]
+
+
+def _atomic(path, value):
+    path = pathlib.Path(path)
+    if path.is_symlink():
+        raise ValueError('authority_symlink_forbidden')
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, path)
+        if os.name != 'nt':
+            directory = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+@contextlib.contextmanager
+def host_lock(path, *, blocking=False, timeout=30):
+    """Same lock domain as Agent budget.Ledger: .lock byte 0 / POSIX flock."""
+    path = pathlib.Path(path)
+    if path.is_symlink():
+        raise ValueError('authority_lock_symlink_forbidden')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a+b') as stream:
+        if os.fstat(stream.fileno()).st_size == 0:
+            stream.write(b'0'); stream.flush()
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                if os.name == 'nt':
+                    import msvcrt
+                    stream.seek(0)
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                if not blocking or time.monotonic() >= deadline:
+                    raise ValueError('host_writer_active') from None
+                time.sleep(0.01)
+        try:
+            yield
+        finally:
+            if os.name == 'nt':
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def _identity(identity):
+    if (not isinstance(identity, dict)
+            or not re.fullmatch('[0-9a-f]{32}', str(identity.get('attempt_id', '')))
+            or not isinstance(identity.get('case_id'), str) or not identity['case_id'].strip()
+            or type(identity.get('round')) is not int or not 1 <= identity['round'] <= 3
+            or not re.fullmatch('[0-9a-f]{64}', str(identity.get('candidate_hash', '')))):
+        raise ValueError('host_attempt_identity_invalid')
+    # No non-JSON transient objects can accidentally become a persistent claim.
+    try:
+        return json.loads(json.dumps(identity, allow_nan=False))
+    except (TypeError, ValueError) as exc:
+        raise ValueError('host_attempt_identity_invalid') from exc
+
+
+@dataclasses.dataclass(frozen=True)
+class HostProbe:
+    identity: dict
+    processes: tuple
+    containers: tuple
+    complete: bool
+    source: str = 'host_transport'
+
+
+class _Lease:
+    def __init__(self, guard, identity):
+        self.guard, self.identity, self.open = guard, identity, True
+
+    def complete(self, *, probe, terminal_evidence):
+        if not self.open:
+            raise ValueError('host_lease_closed')
+        return self.guard._complete(self.identity, probe, terminal_evidence)
+
+
+class HostSerialGuard:
+    def __init__(self, lock_path=CANONICAL_SERIAL_LOCK, state_path=CANONICAL_SERIAL_STATE):
+        self.lock_path, self.state_path = pathlib.Path(lock_path), pathlib.Path(state_path)
+        if self.lock_path.resolve() == self.state_path.resolve():
+            raise ValueError('serial_lock_and_state_must_differ')
+
+    def _state(self):
+        if not self.state_path.exists():
+            return {'schema': 'evident-host-serial-v1', 'active': None, 'completed': []}
+        value = _read(self.state_path, 'serial_state')
+        if (value.get('schema') != 'evident-host-serial-v1' or 'active' not in value
+                or not isinstance(value.get('completed'), list)):
+            raise ValueError('serial_state_invalid')
+        active = value['active']
+        if active is not None:
+            if not isinstance(active, dict):
+                raise ValueError('serial_state_invalid')
+            _identity(active.get('identity'))
+        for row in value['completed']:
+            if not isinstance(row, dict):
+                raise ValueError('serial_state_invalid')
+            _identity(row.get('identity'))
+        return value
+
+    @contextlib.contextmanager
+    def claim(self, identity):
+        identity = _identity(identity)
+        with host_lock(self.lock_path):
+            state = self._state()
+            if state['active'] is not None:
+                raise ValueError('host_active_claim_requires_recovery')
+            if any(row['identity']['attempt_id'] == identity['attempt_id']
+                   for row in state['completed']):
+                raise ValueError('host_attempt_already_terminal')
+            state['active'] = {'identity': identity, 'claimed_at': _utcnow().isoformat(),
+                               'manager_pid': os.getpid()}
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            _atomic(self.state_path, state)
+            lease = _Lease(self, identity)
+            try:
+                yield lease
+            finally:
+                # Even an ordinary exit without verified completion leaves active.
+                lease.open = False
+
+    def _complete(self, identity, probe, terminal_evidence):
+        state = self._state()
+        prior = next((r for r in state['completed'] if r['identity'] == identity), None)
+        if (state['active'] is None and prior is None) or (
+                state['active'] is not None and state['active']['identity'] != identity):
+            raise ValueError('host_active_identity_mismatch')
+        terminal_path = pathlib.Path(terminal_evidence)
+        receipt, initial_sha = _snapshot(terminal_path, 'terminal_evidence')
+        if state['active'] is None and (prior['terminal_evidence']['sha256'] != initial_sha
+                or pathlib.Path(prior['terminal_evidence']['path']).resolve() != terminal_path.resolve()):
+            raise ValueError('completed_terminal_evidence_changed')
+        if (receipt.get('schema') != 'evident-vm-receipt-v1'
+                or any(receipt.get(k) != identity[k] for k in IDENTITY_FIELDS)
+                or receipt.get('status') not in TERMINAL_STATUSES
+                or type(receipt.get('returncode')) is not int):
+            raise ValueError('terminal_identity_or_status_invalid')
+        if not callable(probe):
+            raise ValueError('trusted_live_host_probe_required')
+        try:
+            observed = probe(copy.deepcopy(identity))
+        except Exception as exc:
+            raise ValueError('trusted_live_host_probe_failed') from exc
+        if (not isinstance(observed, HostProbe) or observed.identity != identity
+                or observed.source != 'host_transport' or observed.complete is not True
+                or not isinstance(observed.processes, (tuple, list))
+                or not isinstance(observed.containers, (tuple, list))
+                or observed.processes or observed.containers):
+            raise ValueError('trusted_live_host_probe_not_quiescent')
+        if (terminal_path.is_symlink() or not terminal_path.is_file()
+                or hashlib.sha256(terminal_path.read_bytes()).hexdigest() != initial_sha):
+            raise ValueError('terminal_evidence_changed_during_probe')
+        if state['active'] is None:
+            return receipt
+        state['completed'].append({'identity': identity, 'completed_at': _utcnow().isoformat(),
+            'terminal_evidence': {'path': str(terminal_path.resolve()),
+                'sha256': initial_sha,
+                'status': receipt['status'], 'returncode': receipt['returncode']},
+            'probe': {'source': observed.source, 'complete': True,
+                      'processes': [], 'containers': []}})
+        state['active'] = None
+        _atomic(self.state_path, state)
+        return receipt
+
+    def recover(self, identity, *, probe, terminal_evidence):
+        """Reconcile one completed attempt; never launch/retry an interrupted job."""
+        identity = _identity(identity)
+        with host_lock(self.lock_path):
+            return self._complete(identity, probe, terminal_evidence)
+
+
+def bound_config_sha256(config):
+    """Exact config binding, excluding only its circular freeze-file references."""
+    value = copy.deepcopy(config)
+    authority = value.get('vm_authority')
+    if isinstance(authority, dict):
+        authority.pop('refreeze_path', None)
+        authority.pop('refreeze_sha256', None)
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
+        ensure_ascii=False, allow_nan=False).encode('utf-8')).hexdigest()
+
+
+def _pinned(path, digest, label):
+    value, observed_sha = _snapshot(path, label)
+    if (not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)
+            or observed_sha != digest):
+        raise ValueError(label + '_changed')
+    return value
+
+
+def _same_path(left, right):
+    try:
+        return (isinstance(left, (str, pathlib.Path)) and bool(str(left))
+                and pathlib.Path(left).resolve() == pathlib.Path(right).resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def _date(value, label):
+    try:
+        stamp = datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if stamp.tzinfo is None:
+            raise ValueError('missing_timezone')
+        return stamp.astimezone(datetime.timezone.utc)
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError(label + '_timestamp_invalid') from exc
+
+
+def _money(value):
+    try:
+        amount = D(str(value))
+        if not amount.is_finite() or amount < 0:
+            raise ValueError('invalid_money')
+        return amount
+    except decimal.InvalidOperation as exc:
+        raise ValueError('invalid_money') from exc
+
+
+def _totals(rows):
+    try:
+        spent = sum((_money(row['cost_cny']) for row in rows if row['status'] == 'settled'), D(0))
+        held = sum((_money(row['reservation_cny']) for row in rows if row['status'] != 'settled'), D(0))
+        return spent, held
+    except (KeyError, TypeError) as exc:
+        raise ValueError('ledger_records_invalid') from exc
+
+
+def _validate_book(book, prefix):
+    if (book.get('schema') != 'evident.budget.v1' or _money(book.get('limit_cny')) != D(200)
+            or not isinstance(book.get('records'), list)
+            or book['records'][:len(prefix)] != prefix):
+        raise ValueError('shared_ledger_prefix_or_limit_changed')
+    ids = [row.get('id') for row in book['records'] if isinstance(row, dict)]
+    if len(ids) != len(book['records']) or any(not x for x in ids) or len(set(ids)) != len(ids):
+        raise ValueError('ledger_records_invalid')
+    _totals(book['records'])
+
+
+def paid_gate(config, *, now=None):
+    """Read-only, fail-closed admission; no credentials or network are consulted."""
+    if config.get('vm_runner', {}).get('paid_enabled') is not True:
+        raise ValueError('paid_disabled_until_new_refreeze')
+    if os.name != 'nt':
+        raise ValueError('VM_paid_authority_requires_native_Windows_broker')
+    authority = config.get('vm_authority', {})
+    if authority.get('schema') != 'evident-host-authority-v1':
+        raise ValueError('paid_authority_refreeze_required')
+    if not _same_path(config.get('ledger_path'), CANONICAL_LEDGER):
+        raise ValueError('canonical_shared_ledger_required')
+    freeze = _pinned(authority.get('refreeze_path', ''),
+                     authority.get('refreeze_sha256'), 'paid_refreeze')
+    current = now or _utcnow()
+    if current.tzinfo is None:
+        raise ValueError('paid_gate_timezone_required')
+    frozen_at = _date(freeze.get('frozen_at'), 'paid_refreeze')
+    if (freeze.get('schema') != 'evident-vm-paid-freeze-v1'
+            or freeze.get('paid_enabled') is not True
+            or freeze.get('scope') != 'new-paid-vm-experiment'
+            or freeze.get('supersedes') != ORIGINAL_TRIAL
+            or not ORIGINAL_STOP < frozen_at <= current + datetime.timedelta(seconds=5)
+            or freeze.get('config_sha256') != bound_config_sha256(config)
+            or not re.fullmatch('[0-9a-f]{40}', str(config.get('code_commit', '')))
+            or freeze.get('runner_git_sha') != config.get('code_commit')
+            or not _same_path(freeze.get('shared_ledger'), CANONICAL_LEDGER)
+            or _money(freeze.get('limit_cny')) != D(200)):
+        raise ValueError('paid_refreeze_binding_invalid')
+    prefix = freeze.get('ledger_records_prefix')
+    if (not isinstance(prefix, list) or freeze.get('historical_unknown_count') != 76
+            or sum(1 for row in prefix if isinstance(row, dict)
+                   and row.get('status') != 'settled') != 76):
+        raise ValueError('historical_unknown_prefix_required')
+    original_prefix = prefix[:HISTORICAL_PREFIX_COUNT]
+    prefix_digest = hashlib.sha256(json.dumps(original_prefix, sort_keys=True,
+        separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')).hexdigest()
+    if len(original_prefix) != HISTORICAL_PREFIX_COUNT or prefix_digest != HISTORICAL_PREFIX_SHA256:
+        raise ValueError('historical_ledger_prefix_changed')
+    _validate_book(_read(CANONICAL_LEDGER, 'shared_ledger'), prefix)
+    for field in ('account_evidence_sha256', 'account_identity_sha256', 'credential_identity_sha256'):
+        if (not re.fullmatch('[0-9a-f]{64}', str(authority.get(field, '')))
+                or freeze.get(field) != authority[field]):
+            raise ValueError('paid_account_binding_invalid')
+    evidence = _pinned(authority.get('account_evidence_path', ''),
+                       authority['account_evidence_sha256'], 'account_evidence')
+    observed = _date(evidence.get('observed_at'), 'account_evidence')
+    if not -5 <= (current - observed).total_seconds() <= 300:
+        raise ValueError('fresh_account_model_balance_evidence_required')
+    provider = config.get('provider')
+    if (not isinstance(provider, dict) or not provider.get('model')
+            or evidence.get('schema') != 'evident-account-model-balance-v1'
+            or evidence.get('source') != 'authenticated_read_only_provider_api'
+            or evidence.get('provider') != provider
+            or evidence.get('account_identity_sha256') != authority['account_identity_sha256']
+            or evidence.get('credential_identity_sha256') != authority['credential_identity_sha256']
+            or evidence.get('model_id') != provider['model']):
+        raise ValueError('account_model_identity_evidence_invalid')
+    responses = evidence.get('responses', [])
+    if (not isinstance(responses, list) or len(responses) != 2
+            or {row.get('kind') for row in responses if isinstance(row, dict)} != {'balance', 'models'}):
+        raise ValueError('account_response_evidence_required')
+    raw = {}
+    endpoint = urlsplit(provider.get('endpoint', ''))
+    if (endpoint.scheme != 'https' or not endpoint.netloc or endpoint.username
+            or endpoint.password or endpoint.query or endpoint.fragment):
+        raise ValueError('account_response_provider_endpoint_invalid')
+    origin = endpoint.scheme + '://' + endpoint.netloc
+    for row in responses:
+        if (row.get('status') != 200 or type(row.get('status')) is not int
+                or row.get('redirects') != 0 or type(row.get('redirects')) is not int
+                or row.get('retries') != 0 or type(row.get('retries')) is not int
+                or row.get('method') != 'GET'
+                or row.get('url') != origin + ('/user/balance' if row['kind'] == 'balance' else '/models')):
+            raise ValueError('account_response_no_redirect_retry_required')
+        raw[row['kind']] = _pinned(row.get('path', ''), row.get('sha256'), 'account_response')
+    balance = raw['balance']
+    infos = balance.get('balance_infos', [])
+    cny = [row for row in infos if isinstance(row, dict) and row.get('currency') == 'CNY']
+    available = _money(evidence.get('balance_cny'))
+    if (balance.get('is_available') is not True or len(cny) != 1 or available <= 0
+            or _money(cny[0].get('total_balance')) != available
+            or not any(isinstance(row, dict) and row.get('id') == provider['model']
+                       for row in raw['models'].get('data', []))):
+        raise ValueError('actual_account_balance_or_model_unavailable')
+    return {'ledger_path': str(CANONICAL_LEDGER), 'limit_cny': 200,
+            'ledger_records_prefix': copy.deepcopy(prefix), 'available_balance_cny': str(available),
+            'refreeze_sha256': authority['refreeze_sha256']}
+
+
+class HostLedger:
+    """Host-side Ledger protocol; reserve AND settle share the original lock.
+
+    GroupLedger may use lock/load/save directly without nested locking. Historical
+    prefix rows, including all 76 unknown reservations, are immutable. A missing
+    ledger is never initialized. This is an adapter for a later host HTTP broker;
+    it does not inject or change any of the frozen Agent production files.
+    """
+    def __init__(self, config):
+        self.config = copy.deepcopy(config)
+        grant = paid_gate(self.config)
+        self.path = pathlib.Path(grant['ledger_path'])
+        self.limit = D(200)
+        self.prefix = grant['ledger_records_prefix']
+        self.available = D(grant['available_balance_cny'])
+
+    @contextlib.contextmanager
+    def lock(self):
+        with host_lock(str(self.path) + '.lock', blocking=True):
+            yield
+
+    def load(self):
+        book = _read(self.path, 'shared_ledger')
+        _validate_book(book, self.prefix)
+        return book
+
+    def save(self, book):
+        _validate_book(book, self.prefix)
+        if not self.path.is_file():
+            raise ValueError('existing_shared_ledger_required')
+        old = self.load()
+        if len(book['records']) > len(old['records']):
+            paid_gate(self.config)
+        spent, held = _totals(book['records'])
+        new_spent, new_held = _totals(book['records'][len(self.prefix):])
+        if spent+held > self.limit or new_spent+new_held > self.available:
+            raise ValueError('model_budget_insufficient')
+        _atomic(self.path, book)
+
+    def summary(self):
+        book = self.load()
+        spent, held = _totals(book['records'])
+        return {'spent_cny': float(spent), 'reserved_cny': float(held),
+                'remaining_cny': float(self.limit-spent-held),
+                'http_calls': len(book['records'])}
+
+    def reserve(self, amount, stage):
+        amount = _money(amount)
+        if amount <= 0:
+            raise ValueError('invalid_reservation')
+        # Freshness/authorization is checked again before each HTTP reservation.
+        paid_gate(self.config)
+        with self.lock():
+            book = self.load()
+            spent, held = _totals(book['records'])
+            new_spent, new_held = _totals(book['records'][len(self.prefix):])
+            if amount > self.limit-spent-held or amount > self.available-new_spent-new_held:
+                raise ValueError('model_budget_insufficient')
+            ticket = uuid.uuid4().hex
+            book['records'].append({'id': ticket, 'stage': stage,
+                'reservation_cny': float(amount), 'status': 'unsettled'})
+            self.save(book)
+            return ticket
+
+    def settle(self, ticket, cost, usage):
+        cost = _money(cost)
+        with self.lock():
+            book = self.load()
+            if any(row['id'] == ticket for row in self.prefix):
+                raise ValueError('historical_unknown_reservation_immutable')
+            row = next((row for row in book['records'] if row['id'] == ticket), None)
+            if row is None:
+                raise ValueError('reservation_ticket_missing')
+            if row['status'] == 'settled':
+                raise ValueError('already_settled')
+            if cost > _money(row['reservation_cny']):
+                raise ValueError('usage_exceeds_reservation')
+            row.update(status='settled', cost_cny=float(cost), usage=usage)
+            self.save(book)

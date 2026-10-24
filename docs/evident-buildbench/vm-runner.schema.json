@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evident-vm-runner-v1",
+  "title": "Frozen local VM Runner extension",
+  "type": "object",
+  "required": [
+    "schema",
+    "execution_enabled",
+    "paid_enabled",
+    "expected_vm_uuid",
+    "expected_engine_id",
+    "remote_root",
+    "serial_root",
+    "ssh",
+    "routes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "evident-vm-runner-v1"
+    },
+    "execution_enabled": {
+      "type": "boolean"
+    },
+    "paid_enabled": {
+      "type": "boolean"
+    },
+    "expected_vm_uuid": {
+      "const": "b301e837-8728-4be3-9da0-4c937104889c"
+    },
+    "expected_engine_id": {
+      "const": "a753db3b-e459-4c71-83da-b10b1b552e16"
+    },
+    "remote_root": {
+      "const": "/opt/buildbench-results/runner-vm-v1"
+    },
+    "serial_root": {
+      "const": "/opt/buildbench-results/runner-vm-v1-serial"
+    },
+    "ssh": {
+      "type": "object",
+      "required": [
+        "host",
+        "port",
+        "user",
+        "host_key_sha256",
+        "key_path"
+      ],
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "const": 22
+        },
+        "user": {
+          "const": "bbvalidator"
+        },
+        "host_key_sha256": {
+          "const": "SHA256:HY+AWSHZBDk31pvPiI/jsNE9Q2Siyqrd+Uw/+C7m75I"
+        },
+        "key_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "required": [
+        "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+        "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f": {
+          "type": "object",
+          "required": [
+            "kind",
+            "root",
+            "case_relative",
+            "script",
+            "script_sha256",
+            "image_id",
+            "image_tag",
+            "jobs",
+            "inner_timeout_seconds",
+            "official_timeout_seconds",
+            "website_timeout_seconds",
+            "global_lock",
+            "frozen_files",
+            "case_inventory"
+          ],
+          "properties": {
+            "kind": {
+              "const": "digest"
+            },
+            "image_id": {
+              "const": "sha256:5d7c27e0ee1e62d90d88e5170f3fa6e6448ad295ef3b87c9f23a15f6393e2967"
+            },
+            "jobs": {
+              "const": 2
+            },
+            "inner_timeout_seconds": {
+              "const": 3600
+            },
+            "official_timeout_seconds": {
+              "const": 3600
+            },
+            "website_timeout_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "frozen_files": {
+              "$ref": "#/$defs/inventory"
+            },
+            "case_inventory": {
+              "$ref": "#/$defs/inventory"
+            }
+          }
+        },
+        "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280": {
+          "type": "object",
+          "required": [
+            "kind",
+            "root",
+            "case_relative",
+            "script",
+            "script_sha256",
+            "image_id",
+            "image_tag",
+            "jobs",
+            "inner_timeout_seconds",
+            "official_timeout_seconds",
+            "website_timeout_seconds",
+            "global_lock",
+            "frozen_files",
+            "case_inventory",
+            "native_proof"
+          ],
+          "properties": {
+            "kind": {
+              "const": "core"
+            },
+            "image_id": {
+              "const": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641"
+            },
+            "jobs": {
+              "const": 2
+            },
+            "inner_timeout_seconds": {
+              "const": 14400
+            },
+            "official_timeout_seconds": {
+              "const": 3600
+            },
+            "website_timeout_seconds": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "frozen_files": {
+              "$ref": "#/$defs/inventory"
+            },
+            "case_inventory": {
+              "$ref": "#/$defs/inventory"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "inventory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "description": "Machine-readable shape only. vm_bridge.validate_config also checks exact routes, original scripts, native proof, unique inventories and config digest. This schema never authorizes execution."
+}
