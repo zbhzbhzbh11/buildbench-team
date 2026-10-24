@@ -175,7 +175,8 @@ def guest_feedback_bundle(row, stage_dir):
     need('output/local-quality.json' in source and 'output/local-build-feedback.json' in source,
          'VM_feedback_completed_local_evidence_required')
     raw_schemas = {'evident-vm-request-v1', 'evident-vm-receipt-v1',
-                   'evident-vm-agent-request-v1', 'evident-vm-agent-receipt-v1'}
+                   'evident-vm-agent-request-v1', 'evident-vm-agent-receipt-v1',
+                   'evident-archived-original-negative-evidence-v1'}
     raw_names = set()
     # A receipt protects all of its enumerated bytes, including JSON files
     # without a schema. Re-serializing such a file would destroy its proof.
@@ -185,7 +186,8 @@ def guest_feedback_bundle(row, stage_dir):
         value = platform.read(path)
         if isinstance(value, dict) and value.get('schema') in raw_schemas:
             raw_names.add(name)
-            if value.get('schema') == 'evident-vm-receipt-v1':
+            if value.get('schema') in ('evident-vm-receipt-v1',
+                                       'evident-archived-original-negative-evidence-v1'):
                 from .vm_bridge import safe_relative
                 for item in value.get('files', []):
                     safe_relative(item['path'])

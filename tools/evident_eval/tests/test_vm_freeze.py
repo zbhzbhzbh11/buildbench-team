@@ -204,5 +204,20 @@ class FreezeTests(unittest.TestCase):
             self.assertEqual(config['vm_resume'], frozen_binding)
             self.assertEqual(freeze['config_sha256'], authority.bound_config_sha256(config))
 
+    def test_archived_core_binding_is_frozen_before_resume_validation(self):
+        with self.fixture() as (m, root, ledger, account, args):
+            from tools.evident_eval import vm_resume
+            path=root/'resume.json';write(path,{'synthetic':True})
+            archive={'manifest_sha256':'8'*64,'historical_reuse':True}
+            def bind(manifest_path,new_config=None):
+                self.assertEqual(new_config.get('archived_core_negative'),archive)
+                return {'schema':'evident-vm-resume-binding-v1','path':str(path),'sha256':'9'*64}
+            with patch.object(vm_resume,'binding',side_effect=bind):
+                m.create_run(root/'new-run',resume_manifest=path,archived_core_negative=archive,**args)
+            config=json.loads((root/'new-run/run-config.json').read_bytes())
+            frozen=json.loads((root/'new-run/paid-refreeze.json').read_bytes())
+            self.assertEqual(config['archived_core_negative'],archive)
+            self.assertEqual(frozen['config_sha256'],authority.bound_config_sha256(config))
+
 
 if __name__ == '__main__': unittest.main()

@@ -97,7 +97,8 @@ def _runner_inventory():
 
 
 def create_run(run, *, case_manifest, source_archive, source_tree_proof,
-               credential_metadata, account_observation, remote_root, resume_manifest=None):
+               credential_metadata, account_observation, remote_root, resume_manifest=None,
+               archived_core_negative=None):
     """Freeze a fresh run after committing runner code and observing real GETs.
 
     Metadata contains no credential bytes. The typed observation must already
@@ -168,6 +169,9 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         **{key: metadata[key] for key in ('account_identity_sha256', 'credential_identity_sha256')},
         'account_identity_kind': metadata['account_identity_kind'], 'credential_metadata': metadata}
     config['vm_authority'] = auth
+    if archived_core_negative is not None:
+        need(resume_manifest is not None, 'VM_freeze_archived_feedback_requires_pinned_resume_manifest')
+        config['archived_core_negative'] = copy.deepcopy(archived_core_negative)
     if resume_manifest is not None:
         from .vm_resume import binding
         config['vm_resume'] = binding(resume_manifest, new_config=config)

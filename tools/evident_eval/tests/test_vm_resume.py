@@ -5,6 +5,7 @@ import importlib.util
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools.evident_eval import vm_authority as authority, vm_bridge as bridge
 from tools.evident_eval.tests.test_vm_freeze import write
@@ -130,6 +131,97 @@ class ResumeTests(unittest.TestCase):
             value['completed']['Case_check_started'] = True; write(recovery, value)
             with self.assertRaisesRegex(ValueError, 'precheck'):
                 m.build_manifest(old, recovery)
+
+    def completed_fixture(self, root):
+        m, old, cfg, row, recovery, v1_path = self.fixture(root)
+        completed = root/'completed'; completed.mkdir()
+        source_cfg = copy.deepcopy(cfg)
+        source_cfg['vm_session_root'] = bridge.REMOTE+'/sessions/completed'
+        source_cfg['vm_resume'] = m.binding(v1_path)
+        cfg_sha = write(completed/'run-config.json', source_cfg)
+        write(completed/'freeze.json', source_cfg)
+        digest = copy.deepcopy(row); digest.update(status='succeeded', original_hash='5'*64,
+            round_start_hash='5'*64, quality={'status': 'clean', 'net_modified': True},
+            validation={'status': 'success', 'phase': 'build', 'actionable': False},
+            imported_agent_from=source_cfg['vm_resume'])
+        core = copy.deepcopy(row); core.update(case_id=bridge.CORE, status='unchanged',
+            original_hash=m.CORE_ORIGINAL_TREE, round_start_hash=m.CORE_ORIGINAL_TREE,
+            quality={'status': 'clean', 'net_modified': False},
+            reason='original_candidate_reuses_prior_calibration_no_build')
+        core['delivery'].update(roundtrip_inventory_sha256=m.CORE_ORIGINAL_TREE, dsc_sha256='9'*64)
+        req = copy.deepcopy(m.platform.read(row['vm_request']['path']))
+        req.update(case_id=bridge.CORE, attempt_id='c'*32, config_sha256=cfg_sha,
+                   config_binding_sha256=authority.bound_config_sha256(source_cfg))
+        req['broker']['binding'] = {'case_id': bridge.CORE, 'round': 1}
+        core_req = completed/'core/request.json'; core_req_sha = write(core_req, req)
+        core_job = source_cfg['vm_session_root']+'/jobs/'+'c'*32
+        raw = copy.deepcopy(m.platform.read(row['vm_agent_evidence']['path']))
+        raw.update(**{k:req[k] for k in ('case_id','attempt_id','config_sha256','config_binding_sha256')},
+            request_sha256=bridge.request_digest(req), binding=req['broker']['binding'],
+            workspace=core_job+'/workspace')
+        core_receipt = completed/'core/download/receipt.json'; core_receipt_sha = write(core_receipt, raw)
+        core_intent = completed/'core/intent.json'
+        core_intent_sha = write(core_intent, {'schema':'evident-vm-agent-intent-v1', 'job':core_job,
+            'request':{'path':str(core_req),'sha256':core_req_sha},
+            'identity':{'case_id':bridge.CORE,'round':1,'attempt_id':'c'*32,'candidate_hash':bridge.request_digest(req)}})
+        core.update(vm_job=core_job, vm_guest_workspace=core_job+'/workspace',
+            workspace=str(core_receipt.parent/'workspace'),
+            vm_request={'path':str(core_req),'sha256':core_req_sha},
+            vm_intent={'path':str(core_intent),'sha256':core_intent_sha},
+            vm_agent_evidence={'path':str(core_receipt),'sha256':core_receipt_sha})
+        write(completed/'local-rounds.json', {'schema':'evident-local-rounds-v1',
+            'feedback_source':'local_development','package_sha256':bridge.PACKAGE_SHA,
+            'cases':{bridge.DIGEST:[digest],bridge.CORE:[core]}})
+        archive_path = root/'historical.json'; archive_sha = write(archive_path, {'synthetic':'original negative'})
+        archive = {'schema':'evident-archived-core-negative-binding-v1',
+            'validator':'archived-native-original-negative-v1','manifest_path':str(archive_path),
+            'manifest_sha256':archive_sha,'case_id':bridge.CORE,'round':1,
+            'source_tree_sha256':m.CORE_ORIGINAL_TREE,'delivered_dsc_sha256':'9'*64,
+            'original_dsc_sha256':m.CORE_ORIGINAL_DSC,'historical_reuse':True}
+        return m, completed, source_cfg, digest, core, archive
+
+    def test_completed_v2_preserves_both_rounds_and_two_original_sessions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, source, cfg, digest_row, core, archive = self.completed_fixture(pathlib.Path(tmp))
+            with patch.object(m, '_verified_completed_workspace', return_value=[]), \
+                    patch.object(m, '_archive_validate_binding', return_value={}):
+                manifest = m.build_completed_manifest(source, archive)
+                path = pathlib.Path(tmp)/'v2.json'; write(path, manifest)
+                new = copy.deepcopy(cfg); new['vm_session_root'] = bridge.REMOTE+'/sessions/new-v2'
+                new['archived_core_negative'] = archive; new['vm_resume'] = m.binding(path, new_config=new)
+                self.assertEqual(new['vm_resume']['rounds_consumed'], {bridge.DIGEST:1,bridge.CORE:1})
+                self.assertEqual(manifest['completed_cases'], [bridge.DIGEST])
+                self.assertFalse(manifest['historical_DSC_equals_delivered_DSC'])
+                for old in (digest_row, core):
+                    row = copy.deepcopy(old); row['imported_agent_from'] = new['vm_resume']
+                    self.assertEqual(m.authorized_source(new,row), old['vm_job'].rsplit('/jobs/',1)[0])
+                changed = copy.deepcopy(digest_row); changed.update(status='delivered', imported_agent_from=new['vm_resume'])
+                with self.assertRaisesRegex(ValueError,'Digest|completed|stop'):
+                    m.authorized_source(new,changed)
+                changed = copy.deepcopy(core); changed.update(status='delivered', imported_agent_from=new['vm_resume'])
+                with self.assertRaisesRegex(ValueError,'feedback|archive'):
+                    m.authorized_source(new,changed)
+                changed['validation']={'validator':m.ARCHIVE_VALIDATOR,'status':'build_failed','phase':'build',
+                    'actionable':True,'historical_reuse':True,'performed_after_current_Agent_exit':False,
+                    'independent_acceptance_after_agent_exit':False}
+                with patch.object(m,'_archive_validate_feedback',return_value={}):
+                    self.assertEqual(m.authorized_source(new,changed),cfg['vm_session_root'])
+
+    def test_completed_v2_requires_exact_archive_and_unchanged_old_book(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            m, source, cfg, digest_row, core, archive = self.completed_fixture(pathlib.Path(tmp))
+            with patch.object(m,'_verified_completed_workspace',return_value=[]), \
+                    patch.object(m,'_archive_validate_binding',return_value={}):
+                bad=copy.deepcopy(archive);bad['delivered_dsc_sha256']=m.CORE_ORIGINAL_DSC
+                with self.assertRaisesRegex(ValueError,'archive'):
+                    m.build_completed_manifest(source,bad)
+                manifest=m.build_completed_manifest(source,archive);path=pathlib.Path(tmp)/'v2.json';write(path,manifest)
+                new=copy.deepcopy(cfg);new['vm_session_root']=bridge.REMOTE+'/sessions/new-v2'
+                with self.assertRaisesRegex(ValueError,'archive'):
+                    m.validate_manifest(path,new_config=new)
+                write(source/'local-rounds.json',{})
+                with self.assertRaisesRegex(ValueError,'changed'):
+                    m.validate_manifest(path)
 
 
 if __name__ == '__main__': unittest.main()

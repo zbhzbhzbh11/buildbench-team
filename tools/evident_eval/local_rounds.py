@@ -130,6 +130,12 @@ def validate_feedback(row, value, config=None):
         raise ValueError('invalid_local_build_status')
     if value.get('actionable') and (value['status'] != 'build_failed' or value.get('phase') != 'build'):
         raise ValueError('only_completed_source_failure_may_be_actionable')
+    if value.get('validator') == 'archived-native-original-negative-v1':
+        if not isinstance(config, dict) or 'vm_runner' not in config or not config.get('archived_core_negative'):
+            raise ValueError('archived_original_negative_requires_new_frozen_binding')
+        from .vm_archive import validate_feedback as validate_archived_feedback
+        validate_archived_feedback(row, value, config)
+        return value
     log = pathlib.Path(value.get('log_path', ''))
     if (log.is_symlink() or not log.is_file() or not log.stat().st_size
             or sha(log) != value.get('log_sha256') or value.get('log_complete') is not True):
