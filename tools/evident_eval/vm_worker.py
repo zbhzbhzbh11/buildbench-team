@@ -141,24 +141,72 @@ class Executor:
                                 timeout=30, check=True)
         return result.stdout.decode('utf-8')
 
-    def probe(self):
-        need(sys.platform.startswith('linux'), 'Guest execution requires Linux')
-        processes = []
-        for item in Path('/proc').iterdir():
-            if not item.name.isdecimal() or int(item.name) == os.getpid():
+    def process_inventory(self, proc_root=None, *, pid=None):
+        """Exclude only a proven sudo launcher of this very probe process.
+
+        Sudo retains the child's entire command line while waiting. Matching a
+        worker argument alone therefore counts our own launcher as a workload.
+        PPID links, start tokens, executable and the complete command are all
+        required; other workers and even identical sibling sudo remain visible.
+        """
+        proc_root = Path('/proc') if proc_root is None else Path(proc_root)
+        pid = os.getpid() if pid is None else pid
+
+        def snapshot(item):
+            before = (item/'stat').read_text()
+            fields = before[before.rfind(')')+2:].split()
+            need(len(fields) >= 20 and fields[1].isdecimal() and fields[19].isdecimal(),
+                 'Incomplete process identity')
+            value = {'pid': int(item.name), 'ppid': int(fields[1]), 'start_token': fields[19],
+                     'exe': os.readlink(item/'exe'),
+                     'argv': [os.fsdecode(x) for x in (item/'cmdline').read_bytes().split(b'\0') if x]}
+            after = (item/'stat').read_text()
+            current = after[after.rfind(')')+2:].split()
+            need(len(current) >= 20 and current[1] == fields[1] and current[19] == fields[19],
+                 'Process identity changed during probe')
+            return value
+
+        rows = {}
+        for item in proc_root.iterdir():
+            if not item.name.isdecimal():
                 continue
             try:
-                args = (item/'cmdline').read_bytes().split(b'\0')
-                executable = os.readlink(item/'exe')
-                names = {Path(os.fsdecode(x)).name for x in args if x}
-                if ('qemu-aarch64' in executable or names.intersection({
-                        'run.sh', 'build-case-docker', 'run-native-amd64-composite-build-v1.sh',
-                        'vm_worker.py', 'worker.py', 'vm_agent.py', 'tools.evident_eval.controlled_runtime',
-                        'execute-composite-x86-historical-candidate-v1.sh'})):
-                    processes.append({'pid': int(item.name), 'start_token': process_token(item.name),
-                                      'exe': executable, 'argv': [os.fsdecode(x) for x in args if x]})
+                rows[int(item.name)] = snapshot(item)
             except (FileNotFoundError, ProcessLookupError):
                 continue
+        need(pid in rows, 'Current probe process identity unavailable')
+        own = rows[pid]; child = own; launchers = set()
+        while child['ppid'] in rows:
+            parent = rows[child['ppid']]
+            if (parent['pid'] in launchers or parent['pid'] == pid
+                    or parent['exe'] != '/usr/bin/sudo'
+                    or parent['argv'] != ['/usr/bin/sudo', '-n', *own['argv']]
+                    or int(parent['start_token']) > int(child['start_token'])):
+                break
+            # Re-read the linked identities before granting the narrow exclusion.
+            try:
+                stable = snapshot(proc_root/str(parent['pid'])) == parent
+                stable = stable and snapshot(proc_root/str(child['pid'])) == child
+            except (FileNotFoundError, ProcessLookupError):
+                stable = False
+            if not stable:
+                break
+            launchers.add(parent['pid']); child = parent
+        processes = []
+        for row in rows.values():
+            if row['pid'] == pid or row['pid'] in launchers:
+                continue
+            names = {Path(arg).name for arg in row['argv']}
+            if ('qemu-aarch64' in row['exe'] or names.intersection({
+                    'run.sh', 'build-case-docker', 'run-native-amd64-composite-build-v1.sh',
+                    'vm_worker.py', 'worker.py', 'vm_agent.py', 'tools.evident_eval.controlled_runtime',
+                    'execute-composite-x86-historical-candidate-v1.sh'})):
+                processes.append({key: row[key] for key in ('pid', 'start_token', 'exe', 'argv')})
+        return processes
+
+    def probe(self):
+        need(sys.platform.startswith('linux'), 'Guest execution requires Linux')
+        processes = self.process_inventory()
         ids = self._read(DOCKER + ['ps', '-aq', '--no-trunc']).split()
         containers = json.loads(self._read(DOCKER + ['inspect', *ids])) if ids else []
         active = [c for c in containers if c['State'].get('Running') or c['State'].get('Paused') or

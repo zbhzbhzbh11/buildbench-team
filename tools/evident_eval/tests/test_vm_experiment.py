@@ -168,7 +168,7 @@ class ExperimentTests(unittest.TestCase):
             second, _, _, _ = self.feedback_fixture(root/'round-2')
             second['round'] = 2
             second['vm_guest_workspace'] = second['vm_guest_workspace'].replace('/old/', '/second/')
-            driver = module.Experiment.__new__(module.Experiment); driver.run_dir = root/'run'
+            driver = module.Experiment.__new__(module.Experiment); driver.run_dir = root/'run'; driver.config = {}
             installed = []
             class InertLink:
                 def install_feedback(self, bundle):

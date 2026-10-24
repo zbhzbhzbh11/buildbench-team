@@ -33,6 +33,26 @@ def need(condition, reason):
         raise ValueError(reason)
 
 
+def require_consumed_rounds(config, book, *, authorized_source=None):
+    """A new execution freeze cannot reset already consumed Agent rounds."""
+    binding = config.get('vm_resume')
+    if binding is None:
+        return
+    if authorized_source is None:
+        from .vm_resume import authorized_source
+    consumed = binding.get('rounds_consumed')
+    need(isinstance(consumed, dict) and set(consumed) == {DIGEST, CORE},
+         'VM_resume_consumed_rounds_required')
+    for cid, count in consumed.items():
+        need(type(count) is int and 0 <= count <= 3, 'VM_resume_round_limit_invalid')
+        rows = book['cases'][cid]
+        need(len(rows) >= count and [r.get('round') for r in rows[:count]] == list(range(1,count+1)),
+             'VM_resume_inherited_round_missing_no_model_replay')
+        for row in rows[:count]:
+            need(row.get('imported_agent_from') == binding and authorized_source(config,row) is not None,
+                 'VM_resume_inherited_round_unverified_no_model_replay')
+
+
 def validate_staging(run, config, stage, *, repo=None):
     """Bind the current clean committed runner and all public guest inputs.
 
@@ -341,6 +361,11 @@ class Experiment:
         full_sha = validate_staging(self.run_dir, self.config, stage)
         stage['config_sha256'] = full_sha
         self.stage = stage
+        if self.config.get('vm_resume') is not None:
+            from .vm_resume import validate_manifest
+            binding = self.config['vm_resume']
+            validate_manifest(binding['path'], binding['sha256'], new_config=self.config)
+            require_consumed_rounds(self.config, self.book())
 
     def status(self, phase, **fields):
         save(self.run_dir/'driver-status.json', {'schema': 'evident-vm-driver-status-v1',
@@ -382,7 +407,19 @@ class Experiment:
                 bundle = guest_feedback_bundle(row, stage)
                 bundle['source_row_sha256'] = platform.digest(row)
                 local.once(root/'guest-feedback-bundle.json', bundle)
-            link.install_feedback(bundle)
+            if self.config.get('vm_resume') is not None:
+                from .vm_resume import authorized_source
+                source_root = authorized_source(self.config, row)
+            else:
+                source_root = None
+            if source_root is None:
+                link.install_feedback(bundle)
+            else:
+                # The manifest authorizes one exact old workspace. Keep the
+                # new session's transport boundary strict and open a separately
+                # scoped link solely for that previous episode's derived files.
+                with self.runtime.link(self.config, {**self.stage, 'remote_root':source_root}) as prior_link:
+                    prior_link.install_feedback(bundle)
             result.append(bundle['row'])
         return {'rows': result, **({'workspace': result[-1]['workspace']} if result else {})}
 

@@ -254,6 +254,9 @@ class VMWorker(unittest.TestCase):
         proc = self.root/'proc'; (proc/'123').mkdir(parents=True)
         (proc/'123/cmdline').write_bytes(b'python3\x00/opt/buildbench-results/runner-vm-v1/a/worker.py\x00')
         (proc/'123/stat').write_text('123 (python3) S '+'0 '*18+'999 0 0\n')
+        (proc/'999999').mkdir()
+        (proc/'999999/cmdline').write_bytes(b'python3\x00-c\x00inert probe fixture\x00')
+        (proc/'999999/stat').write_text('999999 (python3) S '+'0 '*18+'1000 0 0\n')
         (proc/'sys/kernel/random').mkdir(parents=True)
         (proc/'sys/kernel/random/boot_id').write_text('fixture')
         sysdir = self.root/'sys/class/dmi/id'; sysdir.mkdir(parents=True)
@@ -270,6 +273,7 @@ class VMWorker(unittest.TestCase):
         def read(argv):
             return json.dumps({'ID': ENGINE}) if 'info' in argv else ''
         with patch.object(worker, 'Path', mapped), patch.object(worker.sys, 'platform', 'linux'), \
+                patch.object(worker.os, 'getpid', return_value=999999), \
                 patch.object(worker.os, 'readlink', return_value='/usr/bin/python3'), \
                 patch.object(executor, '_read', side_effect=read):
             result = executor.probe()
@@ -384,6 +388,53 @@ class VMWorker(unittest.TestCase):
         with self.assertRaisesRegex(Exception, 'still alive'):
             self.worker().recover_request(self.request, self.job, executor=self.executor)
         self.assertEqual('running', json.loads((self.root/'serial/active.json').read_text())['state'])
+
+
+class ProcessProbeFixtures(unittest.TestCase):
+    """Only inert proc snapshots; never inspect host processes or Docker."""
+    def fixture(self, root):
+        worker = importlib.import_module('tools.evident_eval.vm_worker')
+        command = ['/usr/bin/python3', '-I', '-B', '/opt/frozen/worker.py', '--probe', '/opt/frozen/request.json']
+        rows = {
+            300: (200, '30', '/usr/bin/python3.10', command),
+            200: (100, '20', '/usr/bin/sudo', ['/usr/bin/sudo', '-n', *command]),
+            100: (1, '10', '/usr/bin/dash', ['/bin/sh', '-c', 'launcher']),
+            400: (100, '40', '/usr/bin/python3.10', command),
+            500: (100, '50', '/usr/bin/sudo', ['/usr/bin/sudo', '-n', *command]),
+        }
+        def write(pid, value):
+            parent, token, executable, argv = value; path = root/str(pid); path.mkdir(exist_ok=True)
+            fields = ['S', str(parent), *(['0']*17), token]
+            (path/'stat').write_text(str(pid)+' (fixture) '+' '.join(fields), encoding='utf-8')
+            (path/'cmdline').write_bytes(b'\0'.join(x.encode() for x in argv)+b'\0')
+        for pid, value in rows.items():
+            write(pid, value)
+        def readlink(path):
+            return rows[int(pathlib.Path(path).parent.name)][2]
+        return worker, rows, write, readlink
+
+    def test_probe_excludes_only_its_verified_sudo_launcher_ancestor(self):
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+            root = pathlib.Path(tmp); worker, rows, write, readlink = self.fixture(root)
+            with patch.object(worker.os, 'readlink', side_effect=readlink):
+                value = worker.Executor().process_inventory(root, pid=300)
+            self.assertEqual({row['pid'] for row in value}, {400, 500})
+
+    def test_unverified_ancestor_still_blocks_and_worker_ancestor_is_never_hidden(self):
+        for kind in ('different-command', 'non-sudo-worker', 'impossible-start-order'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+                root = pathlib.Path(tmp); worker, rows, write, readlink = self.fixture(root)
+                parent, token, executable, argv = rows[200]
+                if kind == 'different-command':
+                    argv = [*argv[:-1], '/opt/other/request.json']
+                elif kind == 'non-sudo-worker':
+                    executable = '/usr/bin/python3.10'; argv = rows[300][3]
+                else:
+                    token = '31'
+                rows[200] = (parent, token, executable, argv); write(200, rows[200])
+                with patch.object(worker.os, 'readlink', side_effect=readlink):
+                    value = worker.Executor().process_inventory(root, pid=300)
+                self.assertIn(200, {row['pid'] for row in value})
 
 
 if __name__ == '__main__':

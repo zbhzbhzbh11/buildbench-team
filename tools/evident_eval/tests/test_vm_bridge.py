@@ -2,6 +2,9 @@
 import copy
 import importlib
 import importlib.util
+import io
+import json
+import hashlib
 import pathlib
 import tempfile
 import unittest
@@ -33,7 +36,7 @@ class VMBridgeTests(unittest.TestCase):
 
     def test_attachment_set_and_content_bound_before_transfer(self):
         b = self.bridge()
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
             root = pathlib.Path(tmp); (root/'a.dsc').write_bytes(b'dsc')
             (root/'a.tar').write_bytes(b'source')
             delivery = {'dsc':str(root/'a.dsc'), 'dsc_sha256':sha(root/'a.dsc'),
@@ -44,7 +47,7 @@ class VMBridgeTests(unittest.TestCase):
 
     def test_receipt_rejects_stale_round_image_logs_exit_and_artifact(self):
         b = self.bridge()
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
             root = pathlib.Path(tmp); (root/'build.log').write_bytes(b'complete log\n')
             (root/'check.log').write_bytes(b'check\n')
             (root/'pkg.deb').write_bytes(b'artifact')
@@ -89,7 +92,7 @@ class VMBridgeTests(unittest.TestCase):
     def test_completed_transport_releases_claim_only_through_live_identity_probe(self):
         b=self.bridge()
         from tools.evident_eval.vm_authority import HostProbe
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
             root=pathlib.Path(tmp); final=root/'agent/independent-final-workspace'
             (final/'input').mkdir(parents=True); (final/'output').mkdir()
             save(final.parent/'agent-process-receipt.json',{'exit_code':0})
@@ -103,6 +106,8 @@ class VMBridgeTests(unittest.TestCase):
             class Transport:
                 def __init__(self,vm): pass
                 def execute(self,request,files,out):
+                    if (out/'request.json').read_bytes() != b.request_bytes(request):
+                        raise AssertionError('prelaunch request must equal raw guest request bytes')
                     (out/'build.log').write_bytes(b'full build log'); (out/'check.log').write_bytes(b'full check log')
                     (out/'pkg.deb').write_bytes(b'package')
                     rows=[{'path':n,'bytes':(out/n).stat().st_size,'sha256':sha(out/n)} for n in ('build.log','check.log','pkg.deb')]
@@ -144,6 +149,109 @@ class VMBridgeTests(unittest.TestCase):
             intent=__import__('json').loads((final/'output/vm-intent.json').read_text(encoding='utf-8'))
             intent['round']=2; save(final/'output/vm-intent.json',intent)
             with self.assertRaisesRegex(ValueError,'freeze|intent'): b.validate_feedback(result,row,config)
+
+    def collect_fixture(self, root):
+        b = self.bridge(); out = root/'download'; out.mkdir()
+        request = {'schema': 'evident-vm-request-v1', 'attempt_id': 'a'*32,
+                   'case_id': b.DIGEST, 'round': 1, 'candidate_hash': 'c'*64,
+                   'public_label': '原始 fixture'}
+        remote = '/synthetic-old-job'
+        guest = {'request.json': b.request_bytes(request), 'build.log': b'complete fixture build log\n'}
+        raw = {'schema': 'evident-vm-receipt-v1', 'request_sha256': b.request_digest(request),
+               **{key: request[key] for key in ('attempt_id', 'case_id', 'round', 'candidate_hash')},
+               'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+                         for name, data in guest.items()]}
+        class FakeSFTP:
+            def __init__(self):
+                self.reads = []
+            def open(self, path, mode):
+                if mode != 'rb':
+                    raise AssertionError('fixture transport must be read-only')
+                self.reads.append(path)
+                return io.BytesIO(guest[path[len(remote)+1:]])
+        return b, b.SshTransport({}), out, request, remote, guest, raw, FakeSFTP()
+
+    def test_collect_preserves_only_exact_legacy_prelaunch_request_and_installs_verified_guest_bytes(self):
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+            b, transport, out, request, remote, guest, raw, sftp = self.collect_fixture(pathlib.Path(tmp))
+            # Match a recovery read from the sorted compact vm-intent: the old
+            # pretty copy's original object key order is independently retained.
+            expected = json.loads(b.request_bytes(request))
+            save(out/'request.json', request)
+            old_bytes = (out/'request.json').read_bytes()
+            legacy_sha = hashlib.sha256(old_bytes).hexdigest()
+            transport._collect(sftp, remote, raw, out, request=expected)
+            self.assertEqual((out/'request.json').read_bytes(), guest['request.json'])
+            preserved = out/('request.prelaunch-'+legacy_sha+'.json')
+            self.assertEqual(preserved.read_bytes(), old_bytes)
+            audits = list(out.glob('request.prelaunch-*.audit.json'))
+            self.assertEqual(len(audits), 1)
+            audit = json.loads(audits[0].read_text(encoding='utf-8'))
+            self.assertEqual(audit['prelaunch_sha256'], legacy_sha)
+            self.assertEqual(audit['request_sha256'], raw['request_sha256'])
+            self.assertEqual(audit['state'], 'preserved')
+            self.assertFalse(audit['model_replay'])
+            self.assertEqual((out/'build.log').read_bytes(), guest['build.log'])
+            transport._collect(sftp, remote, raw, out, request=expected)
+            self.assertEqual(len(list(out.glob('request.prelaunch-*.audit.json'))), 1)
+
+    def test_collect_refuses_semantic_drift_alternate_format_wrong_receipt_and_wrong_guest_bytes(self):
+        for kind in ('semantic-drift', 'boolean-drift', 'alternate-format', 'wrong-receipt', 'wrong-guest', 'other-file'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+                b, transport, out, request, remote, guest, raw, sftp = self.collect_fixture(pathlib.Path(tmp))
+                save(out/'request.json', request)
+                if kind == 'semantic-drift':
+                    changed = dict(request, round=2); save(out/'request.json', changed)
+                elif kind == 'boolean-drift':
+                    save(out/'request.json', dict(request, round=True))
+                elif kind == 'alternate-format':
+                    (out/'request.json').write_text(json.dumps(request, ensure_ascii=False, indent=4)+'\n', encoding='utf-8')
+                elif kind == 'wrong-receipt':
+                    raw['request_sha256'] = '0'*64
+                elif kind == 'wrong-guest':
+                    guest['request.json'] = b'wrong raw guest bytes'
+                else:
+                    (out/'build.log').write_bytes(b'modified old evidence')
+                original = (out/'request.json').read_bytes()
+                with self.assertRaises(ValueError):
+                    transport._collect(sftp, remote, raw, out, request=request)
+                self.assertEqual((out/'request.json').read_bytes(), original)
+                self.assertFalse(list(out.glob('request.prelaunch-*')))
+
+    def test_collect_refuses_symlink_request_without_moving_target(self):
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+            root = pathlib.Path(tmp)
+            b, transport, out, request, remote, guest, raw, sftp = self.collect_fixture(root)
+            target = root/'original-target.json'; save(target, request); original = target.read_bytes()
+            try:
+                (out/'request.json').symlink_to(target)
+            except OSError:
+                # Native Windows commonly denies symlink creation. Exercise the
+                # same filesystem result through an explicit inert boundary.
+                save(out/'request.json', request)
+                original_is_symlink = pathlib.Path.is_symlink
+                def observed_symlink(path):
+                    return path == out/'request.json' or original_is_symlink(path)
+                with patch.object(pathlib.Path, 'is_symlink', observed_symlink), self.assertRaises(ValueError):
+                    transport._collect(sftp, remote, raw, out, request=request)
+                self.assertEqual((out/'request.json').read_bytes(), original)
+            else:
+                with self.assertRaises(ValueError):
+                    transport._collect(sftp, remote, raw, out, request=request)
+                self.assertTrue((out/'request.json').is_symlink())
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_collect_never_overwrites_a_prior_preservation_sibling(self):
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+            b, transport, out, request, remote, guest, raw, sftp = self.collect_fixture(pathlib.Path(tmp))
+            save(out/'request.json', request); original = (out/'request.json').read_bytes()
+            original_sha = hashlib.sha256(original).hexdigest()
+            prior = out/('request.prelaunch-'+original_sha+'.json'); prior.write_bytes(b'prior audit artifact')
+            with self.assertRaises(ValueError):
+                transport._collect(sftp, remote, raw, out, request=request)
+            self.assertEqual((out/'request.json').read_bytes(), original)
+            self.assertEqual(prior.read_bytes(), b'prior audit artifact')
+            self.assertFalse(list(out.glob('request.prelaunch-*.audit.json')))
 
 
 if __name__ == '__main__': unittest.main()

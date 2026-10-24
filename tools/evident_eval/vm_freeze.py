@@ -97,7 +97,7 @@ def _runner_inventory():
 
 
 def create_run(run, *, case_manifest, source_archive, source_tree_proof,
-               credential_metadata, account_observation, remote_root):
+               credential_metadata, account_observation, remote_root, resume_manifest=None):
     """Freeze a fresh run after committing runner code and observing real GETs.
 
     Metadata contains no credential bytes. The typed observation must already
@@ -168,6 +168,9 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         **{key: metadata[key] for key in ('account_identity_sha256', 'credential_identity_sha256')},
         'account_identity_kind': metadata['account_identity_kind'], 'credential_metadata': metadata}
     config['vm_authority'] = auth
+    if resume_manifest is not None:
+        from .vm_resume import binding
+        config['vm_resume'] = binding(resume_manifest, new_config=config)
     available = authority._account_available(account, config['provider'], auth)
     bridge.validate_config(config); platform.require_smoke(config); platform.require_log_audit(config)
     platform.require_price_window(config, 1200, now=now)

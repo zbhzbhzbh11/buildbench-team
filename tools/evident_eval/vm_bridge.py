@@ -6,11 +6,13 @@ Agent processes or model services are provided by this adapter.
 import copy
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shlex
 import shutil
 import time
+import tempfile
 import uuid
 
 from .source import save, sha
@@ -224,31 +226,114 @@ class SshTransport:
                     except FileNotFoundError:
                         if time.monotonic()>end: raise TimeoutError('VM_execution_unknown_requires_recovery_no_retry')
                         time.sleep(1)
-                self._collect(sftp,remote,raw,destination)
+                self._collect(sftp,remote,raw,destination,request=request)
                 return raw
         finally: client.close()
 
-    def _collect(self,sftp,remote,raw,destination):
-        destination=pathlib.Path(destination)
+    def _collect(self,sftp,remote,raw,destination,*,request=None):
+        destination=pathlib.Path(destination).absolute()
+        if (not destination.is_dir() or destination.is_symlink()
+                or getattr(destination.lstat(),'st_file_attributes',0)&0x400):
+            raise ValueError('VM_recovery_download_directory_invalid')
+        if request is not None and (raw.get('schema')!='evident-vm-receipt-v1'
+                or raw.get('request_sha256')!=request_digest(request)
+                or any(raw.get(key)!=request[key] for key in ('attempt_id','case_id','round','candidate_hash'))):
+            raise ValueError('VM_recovery_request_binding_changed')
+
+        def regular(path):
+            return (not path.is_symlink() and path.is_file()
+                    and not getattr(path.lstat(),'st_file_attributes',0)&0x400)
+
+        def scoped(path):
+            if not path.resolve().is_relative_to(destination.resolve()):
+                raise ValueError('VM_recovery_evidence_outside_download')
+            for parent in path.parents:
+                if parent==destination.parent: break
+                if (parent.exists() or parent.is_symlink()) and (parent.is_symlink()
+                        or getattr(parent.lstat(),'st_file_attributes',0)&0x400):
+                    raise ValueError('VM_recovery_evidence_symlink_parent')
+
+        # Validate all prior evidence before preserving the one recognized
+        # prelaunch formatting mismatch. Other differences never grant repair.
+        rows=[]; seen=set(); legacy=None
         for item in raw['files']:
-            safe_relative(item['path']); path=destination/item['path']; path.parent.mkdir(parents=True,exist_ok=True)
-            if path.exists():
-                if path.is_symlink() or path.stat().st_size!=item['bytes'] or sha(path)!=item['sha256']:
+            safe_relative(item['path']); path=destination/item['path']; scoped(path)
+            if (item['path'] in seen or type(item.get('bytes')) is not int or item['bytes']<0
+                    or not re.fullmatch('[0-9a-f]{64}',str(item.get('sha256','')))):
+                raise ValueError('VM_recovery_evidence_inventory_invalid')
+            seen.add(item['path']); rows.append((item,path))
+            if not (path.exists() or path.is_symlink()): continue
+            if regular(path) and path.stat().st_size==item['bytes'] and sha(path)==item['sha256']: continue
+            if item['path']!='request.json' or request is None or not regular(path):
+                raise ValueError('VM_recovery_existing_evidence_changed')
+            original=path.read_bytes()
+            try:
+                parsed=json.loads(original.decode('utf-8'))
+                exact_prelaunch=(json.dumps(parsed,ensure_ascii=False,indent=2)+'\n').encode('utf-8')
+            except (UnicodeError,ValueError,TypeError):
+                raise ValueError('VM_recovery_existing_evidence_changed') from None
+            canonical=request_bytes(request)
+            if (request_bytes(parsed)!=canonical or original!=exact_prelaunch or item['bytes']!=len(canonical)
+                    or item['sha256']!=request_digest(request)):
+                raise ValueError('VM_recovery_existing_evidence_changed')
+            legacy=(path,original,canonical)
+        receipt_path=destination/'receipt.json'
+        if receipt_path.exists() or receipt_path.is_symlink():
+            if not regular(receipt_path) or json.loads(receipt_path.read_text(encoding='utf-8'))!=raw:
+                raise ValueError('VM_recovery_terminal_changed')
+
+        if legacy is not None:
+            path,original,canonical=legacy
+            with sftp.open(remote+'/request.json','rb') as stream: guest=stream.read(len(canonical)+1)
+            if guest!=canonical or hashlib.sha256(guest).hexdigest()!=raw['request_sha256']:
+                raise ValueError('VM_recovery_raw_guest_request_changed')
+            original_sha=hashlib.sha256(original).hexdigest()
+            preserved=path.with_name('request.prelaunch-'+original_sha+'.json')
+            audit_path=path.with_name('request.prelaunch-'+original_sha+'.audit.json')
+            for sibling in (preserved,audit_path):
+                scoped(sibling)
+                if (sibling.resolve().parent!=path.resolve().parent or sibling.exists() or sibling.is_symlink()):
+                    raise ValueError('VM_prelaunch_preservation_sibling_unavailable')
+            audit={'schema':'evident-VM-prelaunch-request-preservation-v1',
+                'attempt_id':request['attempt_id'],'case_id':request['case_id'],'round':request['round'],
+                'path':str(path),'preserved':str(preserved),'prelaunch_sha256':original_sha,
+                'request_sha256':raw['request_sha256'],'state':'preservation_intent',
+                'Agent_restarted':False,'model_replay':False}
+            with audit_path.open('x',encoding='utf-8',newline='\n') as output:
+                output.write(json.dumps(audit,ensure_ascii=False,indent=2)+'\n');output.flush();os.fsync(output.fileno())
+            with preserved.open('xb') as output:
+                output.write(original);output.flush();os.fsync(output.fileno())
+            if sha(preserved)!=original_sha:
+                raise ValueError('VM_prelaunch_preserved_bytes_changed')
+            fd,temporary=tempfile.mkstemp(dir=path.parent,prefix='request.guest-',suffix='.tmp')
+            try:
+                with os.fdopen(fd,'wb') as output:
+                    output.write(guest);output.flush();os.fsync(output.fileno())
+                if not regular(path) or path.read_bytes()!=original:
+                    raise ValueError('VM_prelaunch_request_changed_during_preservation')
+                os.replace(temporary,path)
+            finally:
+                if os.path.exists(temporary):os.unlink(temporary)
+            audit['state']='preserved';save(audit_path,audit)
+
+        for item,path in rows:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            if path.exists() or path.is_symlink():
+                if not regular(path) or path.stat().st_size!=item['bytes'] or sha(path)!=item['sha256']:
                     raise ValueError('VM_recovery_existing_evidence_changed')
                 continue
             with path.open('xb') as target, sftp.open(remote+'/'+item['path'],'rb') as stream:
                 shutil.copyfileobj(stream,target)
-        if (destination/'receipt.json').exists():
-            if json.loads((destination/'receipt.json').read_text(encoding='utf-8'))!=raw:
-                raise ValueError('VM_recovery_terminal_changed')
-        else: save(destination/'receipt.json',raw)
+            if not regular(path) or path.stat().st_size!=item['bytes'] or sha(path)!=item['sha256']:
+                raise ValueError('VM_downloaded_evidence_changed')
+        if not receipt_path.exists(): save(receipt_path,raw)
 
     def recover(self,request,destination):
         client=self._connect(); remote=self.vm['remote_root']+'/'+request['attempt_id']
         try:
             with client.open_sftp() as sftp:
                 with sftp.open(remote+'/receipt.json','rb') as stream: raw=json.loads(stream.read())
-                self._collect(sftp,remote,raw,destination)
+                self._collect(sftp,remote,raw,destination,request=request)
                 return raw
         finally: client.close()
 
@@ -350,7 +435,7 @@ class VMBridge:
         intent=ws/'output/vm-intent.json'
         with intent.open('xb') as stream: stream.write(request_bytes(request))
         out=ws/'output'/('vm-'+attempt); out.mkdir()
-        save(out/'request.json',request)
+        with (out/'request.json').open('xb') as stream: stream.write(request_bytes(request))
         # A persistent global claim also survives host-manager death. An exception
         # deliberately leaves it active and requires explicit audited recovery.
         from .vm_authority import HostSerialGuard

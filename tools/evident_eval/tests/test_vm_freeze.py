@@ -189,5 +189,20 @@ class FreezeTests(unittest.TestCase):
                 m.create_run(root/'new-run', **args)
             self.assertFalse((root/'new-run').exists())
 
+    def test_resume_manifest_binding_is_inside_paid_config_digest(self):
+        with self.fixture() as (m, root, ledger, account, args):
+            from tools.evident_eval import vm_resume
+            path = root/'resume.json'; write(path, {'synthetic': True})
+            frozen_binding = {'schema': 'evident-vm-resume-binding-v1', 'path': str(path),
+                'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                'source_session_root': bridge.REMOTE+'/sessions/old',
+                'rounds_consumed': {bridge.DIGEST: 1, bridge.CORE: 0}}
+            with patch.object(vm_resume, 'binding', return_value=frozen_binding):
+                m.create_run(root/'new-run', resume_manifest=path, **args)
+            config = json.loads((root/'new-run/run-config.json').read_bytes())
+            freeze = json.loads((root/'new-run/paid-refreeze.json').read_bytes())
+            self.assertEqual(config['vm_resume'], frozen_binding)
+            self.assertEqual(freeze['config_sha256'], authority.bound_config_sha256(config))
+
 
 if __name__ == '__main__': unittest.main()

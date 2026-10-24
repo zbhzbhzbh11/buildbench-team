@@ -165,6 +165,18 @@ class HostProbe:
     source: str = 'host_transport'
 
 
+@dataclasses.dataclass(frozen=True)
+class PrecheckProbe(HostProbe):
+    """Trusted transport facts for a job rejected before any check/build."""
+    vm_uuid: str = ''
+    engine_id: str = ''
+    request_sha256: str = ''
+    receipt_sha256: str = ''
+    case_exists: bool = True
+    output_exists: bool = True
+    job_files: tuple = ()
+
+
 class _Lease:
     def __init__(self, guard, identity):
         self.guard, self.identity, self.open = guard, identity, True
@@ -275,6 +287,85 @@ class HostSerialGuard:
         identity = _identity(identity)
         with host_lock(self.lock_path):
             return self._complete(identity, probe, terminal_evidence)
+
+    def recover_precheck(self, identity, *, probe, terminal_evidence, request_evidence):
+        """Close only a proved not-started attempt; never invent a process exit.
+
+        Ordinary failed/partial builds still require the existing recovery path.
+        The fresh trusted transport must independently read the original guest
+        receipt/request bytes and prove that no Case/output tree was created.
+        """
+        from .vm_bridge import VM_UUID, ENGINE, safe_relative
+        identity = _identity(identity)
+        with host_lock(self.lock_path):
+            state = self._state()
+            prior = next((r for r in state['completed'] if r['identity'] == identity), None)
+            if ((state['active'] is None and prior is None) or
+                    (state['active'] is not None and state['active']['identity'] != identity)):
+                raise ValueError('host_active_identity_mismatch')
+            path = pathlib.Path(terminal_evidence); request_path = pathlib.Path(request_evidence)
+            receipt, receipt_sha = _snapshot(path, 'precheck_terminal')
+            request, request_sha = _snapshot(request_path, 'precheck_request')
+            expected_files = {'request.json', 'request-frozen.json', 'worker.py'}
+            if (receipt.get('schema') != 'evident-vm-receipt-v1'
+                    or request.get('schema') != 'evident-vm-request-v1'
+                    or any(receipt.get(k) != identity[k] or request.get(k) != identity[k]
+                           for k in IDENTITY_FIELDS)
+                    or receipt.get('request_sha256') != request_sha
+                    or request.get('expected_vm_uuid') != VM_UUID
+                    or request.get('expected_engine_id') != ENGINE
+                    or receipt.get('status') != 'environment_failure'
+                    or receipt.get('phase') != 'unknown' or receipt.get('actionable') is not False
+                    or receipt.get('input_verified') is not False
+                    or receipt.get('immutable_case_verified') is not False
+                    or receipt.get('artifacts') != []
+                    or any(receipt.get(k) is not None for k in
+                           ('returncode', 'check_returncode', 'check_exit_code', 'build_exit_code'))
+                    or any(k in receipt for k in ('check_argv', 'build_argv', 'log', 'check_log'))
+                    or not isinstance(receipt.get('files'), list)
+                    or {r.get('path') for r in receipt['files']} != expected_files
+                    or len(receipt['files']) != len(expected_files)):
+                raise ValueError('precheck_not_started_raw_evidence_required')
+            for row in receipt['files']:
+                safe_relative(row['path']); item = path.parent/row['path']
+                if (item.is_symlink() or not item.is_file()
+                        or item.stat().st_size != row.get('bytes')
+                        or hashlib.sha256(item.read_bytes()).hexdigest() != row.get('sha256')):
+                    raise ValueError('precheck_raw_file_changed')
+            if not callable(probe):
+                raise ValueError('trusted_precheck_probe_required')
+            observed = probe(copy.deepcopy(identity))
+            if (not isinstance(observed, PrecheckProbe) or observed.identity != identity
+                    or observed.source != 'host_transport' or observed.complete is not True
+                    or not isinstance(observed.processes, (tuple, list)) or observed.processes
+                    or not isinstance(observed.containers, (tuple, list)) or observed.containers
+                    or observed.vm_uuid != VM_UUID or observed.engine_id != ENGINE
+                    or observed.request_sha256 != request_sha or observed.receipt_sha256 != receipt_sha
+                    or observed.case_exists is not False or observed.output_exists is not False
+                    or not isinstance(observed.job_files, (tuple, list))
+                    or not expected_files.union({'receipt.json'}).issubset(observed.job_files)):
+                raise ValueError('trusted_precheck_probe_not_idle_or_not_started')
+            for name in observed.job_files:
+                safe_relative(name)
+                if name not in expected_files.union({'receipt.json', 'transport.log'}) and (
+                        not name.startswith('input/') or len(name.split('/')) != 2):
+                    raise ValueError('precheck_guest_execution_files_exist')
+            if (_snapshot(path, 'precheck_terminal')[1] != receipt_sha
+                    or _snapshot(request_path, 'precheck_request')[1] != request_sha):
+                raise ValueError('precheck_evidence_changed_during_probe')
+            terminal = {'path': str(path.resolve()), 'sha256': receipt_sha,
+                'schema': receipt['schema'], 'status': 'precheck_refused_no_execution',
+                'returncode': None, 'request_sha256': request_sha}
+            if state['active'] is None:
+                if prior.get('terminal_evidence') != terminal:
+                    raise ValueError('completed_precheck_evidence_changed')
+                return receipt
+            state['completed'].append({'identity': identity, 'completed_at': _utcnow().isoformat(),
+                'terminal_evidence': terminal, 'probe': dataclasses.asdict(observed),
+                'Agent_restarted': False, 'Case_check_started': False, 'Case_build_started': False})
+            state['active'] = None
+            _atomic(self.state_path, state)
+            return receipt
 
 
 def bound_config_sha256(config):
