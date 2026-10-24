@@ -288,8 +288,10 @@ class SshTransport:
             if guest!=canonical or hashlib.sha256(guest).hexdigest()!=raw['request_sha256']:
                 raise ValueError('VM_recovery_raw_guest_request_changed')
             original_sha=hashlib.sha256(original).hexdigest()
-            preserved=path.with_name('request.prelaunch-'+original_sha+'.json')
-            audit_path=path.with_name('request.prelaunch-'+original_sha+'.audit.json')
+            # These workspaces are already deep on native Windows. Keep the
+            # full identity in the audit rather than extending MAX_PATH names.
+            preserved=path.with_name('host-request.json')
+            audit_path=path.with_name('request-audit.json')
             for sibling in (preserved,audit_path):
                 scoped(sibling)
                 if (sibling.resolve().parent!=path.resolve().parent or sibling.exists() or sibling.is_symlink()):

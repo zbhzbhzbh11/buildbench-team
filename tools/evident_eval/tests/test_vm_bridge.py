@@ -182,9 +182,9 @@ class VMBridgeTests(unittest.TestCase):
             legacy_sha = hashlib.sha256(old_bytes).hexdigest()
             transport._collect(sftp, remote, raw, out, request=expected)
             self.assertEqual((out/'request.json').read_bytes(), guest['request.json'])
-            preserved = out/('request.prelaunch-'+legacy_sha+'.json')
+            preserved = out/'host-request.json'
             self.assertEqual(preserved.read_bytes(), old_bytes)
-            audits = list(out.glob('request.prelaunch-*.audit.json'))
+            audits = list(out.glob('request-audit.json'))
             self.assertEqual(len(audits), 1)
             audit = json.loads(audits[0].read_text(encoding='utf-8'))
             self.assertEqual(audit['prelaunch_sha256'], legacy_sha)
@@ -193,7 +193,7 @@ class VMBridgeTests(unittest.TestCase):
             self.assertFalse(audit['model_replay'])
             self.assertEqual((out/'build.log').read_bytes(), guest['build.log'])
             transport._collect(sftp, remote, raw, out, request=expected)
-            self.assertEqual(len(list(out.glob('request.prelaunch-*.audit.json'))), 1)
+            self.assertEqual(len(list(out.glob('request-audit.json'))), 1)
 
     def test_collect_refuses_semantic_drift_alternate_format_wrong_receipt_and_wrong_guest_bytes(self):
         for kind in ('semantic-drift', 'boolean-drift', 'alternate-format', 'wrong-receipt', 'wrong-guest', 'other-file'):
@@ -216,7 +216,7 @@ class VMBridgeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     transport._collect(sftp, remote, raw, out, request=request)
                 self.assertEqual((out/'request.json').read_bytes(), original)
-                self.assertFalse(list(out.glob('request.prelaunch-*')))
+                self.assertFalse((out/'host-request.json').exists())
 
     def test_collect_refuses_symlink_request_without_moving_target(self):
         with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
@@ -246,12 +246,22 @@ class VMBridgeTests(unittest.TestCase):
             b, transport, out, request, remote, guest, raw, sftp = self.collect_fixture(pathlib.Path(tmp))
             save(out/'request.json', request); original = (out/'request.json').read_bytes()
             original_sha = hashlib.sha256(original).hexdigest()
-            prior = out/('request.prelaunch-'+original_sha+'.json'); prior.write_bytes(b'prior audit artifact')
+            prior = out/'host-request.json'; prior.write_bytes(b'prior audit artifact')
             with self.assertRaises(ValueError):
                 transport._collect(sftp, remote, raw, out, request=request)
             self.assertEqual((out/'request.json').read_bytes(), original)
             self.assertEqual(prior.read_bytes(), b'prior audit artifact')
-            self.assertFalse(list(out.glob('request.prelaunch-*.audit.json')))
+            self.assertFalse((out/'request-audit.json').exists())
+
+    def test_prelaunch_preservation_fits_existing_windows_download_path(self):
+        with tempfile.TemporaryDirectory(dir='D:/竞赛/build-bench/tmp') as tmp:
+            base=pathlib.Path(tmp)
+            container=base/('x'*(227-len(str(base))-len('/download')-1)); container.mkdir()
+            b,transport,out,request,remote,guest,raw,sftp=self.collect_fixture(container)
+            self.assertEqual(len(str(out)),227)
+            save(out/'request.json',request)
+            transport._collect(sftp,remote,raw,out,request=request)
+            self.assertTrue(all(len(str(path))<260 for path in out.iterdir()))
 
 
 if __name__ == '__main__': unittest.main()
