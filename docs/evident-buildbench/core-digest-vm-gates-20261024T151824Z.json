@@ -1,0 +1,235 @@
+{
+  "schema": "evident.core-digest.VM-three-round-preflight-terminal.v1",
+  "created_at_utc": "2026-10-24T15:31:04.353781+00:00",
+  "created_at_beijing": "2026-10-24T23:31:04.353781+08:00",
+  "status": "blocked_before_R1_frozen_Runner_not_VM_capable",
+  "fixed_case_count": 2,
+  "main_indicator": {
+    "official_succeeded": 0,
+    "denominator": 2,
+    "official_terminal_cases": 0,
+    "not_submitted": 2,
+    "pending": 0,
+    "label": "当前官网确认成功进度0/2；未送验2；未形成最终成绩；不伪造官网失败"
+  },
+  "Agent_identity": {
+    "schema": "evident.two-case.exact-tested-package-and-self-smoke.v1",
+    "verified_at": "2026-10-24T15:27:23.678207+00:00",
+    "selection_basis": "Latest previously frozen formal Agent archive verified, not the old current primary checkout",
+    "Agent_source_commit": "42b3326893e0652e641293b78d571880548af097",
+    "code_checkout_report_HEAD": "e9256527cc3b60130c2839ef3b11d11dccf0e90f",
+    "Agent_version": "0.1.12",
+    "ZIP": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-closing-reminder-20261023\\evident-closing-reminder-0.1.12.zip",
+      "bytes": 33665,
+      "sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769"
+    },
+    "source_freeze": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-closing-reminder-20261023\\source-package-freeze.json",
+      "bytes": 25211,
+      "sha256": "724cd0279f064a61742e3f2bcc4804c2c611a13925bc2531ece756bc2178b5d6"
+    },
+    "source_inventory_files_verified": 122,
+    "production_files_verified": 18,
+    "ZIP_members_equal_Git_blobs": true,
+    "Runner_files": {
+      "local_rounds.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\local_rounds.py",
+        "bytes": 27249,
+        "sha256": "def2c3f6a018c73211a7f972cf186fd6e06ae5419fed76e73ee6724b281b0916"
+      },
+      "controlled_runtime.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\controlled_runtime.py",
+        "bytes": 40502,
+        "sha256": "33b8c6ecd3582889f1fea9b6a3bdf62d93af9693562f4cd4c8b72c3b3b20a79e"
+      },
+      "platform_rounds.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\platform_rounds.py",
+        "bytes": 27201,
+        "sha256": "4aa753c06ccbe7a52e4d174e3201f21e6dfc11a1f6eb3e54128cbad2dc019147"
+      },
+      "practical_bridge.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\practical_bridge.py",
+        "bytes": 6620,
+        "sha256": "a9af8c0c5118c634d623d5302d682865be3e702a75267e7cd5654efca3ce6704"
+      },
+      "runner.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\runner.py",
+        "bytes": 19908,
+        "sha256": "d0d8266c287f97ca936fb6cc56c9fa8efba701f9c981f91ced9981387797de35"
+      },
+      "validator.py": {
+        "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder\\tools\\evident_eval\\validator.py",
+        "bytes": 10770,
+        "sha256": "cfd3f87d571189e55488948716aed7bde638a6dd2c38f24c3b5c61cee49ceab7"
+      }
+    },
+    "self_Hosted_Smoke": {
+      "receipt": {
+        "path": "D:\\竞赛\\build-bench\\测试结果\\evident-closing-reminder-20261023\\hosted-smoke-receipt.json",
+        "bytes": 4124,
+        "sha256": "c5d51fce1fba0db170902f28440ccdd0886f8984c412d76714366b83127fc3b0"
+      },
+      "submission_id": "20261023T020409Z-1847613e",
+      "run_id": "hosted-20261023T020409Z-1847613e-a35352639a6b",
+      "status": "passed",
+      "three_stages_passed": true,
+      "evidence_files_verified": 12,
+      "reused": true,
+      "rerun_needed_for_identical_ZIP": false,
+      "full_server_ZIP_independently_downloaded": false
+    },
+    "Agent_changed": false,
+    "Runner_changed": false,
+    "final_version_confirmed": false
+  },
+  "Agent_policy_document": {
+    "path": "D:\\竞赛\\build-bench\\tmp\\local-success-scoring\\agent.md",
+    "sha256": "c1897d700cd5a2747b4df110f550e2b0c496ab9f1a484d3366ac22cdac90e8cd",
+    "bytes": 37252,
+    "document_commit": "149339b"
+  },
+  "primary_checkout": {
+    "path": "D:\\竞赛\\build-bench\\buildbench-team",
+    "branch": "feature/evident-platform-rounds",
+    "HEAD": "9cc4339372eb5fdfb2a006a0019381baa10d8785",
+    "used_for_execution": false,
+    "untracked_preserved": true
+  },
+  "archive_branch": {
+    "checkout": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder",
+    "branch": "feature/evident-closing-reminder",
+    "base_HEAD": "e9256527cc3b60130c2839ef3b11d11dccf0e90f",
+    "branch_switched": false,
+    "code_changes": false
+  },
+  "Runner_gate": {
+    "path": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-vm-3round-20261024T151824Z\\receipts\\Runner-gate-audit.json",
+    "bytes": 3230,
+    "sha256": "0758326b92e48b17196bb78e3a051c74e745b2e78d012ad99572c94fd8391270"
+  },
+  "budget_gate": {
+    "at": "2026-10-24T15:25:54.914781+00:00",
+    "ledger": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-buildbench-20261014T075107Z\\model-ledger.json",
+      "bytes": 2665895,
+      "sha256": "542ecc1e6cc955934a14f6fb71e4d3ab9028c6d586480770cc41ea704a59d6f6"
+    },
+    "limit_CNY": 200,
+    "records": 5350,
+    "settled_records": 5274,
+    "unknown_records": 76,
+    "settled_CNY": "83.75356980",
+    "historical_unknown_reserved_CNY": "38.901192",
+    "local_ledger_remaining_CNY": "77.34523820",
+    "account_actual_balance_CNY": null,
+    "account_balance_query": "not_attempted_no_accessible_configured_credential_on_Windows_and_old_WSL_not_started",
+    "new_calls": 0,
+    "new_cost_CNY": "0",
+    "new_ledger_created": false,
+    "ledger_changed": false,
+    "current_published_offpeak_rate_CNY_per_M": {
+      "uncached_input": 1,
+      "cached_input": 0.02,
+      "output": 4
+    },
+    "rate_source": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "published_backend_name": "DeepSeek-V4.1-Flash-1017",
+    "request_model": "deepseek-flash",
+    "protocol": "responses",
+    "endpoint": "https://api.deepseek.com/responses",
+    "current_authenticated_model_list_observed": false,
+    "current_paid_response_model_id": null,
+    "latest_historical_observation": "2026-10-23T04:05:25Z deepseek-flash",
+    "cost_estimate": {
+      "model_turns_upper": 180,
+      "HTTP_attempts_upper": 540,
+      "max_output_tokens": 16000,
+      "per_HTTP_reservation": "((UTF8_body_bytes+8192)*input_rate+16000*output_rate)/1e6",
+      "input_body_bytes_per_request_upper": null,
+      "peak_rate_full_reservation_envelope_with_B0_CNY": "77.96736",
+      "offpeak_full_reservation_envelope_with_B0_CNY": "38.98368",
+      "envelope_is_actual_minimum_cost": false,
+      "actual_cost_estimate_for_this_unstarted_trial": null,
+      "full_six_round_worst_case_CNY": null,
+      "hard_200_CNY_per_request_reserve_does_not_guarantee_all_rounds_complete": true
+    }
+  },
+  "environment": {
+    "VM_DMI": "b301e837-8728-4be3-9da0-4c937104889c",
+    "Engine": "a753db3b-e459-4c71-83da-b10b1b552e16",
+    "running": 0,
+    "paused": 0,
+    "stopped_preserved": 12,
+    "case_processes": [],
+    "serial_lock": [],
+    "guest_free_GiB": 134.01649475097656,
+    "identity": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-vm-3round-20261024T151824Z\\receipts\\vm-preflight.json",
+      "bytes": 24175,
+      "sha256": "1f02e09a815c81c9edac13862e05ea6f61ccf3935b695c9a545f73ca714f1549"
+    },
+    "Core_route": "Qualified frozen native-x86 composite, old59301332 full ID, local manifest14400/original official3600 separately disclosed",
+    "Digest_route": "Unmodified official run.sh, full5d7c27e0 image, jobs2/inner3600; valid original1670s same-error result reused, not rebuilt",
+    "new_build_path_validation": false
+  },
+  "selection_rule": "Stop at first local full success with required artifacts plus legal net modification and no explicit violation; else last legal candidate after at most3 rounds; no legal candidate means no upload",
+  "cases": [
+    {
+      "case_id": "launchpad-mantic-amd64-arm64-r-cran-digest-7a42effc961f",
+      "planned_order": 1,
+      "rounds_started": 0,
+      "Agent_calls": 0,
+      "candidate": null,
+      "Agent_seconds": null,
+      "independent_build_seconds": null,
+      "first_error": null,
+      "artifacts": null,
+      "new_cost_CNY": "0",
+      "website_task_id": null,
+      "website_original_status": null,
+      "status": "not_started_Runner_VM_bridge_gate_blocked",
+      "next_step": "separate free Runner repair and re-freeze; verify accessible configured credential/current account balance/model before new paid experiment"
+    },
+    {
+      "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+      "planned_order": 2,
+      "rounds_started": 0,
+      "Agent_calls": 0,
+      "candidate": null,
+      "Agent_seconds": null,
+      "independent_build_seconds": null,
+      "first_error": null,
+      "artifacts": null,
+      "new_cost_CNY": "0",
+      "website_task_id": null,
+      "website_original_status": null,
+      "status": "not_started_Runner_VM_bridge_gate_blocked",
+      "next_step": "separate free Runner repair and re-freeze; verify accessible configured credential/current account balance/model before new paid experiment"
+    }
+  ],
+  "new_calls": 0,
+  "new_cost_CNY": "0",
+  "old_ledger_or_unknown_reservations_changed": false,
+  "new_budget_book": false,
+  "Smoke_reused": true,
+  "new_Smoke_started": false,
+  "new_candidate_builds": 0,
+  "source_modified": false,
+  "Runner_modified": false,
+  "old_WSL_Desktop_or_backup_changed": false,
+  "Windows_restart": false,
+  "final_version_confirmed": false,
+  "expand_other22": false,
+  "repair_task": {
+    "path": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-vm-3round-20261024T151824Z\\reports\\Runner新VM接线修复任务.md",
+    "bytes": 4163,
+    "sha256": "3fee13ca90842cdb94af0bfc1594e358f9b9a211734d6278288653f0f1e8dd8c"
+  },
+  "independent_agent_checks": [
+    "ZIP122-source/18-production/12Smoke-evidence verified",
+    "latest fixed8 closeout explains5350 records, no new unsettled",
+    "frozen Runner6 file hashes match42b; v29 old paths distinct"
+  ],
+  "evidence_directory": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-vm-3round-20261024T151824Z"
+}
