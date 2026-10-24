@@ -178,7 +178,7 @@ def capture_environment(capture,profile,output,candidate,is_candidate):
     if not native or any(not Path(p).is_file() or sha(Path(p))!=h for p,h in native.items()):raise ValueError('failure_capture_native_pin_changed')
     identity=dict(origin='candidate' if is_candidate else 'baseline',candidate_hash=candidate or capture.get('candidate_hash'),
         case_id=profile['case_id'],build_id=hashlib.sha256(str(Path(output).resolve()).encode()).hexdigest()[:24],
-        environment=capture['environment'],target=profile['architecture'])
+        environment=capture['environment'],target=profile['architecture'],image=IMAGE)
     if not identity['candidate_hash']:raise ValueError('failure_capture_candidate_identity_missing')
     return dict(EVIDENT_CAPTURE_CODE=str(code),EVIDENT_CAPTURE_TOOLS=str(tools),EVIDENT_CAPTURE_IDENTITY=json.dumps(identity))
 

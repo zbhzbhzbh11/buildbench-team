@@ -1,3 +1,4 @@
+from .tool_history import GuidanceQueue, close_unexecuted, validate_tool_history, record_aborted_transaction
 """Adapted EvidenT analysis → guarded editing → feedback → next attempt loop.
 
 Upstream: zcyyc/EvidenT client.py/server.py, MIT, copyright 2026 EvidenT authors.
@@ -212,8 +213,9 @@ class AutoRepairClient(InvestigationTools):
                 'evidence':self.state.current(tree_hash(self.context.repo))},ensure_ascii=False)}]
             stagnant=0;force_finish=False;observations=set();force_reason=None
             attempt_hash=tree_hash(self.context.repo);empty_search_streak=0;search_guided=False
-            def guide(reason,message,turn):
-                items.append({'role':'user','content':message})
+            guidance=GuidanceQueue()
+            def guide(reason,message,turn,event_id=None):
+                guidance.add(reason,message,turn,event_id)
                 self.events.append({'event':'decision_guidance','reason':reason,'attempt':attempt,'turn':turn,
                                     'candidate_hash':tree_hash(self.context.repo),'message':message})
             for turn in range(self.max_rounds+1):
@@ -225,6 +227,7 @@ class AutoRepairClient(InvestigationTools):
                     guide('analysis_checkpoint',CHECKPOINT_MESSAGE,turn)
                 if force_finish:items.append({'role':'user','content':'No more evidence gathering in this attempt. You must now call finish with an honest summary. Only finish is available; do not repeat an earlier tool call.'})
                 try:
+                    guidance.flush(items,self.events,self.time_budget)
                     response=self.provider.request(items,specs(['finish'] if force_finish else None),self.context.case_id,force='finish' if force_finish else None)
                     calls=parse_response(response)
                 except TimeBudgetExceeded:raise
@@ -240,10 +243,13 @@ class AutoRepairClient(InvestigationTools):
                     self.time_budget.check()
                     self.forced_finish=force_finish
                     if force_finish and c['name']!='finish':result={'success':False,'error':'finish_only_required'}
-                    else:result=self.dispatch(c['name'],c['arguments'])
+                    else:
+                        try:result=self.dispatch(c['name'],c['arguments'])
+                        except Exception as error:
+                            record_aborted_transaction(items,calls,error,self.context.output);raise
                     self.events.append({'call_id':c['call_id'],'tool':c['name'],'result':result})
                     if not force_finish and self.investigation_checkpoint(c['name'],result):
-                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs before requesting host diagnostics; record a specific capability/material/budget gap if stopping.',turn)
+                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs before requesting host diagnostics; record a specific capability/material/budget gap if stopping.',turn,c['call_id'])
                     if c['name']=='search_files' and isinstance(result,dict) and isinstance(result.get('hits'),list):
                         empty_search_streak=0 if result['hits'] else empty_search_streak+1
                     elif isinstance(result,dict) and (result.get('complete') or result.get('changed')):
@@ -256,6 +262,8 @@ class AutoRepairClient(InvestigationTools):
                         built=True;break  # One submitted candidate ends this repair attempt.
                     if result.get('finish') if isinstance(result,dict) else False:finish=True
                     if c['name']=='check_build_result' and isinstance(result,dict) and result.get('status')!='unverified':built=True
+                close_unexecuted(items,calls,'build_ends_round',self.events)
+                guidance.flush(items,self.events,self.time_budget)
                 current=self.state.current(tree_hash(self.context.repo))
                 if current['current_build_status']=='success':status='build_verified';reason='external_build_artifacts_verified';stop=True;break
                 if finish:

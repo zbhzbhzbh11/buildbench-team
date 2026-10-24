@@ -1,3 +1,4 @@
+from .tool_history import GuidanceQueue, close_unexecuted, validate_tool_history, record_aborted_transaction
 """Version 2 behavior within AutoRepairClient's single native repair loop."""
 import json
 import pathlib
@@ -78,8 +79,9 @@ def run_managed(client):
             'round_review':{'last_edits':client.state.history[-6:],'last_feedback':current['feedback'],
                             'hypotheses_are_unconfirmed':True}},ensure_ascii=False)}]
         reminded=False;exhausted=False;empty_searches=0;search_guided=False;observations=set();stagnant=0;force_finish=False
-        def guide(reason,message,turn):
-            items.append({'role':'user','content':message})
+        guidance=GuidanceQueue()
+        def guide(reason,message,turn,event_id=None):
+            guidance.add(reason,message,turn,event_id)
             client.events.append({'event':'decision_guidance','reason':reason,'attempt':attempt,'turn':turn,
                                   'candidate_hash':tree_hash(client.context.repo),'message':message})
         try:
@@ -88,6 +90,7 @@ def run_managed(client):
                 if not force and turn==ANALYSIS_CHECKPOINT_TURN and tree_hash(client.context.repo)==client.round_input_hash:
                     guide('analysis_checkpoint',CHECKPOINT_MESSAGE,turn)
                 if force:items.append({'role':'user','content':'Ordinary tool budget exhausted; only honest finish is allowed.'})
+                guidance.flush(items,client.events,client.time_budget)
                 response=client.provider.request(items,specs(['finish'] if force else None),client.context.case_id,force='finish' if force else None)
                 client.time_budget.check();calls=parse_response(response);items.extend(response['output'])
                 client.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
@@ -95,11 +98,14 @@ def run_managed(client):
                 for call in calls:
                     client.time_budget.check()
                     client.forced_finish=force
-                    result=({'success':False,'error':'finish_only_required'} if force and call['name']!='finish'
-                            else client.dispatch(call['name'],call['arguments']))
+                    try:
+                        result=({'success':False,'error':'finish_only_required'} if force and call['name']!='finish'
+                                else client.dispatch(call['name'],call['arguments']))
+                    except Exception as error:
+                        record_aborted_transaction(items,calls,error,client.context.output);raise
                     client.events.append({'attempt':attempt,'call_id':call['call_id'],'tool':call['name'],'result':result})
                     if not force and client.investigation_checkpoint(call['name'],result):
-                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs first; query host capabilities before requesting retained-step diagnostics. Record a specific capability/material/budget gap if stopping.',turn)
+                        guide('investigation_checkpoint','Name the missing evidence and switch to a concrete acquisition action. Read existing indexed logs first; query host capabilities before requesting retained-step diagnostics. Record a specific capability/material/budget gap if stopping.',turn,call['call_id'])
                     if call['name']=='search_files' and isinstance(result,dict) and isinstance(result.get('hits'),list):
                         empty_searches=0 if result['hits'] else empty_searches+1
                     elif isinstance(result,dict) and (result.get('complete') or result.get('changed')):empty_searches=0
@@ -110,6 +116,8 @@ def run_managed(client):
                     if isinstance(result,dict) and result.get('status')=='candidate_rejected':preflight_failed=True
                     if isinstance(result,dict) and result.get('finish'):finished=True
                     if client.builds>client.attempt_build_start:break
+                close_unexecuted(items,calls,'build_ends_round',client.events)
+                guidance.flush(items,client.events,client.time_budget)
                 if client.builds>client.attempt_build_start:break
                 if finished:
                     current=client.state.current(tree_hash(client.context.repo))

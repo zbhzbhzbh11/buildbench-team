@@ -26,7 +26,7 @@ class FailureSceneTests(unittest.TestCase):
         root=self.root/'buildroot';(root/'src').mkdir(parents=True)
         (root/'src/one.o').write_bytes(b'object')
         (root/'lib').symlink_to('src',target_is_directory=True)
-        step=dict(argv=['ld','one.o'],program='/usr/bin/ld',cwd='/src',root=str(root),kind='link_failure')
+        step=dict(argv=['ld','one.o'],program='/usr/bin/ld',cwd='/src',root=str(root),kind='link_failure',context_complete=True,root_observed=True)
         r=self.f.export_scene(root,self.root/'out',[step],dict(origin='baseline',candidate_hash='a',case_id='c',build_id='b',environment='e',target='amd64'),10000)
         self.assertTrue((self.root/'out/rootfs/src/one.o').is_file())
         self.assertEqual(r['origin'],'baseline')
@@ -34,7 +34,7 @@ class FailureSceneTests(unittest.TestCase):
 
     def test_D28_export_quota_is_not_complete(self):
         root=self.root/'root';root.mkdir();(root/'large').write_bytes(b'X'*100)
-        result=self.f.export_scene(root,self.root/'out',[],dict(origin='candidate'),10)
+        result=self.f.export_scene(root,self.root/'out',[dict(root=str(root),cwd='/',argv=['ld'],program='/usr/bin/ld',context_complete=True,root_observed=True)],dict(origin='candidate'),10)
         self.assertEqual(result['status'],'unavailable')
         self.assertEqual(result['reason'],'scene_quota_exceeded')
 

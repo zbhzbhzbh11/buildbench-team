@@ -122,6 +122,8 @@ class Provider:
     def _response_usage(self,result):return result.get('usage')
     def _native_response(self,result,usage):return result
     def _request(self,items,tools,stage,force=None):
+        from .tool_history import validate_tool_history
+        validate_tool_history(items)
         logical_request_id=uuid.uuid4().hex
         payload=self._payload(items,tools,force)
         raw=json.dumps(payload,ensure_ascii=False).encode('utf-8')
@@ -172,10 +174,31 @@ class Provider:
         raise RuntimeError('unreachable')
 
     def _diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None,response_received=None):
+        # All evidence processing is a non-authoritative side channel.
+        if isinstance(error,urllib.error.HTTPError):
+            try:
+                from .http_error_evidence import scrub
+                error.msg=scrub(str(error.msg),(self.key,))
+            except Exception:error.msg='HTTP error; detail unavailable'
+        try:
+            self._write_diagnostic(ticket,error,logical,case,attempt,started,retry,response,response_received)
+        except Exception:
+            if isinstance(error,urllib.error.HTTPError):
+                try:
+                    from .http_error_evidence import capture_http_error
+                    capture_http_error(error,remaining_seconds=0,redact_values=())
+                except Exception:pass
+
+    def _write_diagnostic(self,ticket,error,logical,case,attempt,started,retry,response=None,response_received=None):
         headers=getattr(error,'headers',None)
         server=(headers.get('x-request-id') or headers.get('request-id')) if headers else None
         if server and not re.fullmatch(r'[A-Za-z0-9_.:-]{1,160}',server):server=None
-        text=str(error).replace(self.key,'[REDACTED]')
+        from .http_error_evidence import scrub
+        if isinstance(error,urllib.error.HTTPError):
+            # Preserve exception identity/type/status while making propagation safe.
+            error.msg=scrub(str(error.msg),(self.key,))
+        server=scrub(server,(self.key,)) if server else None
+        text=scrub(str(error),(self.key,))
         text=re.sub(r'(?i)(authorization|cookie)\s*[:=][^\r\n]*',r'\1: [REDACTED]',text)
         text=re.sub(r'\bsk-[A-Za-z0-9_-]+','[REDACTED]',text)[:400]
         fact={'type':type(error).__name__,'usage':'unknown_reservation_retained' if response is None else 'response_received',
@@ -194,5 +217,10 @@ class Provider:
         fact.update(response_received=received,usage_known=facts['status']=='complete',usage_facts=facts,
                     usage_recorded=row.get('usage') is not None,ledger_status=row.get('status'),
                     stage='response_parsing' if received else 'unknown')
+        fact.update(http_response_received=received or isinstance(error,urllib.error.HTTPError),model_payload_received=received)
+        if isinstance(error,urllib.error.HTTPError):
+            from .http_error_evidence import capture_http_error
+            try:fact['http_evidence']=capture_http_error(error,remaining_seconds=self.time_budget.remaining(),redact_values=(self.key,))
+            except Exception:fact['http_evidence']={'capture_error':'capture_unavailable'}
         try:(self.trace/(ticket+'-error.json')).write_text(json.dumps(fact))
         except OSError:pass  # The original transport/parse exception remains authoritative.

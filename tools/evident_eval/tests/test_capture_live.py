@@ -13,7 +13,7 @@ class CaptureLive(unittest.TestCase):
             script.write_text('''import json,subprocess,types,sys
 from pathlib import Path
 sys.path.insert(0,'/code')
-from tools.evident_eval.failure_scene import install_official_hooks
+from tools.evident_eval.failure_scene import install_official_hooks, sha
 out=Path('/work/out')
 def evaluate(invocation,manifest,workspace):
     with (out/'build.log').open('wb') as log:
@@ -21,7 +21,7 @@ def evaluate(invocation,manifest,workspace):
     return types.SimpleNamespace(build_exit_code=result.returncode)
 cli=types.SimpleNamespace(_evaluate_workspace=evaluate)
 tools=Path(sys.argv[1])
-install_official_hooks(cli,dict(origin='baseline',candidate_hash='fixture-candidate',build_id='fixture-build',environment='fixture-env'),
+install_official_hooks(cli,dict(origin='baseline',candidate_hash='fixture-candidate',build_id='fixture-build',environment='fixture-env',build_entry=dict(path='/usr/bin/build',sha256=sha(Path('/usr/bin/build')))),
     [str(tools/'loader'),'--library-path',str(tools/'lib'),str(tools/'bin/strace')])
 result=cli._evaluate_workspace(types.SimpleNamespace(output_dir=out),
     types.SimpleNamespace(case_id='fixture-capture',build=types.SimpleNamespace(architecture='amd64')),

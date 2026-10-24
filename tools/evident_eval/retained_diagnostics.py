@@ -36,7 +36,11 @@ class RetainedDiagnostics:
             if not step.get('context_complete') or step.get('fd_context')!='null':
                 self.gaps[step_id]=dict(origin=meta['origin'],missing=step.get('missing_context') or ['descriptor_context_not_supported'])
                 continue
-            root=receipt.parent/'rootfs';program=(root/step['program'].lstrip('/')).resolve()
+            root=receipt.parent/'rootfs'
+            from .failure_scene import scene_link_target
+            try:program=scene_link_target(root,root/step['program'].lstrip('/'))
+            except ValueError:
+                self.gaps[step_id]=dict(origin=meta['origin'],missing=['program_material_unavailable']);continue
             expected={'amd64':62,'x86_64':62,'arm64':183,'aarch64':183}.get(meta.get('target'))
             reason=None
             if not program.is_relative_to(root.resolve()) or not program.is_file():reason='program_material_unavailable'
@@ -125,10 +129,13 @@ class RetainedDiagnostics:
         if dirs!={e['path'] for e in meta.get('directories',[])}:return reject('undeclared_input_directory')
         pins=json.loads((self.tools/'pins.json').read_text())
         if any(not Path(p).is_file() or sha(Path(p))!=h for p,h in pins.items()):return reject('tool_identity_mismatch')
-        key=digest(dict(version=2,receipt_sha256=sha(receipt),step=step,tools=pins,image=os.environ['EVIDENT_DIAGNOSTIC_IMAGE'],quota=self.quota,text_limit=16*1024**2,seconds=120))
+        from .failure_scene import stable_scene_identity
+        try:stable=stable_scene_identity(meta,step)
+        except ValueError:return reject('scene_identity_unavailable')
+        key=digest(dict(version=3,scene=stable,tools=pins,image=os.environ['EVIDENT_DIAGNOSTIC_IMAGE'],quota=self.quota,text_limit=16*1024**2,seconds=120))
         cached=self.state['cache'].get(key)
         if cached and Path(cached['log_path']).is_file() and sha(Path(cached['log_path']))==cached['log_sha256']:
-            return dict(cached,cache_hit=True,real_diagnostic_runs=0,cumulative_runs=self.state['runs'])
+            return dict(cached,cache_hit=True,real_diagnostic_runs=0,cumulative_runs=self.state['runs'],observation_receipt=str(receipt),observation_sha256=sha(receipt))
         if self.state['runs']>=2:return reject('diagnostic_limit_reached')
         if remaining<=180:return reject('budget_insufficient')
         used=sum(p.lstat().st_size for p in self.output.rglob('*') if p.is_file() and not p.is_symlink())
@@ -148,6 +155,9 @@ class RetainedDiagnostics:
                     os.chown(path,entry['uid'],entry['gid'],follow_symlinks=False)
                     if not path.is_symlink() and 'mode' in entry:path.chmod(entry['mode'])
             except OSError:return reject('ownership_context_unavailable')
+            scratch=active/'tmp'
+            if scratch.is_symlink() or (scratch.exists() and not scratch.is_dir()):return reject('diagnostic_scratch_unavailable')
+            if not scratch.exists():scratch.mkdir(mode=0o1777);scratch.chmod(0o1777)
             seconds=min(self.max_seconds,remaining-180)-min(15,self.max_seconds/4)-(time.monotonic()-start)
             if seconds<=0:return reject('budget_insufficient')
             command=self.command(active,meta,step)

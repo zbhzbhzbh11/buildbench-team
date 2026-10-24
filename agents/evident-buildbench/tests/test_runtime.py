@@ -25,7 +25,7 @@ class RuntimeTests(unittest.TestCase):
             def request(self, *args, **kwargs):
                 self.calls += 1
                 clock[0] += 50
-                return fixtures.response(fixtures.call('read_log', {'start': self.calls, 'end': self.calls}))
+                return fixtures.response(fixtures.call('read_log', {'start': self.calls, 'end': self.calls}, cid='slow-'+str(self.calls)))
         model = Slow()
         from src.controller import AutoRepairClient
         client = AutoRepairClient(self.ctx, model, time_budget=budget)

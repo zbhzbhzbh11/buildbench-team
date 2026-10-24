@@ -199,6 +199,8 @@ class OfficialProvider(Provider):
         (self.trace/(ticket+'-'+suffix+'.json')).write_text(text+'\n', encoding='utf-8')
 
     def _request(self, items, tools, stage, force=None):
+        from .tool_history import validate_tool_history
+        validate_tool_history(items)
         if not self._lock.acquire(blocking=False):
             raise ValueError('official_request_in_progress')
         try:

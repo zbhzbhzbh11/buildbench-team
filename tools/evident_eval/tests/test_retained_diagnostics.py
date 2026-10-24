@@ -32,7 +32,7 @@ class RetainedTests(unittest.TestCase):
         source=fs/'work/crash.c';source.write_text('int fault(void){volatile int *p=0;return *p;} int main(void){return fault();}\n')
         subprocess.run(['gcc','-O0','-g',str(source),'-o',str(fs/'work/crash')],check=True)
         self.add_binary(fs,'/bin/true')
-        step=dict(argv=['/work/crash'],program='/work/crash',cwd='/work',root=str(fs),kind='test_crash',context_complete=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin','HOME':'/tmp','LANG':'C'})
+        step=dict(argv=['/work/crash'],program='/work/crash',cwd='/work',root=str(fs),kind='test_crash',context_complete=True,root_observed=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin','HOME':'/tmp','LANG':'C'})
         export_scene(fs,self.root/'scene',[step],dict(origin='baseline',candidate_hash='c',case_id='c',build_id='b',environment='e',target='amd64'))
         host=RetainedDiagnostics(self.root/'diagnostics',self.tools,'e')
         host.register(self.root/'scene/diagnostic-scene.json')
@@ -41,6 +41,15 @@ class RetainedTests(unittest.TestCase):
         self.assertEqual(result['reproduction_status'],'reproduced',Path(result['log_path']).read_text())
         self.assertIn('fault',Path(result['log_path']).read_text())
         self.assertTrue(host.request(dict(kind='test_crash',step_id='b:failure-1'),900)['cache_hit'])
+        # A second complete export has different observation identifiers, identical inputs.
+        second_step=dict(step,observed_pid='new-fixture-pid',namespace_id='new-fixture-namespace')
+        second=self.root/'scene-second'
+        export_scene(fs,second,[second_step],dict(origin='baseline',candidate_hash='c',case_id='c',build_id='b2',environment='e',target='amd64'))
+        host.register(second/'diagnostic-scene.json')
+        reused=host.request(dict(kind='test_crash',step_id='b2:failure-1'),900)
+        self.assertTrue(reused['cache_hit'],reused);self.assertEqual(reused['real_diagnostic_runs'],0)
+        self.assertEqual(reused['observation_receipt'],str(second/'diagnostic-scene.json'))
+        self.assertEqual(host.state['runs'],1)
 
     def link_host(self,program='/bin/false',mutable=()):
         fs=self.root/'root';(fs/'work').mkdir(parents=True);(fs/'tmp').mkdir()
@@ -48,7 +57,7 @@ class RetainedTests(unittest.TestCase):
         (fs/'work/input.o').write_bytes(b'original')
         (fs/'work/link.o').symlink_to('input.o')
         step=dict(argv=[program],program=program,cwd='/work',root=str(fs),kind='link_failure',
-            context_complete=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin'},mutable_paths=list(mutable))
+            context_complete=True,root_observed=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin'},mutable_paths=list(mutable))
         export_scene(fs,self.root/'scene',[step],dict(origin='baseline',candidate_hash='c',case_id='c',build_id='b',environment='e',target='amd64'))
         host=RetainedDiagnostics(self.root/'diagnostics',self.tools,'e');host.register(self.root/'scene/diagnostic-scene.json')
         return host
@@ -72,7 +81,7 @@ class RetainedTests(unittest.TestCase):
         self.add_binary(fs,'/usr/bin/ld')
         (fs/'work/object.o').write_text('not a valid object file $')
         step=dict(argv=['/usr/bin/ld','/work/object.o','-o','/work/lib.so'],program='/usr/bin/ld',cwd='/work',root=str(fs),
-            kind='link_failure',context_complete=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin','LANG':'C'},expected_signatures=['file format not recognized'])
+            kind='link_failure',context_complete=True,root_observed=True,fd_context='null',environment_values={'PATH':'/usr/bin:/bin','LANG':'C'},expected_signatures=['file format not recognized'])
         export_scene(fs,self.root/'scene',[step],dict(origin='baseline',candidate_hash='c',case_id='c',build_id='b',environment='e',target='amd64'))
         host=RetainedDiagnostics(self.root/'diagnostics',self.tools,'e');host.register(self.root/'scene/diagnostic-scene.json')
         result=host.request(dict(kind='link_failure',step_id='b:failure-1'),900)

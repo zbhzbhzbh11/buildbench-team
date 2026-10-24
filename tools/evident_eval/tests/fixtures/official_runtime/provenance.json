@@ -1,0 +1,20 @@
+{
+  "image": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+  "source": "/opt/docker-validator/src/build_case",
+  "files": {
+    "build_case/artifacts.py": "590e59680b8b152b22493f8db81380d1282b1b1b4a85945e4b9988af08b7d8ea",
+    "build_case/backends.py": "80c9a4d34f601d103c9f75dc38646b3bc6c6f53c2c19dc26a7ba4ef812bab783",
+    "build_case/cli.py": "f80ef816dabda9597a7ff33ae9cd916e8dcb2ab6b142f8174a66d2722972d9d3",
+    "build_case/deb_artifacts.py": "b3ac42298b34f6cb154a429222eda1db8c0aabbed87198b34ed2c92c529fd4ce",
+    "build_case/diagnostics.py": "7d0c0b546c41b6dc553c3dec5d254eb3bd2307941e9e8b54141c66da3bd9341f",
+    "build_case/manifest.py": "6730a221f0af791a3cdc0ae9268d18fe946c08388807ef31dda33bf86b143678",
+    "build_case/patching.py": "f446afa48e9ba23188e95857952439135d889b888e12d4a3a5359b97fee18a41",
+    "build_case/preflight.py": "22869ae07ca5a3e0c00edf4404d4975ae03f5969f11dac17cb95fdef693bced9",
+    "build_case/result.py": "368a55775dc7dd4301475adf7b0cfc6e1bcb7a450792ab282e289cc5c868f50b",
+    "build_case/runner.py": "b1ab92156d5f7c87f0673d4747bd1dae8959832bf0f6749bfb5696388eb243b2",
+    "build_case/statuses.py": "fdca23d375da49d74e5adad88b8d83be33ed6923873c21982b61cb00b7b13b1d",
+    "build_case/workspace.py": "ac848219903fe499b060c81191a86989d6af28f265530d42668e255260e07bad",
+    "build_case/__init__.py": "ddaca197c5d37b2003ae8df6ed5f67b8169f9b364bb174479b87e55549660aed"
+  },
+  "excluded": "Interpreter bytecode; source-only fixture pinned from stopped official image"
+}
