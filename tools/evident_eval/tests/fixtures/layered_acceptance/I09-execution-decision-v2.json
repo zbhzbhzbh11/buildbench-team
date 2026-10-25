@@ -1,0 +1,11 @@
+{
+  "version": "layered-I09-execution-v2",
+  "comparison_rule": "I09比较规则.json unchanged",
+  "mode_mapping": {"off": "off", "basic": "basic", "detail": "detailed"},
+  "filesystem_payload": "filesystem.c compiled for both arm64 and amd64 using pinned cached system compilers before formal triplets",
+  "shared_driver": "fixed593 ARM64 Python and tar; these roles are not AMD64 payloads",
+  "enosys_gate": "reject any ENOSYS observed in required finite metadata and fixture operations; off cannot observe all kernel syscalls and makes no universal absence claim",
+  "checks": "full artifact SHA and ELF machine/type, all phase exit/signal, full functional outputs, directory and tar semantics; compiler crash always hard failure",
+  "provenance": "controller decisions before formal runs; actual C, ELF, compiler, tool and input bytes pinned before all three modes; raw outputs and full SHA retained",
+  "change_policy": "preserve all failures; new decision version and all affected modes rerun before accepting changed rules"
+}

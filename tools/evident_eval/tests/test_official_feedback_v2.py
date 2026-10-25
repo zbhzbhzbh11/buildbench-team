@@ -54,6 +54,20 @@ class OfficialV2(unittest.TestCase):
         self.assertEqual(suite.model_settings({'repair_protocol':'agent-feedback-v2'})['repair_protocol'],'agent-feedback-v2')
         self.assertEqual(suite.model_settings({})['repair_protocol'],'agent-feedback-v1')
 
+    def test_preflight_and_official_phase_do_not_inherit_model_environment(self):
+        import subprocess,sys
+        original=self.phase;seen=[]
+        def phase(run,command,cwd,env,log,output,timeout):
+            code='import os,json;print(json.dumps({k:k in os.environ for k in ("UNRELATED_CANARY_CREDENTIAL","BB_MODEL_TOKEN_FILE")}))'
+            seen.append(json.loads(subprocess.run([sys.executable,'-B','-c',code],env=env,capture_output=True,text=True,check=True).stdout))
+            return original(run,command,cwd,env,log,output,timeout)
+        self.phase=phase
+        with patch.dict(os.environ,UNRELATED_CANARY_CREDENTIAL='synthetic',BB_MODEL_TOKEN_FILE='/synthetic/key-reference'):
+            result=self.episode(['build_failed','build_failed','success'])
+        self.assertEqual(len(seen),6)
+        self.assertTrue(all(not any(row.values()) for row in seen),seen)
+        self.assertEqual(result['agent_processes_started'],1)
+
     def test_readiness_requires_a_v2_capable_agent_package(self):
         (self.h.run/'agent/src/managed.py').unlink()
         self.assertFalse(suite.feedback_entry_ready(self.h.run,{'repair_protocol':'agent-feedback-v2','repair_rounds':3}))
@@ -75,9 +89,33 @@ class OfficialV2(unittest.TestCase):
         self.assertEqual(len(self.h.builds),2,result);self.assertEqual(len(result['agent']['rounds']),3)
         self.assertEqual([x['round'] for x in result['rounds']],[1,3])
     def test_Q3_real_wait_excludes_only_build(self):
-        self.h.delay=7
+        from tools.evident_eval.outcome_bridge import Receiver
+        from tools.evident_eval.layered_official import Capture
+        import sys,types
+        fixture=pathlib.Path(__file__).parent/'fixtures/official_runtime';sys.path.insert(0,str(fixture));self.addCleanup(sys.path.remove,str(fixture))
+        from build_case.manifest import BuildSettings
+        from build_case.workspace import Workspace
+        original=self.phase;waits=[]
+        def phase(run,command,cwd,env,log,output,timeout):
+            if command[command.index('-m')+1]!='tools.evident_eval.official':return original(run,command,cwd,env,log,output,timeout)
+            binding=json.loads(command[command.index('--phase-identity')+1]);root=pathlib.Path(output).parent
+            build=root/'synthetic-target';build.write_text('#!/bin/sh\nsleep 7\nexit 0\n');build.chmod(0o755)
+            recipe=root/'x.spec';recipe.write_text('#synthetic')
+            identity=dict(build_id=binding['validation_id'],case_id=binding['case_id'],round=binding['round'],candidate_hash=binding['candidate_hash'],environment='e',origin='candidate',build_entry={'path':str(build),'sha256':hashlib.sha256(build.read_bytes()).hexdigest()})
+            receiver=Receiver(identity,pathlib.Path(command[command.index('--phase-file')+1]),binding)
+            try:
+                with patch.dict(os.environ,{'EVIDENT_OUTCOME_SOCKET':str(receiver.path),'EVIDENT_OUTCOME_TOKEN':receiver.token}):capture=Capture(identity,[])
+                case=types.SimpleNamespace(case_id='toy-case',package_type='rpm',build=BuildSettings(recipe,root/'conf',(),'amd64',20,1,'chroot'))
+                actual=capture.run_build(case,root,Workspace(root,root/'fs'),root/'real-target.log',build)
+                capture.sender.close();receiver.thread.join(1)
+                self.assertEqual(actual.exit_code,0);self.assertTrue(receiver.fact['result_known'])
+                waits.append(receiver.wait_seconds)
+            finally:receiver.close()
+            return original(run,command,cwd,env,log,output,timeout)
+        self.phase=phase
         result=self.episode(['success'],seconds=6)
         self.assertEqual(result['agent']['build_status'],'success',result)
+        self.assertGreater(waits[0],6.5);self.assertLess(waits[0],7.2)
     def test_B4_blocked_model_is_killed_and_no_following_worker_starts(self):
         start=time.monotonic();result=self.episode([],mode='hang',seconds=1)
         self.assertLess(time.monotonic()-start,5);self.assertEqual(self.h.builds,[])

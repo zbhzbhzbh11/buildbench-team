@@ -1,0 +1,8 @@
+{
+  "version": "joint-log-fixture-v2",
+  "scope": "test-only original official CLI log preservation and pressure combinations",
+  "I02_I10": {"raw_noise_bytes": 0, "detail_input_min_bytes": 67108864, "retained_detail_limit_bytes": 16777216, "faults": ["observer_unavailable", "receipt_write_failed", "derived_view_failed"]},
+  "L08": {"exit_codes": [0, 7], "trace_modes": ["off", "failure_detail"], "noise_bytes": 269484032, "line_bytes": 65536, "prefix": "unresolvable: synthetic fixture missing dependency\n", "official_status": "unresolvable", "compare": "same-exit complete original log SHA256 strictly equal; no normalization", "required": ["non_UTF8_tail", "tail_error", "official_final_footer", "full_source_SHA256", "complete_source", "bounded_truncated_view", "view_ranges_and_range_SHA256"]},
+  "unchanged": ["official_13_files", "classifier", "argv", "90_second_fixture_deadline", "I07", "formal_case_budgets", "activity_budget", "resource_profile"],
+  "limitation": "Does not establish arbitrary 257MiB pure-noise original CLI classification within 90 seconds. Prior a5/off failures remain failed; small scan diagnostic overlapped a5 on cpuset0,2."
+}

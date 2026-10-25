@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "scope": "trusted offline synthetic fixture required-input contracts, not a proof receipt",
+  "compiler_catalog_sha256": "4d5d96e16dff408e03baafd20ce16e7956b5ac9dcaba1b8b9136174ec832f439",
+  "compiler_inventory_sha256": "b2e2ff23b150cc80e17750090fa0cc498251ab8316e2d3d2e75a7c156896bd1f",
+  "program": "/compiler/usr/bin/x86_64-linux-gnu-ld.bfd",
+  "loader": "/compiler/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+  "library_dirs": [
+    "/compiler/lib/x86_64-linux-gnu",
+    "/compiler/usr/lib/x86_64-linux-gnu"
+  ],
+  "compiler_files": {
+    "/compiler/usr/bin/x86_64-linux-gnu-ld.bfd": {
+      "sha256": "0469756c8e13ac60220dbb2d9695e3c0f90ab9d07e39af87d2b42e333060a5f6",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "bytes": 1359128,
+      "needed": [
+        "libbfd-2.41.90-system.20240115.so",
+        "libctf.so.0",
+        "libjansson.so.4",
+        "libc.so.6"
+      ],
+      "role": "program"
+    },
+    "/compiler/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+      "sha256": "4429fd95e464c79125bef8958ca430fd1a7e5d045e9fe362654a466790ecb600",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "bytes": 232504,
+      "needed": [],
+      "role": "loader"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libbfd-2.41.90-system.20240115.so": {
+      "sha256": "3ef45ec958b18ca9df2f4b2d0c446627d0dcfb6a0ee2b209929e3aefb54de8ba",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libbfd-2.41.90-system.20240115.so",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libbfd-2.41.90-system.20240115.so",
+      "bytes": 1475792,
+      "needed": [
+        "libz.so.1",
+        "libzstd.so.1",
+        "libsframe.so.1",
+        "ld-linux-x86-64.so.2",
+        "libc.so.6"
+      ],
+      "role": "library"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libctf.so.0": {
+      "sha256": "04df788e3045344792fcd20c1bf8ab5d5b9c0c01247e91fba7b28a9d1cbbf2b2",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libctf.so.0",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libctf.so.0.0.0",
+      "bytes": 220384,
+      "needed": [
+        "libbfd-2.41.90-system.20240115.so",
+        "libz.so.1",
+        "libc.so.6"
+      ],
+      "role": "library"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libjansson.so.4": {
+      "sha256": "c49935a4b3ac599064281b1f257576087806d0dad7ec46f353bd983b052c5e26",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libjansson.so.4",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libjansson.so.4.14.0",
+      "bytes": 64008,
+      "needed": [
+        "libc.so.6"
+      ],
+      "role": "library"
+    },
+    "/compiler/lib/x86_64-linux-gnu/libc.so.6": {
+      "sha256": "8255b297418d630d13802f0815c42fd393de92522bee6e528646e0ca3c32eeb1",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/lib/x86_64-linux-gnu/libc.so.6",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/lib/x86_64-linux-gnu/libc.so.6",
+      "bytes": 2104632,
+      "needed": [
+        "ld-linux-x86-64.so.2"
+      ],
+      "role": "library"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libz.so.1": {
+      "sha256": "bf64758997bcf362e878e38c7959102939b0b668d48ff0d23cb49fb7dd23d2ca",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libz.so.1",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libz.so.1.3",
+      "bytes": 121200,
+      "needed": [
+        "libc.so.6"
+      ],
+      "role": "library"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libzstd.so.1": {
+      "sha256": "063f1e8290633599156bcb9f0b3382c5f0bf85e7fa4b3bf28a8027f0c96195f3",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libzstd.so.1",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.5",
+      "bytes": 743576,
+      "needed": [
+        "libc.so.6"
+      ],
+      "role": "library"
+    },
+    "/compiler/usr/lib/x86_64-linux-gnu/libsframe.so.1": {
+      "sha256": "38827cff3576afd4eeee323f202b2e81924fb5c7ab9e93543f1971658abe2888",
+      "source": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libsframe.so.1",
+      "resolved": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64/usr/lib/x86_64-linux-gnu/libsframe.so.1.0.0",
+      "bytes": 35168,
+      "needed": [
+        "libc.so.6"
+      ],
+      "role": "library"
+    }
+  },
+  "input_root": "/opt/buildbench-official10/offline-checks/layered-version-fixtures-20261024/amd64",
+  "input_files": [
+    {
+      "path": "crash-static",
+      "sha256": "fa11c0b626a26a52e3afaee4beede2b6c746dadb6178c0c95ff297e814e4f274",
+      "bytes": 795376,
+      "elf_machine": 62
+    },
+    {
+      "path": "crash.c",
+      "sha256": "f410c401d2e4d53ada5c0ce2c5d6cc23e6b880f1eb532692923c1d4ea5b0fba0",
+      "bytes": 78,
+      "elf_machine": null
+    },
+    {
+      "path": "link-undefined.c",
+      "sha256": "31cf7c142b527607c3e9c728e408c2f935747e5bd8218249fb0023080f603490",
+      "bytes": 75,
+      "elf_machine": null
+    },
+    {
+      "path": "link-undefined.o",
+      "sha256": "7e4662d02db2ed576e006dbb8f7559604d6ad4a2af0c364a31e34d152bb27382",
+      "bytes": 3064,
+      "elf_machine": 62
+    },
+    {
+      "path": "link.rsp",
+      "sha256": "c4ff0f524a6775171d1f3b75d0d8995c9cc606054039101fdfe881d1e4176de4",
+      "bytes": 47,
+      "elf_machine": null
+    }
+  ],
+  "policies": {
+    "static-crash": {
+      "template": "reviewed-static-no-input-v1",
+      "authority_ref": "U0-static-crash-fixture-probe.json:amd64:source-and-compile",
+      "program": "/input/crash-static",
+      "argv": [
+        "/input/crash-static"
+      ],
+      "cwd": "/input",
+      "env": {
+        "LC_ALL": "C",
+        "PATH": "/nonexistent"
+      },
+      "required": {
+        "/input/crash-static": {
+          "sha256": "fa11c0b626a26a52e3afaee4beede2b6c746dadb6178c0c95ff297e814e4f274",
+          "role": "program"
+        },
+        "/input/crash.c": {
+          "sha256": "f410c401d2e4d53ada5c0ce2c5d6cc23e6b880f1eb532692923c1d4ea5b0fba0",
+          "role": "source"
+        }
+      },
+      "response_relations": {},
+      "library_dirs": [],
+      "loader": null
+    },
+    "link-rsp": {
+      "template": "reviewed-ld-object-rsp-v1",
+      "authority_ref": "U0-version-input-fixtures.json:amd64:undefined-object;compiler-fixture-inputs.json",
+      "program": "/compiler/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "argv": [
+        "/compiler/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+        "--inhibit-cache",
+        "--glibc-hwcaps-mask",
+        "",
+        "--library-path",
+        "/compiler/lib/x86_64-linux-gnu:/compiler/usr/lib/x86_64-linux-gnu",
+        "/compiler/usr/bin/x86_64-linux-gnu-ld.bfd",
+        "@/input/link.rsp"
+      ],
+      "cwd": "/input",
+      "env": {
+        "LC_ALL": "C",
+        "PATH": "/nonexistent"
+      },
+      "required": {
+        "/compiler/usr/bin/x86_64-linux-gnu-ld.bfd": {
+          "sha256": "0469756c8e13ac60220dbb2d9695e3c0f90ab9d07e39af87d2b42e333060a5f6",
+          "role": "program"
+        },
+        "/compiler/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+          "sha256": "4429fd95e464c79125bef8958ca430fd1a7e5d045e9fe362654a466790ecb600",
+          "role": "loader"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libbfd-2.41.90-system.20240115.so": {
+          "sha256": "3ef45ec958b18ca9df2f4b2d0c446627d0dcfb6a0ee2b209929e3aefb54de8ba",
+          "role": "library"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libctf.so.0": {
+          "sha256": "04df788e3045344792fcd20c1bf8ab5d5b9c0c01247e91fba7b28a9d1cbbf2b2",
+          "role": "library"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libjansson.so.4": {
+          "sha256": "c49935a4b3ac599064281b1f257576087806d0dad7ec46f353bd983b052c5e26",
+          "role": "library"
+        },
+        "/compiler/lib/x86_64-linux-gnu/libc.so.6": {
+          "sha256": "8255b297418d630d13802f0815c42fd393de92522bee6e528646e0ca3c32eeb1",
+          "role": "library"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libz.so.1": {
+          "sha256": "bf64758997bcf362e878e38c7959102939b0b668d48ff0d23cb49fb7dd23d2ca",
+          "role": "library"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libzstd.so.1": {
+          "sha256": "063f1e8290633599156bcb9f0b3382c5f0bf85e7fa4b3bf28a8027f0c96195f3",
+          "role": "library"
+        },
+        "/compiler/usr/lib/x86_64-linux-gnu/libsframe.so.1": {
+          "sha256": "38827cff3576afd4eeee323f202b2e81924fb5c7ab9e93543f1971658abe2888",
+          "role": "library"
+        },
+        "/input/link-undefined.o": {
+          "sha256": "7e4662d02db2ed576e006dbb8f7559604d6ad4a2af0c364a31e34d152bb27382",
+          "role": "object"
+        },
+        "/input/link-undefined.c": {
+          "sha256": "31cf7c142b527607c3e9c728e408c2f935747e5bd8218249fb0023080f603490",
+          "role": "source"
+        },
+        "/input/link.rsp": {
+          "sha256": "c4ff0f524a6775171d1f3b75d0d8995c9cc606054039101fdfe881d1e4176de4",
+          "role": "response"
+        }
+      },
+      "response_relations": {
+        "/input/link.rsp": [
+          "/input/link-undefined.o"
+        ]
+      },
+      "response_tokens": {
+        "/input/link.rsp": [
+          "/input/link-undefined.o",
+          "-o",
+          "/output/link-result"
+        ]
+      },
+      "library_dirs": [
+        "/compiler/lib/x86_64-linux-gnu",
+        "/compiler/usr/lib/x86_64-linux-gnu"
+      ],
+      "loader": "/compiler/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    }
+  }
+}

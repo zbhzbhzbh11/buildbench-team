@@ -64,16 +64,13 @@ class FeedbackProxyV2(FeedbackProxy):
             event=json.loads(phase.read_text())
             if any(event.get(k)!=packet[k] for k in ('validation_id','case_id','round','candidate_hash')):
                 raise ValueError('stale_phase_event')
-            start,end=event['started'],event.get('ended',time.monotonic())
-            if not all(isinstance(x,(int,float)) and math.isfinite(x) for x in (start,end)) or end<start:
-                raise ValueError('invalid_build_phase_clock')
-            if phase_start is not None and start!=phase_start:raise ValueError('changed_build_phase_start')
-            phase_start=start
-            elapsed=min(end,time.monotonic())-start
-            if (elapsed<accounted and 'ended' not in event) or elapsed>float(self.config.get('build_timeout',0))+1:
+            if event.get('clock')!='target-wait-v1':raise ValueError('untrusted_build_phase_clock')
+            elapsed=event.get('target_wait_seconds')
+            if (type(elapsed) not in (int,float) or not math.isfinite(elapsed) or elapsed<accounted
+                    or elapsed>float(self.config.get('build_timeout',0))+1):
                 raise ValueError('invalid_build_phase_duration')
-            # Publishing an atomic final event can lag its actual end time.
-            # Replace provisional exclusion with exact host start/end elapsed.
+            phase_start='target-wait-v1'
+            # Only receiver-validated cumulative wait is exempt. Never extrapolate.
             self.budget.reconcile_build_wait(elapsed-accounted);accounted=elapsed
         closing_deadline=None
         try:

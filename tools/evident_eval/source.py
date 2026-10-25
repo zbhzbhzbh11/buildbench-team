@@ -18,6 +18,23 @@ def inventory(root):
         if p.is_symlink():result[rel.as_posix()]={'link':os.readlink(p)}
         elif p.is_file():result[rel.as_posix()]={'sha256':sha(p),'executable':bool(p.stat().st_mode&0o111)}
     return result
+
+def exact_inventory(root):
+    """Frozen input tree, including directories and packaging metadata, without following links."""
+    root=pathlib.Path(root)
+    result={}
+    def visit(path):
+        info=path.lstat();name=path.relative_to(root).as_posix()
+        if stat.S_ISLNK(info.st_mode):
+            result[name]={'type':'symlink','target':os.readlink(path)}
+        elif stat.S_ISDIR(info.st_mode):
+            result[name]={'type':'directory','mode':stat.S_IMODE(info.st_mode)}
+            for child in sorted(path.iterdir()):visit(child)
+        elif stat.S_ISREG(info.st_mode):
+            result[name]={'type':'file','mode':stat.S_IMODE(info.st_mode),'sha256':sha(path)}
+        else:raise ValueError('unsupported_frozen_type:'+name)
+    visit(root)
+    return result
 def command(argv,cwd,log):
     p=subprocess.run(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
     pathlib.Path(log).write_bytes(p.stdout)

@@ -9,13 +9,14 @@ import time
 import uuid
 import subprocess
 from .diagnostic_runner import run_bounded
+from .child_environment import child_environment
 
 
-def run_isolated_tree(command,workspace,limits,mounts=(),cancel=lambda:False,container_limits=None):
+def run_isolated_tree(command,workspace,limits,mounts=(),cancel=lambda:False,container_limits=None,*,image=None,docker_host=None):
     """Outer cgroup bounds the whole tree; inner bwrap removes host capabilities."""
-    image=os.environ.get('EVIDENT_DIAGNOSTIC_IMAGE','')
+    image=image or os.environ.get('EVIDENT_DIAGNOSTIC_IMAGE','')
     if not re.fullmatch(r'sha256:[0-9a-f]{64}',image):raise ValueError('pinned_diagnostic_image_required')
-    docker=['docker','--host',os.environ.get('DOCKER_HOST','unix:///run/buildbench-official10/docker.sock')]
+    docker=['docker','--host',docker_host or os.environ.get('DOCKER_HOST','unix:///run/buildbench-official10/docker.sock')]
     name='evident-offline-diag-'+uuid.uuid4().hex
     config=container_limits or dict(memory='8g',pids=512)
     args=[*docker,'run','--rm','--pull=never','--network=none','--privileged',
@@ -27,7 +28,7 @@ def run_isolated_tree(command,workspace,limits,mounts=(),cancel=lambda:False,con
     try:
         result=run_bounded(args,workspace,limits,cancel)
     finally:
-        removed=subprocess.run([*docker,'rm','-f',name],capture_output=True,timeout=8)
+        removed=subprocess.run([*docker,'rm','-f',name],capture_output=True,timeout=8,env=child_environment())
         if removed.returncode and b'No such container' not in removed.stderr:
             raise RuntimeError('diagnostic_container_cleanup_unconfirmed')
     result.update(container_image=image,tree_limits=dict(cpu='2',affinity='0,2',**config),container_name=name)

@@ -1,0 +1,408 @@
+[
+  {
+    "id": "B01",
+    "input": "可信目标分别退出0、7",
+    "requirements": "目标身份匹配；结果准确，正式目标每请求只启动一次"
+  },
+  {
+    "id": "B02",
+    "input": "目标收信号终止，监督器/tracer采用不同退出",
+    "requirements": "信号与目标退出分别准确；不把tracer结果当目标码"
+  },
+  {
+    "id": "B03",
+    "input": "目标可信退出已取得，详细trace缺失/截断/损坏",
+    "requirements": "正式RunOutcome及官方分类与无诊断故障对照一致"
+  },
+  {
+    "id": "B04",
+    "input": "目标结果已知，结果文件写失败/审计抛异常",
+    "requirements": "当次可信内存结果和原异常不被覆盖；另报持久化缺口"
+  },
+  {
+    "id": "B05",
+    "input": "启动前结果通道无法建立",
+    "requirements": "目标启动0次；fail-closed且有原因"
+  },
+  {
+    "id": "B06",
+    "input": "tracer启动前/目标运行后失败，收据不存在",
+    "requirements": "状态有依据；未知不填0，不自动回退或重跑"
+  },
+  {
+    "id": "B07",
+    "input": "请求ID缺失/冲突/重入，PID复用，收据被替换",
+    "requirements": "拒绝错误身份；不串请求、不第二次启动"
+  },
+  {
+    "id": "B08",
+    "input": "partial JSON、未知schema、乱序started/terminal、判定字段字符串/数字/对象",
+    "requirements": "不读出伪终态，不降级覆盖已有终态；非法记录不部分更新状态或输出"
+  },
+  {
+    "id": "B09",
+    "input": "目标超时及用户取消，与诊断错误同时出现",
+    "requirements": "超时/取消保留；清理完成；不计模型超时"
+  },
+  {
+    "id": "B10",
+    "input": "可信成功但没有真实合格制品",
+    "requirements": "仍按官方制品规则失败/待定，不能仅凭退出0报通过"
+  },
+  {
+    "id": "B11",
+    "input": "实际监督器子进程wait到目标退出7，结果文件写失败，但专用结果通道可用；再对照通道/文件同时不可用",
+    "requirements": "真实跨进程传回并由宿主确认后，结果仍为7且只报持久化缺口；仅监督器内部已知而宿主未收到时保持未知；不能用预置内存对象替代传送"
+  },
+  {
+    "id": "B12",
+    "input": "结果通道半帧、断管、接收端提前退出、确认丢失、重复/冲突终态，以及结果与tracer结束乱序；通道退出0而文件退出7，交换到达顺序",
+    "requirements": "帧长度/身份/序号严格校验；一致重复幂等；未解决冲突保留两份原始证据并标outcome_conflict/result_known=false，不沿用先到结果做官方裁决；发送接收有界，无先wait后读死锁，无目标重启或取消延迟"
+  },
+  {
+    "id": "B13",
+    "input": "错误身份/损坏文件/unknown对照真正冲突；退出与信号矛盾、只差接收时间、退出后取消、迟到冲突及请求重入",
+    "requirements": "无效来源拒绝且不污染有效事实；相同事实不同时间不误报；控制取消与终止事实分列；冲突判据与规则哈希固定，迟到冲突禁止后续调度且保留已发生动作，重入不清除冲突、不覆盖原始证据"
+  },
+  {
+    "id": "K01",
+    "input": "海量安装文件操作后才出现链接失败",
+    "requirements": "关键索引保留对应命令、目标终态和必要上下文；不依赖详细trace尾部"
+  },
+  {
+    "id": "K02",
+    "input": "make/包装器连锁失败、grep等正常非零",
+    "requirements": "保留候选与证据关联；不把最后包装器错误直接当根因"
+  },
+  {
+    "id": "K03",
+    "input": "编译器SIGSEGV、真实测试SIGSEGV、未知程序SIGABRT",
+    "requirements": "阶段/角色分开；不统一命名测试崩溃"
+  },
+  {
+    "id": "K04",
+    "input": "嵌套chroot、cwd变化、clone/exec、unfinished/resumed",
+    "requirements": "上下文关联正确；无法证明的namespace/事件间隙显式缺失"
+  },
+  {
+    "id": "K05",
+    "input": "精简模式没有FD或环境完整证明",
+    "requirements": "不得继承旧context_complete=true；禁止不可信重放"
+  },
+  {
+    "id": "K06",
+    "input": "超过6MiB上下文池或64个失败候选",
+    "requirements": "根结果仍在；淘汰/缺失可见；旧context_id不会指到新对象"
+  },
+  {
+    "id": "K07",
+    "input": "超长argv/env、同一事件重复、跨请求同PID",
+    "requirements": "字段/事件去重和出处正确；截断命令不供执行"
+  },
+  {
+    "id": "K08",
+    "input": "采集器退出、阻塞或部分记录，目标继续运行",
+    "requirements": "目标监督/取消有效；不死锁；构建结果独立"
+  },
+  {
+    "id": "K09",
+    "input": "凭据金丝雀位于argv/env/异常及超限边界",
+    "requirements": "所有持久渠道无原值；只保留允许字段和哈希/缺口"
+  },
+  {
+    "id": "K10",
+    "input": "构建日志已有精确错误位置且无新材料",
+    "requirements": "Agent能引用原日志，不强制新增诊断或编造原因"
+  },
+  {
+    "id": "K11",
+    "input": "真实事件源持续产生超限噪声，详细sink配额满/写异常/阻塞后才发生失败",
+    "requirements": "关键上下文更新先于详细裁剪；实际命令和终态仍有正确事件序号/引用；不能由裁剪文件回填或预填假索引；详细队列和内存有界"
+  },
+  {
+    "id": "K12",
+    "input": "关键解析器退出或卡住，详细sink仍可读或两者同时失效",
+    "requirements": "相关上下文明确降级、有缺失计数，不能保留旧complete；目标监督/结果通道/用户取消继续有效，无管道背压死锁、额外启动或隐式回退"
+  },
+  {
+    "id": "L01",
+    "input": "默认16MiB前后边界，至少64MiB合成噪声，末尾退出7",
+    "requirements": "详细文件≤16MiB、头尾/缺口准确；构建结果7和关键失败仍在"
+  },
+  {
+    "id": "L02",
+    "input": "相同输入末尾正常退出0、SIGSEGV、SIGABRT",
+    "requirements": "分别保留真实结果；不以详细trace解析失败改变状态"
+  },
+  {
+    "id": "L03",
+    "input": "长环境和单行大于64KiB、非法编码、半条resumed",
+    "requirements": "内存/读取有界；不执行残缺argv；缺口与字节统计可核对"
+  },
+  {
+    "id": "L04",
+    "input": "尾部环形滚动多次，关键上下文在最前面",
+    "requirements": "不靠尾部单独认定完整；引用仍关联独立上下文或明确不可用"
+  },
+  {
+    "id": "L05",
+    "input": "详细目录磁盘满/权限错误/写异常",
+    "requirements": "B类结果与K类记录未受影响，无错误覆盖和新执行"
+  },
+  {
+    "id": "L06",
+    "input": "输入字节与脱敏后字节不同、丢弃大量文本",
+    "requirements": "input/retained/dropped计数语义一致，无原始敏感数据落盘"
+  },
+  {
+    "id": "L07",
+    "input": "EOF到达但有截断；EOF未到被用户取消",
+    "requirements": "stream_closed、trace_truncated、context_complete分别正确，不能合并成complete=true"
+  },
+  {
+    "id": "L08",
+    "input": "官方原管理日志删除/重建/追加footer、长行非UTF8及超过256MiB；尾部另有错误；目标0/7",
+    "requirements": "源日志不截断且与无观察对照字节/最终分类一致；有界Agent派生视图独立并准确标注区间/缺口/哈希；原始最终字节与视图完整性分开；退出码独立；按官方原样日志裁决rev2执行",
+    "superseded_requirement": {
+      "input": "构建日志在256MiB默认边界及超限；实际输入尾部另有错误；目标分别退出0/7",
+      "requirements": "与16MiB详细配额隔离；前224MiB/尾32MiB及原流缺口、哈希、计数准确，原格式不插伪行；超限明确log_complete=false，可信目标结果仍正确；官方必需日志证据丢失不伪造通过",
+      "status": "superseded_not_passed"
+    },
+    "requirement_revision": {
+      "revision": 2,
+      "path": "官方原样日志接线裁决-20261025.md",
+      "sha256": "7cfba679eb261ff0c1a6edf4ab38770ef7d87d07d6fa457eee4c173747c9a9ca",
+      "basis": "explicit user official-managed log decision"
+    }
+  },
+  {
+    "id": "L09",
+    "input": "分别注入官方源日志IO失败、独立派生视图/审计IO失败、共享收据耗尽/慢写及压缩失败",
+    "requirements": "源失败真实记录；宿主视图故障不改源、不制造SIGPIPE、不阻塞结果/取消；已收可信终态保留未收未知；读取/压缩不扩预算；按官方原样日志裁决rev2执行",
+    "superseded_requirement": {
+      "input": "构建日志磁盘满/权限错误/慢写，或日志与结果收据共享文件系统耗尽；压缩可用/失败",
+      "requirements": "有界消费/降级，不因关闭读取端制造SIGPIPE或拖住目标；宿主已收到的可信终态不丢失，未收到则如实未知；压缩不规避配额、不改变原内容/哈希语义、不延迟取消",
+      "status": "superseded_not_passed"
+    },
+    "requirement_revision": {
+      "revision": 2,
+      "path": "官方原样日志接线裁决-20261025.md",
+      "sha256": "7cfba679eb261ff0c1a6edf4ab38770ef7d87d07d6fa457eee4c173747c9a9ca",
+      "basis": "explicit user official-managed log decision"
+    }
+  },
+  {
+    "id": "S01",
+    "input": "真实合成链接失败，外层finally立即删除工作根",
+    "requirements": "删除前冻结实际输入和程序；清理后现场仍可读取/诊断"
+  },
+  {
+    "id": "S02",
+    "input": "合成崩溃，临时可执行及调试材料随外层清理删除",
+    "requirements": "冻结保留程序/必要材料与哈希；实际gdb栈属于该程序"
+  },
+  {
+    "id": "S03",
+    "input": "构建内部先删对象文件再返回失败",
+    "requirements": "如实记录input_disappeared_before_freeze；不声称完整，不隐式重跑"
+  },
+  {
+    "id": "S04",
+    "input": "相同文件名存在多个根、路径穿越、未知namespace",
+    "requirements": "唯一映射验证；拒绝错误归属；不复制外部文件"
+  },
+  {
+    "id": "S05",
+    "input": "真实虚拟dev/proc/sys、普通源码dev、FIFO/socket/设备",
+    "requirements": "仅按已证实虚拟策略排除；其他特殊节点准确报缺口且不阻塞读"
+  },
+  {
+    "id": "S06",
+    "input": "安全/绝对/越界/循环链接",
+    "requirements": "按进程根解释或拒绝，不读宿主外部材料"
+  },
+  {
+    "id": "S07",
+    "input": "复制后期超时、取消、配额、权限、输入变化",
+    "requirements": "partial清单与字节真实，不能缓存；原清理执行，构建结果保持"
+  },
+  {
+    "id": "S08",
+    "input": "freeze/收据处理抛错，同时原构建返回或抛异常",
+    "requirements": "原结果/原异常不被覆盖，清理仍执行"
+  },
+  {
+    "id": "S09",
+    "input": "用户停止与冻结同时发生",
+    "requirements": "及时结束本请求，无残留容器；不为大复制拖延或补跑"
+  },
+  {
+    "id": "S10",
+    "input": "复制材料齐全但FD/输入归属未证实",
+    "requirements": "snapshot_complete和replay_context_complete分开，能力入口拒绝重放"
+  },
+  {
+    "id": "S11",
+    "input": "失败命令使用对象A，冻结前同路径被覆盖为B；另覆盖删除重建、可执行文件替换及相同size/mtime的变更",
+    "requirements": "当前副本复制成功不等于失败版本确认；保留可取得的两时点依据及changed/unconfirmed状态，必需输入不能确认时replay_context_complete=false；不自动重跑"
+  },
+  {
+    "id": "S12",
+    "input": "失败命令使用@response-file，后续内容/展开输入改变；另有失败边界已固定版本或已证明不可变的对照",
+    "requirements": "响应文件内容和展开关系纳入版本身份；只有可信固定/不变性证据充分才标confirmed；事后单次哈希或相同路径不能制造完整现场"
+  },
+  {
+    "id": "S13",
+    "input": "U0选定可接入的不可变输入或已有步骤边界机制，真实合成链接失败及崩溃程序，经freeze、清理和实际隔离诊断",
+    "requirements": "两条链路均有实际confirmed正例，证明引用覆盖必需程序/输入及响应文件关系；副本哈希/根映射正确且诊断使用该版本；不能mock证明、仅用事后哈希或全返回unavailable；其他上下文仍独立校验"
+  },
+  {
+    "id": "S14",
+    "input": "同一证明机制下，加入可写别名、并发原地写、同路径替换、修改后恢复原内容、响应文件变更或证明缺失；另用只有FD/硬链接/相同mtime的伪证明",
+    "requirements": "证明前提被破坏时如实changed/unconfirmed，不能仅凭前后哈希一致判confirmed；完整重放/缓存拒绝，执行数0；保留只读材料及缺口，正式构建结果不变；不得靠新暂停或改只读权限让测试通过"
+  },
+  {
+    "id": "D01",
+    "input": "有完整链接现场，Agent明确需要输入证据",
+    "requirements": "只重放对应步骤，命令/输入哈希匹配；能力不足不宣称已定位对象/节"
+  },
+  {
+    "id": "D02",
+    "input": "真实合成崩溃，包括编译器角色及旧test_crash别名",
+    "requirements": "实际栈/信号/程序角色正确，不从旧别名推断测试角色；Agent引用对应证据ID；无符号时明确限制"
+  },
+  {
+    "id": "D03",
+    "input": "无现场/partial/未知schema，Agent请求诊断",
+    "requirements": "明确unavailable及缺口；不产生执行或整次构建重跑"
+  },
+  {
+    "id": "D04",
+    "input": "同诊断ID重复、不同参数冲突、缓存复用",
+    "requirements": "重复不重做、冲突拒绝、独立观测引用保留；旧缓存不升级"
+  },
+  {
+    "id": "D05",
+    "input": "预算不足、实际执行累计2次、取消/硬截止",
+    "requirements": "维持既有额度和计时规则；无自动重试、无免计时扩张"
+  },
+  {
+    "id": "D06",
+    "input": "私有诊断改文件、宿主/原现场哈希前后对照",
+    "requirements": "原现场不变；日志/产物总量计入既有共享配额"
+  },
+  {
+    "id": "D07",
+    "input": "实际执行失败、未复现、无栈、仅发现日志",
+    "requirements": "分项报告，不把命令运行过当作诊断有效或源码根因已确定"
+  },
+  {
+    "id": "D08",
+    "input": "材料复制齐全但失败时版本为changed/unconfirmed，或复用的旧现场只有冻结时哈希",
+    "requirements": "只读调查引用可用，但完整重放/缓存命中必须拒绝并说明版本缺口；真实诊断执行数为0，不用后来同名文件冒充失败输入"
+  },
+  {
+    "id": "I01",
+    "input": "真实冻结runner命令构造/resolve→目标监督器→BackendProxy→官方CLI→suite，合成目标",
+    "requirements": "用真实官方代码fixture，不重写近似分类器；目标0/7/信号各状态正确"
+  },
+  {
+    "id": "I02",
+    "input": "I01加默认上限以上噪声；可信目标失败，详细trace不可用",
+    "requirements": "原生suite确实进入原Agent循环，模拟provider收到合法请求；不能只测helper返回码"
+  },
+  {
+    "id": "I03",
+    "input": "I01加可信成功、详细trace丢失、真实合成制品",
+    "requirements": "正式分类及制品规则与无追踪故障对照一致"
+  },
+  {
+    "id": "I04",
+    "input": "失败→版本证明→清理前freeze→外层清理→隔离诊断→Agent引用",
+    "requirements": "每一段实际执行；S13的链接/崩溃正例均留证，材料哈希、命令、栈及引用一致；不以mock版本证明/freeze/gdb冒充"
+  },
+  {
+    "id": "I05",
+    "input": "目标已结束，freeze/诊断/审查继续耗时",
+    "requirements": "仅目标运行等待免计时，后续活动正确扣减；每轮1200秒和纠正额度不变"
+  },
+  {
+    "id": "I06",
+    "input": "事件/详细通道故障+用户取消+请求重入",
+    "requirements": "无额外目标启动、无误关联、无遗留进程/容器，停止状态不是正常失败"
+  },
+  {
+    "id": "I07",
+    "input": "相同原合成进程树与文件密集任务，off/basic/failure_detail三组捕获政策；后两组正式构建同BASIC_FILTER，成功后0诊断",
+    "requirements": "固定环境各5次记录wall/CPU、记录量、峰值内存；不能只报文本限额通过；基础模式wall中位数≤对照1.30倍或差值≤1秒，超出标性能阻断，不扩大正式超时掩盖",
+    "superseded_capture_requirement": {
+      "input": "合成进程树与文件密集任务，追踪关闭/基础模式/详细模式三组",
+      "requirements": "固定环境各5次记录wall/CPU、记录量、峰值内存；不能只报文本限额通过；基础模式wall中位数≤对照1.30倍或差值≤1秒，超出标性能阻断，不扩大正式超时掩盖",
+      "status": "superseded_not_passed",
+      "scope": "continuous full-build detailed metadata strategy"
+    },
+    "capture_policy_revision": {
+      "revision": 3,
+      "path": "失败后定向详细取证裁决-rev3-20261025.md",
+      "sha256": "4c18e48a5e51bb5a789d6c7b6289e9ec000c7051cb2a0b35d565e4346c17b344"
+    }
+  },
+  {
+    "id": "I08",
+    "input": "未知能力与全部适用路径",
+    "requirements": "必需项零跳过；缺strace/gdb/隔离权限标blocked；无真实模型/官方案例/外网尝试"
+  },
+  {
+    "id": "I09",
+    "input": "与实际案例一致的固定镜像、宿主/目标架构、QEMU或兼容层、隔离及追踪工具路径；合成mkdir/symlink/tar、编译/链接、子进程退出与信号，off/basic/failure_detail三组政策对照；正式目标仅基础有限调用与C payload errno覆盖，双目标架构，有限AMD诊断正例与ARM无合同拒绝",
+    "requirements": "按9.6.1运行前冻结的规则比较：确定性输出完整SHA256相等，非确定性输出仅允许列明字段差异且关键语义一致；目标退出/信号严格一致，无新增ENOSYS或编译器崩溃；实际程序角色正确；每个适用架构组合均留镜像/工具/命令、原始哈希、比较规则及结果证据。不能用本机原生fixture替代；材料/权限缺失标blocked，不运行官方十例、不拉镜像或在线安装",
+    "superseded_capture_requirement": {
+      "input": "与实际案例一致的固定镜像、宿主/目标架构、QEMU或兼容层、隔离及追踪工具路径；合成mkdir/symlink/tar、编译/链接、子进程退出与信号，关闭追踪/基础/详细三组对照",
+      "requirements": "按9.6.1运行前冻结的规则比较：确定性输出完整SHA256相等，非确定性输出仅允许列明字段差异且关键语义一致；目标退出/信号严格一致，无新增ENOSYS或编译器崩溃；实际程序角色正确；每个适用架构组合均留镜像/工具/命令、原始哈希、比较规则及结果证据。不能用本机原生fixture替代；材料/权限缺失标blocked，不运行官方十例、不拉镜像或在线安装",
+      "status": "superseded_not_passed",
+      "scope": "continuous full-build detailed metadata strategy"
+    },
+    "capture_policy_revision": {
+      "revision": 3,
+      "path": "失败后定向详细取证裁决-rev3-20261025.md",
+      "sha256": "4c18e48a5e51bb5a789d6c7b6289e9ec000c7051cb2a0b35d565e4346c17b344"
+    }
+  },
+  {
+    "id": "I10",
+    "input": "实际监督器→接收→BackendProxy→官方CLI→suite；默认详细超限、官方源日志或独立视图故障、收据失败；合成目标/模拟provider",
+    "requirements": "分层记录结果送达/持久化，原官方分类器和失败反馈Agent循环实际执行；日志原生命周期保留、结果取消不受派生视图背压，无额外构建；非helper/mock分类器；按官方原样日志裁决rev2执行",
+    "superseded_requirement": {
+      "input": "实际跨进程监督器→结果接收→BackendProxy→官方CLI→suite；叠加默认详细超限、日志写满/写异常及文件收据失败，使用合成目标和模拟provider",
+      "requirements": "可信目标结果送达/未送达两种情况按证据正确分类；已确认的构建失败仍进入原Agent循环；关键分流和结果接收不被日志背压阻塞，无额外目标启动；不能仅mock writer返回值或假分类器",
+      "status": "superseded_not_passed"
+    },
+    "requirement_revision": {
+      "revision": 2,
+      "path": "官方原样日志接线裁决-20261025.md",
+      "sha256": "7cfba679eb261ff0c1a6edf4ab38770ef7d87d07d6fa457eee4c173747c9a9ca",
+      "basis": "explicit user official-managed log decision"
+    }
+  },
+  {
+    "id": "I11",
+    "input": "真实结果通道/收据归并→BackendProxy→官方CLI→suite，注入B12的0/7冲突并交换到达顺序，另测调度前迟到冲突",
+    "requirements": "两种顺序均进入基础设施未知/阻断及outcome_conflict原因；模拟provider调用0次，无自动修复/目标重启；原始终态、冲突及规则引用可追溯，清理完成，不以假分类器替代"
+  },
+  {
+    "id": "I12",
+    "input": "I09比较器输入：只有预先允许的时间/临时路径差异；再注入文件内容、符号/架构、退出码/信号、ENOSYS差异及未列明字段变化",
+    "requirements": "允许差异正例通过；所有关键语义或未列明差异均拒绝；原始产物/哈希保留；不能通配删除错误行、忽略整个二进制或运行后修改规则，规则变更须重新执行受影响三组对照",
+    "superseded_capture_requirement": {
+      "input": "I09比较器输入：只有预先允许的时间/临时路径差异；再注入文件内容、符号/架构、退出码/信号、ENOSYS差异及未列明字段变化",
+      "requirements": "允许差异正例通过；所有关键语义或未列明差异均拒绝；原始产物/哈希保留；不能通配删除错误行、忽略整个二进制或运行后修改规则，规则变更须重新执行受影响三组对照",
+      "status": "superseded_not_passed",
+      "scope": "continuous full-build detailed metadata strategy"
+    },
+    "capture_policy_revision": {
+      "revision": 3,
+      "path": "失败后定向详细取证裁决-rev3-20261025.md",
+      "sha256": "4c18e48a5e51bb5a789d6c7b6289e9ec000c7051cb2a0b35d565e4346c17b344"
+    }
+  }
+]

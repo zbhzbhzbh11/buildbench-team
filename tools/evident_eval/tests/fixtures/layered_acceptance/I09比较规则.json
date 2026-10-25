@@ -1,0 +1,311 @@
+{
+  "architectures": {
+    "amd64": {
+      "compiler_root": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64",
+      "elf_machine": 62,
+      "package_pins": [
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/binutils-common_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "2c3ecf91d370b777ff07dba57cfae43b53422f5ad5e17b0ddf1f4b017918c2eb"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/binutils-x86-64-linux-gnu_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "20aa49e72e03bcfbcf7a1c799b20ff69f509b5281776738fdd726cb571d1f5a9"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/binutils_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "ea6c62a17f436b44152d41c6cd0ec58b72fb9f8d787632a179ff174838538615"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/cpp-13_13.2.0-10ubuntu1_amd64.deb",
+          "sha256": "2405b9889a1b3c5ee4f8c48c5e88dc1703561237b08a315a043c11de2d662b38"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/gcc-13-base_13.2.0-10ubuntu1_amd64.deb",
+          "sha256": "79bd20006c6948559279c62429ff52b2ce5bc2807f019a6a6a332b13e756f8e3"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/gcc-13_13.2.0-10ubuntu1_amd64.deb",
+          "sha256": "c71ac4d261bd6724e7e68f920acc6074a0fd636730d05a05e65b562615c632ae"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libbinutils_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "aa9ac3317bb79ec2004b9f81eaf5b4388ea54a3b201eec98e99f8a15d5c9133c"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libc6-dev_2.38-3ubuntu1_amd64.deb",
+          "sha256": "02e691237631c6a8c0cfee159f160fa4ca9f6743985960dec8290f55f3bef0b4"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libc6_2.38-3ubuntu1_amd64.deb",
+          "sha256": "e3553db59d9ca79c362746da9e74fabfded200667ced888b87185c9b6e1a84ed"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libctf-nobfd0_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "2c88b9d049fdaf6a9a73b1d67a4332cd7a4bc245918dec68fd40fb6b238a1581"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libctf0_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "0aa96e47c21ed0cfd92f6347b49efe7e0e3fbe5f423fb31cdd83922490ed1ae7"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libgcc-13-dev_13.2.0-10ubuntu1_amd64.deb",
+          "sha256": "baa684e71311b14c96eb23940a1e5e1428000f610cf000a058dac89f44754094"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libgcc-s1_13.2.0-10ubuntu1_amd64.deb",
+          "sha256": "59bf170dbc913058c064a5924dcf028c67df91d82c5be854baab7880b072de03"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libgmp-dev_6.3.0+dfsg-2ubuntu6_amd64.deb",
+          "sha256": "ffadf91b116cc2647ef213742ac1cbe80f450af14413c146df6e200f8c3c9a1a"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libgmp10_6.3.0+dfsg-2ubuntu6_amd64.deb",
+          "sha256": "649a5ee5f74f0aa1e1b9c4f169eabbae56a79aa5aac51ef733eb9e18700bd8fc"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libgmpxx4ldbl_6.3.0+dfsg-2ubuntu6_amd64.deb",
+          "sha256": "a50e3c79d72857077ec7602fb2b59dd3fa12ce15ae46c7a9409301311ae212b0"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libisl23_0.26-3build1_amd64.deb",
+          "sha256": "24b1aa0e1772080fd23df7bed10aadcbbe16b3181b77d3a013c14dfaf9848541"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libmpc3_1.3.1-1build1_amd64.deb",
+          "sha256": "34af1193734f40723c7fc03d855d98c107d8b62bd2fa17dae8b09d2369cdd45e"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libmpfr6_4.2.1-1build1_amd64.deb",
+          "sha256": "a25c2f5f123829ab144f31ddb22f4363b7206eb21bf821bfbecca5753ccfc6be"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libsframe1_2.41.90.20240115-1ubuntu1_amd64.deb",
+          "sha256": "9d233e080a9a043482a2169d77c567476b5c79d354f1022c59854cdfd09564b6"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libzstd1_1.5.5+dfsg2-2_amd64.deb",
+          "sha256": "7926bb8267652dd7df2c78c5e7541df6e62dbc10ed2efd4c2b869c75538b2ff1"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/linux-libc-dev_6.6.0-14.14_amd64.deb",
+          "sha256": "abaa95c2afa0cd526c11c21c2009aea70636cfd651722ae5cb4954fa8181abc2"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/zlib1g-dev_1.3.dfsg-3ubuntu1_amd64.deb",
+          "sha256": "a3cfb8a131a4f89a693693cd963010f4869b84bc243f0c1aa9e3055c38fd2084"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/zlib1g_1.3.dfsg-3ubuntu1_amd64.deb",
+          "sha256": "35cfe44912765862374112e83c178c095448f247785772147c42c0c843b67c97"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446/dependencies/ubuntu-noble-amd64/libjansson4_2.14-2build2_amd64.deb",
+          "sha256": "0cf79113f5d193ce9af2be2ff4b2c3b30dd4e55a0b6c47f7d28f6c849ff3aa60"
+        }
+      ]
+    },
+    "arm64": {
+      "compiler_root": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/arm64",
+      "elf_machine": 183,
+      "package_pins": [
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/binutils-aarch64-linux-gnu_2.42-4ubuntu2_arm64.deb",
+          "sha256": "588fb547a21582c0be546db0fb2de4b1edef705dd7069e2dfdd45708b36d9a98"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/binutils-common_2.42-4ubuntu2_arm64.deb",
+          "sha256": "41573b1954447002ab707baacb9b9e1c30a3b78be0165dc14a805e88cb906b74"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/binutils_2.42-4ubuntu2_arm64.deb",
+          "sha256": "c6651ac4cee5b151c21f7c781f3918b233aa5fa4d40404a3304cc6ab557b6729"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/cpp-13-aarch64-linux-gnu_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "8a401ecedafc6d5885f0894b5859db6e7302c10d426f03d4cebcad216fc52c22"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/cpp-13_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "9c38deace3430eb8df3f66d50c7489c5e46b5794853e54e699bd7cd57bb14648"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/gcc-13-aarch64-linux-gnu_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "3df321cf77d877b34bda83e1c1eeb897088b8d808eb11e910b409404f1d698b7"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/gcc-13-base_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "c4fa04db1c4efac96492f5c9beee43a802d66d33b057e6114f51bd667d5e719c"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/gcc-13_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "1377011c27d0a56e511e6773af6ffd9c36822e57be260c350f9196ddc2123e3b"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libbinutils_2.42-4ubuntu2_arm64.deb",
+          "sha256": "f38ec0d006bf89d5b07f6dd2cf0f6206e78c79a04f4d6e41f680cddd75c13108"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libc6-dev_2.39-0ubuntu8_arm64.deb",
+          "sha256": "cf8d2af040044ea5f9205a7a7a3eceabe9bc182fd780a1dac8e849f8eccee1f1"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libc6_2.39-0ubuntu8_arm64.deb",
+          "sha256": "04d7cb73e608b41713b63ef915577f7f5d75e95b1b33174e82e05687fdb6cfaf"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libctf-nobfd0_2.42-4ubuntu2_arm64.deb",
+          "sha256": "b8522683a59e988f2ea5db0fafe9f508780cc4e125e27e9a4f2d24bbcc6b9029"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libctf0_2.42-4ubuntu2_arm64.deb",
+          "sha256": "921f29e63209d1ca4c6b4391132139c567121c6e2ebc2c1de25b25528dc713ea"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libgcc-13-dev_13.2.0-23ubuntu3_arm64.deb",
+          "sha256": "32dd79eedd9e1f551b2deb32211654779aa109124b207e17a29fed3f53889ccc"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libgcc-s1_14-20240330-1ubuntu2_arm64.deb",
+          "sha256": "83f5161b7eda2880012873e9d6d59827dcc87ad22640d981ed4977dfed93e8d4"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libgmp-dev_6.3.0+dfsg-2ubuntu6_arm64.deb",
+          "sha256": "9d30f7d717ee695be04f2c920ad4108da44281e3ebf75dfeb3f789f61c41ff95"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libgmp10_6.3.0+dfsg-2ubuntu6_arm64.deb",
+          "sha256": "8b09803a6318428836ed522f8891edb2a7cf3197433d6aa1bbdedcd07d4124db"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libgmpxx4ldbl_6.3.0+dfsg-2ubuntu6_arm64.deb",
+          "sha256": "65d942c8ba743323fc7c4966bfb0feb55eb4e312fd97a3d0f40530d386fe99b2"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libisl23_0.26-3build1_arm64.deb",
+          "sha256": "a65efa480539f8792960d24a02b7dcffd34c3ef9610660d7953d82ee1e8560f4"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libmpc3_1.3.1-1build1_arm64.deb",
+          "sha256": "cf8e14c8157fefbe33e63c87bd1810e716f4184d950ea620ec17be547aeb614f"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libmpfr6_4.2.1-1build1_arm64.deb",
+          "sha256": "27d4a76723a77bfaa7c8035907bddf5d9c573d36165c476935f88c30e2fddee5"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libsframe1_2.42-4ubuntu2_arm64.deb",
+          "sha256": "566a415cccb36807b88d5339b463cfe9c3c3890bdb6d097fb5d7a172f95f2b97"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libzstd1_1.5.5+dfsg2-2_arm64.deb",
+          "sha256": "a6c2bcacff770685b3ef262943bbb3ce2060b9de83e1698590f5b576d5e7827e"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/linux-libc-dev_6.8.0-20.20_arm64.deb",
+          "sha256": "2ee0d88c45a14355b25d76e4d27cfb4e05242c0c98d509397bcbb6dc5433d45d"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/zlib1g-dev_1.3.dfsg-3.1ubuntu2_arm64.deb",
+          "sha256": "3ca97d064a8f3dbe3fed05b6132ba0890237d26fae16060c1fb8ea22c2a846e9"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/zlib1g_1.3.dfsg-3.1ubuntu2_arm64.deb",
+          "sha256": "66aaebb68401a88b4f70a5f48e1a516b611fdcaae15208d8aee677c556d2cf01"
+        },
+        {
+          "path": "/opt/buildbench-official10/buildbench-local-development-v1/cases/launchpad-noble-amd64-arm64-ectrans-50e45e72102d/dependencies/ubuntu-noble-arm64/libjansson4_2.14-2build2_arm64.deb",
+          "sha256": "a9d513eae76f4efb1c7370413bd21634fcfc0955e103d26af95f298af6c90abd"
+        }
+      ]
+    }
+  },
+  "change_policy": "New rule version and rerun all affected modes; never retroactively change a failing outcome to pass.",
+  "evidence": {
+    "normalized_differences_separate": true,
+    "raw_outputs": true,
+    "raw_sha256": true,
+    "rule_sha256_required": true
+  },
+  "fixtures": {
+    "compile-link-exit": {
+      "artifact_rule": "complete_sha256_equal_within_architecture",
+      "artifacts": [
+        "probe.o",
+        "probe"
+      ],
+      "compile_flags": [
+        "-O0",
+        "-g",
+        "-Wl,--build-id=none",
+        "-ffile-prefix-map=/input=."
+      ],
+      "expected_compiler_exit": 0,
+      "expected_elf_build_id": "absent_explicit_flag",
+      "expected_exit": 7,
+      "expected_signal": null,
+      "source": "int main(void){return 7;}\n",
+      "source_path": "/input/probe.c"
+    },
+    "intentional-crash": {
+      "expected_phase": "test",
+      "expected_role": "test",
+      "expected_signal": 11,
+      "source": "int fault(void){volatile int *p=0;return *p;} int main(void){return fault();}\n",
+      "unexpected_compiler_crash": "reject"
+    },
+    "mkdir-symlink-tar": {
+      "directory_fields": [
+        "relative_path",
+        "type",
+        "mode",
+        "link_target"
+      ],
+      "expected_paths": [
+        "data",
+        "data/dir",
+        "data/dir/input",
+        "data/link"
+      ],
+      "file_rule": "complete_sha256_equal",
+      "payload": "stable-data",
+      "tar_allowed_differences": [
+        "mtime"
+      ],
+      "tar_fields_equal": [
+        "name",
+        "type",
+        "mode",
+        "uid",
+        "gid",
+        "uname",
+        "gname",
+        "linkname",
+        "file_payload_sha256"
+      ],
+      "tar_unknown_members": "reject"
+    }
+  },
+  "image": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+  "modes": [
+    "off",
+    "basic",
+    "detail"
+  ],
+  "rule_id": "layered-I09-v1",
+  "schema_version": 1,
+  "status": "frozen_before_formal_runs",
+  "text": {
+    "allowed_differences": {
+      "resource_report": [
+        "wall_seconds",
+        "cpu_seconds",
+        "peak_rss"
+      ]
+    },
+    "parser": "Python standard json v1 fixed field sets",
+    "semantics_exclusions": "none: exit/signal/error signatures/function output never normalized",
+    "unlisted_fields": "reject"
+  }
+}

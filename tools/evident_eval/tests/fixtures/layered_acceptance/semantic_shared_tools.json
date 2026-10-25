@@ -1,0 +1,30 @@
+{
+  "image": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+  "shared_role": "arm64 driver, chroot dispatcher, shell and tar (including AMD target groups)",
+  "tools": {
+    "/usr/bin/python3": {
+      "resolved": "/usr/bin/python3.12",
+      "sha256": "c86f21d0da9290ece2d7d49a3f7ed52aed59cb029abdf0ea25c79634f6cbe960",
+      "bytes": 7845048,
+      "elf_machine": 183
+    },
+    "/usr/bin/tar": {
+      "resolved": "/usr/bin/tar",
+      "sha256": "241a4105e9efc361cbb54aa314b7449540f85bd1d97637b4db2dae6191033dc5",
+      "bytes": 472600,
+      "elf_machine": 183
+    },
+    "/usr/sbin/chroot": {
+      "resolved": "/usr/sbin/chroot",
+      "sha256": "e7931390729877292b921f5266b24163a9dd07d4c9215907f49fd50cf84c338c",
+      "bytes": 67944,
+      "elf_machine": 183
+    },
+    "/bin/sh": {
+      "resolved": "/usr/bin/dash",
+      "sha256": "c883d9c27228339580994a1d0ea960645368c7d1b960a712bd0c655860c2d0d7",
+      "bytes": 133608,
+      "elf_machine": 183
+    }
+  }
+}

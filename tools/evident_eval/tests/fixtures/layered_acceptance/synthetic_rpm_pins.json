@@ -1,0 +1,19 @@
+{
+  "image": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+  "source_spec": "Name: evident-offline-fixture\nVersion: 1\nRelease: 1\nSummary: Owned offline acceptance payload\nLicense: MIT\nBuildArch: noarch\n%description\nSynthetic evidence fixture; not an official benchmark package.\n%install\nmkdir -p %{buildroot}/usr/share/evident-offline-fixture\nprintf 'synthetic artifact proof\\n' > %{buildroot}/usr/share/evident-offline-fixture/proof\n%files\n/usr/share/evident-offline-fixture/proof\n",
+  "spec_sha256": "367cdafb45918581bfaea78d85dd4ba8cc1b97308e2e9adbad3bd2a4d89fa6af",
+  "artifacts": {
+    "rpm/SRPMS/evident-offline-fixture-1-1.src.rpm": {
+      "path": "/opt/buildbench-official10/offline-checks/T6-synthetic-rpm-a2/rpm/SRPMS/evident-offline-fixture-1-1.src.rpm",
+      "sha256": "cd2148a0cd4c1ab5eaceb7f544d31a9f38b8770cdf737ec23a2dd042304a32d1",
+      "bytes": 6749
+    },
+    "rpm/RPMS/noarch/evident-offline-fixture-1-1.noarch.rpm": {
+      "path": "/opt/buildbench-official10/offline-checks/T6-synthetic-rpm-a2/rpm/RPMS/noarch/evident-offline-fixture-1-1.noarch.rpm",
+      "sha256": "0c76bca6ea06affd077e97d1926560daf5496a98be2aac93c7908a17f65aa499",
+      "bytes": 6307
+    }
+  },
+  "expected_header_architecture": "noarch",
+  "query": "original official rpm -qp"
+}

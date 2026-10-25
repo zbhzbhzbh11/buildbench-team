@@ -1,0 +1,24 @@
+{
+  "version": "I09-failure-detail-v3",
+  "supersedes": "I09-execution-decision-v2.json",
+  "superseded_status": "superseded_not_passed",
+  "original_comparison_rule_sha256": "d17d821bc3d4f1bed288e15b4d667465e871f32a31523b8c4bef171341896a6e",
+  "decision_sha256": "4c18e48a5e51bb5a789d6c7b6289e9ec000c7051cb2a0b35d565e4346c17b344",
+  "modes": ["off", "basic", "failure_detail"],
+  "target_architectures": ["arm64", "amd64"],
+  "shared_tools_architecture": "arm64",
+  "semantic_fields": {
+    "capture_policy": "layered-failure-detail-v3",
+    "coverage": {
+      "off": "C_fixture_explicit_results_and_errno_only",
+      "basic": "C_fixture_checks_plus_observed_BASIC_FILTER_calls",
+      "failure_detail": "basic_formal_capture_plus_explicit_proven_scene_request_only",
+      "unobserved_syscalls": "unknown",
+      "diagnostic_positive_scope": "existing_finite_nativeAMD64_contracts_only",
+      "ARM_without_contract": "unavailable_zero_execution",
+      "observed_ENOSYS": "hard_reject"
+    }
+  },
+  "comparison": "capture_policy_and_coverage_exact_equal_to_frozen_semantic_fields_no_fields_removed;all_original_SHA_ELF_exit_signal_functional_tar_assertions_unchanged",
+  "formal_triplet_diagnostics": "zero_explicit_requests;fresh_failure_to_diagnostic_I04_is_independent_counted_activity"
+}

@@ -153,10 +153,20 @@ class OfficialFeedback(unittest.TestCase):
         self.assertFalse(hasattr(suite,'run_repair_rounds'))
         self.assertFalse((ROOT/'tools/evident_eval/official_rounds.py').exists())
 
-    def test_execute_uses_native_feedback_entry_and_preserves_round_reports(self):
+    def prepare_execute_fixture(self):
+        from tools.evident_eval.source import sha
         config={**self.config,'repair_protocol':'agent-feedback-v1'}
         save(self.run/'run-config.json',config)
         save(self.run/'progress.json',[{'case_id':'toy-case','phase':'prepared'}]);save(self.run/'results.json',[])
+        immutable=(self.run/'agent',self.ws/'input',self.ws/'original-source')
+        files={p.relative_to(self.run).as_posix():sha(p) for tree in immutable for p in tree.rglob('*') if p.is_file()}
+        files.update({'run-config.json':sha(self.run/'run-config.json'),'baseline.log':sha(self.run/'baseline.log')})
+        save(self.run/'freeze.json',dict(files=files,trees={p.relative_to(self.run).as_posix():suite.exact_inventory(p) for p in immutable}))
+        suite.verify_freeze(self.run)
+        suite.verify_prepared_case(self.row)
+
+    def test_execute_uses_native_feedback_entry_and_preserves_round_reports(self):
+        self.prepare_execute_fixture()
         def baseline(run,command,cwd,env,log,output,timeout):
             pathlib.Path(output).mkdir(parents=True);save(pathlib.Path(output)/'feedback.json',self.baseline);return 1
         with patch.object(suite,'check_ready',return_value={'ready':True}), \
@@ -166,6 +176,28 @@ class OfficialFeedback(unittest.TestCase):
             result=suite.execute(self.run)
         self.assertEqual(result['completed_cases'],1);native.assert_called_once()
         self.assertEqual(json.loads((self.run/'results.json').read_text())[0]['agent_processes_started'],1)
+
+    def test_execute_rejects_frozen_or_candidate_mutation_before_any_phase(self):
+        self.prepare_execute_fixture()
+        mutations=((self.run/'agent/src/provider.py','frozen_tree_changed'),
+                   (self.ws/'input/initial-build.log','frozen_tree_changed'),
+                   (self.ws/'work/repo/code','prepared_candidate_changed'))
+        for path,reason in mutations:
+            with self.subTest(path=path):
+                original=path.read_bytes();path.write_bytes(original+b'changed')
+                try:
+                    with patch.object(suite,'check_ready',return_value={'ready':True}), \
+                         patch.object(suite,'phase') as phase,patch.object(suite,'run_feedback_episode') as native:
+                        with self.assertRaisesRegex(ValueError,reason):suite.execute(self.run)
+                    phase.assert_not_called();native.assert_not_called()
+                    self.assertEqual(json.loads((self.run/'results.json').read_text()),[])
+                    self.assertEqual(json.loads((self.run/'progress.json').read_text())[0]['phase'],'prepared')
+                finally:path.write_bytes(original)
+        added=self.run/'agent/src/unfrozen.py';added.write_text('unexpected membership')
+        with patch.object(suite,'check_ready',return_value={'ready':True}),patch.object(suite,'phase') as phase, \
+             patch.object(suite,'run_feedback_episode') as native:
+            with self.assertRaisesRegex(ValueError,'frozen_tree_changed'):suite.execute(self.run)
+        phase.assert_not_called();native.assert_not_called()
 
     def test_previous_outer_protocol_is_rejected_before_any_new_phase(self):
         save(self.run/'run-config.json',self.config)

@@ -37,12 +37,23 @@ class Backend:
         self.results[request['validation_id']]=feedback
         return feedback
 
+    def phase_environment(self):
+        from .child_environment import child_environment
+        env=child_environment(self.env)
+        for key in ('EVIDENT_OFFICIAL_CPUS','EVIDENT_OFFICIAL_CPUSET_CPUS'):
+            if key in self.env:env[key]=self.env[key]
+        official.resource_arguments(env)
+        return env
+
     def diagnostic_service(self):
-        from .retained_diagnostics import RetainedDiagnostics
+        from .layered_diagnostics import LayeredDiagnostics
         capture=self.row['profile'].get('failure_capture')
         if not capture:return None
         if not hasattr(self,'_diagnostics'):
-            self._diagnostics=RetainedDiagnostics(self.workspace.parent/'diagnostics',capture['tools_root'],self.identity['environment_id'])
+            from .trace_strategy import capture_policy,DEFAULT_MODE
+            self._diagnostics=LayeredDiagnostics(self.workspace.parent/'diagnostics',capture['tools_root'],self.identity['environment_id'],
+                diagnostic_image=capture.get('diagnostic_image'),docker_host=self.row['profile'].get('docker_host'),
+                capture_policy=capture_policy(capture.get('trace_mode',DEFAULT_MODE)))
         for feedback in (self.baseline,*self.cache.values()):
             scene=feedback.get('failure_scene')
             if scene and Path(scene).is_file():self._diagnostics.register(scene)
@@ -90,7 +101,7 @@ class Backend:
             service=self.diagnostic_service()
             if service is None:result={'status':'unavailable','reason':'host_diagnostics_not_configured','kinds':[],'steps':[],'real_diagnostic_runs':0}
             elif operation=='diagnostic_capabilities':result=service.capabilities()
-            else:result=service.request(request.get('arguments',{}),max(0,deadline-time.monotonic()),cancel=lambda:bool(self.inactive(request,deadline)))
+            else:result=service.request({**request.get('arguments',{}),'diagnostic_request_id':identifier},max(0,deadline-time.monotonic()),cancel=lambda:bool(self.inactive(request,deadline)))
             self.results[identifier]=result
             return result
         if operation=='dependencies':
@@ -101,7 +112,9 @@ class Backend:
             if not previous or previous.get('candidate_hash')!=candidate:
                 return {'status':'unknown','reason':'candidate_material_unavailable',
                         'requested_candidate_hash':candidate,'evidence_candidate_hash':None,'candidate_hash':candidate}
-            return evidence_tools.existing_diagnostics(previous['log_path'],candidate,previous['candidate_hash'])
+            path=previous.get('agent_log_path')
+            if not path:return {'status':'unknown','reason':'bounded_log_view_unavailable','candidate_hash':candidate}
+            return evidence_tools.existing_diagnostics(path,candidate,previous['candidate_hash'])
         if operation not in ('validate','review'):raise ValueError('invalid_feedback_operation')
         if candidate in self.cache and operation=='validate':
             previous=self.cache[candidate]
@@ -128,7 +141,7 @@ class Backend:
             base+=['--acceptance-manifest',str(root/'acceptance-manifest.json')]
         self.mark({'phase':'candidate_preflight','repair_round':number})
         try:
-            self.phase_runner(self.run,base,self.run/'implementation',self.env,root/'preflight-console.log',preflight,
+            self.phase_runner(self.run,base,self.run/'implementation',self.phase_environment(),root/'preflight-console.log',preflight,
                               min(LIMITS['preflight'],max(.01,deadline-time.monotonic())))
             checked=json.loads((preflight/'preflight.json').read_text())
         except InterruptedError:raise
@@ -163,24 +176,64 @@ class Backend:
             save(root/'capture-config.json',capture);command+=['--capture-config',str(root/'capture-config.json')]
         build_limit=official.verify_profile(self.row['profile'])['build']['timeout_seconds']+240
         started=time.monotonic();event={k:request[k] for k in ('validation_id','case_id','round','candidate_hash')}
-        event.update(started=started)
+        event.update(clock='target-wait-v1',target_wait_seconds=0.)
         phase=self.workspace/'output/feedback/events'/(identifier+'.json');save(phase,event)
+        command+=['--phase-file',str(phase),'--phase-identity',json.dumps({k:request[k] for k in ('validation_id','case_id','round','candidate_hash')}),
+            '--activity-deadline',str(deadline),'--cancel-file',str(self.workspace/'output/feedback/abandoned'/(identifier+'.json'))]
+        receiver=None;child=None;phase_environment=self.phase_environment()
+        if self.row['profile'].get('failure_capture'):
+            from .outcome_bridge import Receiver
+            binding=official.capture_identity(capture,self.row['profile'],output,candidate,True);binding['round']=number
+            receiver,child=Receiver.inherited(binding,phase,event,activity_deadline=deadline)
+            phase_environment=receiver.environment(child,base=phase_environment)
         try:
-            self.phase_runner(self.run,command,self.run/'implementation',self.env,root/'candidate-console.log',output,build_limit)
-            built=json.loads((output/'feedback.json').read_text())
+            self.phase_runner(self.run,command,self.run/'implementation',phase_environment,root/'candidate-console.log',output,build_limit)
+            from .bounded_persistence import read_json
+            built=read_json(output/'feedback.json')
         except InterruptedError:raise
         except (OSError,ValueError,TimeoutError,subprocess.SubprocessError) as error:
             log=root/'build-error.log';log.write_text('Official build infrastructure: '+type(error).__name__)
             built={'status':'environment_error','log_path':str(log),'artifacts':[],'reason':type(error).__name__,'target_build_started':False,
                    'candidate_hash':candidate,'case_id':self.row['case_id']}
         finally:
-            elapsed=time.monotonic()-started;self.excluded+=elapsed
-            save(phase,{**event,'ended':time.monotonic()})
+            if child:child.close()
+            if receiver:receiver.close()
+            try:elapsed=float(json.loads(phase.read_text()).get('target_wait_seconds',0.))
+            except (OSError,ValueError,TypeError):elapsed=0.
+            if not math.isfinite(elapsed) or not 0<=elapsed<=build_limit:elapsed=0.
+            self.excluded+=elapsed
+            save(phase,{**event,'target_wait_seconds':elapsed,'ended':time.monotonic()})
+        if receiver:
+            # The file cannot manufacture a fact absent from the independently bound channel.
+            built.update(target_outcome=receiver.fact,suite_outcome_received=receiver.fact is not None,
+                suite_outcome_gaps=receiver.errors,target_wait_seconds=receiver.wait_seconds)
+            if receiver.fact:built['target_build_started']=receiver.fact['launch_state']=='started'
+            if built.get('official_classification_conflict') is True or built.get('official_receipt_gap')=='official_result_conflict':
+                receiver.reject_official()
+            trusted=receiver.official_result
+            built['suite_official_result_received']=trusted is not None and not receiver.classification_conflict
+            if built['suite_official_result_received']:
+                status=official.result_status(trusted['result'],trusted['diagnostics'],self.row['profile'])
+                built['official_classification']=trusted['result']['status']
+                if status!='success':
+                    built['status']=status
+                    built['log_path']=str(output/'official-output/build.log')
+                elif built.get('status')!='success':built['official_receipt_gap']='success_artifacts_unverified'
+            else:
+                built.update(status='environment_error',official_classification='unknown')
+            if receiver.classification_conflict:
+                built.update(official_classification_conflict=True,official_receipt_gap='official_result_conflict')
         target_started=built.get('target_build_started',True);self.builds+=int(target_started)
         feedback.update(built,target_build_started=target_started)
         if feedback.get('candidate_hash')!=candidate or candidate_hash(self.workspace/'work/repo')!=candidate:
             raise ValueError('official_feedback_identity_mismatch')
-        build_log=Path(feedback['log_path']).read_text(errors='replace') if Path(feedback['log_path']).is_file() else ''
+        from .log_view import sample
+        view=feedback.get('agent_log_path')
+        if not view:
+            observation=sample(feedback['log_path'],root/'execution-view.log',seconds=min(5.,max(0.,deadline+elapsed-time.monotonic())))
+            view=observation.get('view_path');feedback['log_observation']=observation
+        if view:feedback['agent_log_path']=view
+        build_log=Path(view).read_text(errors='replace') if view else ''
         feedback['execution_evidence']=acceptance.execution_evidence(build_log,checked.get('patch_review',{}).get('changes',{}),candidate,feedback['log_path'])
         feedback['preflight_review']=checked.get('patch_review',{'status':'pending'})
         # Preserve completed target facts before the bounded review/cleanup.
@@ -239,7 +292,10 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
     build_timeout=official.verify_profile(row['profile'])['build']['timeout_seconds']+240
     save(channel/'config.json',{'protocol':PROTOCOL,'case_id':row['case_id'],'repair_rounds':config['repair_rounds'],
                               'agent_seconds':config['agent_seconds'],'build_timeout':build_timeout,'limits':LIMITS})
-    initial_log=channel/'initial-build.log';shutil.copyfile(baseline['log_path'],initial_log)
+    from .log_view import sample
+    initial_log=channel/'initial-build.log'
+    initial_observation=sample(baseline['log_path'],initial_log,seconds=5.)
+    if initial_observation.get('status')!='complete':initial_log.write_text('Derived log view unavailable; original official log preserved.\n')
     save(channel/'initial.json',{**baseline,'case_id':row['case_id'],'candidate_hash':candidate_hash(workspace/'work/repo'),'log_path':str(initial_log)})
     backend=Backend(run,row,config,workspace,baseline,env,mark,phase_runner)
     worker_env={**env,'BB_WORKSPACE':str(workspace)}
@@ -279,8 +335,12 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
                     if data['round']!=observed:raise ValueError('invalid_request_round')
                     before=backend.excluded;result=backend.handle(data);deadline+=backend.excluded-before
                     if data['operation'] in ('validate','review','request_diagnostic') and result.get('log_path'):
-                        log_path=Path(result['log_path']);dest=channel/'responses'/(data['validation_id']+'-build.log')
-                        dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(log_path,dest)
+                        from .log_view import sample
+                        dest=channel/'responses'/(data['validation_id']+'-build.log')
+                        log_path=Path(result.get('agent_log_path') or result['log_path'])
+                        dest.parent.mkdir(parents=True,exist_ok=True)
+                        observation=sample(log_path,dest,seconds=min(5.,max(0.,deadline-time.monotonic())))
+                        if observation.get('status')!='complete':dest.write_text('Derived log view unavailable; original official log preserved.\n')
                         result={**result,'log_path':str(dest)}
                     save(channel/'responses'/request.name,{**data,'result':result})
                     mark({'phase':'agent_running','repair_round':observed})

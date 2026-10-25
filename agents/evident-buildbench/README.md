@@ -1,4 +1,4 @@
-# EvidenT Build-Bench 0.1.9-message-scene.1
+# EvidenT Build-Bench 0.1.10-layered.1
 
 ## 官方适配与调查诊断整合
 
@@ -306,3 +306,11 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 在本 Agent 目录执行 `python -B -m unittest discover -s tests -q`。`tests/test_runtime.py` 覆盖累计超时、初始化共享预算、收尾保留修改、阻塞请求、禁止重试以及通过正式模块入口终止阻塞进程。
 
 本地测试不调用真实模型、不运行真实软件包构建；官网 Hosted Smoke 结果单独记录，不与离线通过混同。提交 ZIP 仅包含 agent.yaml、requirements.lock、README.md 与 src，不含测试、凭证、费用账本和案例源码。
+
+## 分层取证 0.1.10-layered.1
+
+宿主配置 `failure_capture.trace_mode` 接受 `off`、`basic`、`failure_detail`，默认 `failure_detail`。该策略与规则哈希进入冻结身份；不接受环境变量覆盖，旧 `detailed` 连续详细策略明确拒绝。`basic` 与 `failure_detail` 的正式构建都只采集有限进程、命令、目录和退出事实；成功后不启动诊断。只有 `failure_detail` 的具名诊断入口允许对证明完整、冻结且隔离的失败现场执行既有模板，仍受两次诊断、活动时间、2GiB现场和既有输出预算限制。
+
+正式目标退出/信号来自独立可信监督器；观察器、视图或收据故障单独记录。不同可信终态保留原始证据并阻断，不选择先到结果。官方原始构建日志由官方CLI管理，Agent使用单独只读派生视图；视图截断或不可读不代表原日志不存在。冻结现场不完整时只读材料和明确缺口，不猜测初始目录、根或完整进程树。
+
+生产重放合同列表仍为空。已验证能力仅是测试中固定的原生AMD64合同；ARM目标语义对照与“无合同拒绝”不构成通用ARM重放支持。历史连续详细模式的超时和丢弃证据保留为未通过。版本戳不表示68项验收、最终完整回归、Hosted Smoke或真实修复已通过；最终同源验收结果由仓库外账本记录。

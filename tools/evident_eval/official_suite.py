@@ -14,7 +14,8 @@ import sys
 import time
 import urllib.parse
 import zipfile
-from .source import sha, save, inventory
+from .source import sha, save, inventory, exact_inventory
+from .child_environment import child_environment
 from . import official
 from .model_config import local_settings, bb_environment, model_credential, stdin_credential, local_chat_ready
 from .official_feedback import run_feedback_episode as _run_feedback_episode
@@ -92,7 +93,7 @@ def model_settings(config):
 
 def agent_environment(run,config,environ=None,token_file=None):
     selected=model_settings(config)
-    env=dict(os.environ if environ is None else environ)
+    env=child_environment(environ)
     for name in tuple(env):
         if name.startswith(('DEEPSEEK_','NOVACODE_','LONGCAT_','BB_MODEL_','EVIDENT_OFFICIAL_CPU')) or name=='EVIDENT_LOCAL_REPAIR_CONTEXT':
             env.pop(name)
@@ -131,6 +132,16 @@ def pending_case(row):
 
 def verify_freeze(run):
     run=Path(run);freeze=json.loads((run/'freeze.json').read_text(encoding='utf-8'))
+    for name,expected in freeze.get('trees',{}).items():
+        try:
+            relative=Path(name)
+            if relative.is_absolute() or '..' in relative.parts:raise ValueError('unsafe_tree')
+            tree=run/relative
+            if any(p.is_symlink() for p in (tree,*tree.parents) if p!=run and run in p.parents):
+                raise ValueError('tree_alias')
+            if exact_inventory(tree)!=expected:raise ValueError('tree_mismatch')
+        except (OSError,ValueError) as error:
+            raise ValueError('frozen_tree_changed:'+name) from error
     for name,digest in freeze['files'].items():
         file=official.inside(run,name)
         if not file.is_file() or sha(file)!=digest:raise ValueError('frozen_file_changed:'+name)
@@ -210,12 +221,13 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
         if len(dscs)!=1:raise ValueError('expected_one_original_dsc')
         with (workspace/'output/extraction.log').open('wb') as log:
             subprocess.run(['dpkg-source','-x',str(dscs[0]),str(workspace/'work/repo')],
-                stdout=log,stderr=subprocess.STDOUT,timeout=300,check=True)
+                stdout=log,stderr=subprocess.STDOUT,timeout=300,check=True,env=child_environment())
         shutil.copytree(workspace/'work/repo',workspace/'original-source',symlinks=True)
         for path in (workspace/'input').rglob('*'):
             if path.is_file():path.chmod(0o444)
         case_rows.append({**row,'order':index,'workspace':str(workspace),'profile':profile,
-                          'initial_tree':inventory(workspace/'work/repo')})
+                          'initial_tree':inventory(workspace/'work/repo'),
+                          'initial_exact_tree':exact_inventory(workspace/'work/repo')})
         if selected['repair_protocol']=='agent-feedback-v2':
             from .acceptance import default_manifest
             initial_hash=hashlib.sha256(json.dumps(case_rows[-1]['initial_tree'],sort_keys=True).encode()).hexdigest()
@@ -239,13 +251,19 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
             for path in base.rglob('*'):
                 if path.is_file() and not path.is_symlink():pins[path.relative_to(run).as_posix()]=sha(path)
     for path in (run/'acceptance').glob('*.json'):pins[path.relative_to(run).as_posix()]=sha(path)
-    save(run/'freeze.json',{'files':pins,'prepared_at':time.strftime('%Y-%m-%dT%H:%M:%S%z')})
+    trees={base.relative_to(run).as_posix():exact_inventory(base)
+           for base in (run/'agent',run/'implementation',
+                        *(Path(row['workspace'])/name for row in case_rows for name in ('input','original-source')))}
+    save(run/'freeze.json',{'files':pins,'trees':trees,'prepared_at':time.strftime('%Y-%m-%dT%H:%M:%S%z')})
     return check_ready(run)
 
 
 def check_ready(run):
     run=Path(run);freeze=verify_freeze(run)
     config=json.loads((run/'run-config.json').read_text(encoding='utf-8'));check_selection(config['cases'])
+    progress={row['case_id']:row for row in json.loads((run/'progress.json').read_text(encoding='utf-8'))} if (run/'progress.json').exists() else {}
+    for row in config['cases']:
+        if progress.get(row['case_id'],{}).get('phase')=='prepared':verify_prepared_case(row)
     selected=model_settings(config)
     if config.get('model_profile_sha256'):
         profile=json.loads((run/'model-profile.json').read_text(encoding='utf-8'))
@@ -306,7 +324,7 @@ def cleanup_phase(output):
         row=json.loads(path.read_text());job=row.get('job','')
         if not re.fullmatch('[a-f0-9]{32}',job) or row.get('docker_host')!=official.SOCKET:
             raise ValueError('invalid_scoped_cleanup_identity')
-        env=dict(os.environ,DOCKER_HOST=official.SOCKET)
+        env=dict(child_environment(),DOCKER_HOST=official.SOCKET)
         ids=subprocess.run(['docker','ps','-q','--filter','label=evident.baseline.official='+job],
                            env=env,capture_output=True,text=True,timeout=10,check=True).stdout.split()
         if ids:subprocess.run(['docker','kill',*ids],env=env,capture_output=True,timeout=10,check=True)
@@ -314,8 +332,10 @@ def cleanup_phase(output):
 
 def phase(run, command, cwd, environment, log, output, timeout):
     started=time.monotonic()
+    from .outcome_bridge import phase_fds
+    inherited=phase_fds(environment)
     with Path(log).open('wb') as stream:
-        process=subprocess.Popen(command,cwd=cwd,env=environment,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+        process=subprocess.Popen(command,cwd=cwd,env=environment,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,pass_fds=inherited)
         try:
             while process.poll() is None:
                 if (run/'STOP').exists():raise InterruptedError('user_stop')
@@ -346,7 +366,8 @@ def _execute(run,config,token_file):
         if not execution_allowed(run,True):break
         if not pending_case(state):continue
         cid=row['case_id'];workspace=Path(row['workspace']);out=workspace.parent
-        if inventory(workspace/'work/repo')!=row['initial_tree']:raise ValueError('prepared_candidate_changed:'+cid)
+        verify_freeze(run)
+        verify_prepared_case(row)
         record={'case_id':cid,'model':config['model'],'official_status':'not_submitted'}
         def mark(value):state['phase']=value;save(run/'progress.json',progress)
         try:
@@ -391,6 +412,15 @@ def _execute(run,config,token_file):
             (run/'STOP').write_text('Interrupted stage preserved; review before resuming.\n')
             raise
     return {'status':'stopped' if (run/'STOP').exists() else 'finished','completed_cases':len(results),'selected_cases':10}
+
+
+def verify_prepared_case(row):
+    tree=Path(row['workspace'])/'work/repo'
+    if 'initial_exact_tree' in row:
+        try:matched=not any(p.is_symlink() for p in (tree,*tree.parents)) and exact_inventory(tree)==row['initial_exact_tree']
+        except (OSError,ValueError):matched=False
+    else:matched=inventory(tree)==row['initial_tree']
+    if not matched:raise ValueError('prepared_candidate_changed:'+row['case_id'])
 
 
 def main():

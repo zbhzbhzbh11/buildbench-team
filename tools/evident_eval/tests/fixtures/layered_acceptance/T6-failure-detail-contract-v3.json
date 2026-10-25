@@ -1,0 +1,36 @@
+{
+  "contract_version": "layered-failure-detail-v3",
+  "modes": ["off", "basic", "failure_detail"],
+  "default_mode": "failure_detail",
+  "legacy_detailed": "reject_superseded_strategy",
+  "formal_capture": {
+    "off": "trusted_supervisor_without_observation",
+    "basic": "existing_BASIC_FILTER",
+    "failure_detail": "existing_BASIC_FILTER"
+  },
+  "post_failure_detail": {
+    "policy": "existing-proven-scene-templates-v1",
+    "enabled_mode": "failure_detail",
+    "trigger": "explicit_existing_Agent_diagnostic_request_after_trusted_failure",
+    "required": ["failure_time_version_proof", "frozen_matching_scene", "existing_finite_host_contract", "private_isolated_copy"],
+    "kinds": ["link_failure", "test_crash"],
+    "positive_scope": "existing_finite_nativeAMD64_contracts_only",
+    "unsupported_ARM": "explicit_unavailable_zero_execution",
+    "basic_scope": "read_existing_basic_facts_and_records_without_new_policy_replay",
+    "other_existing_diagnostic_entries": "unchanged",
+    "max_actual_diagnostics": 2,
+    "activity_budget_and_quotas": "unchanged",
+    "automatic_build_or_diagnostic_retry": false
+  },
+  "enosys_coverage": "observed_BASIC_FILTER_calls_and_explicit_C_fixture_errno_checks_only_unobserved_calls_unknown",
+  "i07": "off_basic_failure_detail_same_success_workload_five_repeats_each_actual_cgroup_and_attach_failure_detail_zero_diagnostics_basic_median_threshold_unchanged_postfailure_diagnostic_time_separate_I04_Dxx",
+  "i09": "ARM_and_AMD_targets_off_basic_failure_detail_all_original_semantic_assertions_and_raw_SHA_unchanged_AMD_finite_diagnostic_positive_ARM_no_contract_negative",
+  "preserve": "old_full_file_memory_detailed_requirements_and_failed_attempts_superseded_not_passed",
+  "requirement_revised_ids": ["I07", "I09", "I12"],
+  "policy_provenance_affected_ids": ["I04", "D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "S13", "S14", "I08"],
+  "same_source_joint_rerun_ids": ["I01", "I02", "I03", "I05", "I06", "I10", "I11"],
+  "channel_stress_requirements_unchanged": "K01-K12_L01-L07_real_synthetic_event_sources_same_default_limits_not_full_file_memory_coverage",
+  "official_original_log": "rev2_unchanged",
+  "acceptance_members": 68,
+  "final_gate": "all_required_new_policy_combinations_same_final_source_zero_skips_no_historical_rebinding"
+}

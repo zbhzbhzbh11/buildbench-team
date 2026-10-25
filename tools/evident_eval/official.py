@@ -15,6 +15,7 @@ import sys
 import time
 import uuid
 from .source import export_worktree, save, sha, inventory
+from .child_environment import child_environment
 
 IMAGE='sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641'
 SCRIPT_SHA256='d2f86f6ab79f07142ca78dd98c22d973db3d95dfd82fed8a0df34b63b5717fef'
@@ -136,6 +137,10 @@ def docker_arguments(arguments, job):
         extra=['-v',os.environ['EVIDENT_CAPTURE_CODE']+':/evident-code:ro',
                '-v',os.environ['EVIDENT_CAPTURE_TOOLS']+':/evident-native:ro',
                '-e','EVIDENT_CAPTURE_IDENTITY='+os.environ['EVIDENT_CAPTURE_IDENTITY'],'--entrypoint','/usr/bin/python3']
+        if os.environ.get('EVIDENT_OUTCOME_ROOT'):
+            extra+=['-v',os.environ['EVIDENT_OUTCOME_ROOT']+':/evident-outcome:ro',
+                '-e','EVIDENT_OUTCOME_SOCKET=/evident-outcome/channel',
+                '-e','EVIDENT_OUTCOME_TOKEN='+os.environ['EVIDENT_OUTCOME_TOKEN']]
         arguments=[*arguments[:index],*extra,arguments[index],'/evident-code/tools/evident_eval/official_capture_entry.py',*arguments[index+1:]]
     return ['run','--pull=never','--network=none','--memory=8g',*resource_arguments(os.environ),
             '--label=evident.baseline.official='+job,*arguments[1:]]
@@ -154,10 +159,13 @@ def execution_environment(profile, output):
     script=directory/'docker'
     script.write_text('#!/usr/bin/python3\nfrom tools.evident_eval.official import run_docker_shim\nrun_docker_shim()\n')
     script.chmod(0o755)
-    env=dict(os.environ)
-    for key in ('EVIDENT_CAPTURE_CODE','EVIDENT_CAPTURE_TOOLS','EVIDENT_CAPTURE_IDENTITY'):env.pop(key,None)
+    env=child_environment()
+    # Only these named resource inputs may cross the runtime boundary.
+    for key in ('EVIDENT_OFFICIAL_CPUS','EVIDENT_OFFICIAL_CPUSET_CPUS'):
+        if key in os.environ:env[key]=os.environ[key]
     if profile.get('cpu_quota') is not None:env['EVIDENT_OFFICIAL_CPUS']=str(profile['cpu_quota'])
     if profile.get('cpuset_cpus') is not None:env['EVIDENT_OFFICIAL_CPUSET_CPUS']=profile['cpuset_cpus']
+    resource_arguments(env)
     env.update(DOCKER_HOST=profile['docker_host'],DOCKER_DEFAULT_PLATFORM='linux/arm64',
         BUILD_CASE_RUNTIME_IMAGE=IMAGE,EVIDENT_REAL_DOCKER=binary,EVIDENT_OFFICIAL_JOB=uuid.uuid4().hex,
         PYTHONPATH=str(Path(__file__).resolve().parents[2]),PATH=str(directory)+os.pathsep+env.get('PATH',''))
@@ -176,11 +184,20 @@ def capture_environment(capture,profile,output,candidate,is_candidate):
         if sha(Path(path))!=digest:raise ValueError('failure_capture_pin_changed')
     native=json.loads((tools/'pins.json').read_text())
     if not native or any(not Path(p).is_file() or sha(Path(p))!=h for p,h in native.items()):raise ValueError('failure_capture_native_pin_changed')
+    identity=capture_identity(capture,profile,output,candidate,is_candidate)
+    return dict(EVIDENT_CAPTURE_CODE=str(code),EVIDENT_CAPTURE_TOOLS=str(tools),EVIDENT_CAPTURE_IDENTITY=json.dumps(identity))
+
+
+def capture_identity(capture,profile,output,candidate,is_candidate):
+    from .trace_strategy import validate_mode,STRATEGY_VERSION,WORKER_POLICY,PARSER_PROTOCOL,DEFAULT_MODE,capture_policy
     identity=dict(origin='candidate' if is_candidate else 'baseline',candidate_hash=candidate or capture.get('candidate_hash'),
         case_id=profile['case_id'],build_id=hashlib.sha256(str(Path(output).resolve()).encode()).hexdigest()[:24],
-        environment=capture['environment'],target=profile['architecture'],image=IMAGE)
+        environment=capture['environment'],target=profile['architecture'],image=IMAGE,
+        trace_mode=validate_mode(capture.get('trace_mode',DEFAULT_MODE)),trace_strategy_version=STRATEGY_VERSION,
+        trace_worker_policy=WORKER_POLICY,trace_parser_protocol=PARSER_PROTOCOL,
+        capture_policy=capture_policy(capture.get('trace_mode',DEFAULT_MODE)))
     if not identity['candidate_hash']:raise ValueError('failure_capture_candidate_identity_missing')
-    return dict(EVIDENT_CAPTURE_CODE=str(code),EVIDENT_CAPTURE_TOOLS=str(tools),EVIDENT_CAPTURE_IDENTITY=json.dumps(identity))
+    return identity
 
 
 def cleanup(environment):
@@ -189,13 +206,20 @@ def cleanup(environment):
     if ids:subprocess.run([environment['EVIDENT_REAL_DOCKER'],'kill',*ids],env=environment,capture_output=True,timeout=10,check=True)
 
 
-def run_logged(command, environment, log, timeout, stderr_log=None):
+def run_logged(command, environment, log, timeout, stderr_log=None, *, bridge=None, activity_deadline=None, cancel_file=None):
     with contextlib.ExitStack() as stack:
         stream=stack.enter_context(Path(log).open('wb'))
         errors=stack.enter_context(Path(stderr_log).open('wb')) if stderr_log else subprocess.STDOUT
         process=subprocess.Popen(command,env=environment,stdout=stream,stderr=errors,start_new_session=True)
         try:
-            try:return {'exit_code':process.wait(timeout=timeout),'timed_out':False}
+            try:
+                end=time.monotonic()+timeout
+                while True:
+                    if cancel_file and Path(cancel_file).exists():raise subprocess.TimeoutExpired(command,timeout)
+                    if time.monotonic()>=end or (activity_deadline is not None and time.monotonic()>=activity_deadline+(bridge.wait_seconds if bridge else 0)):
+                        raise subprocess.TimeoutExpired(command,timeout)
+                    try:return {'exit_code':process.wait(timeout=min(.05,max(.001,end-time.monotonic()))),'timed_out':False}
+                    except subprocess.TimeoutExpired:continue
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid,signal.SIGKILL);process.wait()
                 return {'exit_code':124,'timed_out':True}
@@ -224,7 +248,7 @@ def preflight(profile, output):
     save(output/'receipt.json',receipt);return receipt
 
 
-def validate(profile, output, workspace=None, source_dir=None, timeout=None, prepared_export=None):
+def validate(profile, output, workspace=None, source_dir=None, timeout=None, prepared_export=None, *, phase_file=None, phase_identity=None, activity_deadline=None, cancel_file=None):
     started=time.monotonic();manifest=verify_profile(profile);output=Path(output)
     output.mkdir(parents=True,exist_ok=False)
     save(output/'profile.json',profile)
@@ -270,6 +294,13 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None, pre
              '--worker-mode','isolated-chroot','--input',str(staged),'--output',str(output/'official-output')]
     if profile.get('failure_capture'):
         environment.update(capture_environment(profile['failure_capture'],profile,output,candidate,bool(workspace)))
+        if phase_identity:
+            if phase_identity.get('case_id')!=profile['case_id'] or phase_identity.get('candidate_hash')!=candidate:
+                raise ValueError('phase_build_identity_mismatch')
+            number=phase_identity.get('round')
+            if type(number) is not int or not 1<=number<=3:raise ValueError('phase_build_round')
+            capture_identity=json.loads(environment['EVIDENT_CAPTURE_IDENTITY']);capture_identity['round']=number
+            environment['EVIDENT_CAPTURE_IDENTITY']=json.dumps(capture_identity)
     limit=manifest['build']['timeout_seconds']
     if timeout is not None:
         if timeout<=0:raise ValueError('invalid_build_timeout')
@@ -280,26 +311,73 @@ def validate(profile, output, workspace=None, source_dir=None, timeout=None, pre
          'cpu_quota':os.environ.get('EVIDENT_OFFICIAL_CPUS'),
          'cpuset_cpus':os.environ.get('EVIDENT_OFFICIAL_CPUSET_CPUS'),
          'memory_bytes':8*1024**3,'timeout_seconds':limit,'material_sha256':profile['material_sha256']})
-    execution=run_logged(command,environment,output/'driver.log',remaining)
-    feedback={'case_id':profile['case_id'],'candidate_hash':candidate,'validator':'official_build_case_docker',
-              'target_build_started':True,
-              'status':'timeout' if execution['timed_out'] else 'environment_error','artifacts':[],
-              'exit_code':execution['exit_code'],'official_environment':True,
-              'log_path':str(output/'official-output/build.log'),'elapsed_seconds':round(time.monotonic()-started,3)}
-    if not execution['timed_out']:
-        result=json.loads((output/'official-output/build-result.json').read_text(encoding='utf-8'))
-        diagnostics=json.loads((output/'official-output/build-diagnostics.json').read_text(encoding='utf-8'))
-        feedback['status']=result_status(result,diagnostics,profile)
-        if feedback['status']=='success':
-            for item in result['artifacts']:
-                if item.get('kind')!='binary':continue
-                path=inside(output/'official-output',item['path'])
-                if path.is_symlink() or not path.is_file() or sha(path)!=item['sha256'] or path.stat().st_size!=item['size_bytes']:
-                    raise ValueError('official_artifact_changed')
-                feedback['artifacts'].append({**item,'path':str(path)})
-    scene=output/'official-output/failure-scene/diagnostic-scene.json'
-    if scene.is_file():feedback['failure_scene']=str(scene)
-    verify_profile(profile);save(output/'feedback.json',feedback);return feedback
+    bridge=None;upstream=None
+    if profile.get('failure_capture'):
+        from .outcome_bridge import Receiver,Sender
+        binding=json.loads(environment['EVIDENT_CAPTURE_IDENTITY'])
+        upstream=Sender(binding,inherited=True)
+        bridge=Receiver(binding,phase_file,phase_identity,forward=upstream)
+        environment.update(EVIDENT_OUTCOME_ROOT=bridge.temp.name,EVIDENT_OUTCOME_TOKEN=bridge.token)
+    try:
+        try:
+            options={k:v for k,v in dict(bridge=bridge,activity_deadline=activity_deadline,cancel_file=cancel_file).items() if v is not None}
+            execution=run_logged(command,environment,output/'driver.log',remaining,**options)
+        finally:
+            if bridge:bridge.close()
+        feedback={'case_id':profile['case_id'],'candidate_hash':candidate,'validator':'official_build_case_docker',
+                  'target_build_started':True,
+                  'status':'timeout' if execution['timed_out'] else 'environment_error','artifacts':[],
+                  'exit_code':execution['exit_code'],'official_environment':True,
+                  'log_path':str(output/'official-output/build.log'),'elapsed_seconds':round(time.monotonic()-started,3)}
+        if bridge:
+            feedback['target_outcome']=bridge.fact
+            feedback['target_wait_seconds']=bridge.wait_seconds
+            feedback['outer_outcome_received']=bridge.fact is not None
+            feedback['target_build_started']=bool(bridge.fact and bridge.fact.get('launch_state')=='started')
+            feedback['outcome_bridge_gaps']=bridge.errors
+        if not execution['timed_out']:
+            from .bounded_persistence import read_json
+            from .outcome_bridge import diagnostic_projection
+            result=None;diagnostics=None
+            try:
+                result=read_json(output/'official-output/build-result.json')
+                diagnostics=read_json(output/'official-output/build-diagnostics.json')
+            except (OSError,ValueError,TypeError,KeyError,TimeoutError) as error:
+                feedback.update(status='environment_error',official_classification='unknown',official_receipt_gap=type(error).__name__)
+            if bridge:
+                trusted=bridge.official_result
+                if trusted and not bridge.classification_conflict:
+                    if result is not None and diagnostics is not None and (result!=trusted['result'] or diagnostic_projection(diagnostics)!=trusted['diagnostics']):
+                        bridge.reject_official()
+                        feedback.update(status='environment_error',official_classification='unknown',
+                            official_classification_conflict=True,official_receipt_gap='official_result_conflict');result=diagnostics=None
+                    else:
+                        result=trusted['result'];diagnostics=trusted['diagnostics']
+                        feedback['official_result_received']=True
+                else:result=diagnostics=None
+                if bridge.classification_conflict:
+                    feedback.update(status='environment_error',official_classification='unknown',
+                        official_classification_conflict=True,official_receipt_gap='official_result_conflict')
+            if result is not None and diagnostics is not None:
+                feedback['status']=result_status(result,diagnostics,profile)
+                feedback['official_classification']=result['status']
+            if feedback['status']=='success':
+                for item in result['artifacts']:
+                    if item.get('kind')!='binary':continue
+                    path=inside(output/'official-output',item['path'])
+                    if path.is_symlink() or not path.is_file() or sha(path)!=item['sha256'] or path.stat().st_size!=item['size_bytes']:
+                        raise ValueError('official_artifact_changed')
+                    feedback['artifacts'].append({**item,'path':str(path)})
+        from .log_view import sample
+        budget=min(5.,max(0.,activity_deadline+(bridge.wait_seconds if bridge else 0)-time.monotonic())) if activity_deadline else 5.
+        feedback['log_observation']=sample(output/'official-output/build.log',output/'agent-build-view.log',seconds=budget,
+            cancel=lambda:bool(cancel_file and Path(cancel_file).exists()),final=not execution['timed_out'] and (bridge.cli_finished if bridge else (output/'official-output/build-result.json').is_file()))
+        if feedback['log_observation'].get('view_path'):feedback['agent_log_path']=feedback['log_observation']['view_path']
+        scene=output/'official-output/failure-scene/diagnostic-scene.json'
+        if scene.is_file():feedback['failure_scene']=str(scene)
+        verify_profile(profile);save(output/'feedback.json',feedback);return feedback
+    finally:
+        if upstream:upstream.close()
 
 
 def main():
@@ -308,7 +386,7 @@ def main():
     p.add_argument('--docker-host',default=SOCKET);p.add_argument('--output',type=Path)
     mode=p.add_mutually_exclusive_group(required=True);mode.add_argument('--check',action='store_true');mode.add_argument('--validate',action='store_true')
     source=p.add_mutually_exclusive_group();source.add_argument('--workspace',type=Path);source.add_argument('--source-dir',type=Path)
-    p.add_argument('--timeout',type=int);p.add_argument('--prepared-export',type=Path);p.add_argument('--capture-config',type=Path);a=p.parse_args()
+    p.add_argument('--timeout',type=int);p.add_argument('--prepared-export',type=Path);p.add_argument('--capture-config',type=Path);p.add_argument('--phase-file',type=Path);p.add_argument('--phase-identity');p.add_argument('--activity-deadline',type=float);p.add_argument('--cancel-file',type=Path);a=p.parse_args()
     if a.prepared_export and not (a.validate and a.workspace):p.error('--prepared-export requires --validate --workspace')
     if a.check and (a.workspace or a.source_dir):p.error('--check does not accept source inputs')
     if a.timeout is not None and a.timeout<=0:p.error('--timeout must be positive')
@@ -321,7 +399,7 @@ def main():
     import fcntl
     with (a.bundle.parent/'baseline-official.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        result=preflight(profile,output) if a.check else validate(profile,output,a.workspace,a.source_dir,a.timeout,a.prepared_export)
+        result=preflight(profile,output) if a.check else validate(profile,output,a.workspace,a.source_dir,a.timeout,a.prepared_export,phase_file=a.phase_file,phase_identity=json.loads(a.phase_identity) if a.phase_identity else None,activity_deadline=a.activity_deadline,cancel_file=a.cancel_file)
     print(json.dumps(result,ensure_ascii=False,indent=2))
     return 0 if a.check or result['status']=='success' else 1
 

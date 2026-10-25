@@ -1,0 +1,51 @@
+{
+  "rule_sha256": "d17d821bc3d4f1bed288e15b4d667465e871f32a31523b8c4bef171341896a6e",
+  "decision_sha256": "27166ee22c00362677d79688f6fbb1075cdd721d35bd280063721f9e18184daa",
+  "image": "sha256:593013328b8b8bfb1a399da4b1b0b68ad979fd289fe3373575cc578e06c9b641",
+  "architectures": {
+    "amd64": {
+      "root": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/amd64",
+      "inventory_sha256": "b2e2ff23b150cc80e17750090fa0cc498251ab8316e2d3d2e75a7c156896bd1f",
+      "input_sha256": {
+        "crash.c": "f410c401d2e4d53ada5c0ce2c5d6cc23e6b880f1eb532692923c1d4ea5b0fba0",
+        "filesystem.c": "8f704cba5731b102777776b388e02c6d933366d264ecfc7dfd6b9223024556b4"
+      },
+      "artifacts": {
+        "filesystem": {
+          "path": "/opt/buildbench-official10/offline-checks/T6-I09-payload-v2/amd64/work/filesystem",
+          "sha256": "166aae3f512f7e09e3870de42368dd5153edf0af07b2ca07c3e3c2667606ab05",
+          "bytes": 803424,
+          "elf_machine": 62
+        },
+        "crash": {
+          "path": "/opt/buildbench-official10/offline-checks/T6-I09-payload-v2/amd64/work/crash",
+          "sha256": "fa11c0b626a26a52e3afaee4beede2b6c746dadb6178c0c95ff297e814e4f274",
+          "bytes": 795376,
+          "elf_machine": 62
+        }
+      }
+    },
+    "arm64": {
+      "root": "/opt/buildbench-official10/offline-checks/layered-compiler-fixtures-20261024/arm64",
+      "inventory_sha256": "dfbd263059b5e4e1497d2dd552fb445bb29f09136af2befa1eeeca11942816d9",
+      "input_sha256": {
+        "crash.c": "f410c401d2e4d53ada5c0ce2c5d6cc23e6b880f1eb532692923c1d4ea5b0fba0",
+        "filesystem.c": "8f704cba5731b102777776b388e02c6d933366d264ecfc7dfd6b9223024556b4"
+      },
+      "artifacts": {
+        "filesystem": {
+          "path": "/opt/buildbench-official10/offline-checks/T6-I09-payload-v2/arm64/work/filesystem",
+          "sha256": "b6473a3b4f0d679e36ceb2a2e462d53b67f0957dd5d4e976f690cfc609d4cba4",
+          "bytes": 645224,
+          "elf_machine": 183
+        },
+        "crash": {
+          "path": "/opt/buildbench-official10/offline-checks/T6-I09-payload-v2/arm64/work/crash",
+          "sha256": "fc5d1e434c262df34651a886b2011157f37f59b85d23a2c3b0ea5ec59b7b1170",
+          "bytes": 640632,
+          "elf_machine": 183
+        }
+      }
+    }
+  }
+}
