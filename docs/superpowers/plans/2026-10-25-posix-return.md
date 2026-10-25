@@ -53,21 +53,21 @@ Files: tools/evident_eval/vm_posix_recovery.py; tests/test_vm_posix_recovery.py;
 - [x] Linux creates new audit/output directories, checks oldR1 delivery, quality and clean replay using current functions, captures full source trees and checks native restore. Host stores archives/index/proofs/flatDSC only and verifies all bindings.
 - [x] Real EctransR1 return and Libmceliece2215-link material return tests; original candidate and old receipts unchanged. No full build yet.
 - [x] Relevant Core/Digest host mirror, bridge, worker, source/mode, ledger-no-write and archive regressions; independent code review; fix Important findings before freeze.
-- [ ] Update external Chinese progress; commit/push Runner repair, record exact new SHA and new recovery freeze. Original run remains stopped.
+- [x] Update external Chinese progress; commit/push Runner repair, record exact new SHA and new recovery freeze. Original run remains stopped.
 
 ### Task3: Recover one independent EctransR1 build
 
 Files: no-model recovery orchestration and separate receipt/report outputs; original official inputs/scripts untouched.
 
-- [ ] Fresh identity/resources/idle/locks; freeze minimum disk host20GiB/guest15GiB, hostmem4GiB/guestMemAvailable2GiB, jobs2/inner3600/outer4200. Stage committed helper inventory.
-- [ ] Existing VMBridge executes one originalR1 candidate independent build. Store full check/build stdout/stderr, JSON/events, exits/timings and formal artifacts separately from diagnostics.
-- [ ] Pass: local pass/pending website. Source fail: bound feedback usable for futureR2, no Agent now. Environment/delivery fault: diagnose and preserve, no mechanical full retry.
+- [x] Fresh identity/resources/idle/locks; freeze minimum disk host20GiB/guest15GiB, hostmem4GiB/guestMemAvailable2GiB, jobs2/inner3600/outer4200. Stage committed helper inventory.
+- [x] Existing VMBridge executes one originalR1 candidate independent build. Store full check/build stdout/stderr, JSON/events, exits/timings and formal artifacts separately from diagnostics.
+- [x] Pass: local pass/pending website. Source fail: bound feedback usable for futureR2, no Agent now. Environment/delivery fault: diagnose and preserve, no mechanical full retry.
 
 ### Task4: Pybigwig audit and final report
 
 - [x] Read-only parallel audit of DEB/control/ar/ELF, exactcommands, R1 candidate inclusion, R2 source/log/trajectory and active revert, stop rule. Separate facts/inferences/missing data; no source/model/build changes.
-- [ ] Verify old protected files and canonical ledger SHA unchanged/newmodelcost0; final VM idle; update own handoff namespace and externalprogress, reports and ordinary docs push.
-- [ ] Continue queued RISC-V task only after current recovery terminal; use material preaudit as evidence, separate implementation/freeze and sequential VM mutation/build.
+- [x] Verify old protected files and canonical ledger SHA unchanged/newmodelcost0; final VM idle; update own handoff namespace and externalprogress, reports and ordinary docs push.
+- [x] Continue queued RISC-V task only after current recovery terminal; use material preaudit as evidence, separate implementation/freeze and sequential VM mutation/build.
 
 ## Ledger
 
@@ -79,3 +79,5 @@ Files: no-model recovery orchestration and separate receipt/report outputs; orig
 - Review: four Important archive/recovery findings fixed with RED/GREEN tests (repeated link expansion, completed-delivery gates, explicit quality state, old-cache read-only behavior); operator review found baseline-freeze binding, also fixed with RED/GREEN. No Critical finding.
 - Repair boundaries: preserve default mirrored flow for Core/Digest; new archive-only saved-R1 recovery is explicit. Future linked-source Agent multi-round orchestration is not claimed qualified by this recovery.
 - Preserved diagnostic failures: host tar reads changed Windows access time; stable identity excludes access time and additionally hashes before/after. Working-tree identity and DSC roundtrip identity differ only by existing permitted quilt export metadata and are independently bound. Neither correction changes saved candidate bytes.
+
+- Terminal recovery: check0/build1, Validator1726s/host1775s, nottimedout, CMake fiat path matches exact original log. No normal source build/tests/DEB. Static339 package audit supports dependency-export mismatch, not newly proven Runner failure. FutureR2 rawfeedback available; human static guidance must be labeled. NoAgent/model/website.

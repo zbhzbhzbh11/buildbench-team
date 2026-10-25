@@ -1,0 +1,58 @@
+{
+  "schema": "evident-posix-return-closeout-v1",
+  "at": "2026-10-25T12:51:10.752250+00:00",
+  "runner_commit": "54c7851d418302c9aac436fa6afc7c0b9b779e94",
+  "freeze_sha256": "b16716f060c3394b55271064fc51523f2696de35dbe8bdc920e45090e8893170",
+  "Agent_git": "42b3326893e0652e641293b78d571880548af097",
+  "production_ZIP_SHA": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+  "host_tests": {
+    "total": 224,
+    "passed": 221,
+    "skipped": 3
+  },
+  "guest_tests": {
+    "total": 28,
+    "passed": 27,
+    "skipped": 1
+  },
+  "actual_transfers": {
+    "Ectrans_nodes": 869,
+    "Libmceliece_nodes": 2732,
+    "Libmceliece_links": 2215
+  },
+  "Ectrans": {
+    "candidate": "53483ef3d2b7b54247581793627ee8bb3bab45fde58cbfdfe81796895fd3a339",
+    "check_exit": 0,
+    "build_exit": 1,
+    "validator_seconds": 1726,
+    "acceptance_seconds": 1775.0,
+    "timed_out": false,
+    "dependency_preflight": "339/339",
+    "stage": "CMake generate",
+    "source_artifacts": 3,
+    "binary_artifacts": 0,
+    "first_error": "Imported target fiat non-existent Fortran directory",
+    "matches_exact_original_log": true,
+    "original_round": 1,
+    "new_Agent": false,
+    "R2_started": false,
+    "feedback_usable_for_future_R2": true,
+    "feedback_boundary": "raw candidate feedback is valid; added human package analysis must be labeled if later supplied",
+    "source_normal_compilation": false,
+    "normal_tests": false,
+    "binary_packaging": false
+  },
+  "Pybigwig": {
+    "static_checks_passed": 21,
+    "R1_flag_applied": true,
+    "R1_fixed": false,
+    "R2_correct_input": true,
+    "R2_active_revert": true,
+    "R3_stop_valid": true
+  },
+  "model_calls": 0,
+  "new_model_cost_CNY": "0",
+  "old_ledger_SHA": "473863b87bd25890feea1d1386046c58905d8422d2e16f59fa1c4a740f57ca82",
+  "linked_source_future_Agent_rounds": "not_qualified_by_saved_R1_archive_only_recovery",
+  "RISC_V": "separate queued free task; no historical full Case run"
+}
