@@ -54,6 +54,17 @@ class ScoringTests(unittest.TestCase):
             s = self.score([r, self.f.ended()])
             self.assertEqual(1, s['counts']['Q'], key)
 
+    def test_success_evidence_requires_explicit_expected_hash(self):
+        r=self.f.round()
+        r['checks']['recipe']['evidence']=[{'path':self.f.proof['path']}]
+        self.assertEqual(0,self.score([r])['counts']['L'])
+
+    def test_net_modified_cannot_contradict_original_tree_hash(self):
+        r=self.f.round()
+        r['candidate']['tree_sha256']='2'*64
+        r['build_candidate_sha256']='2'*64
+        self.assertEqual(0,self.score([r])['counts']['L'])
+
     def test_optional_abi_unknown_does_not_deduct(self):
         self.assertEqual(1, self.score([self.f.round()])['counts']['L'])
 
@@ -121,6 +132,75 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(0, s['counts']['L'])
         self.assertEqual(1, s['counts']['Q'])
 
+    def test_malformed_nested_records_pending_instead_of_crashing(self):
+        for key, value in [('checks', []), ('candidate', 'passed'), ('failure', []), ('raw_status', [])]:
+            r = self.f.round()
+            r[key] = value
+            s = self.score([r])
+            self.assertEqual((0,1), (s['counts']['L'], s['counts']['Q']), key)
+            self.assertTrue(s['issues'])
+
+    def test_event_source_changed_after_parse_cannot_score(self):
+        from tools.buildbench_results.snapshot import Snapshot
+        from tools.buildbench_results.scoring import summarize
+        from .helpers import write
+        s = Snapshot(self.f.root/'store')
+        ref = write(self.f.root, 'source.json', {'complete': True})
+        s.json(ref)
+        s.read(self.f.proof)
+        r = self.f.round(_source=ref)
+        write(self.f.root, 'source.json', b'{')
+        s.finish()
+        offline = Snapshot(s.root, frozen_files=s.files)
+        report = summarize(self.f.config, [r], offline)
+        self.assertEqual((0,1), (report['counts']['L'], report['counts']['Q']))
+
+    def test_duplicate_record_from_another_input_does_not_conflict(self):
+        from .helpers import write
+        r = self.f.round()
+        other = {**r, '_source': write(self.f.root, 'copy.json', {'identical_record': True})}
+        s = self.score([r, other])
+        self.assertEqual(1, s['counts']['L'])
+        self.assertEqual(1, len(s['cases'][0]['rounds']))
+
+    def test_conflicting_case_closure_stays_pending(self):
+        ended = self.f.ended()
+        running = {**ended, 'lifecycle': 'running'}
+        s = self.score([self.f.round(status='failed'), ended, running])
+        self.assertEqual((0,1), (s['counts']['F'], s['counts']['Q']))
+
+    def test_failure_on_earlier_selected_candidate_not_hidden_by_later_failure(self):
+        r2 = self.f.round(2, status='failed')
+        r2['previous_candidate_sha256'] = '3'*64
+        s = self.score([self.f.round(), r2, self.f.ended()])
+        self.assertEqual(1, s['counts']['L'])
+        self.assertEqual(1, s['cases'][0]['selected_round'])
+
+    def test_failure_evidence_cannot_override_unknown_success_checks(self):
+        # A claim of compiler failure alongside a passing build is a conflict.
+        r = self.f.round()
+        r['checks']['recipe']['status'] = 'unknown'
+        r['failure'] = {'category':'source_build', 'reason':'compiler_failed', 'evidence':[self.f.proof]}
+        s = self.score([r,self.f.ended()])
+        self.assertEqual((0,1), (s['counts']['F'],s['counts']['Q']))
+
+    def test_local_pending_does_not_deduct_valid_official_success(self):
+        r = self.f.round()
+        r['checks']['recipe']['status'] = 'unknown'
+        s = self.score([r,self.f.official()])
+        self.assertEqual((0,1,1), (s['counts']['L'],s['counts']['Q'],s['counts']['S']))
+
+    def test_historical_candidate_does_not_fill_official_current_agent_numerator(self):
+        r=self.f.round()
+        r['candidate']['origin']='historical_agent'
+        self.assertEqual(0,self.score([r,self.f.official()])['counts']['S'])
+
+    def test_unverifiable_new_correction_keeps_official_pending(self):
+        correction = self.f.official('failed', 'r2', revision=2, supersedes='r1', evidence=[{'path':str(self.f.root/'missing.json'),'sha256':'e'*64}])
+        s = self.score([self.f.round(),self.f.official(),correction])
+        self.assertEqual(0,s['counts']['S'])
+        self.assertEqual('unknown',s['cases'][0]['official_status'])
+
     def test_missing_early_round_cannot_be_skipped(self):
         self.assertEqual(0, self.score([self.f.round(2)])['counts']['L'])
 
@@ -141,3 +221,14 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual((200, 40, 20, 100, 40, 60), tuple(s['counts'][k] for k in ['N','L','F','B','Q','T']))
         self.assertTrue(s['simulation'])
         self.assertEqual('当前进度', s['report_status'])
+        from tools.buildbench_results.reporting import write_summary
+        import csv,json,collections
+        out=write_summary(s,self.f.root/'simulation-report')
+        stored=json.loads((out/'summary.json').read_text(encoding='utf-8'))
+        with (out/'cases.csv').open(encoding='utf-8-sig',newline='') as stream:
+            csv_rows=list(csv.DictReader(stream))
+        self.assertEqual(200,len(csv_rows))
+        self.assertEqual({'L':40,'F':20,'B':100,'Q':40},dict(collections.Counter(r['local_category'] for r in csv_rows)))
+        self.assertEqual(40,stored['counts']['L'])
+        self.assertIn('40/200', (out/'report.md').read_text(encoding='utf-8'))
+        self.assertIn('模拟数据', (out/'report.md').read_text(encoding='utf-8'))

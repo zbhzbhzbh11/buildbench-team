@@ -1,0 +1,11 @@
+{
+  "source_path": "D:/竞赛/build-bench/tmp/local-success-scoring/agent.md",
+  "path": "agent.fe19b62.md",
+  "commit": "fe19b62cb0341daba3ab563355c0ea5de456fbe3",
+  "sha256": "9ed728144637323fd8c0f614526f6de28d28de666ebaf63beb1815020fb868a7",
+  "remote_branch": "origin/feature/local-success-scoring",
+  "checked_date_Asia_Shanghai": "2026-10-26",
+  "remote_head_at_check": "fe19b62cb0341daba3ab563355c0ea5de456fbe3",
+  "main_base": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "scope": "agent.md sections 2, 6, 7.5; offline evidence reporting only"
+}

@@ -11,6 +11,27 @@ OFFICIAL_FAILURES = {'failed', 'unresolvable', 'no_fix', 'agent_error', 'timeout
 OFFICIAL_PENDING = {'queued', 'pending', 'running', 'not_uploaded', 'unknown', 'infrastructure_error'}
 
 
+def _shape_valid(row):
+    if not isinstance(row, dict) or not isinstance(row.get('kind'), str):
+        return False
+    if row['kind'] == 'round':
+        return (isinstance(row.get('checks'), dict) and isinstance(row.get('candidate'), dict)
+                and (row.get('failure') is None or isinstance(row.get('failure'), dict))
+                and isinstance(row.get('raw_status'), str) and type(row.get('round')) is int)
+    if row['kind'] == 'official':
+        return (isinstance(row.get('raw_status'), str) and isinstance(row.get('source_url'), str)
+                and (row.get('supersedes') is None or isinstance(row.get('supersedes'),str)))
+    if row['kind'] == 'case':
+        return isinstance(row.get('lifecycle'),str)
+    if row['kind'] == 'environment':
+        return isinstance(row.get('route_kind'),str) and type(row.get('usable')) is bool
+    return True
+
+
+def _semantic_digest(row):
+    return digest({k:v for k,v in row.items() if k not in {'_source','_sources'}}) if isinstance(row,dict) else digest(row)
+
+
 def _issue(issues, code, event=None, **details):
     item = {'code': code, **details}
     if isinstance(event, dict):
@@ -23,7 +44,8 @@ def _check(row, name, snapshot):
     check = row.get('checks', {}).get(name, {})
     if not isinstance(check, dict) or not snapshot.verify(check.get('evidence')):
         return 'unknown'
-    return check.get('status') if check.get('status') in {'passed', 'failed', 'unknown'} else 'unknown'
+    status=check.get('status')
+    return status if isinstance(status,str) and status in {'passed', 'failed', 'unknown'} else 'unknown'
 
 
 def _round_result(row, snapshot, issues):
@@ -39,9 +61,16 @@ def _round_result(row, snapshot, issues):
     all_passed = all(v == 'passed' for v in checks.values())
     unmodified = build_bound and origin and candidate.get('net_modified') is False and all(checks[k] == 'passed' for k in ('clean_build','recipe','artifacts','required_checks'))
     passed = build_bound and origin and candidate.get('net_modified') is True and all_passed
+    same_original = candidate.get('net_modified') is True and candidate.get('tree_sha256') == row.get('original_tree_sha256')
+    if same_original:
+        _issue(issues, 'net_modified_original_tree_contradiction', row)
+        passed = False
     failure = row.get('failure')
-    trustworthy_failure = isinstance(failure, dict) and failure.get('category') in BLOCKERS | FAILURES and snapshot.verify(failure.get('evidence'))
-    if passed and trustworthy_failure:
+    trustworthy_failure = isinstance(failure, dict) and isinstance(failure.get('category'),str) and failure.get('category') in BLOCKERS | FAILURES and snapshot.verify(failure.get('evidence'))
+    failure_check = {'source_build':'clean_build','source_test':'recipe','artifact':'artifacts','policy':'policy'}
+    contradicts = trustworthy_failure and checks.get(failure_check.get(failure['category'])) == 'passed'
+    conflict = (passed and trustworthy_failure) or contradicts
+    if conflict:
         _issue(issues, 'contradictory_local_evidence', row)
         passed = False
         trustworthy_failure = False
@@ -49,29 +78,43 @@ def _round_result(row, snapshot, issues):
     if not passed and not unmodified and not trustworthy_failure:
         _issue(issues, 'required_local_evidence_pending', row, missing_checks=missing,
                candidate_origin=candidate.get('origin'), legal_delivery=legal)
-    return {'event': row, 'checks': checks, 'legal': legal, 'passed': passed,
+    selection_pass = (build_bound and origin and not same_original and not conflict
+                      and type(candidate.get('net_modified')) is bool
+                      and all(checks[k] == 'passed' for k in CHECKS if k != 'allowed_change')
+                      and (candidate.get('net_modified') is False or checks['allowed_change'] == 'passed'))
+    return {'event': row, 'checks': checks, 'legal': legal, 'passed': passed, 'selection_pass':selection_pass,
             'unmodified': unmodified, 'failure': failure if trustworthy_failure else None}
 
 
 def _official(rows, selected, snapshot, issues):
-    history = sorted({digest(r): r for r in rows}.values(), key=lambda r: (r.get('observed_at',''), r.get('receipt_id',''), digest(r)))
+    history = sorted({digest(r): r for r in rows}.values(), key=lambda r: (str(r.get('observed_at','')), str(r.get('receipt_id','')), digest(r)))
     valid = []
+    unverified = []
     for row in history:
         candidate = selected['event'].get('candidate', {}) if selected else {}
-        if not selected or row.get('candidate_sha256') != candidate.get('tree_sha256') or row.get('dsc_sha256') != candidate.get('dsc_sha256'):
+        same_candidate=row.get('candidate_sha256') == candidate.get('tree_sha256') and row.get('dsc_sha256') == candidate.get('dsc_sha256')
+        if row.get('_unverified'):
+            if same_candidate or row.get('supersedes'):
+                unverified.append(row)
+            continue
+        if not selected or candidate.get('origin') != 'current_agent' or row.get('candidate_sha256') != candidate.get('tree_sha256') or row.get('dsc_sha256') != candidate.get('dsc_sha256'):
             _issue(issues, 'official_candidate_not_selected_or_unbound', row)
+            if row.get('supersedes'):
+                unverified.append(row)
             continue
         parsed = urlparse(row.get('source_url', ''))
         task = row.get('task_id')
         if not isinstance(task, str) or not task or (parsed.scheme, parsed.netloc, parsed.path) != ('https', 'matrix.cstcloud.cn', '/build-bench/development-validation-run.html') or parse_qs(parsed.query).get('run') != [task]:
             _issue(issues, 'official_source_task_mismatch', row)
+            unverified.append(row)
             continue
         if not isinstance(row.get('receipt_id'), str) or not row['receipt_id'] or type(row.get('revision')) is not int or row['revision'] < 1 or not snapshot.verify(row.get('evidence')):
             _issue(issues, 'official_receipt_evidence_pending', row)
+            unverified.append(row)
             continue
         valid.append(row)
     if not valid:
-        return {'status': 'unknown' if rows else 'not_uploaded', 'raw_status': None, 'history': history, 'latest': None}
+        return {'status': 'unknown' if rows else 'not_uploaded', 'raw_status': history[-1].get('raw_status') if history else None, 'history': history, 'latest': None}
     by_id = defaultdict(list)
     for row in valid:
         by_id[row['receipt_id']].append(row)
@@ -96,6 +139,17 @@ def _official(rows, selected, snapshot, issues):
         _issue(issues, 'official_correction_chain_conflict', valid[0])
         return {'status': 'unknown', 'raw_status': None, 'history': history, 'latest': None}
     latest = leaves[0]
+    def potentially_newer(row):
+        parent=row.get('supersedes')
+        if isinstance(parent,str) and parent in by_id:
+            return True
+        try:
+            return timestamp(row.get('observed_at')) >= timestamp(latest['observed_at'])
+        except (ValueError,TypeError):
+            return True
+    if any(potentially_newer(row) for row in unverified):
+        _issue(issues, 'official_newer_observation_unverified', latest)
+        return {'status': 'unknown', 'raw_status': None, 'history': history, 'latest': None}
     raw = latest.get('raw_status')
     status = raw if raw in OFFICIAL_FAILURES | OFFICIAL_PENDING | {'succeeded'} else 'unknown'
     if status == 'unknown':
@@ -110,11 +164,20 @@ def summarize(config, events, snapshot):
     identity = identity_digest(config)
     grouped = defaultdict(list)
     rejected = []
+    local_uncertain=set()
+    rejected_official=defaultdict(list)
     cutoff = timestamp(config['statistics_cutoff'])
-    for row in {digest(e): e for e in events}.values():
+    unique = {}
+    for event in events:
+        key = _semantic_digest(event)
+        if key not in unique:
+            unique[key] = event
+    for row in unique.values():
         code = None
-        if not isinstance(row, dict) or row.get('schema_version') != 'buildbench.result-event.v1' or row.get('kind') not in {'round','case','official','environment'}:
+        if not _shape_valid(row) or row.get('schema_version') != 'buildbench.result-event.v1' or row.get('kind') not in {'round','case','official','environment'}:
             code = 'unknown_event_schema_or_kind'
+        elif row.get('_source') and snapshot.read(row['_source']) is None:
+            code = 'event_source_unstable_or_unavailable'
         elif row.get('experiment_id') != config['experiment_id'] or row.get('identity_sha256') != identity:
             code = 'event_experiment_identity_mismatch'
         elif row.get('case_id') not in scope:
@@ -130,6 +193,14 @@ def summarize(config, events, snapshot):
         if code:
             _issue(issues, code, row)
             rejected.append(row)
+            related=(isinstance(row,dict) and row.get('experiment_id')==config['experiment_id']
+                     and row.get('identity_sha256')==identity and row.get('case_id') in scope
+                     and row.get('source_sha256')==scope[row['case_id']]['source_sha256'])
+            if related and code!='event_after_cutoff':
+                if row.get('kind')=='official':
+                    rejected_official[row['case_id']].append({**row,'_unverified':code})
+                elif row.get('kind') in {'round','case'}:
+                    local_uncertain.add(row['case_id'])
         else:
             grouped[row['case_id']].append(row)
     case_results = []
@@ -137,7 +208,9 @@ def summarize(config, events, snapshot):
         rows = grouped[cid]
         raw_rounds = [r for r in rows if r['kind'] == 'round']
         per_round = defaultdict(list)
-        bad_round = False
+        pending=[p for p in snapshot.unresolved_inputs if cid in p['case_ids']]
+        uncertain_kinds={kind for p in pending for kind in p['kinds']}
+        bad_round = cid in local_uncertain or bool(uncertain_kinds & {'round','case'})
         for row in raw_rounds:
             n = row.get('round')
             if type(n) is not int or not 1 <= n <= config['identity']['round_limit'] or row.get('original_tree_sha256') != case['original_tree_sha256']:
@@ -159,14 +232,17 @@ def summarize(config, events, snapshot):
                 if current['event'].get('previous_candidate_sha256') != expected:
                     _issue(issues, 'round_previous_candidate_unbound', current['event'])
                     bad_round = True
-        selected = next((r for r in evaluated if r['passed']), None)
+        selected = next((r for r in evaluated if r['selection_pass']), None)
         if selected is None:
             selected = next((r for r in reversed(evaluated) if r['legal']), None)
-        if selected and selected['passed'] and any(r['failure'] is None and not r['unmodified'] and not r['passed'] for r in evaluated if r['event']['round'] < selected['event']['round']):
+        if selected and any(r['legal'] and not r['selection_pass'] and (r['failure'] is None or r['failure']['category'] in BLOCKERS) for r in evaluated if r['event']['round'] < selected['event']['round']):
             _issue(issues, 'earlier_selection_evidence_pending', selected['event'])
             bad_round = True
         lifecycle = [r for r in rows if r['kind'] == 'case' and snapshot.verify(r.get('evidence'))]
-        latest_lifecycle = max(lifecycle, key=lambda r: r['observed_at'], default={})
+        latest_lifecycle = max(lifecycle, key=lambda r: timestamp(r['observed_at']), default={})
+        if latest_lifecycle and len({r.get('lifecycle') for r in lifecycle if timestamp(r['observed_at']) == timestamp(latest_lifecycle['observed_at'])}) > 1:
+            _issue(issues, 'case_lifecycle_conflict', {'case_id':cid})
+            bad_round = True
         ended = latest_lifecycle.get('lifecycle') == 'ended'
         if evaluated and evaluated[-1]['event']['round'] == config['identity']['round_limit']:
             ended = True
@@ -180,15 +256,24 @@ def summarize(config, events, snapshot):
         elif last and last['failure'] and last['failure']['category'] in BLOCKERS:
             category = 'B'
             reasons = [last['failure']['category']+': '+str(last['failure'].get('reason', ''))]
-        elif last and ended and (last['failure'] or last['unmodified']):
+        elif selected and selected['unmodified'] and ended:
             category = 'F'
-            reasons = ['未修改构建通过' if last['unmodified'] else last['failure']['category']+': '+str(last['failure'].get('reason', ''))]
+            reasons = ['未修改构建通过']
+        elif last and ended and last['failure']:
+            category = 'F'
+            reasons = [last['failure']['category']+': '+str(last['failure'].get('reason', ''))]
         else:
             reasons = ['仍可续轮或尚未结束' if last and last['failure'] else '未运行、运行中或必需证据待定']
-        official = _official([r for r in rows if r['kind'] == 'official'], None if bad_round else selected, snapshot, issues)
+        official = _official([r for r in rows if r['kind'] == 'official']+rejected_official[cid], None if bad_round else selected, snapshot, issues)
+        if 'official' in uncertain_kinds:
+            official['status']='unknown'
+            official['latest']=None
+            _issue(issues,'official_input_pending',{'case_id':cid})
         env_rows = [r for r in rows if r['kind'] == 'environment' and snapshot.verify(r.get('evidence'))]
-        env = max(env_rows, key=lambda r: r['observed_at'], default={})
+        env = max(env_rows, key=lambda r: timestamp(r['observed_at']), default={})
         usable = env.get('usable') is True and env.get('route_kind') in {'official_exact', 'local_substitute', 'uncalibrated'} and env.get('route_kind') != 'uncalibrated'
+        if 'environment' in uncertain_kinds:
+            usable=False
         case_results.append({**case, 'local_category': category, 'reasons': reasons,
                              'selected_round': selected['event']['round'] if selected and not bad_round else None,
                              'selected_candidate': selected['event']['candidate'] if selected and not bad_round else None,
@@ -197,6 +282,7 @@ def summarize(config, events, snapshot):
                              'unmodified_passed': any(r['unmodified'] for r in evaluated) and not bad_round,
                              'environment_usable': usable, 'environment_route': env.get('route_kind', 'unknown'),
                              'official_status': official['status'], 'official_raw_status': official['raw_status'],
+                             'official_observed_raw_statuses': [r.get('raw_status') for r in official['history']],
                              'official_history': official['history'], 'official_latest': official['latest'],
                              'lifecycle_observations': lifecycle})
     categories = Counter(c['local_category'] for c in case_results)

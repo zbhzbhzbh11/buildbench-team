@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "buildbench.experiment.v1",
+  "title": "冻结实验与本次只读重算配置",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "simulation", "statistics_cutoff", "case_set_sha256", "cases", "identity", "inputs"],
+  "properties": {
+    "schema_version": {"const": "buildbench.experiment.v1"},
+    "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"},
+    "simulation": {"type": "boolean"},
+    "statistics_cutoff": {"type": "string", "format": "date-time"},
+    "case_set_sha256": {"$ref": "#/$defs/sha256"},
+    "cases": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["case_id", "source_sha256", "original_tree_sha256", "target_arch"], "properties": {"case_id": {"type": "string", "minLength": 1}, "source_sha256": {"$ref": "#/$defs/sha256"}, "original_tree_sha256": {"$ref": "#/$defs/sha256"}, "target_arch": {"type": "string", "minLength": 1}}}},
+    "identity": {
+      "type": "object", "required": ["agent_git_sha", "agent_zip_sha256", "model", "runner_version", "environment", "round_limit", "selection_rule", "scoring"],
+      "properties": {
+        "agent_git_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "agent_zip_sha256": {"$ref": "#/$defs/sha256"},
+        "model": {"type": "object", "minProperties": 1},
+        "runner_version": {"type": "string", "minLength": 1},
+        "environment": {"type": "object", "minProperties": 1},
+        "round_limit": {"type": "integer", "minimum": 1},
+        "selection_rule": {"const": "first_pass_else_last_legal_v1"},
+        "scoring": {"allOf": [{"$ref": "#/$defs/evidence"}], "required": ["commit"], "properties": {"commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}}}
+      }
+    },
+    "inputs": {"type": "array", "items": {"type": "object", "required": ["path", "format"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}, "format": {"type": "string"}, "kinds": {"type":"array","minItems":1,"items":{"enum":["round","case","official","environment"]}}, "case_ids":{"type":"array","minItems":1,"items":{"type":"string"}}}}},
+    "identity_evidence": {"type":"array","items":{"$ref":"#/$defs/evidence"}},
+    "provenance": {"type": "object"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha256"}}}
+  }
+}

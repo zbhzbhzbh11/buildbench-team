@@ -53,6 +53,8 @@ class Snapshot:
         self.offline = frozen_files is not None
         self.issues = []
         self._seen = {}
+        self._cache = {}
+        self.unresolved_inputs = []
 
     def issue(self, code, path=None, **details):
         row = {'code': code, **details}
@@ -72,6 +74,8 @@ class Snapshot:
             self.issue('evidence_reference_required')
             return None
         p = self.resolve(ref['path'])
+        if not self.offline and p.resolve().is_relative_to(self.root):
+            raise ValueError('input_overlaps_store:'+str(p))
         key = str(p)
         expected = ref.get('sha256')
         if expected is not None and not is_sha(expected):
@@ -102,7 +106,8 @@ class Snapshot:
             if p.is_symlink() or not p.is_file():
                 raise OSError('not_regular_file')
             before = file_signature(p.stat())
-            raw = p.read_bytes()
+            cached = self._cache.get(key)
+            raw = cached if cached is not None and self._seen.get(key, (None,None))[0] == before else p.read_bytes()
             after = file_signature(p.stat())
             if before != after or len(raw) != after[2]:
                 self.files[key] = {'status': 'pending'}
@@ -120,6 +125,7 @@ class Snapshot:
             self.issue('changed_during_snapshot', key)
             return None
         self._seen[key] = (after, sha)
+        self._cache[key] = raw
         self.files[key] = {'status': 'stable', 'sha256': sha, 'bytes': len(raw)}
         if expected is not None and expected != sha:
             self.issue('hash_mismatch', key, expected=expected, actual=sha)
@@ -138,6 +144,9 @@ class Snapshot:
 
     def verify(self, refs):
         if not isinstance(refs, list) or not refs:
+            return False
+        if not all(isinstance(r,dict) and is_sha(r.get('sha256')) for r in refs):
+            self.issue('explicit_evidence_sha256_required')
             return False
         return all([self.read(ref) is not None for ref in refs])
 
