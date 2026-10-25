@@ -1,0 +1,37 @@
+{
+  "schema": "uhub-frozen-candidate-admission-change-proof-v1",
+  "old_path": "D:\\\u7ade\u8d5b\\build-bench\\\u6d4b\u8bd5\u7ed3\u679c\\riscv-uhub-runner-20261025T133300Z\\inputs\\vm_riscv_uhub-calibrated-11eba020.py",
+  "old_sha256": "11eba0209729ec67af9181a06718ec9b3bfc9a45d6e641dc994374143085eb3d",
+  "new_path": "D:\\\u7ade\u8d5b\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_riscv_uhub.py",
+  "new_sha256": "5b04b9edb989e97287b628176cfaef0508d82416688af295790fff022547af42",
+  "changed_existing_symbols": [
+    "native_run"
+  ],
+  "added_symbols": [
+    "verify_frozen_source"
+  ],
+  "unchanged_symbols": [
+    "BuildProcesses",
+    "Controller",
+    "NativeRuntime",
+    "adapt_build_command",
+    "claim_once",
+    "classify_result",
+    "load_backend",
+    "main",
+    "need",
+    "plain",
+    "read",
+    "reconcile_original_postflight",
+    "ref",
+    "verify_backend",
+    "verify_config",
+    "verify_image",
+    "verify_original_postflight",
+    "verify_packages",
+    "verify_source"
+  ],
+  "native_run_locked_execution_AST_identical": true,
+  "changed_native_run_scope": "source admission preflight and receipt provenance fields only",
+  "builds_executed": 0
+}
