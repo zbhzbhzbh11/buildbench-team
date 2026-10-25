@@ -32,41 +32,41 @@
 Files: this design/plan; external evidence directory `文档/baseline官方接口核查-20261025`.
 Interfaces: baseline commit -> unchanged Agent and recorded original-suite result.
 
-- [ ] Create independent worktree/branch; record native-tool fallback and baseline SHA.
-- [ ] Run `python -B -m unittest discover -s tests -q` in the Agent directory, record all failures/skips.
-- [ ] Commit design and plan using configured Git identity 1243234.
+- [x] Create independent worktree/branch; record native-tool fallback and baseline SHA.
+- [x] Run `python -B -m unittest discover -s tests -q` in the Agent directory, record all failures/skips.
+- [x] Commit design and plan using configured Git identity 1243234.
 
 ## Task 2: Reuse official boundary adapter
 
 Files: create src/official_provider.py and tests/test_official_provider.py; modify src/provider.py; only add narrowly required helpers if baseline interfaces require them.
 Interfaces: `provider_from_environment(ledger, trace, environ=None)` -> `Provider`-compatible official provider; `request(items, tools, stage, force=None)` -> native completed response with output/usage.
 
-- [ ] Select and pin the smallest existing adapter revision and its tests; document dependency differences.
-- [ ] Import tests first. Run targeted unittest discovery; expected RED is missing official configuration/Chat support.
-- [ ] Import adapter and add official-config dispatch before the existing private-provider branches. Retain internal representation and existing ledger unpriced APIs.
-- [ ] Verify exact Chat payload, token-file priority, missing config rejection, tools/history/usage translation, 16MiB/32768 limits, no concurrency/retry, terminal errors and redaction.
-- [ ] Run targeted adapter tests and original suite; expected PASS with no additional original failures. Commit implementation and tests.
+- [x] Select and pin the smallest existing adapter revision and its tests; document dependency differences.
+- [x] Import tests first. Run targeted unittest discovery; expected RED is missing official configuration/Chat support.
+- [x] Import adapter and add official-config dispatch before the existing private-provider branches. Retain internal representation and existing ledger unpriced APIs.
+- [x] Verify exact Chat payload, token-file priority, missing config rejection, tools/history/usage translation, 16MiB/32768 limits, no concurrency/retry, terminal errors and redaction.
+- [x] Run targeted adapter tests and original suite; expected PASS with no additional original failures. Commit implementation and tests.
 
 ## Task 3: Formal entry and diagnosis
 
 Files: tests/test_official_integration.py; src/main.py only if safe stage reporting is needed; tests for any new reporting behavior.
 Interfaces: actual `python -m src.main` from whitelist package -> worktree changes, agent-result.json, safe nonzero failures.
 
-- [ ] Import formal-entry synthetic HTTP tests before implementation. Expected: no regression in actual module entry, edits, read-only inputs or no-retry behavior.
-- [ ] Cover success read/edit/check-unverified/finish, truncation, refusal, missing usage, 429 and blocked request deadline; reject partial tools before edits.
-- [ ] Add a failing test for initialization-stage diagnosis if baseline hides the official error code; implement only safe known code and exception-type logging.
-- [ ] Run formal-entry and full Agent suite on Linux, plus Windows where supported. Commit tests and minimal diagnostics.
+- [x] Import formal-entry synthetic HTTP tests before implementation. Expected: no regression in actual module entry, edits, read-only inputs or no-retry behavior.
+- [x] Cover success read/edit/check-unverified/finish, truncation, refusal, missing usage, 429 and blocked request deadline; reject partial tools before edits.
+- [x] Add a failing test for initialization-stage diagnosis if baseline hides the official error code; implement only safe known code and exception-type logging.
+- [x] Run formal-entry and full Agent suite on Linux, plus Windows where supported. Commit tests and minimal diagnostics.
 
 ## Task 4: Package and qualification
 
 Files: agent.yaml version 0.1.5-official.1, README.md; release/verification notes. Generated evidence and ZIP outside source worktree.
 Interfaces: immutable checked source -> whitelist directory -> official ZIP/hash -> hosted run.
 
-- [ ] Verify protected repair modules byte-for-byte against baseline; review complete diff and run final regression.
-- [ ] Whitelist agent.yaml, requirements.lock, README.md, src; use unmodified rc.5 `bb check` and `bb package`; preserve exact ZIP/SHA256.
-- [ ] Re-extract final ZIP and run formal synthetic entry tests against it.
-- [ ] Obtain a fresh whole-branch review, address material findings with RED/GREEN tests, commit final changes and update verification notes.
-- [ ] Open My Submissions; if authenticated upload exact ZIP and run Hosted Smoke. Monitor with bounded waits. Record submission/run IDs and qualification/build evidence. If login is absent, request user login, retaining ready ZIP and honest pending state. Do not confirm final entry.
+- [x] Verify protected repair modules byte-for-byte against baseline; review complete diff and run final regression.
+- [x] Whitelist agent.yaml, requirements.lock, README.md, src; use unmodified rc.5 `bb check` and `bb package`; preserve exact ZIP/SHA256.
+- [x] Re-extract final ZIP and run formal synthetic entry tests against it.
+- [x] Obtain a fresh whole-branch review, address material findings with RED/GREEN tests, commit final changes and update verification notes.
+- [x] Open My Submissions; if authenticated upload exact ZIP and run Hosted Smoke. Monitor with bounded waits. Record submission/run IDs and qualification/build evidence. If login is absent, request user login, retaining ready ZIP and honest pending state. Do not confirm final entry.
 
 ## Execution decisions
 
@@ -82,5 +82,5 @@ First Hosted Smoke for .1 failed at workspace initialization: official Runner em
 - [x] Import standalone a43fb11 case adapter and task input tests, observe RED against old loader; implement task parsing with legacy precedence and no invented architecture.
 - [x] Add task-only context at the official provider boundary (input/ repair paths, actual package format); keep controller and original prompt file unchanged.
 - [x] Test actual module entry with Case envelope, input/ edits and preserved manifest, malformed task reason/no model request; observe RED/GREEN.
-- [ ] Run final full Linux suite, narrow independent review, official check/package, and actual task/legacy entry acceptance against final .2 ZIP.
-- [ ] Upload new immutable .2 version and rerun Hosted Smoke; retain .1 failed submission and evidence.
+- [x] Run final full Linux suite, narrow independent review, official check/package, and actual task/legacy entry acceptance against final .2 ZIP.
+- [x] Upload new immutable .2 version and rerun Hosted Smoke; retain .1 failed submission and evidence.
