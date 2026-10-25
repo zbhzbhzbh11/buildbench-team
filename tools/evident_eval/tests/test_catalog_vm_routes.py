@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from tools.evident_eval import case_catalog as c, vm_bridge as bridge, vm_worker as worker
+from tools.evident_eval import vm_experiment as experiment
 from tools.evident_eval.tests.test_case_catalog import fixture
 
 
@@ -33,6 +34,18 @@ def qualify(row):
 
 
 class GenericRouteTests(unittest.TestCase):
+    def test_new_case_ids_do_not_make_windows_output_paths_long_or_collide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            obj=experiment.Experiment.__new__(experiment.Experiment);obj.run_dir=Path(tmp)
+            obj.config={'vm_case_catalog':{}}
+            cid='launchpad-fixture-'+('long-package-name-'*6)+'123456789abc'
+            first=obj.paths(cid,1)[0];second=obj.paths(cid+'-other',1)[0]
+            self.assertNotIn(cid,str(first))
+            self.assertLess(len(first.parent.name),24)
+            self.assertNotEqual(first.parent,second.parent)
+            obj.config={}
+            self.assertEqual(obj.paths(bridge.CORE,1)[0].parent.name,'core')
+
     def test_two_route_types_bind_new_case_without_a_per_case_worker(self):
         with tempfile.TemporaryDirectory() as tmp:
             catalog,policy=fixture(Path(tmp),2)

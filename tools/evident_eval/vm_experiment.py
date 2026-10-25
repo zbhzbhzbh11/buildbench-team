@@ -393,7 +393,8 @@ class Experiment:
     def paths(self, case_id, number):
         # Keep native Windows result paths below MAX_PATH. Case identity stays
         # in the frozen manifest and every request/receipt, not in a directory.
-        alias = {DIGEST:'digest', CORE:'core', ECTRANS:'ectrans', PYBIGWIG:'pybigwig'}.get(case_id, case_id)
+        alias = ('c-'+digest(case_id)[:16] if 'vm_case_catalog' in getattr(self,'config',{}) else
+            {DIGEST:'digest', CORE:'core', ECTRANS:'ectrans', PYBIGWIG:'pybigwig'}.get(case_id, case_id))
         root = self.run_dir/'vm-agent'/alias/('round-%d'%number)
         return root, root/'intent.json', root/'download'
 
