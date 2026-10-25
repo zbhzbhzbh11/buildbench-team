@@ -15,6 +15,9 @@ class IncompleteResponse(ValueError):
 
 def provider_from_environment(ledger,trace,environ=None):
     env=os.environ if environ is None else environ
+    if env.get('EVIDENT_PROVIDER')=='official' or any(name in env for name in ('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')):
+        from .official_provider import OfficialProvider
+        return OfficialProvider.from_environment(ledger,trace,env)
     name=env.get('EVIDENT_PROVIDER','deepseek')
     if name=='deepseek':
         if env.get('DEEPSEEK_MODEL','deepseek-flash')!='deepseek-flash' or env.get('DEEPSEEK_RESPONSES_URL',DEEPSEEK_ENDPOINT)!=DEEPSEEK_ENDPOINT:

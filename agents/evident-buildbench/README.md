@@ -1,6 +1,29 @@
-# EvidenT Build-Bench 0.1.5-feedback.1
+# EvidenT Build-Bench 0.1.5-official.1
 
-## 当前版本：三轮反馈协议 v2
+
+## 官方模型接口适配
+
+从 `evident-baseline-local-20261022` 的 `476e647f` 最小适配；选择性复用 `a43fb11` 的官方传输实现。
+修复控制器、提示词、局部编辑、开发态三轮反馈、架构支持和运行时监督保持基线内容；不合入新版调查或分层取证功能。
+
+入口检测 `BB_MODEL_BASE_URL`、`BB_MODEL_NAME`、`BB_MODEL_TOKEN_FILE`，任一出现即优先使用官方通道；
+部分缺失或凭证不可读时明确失败，不回退个人模型。也可显式设 `EVIDENT_PROVIDER=official`。
+SDK 未引入，继续使用标准库 HTTP，向含 `/v1` 的注入地址发送 Chat Completions。
+保留内部工具/消息格式，在边界转换 Chat tool_calls 和 tool_call_id；官方参数 store=false、n=1、
+parallel_tool_calls=false，无自动重试、无同 Case 并发。请求上限16MiB，输出保持原16000 tokens（官方最多32768）。
+非流式响应完整校验 finish_reason、usage、拒答和工具格式后才交给原循环执行；失败后停止官方通道。
+官方用量记为 unpriced，不使用私人供应商单价。wire 仅保存请求计数、输出上限、用量及安全错误元数据，
+不保存提示词、源码、响应正文或凭证。原有 case-result/trajectory 仍记录 Agent 修复过程，按原方案存放在 output。
+
+正式 `python -m src.main` 保持 competition 单次候选交付，不连接开发宿主构建接口。
+修改应用到 `/workspace/work/repo`，退出后由平台独立验证。运行总预算1200秒、软停止1140秒、监督终止1190秒；
+单次请求保持180秒保守默认，同时受600秒官方上限和剩余运行时间约束。
+
+提交目录仅含 `agent.yaml`、`requirements.lock`、`README.md`、`src/`，不直接打包 tests/ 或仓库顶层 tools/。
+本地模型模拟测试不代表 Hosted Smoke；官方模型调用成功与独立修复验证均通过后，才取得冒烟资格。
+不含官方配置时，原有 DeepSeek、LongCat、NovaCode 配置、计费与重试行为保持不变。
+
+## 保留能力：本地三轮反馈协议 v2
 
 新独立批次显式选择 `agent-feedback-v2`，仍由一个 `AutoRepairClient` 进程掌管最多三轮修复。
 `repair_round`、唯一 `validation_id`、实际 `build_attempt` 分开记录；预检拒绝可在本轮剩余预算内纠正。
@@ -160,7 +183,7 @@ Responses 请求设置 `store=false`；NovaCode 沿用现有超时最多重试�
 
 ## 模型与费用
 
-沿用 baseline 模型接口：默认读取 `DEEPSEEK_API_KEY` 使用 DeepSeek Responses；设 `EVIDENT_PROVIDER=longcat` 时读取 `LONGCAT_API_KEY`，使用 LongCat-2.0 Responses。未接入官方 Chat Completions；本次实现不能作为 Hosted Smoke 合规或通过证明。凭证仅在运行时提供，不写入提交包。
+沿用 baseline 模型接口：默认读取 `DEEPSEEK_API_KEY` 使用 DeepSeek Responses；设 `EVIDENT_PROVIDER=longcat` 时读取 `LONGCAT_API_KEY`，使用 LongCat-2.0 Responses。没有官方配置时仍使用原私人模型通道；官方 Chat Completions 适配见本文开头，真实 Hosted Smoke 状态以独立验收记录为准。凭证仅在运行时提供，不写入提交包。
 
 默认费用预算 30 元；`EVIDENT_LEDGER` 可指定共享账本。每次调用先预留费用，用量未知时保留全部预留，缓存费用只根据已验证用量结算。预算是保守估算，不是供应商账单。
 
