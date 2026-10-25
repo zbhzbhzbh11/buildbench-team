@@ -1,0 +1,20 @@
+from pathlib import Path
+import sys,json,fcntl,hashlib,runpy
+assert len(sys.argv)==6
+runner_root,lock_path,probe,expected,output=sys.argv[1:]
+sys.path.insert(0,runner_root)
+from tools.evident_eval.vm_worker import Executor,check_guest_resources
+with open(lock_path,'r+b') as lock:
+ fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ before=Executor().probe();assert before['vm_uuid']=='b301e837-8728-4be3-9da0-4c937104889c' and before['engine_id']=='a753db3b-e459-4c71-83da-b10b1b552e16'
+ assert before['complete'] and before['processes']==[] and before['containers']==[]
+ resources=check_guest_resources()
+ assert hashlib.sha256(Path(probe).read_bytes()).hexdigest()==expected
+ h={p.name:p.read_text() for p in Path('/proc/sys/fs/binfmt_misc').iterdir() if p.name not in ('register','status')}
+ module=runpy.run_path(probe)
+ value=module['native'](Path(output),cpu='rv64',march='rv64gc',mabi='lp64d')
+ post={p.name:p.read_text() for p in Path('/proc/sys/fs/binfmt_misc').iterdir() if p.name not in ('register','status')}
+ assert post==h,'probe changed binfmt'
+ gate={'before':before,'resources':resources,'helper_sha256':expected,'handlers_unchanged':True,'program_status':value['status']}
+ (Path(output)/'root-gate.json').write_text(json.dumps(gate,indent=2))
+ print(json.dumps({'program_status':value['status'],'basic':value['basic_layer'],'exec':value['exec_layer'],'error':value.get('error'),'failed_command':value.get('failed_command'),'output':output}))

@@ -1,0 +1,43 @@
+"""Reuse the already compiled probe for one post-registration fork/exec check."""
+from pathlib import Path
+import sys,json,hashlib,runpy,fcntl
+assert len(sys.argv)==5
+runner,lock_path,basic_sha,helper_sha=sys.argv[1:];sys.path.insert(0,runner)
+from tools.evident_eval.vm_worker import Executor,check_guest_resources
+session=Path('/opt/buildbench-results/runner-vm-v1/sessions/riscv-route-20261025T124300Z')
+with open(lock_path,'r+b') as lock:
+ fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ pre=Executor().probe();assert pre['complete'] and not pre['processes'] and not pre['containers']
+ assert pre['vm_uuid']=='b301e837-8728-4be3-9da0-4c937104889c' and pre['engine_id']=='a753db3b-e459-4c71-83da-b10b1b552e16'
+ resources=check_guest_resources()
+ basic_path=session/'program-probe-001/receipt.json';assert hashlib.sha256(basic_path.read_bytes()).hexdigest()==basic_sha
+ first=json.loads(basic_path.read_text());assert first['basic_layer']['status']=='passed'
+ for row in first['source_files']+first['artifact_files']:
+  p=Path(row['path']);assert p.is_file() and not p.is_symlink() and p.stat().st_size==row['bytes'] and hashlib.sha256(p.read_bytes()).hexdigest()==row['sha256']
+ helper=session/'staged/data'/helper_sha/'riscv_program_probe.py';assert hashlib.sha256(helper.read_bytes()).hexdigest()==helper_sha
+ m=runpy.run_path(str(helper));registration=m['binfmt_status']();assert registration['qualified']
+ out=session/'exec-probe-001';out.mkdir(exist_ok=False)
+ command=next(v for v in first['contract']['commands'] if v['name']=='fork-exec')
+ assert command['argv'][0]=='/usr/bin/qemu-riscv64-static' and command['timeout_seconds']==30 and command['attempts']==1
+ observations=[];seen=set()
+ def observe(controller):
+  pairs=[('controller',controller)]
+  for p in out.glob('*.pid'):
+   try:
+    text=p.read_text()
+    if text.endswith('\n') and text[:-1].isdecimal():pairs.append((p.name,int(text[:-1])))
+   except FileNotFoundError:pass
+  for role,pid in pairs:
+   if (role,pid) not in seen:
+    value=m['proc_exe'](pid)
+    if value.get('exe'):observations.append({'role':role,**value});seen.add((role,pid))
+ result=m['run_command'](command,out,first['environment'],observe)
+ events=m['events'](result['stdout']['path'])
+ passed=(result['returncode']==0 and not result['error'] and not result['timed_out'] and
+  any(e.get('event')=='fork_exec_complete' and e.get('ok') is True for e in events) and
+  any(e['role']=='exec-after.pid' and e.get('exe')=='/usr/bin/qemu-riscv64-static' for e in observations))
+ receipt={'scope':'program-only','status':'passed' if passed else 'failed','compiled_again':False,'basic_receipt_sha256':basic_sha,
+ 'command':result,'events':events,'actual_process_executables':observations,'binfmt':registration,'probe':pre,'resources':resources,'Case_builds':0,'models':0}
+ (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+ assert hashlib.sha256(basic_path.read_bytes()).hexdigest()==basic_sha
+ print(json.dumps(receipt))

@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-25T13:07:08.042936+00:00",
+  "protected_files": 10,
+  "ledger_sha256": "473863b87bd25890feea1d1386046c58905d8422d2e16f59fa1c4a740f57ca82",
+  "Agent_18_members_and_ZIP": "unchanged",
+  "Ectrans_saved_R1_admission": {
+    "schema": "evident-posix-R1-admission-v1",
+    "verified": true,
+    "case_id": "launchpad-noble-amd64-arm64-ectrans-50e45e72102d",
+    "round": 1,
+    "candidate_hash": "53483ef3d2b7b54247581793627ee8bb3bab45fde58cbfdfe81796895fd3a339",
+    "dsc_sha256": "b43ed89af23bf5f0bcd922a4eb7ee7d89e2d8b95ee36847106e711b9c7df4639",
+    "host_source_tree_required": false,
+    "working_source_hash": "f33e6f435037e966f11e98489747e676d5bba3fa8a41dc4ca90d2d2eaf5e6aca",
+    "export_metadata_changes": [
+      "debian/patches/debian-changes-1.3.0-1build1",
+      "debian/patches/series"
+    ],
+    "quality_status": "clean",
+    "source_tree_archive_sha256": "e5082182294765a77f35c1286cbb246d6733ee5985a451fa1d78a7095ccc8697"
+  },
+  "model_calls": 0,
+  "cost_CNY": "0"
+}

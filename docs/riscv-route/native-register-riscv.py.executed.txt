@@ -1,0 +1,35 @@
+"""One runtime registration from the existing exact Ubuntu config, riscv64 only."""
+from pathlib import Path
+import sys,json,hashlib,fcntl
+assert len(sys.argv)==4
+runner,lock_path,basic_sha=sys.argv[1:];sys.path.insert(0,runner)
+from tools.evident_eval.vm_worker import Executor,check_guest_resources
+session=Path('/opt/buildbench-results/runner-vm-v1/sessions/riscv-route-20261025T124300Z')
+def h():return {p.name:p.read_text() for p in Path('/proc/sys/fs/binfmt_misc').iterdir() if p.name not in ('register','status')}
+with open(lock_path,'r+b') as lock:
+ fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ pre=Executor().probe();assert pre['complete'] and not pre['processes'] and not pre['containers']
+ assert pre['vm_uuid']=='b301e837-8728-4be3-9da0-4c937104889c' and pre['engine_id']=='a753db3b-e459-4c71-83da-b10b1b552e16'
+ resources=check_guest_resources()
+ basic=session/'program-probe-001/receipt.json';assert hashlib.sha256(basic.read_bytes()).hexdigest()==basic_sha
+ receipt=json.loads(basic.read_text());assert receipt['basic_layer']['status']=='passed' and receipt['exec_layer']['status']=='not_run'
+ config=Path('/usr/lib/binfmt.d/qemu-riscv64.conf').read_bytes()
+ assert hashlib.sha256(config).hexdigest()=='b003cd57817217ce2e9b834d31ddfe577ee60897d1206ac182aa41dc6317d5e5'
+ fields=config.decode().strip().split(':')
+ assert len(fields)==8 and fields[:4]==['','qemu-riscv64','M',''] and fields[6]=='/usr/libexec/qemu-binfmt/riscv64-binfmt-P' and fields[7]=='OPF'
+ interpreter=Path(fields[6]);assert interpreter.resolve()==Path('/usr/bin/qemu-riscv64-static')
+ assert hashlib.sha256(interpreter.read_bytes()).hexdigest()=='be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65'
+ before=h();assert set(before)=={'qemu-aarch64'},'unexpected existing registration; preserve and inspect'
+ out=session/'registration-001';out.mkdir(exist_ok=False)
+ (out/'config.txt').write_bytes(config)
+ (out/'before.json').write_text(json.dumps({'handlers':before,'probe':pre,'resources':resources},indent=2))
+ (out/'intent.json').write_text(json.dumps({'name':'qemu-riscv64','attempts':1,'basic_receipt_sha256':basic_sha,'CPU':'rv64','process_only_CPU_environment':True,'rollback':'write -1 only to /proc/sys/fs/binfmt_misc/qemu-riscv64; never reset all handlers','persistent_after_reboot_not_qualified':True},indent=2))
+ Path('/proc/sys/fs/binfmt_misc/register').write_bytes(config)
+ after=h();assert set(after)==set(before)|{'qemu-riscv64'}
+ assert all(after[k]==v for k,v in before.items())
+ raw=after['qemu-riscv64'];rows=raw.splitlines();parsed=dict(line.split(' ',1) for line in rows if ' ' in line)
+ assert rows[0]=='enabled' and parsed['interpreter']==fields[6] and set(parsed['flags:'])==set('OPF') and parsed['offset']=='0'
+ assert parsed['magic']==fields[4].replace('\\x','') and parsed['mask']==fields[5].replace('\\x','')
+ result={'status':'registered','only_added':'qemu-riscv64','existing_handlers_unchanged':True,'after':after,'config_sha256':hashlib.sha256(config).hexdigest()}
+ (out/'result.json').write_text(json.dumps(result,indent=2))
+print(json.dumps(result))
