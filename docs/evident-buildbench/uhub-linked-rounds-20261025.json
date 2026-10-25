@@ -1,0 +1,459 @@
+{
+  "schema": "uhub-linked-rounds-closeout-v1",
+  "at": "2026-10-25T16:15:38.895463+00:00",
+  "scope": "free_environment_and_runner_only",
+  "repository": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z",
+  "branch": "feature/vm-uhub-linked-rounds",
+  "base_main": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "imported_runner_source": "54c7851d418302c9aac436fa6afc7c0b9b779e94",
+  "Runner_commit": "see receipts/publication.json after ordinary push",
+  "Agent_source_commit": "42b3326893e0652e641293b78d571880548af097",
+  "Agent_ZIP_sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+  "adopted_agent_document": {
+    "initial_sha256": "c1897d700cd5a2747b4df110f550e2b0c496ab9f1a484d3366ac22cdac90e8cd",
+    "latest_sha256": "9ed728144637323fd8c0f614526f6de28d28de666ebaf63beb1815020fb868a7",
+    "latest_commit": "fe19b62cb0341daba3ab563355c0ea5de456fbe3",
+    "latest_read_at_closeout": true,
+    "no_historical_score_rewrite": true
+  },
+  "image_recovery": {
+    "image_id": "sha256:724946853810af598d6014a3a31d0da278d3a0d362abe212a71eee72a79b4c3d",
+    "engine": "c4ec135a-50fe-4178-bdf5-860aea88cf17",
+    "at": "2026-10-25T14:27:38.476276+00:00",
+    "archive": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\inputs\\uhub-724946853810.tar",
+    "active_containers": 0,
+    "total_containers": 104,
+    "shared_binfmt_before_sha256": "218f9f8649eb0bb324e8ad339cf59f66ac143b5a0dde96542aa8aa58dbd71d2c",
+    "maximum_export_attempts": 1,
+    "archive_sha256": "2c3ebf0f1a8358e737ea14d1c53fe4f71934df6ead66b7cc5e80646b4ba1167a",
+    "archive_bytes": 375015424,
+    "manifest_digest": "sha256:724946853810af598d6014a3a31d0da278d3a0d362abe212a71eee72a79b4c3d",
+    "config_digest": "sha256:64b3fe8d76195c8264255c7f7b2064d669e88f00f5814d7137addc6649054dad",
+    "architecture": "riscv64",
+    "os": "linux",
+    "diff_ids": [
+      "sha256:8f92f58a066eeb2dbaf9e18f5a5a356b9729623c0fe0e6419c45023a4f74a7ef",
+      "sha256:5f13a2e5349dc8beb3b6b7034a3d7aaa61fbb013003b75998c42031a19c00dee",
+      "sha256:5a4f88558fe5c2f8f20bc46e3cf59cf3d49c08839fdc6f04947d4e7c54d2ef07",
+      "sha256:3b0eb5f5bb4fe9252c7e8cc48b30cb749f6dad539cd67e68b74df71aaaee7237",
+      "sha256:73a3320d991cc934f1597576d937c8baaddde7c25c1af2e4ee4105eac920a6b1"
+    ],
+    "layers_verified": 5,
+    "all_descriptor_sizes_and_digests_verified": true,
+    "export_exit": 0,
+    "initial_validation_failure": "incorrectly assumed Engine Id was config digest; same original archive revalidated, export not rerun",
+    "OCI_format_reference": "https://github.com/opencontainers/image-spec/blob/main/image-index.md"
+  },
+  "old_environment_restored": true,
+  "VM_uuid": "b301e837-8728-4be3-9da0-4c937104889c",
+  "VM_Engine": "a753db3b-e459-4c71-83da-b10b1b552e16",
+  "SSH_fingerprint": "SHA256:HY+AWSHZBDk31pvPiI/jsNE9Q2Siyqrd+Uw/+C7m75I",
+  "three_architectures": {
+    "VM": "x86_64",
+    "controller": "x86_64",
+    "builder_container_and_target": "riscv64"
+  },
+  "frozen_route": {
+    "case_id": "lp-noble-uhub-6d84782cad",
+    "official_case": false,
+    "official_environment": false,
+    "installed_rows": 228,
+    "installed_sha256": "84ac6abf40b3206277ade2f1858a525b1238adb7703d0974360ad24a515709a4",
+    "CPU": "rv64",
+    "QEMU": "Ubuntu 1:8.2.2+ds-0ubuntu1.18",
+    "QEMU_binary_sha256": "be89e201dc6112ef101617ab575c95119ad123f80ca2b51b6c36ef218ac9df65",
+    "handlers_unchanged": true,
+    "jobs": 2,
+    "internal_timeout_seconds": 1800,
+    "outer_timeout_seconds": 1920,
+    "network": "none",
+    "cpus": 2,
+    "memory_bytes": 4294967296,
+    "pids": 1024,
+    "recipe": "DEB_BUILD_OPTIONS=parallel=2 dpkg-buildpackage -b -uc -us",
+    "tests_or_features_disabled_by_this_task": false,
+    "config": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\inputs\\uhub-native-config.json",
+      "bytes": 3370,
+      "sha256": "ecf51548412788d21aeac7f8e1e698e264aabcbe619c74a1e67438ecab9f0a60"
+    }
+  },
+  "original": {
+    "attempts": 1,
+    "source": {
+      "dsc_sha256": "f091d0c8f0b26c9cda4295274489d425082f268f94449f935181459f29c34f6c",
+      "files": [
+        {
+          "bytes": 6664,
+          "name": "uhub_0.4.1-3.2build2.debian.tar.xz",
+          "sha256": "caf6c4f1bccd6cd8d924dc3d734af3f2e79f1adb1d07cc5462caba038231ac71"
+        },
+        {
+          "bytes": 1921,
+          "name": "uhub_0.4.1-3.2build2.dsc",
+          "sha256": "f091d0c8f0b26c9cda4295274489d425082f268f94449f935181459f29c34f6c"
+        },
+        {
+          "bytes": 159152,
+          "name": "uhub_0.4.1.orig.tar.xz",
+          "sha256": "73953785fa3063af8612366404453c6e10d3582ba9a84297d194ef6444fd2703"
+        }
+      ],
+      "tree_sha256": "cc19f38b5902f89766e993ca233528c5044e6a3c97e973446d45c14146d5e3da",
+      "role": "original"
+    },
+    "raw_status": "environment_error",
+    "effective_derived_status": "build_failed",
+    "build_exit_code": 2,
+    "build_seconds": 55.98571497600642,
+    "backend_elapsed_seconds": 55.528,
+    "first_error": "src/core/commands.c:395:86: error: expected ')' before 'CPUINFO'",
+    "first_error_log_line": 377,
+    "matches_exact_case_historical_error": true,
+    "binary_artifacts": 0,
+    "postflight_error": "Docker auto-removed own container returned lowercase no such object; old parser rejected it",
+    "reconciliation_new_builds": 0,
+    "old_receipt_preserved": true
+  },
+  "historical_candidate": {
+    "attempts": 1,
+    "status": "success",
+    "source": {
+      "dsc_sha256": "27c32b23cb83883da219e851c51e06b9063299bf5665005a5ae9545e76c646eb",
+      "files": [
+        {
+          "bytes": 7200,
+          "name": "uhub_0.4.1-3.2build2.debian.tar.xz",
+          "sha256": "bf0635ee335bf47559ee48bff52fe0add8816e80d409b88564aab82d25e0bc73"
+        },
+        {
+          "bytes": 1038,
+          "name": "uhub_0.4.1-3.2build2.dsc",
+          "sha256": "27c32b23cb83883da219e851c51e06b9063299bf5665005a5ae9545e76c646eb"
+        },
+        {
+          "bytes": 159152,
+          "name": "uhub_0.4.1.orig.tar.xz",
+          "sha256": "73953785fa3063af8612366404453c6e10d3582ba9a84297d194ef6444fd2703"
+        }
+      ],
+      "tree_sha256": "3c89fc2612d886fa6a5af4dfe1690468e6c8084714d37d57eb36cd7dba96aed8",
+      "role": "candidate"
+    },
+    "build_exit_code": 0,
+    "build_seconds": 100.52026681997813,
+    "backend_elapsed_seconds": 99.985,
+    "source_unchanged": true,
+    "phase": "artifacts",
+    "artifacts": [
+      {
+        "name": "uhub-dbgsym_0.4.1-3.2build2_riscv64.ddeb",
+        "bytes": 501366,
+        "sha256": "7847730fd0a7fec293550dce2e59f9b369abeb25999adc4651d7bff4c7dd9fdd",
+        "identity": {
+          "Package": "uhub-dbgsym",
+          "Source": "uhub",
+          "Version": "0.4.1-3.2build2",
+          "Architecture": "riscv64"
+        },
+        "ELF_count": 11,
+        "all_ELF_e_machine": 243
+      },
+      {
+        "name": "uhub_0.4.1-3.2build2_riscv64.deb",
+        "bytes": 130442,
+        "sha256": "db1b2d1638dd19a5c1de0e3dc5a36bf483694e135037c3fe5eaa9fd327cab546",
+        "identity": {
+          "Package": "uhub",
+          "Source": "uhub",
+          "Version": "0.4.1-3.2build2",
+          "Architecture": "riscv64"
+        },
+        "ELF_count": 11,
+        "all_ELF_e_machine": 243
+      }
+    ],
+    "dh_auto_test_log_line": 465,
+    "test_executable_compiled_line": 461,
+    "registered_recipe_test_count": 0,
+    "manual_744_test_suite_executed_this_task": false,
+    "counts_as_new_Agent_success": false,
+    "website_succeeded": null
+  },
+  "execution_version_map": {
+    "original": {
+      "path": "/opt/buildbench-results/runner-vm-v1/sessions/riscv-uhub-runner-20261025T133300Z/staged/frozen-runner/60c6eae32be7de623b30e3965ddb052172a630b2ef9507d430acd6a2cb2af5e5/tools/evident_eval/vm_riscv_uhub.py",
+      "bytes": 24861,
+      "sha256": "362bda6942d5d694d520eb8c9ef3ade415d3e010c21603fb41f7586c3e8ee3c6"
+    },
+    "candidate_and_reconciliation": {
+      "path": "/opt/buildbench-results/runner-vm-v1/sessions/riscv-uhub-runner-20261025T133300Z/staged/frozen-runner/d6d222fa00e57a6813f4f3eaab37cda96cfae8fa0d7e4fa7abadadd801b8c2d3/tools/evident_eval/vm_riscv_uhub.py",
+      "bytes": 35415,
+      "sha256": "11eba0209729ec67af9181a06718ec9b3bfc9a45d6e641dc994374143085eb3d"
+    },
+    "final_source_sha256": "5b04b9edb989e97287b628176cfaef0508d82416688af295790fff022547af42",
+    "reuse_evidence": "AST proofs: cleanup-only A→B, admission/provenance-only B→C; locked build execution unchanged. Final C verified actual frozen DSCs in final-site-check, no build repeated."
+  },
+  "Runner": {
+    "independent_uhub_native_build_route": "actual_original_and_historical_candidate_passed_acceptance",
+    "new_host_frozen_candidate_preflight": "supported_and_tested",
+    "automatic_Agent_three_round_run": "not_qualified",
+    "POSIX_final_selection": "explicit_early_rejection",
+    "POSIX_Agent_recovery": "explicit_early_rejection",
+    "default_Core_Digest_config": "unchanged",
+    "source_return_mode": "posix_archive_v1 opt-in; default unchanged",
+    "entrypoint": "Linux python3 -m tools.evident_eval.vm_riscv_uhub <frozen-config> <frozen-source-manifest> <original|candidate> <new-owned-output>",
+    "rollback": "Do not select new independent route/POSIX opt-in in new jobs; retain original frozen54 route. Never delete used claims, images, backups or old evidence. No binfmt/security settings were changed."
+  },
+  "offline_regressions": {
+    "Windows": {
+      "tests": 261,
+      "passed": 257,
+      "skips": 4,
+      "failures": 0,
+      "guarded_network_and_processes": true
+    },
+    "Linux": {
+      "tests": 24,
+      "passed": 22,
+      "skips": 2,
+      "failures": 0,
+      "real_POSIX_links_modes_restore": true,
+      "production_R1_feedback_R2_prepare_delivery_consumers": true,
+      "external_build_transport": "synthetic",
+      "Agent_started": false,
+      "model_calls": 0,
+      "Case_builds": 0
+    },
+    "host_lock_fix": "prime empty file only after acquiring byte0 OS lock; no budget semantics change"
+  },
+  "three_conclusions": {
+    "local_RISCV_execution": "usable_with_documented_limits",
+    "selected_uhub_historical_result": "original_negative_and_candidate_positive_reproduced",
+    "same_candidate_website_comparison": "missing; not independently an infinite block for local trials"
+  },
+  "remaining": {
+    "Ectrans_R2": [
+      "Consume saved recovered R1 terminal state into a NEW frozen round book, retaining original book and STOP",
+      "Bind exact delivered tree 53483e..., full fiat feedback and cumulative original identity; do not inject operator analysis",
+      "Use a bounded per-round POSIX path; ordinary automatic final selection/recovery not qualified",
+      "Freeze Runner and recheck authorized personal-model identity, real balance and shared reservations before any paid request"
+    ],
+    "uhub_paid_trial": [
+      "Integrate the frozen uhub build entry with ordinary Agent dispatch and verified archive admission/candidate feedback in a new experiment; this task ran no Agent",
+      "Complete or explicitly avoid unsupported POSIX automatic final-selection/recovery paths in a bounded run contract",
+      "Freeze fresh candidate manifest, exact image, CPU, resources and once-only session; check personal-model budget/balance and obtain paid authorization",
+      "Historical recipe has no registered tests; old CPU not frozen; official precise materials and same-candidate website comparison still missing but website absence alone is not a local-trial veto"
+    ]
+  },
+  "preservation": {
+    "old_data_files_verified_unchanged": 9,
+    "external_agent_md_update_preserved": true,
+    "canonical_ledger_sha256": "473863b87bd25890feea1d1386046c58905d8422d2e16f59fa1c4a740f57ca82",
+    "backups_deleted": false,
+    "Windows_restarted": false,
+    "security_settings_changed": false,
+    "Ectrans_R1_rerun": false,
+    "Ectrans_R2_started": false,
+    "Pybigwig_rerun": false,
+    "Core_Digest_website_touched": false
+  },
+  "cost": {
+    "new_model_calls": 0,
+    "new_cost_CNY": 0,
+    "historical_unknown_reservations": "unchanged",
+    "balance": "not queried this free task"
+  },
+  "code": [
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_riscv_uhub.py",
+      "bytes": 36281,
+      "sha256": "5b04b9edb989e97287b628176cfaef0508d82416688af295790fff022547af42",
+      "relative_path": "tools/evident_eval/vm_riscv_uhub.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_posix_rounds.py",
+      "bytes": 17947,
+      "sha256": "97deda56f3b19bb499b797a59b0ce71658d0eaceee458656068e4ba206cae84c",
+      "relative_path": "tools/evident_eval/vm_posix_rounds.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_link.py",
+      "bytes": 22236,
+      "sha256": "7e1f79b5ea5496df452310292f81b4fe7c5566310001e6c2376796742535051a",
+      "relative_path": "tools/evident_eval/vm_link.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_posix_recovery.py",
+      "bytes": 12737,
+      "sha256": "126fac63578779f7eadca2ebd99280d9e6b992c968414889bd5f1e0ce38b0004",
+      "relative_path": "tools/evident_eval/vm_posix_recovery.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_experiment.py",
+      "bytes": 38819,
+      "sha256": "12fc61766ebdebe403ce7d89883b351e601db8f09a07eef605fa3badc3eee932",
+      "relative_path": "tools/evident_eval/vm_experiment.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\local_rounds.py",
+      "bytes": 39524,
+      "sha256": "fa3878af08e9927dbe942327fe9c1a0008a581a05d8d88fd9095242124853543",
+      "relative_path": "tools/evident_eval/local_rounds.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_authority.py",
+      "bytes": 37317,
+      "sha256": "547198bc61d396059a9a9ee69a3f8076748b8295787cad3de9dd0d59e758de92",
+      "relative_path": "tools/evident_eval/vm_authority.py"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_offline_verify.py",
+      "bytes": 4472,
+      "sha256": "74a180c79f9e9cfd622d855e78f5192e74c627e590e6cbdf17d502822ecea3b1",
+      "relative_path": "tools/evident_eval/vm_offline_verify.py"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\image-export.json",
+      "bytes": 1642,
+      "sha256": "efe6697293d04e06adb9b803dbfc12fc9a47af5a8dfd2bcf958887e35506d592"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\VM-image-import.json",
+      "bytes": 940,
+      "sha256": "3643286908d118713e88ef754114fc62b5f632e71133f57f0e3a0921dc52b584"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\image-environment.json",
+      "bytes": 512,
+      "sha256": "f8f08f656fbfdab125e51b362d8ee776a9f4971c12ecc4266f5c6df4d47a6516"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\legacy-restored-final.json",
+      "bytes": 427,
+      "sha256": "544daf36d2ccff328bd74c3709f6044bece9ddc616895d0a179863dd2b369e67"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\uhub-material-staging.json",
+      "bytes": 10030,
+      "sha256": "5afe38f2669051987362566cfdc24f754d310391aee91071a86e7af265879691"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\uhub-config-staging.json",
+      "bytes": 1454,
+      "sha256": "3efec3aae00eb49f3f0d7a7bfae5874abaca3ed6922721238612ce0bc5d91fe3"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\uhub-original-postflight-diagnosis.json",
+      "bytes": 1811,
+      "sha256": "df5e078df55bae0135c941d2599579c97fbc80d68de30c2209cc9487c4eb135e"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\uhub-original-reconciled.json",
+      "bytes": 25325,
+      "sha256": "242368e44a1f867868cecbd47057f5c16112ac9a99a5924ea9ef12b036e0be80"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\final-root-guarded-after-lock.log",
+      "bytes": 52340,
+      "sha256": "ba2ec945aa13434d99e0ca5a5d3478c2dff701d11dd62b3a604825015f717e65"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\posix-native-result-final.json",
+      "bytes": 138,
+      "sha256": "86ef14ff5a647230f4766d8039918fd708fb10966a3ee79b5670a4aedded362c"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\final-site-check.json",
+      "bytes": 18262,
+      "sha256": "108b96feec035fc5358af7c01893a7a576114b6b8a042153f57113db64db210e"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\receipts\\host-lock-audit\\evidence-index.json",
+      "bytes": 1784,
+      "sha256": "e394c980fb945aebf8fcc6994c1a1bd2f26fa2b58d4af3257216f79e27149979"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\reports\\uhub-postflight-ast-proof.json",
+      "bytes": 1305,
+      "sha256": "2171982ed19d296129ef7f2c72178d322985af55abbd1538b76338a8642b3453"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\reports\\uhub-frozen-candidate-ast-proof.json",
+      "bytes": 1248,
+      "sha256": "1c4bdbb7c92930c00132f48dc1c5d7f3beb54e245dc05413af016d32b94a7b5d"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\inputs\\ectrans-R2-pending-input.json",
+      "bytes": 38426,
+      "sha256": "7d896189488ef7e8e3d5b2d451b77fef252aca297fba79caef37a61787648cf7"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\reports\\ectrans-R2-readiness.md",
+      "bytes": 4017,
+      "sha256": "d7c37f8989ea51891613451743d38353ec31334e96f0110623e9aefc6c0453dc"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-original\\manifest.json",
+      "bytes": 3064,
+      "sha256": "de86503544ee31605550145b3a5e8fdf8576efcc07fd041e5b8397538f2d4384"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-candidate\\manifest.json",
+      "bytes": 3962,
+      "sha256": "fc5014f3a7972ccf58870b9d80098295512c9fc30ba6cccdbfb07e8b90fcae0b"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-original-reconciled-11eba020\\manifest.json",
+      "bytes": 1008,
+      "sha256": "a3b4826502b34ab6d925eea609529492a22ca5bb78abaad9f4c96abf42e68040"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\posix-native-run-002\\manifest.json",
+      "bytes": 789,
+      "sha256": "1f115d71da453d741ba7e286014f08b3ff1b15e60976bfb5a41e8cbb30bc324a"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-original\\files\\receipt.json",
+      "bytes": 20775,
+      "sha256": "7fc2098304195b39b850e57eb5aa568369ab157888d5e8f41161cd0db15a8bfd"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-original\\files\\commands.json",
+      "bytes": 5693,
+      "sha256": "24a349ddb95bfaf23a2120b88e20e86d55d6584916f950aef1e3c92bafeaaf6e"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-original\\files\\workspace\\output\\build-01\\build.log",
+      "bytes": 66229,
+      "sha256": "f451ed6d5186b8fd82d1cfe9237fd94e40543ca46786910d13583b925a9e7270"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-candidate\\files\\receipt.json",
+      "bytes": 40920,
+      "sha256": "ae4703db2369d6e5fcc727680075c5eddcb320b4352aba2c78520183a52d06d4"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-candidate\\files\\commands.json",
+      "bytes": 6317,
+      "sha256": "6ab09ef01f292b1bfb2404687e8e9588ec46e4ec80cfc0e666efd84eed1e8d7f"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\uhub-acceptance-candidate\\files\\workspace\\output\\build-01\\build.log",
+      "bytes": 106614,
+      "sha256": "4880febbbdad705cc5edc3f81b3908fa90c563c3a41267f917a4a675d7474082"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\posix-native-run-002\\files\\tests.log",
+      "bytes": 5389,
+      "sha256": "f91124029e98b3fa9ef8d925bb39848111789a41bac5f750f7479dffa02ce197"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\riscv-uhub-runner-20261025T133300Z\\native-evidence\\posix-native-run-002\\files\\result.json",
+      "bytes": 20453,
+      "sha256": "7c6a46e2653b22316fce70f9e152e4c9f1dc39b5838184401cc721f5e87030d6"
+    }
+  ]
+}

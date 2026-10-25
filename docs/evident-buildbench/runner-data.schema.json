@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:buildbench:runner-data:1",
+  "oneOf": [
+    {"$ref": "#/$defs/export"},
+    {"$ref": "#/$defs/diagnosis"},
+    {"$ref": "#/$defs/selection"}
+  ],
+  "$defs": {
+    "diagnosis": {
+      "type": "object",
+      "required": ["schema", "phase", "category", "evidence", "reasons", "uncertainties", "trusted_feedback", "suggested_action"],
+      "properties": {
+        "schema": {"const": "buildbench-build-diagnosis-v1"},
+        "phase": {"type": "string"},
+        "category": {"enum": ["source_failure", "environment_blocked", "runner_blocked", "undetermined", "passed"]},
+        "evidence": {"type": "array", "items": {"type": "object"}},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "uncertainties": {"type": "array", "items": {"type": "string"}},
+        "trusted_feedback": {"type": "boolean"},
+        "suggested_action": {"type": "string"},
+        "raw_status": {"type": ["string", "null"]},
+        "returncode": {"type": ["integer", "null"]}
+      }
+    },
+    "export": {
+      "type": "object", "required": ["schema", "run_id", "freeze_sha256", "fixed_case_ids", "cases", "semantics"],
+      "properties": {
+        "schema": {"const": "buildbench-runner-export-v1"},
+        "run_id": {"type": "string"},
+        "freeze_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "fixed_case_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "cases": {"type": "array", "items": {"$ref": "#/$defs/case_state"}},
+        "semantics": {"const": "execution_facts_and_diagnostics_only"}
+      }
+    },
+    "case_state": {
+      "type": "object", "required": ["schema", "case_id", "freeze_sha256", "state", "rounds", "configuration_status"],
+      "properties": {
+        "schema": {"const": "buildbench-case-state-v1"},
+        "case_id": {"type": "string"},
+        "freeze_sha256": {"type": "string"},
+        "state": {"enum": ["ready", "running", "passed", "unchanged", "duplicate", "no_legal_delivery", "agent_error", "rounds_exhausted", "policy_rejected", "environment_blocked", "runner_blocked", "undetermined"]},
+        "rounds": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["round", "agent", "builds"], "properties": {"round": {"type": "integer", "minimum": 1, "maximum": 3}, "builds": {"type": "array", "items": {"type": "object"}}}}},
+        "configuration_status": {"enum": ["configuration_checked", "blocked"]}
+      }
+    },
+    "selection": {
+      "type": "object", "required": ["schema", "freeze_sha256", "candidates", "omitted_cases", "pending_cases", "website_submission"],
+      "properties": {
+        "schema": {"const": "buildbench-final-selection-v1"},
+        "freeze_sha256": {"type": "string"},
+        "candidates": {"type": "object"},
+        "omitted_cases": {"type": "array", "items": {"type": "string"}},
+        "pending_cases": {"type": "array", "items": {"type": "string"}},
+        "website_submission": {"const": "not_started"}
+      }
+    }
+  }
+}

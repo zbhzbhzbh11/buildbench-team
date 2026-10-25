@@ -1,0 +1,17 @@
+{
+  "schema": "buildbench-runner-export-v1",
+  "run_id": "example-only-no-execution",
+  "freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "fixed_case_ids": ["example-case"],
+  "semantics": "execution_facts_and_diagnostics_only",
+  "website_submission": "not_started",
+  "cases": [{
+    "schema": "buildbench-case-state-v1",
+    "case_id": "example-case",
+    "freeze_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "configuration_status": "blocked",
+    "state": "environment_blocked",
+    "reason": "missing_material: example-only",
+    "rounds": []
+  }]
+}
