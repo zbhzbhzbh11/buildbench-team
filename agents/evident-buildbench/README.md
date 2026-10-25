@@ -29,7 +29,7 @@ parallel_tool_calls=false，无自动重试、无同 Case 并发。请求上限1
 `case.json` 优先级和架构规范化；不存在 case.json 时解析 schema_version=0.1 的 task.json，校验固定逻辑路径。
 未提供架构时保留 unspecified，禁止猜测。官方 task 模式仅在模型适配边界补充工作区说明：
 包源码和 recipe 位于 `input/`，按真实日志/文件识别 Debian、RPM 等格式，只修改 input/，
-不套用旧 Debian-only 前提。没有硬编码 hello 修复、预制补丁或案例特定答案。
+不套用旧 Debian-only 前提。task 模式对两个写工具均强制 input/ 边界，外层元数据仍可读取，旧模式不加此边界。没有硬编码 hello 修复、预制补丁或案例特定答案。
 
 首个 0.1.5-official.1 ZIP 的真实冒烟在输入加载阶段失败，未调用模型；已保留失败证据。
 本版本增加真实 task.json 格式的单元与正式入口测试，独立修复结果仍需平台验收。

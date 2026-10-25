@@ -31,6 +31,9 @@ def run_worker(started=None,total=None,*,mode='competition',feedback_backend=Non
         if hasattr(provider,'input_format'):provider.input_format=ctx.input_format
         stage='agent_execution'
         client=AutoRepairClient(ctx,provider,time_budget=budget,feedback_backend=feedback_backend,max_builds=max_builds)
+        if ctx.input_format=='task.json':
+            from .workspace_files import OfficialWorkspaceFiles
+            client.files=OfficialWorkspaceFiles(ctx.repo)
         if feedback_backend is not None and hasattr(feedback_backend,'initial_feedback'):
             client.state.update_feedback(feedback_backend.initial_feedback(client.initial_hash),client.initial_hash)
         result=client.run();result['budget']=ledger.summary()

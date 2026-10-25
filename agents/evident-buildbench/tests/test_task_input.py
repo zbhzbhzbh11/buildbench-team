@@ -133,3 +133,41 @@ class TaskEntrypointTests(unittest.TestCase):
         self.assertIn(b'workspace_initialization',run.stdout)
         self.assertNotIn(b'private-invalid-input',run.stdout+run.stderr)
         self.assertFalse((self.root/'output/fixture-observed.jsonl').exists())
+
+    def _blocked_envelope_write(self,tool,path):
+        self.official_input()
+        target=self.root/'work/repo'/path
+        target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b'old\n')
+        start=officialfixtures.FIXTURE_SITE.index('def completion(body,step):')
+        end=officialfixtures.FIXTURE_SITE.index('class Response:')
+        completion="""def completion(body,step):
+    results=[json.loads(m['content']) for m in body['messages'] if m['role']=='tool']
+    path=TEST_PATH
+    if step==0:return reply('get_file_content_tool',{'file_path':path},'read')
+    if step==1:
+        if TEST_TOOL=='edit_file_tool':
+            args={'file_path':path,'version_id':results[-1]['version_id'],'replacements':[{'old_text':'old','new_text':'repaired'}]}
+        else:args={'file_path':path,'expected_hash':results[-1]['sha256'],'new_content':'repaired\\n'}
+        return reply(TEST_TOOL,args,'edit')
+    assert step==2 and results[-1]['success'] is False
+    assert (root/'work/repo'/path).read_bytes()==b'old\\n'
+    return reply('finish',{'summary':'protected envelope write rejected'},'finish')
+""".replace('TEST_PATH',repr(path)).replace('TEST_TOOL',repr(tool))
+        fixture=officialfixtures.FIXTURE_SITE[:start]+completion+officialfixtures.FIXTURE_SITE[end:]
+        with patch.object(officialfixtures,'FIXTURE_SITE',fixture):run,_=self.formal('success')
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        self.assertEqual(target.read_bytes(),b'old\n')
+        result=json.loads((self.root/'output/agent-result.json').read_text(encoding='utf-8'))
+        self.assertEqual(result['modified_paths'],[])
+
+    def test_task_partial_edit_cannot_change_manifest(self):
+        self._blocked_envelope_write('edit_file_tool','manifest.json')
+
+    def test_task_full_replace_cannot_change_manifest(self):
+        self._blocked_envelope_write('modify_file_tool','manifest.json')
+
+    def test_task_partial_edit_cannot_change_config(self):
+        self._blocked_envelope_write('edit_file_tool','config/build.yaml')
+
+    def test_task_full_replace_cannot_change_config(self):
+        self._blocked_envelope_write('modify_file_tool','config/build.yaml')
