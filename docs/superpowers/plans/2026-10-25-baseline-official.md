@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Source baseline: 476e647f5a51377b109875bf5bcf19a3432e94ea; new branch evident-baseline-official-20261025.
-- No changes to controller.py, managed.py, file_tools.py, prompt.txt, case_adapter.py, feedback.py, runtime.py.
+- No changes to controller.py, managed.py, file_tools.py, prompt.txt, feedback.py, runtime.py. case_adapter.py is narrowly extended for official task.json input after first Hosted Smoke exposed the missing contract.
 - No merging newer investigation/planning/layered-evidence behavior.
 - Official only: injected BB_MODEL_BASE_URL/NAME/TOKEN_FILE; Chat, store=false, n=1, output<=32768, payload<=16MiB, retries=0, serial.
 - Preserve private provider behavior; no secrets/cases/tests/runtime artifacts in ZIP.
@@ -73,3 +73,14 @@ Interfaces: immutable checked source -> whitelist directory -> official ZIP/hash
 - User authorized plan then immediate execution; no additional plan-review pause.
 - Native create_worktree returned `Not a git repository` because chat cwd is the repository's parent. Fallback: git worktree add in actual buildbench-team repository; sibling workspace preserves all existing worktrees.
 - Execute inline. Skill requires one independent whole-branch reviewer at the end; no parallel implementation agents.
+
+## Task 5: Real hosted input correction (2026-10-26)
+
+First Hosted Smoke for .1 failed at workspace initialization: official Runner emits input/task.json and full Case envelope, while the legacy fixture supplied case.json/extracted sources.
+
+- [x] Read unmodified rc.5 run-agent-case.sh and model-hello edit.py to establish task.json fields, Case envelope and RPM example format.
+- [x] Import standalone a43fb11 case adapter and task input tests, observe RED against old loader; implement task parsing with legacy precedence and no invented architecture.
+- [x] Add task-only context at the official provider boundary (input/ repair paths, actual package format); keep controller and original prompt file unchanged.
+- [x] Test actual module entry with Case envelope, input/ edits and preserved manifest, malformed task reason/no model request; observe RED/GREEN.
+- [ ] Run final full Linux suite, narrow independent review, official check/package, and actual task/legacy entry acceptance against final .2 ZIP.
+- [ ] Upload new immutable .2 version and rerun Hosted Smoke; retain .1 failed submission and evidence.

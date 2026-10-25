@@ -1,10 +1,10 @@
-# EvidenT Build-Bench 0.1.5-official.1
+# EvidenT Build-Bench 0.1.5-official.2
 
 
 ## 官方模型接口适配
 
 从 `evident-baseline-local-20261022` 的 `476e647f` 最小适配；选择性复用 `a43fb11` 的官方传输实现。
-修复控制器、提示词、局部编辑、开发态三轮反馈、架构支持和运行时监督保持基线内容；不合入新版调查或分层取证功能。
+修复控制器、提示词文件、局部编辑、开发态三轮反馈、架构支持和运行时监督保持基线内容；不合入新版调查或分层取证功能。
 
 入口检测 `BB_MODEL_BASE_URL`、`BB_MODEL_NAME`、`BB_MODEL_TOKEN_FILE`，任一出现即优先使用官方通道；
 部分缺失或凭证不可读时明确失败，不回退个人模型。也可显式设 `EVIDENT_PROVIDER=official`。
@@ -22,6 +22,17 @@ parallel_tool_calls=false，无自动重试、无同 Case 并发。请求上限1
 提交目录仅含 `agent.yaml`、`requirements.lock`、`README.md`、`src/`，不直接打包 tests/ 或仓库顶层 tools/。
 本地模型模拟测试不代表 Hosted Smoke；官方模型调用成功与独立修复验证均通过后，才取得冒烟资格。
 不含官方配置时，原有 DeepSeek、LongCat、NovaCode 配置、计费与重试行为保持不变。
+
+## 官方输入兼容（0.1.5-official.2）
+
+官网实测确认 Runner 提供 `input/task.json`，`work/repo` 包含 Case 外层目录。输入适配器保留原
+`case.json` 优先级和架构规范化；不存在 case.json 时解析 schema_version=0.1 的 task.json，校验固定逻辑路径。
+未提供架构时保留 unspecified，禁止猜测。官方 task 模式仅在模型适配边界补充工作区说明：
+包源码和 recipe 位于 `input/`，按真实日志/文件识别 Debian、RPM 等格式，只修改 input/，
+不套用旧 Debian-only 前提。没有硬编码 hello 修复、预制补丁或案例特定答案。
+
+首个 0.1.5-official.1 ZIP 的真实冒烟在输入加载阶段失败，未调用模型；已保留失败证据。
+本版本增加真实 task.json 格式的单元与正式入口测试，独立修复结果仍需平台验收。
 
 ## 保留能力：本地三轮反馈协议 v2
 

@@ -15,6 +15,15 @@ from .runtime import bounded_call
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
 MAX_OUTPUT_TOKENS = 32768
 CONFIG_NAMES = ('BB_MODEL_BASE_URL', 'BB_MODEL_NAME', 'BB_MODEL_TOKEN_FILE')
+TASK_CONTEXT = (
+    '\nOfficial Runner task.json input mode: the worktree is a complete Case envelope. '
+    'Package source and recipes are under input/; inspect the initial failure log and actual files '
+    'to determine the package format. The earlier Debian-only/source-root assumptions do not apply '
+    'in this mode: RPM .spec files are valid repair targets when the Case contains RPM input. '
+    'Only modify files under input/; do not modify manifest.json, config/, dependencies/ or logs. '
+    'Architectures omitted from task.json are unspecified; do not invent them. '
+    'Use the existing general file tools with paths relative to this worktree, including input/. '
+    'Apply an evidence-based repair and finish for independent validation; no in-run official builds.')
 
 
 class OfficialProtocolError(IncompleteResponse):
@@ -183,6 +192,7 @@ class OfficialProvider(Provider):
                          cached_input_cny_per_m=0, output_cny_per_m=0)
         self._lock = threading.Lock()
         self._stopped = False
+        self.input_format = 'case.json'
 
     def http(self, data):
         request = urllib.request.Request(self.endpoint, data=data, headers={
@@ -218,7 +228,13 @@ class OfficialProvider(Provider):
             if type(self.max_output) is not int or not 0 < self.max_output <= MAX_OUTPUT_TOKENS:
                 raise ValueError('official_output_limit_invalid')
             converted, names = chat_tools(tools)
-            payload = {'model':self.model, 'messages':chat_messages(items), 'store':False, 'n':1,
+            messages = chat_messages(items)
+            if self.input_format == 'task.json':
+                if messages[0]['role'] == 'system' and isinstance(messages[0].get('content'), str):
+                    messages[0]['content'] += TASK_CONTEXT
+                else:
+                    messages.insert(0, {'role':'system', 'content':TASK_CONTEXT})
+            payload = {'model':self.model, 'messages':messages, 'store':False, 'n':1,
                        'max_completion_tokens':self.max_output, 'stream':False, 'parallel_tool_calls':False}
             if converted:
                 payload['tools'] = converted
