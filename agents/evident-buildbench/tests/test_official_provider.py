@@ -258,4 +258,18 @@ class OfficialProviderTests(unittest.TestCase):
         self.assertEqual(fact['type'],'TimeoutError')
         self.assertEqual(fact['retry_policy'],'never')
 
+    def test_invalid_falsy_tool_calls_are_terminal_not_plain_completion(self):
+        for value in ({},False,0,''):
+            with self.subTest(value=value):
+                response=chat(name=None,text='not a valid response')
+                response['choices'][0]['message']['tool_calls']=value
+                p=self.provider();sent=[]
+                p.transport=lambda raw:sent.append(raw) or response
+                with self.assertRaises(IncompleteResponse) as raised:
+                    p.request([{'role':'user','content':'fixture'}],specs(),'toy')
+                self.assertEqual(raised.exception.code,'official_invalid_tool_calls')
+                with self.assertRaisesRegex(ValueError,'official_channel_stopped'):
+                    p.request([{'role':'user','content':'fixture'}],specs(),'toy')
+                self.assertEqual(len(sent),1)
+
 if __name__=='__main__':unittest.main()

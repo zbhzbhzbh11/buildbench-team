@@ -124,11 +124,13 @@ def native_response(response, usage):
         raise IncompleteResponse('max_output_tokens')
     if reason == 'content_filter':
         raise OfficialProtocolError('official_response_content_filter')
-    calls = message.get('tool_calls') or []
-    if reason not in ('stop', 'tool_calls') or bool(calls) != (reason == 'tool_calls'):
-        raise OfficialProtocolError('official_finish_reason_mismatch')
+    calls = message.get('tool_calls')
+    if calls is None:
+        calls = []
     if not isinstance(calls, list):
         raise OfficialProtocolError('official_invalid_tool_calls')
+    if reason not in ('stop', 'tool_calls') or bool(calls) != (reason == 'tool_calls'):
+        raise OfficialProtocolError('official_finish_reason_mismatch')
     output, identifiers = [], set()
     content = message.get('content')
     if content is not None and not isinstance(content, str):

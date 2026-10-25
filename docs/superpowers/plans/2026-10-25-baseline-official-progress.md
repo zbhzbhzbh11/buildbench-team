@@ -11,3 +11,6 @@ Task 2: complete. Pinned donor a43fb11; no new ledger/helper dependencies requir
 Task 3: complete. Added safety tests RED (metadata/initialization stage); minimal metadata traces and safe initialization logging -> GREEN, 26 official tests. Linux entire Agent: 173 tests OK (adapted-linux.log).
 Ruling: Use earliest self-contained adapter instead of latest donor; latest depends on ledger/tool_history interfaces absent from baseline. No capability expansion or core-loop modification.
 Task 4: in progress. Version 0.1.5-official.1; whitelist packaging and independent whole-branch review next. Official browser opened at login; user selected login then continue smoke.
+
+Review: independent read-only reviewer found one Important/P2: invalid falsy tool_calls shapes accepted via `or []`. Added 4-case regression, observed RED, fixed explicit type validation; official suite 27 OK. No other Critical/Important/Minor findings. No declined behaviors expanded: actual repair rate and Hosted Smoke remain external acceptance.
+Ruling: Docker daemon unavailable; bb shell wrappers fail before running checker. Use unchanged rc.5 runner.check_agent and runner.package_agent directly, report this distinction. First candidate 410dbbce... is pre-review only, NOT uploaded; retain and generate a separate final release folder after the fix.
