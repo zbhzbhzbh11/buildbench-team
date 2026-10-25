@@ -1,0 +1,153 @@
+{
+  "schema": "evident-vm-offline-identity-v1",
+  "checked_at_utc": "2026-10-24T16:06:52.079571+00:00",
+  "base_main": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "Agent_source_commit": "42b3326893e0652e641293b78d571880548af097",
+  "ZIP": {
+    "path": "D:\\竞赛\\build-bench\\测试结果\\evident-closing-reminder-20261023\\evident-closing-reminder-0.1.12.zip",
+    "sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+    "bytes": 33665
+  },
+  "production_members": [
+    {
+      "member": "README.md",
+      "bytes": 8980,
+      "sha256": "b0eb9d9bd3062693fcc2b2c5559b6ff4532c1a2d660afc3d3668c85cbdc1777d",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "agent.yaml",
+      "bytes": 206,
+      "sha256": "0dca14930b3ad58588a33aee6c036d2bf64dae50a5be266f4730644c85a64559",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "requirements.lock",
+      "bytes": 74,
+      "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/LICENSE",
+      "bytes": 1072,
+      "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/__init__.py",
+      "bytes": 63,
+      "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/architecture.py",
+      "bytes": 1430,
+      "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/budget.py",
+      "bytes": 2850,
+      "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/case_adapter.py",
+      "bytes": 4164,
+      "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/controller.py",
+      "bytes": 17964,
+      "sha256": "f67955a26a9959134589fe8e94e9d57bbdfd790d436db7fa7d4401d3a5d2b89e",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/deadline.py",
+      "bytes": 1648,
+      "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/debian_tools.py",
+      "bytes": 1489,
+      "sha256": "08f5318327bd4b6649ca7a9a9e23d2338319731cf9c5718676c4b86e510916a6",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/evidence.py",
+      "bytes": 1245,
+      "sha256": "6679667faea9eef5d74303e187600f4a242bdd569b1c0581b69aedf65ef226d2",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/feedback.py",
+      "bytes": 238,
+      "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/file_tools.py",
+      "bytes": 15453,
+      "sha256": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/hosted_chat.py",
+      "bytes": 14317,
+      "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/main.py",
+      "bytes": 5279,
+      "sha256": "ed7d1bcf44c21a29a33d88ccd2339c2d939fd7afc62582f1cec69839a091d6de",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/prompt.txt",
+      "bytes": 4276,
+      "sha256": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    },
+    {
+      "member": "src/provider.py",
+      "bytes": 6038,
+      "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393",
+      "ZIP_equals_42b_blob_equals_new_checkout": true
+    }
+  ],
+  "production_members_verified": 18,
+  "policy_sha256": "c1897d700cd5a2747b4df110f550e2b0c496ab9f1a484d3366ac22cdac90e8cd",
+  "ledger": {
+    "path": "D:\\竞赛\\build-bench\\测试结果\\evident-buildbench-20261014T075107Z\\model-ledger.json",
+    "sha256": "542ecc1e6cc955934a14f6fb71e4d3ab9028c6d586480770cc41ea704a59d6f6",
+    "records": 5350,
+    "unknown_preserved": 76,
+    "changed": false
+  },
+  "original_trial_sha256": "3e5d48a9894ec5bf133f01d516d957d943a1c572dda6cd651ab1ea5d1fae3016",
+  "original_trial_rounds": 0,
+  "shared_checkouts": [
+    {
+      "path": "D:\\竞赛\\build-bench\\buildbench-team",
+      "HEAD": "9cc4339372eb5fdfb2a006a0019381baa10d8785",
+      "branch": "feature/evident-platform-rounds",
+      "status": "?? docs/evident-buildbench/platform-rounds-round3-local-complete-20261022T074735Z.json\n?? docs/evident-buildbench/platform-rounds-round3-local-complete-20261022T074735Z.md"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evident-closing-reminder",
+      "HEAD": "813c217ea916a05e4e3efd8a0fe83fdd409a2180",
+      "branch": "feature/evident-closing-reminder",
+      "status": ""
+    }
+  ],
+  "model_calls": 0,
+  "new_paid_cost_CNY": "0",
+  "real_Case_builds": 0,
+  "website_tasks": 0,
+  "Smoke_started": false,
+  "scope_incident": "see vm-worker-broad-discovery-incident.json; legacy discovery attempted Docker image inspect; no complete raw inspect stderr retained",
+  "paramiko_local_version": "2.8.1"
+}
