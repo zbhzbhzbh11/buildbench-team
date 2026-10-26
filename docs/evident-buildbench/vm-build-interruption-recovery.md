@@ -24,6 +24,8 @@ python -X utf8 -B -m tools.evident_eval.vm_build_interruption recover NEW_RECOVE
 
 `prepare` 仅冻结本地证据。第二条默认只读：可以上传独立的核查 helper 和冻结计划，不修改任务声明。第三条保存原声明、追加中断审计，在原锁内把 guest claim 原子移入原有 `serial/completed/<attempt>.json`，再经新鲜探测更新宿主串行记录。不会制造 `receipt.json`。保留的 guest 历史仍参与旧 worker 的重复 attempt/candidate 检查，旧 worker 不会被缺失回执的 active claim 卡住。
 
+新审计和原声明快照保留 root 所有权及 `0600` 权限。helper 在既有认证通道中返回这两份文件的原始字节和摘要，宿主校验后存档；不放宽权限以迁就 SFTP。若曾在 guest 归档后回传失败，用新恢复版本和新计划接续，保留旧版本、失败日志与既有审计。
+
 DHCP 变化仅作为带 SSH 指纹和原 VM 身份的连接覆盖记录，不改原配置。计划绑定恢复代码的提交和文件；计划创建后保留该代码目录。若代码变化，应重新审查并发布新恢复版本，不能修改已发布计划。
 
 相同命令可重复执行。guest 归档后宿主保存前、guest active 更新后归档前的中断均可接续；不会重复启动，也不会重复追加 completed 记录。恢复期间若另一个任务已经占用共享通道，则拒绝当前操作。

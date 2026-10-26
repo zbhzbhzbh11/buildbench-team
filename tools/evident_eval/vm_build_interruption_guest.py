@@ -4,6 +4,7 @@ No build/Agent launcher exists here. A missing receipt alone never authorizes
 release. The host must attest the old boot through a completed native prepare.
 """
 import argparse
+import base64
 import contextlib
 import hashlib
 import importlib.util
@@ -136,6 +137,8 @@ def recover(spec,executor,*,commit=False):
         archived=history.exists() and not claim_path.exists() and claim['state']=='completed'
         return dict(audit=audit,probe=probe,guest_claim_completed=archived,source_verified=True,
             guest_claim_archived=archived,guest_claim_archive=str(history) if archived else None,
+            audit_bytes_base64=base64.b64encode(audit_path.read_bytes()).decode() if audit_path.exists() else None,
+            original_claim_bytes_base64=base64.b64encode(original_path.read_bytes()).decode() if audit_path.exists() else None,
             terminal_receipt_exists=False,interruption_sha256=sha(audit_path) if audit_path.exists() else None)
 
 

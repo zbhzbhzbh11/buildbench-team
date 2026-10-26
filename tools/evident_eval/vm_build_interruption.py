@@ -5,6 +5,7 @@ Only --commit can reconcile a proven interruption of an unmodified build-only
 acceptance input. A changed DHCP endpoint is a recorded transport overlay.
 """
 import argparse
+import base64
 import copy
 import dataclasses
 import hashlib
@@ -159,6 +160,20 @@ class RecoveryTransport:
                 with target.open('xb') as stream:stream.write(data)
             return b.ref(target)
         finally:client.close()
+    def save_returned(self,name,payload,expected_sha):
+        # These two helper-created files intentionally remain root-owned 0600.
+        # Return their exact bytes through the same authenticated helper protocol;
+        # never widen permissions merely to make SFTP succeed.
+        c.need(name in ('interruption-recovery.json','interruption-original-claim.json')
+            and isinstance(payload,str) and len(payload)<=2*1024*1024,'invalid_returned_interruption_evidence')
+        try:data=base64.b64decode(payload,validate=True)
+        except (ValueError,TypeError):raise ValueError('invalid_returned_interruption_encoding') from None
+        c.need(hashlib.sha256(data).hexdigest()==expected_sha,'returned_interruption_evidence_identity_changed')
+        target=c.plain(self.directory/'evidence'/name);target.parent.mkdir(parents=True,exist_ok=True)
+        if target.exists():c.need(target.read_bytes()==data,'saved_recovery_evidence_changed')
+        else:
+            with target.open('xb') as stream:stream.write(data)
+        return b.ref(target)
     def probe(self,identity):
         value=self.helper();guest=value['audit'];probe=value['probe']
         return BuildInterruptionProbe(identity=guest['identity'],processes=tuple(probe['processes']),containers=tuple(probe['containers']),
@@ -177,9 +192,9 @@ def recover(directory,*,commit=False):
             (state['active'] is None and any(row['identity']==identity for row in state['completed'])),'different_shared_claim_no_recovery')
         value=transport.helper(commit=commit)
         if not commit:return dict(schema='buildbench-build-interruption-preview-v1',read_only=True,observation=value)
-        guest_ref=transport.fetch('interruption-recovery.json',value['interruption_sha256'])
+        guest_ref=transport.save_returned('interruption-recovery.json',value['audit_bytes_base64'],value['interruption_sha256'])
         c.need(c.read(guest_ref['path'])==value['audit'],'guest_interruption_return_changed')
-        original_claim=transport.fetch('interruption-original-claim.json',plan['spec']['original_claim_sha256'])
+        original_claim=transport.save_returned('interruption-original-claim.json',value['original_claim_bytes_base64'],plan['spec']['original_claim_sha256'])
         logs=[transport.fetch(row['path'],row['sha256']) for row in plan['spec']['evidence_records']]
         record=dict(schema='buildbench-build-interruption-evidence-v1',identity=identity,
             execution_Runner_commit=plan['execution_Runner_commit'],recovery_Runner_commit=plan['recovery_Runner_commit'],

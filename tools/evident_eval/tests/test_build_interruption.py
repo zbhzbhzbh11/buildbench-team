@@ -1,5 +1,6 @@
 """No VM/model: real files and locks, injected guest observations only."""
 import contextlib
+import base64
 import copy
 import dataclasses
 import importlib
@@ -159,6 +160,55 @@ class RebootInterruption(unittest.TestCase):
         self.assertTrue(self.recover_guest()['guest_claim_completed'])
         self.assertFalse((self.serial/'active.json').exists())
         self.assertFalse((self.job/'receipt.json').exists())
+
+    def test_return_protocol_preserves_root_owned_audit_and_original_bytes(self):
+        original=(self.serial/'active.json').read_bytes()
+        first=self.recover_guest()
+        for value in (first,self.recover_guest(commit=False),self.recover_guest()):
+            self.assertEqual(base64.b64decode(value['original_claim_bytes_base64']),original)
+            self.assertEqual(base64.b64decode(value['audit_bytes_base64']),
+                (self.job/'interruption-recovery.json').read_bytes())
+        self.assertFalse((self.job/'receipt.json').exists())
+
+    def test_returned_evidence_checks_name_hash_and_bytes_without_sftp_or_permissions_change(self):
+        operator=importlib.import_module('tools.evident_eval.vm_build_interruption')
+        transport=object.__new__(operator.RecoveryTransport);transport.directory=self.root/'download'
+        raw=b'original raw claim bytes';digest=__import__('hashlib').sha256(raw).hexdigest()
+        method=getattr(transport,'save_returned',None);self.assertTrue(callable(method),'root-owned helper return protocol missing')
+        with patch.object(operator.bridge.SshTransport,'_connect',side_effect=AssertionError('must not use SFTP')):
+            for _ in range(2):
+                ref=method('interruption-original-claim.json',base64.b64encode(raw).decode(),digest)
+                self.assertEqual(Path(ref['path']).read_bytes(),raw)
+            for name,data,wanted in (('../escape',base64.b64encode(raw).decode(),digest),
+                ('interruption-recovery.json','invalid base64!',digest),
+                ('interruption-recovery.json',base64.b64encode(raw).decode(),'0'*64)):
+                with self.subTest(name=name,data=data),self.assertRaises(ValueError):method(name,data,wanted)
+        self.assertEqual(Path(ref['path']).read_bytes(),raw)
+
+    def test_operator_resumes_guest_archived_host_active_with_private_evidence_and_repeats(self):
+        operator=importlib.import_module('tools.evident_eval.vm_build_interruption')
+        fixture=self;self.recover_guest();directory=self.root/'operator';directory.mkdir()
+        plan=dict(identity=IDENTITY,source_acceptance=b.ref(self.acceptance),source_config=b.ref(self.acceptance),
+            preparation_receipt=b.ref(self.prep),vm_intent=b.ref(self.job/'request.json'),
+            execution_Runner_commit='1'*40,recovery_Runner_commit='2'*40,spec=self.spec)
+        self.write(directory/'plan.json',plan)
+        class PrivateEvidenceTransport(operator.RecoveryTransport):
+            def __init__(self,plan,config,directory):self.directory=directory
+            def helper(self,commit=False):return fixture.recover_guest(commit=commit)
+            def fetch(self,name,expected_sha):
+                if name!='output/build.log':raise PermissionError('root-owned evidence cannot be read via SFTP')
+                target=Path(self.directory)/'evidence'/name;target.parent.mkdir(parents=True,exist_ok=True)
+                data=(fixture.job/name).read_bytes()
+                if target.exists():fixture.assertEqual(target.read_bytes(),data)
+                else:target.write_bytes(data)
+                return b.ref(target)
+            def probe(self,identity):return fixture.probe(None,self.helper())(identity)
+        with patch.object(operator,'validate_plan',return_value=(None,{},None,None,None)), \
+             patch.object(operator,'RecoveryTransport',PrivateEvidenceTransport), \
+             patch.object(operator,'HostSerialGuard',return_value=self.guard):
+            first=operator.recover(directory,commit=True);again=operator.recover(directory,commit=True)
+        self.assertEqual(first,again);self.assertEqual(len(self.guard._state()['completed']),2)
+        self.assertIsNone(self.guard._state()['active']);self.assertFalse((self.job/'receipt.json').exists())
 
     def test_missing_preserved_original_claim_cannot_release_host(self):
         path,guest=self.evidence();(self.job/'interruption-original-claim.json').unlink()
