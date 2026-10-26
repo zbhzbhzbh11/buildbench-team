@@ -200,6 +200,14 @@ def vm_contract(request):
              and re.fullmatch('[0-9a-f]{64}',str(build['cpu'].get('handler_sha256',''))),
                'VM_catalog_frozen_binfmt_identity_required')
     else:
+        if build['cpu'].get('tool_emulator'):
+            tool=build['cpu']['tool_emulator']
+            need(isinstance(tool.get('binary'),str) and tool['binary'].startswith('/usr/bin/qemu-')
+                and '..' not in PurePosixPath(tool['binary']).parts
+                and isinstance(tool.get('handler_path'),str) and tool['handler_path'].startswith('/proc/sys/fs/binfmt_misc/')
+                and '..' not in PurePosixPath(tool['handler_path']).parts
+                and all(re.fullmatch('[0-9a-f]{64}',str(tool.get(key,''))) for key in ('qemu_sha256','handler_sha256')),
+                'VM_catalog_tool_emulator_identity_required')
         proof=route.get('native_proof',{})
         need(proof.get('status')=='local_native_x86_probe_qualification_accepted'
              and proof.get('runtime_id')==build['image_id'] and proof.get('boot_id')

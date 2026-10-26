@@ -39,3 +39,7 @@ python -X utf8 -B -m tools.evident_eval.case_acceptance publish D:/isolated/acce
 Runner 不添加计分公式。计分程序若尚未适配此 export，应消费配套的已发布事件协议适配，或明确待定；不能把验收源码失败映射成 Agent 修复失败，也不能把原包或历史通过计入当前 Agent 成功。
 
 真实记录和首批具体配置保存在 `D:/竞赛/build-bench/测试结果/runner-pilot-20261026/`，不放入生产包，不部署到旧冻结实验。Core/Digest 既有证据复用，不为本轮重复构建；Ectrans R2、额外 Case 和 200 例运行均未获此入口自动授权。
+
+本批采用统一材料入口 `materials-20261026-v1` 的 `batch-v3`，schema 为 `buildbench.runner-material-batch.v1 / 1.0.0`，由独立只读 `runner_material_batch.load_batch` 校验，未知版本拒绝。四例配置为 Qt、Intbitset、Rust-subversion、Libevtx，真实构建仅选 Qt 和 Rust。Qt 使用现有合格 native composite adapter，原官方 native gate 仍未满足；Rust 使用未改的官方 ARM64 wrapper。Libevtx 保留明确选择的离线 14400 秒配置，未执行。
+
+原生目标仍可能使用 ARM64 工具镜像；这种路线额外冻结 `cpu.tool_emulator`。worker 在构建前后核对工具 QEMU 二进制、binfmt 文本及实际 interpreter 映射，不把“目标原生”误写成整个过程没有仿真。没有安装或升级 QEMU、修改 binfmt 或更换依赖。

@@ -15,6 +15,15 @@ def raw(**changes):
 
 
 class DiagnosisTests(unittest.TestCase):
+    def test_rust_error_codes_and_symbols_contract_require_complete_package_context(self):
+        for text in ('error[E0308]: mismatched types\nexpected pointer, found pointer',
+                     'dpkg-gensymbols: error: some symbols or patterns disappeared in the symbols file'):
+            with self.subTest(text=text):
+                result=d.diagnose(raw(log=text))
+                self.assertEqual(result['category'],'source_failure')
+                self.assertTrue(result['trusted_feedback'])
+                self.assertEqual(d.diagnose(raw(log=text,reached_real_build=False))['category'],'undetermined')
+
     def test_pass_ignores_recovered_or_historical_error_words(self):
         value = raw(status='success', returncode=0, artifacts_verified=True,
                     necessary_checks_passed=True, log='old qemu: internal error\nretry recovered\nPASS')

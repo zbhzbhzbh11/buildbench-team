@@ -20,7 +20,7 @@ MODULES = (
     'test_vm_link','test_vm_mirror','test_vm_agent.GuestSupervisorTests','test_vm_archive',
     'test_vm_posix_archive','test_vm_posix_archive_edges','test_vm_archive_return','test_vm_posix_recovery','test_vm_recovery_operator','test_vm_riscv_uhub','test_vm_posix_rounds','test_host_lock_initialization',
     'test_build_diagnosis','test_case_catalog','test_case_batch','test_catalog_vm_routes',
-    'test_case_batch_vm','test_batch_revalidation','test_history_replay','test_material_catalog_import','test_catalog_freeze','test_catalog_worker','test_case_acceptance','test_case_acceptance_vm','test_coverage_handoff',
+    'test_case_batch_vm','test_batch_revalidation','test_history_replay','test_material_catalog_import','test_catalog_freeze','test_catalog_worker','test_case_acceptance','test_case_acceptance_vm','test_coverage_handoff','test_runner_material_batch','test_catalog_emulator',
     'test_vm_account','test_vm_broker','test_vm_broker_client','test_vm_credential',
     'test_vm_resume','test_vm_resume_driver','test_vm_precheck_recovery')
 

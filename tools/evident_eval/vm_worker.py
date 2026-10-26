@@ -444,6 +444,21 @@ def revalidation_allowed(request, past):
     except (ValueError,KeyError,TypeError,OSError):return False
 
 
+def verify_catalog_emulator(cpu,route):
+    # A native target can still run the ARM64 tool image through QEMU.
+    value=cpu if cpu['mode']=='qemu' else cpu.get('tool_emulator')
+    if value is None:return
+    emulator=normal_path(route['qemu_binary'] if cpu['mode']=='qemu' else value['binary'])
+    need(sha(emulator)==value['qemu_sha256'],'Frozen QEMU identity mismatch')
+    handler=normal_path(value['handler_path'])
+    need(sha(handler)==value['handler_sha256'],'Frozen binfmt identity mismatch')
+    if value.get('interpreter_path'):
+        lines=[line.split(' ',1)[1] for line in handler.read_text().splitlines() if line.startswith('interpreter ')]
+        need(len(lines)==1 and Path(lines[0]).resolve(strict=True)==emulator.resolve(strict=True)
+            and str(emulator.resolve(strict=True))==value['interpreter_path'],
+            'Frozen binfmt interpreter identity mismatch')
+
+
 def execute(request, job_dir, *, executor=None, request_bytes=None):
     """Produce one receipt. Any uncertainty remains non-actionable and claimed."""
     executor = executor or Executor()
@@ -489,11 +504,7 @@ def execute(request, job_dir, *, executor=None, request_bytes=None):
         script = normal_path(route['script'])
         need(script.is_file() and sha(script) == route['script_sha256'], 'Reviewed script changed')
         if catalog:
-            if catalog['cpu']['mode']=='qemu':
-                emulator=normal_path(route['qemu_binary'])
-                need(sha(emulator)==catalog['cpu']['qemu_sha256'],'Frozen QEMU identity mismatch')
-                handler=normal_path(catalog['cpu']['handler_path'])
-                need(sha(handler)==catalog['cpu']['handler_sha256'],'Frozen binfmt identity mismatch')
+            verify_catalog_emulator(catalog['cpu'],route)
             receipt['execution_environment']=dict(image_id=image_id,image_platform=route['image_platform'],route=route['kind'],
                 cpu=catalog['cpu'],parameters=route['parameters'],jobs=route['jobs'],
                 timeout_seconds=budget,script_sha256=route['script_sha256'],
@@ -688,9 +699,7 @@ def execute(request, job_dir, *, executor=None, request_bytes=None):
         if native_route:
             need(sha(proof_path) == proof['sha256'] and sha(verifier) == proof['verifier_sha256'],
                  'Native proof or verifier changed during execution')
-        if catalog and catalog['cpu']['mode']=='qemu':
-            need(sha(emulator)==catalog['cpu']['qemu_sha256'] and sha(handler)==catalog['cpu']['handler_sha256'],
-                 'QEMU or binfmt identity changed during execution')
+        if catalog:verify_catalog_emulator(catalog['cpu'],route)
         if catalog:need(sha(Path(__file__).with_name('case_catalog.py'))==request['catalog_helper_sha256'],
                         'Catalog helper changed during execution')
         receipt['immutable_case_verified'] = True

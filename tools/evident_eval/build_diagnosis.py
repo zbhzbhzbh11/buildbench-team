@@ -91,6 +91,12 @@ def diagnose(facts):
         return answer('source_failure','structured_'+code,trusted=True)
     non_pic = re.search(r'relocation R_X86_64_[A-Z0-9]+[^\n]{0,1000}(?:recompile with -fPIC|can not be used when making a shared object)',log)
     compiler = re.search(r'(?:^|\n)[^\n]{0,400}(?:error:.*(?:not declared|no matching function|cannot convert)|undefined reference to)[^\n]{0,400}',log)
+    compiler = compiler or re.search(r'(?:^|\n)error\[E[0-9]{4}\]: [^\n]+',log)
+    symbols = re.search(r'(?:^|\n)dpkg-gensymbols: error: (?:some symbols or patterns disappeared|some new symbols appeared)[^\n]*',log)
+    if source_context and symbols:
+        result['log_context']=log[max(0,symbols.start()-160):symbols.end()+240]
+        return answer('source_failure','bound_package_symbols_contract_failure',trusted=True,
+            uncertainty='The packaging symbols contract failed; this does not establish every ABI or dependency root cause.')
     if source_context and (non_pic or compiler):
         match=non_pic or compiler
         result['log_context']=log[max(0,match.start()-160):match.end()+240]
