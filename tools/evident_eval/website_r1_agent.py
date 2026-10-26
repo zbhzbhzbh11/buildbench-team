@@ -1,0 +1,36 @@
+"""Explicit supported experiment identities; never changes an Agent's code.
+
+These are package bindings, not Smoke qualifications or permission to publish.
+The legacy identity remains available to its existing Runner configurations.
+"""
+from pathlib import Path
+from .source import sha
+
+IDENTITIES={
+    'bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6':dict(
+        version='0.1.14',source_commit='f322049fd49f675daa54794f7e66ec2d339aa0e6',zip_bytes=2203232,
+        publication_status='local_only_license_review_pending'),
+    'bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769':dict(
+        version='0.1.12',source_commit='42b3326893e0652e641293b78d571880548af097',zip_bytes=None,
+        publication_status='legacy_identity_only_not_a_new_qualification')}
+
+
+def validate(config,*,check_package=False):
+    expected=IDENTITIES.get(config.get('package_sha256'))
+    if (expected is None or config.get('agent_source_commit')!=expected['source_commit']
+            or config.get('agent_version',expected['version'])!=expected['version']):
+        raise ValueError('website_R1_Agent_identity_not_supported_or_mismatched')
+    if check_package:
+        path=Path(config.get('agent_package',''))
+        if (path.is_symlink() or not path.is_file() or sha(path)!=config['package_sha256']
+                or expected['zip_bytes'] is not None and path.stat().st_size!=expected['zip_bytes']):
+            raise ValueError('website_R1_Agent_package_changed')
+    return dict(expected)
+
+
+def freeze_fields(template):
+    expected=validate(template,check_package=True)
+    return dict(agent_source_commit=expected['source_commit'],agent_version=expected['version'],
+        package_sha256=template['package_sha256'],agent_package=str(Path(template['agent_package']).absolute()),
+        hosted_smoke_receipt=template.get('hosted_smoke_receipt'),
+        hosted_smoke_receipt_sha256=template.get('hosted_smoke_receipt_sha256'))
