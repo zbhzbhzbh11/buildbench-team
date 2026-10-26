@@ -18,7 +18,11 @@ def prepare_agent_workspace(request,job,config):
     w.need(request['round']==1 and request.get('previous',{}).get('rows')==[]
         and config['external_max_rounds']==1,'website_R1_only_original_input')
     workspace=Path(job)/'workspace';case=request['case']
-    prepare_case(request['source_archive']['path'],case,workspace,website_r1=True)
+    options={}
+    if config.get('agent_version')=='0.1.14':
+        from .website_r1_agent import MAX_ORIGINAL_LOG_BYTES
+        options['max_initial_log_bytes']=MAX_ORIGINAL_LOG_BYTES
+    prepare_case(request['source_archive']['path'],case,workspace,website_r1=True,**options)
     digest=lambda value:hashlib.sha256(arc.encoded(value)).hexdigest()
     original=digest(inventory(workspace/'original-source'))
     external=dict(number=1,max_rounds=1,case_id=case['case_id'],original_hash=original,
@@ -27,6 +31,11 @@ def prepare_agent_workspace(request,job,config):
     save(workspace/'input/external-history.json',external)
     save(workspace/'input/case.json',{**case,'external_round':external})
     binding=config['website_r1_frozen_inputs'][case['case_id']]
+    if config.get('agent_version')=='0.1.14':
+        w.need(binding.get('initial_log_delivery')=='original_bytes'
+            and (workspace/'input/initial-build.log').stat().st_size==binding.get('initial_log_bytes')
+            and sha(workspace/'input/initial-build.log')==binding.get('agent_log_sha256')==binding['initial_log_sha256'],
+            'website_R1_actual_Agent_log_input_changed')
     w.need(original==binding['tree_sha256'] and json.loads((workspace/'input/log-input.json').read_bytes())['original']['sha256']==binding['initial_log_sha256'],
         'website_R1_original_tree_or_log_mismatch')
     return external

@@ -10,7 +10,7 @@
 
 合法Debian epoch辅助文件名和POSIX源树文件名可含冒号。路径穿越、绝对路径、Windows drive、NUL、非法链接图、特殊文件和硬链接继续拒绝。Windows不展开这些源树；Linux保存真实模式、类型、链接目标，Windows保存归档和清单。内部未改官方名字，映射记录原名、Linux名及tar member。
 
-统一日志规则 `first5_last40_errors_context3_head40_tail60_line512_v1`：原文超过8 MiB才摘录；流式扫描完整原文并计算SHA，保留最先5处及最后40处错误的前后3行、头40行、尾60行。单行超过512字节时保留有界片段并记录截断，巨行中的错误片段仍保留。记录原文身份、原行号、字节范围、规则及实际输入SHA。无错误模式命中时明确保留不确定性。普通小日志保持原字节。
+统一日志规则 `explicit5_anchor_first5_last40_context3_head40_tail60_line512_v3`：原文超过8 MiB才摘录；流式扫描完整原文并计算SHA，保留最先5处及最后40处信号、最先5处明确错误的前后3行、头40行、尾60行。明确错误按固定字面模式（error:、fatal error:、Failure、[ FAILED ]、undefined reference）选取，不据此推断根因。明确错误上下文先排列，并加清晰标为“excerpt marker only; no diagnosis”的定位标记；其余按原行号排列，保证未修改的Agent日志工具也看到首错。单行超过512字节时保留有界片段并记录截断，巨行中的明确错误片段优先保留。记录原文身份、原行号、字节范围、排序、规则及实际输入SHA。无错误模式命中时明确保留不确定性。普通小日志保持原字节。
 
 正式VM准备从不可变官方ZIP流式取原日志，摘录后只删除新建的解压暂存副本；完整原文仍在原ZIP和D盘官方日志中。`input/log-input.json`保存完整ZIP入口/member及原日志SHA。冻结Agent自己的输入类和日志工具保持不变；Agent实际输入、原文入口及摘要记录随回执归档。预检只加载输入类，不运行Controller。
 
@@ -22,7 +22,7 @@ R1从原始输入开始，无历史轮次；不存在R2/R3入口。VM原始回�
 
 候选仅在真实本轮回执、合法净修改、DSC及完整附件、POSIX/回放/策略校验和费用请求对账满足时归档。归档采用staging→原子rename，清单用相对文件名，重复恢复验证相同证据。已完成不重启，已保存intent但进程/模型状态不明不重发；未知费用预留不删除。模拟输出明确标记simulation，禁止制成正式送验包。
 
-`make_website_bundle(batch, case_ids, target, suite_id=...)`仅离线组包，使用本次合法交付的DSC及完整附件。原始输入、历史候选、无修改、模拟和未完成R1不允许替补；不上传。调用前由官网操作者核实当前suite、单批Case上限和包体上限，并选择符合限制的子集。任何上限未知均不能视作已确认。
+`make_website_bundle(batch, case_ids, target, suite_id=...)`仅离线组包，使用本次合法交付的DSC及完整附件。选中的Case必须已完成合法R1交付，其他Case可以尚未启动，支持提前分批组包。正式集中上传仍按目标文档在全部R1终态或明确阻塞后进行。原始输入、历史候选、无修改、模拟和未完成R1不允许替补；不上传。组包重新验证保存的回执、候选清单、DSC及附件哈希；官网反馈没有回流R1的入口。调用前由官网操作者核实当前suite、单批Case上限和包体上限，并选择符合限制的子集。任何上限未知均不能视作已确认。
 
 ## 后续真实启动入口（本轮不执行）
 
@@ -77,7 +77,9 @@ python -X utf8 -B -m tools.evident_eval.website_r1 status PREPARED_BATCH_DIRECTO
 
 该ZIP仍有知识数据对外发布许可待核标记。免费输入核验与本地使用不代表Agent上传许可，也不表示已通过bb ready或Smoke。最终参赛版本没有在这里确认。
 
-0.1.14的精确日志工具读取 `input/initial-build.log`。给它摘要并保留另一个ZIP归档地址，不能保持原始行号读取合同。当前200例有5份日志超过统一8 MiB阈值；保持Agent不变时将这5例列为输入合同阻塞，其余195例保持原始日志字节。不能说发生过真实OOM或修复失败，因为没有运行它们。`website_r1_frozen_inputs` 必须保存原始/实际Agent日志哈希和交付方式；0.1.14可运行输入要求两者一致。确实需要变更有效Agent行为时另行授权并重新冻结。
+0.1.14的精确日志工具读取 `input/initial-build.log`。给它摘要并保留另一个ZIP归档地址，不能保持原始行号读取合同。因此此身份统一接收不超过128 MiB的原始日志；在解压日志前检查ZIP成员大小，超过上限保留阻塞，不截断冒充原文。旧0.1.12的8 MiB摘录规则保持原样。`website_r1_frozen_inputs` 必须保存原文大小、原始/实际Agent日志哈希和交付方式；0.1.14可运行输入要求大小合规、两者一致，guest还重验实际文件哈希。
+
+本轮真实日志的纯工具检查中，4份原8 MiB以上日志在2 GiB地址空间限制内通过默认有界摘要、原始首尾行范围读取及SHA校验，最大观测RSS约526 MiB。199例可满足此输入合同。剩余libyuv约2.37 GB；固定ZIP的默认摘要和精确读取均在6 GiB地址空间限制下出现MemoryError，超过128 MiB交付上限，明确保留1例阻塞。该结果只是隔离的日志纯函数检查，没有运行Controller、模型或Case构建，也不是8 GiB完整Agent失败证明。需要变更Agent工具来容纳此例时，另行授权和冻结，不能替换当前ZIP。
 
 `require_start` 从冻结输入推导实际阻塞集合，核对显式列表。部分输入获准先运行时，启动授权还必须有 `allow_partial_inputs=true`，固定200分母不变。Python `R1Batch.run` 和CLI均检查授权；调用Python API不能绕过它。
 
@@ -85,4 +87,4 @@ python -X utf8 -B -m tools.evident_eval.website_r1 status PREPARED_BATCH_DIRECTO
 
 等待不会挂起Agent数小时或重置1200秒期限。STOP保留；已开始和已完成记录不被暂停覆盖。等待/STOP/开例前阻塞在原始状态中分列，兼容导出保持待决，不能当成修复失败。已经发出的请求仍按原截止时间及取消机制处理；取消不保证零费用，未知预留不自动清除。
 
-准备目录下的 `prepared-batch-v1` 只用于免费status及拒绝启动检查。它的配置禁用、预算为空，不能直接改freeze.json把它变成正式任务。最终批准后用上述 `create_run`、`stage_execution` 和 `R1Batch.create` API生成新的批准批次；执行与恢复使用同一条 `website_r1 run ... --authorization ...` 命令。状态不明先对账，不删除intent重跑。当前没有定时任务、自动唤醒或聊天结束后的后台保证。
+准备目录下的 `prepared-batch-*` 只用于免费status及拒绝启动检查。当前实验草案由外部 `active-preparation.json` 指定，旧草案保留历史身份。它们的配置禁用、预算为空，不能直接改freeze.json把它变成正式任务。最终批准后用上述 `create_run`、`stage_execution` 和 `R1Batch.create` API生成新的批准批次；执行与恢复使用同一条 `website_r1 run ... --authorization ...` 命令。状态不明先对账，不删除intent重跑。当前没有定时任务、自动唤醒或聊天结束后的后台保证。

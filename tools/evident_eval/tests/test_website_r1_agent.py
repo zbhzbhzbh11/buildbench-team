@@ -51,14 +51,46 @@ class WebsiteR1AgentTests(unittest.TestCase):
         self.assertEqual(identity.validate(cfg)['zip_bytes'],2203232)
 
     def test_excerpt_cannot_masquerade_as_exact_original_log_access(self):
-        binding=dict(ready=True,initial_log_delivery='excerpt',initial_log_sha256='a'*64,agent_log_sha256='b'*64)
+        binding=dict(ready=True,initial_log_delivery='excerpt',initial_log_sha256='a'*64,agent_log_sha256='b'*64,initial_log_bytes=10)
         with self.assertRaisesRegex(ValueError,'original_log_tool_access'):
             identity.validate_input_log(binding)
         binding.update(initial_log_delivery='original_bytes',agent_log_sha256='a'*64)
         self.assertTrue(identity.validate_input_log(binding))
 
+    def test_raw_log_limit_is_uniform_and_never_admits_the_giant_log_as_ready(self):
+        binding=dict(ready=True,initial_log_delivery='original_bytes',initial_log_sha256='a'*64,
+                     agent_log_sha256='a'*64,initial_log_bytes=128*1024*1024)
+        self.assertTrue(identity.validate_input_log(binding))
+        for size in (128*1024*1024+1,None,True,0):
+            with self.subTest(size=size),self.assertRaisesRegex(ValueError,'original_log_size'):
+                identity.validate_input_log({**binding,'initial_log_bytes':size})
+
     def test_known_log_block_is_kept_as_an_unrun_case(self):
         self.assertFalse(identity.validate_input_log(dict(ready=False,blocking_reason='selected_Agent_original_log_tool_access_missing')))
+
+    def test_guest_checks_actual_log_bytes_instead_of_only_declared_original_hash(self):
+        from tools.evident_eval import source,website_r1_guest as guest,case_catalog as c
+        import json,shutil
+        root=self.path.parent/'guest';truth=root/'truth';truth.mkdir(parents=True)
+        (truth/'file.c').write_text('source',encoding='utf-8')
+        full=b'complete original log\n';expected=hashlib.sha256(full).hexdigest()
+        cfg=dict(agent_version='0.1.14',external_max_rounds=1,website_r1_frozen_inputs={
+            'fixture':dict(tree_sha256=c.digest(source.inventory(truth)),initial_log_sha256=expected,
+                           initial_log_delivery='original_bytes',agent_log_sha256=expected,initial_log_bytes=len(full))})
+        request=dict(round=1,previous={'rows':[]},case={'case_id':'fixture'},source_archive={'path':'unused-fixture'})
+        active={'log':b'excerpt with a different byte identity\n'}
+        def prepare(archive,case,workspace,**kwargs):
+            self.assertEqual(kwargs,dict(website_r1=True,max_initial_log_bytes=128*1024*1024))
+            (workspace/'input').mkdir(parents=True)
+            shutil.copytree(truth,workspace/'original-source');shutil.copytree(truth,workspace/'work/repo')
+            (workspace/'input/initial-build.log').write_bytes(active['log'])
+            (workspace/'input/log-input.json').write_text(json.dumps({'original':{'sha256':expected}}),encoding='utf-8')
+        with patch.object(source,'prepare_case',side_effect=prepare):
+            with self.assertRaisesRegex(guest.w.Refused,'actual_Agent_log_input'):
+                guest.prepare_agent_workspace(request,root/'wrong',cfg)
+            active['log']=full
+            result=guest.prepare_agent_workspace(request,root/'correct',cfg)
+        self.assertEqual(result['log_sha256'],expected)
 
 
 if __name__=='__main__':unittest.main()

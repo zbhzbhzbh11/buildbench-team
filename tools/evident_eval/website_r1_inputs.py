@@ -11,8 +11,9 @@ import tarfile
 from . import case_catalog as c,case_batch as b
 
 SCHEMA='buildbench-website-r1-inputs-v1'
-LOG_RULE='first5_last40_errors_context3_head40_tail60_line512_v1'
+LOG_RULE='explicit5_anchor_first5_last40_context3_head40_tail60_line512_v3'
 ERROR=re.compile(rb'error:|fatal|FAILED|undefined reference|No such file|Error [1-9]|not found',re.I)
+EXPLICIT_ERROR=re.compile(rb'\berror:|fatal error:|\bFailure\b|\[\s*FAILED\s*\]|undefined reference',re.I)
 
 
 def source_name(value):
@@ -27,24 +28,28 @@ def _lines(path,hasher):
         while True:
             piece=stream.readline(65536)
             if not piece:break
-            number+=1;start=offset;prefix=piece[:512];suffix=piece[-200:];hit=None;carry=b'';length=0
+            number+=1;start=offset;prefix=piece[:512];suffix=piece[-200:];hit=None;explicit=None;carry=b'';length=0
             while piece:
                 hasher.update(piece);offset+=len(piece);length+=len(piece)
                 match=ERROR.search(carry+piece)
                 if match and hit is None:
                     combined=carry+piece;hit=combined[max(0,match.start()-120):match.end()+240]
+                strong=EXPLICIT_ERROR.search(carry+piece)
+                if strong and explicit is None:
+                    combined=carry+piece;explicit=combined[max(0,strong.start()-120):strong.end()+240]
                 carry=piece[-256:];suffix=piece[-200:]
                 if piece.endswith(b'\n'):break
                 piece=stream.readline(65536)
-            text=prefix if length<=512 else ((prefix[:120]+b' [line excerpt] '+hit[:300]) if hit else prefix[:300])+b' ... '+suffix[-80:]
+            signal=explicit or hit
+            text=prefix if length<=512 else ((prefix[:120]+b' [line excerpt] '+signal[:300]) if signal else prefix[:300])+b' ... '+suffix[-80:]
             yield dict(line=number,start_byte=start,end_byte=offset,text=text.decode('utf-8',errors='replace').rstrip(),
-                error=hit is not None,truncated=length>512)
+                error=signal is not None,explicit_error=explicit is not None,truncated=length>512)
 
 
 def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry=None):
     path=c.plain(Path(path).absolute());destination=c.plain(Path(destination).absolute())
     before=path.stat();hasher=hashlib.sha256();head=[];tail=collections.deque(maxlen=60);previous=collections.deque(maxlen=3)
-    first=[];last=collections.deque(maxlen=40);pending=[];count=0;truncated=0;matches=0
+    first=[];explicit=[];explicit_lines=[];last=collections.deque(maxlen=40);pending=[];count=0;truncated=0;matches=0;first_explicit_line=None
     for row in _lines(path,hasher):
         count=row['line'];truncated+=row['truncated']
         if len(head)<40:head.append(row)
@@ -54,16 +59,28 @@ def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry
         if row['error']:
             matches+=1;group=[*previous,row];last.append(group)
             if len(first)<5:first.append(group)
+            if row['explicit_error'] and len(explicit)<5:
+                explicit.append(group);explicit_lines.append(row['line'])
+                if first_explicit_line is None:first_explicit_line=row['line']
             pending.append([group,3])
         previous.append(row)
     c.need(before.st_size>0 and (path.stat().st_size,path.stat().st_mtime_ns)==(before.st_size,before.st_mtime_ns),'log_empty_or_changed')
     original=dict(path=str(path),bytes=before.st_size,sha256=hasher.hexdigest())
     excerpted=before.st_size>threshold
-    selected={row['line']:row for group in [head,list(tail),*first,*last] for row in group}
-    rows=[selected[key] for key in sorted(selected)]
+    selected={row['line']:row for group in [head,list(tail),*first,*last,*explicit] for row in group}
+    priority={row['line'] for group in explicit for row in group}
+    # The unchanged frozen Agent selects first five and last forty signals.
+    # Put explicit-error context first so weak historical signals cannot hide it.
+    ordered=sorted(priority)+sorted(set(selected)-priority)
+    rows=[selected[key] for key in ordered]
     if excerpted:
-        header='Original log (complete retained): '+(full_entry or str(path))+'\nSHA256: '+original['sha256']+'\nExcerpt rule: '+LOG_RULE+'\n'
-        raw=(header+'\n'.join(str(row['line'])+': '+row['text'] for row in rows)+'\n').encode()
+        header='Original log (complete retained): '+(full_entry or str(path))+'\nSHA256: '+original['sha256']+'\nExcerpt rule: '+LOG_RULE+'\nOrder: explicit-error contexts first; remaining contexts chronological; prefixes are original line numbers.\n'
+        rendered=[]
+        for row in rows:
+            if row['line'] in explicit_lines:
+                rendered.append('Original explicit error: context for line '+str(row['line'])+' (excerpt marker only; no diagnosis).')
+            rendered.append(str(row['line'])+': '+row['text'])
+        raw=(header+'\n'.join(rendered)+'\n').encode()
         c.need(len(raw)<=limit,'log_excerpt_limit_exceeded')
     else:raw=path.read_bytes()  # Explicit bounded small-file branch only.
     destination.parent.mkdir(parents=True,exist_ok=True)
@@ -73,6 +90,10 @@ def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry
     return dict(schema='buildbench-r1-log-input-v1',original=original,Agent_input=b.ref(destination),
         excerpted=excerpted,rule=LOG_RULE if excerpted else 'original_bytes',threshold=threshold,
         total_lines=count,error_match_found=bool(matches),error_matches=matches,truncated_lines=truncated,
+        first_explicit_error_original_line=first_explicit_line,
+        explicit_signal_original_lines=explicit_lines,
+        explicit_error_definition=EXPLICIT_ERROR.pattern.decode(),
+        selection_order='explicit_contexts_then_chronological' if excerpted else 'original_bytes',
         ranges=[{k:row[k] for k in ('line','start_byte','end_byte','truncated')} for row in rows] if excerpted else [],
         uncertainty=None if matches else 'No error pattern found; head and tail retained; no root cause inferred.')
 

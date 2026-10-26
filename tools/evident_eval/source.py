@@ -29,7 +29,7 @@ def source_filename(name):
             or re.match(r'^[A-Za-z]:',name)):raise ValueError('unsafe_source_name')
     return name
 
-def prepare_case(archive,case,root,*,website_r1=False):
+def prepare_case(archive,case,root,*,website_r1=False,max_initial_log_bytes=None):
     root=pathlib.Path(root)
     if root.exists():raise ValueError('preserve_existing_workspace')
     source=root/'input/source';source.mkdir(parents=True);(root/'output').mkdir();(root/'work').mkdir()
@@ -46,11 +46,16 @@ def prepare_case(archive,case,root,*,website_r1=False):
             (source/name).write_bytes(data)
         if website_r1:
             from .website_r1_inputs import prepare_log
-            original=root/'input/original-initial-build.log'
-            with z.open(base+case['paths']['target_failure_log']) as stream,original.open('xb') as output:
-                shutil.copyfileobj(stream,output,length=1048576)
             member=base+case['paths']['target_failure_log']
-            record=prepare_log(original,root/'input/initial-build.log',full_entry=str(archive)+'!'+member)
+            if max_initial_log_bytes is not None:
+                if (type(max_initial_log_bytes) is not int or max_initial_log_bytes<=0
+                        or not 0<z.getinfo(member).file_size<=max_initial_log_bytes):
+                    raise ValueError('original_log_exceeds_selected_Agent_limit')
+            original=root/'input/original-initial-build.log'
+            with z.open(member) as stream,original.open('xb') as output:
+                shutil.copyfileobj(stream,output,length=1048576)
+            options={} if max_initial_log_bytes is None else dict(threshold=max_initial_log_bytes)
+            record=prepare_log(original,root/'input/initial-build.log',full_entry=str(archive)+'!'+member,**options)
             record['original'].pop('path')
             record['original'].update(archive_path=str(archive),archive_sha256=sha(archive),archive_member=member)
             save(root/'input/log-input.json',record)

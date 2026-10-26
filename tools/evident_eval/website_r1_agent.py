@@ -6,6 +6,8 @@ The legacy identity remains available to its existing Runner configurations.
 from pathlib import Path
 from .source import sha
 
+MAX_ORIGINAL_LOG_BYTES=128*1024*1024
+
 IDENTITIES={
     'bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6':dict(
         version='0.1.14',source_commit='f322049fd49f675daa54794f7e66ec2d339aa0e6',zip_bytes=2203232,
@@ -43,6 +45,9 @@ def validate_input_log(binding):
     capability. Do not quietly replace that contract or change the Agent.
     """
     if binding.get('ready') is False and binding.get('blocking_reason'):return False
+    size=binding.get('initial_log_bytes')
+    if type(size) is not int or not 0<size<=MAX_ORIGINAL_LOG_BYTES:
+        raise ValueError('website_R1_selected_Agent_original_log_size_missing_or_exceeds_limit')
     if (binding.get('initial_log_delivery')!='original_bytes'
             or binding.get('agent_log_sha256')!=binding.get('initial_log_sha256')
             or not isinstance(binding.get('initial_log_sha256'),str)
