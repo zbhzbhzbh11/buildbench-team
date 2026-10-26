@@ -1,0 +1,41 @@
+# 无 Agent 的配置化 Runner 小批验收
+
+此入口复用 `case_batch.Batch` 的冻结、串行循环、意向/回执对账和候选归档，以及原 pinned SSH transport、VM worker、共享 host/guest 串行锁、POSIX 归档及诊断。没有新增调度平台。
+
+验收输入可为原包或身份明确的历史候选，不制作补丁，不伪造 Agent 完成回执。`experiment_kind=environment_runner_acceptance`、`agent_executed=false`、`agent_rounds_used=0`、`counts_as_new_Agent_success=false` 始终显式记录。`rounds[0].round=1` 是兼容格式的输入槽号，不是一次实际 Agent 轮次；其中 `agent.status=not_run`，回执为 null。
+
+## 准备与冻结
+
+先核对材料任务 v1/1.0.0 final handoff、catalog 和所选官方材料版本的路径、大小、SHA。禁止把描述目录当可运行环境，也不混用在线与离线补充版本。逐 Case 绑定官方 manifest、构建参数、完整依赖、脚本、镜像平台、目标架构、QEMU/CPU/binfmt 及预期产物。
+
+`case_acceptance_vm.prepare_source(spec, vm, directory)` 是 Runner 的原生源码准备阶段。它在副作用前持久化请求，取得原有共享串行锁后，在已有新 VM 使用 dpkg-source 解包原始 DSC。它不启动 Agent、模型或软件包构建。完整源码在 Linux 捕获和恢复为 POSIX tar，核对普通文件、链接目标、所有模式和树摘要。Windows 只保存 tar、清单和原始日志。现有意向再次调用只恢复同一阶段，不重新解包。
+
+准备证明和原始输入由 `candidate_from_preparation` 形成显式原包输入记录。随后通过 `AcceptanceBatch.create(run,catalog,policy,inputs,selected,runner_sha=...,material_snapshot=...)` 冻结 Case 集合；`case_acceptance_vm.configuration` 绑定同一批次、Runner 文件、原有 VM/Engine/SSH 身份与具体路线。
+
+小批最多选两例真实执行，每例正常完整构建一次，最多额外一次有证据的基础设施重验，自动重试为 0。重验仍需原有 `buildbench-infrastructure-repair-v1`，同输入、同冻结环境和原任务对账；它增加构建尝试，不增加 Agent 轮次。原包正常源码错误结束本轮验收，不自动续修，不计 Agent 失败。
+
+## 执行与恢复
+
+```powershell
+python -X utf8 -B -m tools.evident_eval.case_acceptance run D:/isolated/acceptance-batch --vm-config D:/isolated/acceptance-vm.json
+python -X utf8 -B -m tools.evident_eval.case_acceptance status D:/isolated/acceptance-batch
+python -X utf8 -B -m tools.evident_eval.case_acceptance publish D:/isolated/acceptance-batch --out D:/isolated/published
+```
+
+首条命令使用正常通用配置和独立完整 VM 构建。不存在跳过 Agent 的付费模式开关，验收 runtime 明确拒绝 Agent 阶段、Provider、费用账本和付费权限字段。生产 Agent ZIP 身份仍保留为版本元数据，没有执行它。
+
+重复 `run` 从原意向读取并观察同一 VM 任务，保存终态后只对账；运行中不重复启动；缺回执或身份不明保持待查。中断注入测试不等于真实 VM 中断恢复验收。已归档输入但没有构建意向、归档半成品和未执行 Case 都不形成完成选包。
+
+`select_final` 输出 `buildbench-final-selection-v1`，`candidates` 为空。验收输入只放 `acceptance_inputs`，禁止原包或历史候选混入当前 Agent 修复交付。构建通过仍按官方完整配方、正常测试、产物及原有必要条件核验；失败保留原始 Validator 字段和独立 `buildbench-build-diagnosis-v1`。
+
+## 只读发布
+
+导出沿用 `buildbench-runner-export-v1`，所有数据先原子发布为带摘要的独立文件，最后原子发布 `buildbench-runner-acceptance-handoff-v1 / 1.0.0` 的 final handoff。消费者从 handoff 取得确切路径、大小和 SHA；未知格式、缺证或未执行保持待定，不回写 Runner。
+
+统一入口为 `D:/竞赛/build-bench/交接/coverage-expansion-20261026/runner.json`。`coverage_handoff.publish_runner` 先在 Runner 输出目录写不可覆盖的版本记录，核对全部产物哈希，再原子替换本任务唯一入口。入口含 status、version、updated_at、code_commit、artifacts、completed_scope 和 pending_items。材料及计分入口不写入。
+
+启动、依赖阶段和收尾检查统一入口。只有 `materials.json` 为 final 且所有声明产物哈希通过，才保存不可变 adopted snapshot 后进入新的材料依赖阶段。已冻结实验只读取采用版本的快照，不跟随后来的入口更新。working、半写、缺失或不匹配均阻塞依赖阶段；继续离线实现与验证，无独立工作时保存待续步骤。
+
+Runner 不添加计分公式。计分程序若尚未适配此 export，应消费配套的已发布事件协议适配，或明确待定；不能把验收源码失败映射成 Agent 修复失败，也不能把原包或历史通过计入当前 Agent 成功。
+
+真实记录和首批具体配置保存在 `D:/竞赛/build-bench/测试结果/runner-pilot-20261026/`，不放入生产包，不部署到旧冻结实验。Core/Digest 既有证据复用，不为本轮重复构建；Ectrans R2、额外 Case 和 200 例运行均未获此入口自动授权。

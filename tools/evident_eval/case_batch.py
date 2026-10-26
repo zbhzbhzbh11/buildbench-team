@@ -286,7 +286,9 @@ class Batch:
                     if state['rounds']:
                         last=state['rounds'][-1]
                         stage=last['builds'][-1] if last['builds'] else last['agent']
-                        directory=self.folder(cid)/'tasks'/stage['request']['task_id']
+                        # A build-only input may fail before any task exists;
+                        # its explicit not-run Agent marker has no fake request.
+                        directory=self.folder(cid)/'tasks'/stage.get('request',{}).get('task_id','not-started')
                         for path in sorted(directory.rglob('*.json')):
                             if path.name in ('request.json','receipt.json','vm-intent.json') or path.name.startswith('invalid-observation-'):
                                 try:evidence.append(ref(c.plain(path)))

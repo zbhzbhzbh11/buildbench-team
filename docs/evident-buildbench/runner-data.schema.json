@@ -30,6 +30,9 @@
         "run_id": {"type": "string"},
         "freeze_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "fixed_case_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "experiment_kind": {"enum": ["environment_runner_acceptance"]},
+        "agent_executed": {"type": "boolean"},
+        "agent_rounds_used": {"type": "integer", "minimum": 0},
         "cases": {"type": "array", "items": {"$ref": "#/$defs/case_state"}},
         "semantics": {"const": "execution_facts_and_diagnostics_only"}
       }
@@ -40,7 +43,7 @@
         "schema": {"const": "buildbench-case-state-v1"},
         "case_id": {"type": "string"},
         "freeze_sha256": {"type": "string"},
-        "state": {"enum": ["ready", "running", "passed", "unchanged", "duplicate", "no_legal_delivery", "agent_error", "rounds_exhausted", "policy_rejected", "environment_blocked", "runner_blocked", "undetermined"]},
+        "state": {"enum": ["ready", "running", "passed", "source_failure", "unchanged", "duplicate", "no_legal_delivery", "agent_error", "rounds_exhausted", "policy_rejected", "environment_blocked", "runner_blocked", "undetermined"]},
         "rounds": {"type": "array", "maxItems": 3, "items": {"type": "object", "required": ["round", "agent", "builds"], "properties": {"round": {"type": "integer", "minimum": 1, "maximum": 3}, "builds": {"type": "array", "items": {"type": "object"}}}}},
         "configuration_status": {"enum": ["configuration_checked", "blocked"]}
       }
