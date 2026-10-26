@@ -82,9 +82,16 @@ def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry
             rendered.append(str(row['line'])+': '+row['text'])
         raw=(header+'\n'.join(rendered)+'\n').encode()
         c.need(len(raw)<=limit,'log_excerpt_limit_exceeded')
-    else:raw=path.read_bytes()  # Explicit bounded small-file branch only.
+    else:raw=None  # Full original logs are copied and checked in bounded chunks.
     destination.parent.mkdir(parents=True,exist_ok=True)
-    if destination.exists():c.need(destination.read_bytes()==raw,'prepared_log_changed')
+    if not excerpted:
+        if not destination.exists():
+            with path.open('rb') as incoming,destination.open('xb') as output:
+                shutil.copyfileobj(incoming,output,length=1048576)
+        c.need(destination.stat().st_size==original['bytes'] and c.sha(destination)==original['sha256'],
+            'prepared_log_changed')
+        c.need((path.stat().st_size,path.stat().st_mtime_ns)==(before.st_size,before.st_mtime_ns),'log_changed_during_copy')
+    elif destination.exists():c.need(destination.read_bytes()==raw,'prepared_log_changed')
     else:
         with destination.open('xb') as stream:stream.write(raw)
     return dict(schema='buildbench-r1-log-input-v1',original=original,Agent_input=b.ref(destination),

@@ -49,7 +49,7 @@ def validate_config(config):
         c.need(set(inputs)==set(ids) and config.get('provider')==dict(name='deepseek',model='deepseek-flash',protocol='responses',endpoint='https://api.deepseek.com/responses'),
             'website_R1_source_or_model_binding_missing')
         for cid,item in inputs.items():
-            if agent['version']=='0.1.14':validate_input_log(item)
+            if agent['version'] in ('0.1.14','0.1.16'):validate_input_log(item,config)
             c.need(re.fullmatch('[0-9a-f]{64}',item.get('source_archive_sha256','')) and re.fullmatch('[0-9a-f]{64}',item.get('initial_log_sha256','')),
                 'website_R1_input_identity_missing')
             c.need((item.get('ready') is False and item.get('blocking_reason')) or (
