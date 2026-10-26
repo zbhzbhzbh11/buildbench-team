@@ -1,0 +1,599 @@
+{
+  "schema": "evident-source-window-acceptance-v1",
+  "date": "2026-10-26",
+  "branch": "feature/evident-knowledge-retrieval",
+  "baseline": {
+    "head": "75c93451acf1b0260c29bde52fe6ec3c0b864b50",
+    "production_commit": "f322049fd49f675daa54794f7e66ec2d339aa0e6",
+    "agent_version": "0.1.14",
+    "zip": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\evident-preflight-evidence-0.1.14-local-v2.zip",
+    "sha256": "bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6",
+    "protected_members": {
+      "src/knowledge.py": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d",
+      "src/knowledge_prompt.txt": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0",
+      "src/knowledge/records.jsonl": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211",
+      "src/knowledge/manifest.json": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe",
+      "src/evidence.py": "dc0e48730262f8593c4e73e486de3455703d1310e164a95439f404a663c13967",
+      "src/debian_tools.py": "4fdba404e4722d2065beba0d07382bda20033427fa631c00f792f2f7311e07f4",
+      "src/provider.py": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393",
+      "src/hosted_chat.py": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f",
+      "src/budget.py": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+      "src/deadline.py": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+      "src/main.py": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+    }
+  },
+  "production_commit": "7874977922a3c9d9530d58455438e3bf313360a2",
+  "implementation_commits": {
+    "A": "f74f2cc",
+    "B": "6f503cd",
+    "version": "7874977"
+  },
+  "implemented": [
+    "bounded_physical_source_line_read",
+    "bounded_merged_literal_search_context"
+  ],
+  "not_implemented": [
+    "filename_lookup",
+    "hash_error_message_redesign",
+    "cache_or_history_redesign"
+  ],
+  "tests": {
+    "final_Agent_full": {
+      "executed": 254,
+      "passed": 254,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 126.136
+    },
+    "new_methods_included": 26,
+    "targeted_windows_A": {
+      "executed": 14,
+      "passed": 13,
+      "POSIX_skipped": 1
+    },
+    "targeted_windows_B": {
+      "executed": 12,
+      "passed": 11,
+      "POSIX_skipped": 1
+    },
+    "existing_visibility_windows": {
+      "executed": 13,
+      "passed": 12,
+      "existing_POSIX_skipped": 1
+    },
+    "remaining_failures": [],
+    "expected_red_logs_retained": true
+  },
+  "limits": {
+    "line_response_JSON_chars": 12000,
+    "line_rows": 200,
+    "line_display_chars": 2000,
+    "bounded_path_chars": 1024,
+    "search_response_JSON_chars": 32000,
+    "search_hit_list_JSON_chars": 28000,
+    "search_hits": 100,
+    "context_radius": 3,
+    "context_rows": 120,
+    "context_line_display_chars": 500,
+    "hit_line_display_chars": 1000,
+    "non_utf8_inventory_JSON_chars": 1500,
+    "full_raw_byte_hash": true,
+    "partial_never_claims_complete": true,
+    "search_total_unknown_on_incomplete_scan": true,
+    "old_full_read_and_write_semantics_unchanged": true,
+    "full_modify_requires_complete_read_in_prompt_no_new_provenance_cache": true
+  },
+  "protected_code": {
+    "baseline": "75c93451acf1b0260c29bde52fe6ec3c0b864b50",
+    "unchanged_file_methods_AST": [
+      "__init__",
+      "path",
+      "read",
+      "_writable_path",
+      "_read_for_write",
+      "_guard_replacement",
+      "_atomic_write",
+      "_guard_patch",
+      "_replace",
+      "replace",
+      "replace_text",
+      "list"
+    ],
+    "controller_unchanged_methods_AST": [
+      "__init__",
+      "run",
+      "verify"
+    ],
+    "hash_error_and_all_edit_guards_unchanged": true,
+    "protected_member_hashes_unchanged": true,
+    "only_new_permissions": "read-only line tool; search context reads reuse original path/link guard"
+  },
+  "independent_review": {
+    "schema": "evident-source-window-review-v1",
+    "reviewer": "source_window_review",
+    "independent": true,
+    "actionable_findings": [],
+    "reviewer_reported_extra_checks": 33,
+    "verdict": "A+B code review passed",
+    "declined": [
+      "main full regression result",
+      "ZIP/Smoke/ready/real effects",
+      "large input memory and full-directory traversal costs",
+      "existing concurrent path race security audit"
+    ]
+  },
+  "archive_volume_comparison": {
+    "schema": "evident-source-window-archive-volume-v1",
+    "observations": [
+      {
+        "case": "core",
+        "trajectory": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-resumed-20261024T181035Z\\vm-agent\\core\\round-1\\download\\workspace\\output\\trajectory.json",
+        "trajectory_sha256": "f05db6dd62f3cdb774c09dc313683c0f3aa9d2d7aa1bbda08bc3e328ed26f533",
+        "historical_tool_counts": {
+          "log_anomaly_detection_tool": 1,
+          "dependency_constrain_tool": 1,
+          "get_structure_of_files": 5,
+          "read_log": 5,
+          "get_file_content_tool": 12,
+          "search_files": 21,
+          "finish": 1
+        },
+        "file": "src/Bpp/Numeric/Matrix/MatrixTools.h",
+        "source_sha256": "40fd52fb3567e7cab532ad16c040d528cc67f5cb8091c3700eb3a84d827ee29d",
+        "recorded_receipt_sha256": "40fd52fb3567e7cab532ad16c040d528cc67f5cb8091c3700eb3a84d827ee29d",
+        "source_matches_recorded_receipt": true,
+        "recorded_content_chars": 49247,
+        "current_full_response_JSON_chars": 51099,
+        "window_selection": "first archived hit +/-3 lines",
+        "requested_range": {
+          "start": 249,
+          "end": 255
+        },
+        "partial_response_JSON_chars": 1824,
+        "partial_complete": false,
+        "returned_range": {
+          "start": 249,
+          "end": 255
+        },
+        "read_only": true,
+        "search_comparison": {
+          "query_sha256": "df79061a7af0e8492a90740684f09d76339e9efb06869150ffc76655f285f58c",
+          "path": "src",
+          "historical_response_JSON_chars": 1175,
+          "current_response_JSON_chars": 5405,
+          "current_hits": 5,
+          "context_windows": 5,
+          "scan_complete": true,
+          "total_match_count": 5
+        }
+      },
+      {
+        "case": "digest",
+        "trajectory": "D:\\竞赛\\build-bench\\测试结果\\evident-core-digest-resumed-20261024T181035Z\\vm-agent\\digest\\round-1\\download\\workspace\\output\\trajectory.json",
+        "trajectory_sha256": "9665526075392bc704486db9c45f653f65d9fcf4fc1e482ac09d04eb025f6ad2",
+        "historical_tool_counts": {
+          "dependency_constrain_tool": 1,
+          "get_structure_of_files": 2,
+          "get_file_content_tool": 7,
+          "read_log": 1,
+          "search_files": 3,
+          "replace_text_tool": 2,
+          "check_build_result": 1,
+          "finish": 1
+        },
+        "file": "src/crc32c_portable.cpp",
+        "source_sha256": "92d182b82ab8a5d5ab90b0d4e8b7a789adf385bf648c1dc322d22641c61926c7",
+        "recorded_receipt_sha256": "92d182b82ab8a5d5ab90b0d4e8b7a789adf385bf648c1dc322d22641c61926c7",
+        "source_matches_recorded_receipt": true,
+        "recorded_content_chars": 19933,
+        "current_full_response_JSON_chars": 20485,
+        "window_selection": "first4 lines (no archived hit for this file)",
+        "requested_range": {
+          "start": 1,
+          "end": 4
+        },
+        "partial_response_JSON_chars": 1450,
+        "partial_complete": false,
+        "returned_range": {
+          "start": 1,
+          "end": 4
+        },
+        "read_only": true
+      }
+    ],
+    "real_model_calls": 0,
+    "case_builds": 0,
+    "source_executed": false,
+    "source_or_answer_content_imported_into_knowledge_or_package": false,
+    "limits": "Read-only fixed-input mechanical size comparison only; no inference about actual model request count, failure cause or repair success rate."
+  },
+  "package": {
+    "schema": "evident-source-window-package-v1",
+    "production_commit": "7874977922a3c9d9530d58455438e3bf313360a2",
+    "version": "0.1.15",
+    "archive": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\evident-source-window-0.1.15-local-v1.zip",
+    "sha256": "2a3a2ac70c8ab5f9ee0613ef46cf253f0652cbbde533c0604142bb990b6f076f",
+    "bytes": 2207863,
+    "members": [
+      {
+        "path": "agent.yaml",
+        "bytes": 206,
+        "sha256": "6500b81be41f7f0b3083a76af9d35997e15a4314b6a9233f5fe7143699c554a2"
+      },
+      {
+        "path": "README.md",
+        "bytes": 16559,
+        "sha256": "678524c5509c0271c3a3d9b164034a7b7eee746e1f3f4494943f2ea57e0dc194"
+      },
+      {
+        "path": "requirements.lock",
+        "bytes": 74,
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e"
+      },
+      {
+        "path": "src/__init__.py",
+        "bytes": 63,
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c"
+      },
+      {
+        "path": "src/architecture.py",
+        "bytes": 1430,
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed"
+      },
+      {
+        "path": "src/budget.py",
+        "bytes": 2850,
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07"
+      },
+      {
+        "path": "src/case_adapter.py",
+        "bytes": 4164,
+        "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea"
+      },
+      {
+        "path": "src/controller.py",
+        "bytes": 20231,
+        "sha256": "d4f59ac9d08bd6505c4176b942d61ba5cb8aab4db09cde9a774b78e4f48188d7"
+      },
+      {
+        "path": "src/deadline.py",
+        "bytes": 1648,
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666"
+      },
+      {
+        "path": "src/debian_tools.py",
+        "bytes": 5635,
+        "sha256": "4fdba404e4722d2065beba0d07382bda20033427fa631c00f792f2f7311e07f4"
+      },
+      {
+        "path": "src/evidence.py",
+        "bytes": 3182,
+        "sha256": "dc0e48730262f8593c4e73e486de3455703d1310e164a95439f404a663c13967"
+      },
+      {
+        "path": "src/feedback.py",
+        "bytes": 238,
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3"
+      },
+      {
+        "path": "src/file_tools.py",
+        "bytes": 25294,
+        "sha256": "48f76f48117beac1782ec8464f9831c99bd4b85f356f7c40e868a0bbd9c3079a"
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "bytes": 14317,
+        "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f"
+      },
+      {
+        "path": "src/knowledge/manifest.json",
+        "bytes": 1034,
+        "sha256": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+      },
+      {
+        "path": "src/knowledge/README.txt",
+        "bytes": 576,
+        "sha256": "f9598459b52ac30d6f8d1484a8f458c906e47f5b711b8895114d85abd8c5429e"
+      },
+      {
+        "path": "src/knowledge/records.jsonl",
+        "bytes": 12049145,
+        "sha256": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211"
+      },
+      {
+        "path": "src/knowledge.py",
+        "bytes": 10142,
+        "sha256": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d"
+      },
+      {
+        "path": "src/knowledge_prompt.txt",
+        "bytes": 687,
+        "sha256": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0"
+      },
+      {
+        "path": "src/LICENSE",
+        "bytes": 1072,
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+      },
+      {
+        "path": "src/main.py",
+        "bytes": 5449,
+        "sha256": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+      },
+      {
+        "path": "src/prompt.txt",
+        "bytes": 4999,
+        "sha256": "410e4a0a52696ce5650a77f5b341d851285de4a27f22a6d4d44401540f7947bd"
+      },
+      {
+        "path": "src/provider.py",
+        "bytes": 6038,
+        "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+      }
+    ],
+    "resource_version": "evident-csv-v1-868f7a3b5a736b7d",
+    "default_knowledge_enabled": true,
+    "actual_enabled_records": 2997,
+    "host_rc4_static_check": "passed",
+    "official_packager": "passed",
+    "unpack_qa": {
+      "status": "passed",
+      "checks": [
+        {
+          "knowledge_enabled": true,
+          "loaded_records": 2997,
+          "simulated_requests": 5,
+          "search_context_in_next_request": true,
+          "partial_read_in_next_request": true,
+          "full_byte_hash_and_CRLF": true,
+          "exact_edit_preserves_other_bytes_and_mode": true,
+          "evidence_update_in_next_request": true
+        },
+        {
+          "knowledge_enabled": false,
+          "loaded_records": 0,
+          "simulated_requests": 5,
+          "search_context_in_next_request": true,
+          "partial_read_in_next_request": true,
+          "full_byte_hash_and_CRLF": true,
+          "exact_edit_preserves_other_bytes_and_mode": true,
+          "evidence_update_in_next_request": true
+        }
+      ],
+      "source_only_from_unpacked_zip": true,
+      "network": "all sockets denied",
+      "real_Agent_model_calls": 0,
+      "case_builds": 0
+    },
+    "protected_members_unchanged": true,
+    "old_0_1_14_ZIP_unchanged": true,
+    "publication": "local_only_data_license_pending",
+    "container_bb_check": "not_run",
+    "Smoke": "not_run",
+    "bb_ready": "not_run",
+    "real_repair_rate": "not_run"
+  },
+  "freeze": {
+    "production_commit": "7874977922a3c9d9530d58455438e3bf313360a2",
+    "archive": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\evident-source-window-0.1.15-local-v1.zip",
+    "sha256": "2a3a2ac70c8ab5f9ee0613ef46cf253f0652cbbde533c0604142bb990b6f076f",
+    "bytes": 2207863,
+    "member_count": 23,
+    "members": [
+      {
+        "path": "agent.yaml",
+        "bytes": 206,
+        "sha256": "6500b81be41f7f0b3083a76af9d35997e15a4314b6a9233f5fe7143699c554a2"
+      },
+      {
+        "path": "README.md",
+        "bytes": 16559,
+        "sha256": "678524c5509c0271c3a3d9b164034a7b7eee746e1f3f4494943f2ea57e0dc194"
+      },
+      {
+        "path": "requirements.lock",
+        "bytes": 74,
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e"
+      },
+      {
+        "path": "src/__init__.py",
+        "bytes": 63,
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c"
+      },
+      {
+        "path": "src/architecture.py",
+        "bytes": 1430,
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed"
+      },
+      {
+        "path": "src/budget.py",
+        "bytes": 2850,
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07"
+      },
+      {
+        "path": "src/case_adapter.py",
+        "bytes": 4164,
+        "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea"
+      },
+      {
+        "path": "src/controller.py",
+        "bytes": 20231,
+        "sha256": "d4f59ac9d08bd6505c4176b942d61ba5cb8aab4db09cde9a774b78e4f48188d7"
+      },
+      {
+        "path": "src/deadline.py",
+        "bytes": 1648,
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666"
+      },
+      {
+        "path": "src/debian_tools.py",
+        "bytes": 5635,
+        "sha256": "4fdba404e4722d2065beba0d07382bda20033427fa631c00f792f2f7311e07f4"
+      },
+      {
+        "path": "src/evidence.py",
+        "bytes": 3182,
+        "sha256": "dc0e48730262f8593c4e73e486de3455703d1310e164a95439f404a663c13967"
+      },
+      {
+        "path": "src/feedback.py",
+        "bytes": 238,
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3"
+      },
+      {
+        "path": "src/file_tools.py",
+        "bytes": 25294,
+        "sha256": "48f76f48117beac1782ec8464f9831c99bd4b85f356f7c40e868a0bbd9c3079a"
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "bytes": 14317,
+        "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f"
+      },
+      {
+        "path": "src/knowledge/manifest.json",
+        "bytes": 1034,
+        "sha256": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+      },
+      {
+        "path": "src/knowledge/README.txt",
+        "bytes": 576,
+        "sha256": "f9598459b52ac30d6f8d1484a8f458c906e47f5b711b8895114d85abd8c5429e"
+      },
+      {
+        "path": "src/knowledge/records.jsonl",
+        "bytes": 12049145,
+        "sha256": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211"
+      },
+      {
+        "path": "src/knowledge.py",
+        "bytes": 10142,
+        "sha256": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d"
+      },
+      {
+        "path": "src/knowledge_prompt.txt",
+        "bytes": 687,
+        "sha256": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0"
+      },
+      {
+        "path": "src/LICENSE",
+        "bytes": 1072,
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+      },
+      {
+        "path": "src/main.py",
+        "bytes": 5449,
+        "sha256": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+      },
+      {
+        "path": "src/prompt.txt",
+        "bytes": 4999,
+        "sha256": "410e4a0a52696ce5650a77f5b341d851285de4a27f22a6d4d44401540f7947bd"
+      },
+      {
+        "path": "src/provider.py",
+        "bytes": 6038,
+        "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+      }
+    ],
+    "resource_version": "evident-csv-v1-868f7a3b5a736b7d",
+    "default_enabled": true,
+    "actual_loaded_records": 2997,
+    "repeated_package_byte_identical": true,
+    "package_matches_committed_source": true,
+    "official_checker_modules_match_public_snapshot": true,
+    "old_packages": [
+      {
+        "version": "0.1.14",
+        "path": "D:/竞赛/build-bench/测试结果/evident-preflight-evidence-20261026/evident-preflight-evidence-0.1.14-local-v2.zip",
+        "sha256": "bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6",
+        "unchanged": true
+      },
+      {
+        "version": "0.1.13",
+        "path": "D:/竞赛/build-bench/测试结果/evident-knowledge-retrieval-20261026/evident-knowledge-retrieval-0.1.13-local-final.zip",
+        "sha256": "394d9ebd024124c494776d4d1d5839131d553fbb3ab4cc11ce7e1662de430643",
+        "unchanged": true
+      },
+      {
+        "version": "0.1.12",
+        "path": "D:/竞赛/build-bench/测试结果/evident-closing-reminder-20261023/evident-closing-reminder-0.1.12.zip",
+        "sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+        "unchanged": true
+      }
+    ],
+    "CSV_hashes_unchanged": true
+  },
+  "execution": {
+    "real_Agent_model_calls": 0,
+    "paid_API_calls": 0,
+    "case_builds": 0,
+    "archived_source_executed": false,
+    "website_uploads": 0,
+    "container_bb_check": "not_run",
+    "bb_ready": "not_run",
+    "Smoke": "not_run",
+    "real_request_count_or_repair_rate_effect": "not_tested"
+  },
+  "publication": {
+    "method": "ordinary_push",
+    "final_remote_identity": "publication.json (local)",
+    "knowledge_data_and_ZIP_published": false,
+    "reason": "redistribution/license review pending"
+  },
+  "logs": {
+    "A-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\A-red.log",
+      "sha256": "246215c862caed6f21e4a3b56a11eae2cd1dc1d8e72efb64e754bb9ab523f3e0"
+    },
+    "A-integration-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\A-integration-red.log",
+      "sha256": "9efc92c4fd0080d7678bdcb20d8cb1ff9a083ad3a7ea2d999798f3230cb05e6f"
+    },
+    "A-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\A-green.log",
+      "sha256": "927997fd6d4a512e56e516b19613d251871805956b7756753ce2e92cd06849ca"
+    },
+    "B-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-red.log",
+      "sha256": "6899dc8c468576a1239ce58201cc26848bb6f24850028124d77158b74bff0e18"
+    },
+    "B-integration-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-integration-red.log",
+      "sha256": "d69e19d3ca54a27167e37189c45638eccbc1bd9aae889b1a3327d76deb62eb2b"
+    },
+    "B-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-green.log",
+      "sha256": "2f13b87945924fce027b655a1c30b86c4611d1de9b8264a0a45c162460e700b9"
+    },
+    "B-integration-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-integration-green.log",
+      "sha256": "4ae5a690ed458c5cec48fdeacc81a24c01110ccd04e5b93476a907a8bc2d2dc0"
+    },
+    "B-existing-file-visibility.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-existing-file-visibility.log",
+      "sha256": "79ddc8df79f43776ee189afc669ffe5c3c99a577abb8f770d68e7c016ed10bb9"
+    },
+    "B-existing-file-visibility-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\B-existing-file-visibility-green.log",
+      "sha256": "aaeacb28d68e902656856f6f3ae5fca93cbc5dc99a2a4befedff1c6f094192c4"
+    },
+    "agent-full-native.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\agent-full-native.log",
+      "sha256": "b8f22ace8f3688533ed6ba4a295e20410995eacca7646ab63e4132fd6db3e4f7"
+    },
+    "static-check-v1.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\static-check-v1.log",
+      "sha256": "613b7d09bf4587d931d22fdfed7aa2fe47efa6a2437ed114563bd5cef270d00e"
+    },
+    "package-v1.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\package-v1.log",
+      "sha256": "c4c1385269e92015ce2863f452c73f33dbf6689fb82a849f34cc5a43f4a3159e"
+    },
+    "unpack-qa-v1.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-source-window-20261026\\unpack-qa-v1.log",
+      "sha256": "1b6c96613441a6f8efc4bb8174216901a947c20371a8a9cb03a506df51de0cc4"
+    }
+  }
+}
