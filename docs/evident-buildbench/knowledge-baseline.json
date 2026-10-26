@@ -1,0 +1,62 @@
+{
+  "main_commit": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "frozen_agent_commit": "42b3326893e0652e641293b78d571880548af097",
+  "frozen_zip_sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+  "production_files": {
+    "agents/evident-buildbench/README.md": "b0eb9d9bd3062693fcc2b2c5559b6ff4532c1a2d660afc3d3668c85cbdc1777d",
+    "agents/evident-buildbench/agent.yaml": "0dca14930b3ad58588a33aee6c036d2bf64dae50a5be266f4730644c85a64559",
+    "agents/evident-buildbench/requirements.lock": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e",
+    "agents/evident-buildbench/src/LICENSE": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25",
+    "agents/evident-buildbench/src/__init__.py": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c",
+    "agents/evident-buildbench/src/architecture.py": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed",
+    "agents/evident-buildbench/src/budget.py": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+    "agents/evident-buildbench/src/case_adapter.py": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea",
+    "agents/evident-buildbench/src/controller.py": "f67955a26a9959134589fe8e94e9d57bbdfd790d436db7fa7d4401d3a5d2b89e",
+    "agents/evident-buildbench/src/deadline.py": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+    "agents/evident-buildbench/src/debian_tools.py": "08f5318327bd4b6649ca7a9a9e23d2338319731cf9c5718676c4b86e510916a6",
+    "agents/evident-buildbench/src/evidence.py": "6679667faea9eef5d74303e187600f4a242bdd569b1c0581b69aedf65ef226d2",
+    "agents/evident-buildbench/src/feedback.py": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3",
+    "agents/evident-buildbench/src/file_tools.py": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd",
+    "agents/evident-buildbench/src/hosted_chat.py": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f",
+    "agents/evident-buildbench/src/main.py": "ed7d1bcf44c21a29a33d88ccd2339c2d939fd7afc62582f1cec69839a091d6de",
+    "agents/evident-buildbench/src/prompt.txt": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff",
+    "agents/evident-buildbench/src/provider.py": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+  },
+  "production_comparison": "Identical Git content before adding retrieval. Only this Agent directory, its README and tests transplanted; no Runner/VM/statistics/reports.",
+  "purpose_by_file": {
+    "agents/evident-buildbench/README.md": "manifest/dependency/README",
+    "agents/evident-buildbench/agent.yaml": "manifest/dependency/README",
+    "agents/evident-buildbench/requirements.lock": "manifest/dependency/README",
+    "agents/evident-buildbench/src/LICENSE": "required frozen production component",
+    "agents/evident-buildbench/src/__init__.py": "required frozen production component",
+    "agents/evident-buildbench/src/architecture.py": "required frozen production component",
+    "agents/evident-buildbench/src/budget.py": "required frozen production component",
+    "agents/evident-buildbench/src/case_adapter.py": "required frozen production component",
+    "agents/evident-buildbench/src/controller.py": "required frozen production component",
+    "agents/evident-buildbench/src/deadline.py": "required frozen production component",
+    "agents/evident-buildbench/src/debian_tools.py": "required frozen production component",
+    "agents/evident-buildbench/src/evidence.py": "required frozen production component",
+    "agents/evident-buildbench/src/feedback.py": "required frozen production component",
+    "agents/evident-buildbench/src/file_tools.py": "required frozen production component",
+    "agents/evident-buildbench/src/hosted_chat.py": "required frozen production component",
+    "agents/evident-buildbench/src/main.py": "required frozen production component",
+    "agents/evident-buildbench/src/prompt.txt": "required frozen production component",
+    "agents/evident-buildbench/src/provider.py": "required frozen production component"
+  },
+  "baseline_windows": {
+    "tests": 190,
+    "failures": 37,
+    "errors": 8,
+    "skipped": 3,
+    "reason": "Baseline Windows permission, CRLF and unsupported Linux signal environment; original code unchanged. See external baseline-agent-tests.log."
+  },
+  "linux_baseline": {
+    "tests": 190,
+    "passed": 190,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 267.831,
+    "python": "Ubuntu-24.04 Python 3.12.3; exact frozen export, no model/build"
+  }
+}
