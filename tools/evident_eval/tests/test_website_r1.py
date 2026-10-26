@@ -56,6 +56,34 @@ class Inputs(unittest.TestCase):
             self.assertEqual(record['original']['sha256'],hashlib.sha256(p.read_bytes()).hexdigest())
             self.assertLess(dest.stat().st_size,65536);self.assertTrue(record['ranges'])
             self.assertEqual(record,m.prepare_log(p,dest,threshold=100,limit=65536))
+    def test_first_explicit_error_survives_earlier_weak_signals_and_frozen_first_five_selection(self):
+        m=self.module()
+        with tempfile.TemporaryDirectory() as root:
+            p=Path(root)/'full.log';lines=['normal\n']*2000
+            for i in range(8):lines[100+i*10]='warning: failed to verify signature\n'
+            lines[501]='source.cc:19: error: FIRST EXPLICIT ERROR\n'
+            for i in range(100):lines[900+i*10]='later.cc: error: later failure\n'
+            p.write_text(''.join(lines));dest=Path(root)/'excerpt.log';record=m.prepare_log(p,dest,threshold=100)
+            text=dest.read_text();self.assertIn('FIRST EXPLICIT ERROR',text)
+            matches=[line for line in text.splitlines() if m.ERROR.search(line.encode())]
+            self.assertTrue(any('FIRST EXPLICIT ERROR' in line for line in matches[:5]))
+            self.assertEqual(record['first_explicit_error_original_line'],502)
+    def test_first_test_Failure_is_visible_in_the_actual_frozen_ZIP_log_utility(self):
+        import ast
+        import pathlib
+        from tools.evident_eval.vm_freeze import PACKAGE
+        # Load only the existing pure input utility, never the Agent controller.
+        with zipfile.ZipFile(PACKAGE) as bundle:module=ast.parse(bundle.read('src/debian_tools.py'))
+        function=next(node for node in module.body if isinstance(node,ast.FunctionDef) and node.name=='log_excerpt')
+        namespace=dict(pathlib=pathlib,re=__import__('re'),digest=lambda raw:hashlib.sha256(raw).hexdigest())
+        exec(compile(ast.Module(body=[function],type_ignores=[]),'frozen-ZIP:log_excerpt','exec'),namespace)
+        m=self.module()
+        with tempfile.TemporaryDirectory() as root:
+            p=Path(root)/'full.log';lines=['normal\n']*2000
+            lines[501]='unit_test/test.cc:19: Failure FIRST TEST FAILURE\n'
+            for i in range(100):lines[900+i*10]='later.cc: error: later failure\n'
+            p.write_text(''.join(lines));dest=Path(root)/'excerpt.log';m.prepare_log(p,dest,threshold=100)
+            self.assertIn('Failure FIRST TEST FAILURE',namespace['log_excerpt'](dest)['excerpt'])
     def test_no_errors_and_giant_line_are_bounded_and_report_uncertainty(self):
         m=self.module()
         with tempfile.TemporaryDirectory() as root:
@@ -110,6 +138,44 @@ class Inputs(unittest.TestCase):
 
 
 class SerialR1(unittest.TestCase):
+    def test_completed_subset_can_be_packed_while_other_R1_cases_are_unstarted(self):
+        from types import SimpleNamespace
+        m=importlib.import_module('tools.evident_eval.website_r1')
+        with tempfile.TemporaryDirectory() as root:
+            root=Path(root);dsc=root/'fixture.dsc';dsc.write_bytes(b'ISOLATED PACKAGING FIXTURE')
+            attachment=root/'fixture.orig.tar.xz';attachment.write_bytes(b'ISOLATED ATTACHMENT')
+            ref=lambda p:dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+            audit=dict(status='verified',source_origin='agent_budget_delivery',dsc=str(dsc),
+                dsc_sha256=ref(dsc)['sha256'],source_files=[dict(name=attachment.name,bytes=attachment.stat().st_size,sha256=ref(attachment)['sha256'])])
+            candidate=dict(origin='this_R1',net_modified=True,case_id='fixture-a',delivery=audit)
+            manifest=root/'manifest.json';m.save(manifest,dict(candidate=candidate))
+            receipt=root/'receipt.json';m.save(receipt,dict(candidate=candidate))
+            states={'fixture-a':dict(delivery_status='candidate_saved',candidate_archive=ref(manifest),receipt=ref(receipt)),
+                'fixture-b':dict(delivery_status='not_started')}
+            batch=SimpleNamespace(freeze=dict(simulation=False,case_ids=list(states)),state=states.__getitem__)
+            result=m.make_website_bundle(batch,['fixture-a'],root/'isolated-fixture.zip',suite_id='isolated-fixture')
+            self.assertEqual(result['case_ids'],['fixture-a'])
+            with zipfile.ZipFile(result['path']) as bundle:
+                self.assertEqual(json.loads(bundle.read('manifest.json'))['cases'],[dict(case_id='fixture-a',worktree='cases/fixture-a/worktree')])
+                self.assertEqual(bundle.read('cases/fixture-a/worktree/input/'+attachment.name),attachment.read_bytes())
+            with self.assertRaises(ValueError):m.make_website_bundle(batch,['fixture-b'],root/'forbidden.zip',suite_id='isolated-fixture')
+            self.assertFalse((root/'forbidden.zip').exists())
+            receipt.write_bytes(receipt.read_bytes()+b' ')
+            with self.assertRaisesRegex(ValueError,'R1_saved_receipt_changed'):
+                m.make_website_bundle(batch,['fixture-a'],root/'tampered.zip',suite_id='isolated-fixture')
+            self.assertFalse((root/'tampered.zip').exists())
+    def test_recovery_connection_failure_preserves_intent_and_continues_other_cases(self):
+        m=importlib.import_module('tools.evident_eval.website_r1')
+        with tempfile.TemporaryDirectory() as root:
+            batch=m.R1Batch.create(Path(root)/'batch',['a','b'],simulation=True)
+            runtime=m.SimulatedRuntime(Path(root)/'external')
+            def interrupt(request,directory):raise KeyboardInterrupt('saved intent before outside runtime')
+            with patch.object(runtime,'perform',side_effect=interrupt),self.assertRaises(KeyboardInterrupt):batch.run(runtime)
+            intent=(batch.path('a')/'intent.json').read_bytes()
+            with patch.object(runtime,'observe',side_effect=TimeoutError('isolated SSH observation failure')):batch.run(runtime)
+            self.assertEqual(runtime.calls,['b']);self.assertEqual(batch.state('a')['delivery_status'],'unknown')
+            self.assertEqual((batch.path('a')/'intent.json').read_bytes(),intent)
+            self.assertEqual(batch.state('b')['delivery_status'],'candidate_saved')
     def test_price_expiry_blocks_new_Agent_but_does_not_gate_recovery_constructor(self):
         from unittest.mock import Mock
         m=importlib.import_module('tools.evident_eval.website_r1_vm')

@@ -95,7 +95,11 @@ class R1Batch:
                 row=self.state(cid);folder=self.path(cid)
                 if row['delivery_status'] in TERMINAL:continue
                 if row.get('task'):
-                    request=c.read(folder/'intent.json');observed=runtime.observe(request,folder)
+                    request=c.read(folder/'intent.json')
+                    try:observed=runtime.observe(request,folder)
+                    except Exception as error:
+                        row.update(delivery_status='unknown',reason='recovery_observation_failed:'+str(error))
+                        save(folder/'state.json',row);continue
                     if observed.get('state') in ('running','unknown'):
                         row.update(delivery_status=observed['state'],observation=observed);save(folder/'state.json',row);continue
                     c.need(observed.get('state')=='completed','saved_intent_must_not_be_restarted')
@@ -149,12 +153,13 @@ def make_website_bundle(batch,case_ids,target,*,suite_id):
     """Offline packaging only. No upload or substitute-original path exists."""
     from .source import make_bundle
     c.need(batch.freeze['simulation'] is False,'simulation_is_not_a_submission_candidate')
-    c.need(all(batch.state(cid)['delivery_status'] in TERMINAL|{'runner_blocked'} for cid in batch.freeze['case_ids']),
-        'R1_phase_not_finished_or_explicitly_blocked')
     c.need(case_ids and len(set(case_ids))==len(case_ids),'unique_submission_subset_required')
+    c.need(set(case_ids)<=set(batch.freeze['case_ids']),'submission_outside_frozen_R1_set')
     exports=[]
     for cid in case_ids:
         row=batch.state(cid);c.need(row['delivery_status']=='candidate_saved','this_R1_candidate_required')
+        for key in ('candidate_archive','receipt'):
+            c.need(c.sha(c.plain(row[key]['path']))==row[key]['sha256'],'R1_saved_'+key+'_changed')
         manifest=c.read(c.plain(row['candidate_archive']['path']));candidate=manifest['candidate']
         c.need(candidate['origin']=='this_R1' and candidate['net_modified'] is True and candidate['case_id']==cid,
             'original_or_historical_fallback_forbidden')
