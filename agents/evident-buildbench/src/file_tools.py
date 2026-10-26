@@ -308,15 +308,124 @@ class Files:
         p=self.path(path)
         return [{'path':x.relative_to(self.root).as_posix(),'kind':'symlink' if x.is_symlink() else ('directory' if x.is_dir() else 'file')} for x in sorted(p.iterdir()) if x.name not in ('.git','.pc')]
     def search(self,query,path='.'):
-        if not isinstance(query,str) or not query:raise ValueError('query_required')
-        p=self.path(path);hits=[];result={'hits':hits,'truncated':False}
-        for f in ([p] if p.is_file() else sorted(p.rglob('*'))):
-            if not f.is_file() or f.is_symlink() or any(x in ('.git','.pc') for x in f.relative_to(self.root).parts):continue
-            try:text,metadata=_text_view(f.read_bytes())
-            except OSError:continue
-            name=f.relative_to(self.root).as_posix()
-            if metadata:result.setdefault('non_utf8_files',[]).append({'path':name,**metadata})
-            for n,line in enumerate(text.splitlines(),1):
-                if query.lower() in line.lower():hits.append({'path':name,'line':n,'text':_escape_bytes(line[:1000]) if metadata else line[:1000],**metadata})
-                if len(hits)>=100:result['truncated']=True;return result
-        return result
+        return _search_sources(self,query,path)
+
+
+SEARCH_RESPONSE_CHARS=32000
+SEARCH_HIT_JSON_CHARS=28000
+SEARCH_METADATA_CHARS=1500
+SEARCH_CONTEXT_LINES=120
+
+
+def _search_span(line,query):
+    lowered=line.lower();position=lowered.find(query)
+    if position<0:return None
+    end=position+len(query)
+    if len(lowered)==len(line):return position,end
+    # Unicode lower() can expand a character (e.g. İ). Map only offsets, never
+    # replace literal matching with a regex or return normalized source text.
+    cursor=0;first=None
+    for i,char in enumerate(line):
+        previous=cursor;cursor+=len(char.lower())
+        if first is None and previous<=position<cursor:first=i
+        if cursor>=end:return first,i+1
+
+
+def _search_fragment(number,line,metadata,limit,span=None):
+    escaped=bool(metadata);display=lambda s:_escape_bytes(s) if escaped else s
+    needs_cut=len(line)>limit or len(display(line[:limit]))>limit
+    start=0
+    if needs_cut and span is not None:
+        capacity=limit//4 if escaped else limit
+        start=max(0,span[0]-min(80,max(0,capacity-(span[1]-span[0]))))
+    low,high=start,min(len(line),start+limit)
+    while low<high:
+        mid=(low+high+1)//2
+        if len(display(line[start:mid]))<=limit:low=mid
+        else:high=mid-1
+    end=low;row={'line':number,'text':display(line[start:end])}
+    if start or end<len(line):
+        row.update(text_truncated=True,char_range=[start,end],line_chars=len(line))
+        if span is not None:row.update(matched_char_range=list(span),match_complete=start<=span[0] and end>=span[1])
+    return row
+
+
+def _search_windows(keys,rows):
+    windows=[]
+    for key in sorted(keys):
+        name,number=key;row,sha,metadata=rows[key]
+        if windows and windows[-1]['path']==name and windows[-1]['end']+1==number:
+            windows[-1]['end']=number;windows[-1]['lines'].append(row)
+        else:
+            window={'path':name,'sha256':sha,'start':number,'end':number,'lines':[row]}
+            if metadata:window.update(encoding=metadata['encoding'],editable=False)
+            windows.append(window)
+    return windows
+
+
+def _search_sources(files,query,path):
+    if not isinstance(query,str) or not query:raise ValueError('query_required')
+    p=files.path(path);needle=query.lower();hits=[];observed=0;hit_cut=False;stopped=False
+    bad_files=[];bad_seen=bad_omitted=0;rows={};priority=[];skipped={'unsafe_path':0,'path_limit':0,'read_error':0}
+    size=lambda value:len(json.dumps(value,ensure_ascii=False))
+    for f in ([p] if p.is_file() else sorted(p.rglob('*'))):
+        if not f.is_file() or f.is_symlink() or any(x in ('.git','.pc') for x in f.relative_to(files.root).parts):continue
+        name=f.relative_to(files.root).as_posix()
+        if len(name)>1024 or any(0xd800<=ord(c)<=0xdfff for c in name):skipped['path_limit']+=1;continue
+        try:raw=files.path(name).read_bytes()
+        except ValueError:skipped['unsafe_path']+=1;continue
+        except OSError:skipped['read_error']+=1;continue
+        text,metadata=_text_view(raw)
+        if metadata:
+            bad_seen+=1;item={'path':name,**metadata}
+            if size(bad_files+[item])<=SEARCH_METADATA_CHARS:bad_files.append(item)
+            else:bad_omitted+=1
+        # Match physical source lines without changing their text. Context does
+        # not carry terminators; the dedicated line-read tool preserves them.
+        parts=text.split('\n');trailing=not parts[-1]
+        if trailing:parts.pop()
+        lines=[line.removesuffix('\r') if i<len(parts)-1 or trailing else line for i,line in enumerate(parts)]
+        file_hits={}
+        for i,line in enumerate(lines):
+            span=_search_span(line,needle)
+            if span is None:continue
+            observed+=1;row=_search_fragment(i+1,line,metadata,1000,span)
+            hit={'path':name,**row,**metadata}
+            if size(hits+[hit])>SEARCH_HIT_JSON_CHARS:
+                hit_cut=True;stopped=True;break
+            hits.append(hit);file_hits[i]=span
+            if len(hits)==100:hit_cut=True;stopped=True;break
+        if file_hits:
+            sha=digest(raw)
+            for distance in (0,-1,1,-2,2,-3,3):
+                for i in file_hits:
+                    j=i+distance
+                    if not 0<=j<len(lines):continue
+                    key=(name,j+1)
+                    if key not in rows:
+                        rows[key]=(_search_fragment(j+1,lines[j],metadata,500,file_hits.get(j)),sha,metadata)
+                        priority.append(key)
+        if stopped:break
+    scan_complete=not stopped and not any(skipped.values())
+    hit_text_cut=any(h.get('text_truncated') for h in hits)
+    def result(selected):
+        context_cut=len(selected)<len(rows) or any(rows[k][0].get('text_truncated') for k in selected)
+        value={'hits':hits,'truncated':hit_cut or hit_text_cut or context_cut or bool(bad_omitted) or not scan_complete,
+            'scan_complete':scan_complete,'total_match_count':observed if scan_complete else None,
+            'matches_observed':observed,'count_unit':'matching_lines','hits_truncated':hit_cut,
+            'hit_text_truncated':hit_text_cut,'context_windows':_search_windows(selected,rows),
+            'context_truncated':context_cut,'context_lines_omitted':len(rows)-len(selected),
+            'non_utf8_metadata_truncated':bool(bad_omitted),'non_utf8_files_omitted_count':bad_omitted,
+            'skipped_files':skipped,'response_char_limit':SEARCH_RESPONSE_CHARS,'max_hits':100,
+            'context_radius':3,'context_line_limit':SEARCH_CONTEXT_LINES,
+            'guidance':'Literal case-insensitive content matches, not filenames or regex. Line numbers are metadata. Hits have priority over context; windows may be partial. Narrow path/query or use read_file_lines_tool; use full get_file_content_tool for unreturned long-line characters. Unknown total means scanning stopped or files were skipped.'}
+        if bad_seen:value['non_utf8_files']=bad_files
+        return value
+    selected=set()
+    # The hit list (28k), encoding inventory (1.5k) and fixed counters/guidance
+    # leave room for an honest response before optional context is considered.
+    if size(result(selected))>SEARCH_RESPONSE_CHARS:raise ValueError('search_metadata_exceeds_response_budget')
+    for key in priority:
+        if len(selected)>=SEARCH_CONTEXT_LINES:break
+        if size(result(selected|{key}))<=SEARCH_RESPONSE_CHARS:selected.add(key)
+    return result(selected)

@@ -26,7 +26,7 @@ DESCRIPTIONS={
  'get_file_content_tool':'Read a full UTF8 file. Returns current hash for guarded full-file editing.',
  'read_file_lines_tool':'Read bounded 1-based inclusive physical source lines. Returns the full raw-file hash, separate line numbers/text and partial/truncation metadata; preserves line endings. Check sufficient context before a unique replace_text_tool edit. For modify_file_tool first get complete unnumbered content through get_file_content_tool; never treat a slice as the full file.',
  'get_structure_of_files':'List immediate directory entries; paths relative to source root.',
- 'search_files':'Find literal text with file and line references, returns at most100 hits.',
+ 'search_files':'Find literal case-insensitive content with file/line references and small merged context windows. At most100 hits and a bounded total response; omission/scan flags distinguish unknown totals. Narrow path/query or use read_file_lines_tool for more. No regex or filename search.',
  'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality. Blank content or suspicious large shrinkage is rejected; reread and provide the entire file.',
  'replace_text_tool':'Replace one exact nonempty unique old_text with new_text in an existing UTF-8 file, guarded by current expected_hash. Prefer for small edits in large files. All path, policy and cumulative shrinkage guards apply. Preserve tests, ABI and functionality.',
  'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',

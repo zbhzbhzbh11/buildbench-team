@@ -110,9 +110,13 @@ class FileVisibility(unittest.TestCase):
         self.assertEqual(result, {'path': 'source.cc', 'content': raw.decode('utf-8'),
                                  'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw),
                                  'complete': True})
-        self.assertEqual(self.files.search('value'),
-                         {'hits': [{'path': 'source.cc', 'line': 2, 'text': 'int Value = 1;'}],
-                          'truncated': False})
+        search=self.files.search('value')
+        self.assertEqual(search['hits'],[{'path':'source.cc','line':2,'text':'int Value = 1;'}])
+        self.assertFalse(search['truncated']);self.assertTrue(search['scan_complete'])
+        self.assertEqual(search['total_match_count'],1)
+        self.assertEqual(search['context_windows'][0]['lines'],[
+            {'line':1,'text':'// 中文 literal \\xff'},{'line':2,'text':'int Value = 1;'}])
+        self.assertEqual(search['context_windows'][0]['sha256'],hashlib.sha256(raw).hexdigest())
         receipt = self.files.replace('source.cc', result['content'].replace('= 1', '= 2'),
                                      result['sha256'])
         self.assertTrue(receipt['changed'])
