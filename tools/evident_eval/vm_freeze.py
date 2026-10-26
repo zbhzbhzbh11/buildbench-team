@@ -126,7 +126,7 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         from .case_batch_vm import execution_template
         catalog_template=execution_template(catalog_batch,case_manifest,source_archive,source_tree_proof,selected_case_ids)
         case_ids=catalog_template['case_ids'];original_trees=catalog_template['vm_original_trees']
-        need(resume_manifest is None and archived_core_negative is None,'catalog_freeze_does_not_rewrite_legacy_resume')
+        need(archived_core_negative is None,'catalog_freeze_does_not_rewrite_legacy_resume')
         need(isinstance(pricing_window,dict),'catalog_freeze_explicit_current_pricing_window_required')
         need(isinstance(catalog_batch_budget,dict)
              and catalog_batch_budget.get('schema')=='evident-model-batch-budget-v1'

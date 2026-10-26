@@ -197,6 +197,10 @@ def finalize_round(row,returned,request,prior,config):
 
 
 def verified_delivery(row,config):
+    if (row.get('imported_agent_from') is not None and
+            config.get('vm_resume',{}).get('manifest_schema')=='buildbench-catalog-resume-manifest-v1'):
+        from .vm_catalog_resume import verified_delivery as verify_inherited
+        return verify_inherited(row,config)
     admission=row.get('posix_archive',{});need(admission.get('schema')=='evident-posix-round-admission-v1','admission_required')
     raw,proof,metadata,attachments=_checked(row,admission['returned'],admission['request'],admission['prior'],config)
     need(row['quality']==proof['quality'] and row['replay']==proof['replay'],'admitted_review_changed')

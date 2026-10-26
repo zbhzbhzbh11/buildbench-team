@@ -295,6 +295,9 @@ def validate_manifest(path, expected_sha256=None, new_config=None):
     if expected_sha256 is not None:
         need(reference['sha256'] == expected_sha256, 'VM_resume_manifest_changed')
     value = pinned(reference, 'manifest')
+    if value.get('schema') == 'buildbench-catalog-resume-manifest-v1':
+        from .vm_catalog_resume import validate_manifest as validate_catalog
+        return validate_catalog(path, expected_sha256, new_config)
     if value.get('schema') == 'evident-vm-resume-manifest-v2':
         for field in ('source_config', 'source_freeze', 'source_book'):
             pinned(value.get(field), field)
@@ -315,6 +318,9 @@ def validate_manifest(path, expected_sha256=None, new_config=None):
 
 
 def binding(path, new_config=None):
+    if pinned(ref(path), 'manifest').get('schema') == 'buildbench-catalog-resume-manifest-v1':
+        from .vm_catalog_resume import binding as catalog_binding
+        return catalog_binding(path, new_config)
     value = validate_manifest(path, new_config=new_config)
     result = {'schema': 'evident-vm-resume-binding-v1', **ref(path),
             'source_session_root': value['source_session_root'],
@@ -367,6 +373,9 @@ def authorized_source(config, row):
              'VM_resume_unclaimed_foreign_lineage')
         return None
     expected = config.get('vm_resume', {})
+    if expected.get('manifest_schema') == 'buildbench-catalog-resume-manifest-v1':
+        from .vm_catalog_resume import authorized_source as catalog_source
+        return catalog_source(config, row)
     need(claimed == expected and expected.get('schema') == 'evident-vm-resume-binding-v1',
          'VM_resume_imported_lineage_binding_changed')
     value = validate_manifest(expected['path'], expected['sha256'], new_config=config)

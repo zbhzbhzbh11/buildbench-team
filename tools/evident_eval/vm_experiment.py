@@ -274,6 +274,8 @@ def guest_feedback_bundle(row, stage_dir):
     mapped.pop('vm_host_import', None)
     # Native guest owns the actual trees; do not dispatch its validation to host archive refs.
     mapped.pop('posix_archive', None)
+    if mapped.get('imported_agent_from',{}).get('manifest_schema')=='buildbench-catalog-resume-manifest-v1':
+        mapped.pop('imported_agent_from')
     return {'schema': 'evident-VM-feedback-bundle-v1', 'workspace': guest,
             'stage_dir': str(destination), 'files': [{'path': name, 'sha256': sha(destination/name),
             'bytes': (destination/name).stat().st_size} for name in sorted(done)], 'row': mapped}

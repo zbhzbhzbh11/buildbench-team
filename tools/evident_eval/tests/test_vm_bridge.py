@@ -146,6 +146,21 @@ class VMBridgeTests(unittest.TestCase):
             changed['vm_runner_sha256']=b.request_digest(changed['vm_runner'])
             with self.assertRaisesRegex(ValueError,'freeze|intent'):
                 b.validate_feedback(result,row,changed)
+            # A later catalog freeze may consume exactly this old build as
+            # feedback, while retaining its original request and environment.
+            request=__import__('json').loads(pathlib.Path(result['vm_request_evidence']['path']).read_text(encoding='utf-8'))
+            fields=('case_id','round','candidate_hash','dsc_sha256','vm_runner_sha256','route',
+                    'serial_root','expected_vm_uuid','expected_engine_id')
+            contract=dict(request_sha256=result['vm_request_evidence']['sha256'],**{k:request[k] for k in fields})
+            changed['vm_resume']=dict(manifest_schema='buildbench-catalog-resume-manifest-v1',
+                feedback_contracts={b.DIGEST+':1':contract})
+            b.validate_feedback(result,row,changed)
+            for key in ('request_sha256','candidate_hash','vm_runner_sha256'):
+                wrong=copy.deepcopy(changed);wrong['vm_resume']['feedback_contracts'][b.DIGEST+':1'][key]='0'*64
+                with self.subTest(key=key),self.assertRaisesRegex(ValueError,'historical.*contract'):
+                    b.validate_feedback(result,row,wrong)
+            wrong=copy.deepcopy(changed);wrong['vm_resume']['feedback_contracts']={b.DIGEST+':2':contract}
+            with self.assertRaisesRegex(ValueError,'freeze|intent'):b.validate_feedback(result,row,wrong)
             intent=__import__('json').loads((final/'output/vm-intent.json').read_text(encoding='utf-8'))
             intent['round']=2; save(final/'output/vm-intent.json',intent)
             with self.assertRaisesRegex(ValueError,'freeze|intent'): b.validate_feedback(result,row,config)

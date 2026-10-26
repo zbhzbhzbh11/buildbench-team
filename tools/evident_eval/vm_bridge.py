@@ -535,11 +535,23 @@ def validate_feedback(value,row,config):
         if not pathlib.Path(ref['path']).resolve().is_relative_to(final.resolve()):
             raise ValueError('VM_evidence_outside_candidate')
     request=read(refs[0]['path']); raw=read(refs[1]['path']); directory=pathlib.Path(refs[1]['path']).parent
-    if cid_binding := vm.get('catalog_bindings',{}).get(row['case_id']):
+    historical=None
+    if config.get('vm_resume',{}).get('manifest_schema')=='buildbench-catalog-resume-manifest-v1':
+        historical=config['vm_resume'].get('feedback_contracts',{}).get(row['case_id']+':'+str(row['round']))
+    if historical is not None:
+        fields=('case_id','round','candidate_hash','dsc_sha256','vm_runner_sha256','route',
+                'serial_root','expected_vm_uuid','expected_engine_id')
+        if (sha(refs[0]['path'])!=historical.get('request_sha256')
+                or any(request.get(k)!=historical.get(k) for k in fields)):
+            raise ValueError('VM_historical_feedback_contract_changed')
+        expected_vm_sha=historical['vm_runner_sha256'];expected_route=historical['route']
+    else:
+        expected_vm_sha=config['vm_runner_sha256'];expected_route=vm['routes'][row['case_id']]
+    if historical is None and (cid_binding := vm.get('catalog_bindings',{}).get(row['case_id'])):
         if request.get('catalog_binding')!=cid_binding:
             raise ValueError('VM_feedback_catalog_binding_changed')
-    if (request.get('vm_runner_sha256')!=config['vm_runner_sha256']
-            or request.get('route')!=vm['routes'][row['case_id']]
+    if (request.get('vm_runner_sha256')!=expected_vm_sha
+            or request.get('route')!=expected_route
             or request.get('serial_root')!=vm['serial_root']
             or request.get('expected_vm_uuid')!=vm['expected_vm_uuid']
             or request.get('expected_engine_id')!=vm['expected_engine_id']

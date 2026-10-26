@@ -122,6 +122,10 @@ def finalize_row(workspace, row, prior):
 
 
 def validate_feedback(row, value, config=None):
+    if (row.get('imported_agent_from') is not None and
+            (config or {}).get('vm_resume',{}).get('manifest_schema')=='buildbench-catalog-resume-manifest-v1'):
+        from .vm_catalog_resume import validate_feedback as validate_inherited
+        return validate_inherited(row,value,config)
     from .controlled_runtime import verified_delivery
     from .quality import review_candidate
     ws = pathlib.Path(row['workspace']); archived=bool(row.get('posix_archive'))
