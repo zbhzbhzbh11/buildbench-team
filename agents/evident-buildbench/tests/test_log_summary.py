@@ -34,7 +34,7 @@ class LogSummary(unittest.TestCase):
         self.write(['warning: error: shown in documentation',
                     'Example: CMake Error: this is a documentation sample',
                     'print("ValueError: demonstration")',
-                    'The word error and ordinary warnings are mentioned here.']+['normal']*100)
+                    'The word error and ordinary warnings are mentioned here.', 'error']+['normal']*100)
         result = log_excerpt(self.log)
         self.assertEqual(result['failure_candidates'], 0)
         self.assertNotIn('1: warning', result['excerpt'])
@@ -72,6 +72,13 @@ class LogSummary(unittest.TestCase):
         result = log_excerpt(self.log)
         self.assertIn('1: fatal error: ORIGINAL_FIRST', result['excerpt'])
         self.assertIn('602: error: ORIGINAL_LAST', result['excerpt'])
+
+    def test_legacy_error_inside_many_new_signals_keeps_legacy_priority(self):
+        self.write(['CMake Error at setup.cmake:'+str(i) for i in range(50)]+
+                   ['error: ORIGINAL_ONLY_COMPILER_ERROR']+
+                   ['CMake Error at finish.cmake:'+str(i) for i in range(100)]+['normal']*300)
+        result = log_excerpt(self.log)
+        self.assertIn('51: error: ORIGINAL_ONLY_COMPILER_ERROR', result['excerpt'])
 
     def test_long_lines_are_bounded_visible_and_precise_read_log_is_complete(self):
         long = 'fatal error: '+('x'*20000)+' END_OF_ORIGINAL_LINE'

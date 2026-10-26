@@ -15,7 +15,7 @@ LEGACY_FAILURE = re.compile(r'(?<!\w)error:|\bfatal\b|\bFAILED\b|undefined refer
 EXPLICIT_FAILURE = re.compile(
     r'^\s*CMake Error(?:\s+at\b|\s+in\b|:|\s*$)'
     r'|^\s*Traceback \(most recent call last\):'
-    r'|^\s*(?:E\s+)?(?:[\w.]*?(?:Error|Exception)|SystemExit|KeyboardInterrupt)(?::|\s*$)'
+    r'|^\s*(?:E\s+)?(?-i:[\w.]+(?:Error|Exception)|Exception|SystemExit|KeyboardInterrupt)(?::|\s*$)'
     r'|(?:^|\s)(?:\S*/)?(?:ld(?:\.bfd|\.gold|\.lld)?|ld64|lld|collect2|LINK)(?:\.exe)?:.*(?:undefined symbol|cannot (?:find|open)|error:|fatal:)'
     r'|\brelocation\b.*(?:out of range|truncated to fit|cannot be used)'
     r'|\b(?:Permission denied|Operation not permitted|Read-only file system)\b', re.I)
@@ -29,8 +29,8 @@ def _failure_kind(line):
     if EXAMPLE_LINE.search(line):return None
     warning = re.search(r'\bwarning:', line, re.I)
     if warning and not LEGACY_FAILURE.search(line[:warning.start()]):return None
-    if EXPLICIT_FAILURE.search(line):return 'explicit'
     if LEGACY_FAILURE.search(line):return 'legacy'
+    if EXPLICIT_FAILURE.search(line):return 'explicit'
     return None
 
 
