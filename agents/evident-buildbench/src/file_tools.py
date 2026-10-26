@@ -24,6 +24,59 @@ def _escape_bytes(text):
     # Keep byte escapes unambiguous and avoid lone surrogates in JSON tool output.
     return ''.join('\\x%02x'%(ord(c)-0xdc00) if 0xdc80<=ord(c)<=0xdcff else ('\\\\' if c=='\\' else c) for c in text)
 
+SOURCE_RESPONSE_CHARS=12000
+SOURCE_LINE_LIMIT=200
+SOURCE_LINE_DISPLAY_CHARS=2000
+BOUNDED_PATH_CHARS=1024
+
+
+def _json_chars(value):return len(json.dumps(value,ensure_ascii=False))
+
+
+def _source_lines(text):
+    # Physical LF lines only. Preserve CRLF and Unicode separators as source
+    # characters instead of inventing extra source line numbers.
+    parts=text.split('\n')
+    return [line+'\n' for line in parts[:-1]]+([parts[-1]] if parts[-1] else [])
+
+
+def _line_view(number,text,escaped,limit,start=0):
+    end=min(len(text),start+limit)
+    display=lambda stop:_escape_bytes(text[start:stop]) if escaped else text[start:stop]
+    if len(display(end))>limit:
+        low,high=start,end
+        while low<high:
+            mid=(low+high+1)//2
+            if len(display(mid))<=limit:low=mid
+            else:high=mid-1
+        end=low
+    return {'line':number,'text':display(end),'text_complete':start==0 and end==len(text),
+            'char_range':[start,end],'line_chars':len(text)}
+
+
+def _bounded_path_name(name):
+    if not isinstance(name,str):raise ValueError('relative_posix_path_required')
+    if len(name)>BOUNDED_PATH_CHARS:raise ValueError('file_path_too_long_for_bounded_view')
+    if any(0xd800<=ord(c)<=0xdfff for c in name):raise ValueError('bounded_path_requires_unicode')
+
+
+def _source_range_result(reference,metadata,total,start,end,rows):
+    first=rows[0]['line'] if rows else None;last=rows[-1]['line'] if rows else 0
+    whole=not total or (first==1 and last==total and all(r['text_complete'] for r in rows))
+    range_complete=not total or (last==min(end,total) and all(r['text_complete'] for r in rows))
+    omitted=[]
+    if total and start>1:omitted.append([1,start-1])
+    if last<total:omitted.append([max(start,last+1),total])
+    return {**reference,'total_lines':total,
+            'requested_range':{'start':start,'end':end},
+            'returned_range':{'start':first,'end':last} if rows else None,'lines':rows,
+            'complete':whole,'partial':not whole,'range_complete':range_complete,
+            'end_clamped_to_eof':end>total,'truncated':not range_complete,'omitted_ranges':omitted,
+            'line_numbers_are_metadata':True,'line_endings_preserved':True,
+            'response_char_limit':SOURCE_RESPONSE_CHARS,'max_lines':SOURCE_LINE_LIMIT,
+            'line_display_char_limit':SOURCE_LINE_DISPLAY_CHARS,
+            'guidance':'Line numbers are metadata, not source text. Text preserves original line endings. Truncated line text is a prefix only. Continue omitted lines with read_file_lines_tool; use get_file_content_tool for the rest of a long line and before any full-file modify_file_tool edit. Check enough context before an exact replace_text_tool edit.',**metadata}
+
 _HUNK=re.compile(r'^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@(?:.*)$')
 _PATCH_PREAMBLE=re.compile(r'^(?:Description|Author|Origin|Forwarded|Last-Update|Bug(?:-[^: ]+)?|Applied-Upstream|Reviewed-By|From|Date|Subject|To|Cc|Message-Id|MIME-Version|Content-Type|Content-Transfer-Encoding):')
 _PATCH_META=('index ','new file mode ','deleted file mode ','old mode ','new mode ',
@@ -134,6 +187,29 @@ class Files:
         raw=self.path(path).read_bytes()
         text,metadata=_text_view(raw)
         return {'path':path,'content':_escape_bytes(text) if metadata else text,'sha256':digest(raw),'bytes':len(raw),'complete':True,**metadata}
+    def read_lines(self,path,start,end):
+        _bounded_path_name(path)
+        if type(start)!=int or type(end)!=int or not 1<=start<=end<=2**63-1:raise ValueError('invalid_file_line_range')
+        raw=self.path(path).read_bytes();text,metadata=_text_view(raw);lines=_source_lines(text);total=len(lines)
+        if (total and start>total) or (not total and start!=1):raise ValueError('invalid_file_line_range')
+        reference={'path':path,'sha256':digest(raw),'bytes':len(raw)}
+        rows=[];result=lambda proposed:_source_range_result(reference,metadata,total,start,end,proposed)
+        for number in range(start,min(end,total,start+SOURCE_LINE_LIMIT-1)+1):
+            original=lines[number-1]
+            row=_line_view(number,original,bool(metadata),SOURCE_LINE_DISPLAY_CHARS)
+            if _json_chars(result(rows+[row]))>SOURCE_RESPONSE_CHARS:
+                low,high=0,row['char_range'][1]
+                while low<high:
+                    mid=(low+high+1)//2
+                    trial=_line_view(number,original[:mid],bool(metadata),SOURCE_LINE_DISPLAY_CHARS)
+                    trial.update(text_complete=False,line_chars=len(original))
+                    if _json_chars(result(rows+[trial]))<=SOURCE_RESPONSE_CHARS:low=mid
+                    else:high=mid-1
+                if not low:break
+                row=_line_view(number,original[:low],bool(metadata),SOURCE_LINE_DISPLAY_CHARS)
+                row.update(text_complete=False,line_chars=len(original))
+            rows.append(row)
+        return result(rows)
     def _writable_path(self,path):
         p=self.path(path)
         if self.write_policy is not None:
