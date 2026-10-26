@@ -11,6 +11,7 @@ import pathlib
 import re
 import shlex
 import shutil
+import stat
 import time
 import tempfile
 import uuid
@@ -238,6 +239,19 @@ class SshTransport:
                        look_for_keys=False,allow_agent=False,timeout=15,banner_timeout=15,auth_timeout=15)
         return client
 
+    def live_observation(self,sftp,remote,request,destination):
+        """Bounded progress through the same leased connection; never a receipt."""
+        try:
+            folder=sftp.lstat(remote+'/output');info=sftp.lstat(remote+'/output/build.log')
+            if not stat.S_ISDIR(folder.st_mode) or not stat.S_ISREG(info.st_mode):return
+            with sftp.open(remote+'/output/build.log','rb') as stream:
+                offset=max(0,info.st_size-4096);stream.seek(offset);tail=stream.read(4096)
+            save(pathlib.Path(destination)/'live-observation.json',dict(schema='buildbench-live-build-observation-v1',
+                observed_at=time.time(),attempt_id=request['attempt_id'],case_id=request['case_id'],
+                candidate_hash=request['candidate_hash'],state='awaiting_terminal_receipt',terminal_evidence=False,
+                log_bytes=info.st_size,tail_offset=offset,tail=tail.decode('utf-8',errors='replace')))
+        except (OSError,EOFError):return
+
     def execute(self,request,files,destination):
         if request['route']['kind'] in ('ectrans','pybigwig'):
             from .vm_resources import host_check, host_snapshot
@@ -268,11 +282,15 @@ class SshTransport:
                 if stdout.channel.recv_exit_status()!=0: raise ValueError('VM_worker_start_uncertain')
                 end=time.monotonic()+(request['route']['outer_timeout_seconds']+300 if 'catalog_binding' in request
                                       else request['route']['inner_timeout_seconds']+900)
+                next_observation=0
                 while True:
                     try:
                         with sftp.open(remote+'/receipt.json','rb') as stream: raw=json.loads(stream.read())
                         break
                     except FileNotFoundError:
+                        if request.get('experiment_kind')=='environment_runner_acceptance' and time.monotonic()>=next_observation:
+                            self.live_observation(sftp,remote,request,destination)
+                            next_observation=time.monotonic()+30
                         if time.monotonic()>end: raise TimeoutError('VM_execution_unknown_requires_recovery_no_retry')
                         time.sleep(1)
                 self._collect(sftp,remote,raw,destination,request=request)

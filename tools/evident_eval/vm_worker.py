@@ -316,7 +316,7 @@ def probe_request(request, *, executor=None):
     return probe
 
 
-def verify_dsc(path, source_rows):
+def dsc_checksums(path):
     text = path.read_text(encoding='utf-8').replace('\r\n', '\n')
     if text.startswith('-----BEGIN PGP SIGNED MESSAGE-----\n'):
         need('\n\n' in text, 'Malformed clearsigned DSC')
@@ -335,8 +335,27 @@ def verify_dsc(path, source_rows):
             declared.append({'path': relative(match[3]), 'bytes': int(match[2]), 'sha256': match[1]})
         elif active:
             active = False
+    return declared
+
+
+def verify_dsc(path, source_rows):
+    declared=dsc_checksums(path)
     expected = [r for r in source_rows if r['path'] != path.name]
     need(expected and normalized_inventory(declared) == expected, 'DSC declared attachments differ from complete upload')
+
+
+def verify_original_dsc(path,source_rows,original_rows):
+    """Keep every fixed original input, including published auxiliary deltas.
+
+    Agent deliveries retain verify_dsc's exact attachment set. This separate
+    path is permitted only after the complete original input matches its freeze.
+    """
+    need(source_rows==normalized_inventory(original_rows),'Source set differs from frozen original input')
+    declared=normalized_inventory(dsc_checksums(path))
+    names={path.name,*[row['path'] for row in declared]}
+    canonical=[row for row in source_rows if row['path'] in names]
+    verify_dsc(path,canonical)
+    return [row for row in source_rows if row['path'] not in names]
 
 
 def recover_request(request, job_dir, *, executor=None, request_bytes=None):
@@ -533,7 +552,13 @@ def execute(request, job_dir, *, executor=None, request_bytes=None):
         dscs = [r for r in source_rows if r['path'].endswith('.dsc')]
         need(len(dscs) == 1 and dscs[0]['sha256'] == request['dsc_sha256'], 'DSC identity mismatch')
         need(manifest['build']['recipe'] == 'input/'+dscs[0]['path'], 'DSC name differs from frozen recipe')
-        verify_dsc(job/'input'/dscs[0]['path'], source_rows)
+        original_acceptance=(catalog and request.get('experiment_kind')=='environment_runner_acceptance'
+            and request.get('input_role')=='original' and request.get('Agent_executed') is False)
+        if original_acceptance:
+            need(request['candidate_hash']==request['catalog_binding']['case']['original_tree_sha256'],
+                'Original acceptance candidate identity changed')
+            receipt['original_auxiliary_inputs']=verify_original_dsc(job/'input'/dscs[0]['path'],source_rows,inventory(original/'input'))
+        else:verify_dsc(job/'input'/dscs[0]['path'], source_rows)
         need(not (job/'case').exists() and not (job/'output').exists(), 'Same-name old result refused')
         serial = normal_path(request['serial_root'])
         serial.mkdir(parents=True, exist_ok=True)

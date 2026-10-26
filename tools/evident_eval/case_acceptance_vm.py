@@ -9,7 +9,7 @@ import uuid
 
 from . import case_catalog as c,case_batch as b,vm_bridge as bridge,vm_posix_archive as posix
 from .case_acceptance import AcceptanceBatch,KIND
-from .vm_authority import HostSerialGuard
+from .vm_authority import HostSerialGuard,SourcePrecheckProbe
 from .vm_resources import host_check
 
 
@@ -127,6 +127,55 @@ def candidate_from_preparation(directory,cid,files):
         source_archive=b.ref(directory/'source.tar'),native_source_proof=b.ref(directory/'source-proof.json'))
     path=directory/'input-admission.json';b.once(path,dict(schema=b.ADMISSION,candidate=value))
     return {**value,'admission':b.ref(path)}
+
+
+def preparation_precheck_probe(vm,request):
+    """Fresh host-owned observation for the narrowly scoped old refusal audit."""
+    remote=vm['remote_root']+'/'+request['attempt_id']
+    code=r'''import pathlib,sys,json,hashlib,fcntl,os,importlib.util
+p=pathlib.Path;root=p(sys.argv[1]);expected=sys.argv[2];lock=sys.argv[3]
+fd=os.open(lock,os.O_RDWR);fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+def sha(path):
+ with open(path,'rb') as s:return hashlib.file_digest(s,'sha256').hexdigest()
+assert sha(root/'request.json')==expected
+request=json.loads((root/'request.json').read_bytes())
+for name,digest in request['helper_bindings'].items():assert sha(root/name)==digest
+spec=importlib.util.spec_from_file_location('worker',root/'worker.py');w=importlib.util.module_from_spec(spec);spec.loader.exec_module(w)
+probe=w.probe_idle(w.Executor(),request)
+for item in p('/proc').iterdir():
+ if not item.name.isdecimal():continue
+ try:argv=[os.fsdecode(v) for v in (item/'cmdline').read_bytes().split(b'\0') if v]
+ except FileNotFoundError:continue
+ assert not any(str(root)+'/prepare.py'==arg or p(arg).name=='dpkg-source' for arg in argv)
+names=sorted(x.name for x in root.iterdir())
+assert names==['prepare.py','request.json','transport.log','vm_posix_archive.py','worker.py']
+assert all((root/name).is_file() and not (root/name).is_symlink() for name in names)
+rows=[dict(path=name,bytes=(root/name).stat().st_size,sha256=sha(root/name)) for name in names]
+assert sha(root/'request.json')==expected
+print(json.dumps(dict(probe=probe,request_sha256=expected,files=rows,source_tree_exists=(root/'source').exists(),preparation_claim_exists=(root/'preparation-claim.json').exists())))
+'''
+    client=PreparationTransport(vm)._connect()
+    try:
+        command='/usr/bin/sudo -n /usr/bin/python3 -I -B -c '+shlex.quote(code)
+        command+=' '+shlex.quote(remote)+' '+shlex.quote(c.digest(request))+' '+shlex.quote(bridge.GLOBAL_LOCK)
+        _,stdout,stderr=client.exec_command(command,timeout=45)
+        data=stdout.read();error=stderr.read()
+        c.need(stdout.channel.recv_exit_status()==0,'source_precheck_fresh_probe_failed:'+error.decode(errors='replace')[-1000:])
+        value=json.loads(data);probe=value['probe']
+        return SourcePrecheckProbe(identity={k:request[k] for k in ('attempt_id','case_id','round','candidate_hash')},
+            processes=tuple(probe['processes']),containers=tuple(probe['containers']),complete=probe['complete'],
+            vm_uuid=probe['vm_uuid'],engine_id=probe['engine_id'],request_sha256=value['request_sha256'],
+            source_tree_exists=value['source_tree_exists'],preparation_claim_exists=value['preparation_claim_exists'],
+            job_file_records=tuple(value['files']))
+    finally:client.close()
+
+
+def recover_preparation_precheck(directory,audit,vm):
+    """Explicit reconciliation only; no upload, extraction, Agent or retry."""
+    directory=c.plain(Path(directory).absolute());request=c.read(directory/'request.json')
+    identity={k:request[k] for k in ('attempt_id','case_id','round','candidate_hash')}
+    return HostSerialGuard().recover_source_precheck(identity,request_evidence=directory/'request.json',
+        audit_evidence=audit,probe=lambda _:preparation_precheck_probe(vm,request))
 
 
 class AcceptanceVM:
