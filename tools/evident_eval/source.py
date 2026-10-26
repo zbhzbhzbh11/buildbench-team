@@ -24,7 +24,12 @@ def command(argv,cwd,log):
     p=run_tool(argv,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
     pathlib.Path(log).write_bytes(p.stdout)
     if p.returncode:raise ValueError('source_command_failed:'+str(log))
-def prepare_case(archive,case,root):
+def source_filename(name):
+    if (not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~:-]*',name)
+            or re.match(r'^[A-Za-z]:',name)):raise ValueError('unsafe_source_name')
+    return name
+
+def prepare_case(archive,case,root,*,website_r1=False):
     root=pathlib.Path(root)
     if root.exists():raise ValueError('preserve_existing_workspace')
     source=root/'input/source';source.mkdir(parents=True);(root/'output').mkdir();(root/'work').mkdir()
@@ -34,11 +39,19 @@ def prepare_case(archive,case,root):
         if checks['aggregate_sha256']!=case['integrity']['source_input_aggregate_sha256']:raise ValueError('aggregate_mismatch')
         for f in checks['files']:
             name=f['path']
-            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_source_name')
+            source_filename(name)
+            if os.name=='nt' and ':' in name:raise ValueError('Linux_required_for_legal_POSIX_source_filename')
             data=z.read(base+case['paths']['source_input']+'/'+name)
             if len(data)!=f['bytes'] or hashlib.sha256(data).hexdigest()!=f['sha256']:raise ValueError('input_checksum_mismatch')
             (source/name).write_bytes(data)
-        (root/'input/initial-build.log').write_bytes(z.read(base+case['paths']['target_failure_log']))
+        if website_r1:
+            from .website_r1_inputs import prepare_log
+            original=root/'input/original-initial-build.log'
+            with z.open(base+case['paths']['target_failure_log']) as stream,original.open('xb') as output:
+                shutil.copyfileobj(stream,output,length=1048576)
+            record=prepare_log(original,root/'input/initial-build.log')
+            save(root/'input/log-input.json',record)
+        else:(root/'input/initial-build.log').write_bytes(z.read(base+case['paths']['target_failure_log']))
     save(root/'input/case.json',case);dscs=list(source.glob('*.dsc'))
     if len(dscs)!=1:raise ValueError('expected_one_dsc')
     command(['dpkg-source','-x',str(dscs[0]),str(root/'work/repo')],root,root/'output/extraction.log')
@@ -97,7 +110,7 @@ def export_worktree(workspace,dest):
         if reading and not line.startswith(' '):break
         if reading:
             digest,size,name=line.split()
-            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_dsc_reference')
+            source_filename(name)
             p=dest/name
             if not p.is_file() or p.is_symlink() or p.stat().st_size!=int(size) or sha(p)!=digest:raise ValueError('dsc_checksum_mismatch')
             refs.append({'name':name,'bytes':int(size),'sha256':digest})
@@ -130,7 +143,7 @@ def export_original_source(workspace,dest):
             raise ValueError('original_export_artifact_changed')
         for ref in audit.get('source_files',[]):
             name=ref.get('name','')
-            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_original_source_name')
+            source_filename(name)
             p=dest/name
             if not p.is_file() or p.is_symlink() or p.stat().st_size!=ref.get('bytes') or sha(p)!=ref.get('sha256'):
                 raise ValueError('original_export_artifact_changed')
@@ -148,7 +161,7 @@ def export_original_source(workspace,dest):
         if reading and not line.startswith(' '):break
         if reading:
             digest,size,name=line.split()
-            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*',name):raise ValueError('unsafe_original_source_name')
+            source_filename(name)
             p=source/name
             if not p.is_file() or p.is_symlink() or p.stat().st_size!=int(size) or sha(p)!=digest:raise ValueError('original_dsc_checksum_mismatch')
             shutil.copy2(p,dest/name);refs.append({'name':name,'bytes':int(size),'sha256':digest})
