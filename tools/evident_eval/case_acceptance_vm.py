@@ -4,13 +4,21 @@ import hashlib
 import json
 from pathlib import Path
 import shlex
+import subprocess
 import time
 import uuid
 
 from . import case_catalog as c,case_batch as b,vm_bridge as bridge,vm_posix_archive as posix
 from .case_acceptance import AcceptanceBatch,KIND
-from .vm_authority import HostSerialGuard,SourcePrecheckProbe
+from .vm_authority import HostSerialGuard,HostProbe,SourcePrecheckProbe,host_lock
 from .vm_resources import host_check
+
+RUNNER_FILES=('case_acceptance','case_acceptance_vm','case_prepare_guest','case_batch','case_catalog',
+    'build_diagnosis','vm_worker','vm_bridge','vm_authority','vm_posix_archive')
+
+
+def implementation_files():
+    return [b.ref(Path(__file__).with_name(name+'.py')) for name in RUNNER_FILES]
 
 
 def configuration(batch,ssh):
@@ -25,9 +33,7 @@ def configuration(batch,ssh):
         run_id=batch.identity['run_id'],freeze_sha256=batch.freeze_sha256,
         acceptance_sha256=c.digest(batch.acceptance),experiment_kind=KIND,Agent_executed=False,
         model_permission=False,selected_case_ids=batch.acceptance['selected_case_ids'])
-    config['runner_files']=[b.ref(Path(__file__).with_name(name+'.py')) for name in
-        ('case_acceptance','case_acceptance_vm','case_prepare_guest','case_batch','case_catalog',
-         'build_diagnosis','vm_worker','vm_bridge','vm_authority','vm_posix_archive')]
+    config['runner_files']=implementation_files()
     bridge.validate_config(config);return config
 
 
@@ -191,6 +197,12 @@ class AcceptanceVM:
     def admit(self,freeze):
         c.need(freeze==self.batch.freeze,'acceptance_batch_freeze_changed');host_check()
         for item in self.config['runner_files']:c.check_ref(item,self.batch.freeze['policy']['allowed_roots'])
+        c.need(self.config['runner_files']==implementation_files(),'running_implementation_binding_mismatch')
+        root=Path(__file__).resolve().parents[2]
+        revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,encoding='utf-8').strip()
+        c.need(revision==self.batch.acceptance['Runner_commit'],'Runner_revision_mismatch')
+        status=subprocess.check_output(['git','status','--porcelain=v1'],cwd=root,encoding='utf-8').strip()
+        c.need(not status,'Runner_worktree_changed_since_freeze')
         for cid in self.batch.acceptance['selected_case_ids']:
             candidate=self.batch.verify_candidate(self.batch.acceptance['inputs'][cid],cid,1)
             c.need(candidate.get('native_source_proof') is not None,'native_source_preparation_proof_required')
@@ -268,17 +280,30 @@ class AcceptanceVM:
         directory=Path(directory);intent=directory/'vm-intent.json'
         if not intent.exists():return dict(task_id=request['task_id'],state='unknown',reason='saved_task_intent_without_VM_start_proof')
         vmrequest=c.read(intent);out=directory/'vm'
-        try:
-            raw=self.transport.recover(vmrequest,out)
-        except FileNotFoundError:
-            probe=self.transport.probe(vmrequest)
-            prefix=self.vm['remote_root']+'/'+vmrequest['attempt_id']+'/'
-            own=[p for p in probe['processes'] if p.get('start_token') and any(
-                isinstance(arg,str) and arg.startswith(prefix) for arg in p.get('argv',[]))]
-            return dict(task_id=request['task_id'],state='running' if own else 'unknown',
-                processes=probe['processes'],containers=probe['containers'],ledger_requests=[],
-                reason='bound_build_worker_running' if own else 'no_terminal_receipt_no_proven_start_or_exit')
-        result=self.result(request,vmrequest,raw,out)
         identity={k:vmrequest[k] for k in ('attempt_id','case_id','round','candidate_hash')}
-        self.guard.recover(identity,probe=lambda _:self.transport.probe(vmrequest),terminal_evidence=out/'receipt.json')
-        return result
+        with host_lock(self.guard.lock_path):
+            active=self.guard._state()['active']
+            if active is not None and active['identity']!=identity:
+                return dict(task_id=request['task_id'],state='unknown',ledger_requests=[],
+                    reason='different_active_serial_task_requires_its_own_reconciliation')
+            try:
+                try:
+                    raw=self.transport.recover(vmrequest,out)
+                except FileNotFoundError:
+                    probe=self.transport.probe(vmrequest)
+                    c.need(isinstance(probe,HostProbe) and probe.identity==identity and probe.complete is True
+                        and probe.source=='host_transport' and isinstance(probe.processes,(tuple,list))
+                        and isinstance(probe.containers,(tuple,list)),'recovery_probe_identity_mismatch')
+                    prefix=self.vm['remote_root']+'/'+vmrequest['attempt_id']+'/'
+                    own=[p for p in probe.processes if p.get('start_token') and any(
+                        isinstance(arg,str) and arg.startswith(prefix) for arg in p.get('argv',[]))]
+                    return dict(task_id=request['task_id'],state='running' if own else 'unknown',
+                        processes=list(probe.processes),containers=list(probe.containers),ledger_requests=[],
+                        reason='bound_build_worker_running' if own else 'no_terminal_receipt_no_proven_start_or_exit')
+                result=self.result(request,vmrequest,raw,out)
+                self.guard.recover(identity,probe=lambda _:self.transport.probe(vmrequest),terminal_evidence=out/'receipt.json')
+                return result
+            except OSError as error:
+                return dict(task_id=request['task_id'],state='unknown',processes=None,containers=None,
+                    ledger_requests=[],failure_code='transfer_failed',reason='transport_recovery_unavailable',
+                    error=type(error).__name__+': '+str(error),evidence=[b.ref(intent)])

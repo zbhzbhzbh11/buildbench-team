@@ -84,7 +84,20 @@ class AcceptanceBatch(b.Batch):
             builds.append(dict(attempt=len(builds)+1,request=request,repair=state.pop('retry_authorization',None)))
             self.persist(state)
         build=builds[-1]
-        result=self.task(runtime,build['request']);build['observation']=result
+        state.update(state='running',reason='awaiting_bound_build_observation');self.persist(state)
+        result=self.task(runtime,build['request'])
+        self._record_build_result(state,row,candidate,build,result)
+
+    def _pending(self,state,observed):
+        super()._pending(state,observed)
+        if observed.get('failure_code') in diagnosis.RUNNER:
+            state.update(state='runner_blocked',runner_diagnosis=diagnosis.diagnose(dict(
+                phase='runner',status='runner_error',returncode=None,failure_code=observed['failure_code'],
+                evidence=observed.get('evidence',[]))))
+            self.persist(state)
+
+    def _record_build_result(self,state,row,candidate,build,result):
+        cid=state['case_id'];build['observation']=result
         if result.get('state')!='completed':self._pending(state,result);return
         state.pop('observation',None);build['receipt']=result['terminal_receipt'];self.persist(state)
         c.need(result.get('environment')==build['request']['environment'],'build_configuration_mismatch')
@@ -111,6 +124,40 @@ class AcceptanceBatch(b.Batch):
             else 'build_only_acceptance_complete_no_new_Agent_success' if category=='passed'
             else 'acceptance_paused_preserve_same_input'))
         self.persist(state)
+
+    def reconcile(self,runtime):
+        """Observe saved tasks only. No new stage, archive copy or retry authority."""
+        class ObserveOnly:
+            def observe(self,request,directory):
+                result=runtime.observe(request,directory)
+                if result.get('state')=='not_started':
+                    return dict(task_id=request['task_id'],state='unknown',ledger_requests=[],
+                        reason='reconciliation_cannot_launch_saved_unstarted_task')
+                return result
+            def perform(self,*args):raise ValueError('reconciliation_forbids_new_stage')
+        with b.host_lock(self.run_dir/'batch.lock'):
+            runtime.admit(self.freeze)
+            for cid in self.acceptance['selected_case_ids']:
+                state=self.case(cid)
+                if not state['rounds'] or not state['rounds'][0]['builds']:continue
+                row=state['rounds'][0];build=row['builds'][-1];request=build['request']
+                directory=self.folder(cid)/'tasks'/request['task_id']
+                if not (directory/'request.json').exists():
+                    self._pending(state,dict(task_id=request['task_id'],state='unknown',ledger_requests=[],
+                        reason='saved_build_has_no_task_start_intent'));continue
+                try:
+                    candidate=self.verify_candidate(row['candidate'],cid,1)
+                    c.need(candidate==self.acceptance['inputs'][cid],'acceptance_recovery_candidate_changed')
+                    result=self.task(ObserveOnly(),request)
+                    self._record_build_result(state,row,candidate,build,result)
+                except (ValueError,OSError,KeyError,TypeError) as error:
+                    observation=dict(task_id=request['task_id'],state='unknown',processes=None,ledger_requests=[],
+                        failure_code='transfer_failed' if isinstance(error,OSError) else 'identity_failed',
+                        reason='reconciliation_failed_no_replay',error=type(error).__name__+': '+str(error),
+                        evidence=[b.ref(directory/'request.json')])
+                    b.once(directory/'observations'/(c.digest(observation)+'.json'),observation)
+                    build['observation']=observation;self._pending(state,observation)
+        return self.export()
 
     def export(self):
         value=super().export()
@@ -178,13 +225,14 @@ class AcceptanceBatch(b.Batch):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('run','status','publish'))
+    parser.add_argument('action',choices=('run','recover','status','publish'))
     parser.add_argument('batch');parser.add_argument('--vm-config');parser.add_argument('--out')
     args=parser.parse_args();run=AcceptanceBatch(args.batch)
-    if args.action=='run':
+    if args.action in ('run','recover'):
         c.need(args.vm_config is not None,'explicit_acceptance_VM_config_required')
         from .case_acceptance_vm import AcceptanceVM
-        result=run.run(AcceptanceVM(run,c.read(args.vm_config)))
+        runtime=AcceptanceVM(run,c.read(args.vm_config))
+        result=run.run(runtime) if args.action=='run' else run.reconcile(runtime)
     elif args.action=='publish':result=run.publish(args.out)
     else:result=run.export()
     print(c.encoded(result).decode())

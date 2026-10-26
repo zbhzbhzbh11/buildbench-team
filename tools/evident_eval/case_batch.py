@@ -114,7 +114,9 @@ class Batch:
             c.need(observed.get('verified_not_started') is True and observed.get('processes')==[]
                  and observed.get('ledger_requests')==[],'not_started_requires_process_task_and_ledger_proof')
             observed=runtime.perform(request,directory)
-        if observed.get('state')!='completed':return observed
+        if observed.get('state')!='completed':
+            once(directory/'observations'/(c.digest(observed)+'.json'),observed)
+            return observed
         if not (observed.get('schema')==RECEIPT and observed.get('binding')==c.digest(request)
                 and observed.get('stage')==request['stage'] and observed.get('processes')==[]):
             once(directory/('invalid-observation-'+c.digest(observed)+'.json'),observed)

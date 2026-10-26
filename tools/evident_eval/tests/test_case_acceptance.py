@@ -58,6 +58,49 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(len(row['rounds']),1)
         self.assertEqual(len(self.runtime.calls),2)
 
+    def test_build_intent_is_persisted_before_external_side_effect(self):
+        original=self.runtime.perform
+        def perform(request,directory):
+            state=a.AcceptanceBatch(self.root/'run').case(request['case_id'])
+            self.assertEqual(state['state'],'running')
+            self.assertEqual(state['reason'],'awaiting_bound_build_observation')
+            self.assertEqual(state['rounds'][0]['builds'][-1]['request'],request)
+            return original(request,directory)
+        self.runtime.perform=perform
+        self.batch.run(self.runtime)
+
+    def test_reconcile_never_starts_unstarted_cases_or_restarts_saved_intents(self):
+        self.assertEqual(self.batch.reconcile(self.runtime)['cases'][0]['execution_status'],'not_run')
+        self.assertEqual(self.runtime.calls,[])
+        self.runtime.crash_after='build'
+        with self.assertRaises(KeyboardInterrupt):self.batch.run(self.runtime)
+        result=self.batch.reconcile(self.runtime)
+        self.assertEqual(result['cases'][0]['state'],'passed')
+        self.assertEqual(result['cases'][1]['execution_status'],'not_run')
+        self.assertEqual(len(self.runtime.calls),1)
+        self.batch.reconcile(self.runtime)
+        self.assertEqual(len(self.runtime.calls),1)
+
+    def test_reconcile_transport_failure_keeps_stage_unknown_without_model_or_build_replay(self):
+        self.runtime.crash_after='build'
+        with self.assertRaises(KeyboardInterrupt):self.batch.run(self.runtime)
+        tid=next(iter(self.runtime.results));self.runtime.results.pop(tid)
+        # A previous intent exists but the isolated external runtime reports
+        # not_started. Reconciliation alone has no launch authority.
+        result=self.batch.reconcile(self.runtime)
+        self.assertEqual(result['cases'][0]['state'],'undetermined')
+        self.assertEqual(len(self.runtime.calls),1)
+        def unavailable(request,directory):
+            return dict(task_id=request['task_id'],state='unknown',failure_code='transfer_failed',
+                reason='transport_recovery_unavailable',processes=None,ledger_requests=[])
+        self.runtime.observe=unavailable
+        result=self.batch.reconcile(self.runtime)
+        self.assertEqual(result['cases'][0]['state'],'runner_blocked')
+        self.assertEqual(result['cases'][0]['runner_diagnosis']['category'],'runner_blocked')
+        self.assertEqual(result['cases'][0]['rounds'][0]['builds'][0]['observation']['state'],'unknown')
+        self.assertEqual(result['cases'][0]['agent_rounds_used'],0)
+        self.assertEqual(len(self.runtime.calls),1)
+
     def test_saved_real_shape_reload_and_repeated_resume_never_relaunches(self):
         self.batch.run(self.runtime)
         for _ in range(2):a.AcceptanceBatch(self.root/'run').run(self.runtime)
