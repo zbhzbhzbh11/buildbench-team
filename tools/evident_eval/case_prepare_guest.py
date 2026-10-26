@@ -43,7 +43,7 @@ def prepare(request,job,*,executor=None):
         w.need(w.inventory(original/'input')==source_rows,'Original input identity mismatch')
         dscs=[r for r in source_rows if r['path'].endswith('.dsc')]
         w.need(len(dscs)==1,'Exactly one original DSC required')
-        w.verify_dsc(original/'input'/dscs[0]['path'],source_rows)
+        auxiliary=w.verify_original_dsc(original/'input'/dscs[0]['path'],source_rows,w.inventory(original/'input'))
         w.write_json(job/'preparation-claim.json',dict(state='running',pid=os.getpid(),
             process_start_token=w.process_token(os.getpid()),request_sha256=raw['request_sha256']))
         try:
@@ -60,7 +60,8 @@ def prepare(request,job,*,executor=None):
             proof=dict(schema='buildbench-native-source-proof-v1',case_id=request['case_id'],
                 tree_sha256=hashlib.sha256(p.encoded(source)).hexdigest(),source_inventory=source,source_index=index,
                 restored_index_matches=True,Agent_executed=False,model_calls=0,Case_builds=0,
-                source_files=request['source_files'],input_archive_sha256=request['input_archive_sha256'])
+                source_files=request['source_files'],original_auxiliary_inputs=auxiliary,
+                input_archive_sha256=request['input_archive_sha256'])
             w.write_json(job/'source-proof.json',proof)
             w.need(w.inventory(original)==before and w.modes(original)==modes,'Immutable source material changed')
             raw.update(status='passed',returncode=0)
@@ -76,7 +77,35 @@ def prepare(request,job,*,executor=None):
     return raw
 
 
+def execute(request,job,*,executor=None):
+    """A proven preparation precheck refusal also gets a terminal receipt."""
+    try:return prepare(request,job,executor=executor)
+    except Exception as error:
+        import traceback
+        w=helper('worker');job=w.normal_path(job);executor=executor or w.Executor()
+        forbidden=('source','restored','preparation-claim.json','extract.stdout.log','extract.stderr.log','receipt.json')
+        w.need(not any((job/name).exists() for name in forbidden),'Preparation outcome unknown; preserve claim')
+        w.need(request.get('source_preparation_only') is True and request.get('Agent_executed') is False
+            and request.get('model_permission') is False,'Preparation authority mismatch')
+        with w.held_lock(Path(request['serial_root'])/'.worker.lock'),w.held_lock(request['route']['global_lock']):
+            probe=w.probe_idle(executor,request)
+            (job/'precheck-error.log').write_text(traceback.format_exc())
+            raw=dict(schema='evident-vm-receipt-v1',phase='source_preflight',status='environment_failure',
+                source_preparation_only=True,native_extraction_started=False,Agent_executed=False,model_calls=0,Case_builds=0,
+                request_sha256=w.hashlib.sha256(w.json.dumps(request,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest(),
+                returncode=2,wrapper_returncode=2,extraction_returncode=None,error=str(error),final_probe=probe,
+                vm_uuid=probe['vm_uuid'],engine_id=probe['engine_id'],files=[])
+            for key in ('attempt_id','case_id','round','candidate_hash'):raw[key]=request[key]
+            for path in sorted(job.iterdir()):
+                if path.name=='transport.log':continue
+                w.need(path.is_file() and not path.is_symlink(),'Unexpected preparation precheck output')
+                raw['files'].append(dict(path=path.name,bytes=path.stat().st_size,sha256=w.sha(path)))
+            w.write_json(job/'receipt.json',raw)
+            return raw
+
+
 if __name__=='__main__':
     if hasattr(signal,'SIGHUP'):signal.signal(signal.SIGHUP,signal.SIG_IGN)
-    value=prepare(json.loads(Path(sys.argv[1]).read_bytes()),Path(sys.argv[2]))
+    value=execute(json.loads(Path(sys.argv[1]).read_bytes()),Path(sys.argv[2]))
     print(json.dumps(dict(status=value['status'],Case_builds=0,Agent_executed=False)))
+    raise SystemExit(0 if value['status']=='passed' else 2)

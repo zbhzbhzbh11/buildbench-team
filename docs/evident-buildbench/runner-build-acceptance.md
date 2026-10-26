@@ -43,3 +43,7 @@ Runner 不添加计分公式。计分程序若尚未适配此 export，应消费
 本批采用统一材料入口 `materials-20261026-v1` 的 `batch-v3`，schema 为 `buildbench.runner-material-batch.v1 / 1.0.0`，由独立只读 `runner_material_batch.load_batch` 校验，未知版本拒绝。四例配置为 Qt、Intbitset、Rust-subversion、Libevtx，真实构建仅选 Qt 和 Rust。Qt 使用现有合格 native composite adapter，原官方 native gate 仍未满足；Rust 使用未改的官方 ARM64 wrapper。Libevtx 保留明确选择的离线 14400 秒配置，未执行。
 
 原生目标仍可能使用 ARM64 工具镜像；这种路线额外冻结 `cpu.tool_emulator`。worker 在构建前后核对工具 QEMU 二进制、binfmt 文本及实际 interpreter 映射，不把“目标原生”误写成整个过程没有仿真。没有安装或升级 QEMU、修改 binfmt 或更换依赖。
+
+原包目录可能同时保留 DSC 之外的历史差分。验收只在 `input_role=original`、没有执行 Agent、候选树为冻结原树、全部输入与原始清单逐字节一致时，使用 `verify_original_dsc`：DSC 声明的附件仍完整严格核验，其余固定辅助文件全部保留，并写入回执。Agent 交付继续使用原来的精确 DSC 附件集合，不能用本规则放行额外交付文件。
+
+本次接线发现旧准备 helper 在 DSC 预检异常后没有写回执。旧请求、helper 和错误保留，退出码为未知。只有原生源码尚未开始、原始请求和 helper 哈希一致、目录没有源码/解包日志/准备 claim、拒绝栈吻合，并有共享锁内新鲜 VM/Engine/进程/容器/文件审计时，`recover_preparation_precheck` 才能收束这个准备 claim。它不接受普通构建请求，不启动解包或构建，不清理未知费用，不推断进程退出码。未来预检拒绝会保存显式 wrapper 回执；归档或源码阶段已产生数据的异常仍保持待查。

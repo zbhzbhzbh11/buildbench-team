@@ -1,5 +1,6 @@
 import copy
 import json
+import shutil
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -11,8 +12,8 @@ from tools.evident_eval.tests.test_vm_worker import inventory,digest
 
 class CatalogWorkerTests(unittest.TestCase):
     def test_both_generic_routes_execute_full_existing_worker_with_only_processes_inert(self):
-        for mode,arch,with_case in (('qemu','aarch64',False),('native','x86_64',True)):
-            with self.subTest(mode=mode):
+        for mode,arch,with_case,auxiliary in (('qemu','aarch64',False,False),('native','x86_64',True,False),('qemu','aarch64',True,True)):
+            with self.subTest(mode=mode,auxiliary=auxiliary):
                 fixture=legacy.VMWorker();fixture.setUp();self.addCleanup(fixture.doCleanups)
                 request=copy.deepcopy(fixture.request);route=request['route'];cid='generic-'+mode
                 manifest=fixture.original/'case/manifest.json';data=json.loads(manifest.read_text())
@@ -34,6 +35,14 @@ class CatalogWorkerTests(unittest.TestCase):
                     route['native_proof']=dict(path=str(proof),sha256=digest(proof),verifier_path=str(verifier),verifier_sha256=digest(verifier))
                 request.update(case_id=cid,catalog_binding=dict(case=dict(dependencies=dict(sha256='c'*64))),
                                catalog_helper_sha256=digest(Path(c.__file__)))
+                if auxiliary:
+                    (fixture.job/'input/history.diff.gz').write_bytes(b'original auxiliary')
+                    for old in (manifest.parent/'input').iterdir():old.unlink()
+                    for source in (fixture.job/'input').iterdir():shutil.copyfile(source,manifest.parent/'input'/source.name)
+                    route['case_inventory']=inventory(manifest.parent)
+                    request['source_files']=[dict(name=r['path'],bytes=r['bytes'],sha256=r['sha256']) for r in w.inventory(fixture.job/'input')]
+                    request.update(experiment_kind='environment_runner_acceptance',input_role='original',Agent_executed=False)
+                    request['catalog_binding']['case']['original_tree_sha256']=request['candidate_hash']
                 fixture.executor.result['case_id']=cid;fixture.executor.diagnostics['case_id']=cid
                 image=fixture.executor.image
                 def fake_image(image_id,image_tag=None,*,expected_platform=None):
@@ -50,6 +59,7 @@ class CatalogWorkerTests(unittest.TestCase):
                 with patch.object(w,'catalog_contract',return_value=contract):
                     receipt=w.execute(request,fixture.job,executor=fixture.executor)
                 self.assertEqual(receipt['status'],'passed',receipt.get('error'))
+                if auxiliary:self.assertEqual(receipt['original_auxiliary_inputs'][0]['path'],'history.diff.gz')
                 self.assertEqual('--case' in fixture.executor.calls[0],with_case)
                 self.assertEqual(fixture.executor.budgets[-1],4200)
                 self.assertEqual(receipt['execution_environment']['cpu'],cpu)

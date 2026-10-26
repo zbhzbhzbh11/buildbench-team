@@ -178,6 +178,13 @@ class PrecheckProbe(HostProbe):
     job_files: tuple = ()
 
 
+@dataclasses.dataclass(frozen=True)
+class SourcePrecheckProbe(PrecheckProbe):
+    source_tree_exists: bool = True
+    preparation_claim_exists: bool = True
+    job_file_records: tuple = ()
+
+
 class _Lease:
     def __init__(self, guard, identity):
         self.guard, self.identity, self.open = guard, identity, True
@@ -288,6 +295,65 @@ class HostSerialGuard:
         identity = _identity(identity)
         with host_lock(self.lock_path):
             return self._complete(identity, probe, terminal_evidence)
+
+    def recover_source_precheck(self,identity,*,probe,request_evidence,audit_evidence):
+        """Close a proved old source-preparation refusal, with unknown exit.
+
+        This does not accept ordinary build requests, partial extraction, an
+        Agent report, or a reset flag. No process or original file is modified.
+        """
+        from .vm_bridge import VM_UUID,ENGINE,request_digest
+        identity=_identity(identity)
+        with host_lock(self.lock_path):
+            state=self._state();prior=next((r for r in state['completed'] if r['identity']==identity),None)
+            if ((state['active'] is None and prior is None) or
+                (state['active'] is not None and state['active']['identity']!=identity)):
+                raise ValueError('host_active_identity_mismatch')
+            request,request_sha=_snapshot(request_evidence,'source_precheck_request')
+            audit,audit_sha=_snapshot(audit_evidence,'source_precheck_audit')
+            names={'request.json','worker.py','prepare.py','vm_posix_archive.py','transport.log'}
+            files={r['path']:r for r in audit.get('job_files',[])}
+            log=audit.get('transport_log','')
+            if (request.get('schema')!='buildbench-native-source-request-v1'
+                or request.get('source_preparation_only') is not True or request.get('Agent_executed') is not False
+                or request.get('model_permission') is not False
+                or any(request.get(k)!=identity[k] for k in IDENTITY_FIELDS)
+                or request_digest(request.get('source_spec'))!=identity['candidate_hash']
+                or request.get('expected_vm_uuid')!=VM_UUID or request.get('expected_engine_id')!=ENGINE
+                or audit.get('schema')!='buildbench-source-precheck-audit-v1' or audit.get('identity')!=identity
+                or audit.get('request_sha256')!=request_sha or audit.get('exit_code') is not None
+                or audit.get('source_tree_exists') is not False or audit.get('preparation_claim_exists') is not False
+                or audit.get('Agent_executed') is not False or audit.get('Case_builds')!=0
+                or audit.get('phase')!='before_native_extraction' or audit.get('reason')!='strict_DSC_attachment_set_refused'
+                or set(files)!=names or len(audit['job_files'])!=len(names)
+                or not log.rstrip().endswith('worker.Refused: DSC declared attachments differ from complete upload')
+                or files['request.json']['sha256']!=request_sha
+                or files['transport.log']['sha256']!=hashlib.sha256(log.encode()).hexdigest()
+                or request.get('helper_bindings')!={name:files[name]['sha256'] for name in names-{'request.json','transport.log'}}):
+                raise ValueError('source_precheck_proof_required_no_reset')
+            observed=probe(copy.deepcopy(identity))
+            if (not isinstance(observed,SourcePrecheckProbe) or observed.identity!=identity
+                or observed.source!='host_transport' or observed.complete is not True
+                or not isinstance(observed.processes,(tuple,list)) or not isinstance(observed.containers,(tuple,list))
+                or observed.processes or observed.containers or observed.vm_uuid!=VM_UUID or observed.engine_id!=ENGINE
+                or observed.request_sha256!=request_sha or observed.source_tree_exists is not False
+                or observed.preparation_claim_exists is not False
+                or {r['path']:r for r in observed.job_file_records}!=files
+                or len(observed.job_file_records)!=len(files)):
+                raise ValueError('source_precheck_fresh_idle_evidence_required')
+            if (_snapshot(request_evidence,'source_precheck_request')[1]!=request_sha
+                or _snapshot(audit_evidence,'source_precheck_audit')[1]!=audit_sha):
+                raise ValueError('source_precheck_evidence_changed')
+            terminal=dict(path=str(pathlib.Path(audit_evidence).resolve()),sha256=audit_sha,
+                schema=audit['schema'],status='source_precheck_refused_no_execution',returncode=None,request_sha256=request_sha)
+            if state['active'] is None:
+                if prior['terminal_evidence']!=terminal:raise ValueError('completed_source_precheck_changed')
+                return audit
+            state['completed'].append(dict(identity=identity,completed_at=_utcnow().isoformat(),
+                terminal_evidence=terminal,probe=dataclasses.asdict(observed),native_preparation_started=False,
+                Agent_restarted=False,Case_build_started=False))
+            state['active']=None;_atomic(self.state_path,state)
+            return audit
 
     def recover_precheck(self, identity, *, probe, terminal_evidence, request_evidence):
         """Close only a proved not-started attempt; never invent a process exit.

@@ -1,5 +1,7 @@
 import copy
 import io
+import stat
+from types import SimpleNamespace
 from pathlib import Path
 import tarfile
 import tempfile
@@ -14,6 +16,23 @@ from tools.evident_eval.tests.test_case_catalog import file_ref
 
 
 class AcceptanceVMTests(unittest.TestCase):
+    def test_live_log_is_bounded_observation_never_a_terminal_or_followed_link(self):
+        class Sftp:
+            linked=False
+            def lstat(self,path):return SimpleNamespace(st_mode=(stat.S_IFDIR|0o755) if path.endswith('/output') else
+                ((stat.S_IFLNK|0o777) if self.linked else stat.S_IFREG|0o644),st_size=6000)
+            def open(self,*args):return io.BytesIO(b'x'*6000)
+        request=dict(attempt_id='a'*32,case_id='fixture',candidate_hash='b'*64)
+        with tempfile.TemporaryDirectory() as tmp:
+            sftp=Sftp();transport=bridge.SshTransport({})
+            transport.live_observation(sftp,'/job',request,tmp)
+            data=c.read(Path(tmp)/'live-observation.json')
+            self.assertFalse(data['terminal_evidence']);self.assertEqual(len(data['tail']),4096)
+            self.assertEqual(data['tail_offset'],1904)
+            sftp.linked=True
+            with tempfile.TemporaryDirectory() as other:
+                transport.live_observation(sftp,'/job',request,other)
+                self.assertFalse((Path(other)/'live-observation.json').exists())
     def test_configuration_keeps_pinned_generic_contract_and_forbids_paid_authority(self):
         fixture=af.AcceptanceTests();fixture.setUp()
         try:
