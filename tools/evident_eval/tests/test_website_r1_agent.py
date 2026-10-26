@@ -50,6 +50,41 @@ class WebsiteR1AgentTests(unittest.TestCase):
         cfg=self.selected();cfg['package_sha256']='bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6'
         self.assertEqual(identity.validate(cfg)['zip_bytes'],2203232)
 
+    def test_registered_015_pair_requires_its_exact_version_commit_and_package(self):
+        cfg=dict(agent_version='0.1.15',agent_source_commit='7874977922a3c9d9530d58455438e3bf313360a2',
+            package_sha256='2a3a2ac70c8ab5f9ee0613ef46cf253f0652cbbde533c0604142bb990b6f076f')
+        self.assertEqual(identity.validate(cfg)['zip_bytes'],2207863)
+        for key,value in [('agent_version','0.1.14'),('agent_source_commit',self.selected()['agent_source_commit']),
+                          ('package_sha256','bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6')]:
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,'Agent_identity'):
+                identity.validate({**cfg,key:value})
+
+    def test_015_disabled_template_keeps_its_own_missing_smoke_and_log_guard(self):
+        from tools.evident_eval import website_r1_vm as vm,vm_bridge as bridge
+        cfg=self.selected();cfg['agent_version']='0.1.15'
+        cfg['agent_source_commit']='7874977922a3c9d9530d58455438e3bf313360a2'
+        entry={**identity.IDENTITIES[self.digest],'version':'0.1.15','source_commit':cfg['agent_source_commit']}
+        with patch.dict(identity.IDENTITIES,{self.digest:entry}):
+            ids=[f'case-{n:03}' for n in range(200)]
+            result=vm.disabled_template(ids,agent_identity=cfg)
+            self.assertEqual(result['agent_version'],'0.1.15')
+            self.assertIsNone(result['hosted_smoke_receipt'])
+            self.assertIsNone(result['hosted_smoke_receipt_sha256'])
+            self.assertFalse(result['execution_enabled']);self.assertFalse(result['vm_runner']['paid_enabled'])
+            result['vm_runner']['execution_enabled']=True
+            result['vm_runner_sha256']=bridge.request_digest(result['vm_runner'])
+            result['provider']=dict(name='deepseek',model='deepseek-flash',protocol='responses',endpoint='https://api.deepseek.com/responses')
+            result['vm_original_trees']={cid:'a'*64 for cid in ids}
+            result['website_agent_environment']=dict(kind='native_linux_VM',python_path='/usr/bin/python3.12',
+                python_sha256='e'*64,python_version='3.12.3',machine='x86_64')
+            bindings={cid:dict(ready=True,tree_sha256='a'*64,source_archive_sha256='b'*64,
+                initial_log_sha256='c'*64,native_proof_sha256='d'*64,initial_log_bytes=10,
+                initial_log_delivery='excerpt',agent_log_sha256='f'*64) for cid in ids}
+            result['website_r1_frozen_inputs']=bindings
+            with self.assertRaisesRegex(ValueError,'original_log_tool_access'):vm.validate_config(result)
+            for binding in bindings.values():binding.update(initial_log_delivery='original_bytes',agent_log_sha256='c'*64)
+            vm.validate_config(result)
+
     def test_excerpt_cannot_masquerade_as_exact_original_log_access(self):
         binding=dict(ready=True,initial_log_delivery='excerpt',initial_log_sha256='a'*64,agent_log_sha256='b'*64,initial_log_bytes=10)
         with self.assertRaisesRegex(ValueError,'original_log_tool_access'):
@@ -85,12 +120,14 @@ class WebsiteR1AgentTests(unittest.TestCase):
             shutil.copytree(truth,workspace/'original-source');shutil.copytree(truth,workspace/'work/repo')
             (workspace/'input/initial-build.log').write_bytes(active['log'])
             (workspace/'input/log-input.json').write_text(json.dumps({'original':{'sha256':expected}}),encoding='utf-8')
-        with patch.object(source,'prepare_case',side_effect=prepare):
-            with self.assertRaisesRegex(guest.w.Refused,'actual_Agent_log_input'):
-                guest.prepare_agent_workspace(request,root/'wrong',cfg)
-            active['log']=full
-            result=guest.prepare_agent_workspace(request,root/'correct',cfg)
-        self.assertEqual(result['log_sha256'],expected)
+        for version in ('0.1.14','0.1.15'):
+            cfg['agent_version']=version;active['log']=b'excerpt with a different byte identity\n'
+            with self.subTest(version=version),patch.object(source,'prepare_case',side_effect=prepare):
+                with self.assertRaisesRegex(guest.w.Refused,'actual_Agent_log_input'):
+                    guest.prepare_agent_workspace(request,root/version/'wrong',cfg)
+                active['log']=full
+                result=guest.prepare_agent_workspace(request,root/version/'correct',cfg)
+            self.assertEqual(result['log_sha256'],expected)
 
 
 if __name__=='__main__':unittest.main()

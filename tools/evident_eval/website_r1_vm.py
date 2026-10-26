@@ -33,7 +33,7 @@ def validate_config(config):
         and config.get('external_max_rounds')==1 and config.get('max_build_attempts')==0
         and config.get('local_build_enabled') is False and config.get('automatic_feedback_rounds') is False
         and config.get('website_upload_enabled') is False,'website_R1_frozen_contract_changed')
-    from .website_r1_agent import validate as validate_agent,validate_input_log
+    from .website_r1_agent import validate as validate_agent,validate_input_log,ORIGINAL_LOG_VERSIONS
     agent=validate_agent(config)
     c.need(vm.get('expected_vm_uuid')==bridge.VM_UUID and vm.get('expected_engine_id')==bridge.ENGINE
         and vm.get('remote_root')==bridge.REMOTE and vm.get('serial_root')==bridge.REMOTE+'-serial'
@@ -49,7 +49,7 @@ def validate_config(config):
         c.need(set(inputs)==set(ids) and config.get('provider')==dict(name='deepseek',model='deepseek-flash',protocol='responses',endpoint='https://api.deepseek.com/responses'),
             'website_R1_source_or_model_binding_missing')
         for cid,item in inputs.items():
-            if agent['version']=='0.1.14':validate_input_log(item)
+            if agent['version'] in ORIGINAL_LOG_VERSIONS:validate_input_log(item)
             c.need(re.fullmatch('[0-9a-f]{64}',item.get('source_archive_sha256','')) and re.fullmatch('[0-9a-f]{64}',item.get('initial_log_sha256','')),
                 'website_R1_input_identity_missing')
             c.need((item.get('ready') is False and item.get('blocking_reason')) or (

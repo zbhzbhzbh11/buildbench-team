@@ -79,5 +79,18 @@ class R1BrokerGateTests(unittest.TestCase):
         self.assertEqual(selected.binding['package_sha256'],cfg['package_sha256'])
         self.assertEqual(vm_broker.PACKAGE_SHA,'bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769')
 
+    def test_new_experiment_can_bind_selected_015_without_swapping_legacy_constant(self):
+        broker,cfg,binding,kwargs,calls,ledger,response=self.fixture()
+        cfg.update(experiment_mode='website_r1',agent_version='0.1.15',
+            package_sha256='2a3a2ac70c8ab5f9ee0613ef46cf253f0652cbbde533c0604142bb990b6f076f',
+            agent_source_commit='7874977922a3c9d9530d58455438e3bf313360a2')
+        binding.update(package_sha256=cfg['package_sha256'],config_sha256=a.bound_config_sha256(cfg))
+        freeze_path=Path(cfg['vm_authority']['refreeze_path']);value=json.loads(freeze_path.read_bytes())
+        value['config_sha256']=binding['config_sha256'];cfg['vm_authority']['refreeze_sha256']=broker_tests.write(freeze_path,value)
+        kwargs['journal_path']=Path(kwargs['journal_path']).with_name('selected-015.json')
+        selected=vm_broker.HostBroker(cfg,binding,**kwargs)
+        self.assertEqual(selected.binding['package_sha256'],cfg['package_sha256'])
+        self.assertEqual(vm_broker.PACKAGE_SHA,'bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769')
+
 
 if __name__=='__main__':unittest.main()

@@ -11,6 +11,7 @@ import time
 
 from . import vm_worker as w,vm_posix_archive as arc
 from .source import source_filename,save,inventory,sha,export_worktree
+from .website_r1_agent import MAX_ORIGINAL_LOG_BYTES,ORIGINAL_LOG_VERSIONS
 
 
 def prepare_agent_workspace(request,job,config):
@@ -19,8 +20,7 @@ def prepare_agent_workspace(request,job,config):
         and config['external_max_rounds']==1,'website_R1_only_original_input')
     workspace=Path(job)/'workspace';case=request['case']
     options={}
-    if config.get('agent_version')=='0.1.14':
-        from .website_r1_agent import MAX_ORIGINAL_LOG_BYTES
+    if config.get('agent_version') in ORIGINAL_LOG_VERSIONS:
         options['max_initial_log_bytes']=MAX_ORIGINAL_LOG_BYTES
     prepare_case(request['source_archive']['path'],case,workspace,website_r1=True,**options)
     digest=lambda value:hashlib.sha256(arc.encoded(value)).hexdigest()
@@ -31,7 +31,7 @@ def prepare_agent_workspace(request,job,config):
     save(workspace/'input/external-history.json',external)
     save(workspace/'input/case.json',{**case,'external_round':external})
     binding=config['website_r1_frozen_inputs'][case['case_id']]
-    if config.get('agent_version')=='0.1.14':
+    if config.get('agent_version') in ORIGINAL_LOG_VERSIONS:
         w.need(binding.get('initial_log_delivery')=='original_bytes'
             and (workspace/'input/initial-build.log').stat().st_size==binding.get('initial_log_bytes')
             and sha(workspace/'input/initial-build.log')==binding.get('agent_log_sha256')==binding['initial_log_sha256'],

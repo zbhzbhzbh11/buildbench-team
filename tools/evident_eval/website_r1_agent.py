@@ -7,8 +7,12 @@ from pathlib import Path
 from .source import sha
 
 MAX_ORIGINAL_LOG_BYTES=128*1024*1024
+ORIGINAL_LOG_VERSIONS=('0.1.14','0.1.15')
 
 IDENTITIES={
+    '2a3a2ac70c8ab5f9ee0613ef46cf253f0652cbbde533c0604142bb990b6f076f':dict(
+        version='0.1.15',source_commit='7874977922a3c9d9530d58455438e3bf313360a2',zip_bytes=2207863,
+        publication_status='local_only_license_review_pending'),
     'bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6':dict(
         version='0.1.14',source_commit='f322049fd49f675daa54794f7e66ec2d339aa0e6',zip_bytes=2203232,
         publication_status='local_only_license_review_pending'),
