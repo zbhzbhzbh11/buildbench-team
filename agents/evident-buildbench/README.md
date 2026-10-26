@@ -1,4 +1,32 @@
-# EvidenT Build-Bench 0.1.13 (local knowledge experiment)
+# EvidenT Build-Bench 0.1.14 (bounded log and evidence update experiment)
+
+Continues the verified 0.1.13 code at `98e5d5a4d23c38de0b306558de697079f62dba03`.
+Automatic build-log excerpts recognize explicit CMake, Python traceback/exception,
+linker and permission failures as candidates, retaining early causes and late
+results. Overlapping context is merged. The entire automatic JSON response is
+capped at 16000 characters; displayed lines are capped at 800 with head/tail,
+an explicit truncation marker and an exact `read_log` reference. Omitted line
+ranges are visible. Exact requested `read_log` ranges retain their old behavior.
+Heuristic candidates are not proof of a root cause; warnings and labelled
+examples are not promoted to failure candidates.
+
+Successful changed full/partial edit returns now include a compact
+`evidence_update`: actual candidate/build status, latest feedback binding/scope
+and log hash, invalidated findings count and knowledge applicability warning.
+This reaches the next existing Provider request without reinjecting full slots
+or adding requests. Restoring an evidenced candidate reports its actual status.
+Failed and unchanged edits do not report invalidation.
+
+Knowledge content/ranking, on/off behavior and external-history dedup are retained.
+Provider, request/time/round limits, stagnation/finish rules and edit/ABI guards
+are unchanged. The inspectable fixed ten-Case manifest is entirely Debian source
+packages; conditional non-Debian metadata changes were therefore skipped. This
+does not establish RPM metadata correctness for a future unconfirmed batch.
+The 0.1.13 ZIP and older frozen baseline remain separate rollback artifacts.
+Offline verification does not establish this ZIP's Smoke qualification, improved
+repair rate or competition readiness.
+
+## Knowledge retrieval inherited from 0.1.13
 
 Based on the exact frozen 0.1.12 Agent at
 `42b3326893e0652e641293b78d571880548af097`. Adds optional local keyword
