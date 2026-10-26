@@ -195,7 +195,7 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         config['vm_batch_budget']=copy.deepcopy(catalog_batch_budget)
     if website_r1_template is not None:
         config.update(execution_enabled=True,website_execution_directory=str(run),
-            batch_budget_cny=catalog_batch_budget['limit_cny'])
+            batch_budget_cny=catalog_batch_budget['limit_cny'],result_scope='website-r1-delivery')
     config['vm_runner_inventory_sha256'] = bridge.request_digest(config['vm_runner_inventory'])
     config['vm_runner_sha256'] = bridge.request_digest(config['vm_runner'])
     auth = {'schema': 'evident-host-authority-v1',
@@ -252,7 +252,9 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         _write_new(run/'bootstrap-gates.json', {'schema': 'evident-vm-freeze-bootstrap-v1',
             'observed_at': now.isoformat(), 'runner_git_sha': commit,
             'checks': {'clean_committed_worktree': True, 'original_Agent_18_members': True,
-                'exact_two_cases_and_original_source': True, 'archived_hosted_smoke': True,
+                'exact_two_cases_and_original_source': len(case_ids)==2,
+                'fixed_case_count':len(case_ids),'source_only_R1_admission':website_r1_template is not None,
+                'archived_hosted_smoke': True,
                 'archived_failure_log': True, 'price_window': True, 'fresh_authenticated_GETs': True,
                 'canonical_ledger_checkpoint': True},
             'model_availability': 'configured_alias_present_in_authenticated_models_response',

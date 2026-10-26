@@ -6,10 +6,38 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 
 class Inputs(unittest.TestCase):
+    def test_website_ZIP_preparation_streams_log_and_retains_complete_member(self):
+        from tools.evident_eval import source
+        scratch=Path('D:/竞赛/build-bench/tmp/vm-offline-fixtures');scratch.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as root:
+            root=Path(root);archive=root/'original.zip';data=b'not a real DSC; extraction is mocked here'
+            log=b'prefix\nerror: first meaningful failure\n'+b'x'*9000000+b'\n'
+            case=dict(case_id='fixture',release=dict(dataset='dataset'),platform=dict(direction='source-to-target'),
+                integrity=dict(source_input_aggregate_sha256='aggregate'),paths=dict(source_input_checksums='checks.json',source_input='input',target_failure_log='logs/failure.log'))
+            prefix='dataset/cases/source-to-target/fixture/'
+            with zipfile.ZipFile(archive,'w') as bundle:
+                bundle.writestr(prefix+'checks.json',json.dumps(dict(aggregate_sha256='aggregate',files=[dict(path='pkg.dsc',bytes=len(data),sha256=hashlib.sha256(data).hexdigest())])))
+                bundle.writestr(prefix+'input/pkg.dsc',data);bundle.writestr(prefix+'logs/failure.log',log)
+            original_read=zipfile.ZipFile.read
+            def bounded_read(bundle,name,*args,**kwargs):
+                if name==prefix+'logs/failure.log':raise AssertionError('full log ZipFile.read is forbidden')
+                return original_read(bundle,name,*args,**kwargs)
+            def extraction(argv,cwd,log_path):
+                destination=Path(argv[-1]);destination.mkdir(parents=True);(destination/'file').write_text('unchanged source')
+                Path(log_path).write_text('mock extraction, no dpkg-source invoked')
+            with patch.object(zipfile.ZipFile,'read',bounded_read),patch.object(source,'command',extraction):
+                source.prepare_case(archive,case,root/'workspace',website_r1=True)
+            record=json.loads((root/'workspace/input/log-input.json').read_bytes())
+            self.assertEqual(record['original']['sha256'],hashlib.sha256(log).hexdigest())
+            self.assertEqual(record['original']['archive_member'],prefix+'logs/failure.log')
+            self.assertLess((root/'workspace/input/initial-build.log').stat().st_size,262144)
+            self.assertFalse((root/'workspace/input/original-initial-build.log').exists())
+            with zipfile.ZipFile(archive) as bundle:self.assertEqual(bundle.read(prefix+'logs/failure.log'),log)
     def module(self):return importlib.import_module('tools.evident_eval.website_r1_inputs')
     def test_legal_epoch_aux_names_and_unsafe_paths(self):
         m=self.module()
