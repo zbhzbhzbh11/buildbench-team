@@ -1,4 +1,56 @@
-# EvidenT Build-Bench 0.1.10 (offline experiment)
+# EvidenT Build-Bench 0.1.13 (local knowledge experiment)
+
+Based on the exact frozen 0.1.12 Agent at
+`42b3326893e0652e641293b78d571880548af097`. Adds optional local keyword
+retrieval to the existing `arch_knowledge_search_tool` and reference-only
+knowledge slot. No repair-loop, Provider, deadline, finish, edit, build or
+scoring rule is changed. This ZIP is a new experimental identity.
+
+A separately authorized context fix removes the duplicate `history` field only
+from the `external_round` copy sent to the model. Full history remains in the
+evidence slot and saved audit, and the original input and identity checks stay
+intact. This fix applies with knowledge enabled or disabled; disabled external
+round requests therefore differ from 0.1.12 by this disclosed omission.
+
+Knowledge is enabled by default. To disable it, pass `--run-config` with
+`{"knowledge_enabled": false}`. The disabled path does not instantiate or load
+the index and uses the frozen prompt and tool description. The original
+`prompt.txt` stays byte-identical; only the enabled path appends
+`knowledge_prompt.txt`. No unconditional search or additional model turn exists.
+
+The process lazily reads `src/knowledge/manifest.json` and `records.jsonl` once
+on its first search. It verifies the resource/content hashes and schema, then
+ranks exact technical tokens and Chinese bigrams. Titles and explicit failure
+keywords have higher weights; target architecture is a boost, not a filter.
+Empty, architecture-only and unrelated queries return no filler. At most three
+excerpts fit in 6000 JSON characters including metadata. Scope, versions,
+evidence limitations and provenance are never silently shortened. Oversized
+metadata is omitted with a visible count. References in the knowledge slot are
+deduplicated by ID and capped at 12000 JSON characters. Edits preserve them but
+mark applicability for review. This is one process's memory; external rounds
+may query again. No cross-process persistence or current-build fact is implied.
+
+Missing/corrupt resources return `unavailable` with a reason; the existing
+repair loop continues. Search timing, actual loaded count, version and hit count
+are recorded as trajectory diagnostics outside the evidence value so repeated
+queries do not defeat the existing stagnation guard.
+
+Generate the local resource from the three original CSVs using
+`tools/prepare_evident_knowledge.py --input-dir PATH --output-dir
+agents/evident-buildbench/src/knowledge`. The initial audit enables 2997 of 3008
+records and excludes nine historical Case repairs and two concrete upstream
+patch examples. Original CSVs remain untouched. Generated references are
+ignored by Git: 859 retained entries have unknown licenses, and 2138 contain
+declarations whose terms/required notices have not been verified this round.
+Package the local resources only after generation; a Git checkout without them
+is code-only and cannot be presented as a complete knowledge-enabled package.
+Do not automatically publish this local-data ZIP.
+
+Offline tests and simulated Provider calls only establish wiring and regression
+compatibility. This package needs its own Hosted Smoke and separately authorized
+same-Case/model/environment on/off evaluation. No improved repair rate is claimed.
+
+## Earlier implementation notes
 
 Based on the exact frozen 0.1.9 Agent at
 `9c7b0acb49f89536557e461ce4317cb869180d5a`. Adds `replace_text_tool`

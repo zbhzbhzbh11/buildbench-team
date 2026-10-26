@@ -10,7 +10,7 @@ from .provider import provider_from_environment
 
 def run_config(argv):
     parser=argparse.ArgumentParser();parser.add_argument('--run-config',type=pathlib.Path)
-    args=parser.parse_args(argv);config={'mode':'competition','agent_timeout_seconds':1200,'model_timeout_seconds':600,'delivery_policy':'after_delivery'}
+    args=parser.parse_args(argv);config={'mode':'competition','agent_timeout_seconds':1200,'model_timeout_seconds':600,'delivery_policy':'after_delivery','knowledge_enabled':True}
     if args.run_config:
         if not args.run_config.is_file() or args.run_config.stat().st_size>65536:raise ValueError('invalid_run_config')
         supplied=json.loads(args.run_config.read_text())
@@ -18,6 +18,7 @@ def run_config(argv):
         config.update(supplied)
     if config['mode'] not in ('competition','development'):raise ValueError('invalid_mode')
     if config['delivery_policy'] not in ('synchronous_feedback','after_delivery'):raise ValueError('invalid_delivery_policy')
+    if type(config['knowledge_enabled']) is not bool:raise ValueError('invalid_knowledge_enabled')
     for key in ('agent_timeout_seconds','model_timeout_seconds'):
         value=config[key]
         if type(value) not in (int,float) or not math.isfinite(value) or value<=0:raise ValueError('invalid_run_budget')
@@ -41,7 +42,7 @@ def main(argv=()):
             ledger=None if hosted else Ledger(os.environ.get('EVIDENT_LEDGER',str(ctx.output/'model-ledger.json')),limit=os.environ.get('EVIDENT_BUDGET_LIMIT_CNY','30'))
             provider=provider_from_environment(ledger,ctx.output/'wire',mode=ctx.mode,deadline=deadline)
             if hosted:provider.timeout=config['model_timeout_seconds']
-            phase='controller';client=AutoRepairClient(ctx,provider,delivery_policy=config['delivery_policy']);result=client.run()
+            phase='controller';client=AutoRepairClient(ctx,provider,delivery_policy=config['delivery_policy'],knowledge_enabled=config['knowledge_enabled']);result=client.run()
             if hosted:result['model_access']=provider.summary()
             else:result['budget']=ledger.summary()
             deadline.remaining()
