@@ -786,6 +786,21 @@ class HostLedger:
         if spent+held > _money(self.batch['limit_cny']):
             raise ValueError('batch_model_budget_insufficient')
 
+    def funding_headroom(self):
+        """Fresh read-only admission; actual reservations still repeat all gates."""
+        self._refresh()
+        with self.lock():
+            book=self.load();self._check_batch(book)
+            spent,held=_totals(book['records'])
+            shared=self.limit-spent-held
+            account=self.available-self._account_consumed(book['records'][len(self.prefix):])
+            batch=self.limit
+            if self.batch is not None:
+                rows=[r for r in book['records'] if r.get('budget_batch_id')==self.batch['id']]
+                used,reserved=_totals(rows);batch=_money(self.batch['limit_cny'])-used-reserved
+            return dict(available_cny=str(min(shared,account,batch)),shared_remaining_cny=str(shared),
+                account_remaining_cny=str(account),batch_remaining_cny=str(batch))
+
     @contextlib.contextmanager
     def lock(self):
         with host_lock(str(self.path) + '.lock', blocking=True):

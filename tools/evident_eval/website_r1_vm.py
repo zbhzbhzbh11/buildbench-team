@@ -49,7 +49,7 @@ def validate_config(config):
         c.need(set(inputs)==set(ids) and config.get('provider')==dict(name='deepseek',model='deepseek-flash',protocol='responses',endpoint='https://api.deepseek.com/responses'),
             'website_R1_source_or_model_binding_missing')
         for cid,item in inputs.items():
-            if agent['version'] in ORIGINAL_LOG_VERSIONS:validate_input_log(item)
+            if agent['version'] in ORIGINAL_LOG_VERSIONS:validate_input_log(item,config)
             c.need(re.fullmatch('[0-9a-f]{64}',item.get('source_archive_sha256','')) and re.fullmatch('[0-9a-f]{64}',item.get('initial_log_sha256','')),
                 'website_R1_input_identity_missing')
             c.need((item.get('ready') is False and item.get('blocking_reason')) or (
@@ -172,6 +172,7 @@ class VMRuntime(ex.Runtime):
 class Runtime:
     simulation=False
     def __init__(self,directory,config):
+        self.batch_directory=Path(directory)
         self.config=config;self.driver=Driver(config['website_execution_directory']);self.driver.runtime=VMRuntime()
         c.need(self.driver.config==config,'website_R1_execution_config_changed')
     def convert(self,request,row):
@@ -183,6 +184,11 @@ class Runtime:
         value=dict(schema='buildbench-r1-VM-delivery-receipt-v1',task_id=request['task_id'],case_id=request['case_id'],round=1,
             binding=c.digest(request),state='completed',delivery_status=mapped.get(status,'agent_error'),actual_Agent_executed=True,
             model_request_states=[item['status'] for item in ledger],raw_Agent_receipt=row.get('vm_agent_evidence'))
+        denied=[item for item in ledger if item['status']=='not_sent']
+        if denied:
+            from .vm_authority import _money
+            value.update(batch_pause_reason='model_budget_insufficient',
+                required_reservation_cny=str(max(_money(item['required_reservation_cny']) for item in denied)))
         if value['delivery_status']=='candidate_saved':
             posix.verified_delivery(row,self.config)
             returned=row['posix_archive']['returned'];archive=Path(returned['native_audit']['directory'])/'source-trees.tar'
@@ -202,6 +208,18 @@ class Runtime:
         return self.convert(request,self.driver.launch(cid,1,[]))
     def before_start(self,cid):
         ex.platform.require_price_window(self.config,1200)
+        from . import vm_authority as authority
+        credential=self.driver.runtime.credentials(self.config)
+        try:
+            live=self.driver.runtime.live_account(self.config,credential,self.driver.run_dir)
+            headroom=authority.HostLedger(self.config,live_account=live).funding_headroom()
+        finally:credential=b''
+        pricing=self.config['pricing']
+        minimum=(authority.D(8192)*authority._money(pricing['uncached_input_cny_per_m'])
+            +authority.D(self.config['max_output_tokens'])*authority._money(pricing['output_cny_per_m']))/1000000
+        pause=self.batch_directory/'batch-pause.json'
+        if pause.is_file():minimum=max(minimum,authority._money(c.read(pause).get('required_reservation_cny','0')))
+        c.need(authority._money(headroom['available_cny'])>=minimum>0,'website_R1_funding_wait:'+str(headroom))
     def observe(self,request,directory):
         cid=request['case_id'];rows=self.driver.book()['cases'][cid]
         if not rows:return dict(state='unknown',reason='no_VM_row_for_saved_intent_do_not_replay')

@@ -11,7 +11,7 @@ import time
 
 from . import vm_worker as w,vm_posix_archive as arc
 from .source import source_filename,save,inventory,sha,export_worktree
-from .website_r1_agent import MAX_ORIGINAL_LOG_BYTES,ORIGINAL_LOG_VERSIONS
+from .website_r1_agent import original_log_limit,ORIGINAL_LOG_VERSIONS
 
 
 def prepare_agent_workspace(request,job,config):
@@ -21,7 +21,7 @@ def prepare_agent_workspace(request,job,config):
     workspace=Path(job)/'workspace';case=request['case']
     options={}
     if config.get('agent_version') in ORIGINAL_LOG_VERSIONS:
-        options['max_initial_log_bytes']=MAX_ORIGINAL_LOG_BYTES
+        options['max_initial_log_bytes']=original_log_limit(config)
     prepare_case(request['source_archive']['path'],case,workspace,website_r1=True,**options)
     digest=lambda value:hashlib.sha256(arc.encoded(value)).hexdigest()
     original=digest(inventory(workspace/'original-source'))

@@ -2,7 +2,7 @@
 
 此模式把源码准入和本地完整构建准入分开。固定官方200个唯一Case ID，从原包和对应初始日志开始，每例只允许一次R1。Agent仍使用冻结ZIP，模型/工具参数、提示词、调查和编辑机制保持原样。缺少本地buildconfig不会阻止source-only准入；原本地构建模式仍执行原门禁。
 
-本轮发布的是准备结果，不是启动授权。草案 `execution_enabled=false`、`vm_runner.paid_enabled=false`，预算为 `null`。`run` 先拒绝未获授权的配置，再加载实际执行适配。不会调用模型、上传ZIP、创建官网任务或修改旧STOP。
+草案默认禁用；只有独立保存的用户授权、精确包自身资格和完整冻结才能启用。`run`先拒绝未获授权的配置，再加载实际执行适配。本文与草案本身不构成启动、峰时模型调用或最终参赛版本确认。
 
 ## 输入、文件名和日志
 
@@ -22,7 +22,11 @@ R1从原始输入开始，无历史轮次；不存在R2/R3入口。VM原始回�
 
 候选仅在真实本轮回执、合法净修改、DSC及完整附件、POSIX/回放/策略校验和费用请求对账满足时归档。归档采用staging→原子rename，清单用相对文件名，重复恢复验证相同证据。已完成不重启，已保存intent但进程/模型状态不明不重发；未知费用预留不删除。模拟输出明确标记simulation，禁止制成正式送验包。
 
-`make_website_bundle(batch, case_ids, target, suite_id=...)`仅离线组包，使用本次合法交付的DSC及完整附件。选中的Case必须已完成合法R1交付，其他Case可以尚未启动，支持提前分批组包。正式集中上传仍按目标文档在全部R1终态或明确阻塞后进行。原始输入、历史候选、无修改、模拟和未完成R1不允许替补；不上传。组包重新验证保存的回执、候选清单、DSC及附件哈希；官网反馈没有回流R1的入口。调用前由官网操作者核实当前suite、单批Case上限和包体上限，并选择符合限制的子集。任何上限未知均不能视作已确认。
+`make_website_bundle(batch, case_ids, target, suite_id=...)`仅离线组包，使用本次合法交付的DSC及完整附件。谷时继续同一批次尚未执行的R1，峰时暂停新付费Case，集中送验当时已合法交付且尚未提交的候选，无需等待全部200例。原始输入、历史候选、无修改、模拟和未完成R1不允许替补。组包重验回执、候选清单、DSC及附件哈希，已提交/提交中/状态不明的候选须先对账，不得重打提交包。
+
+优先将当前所有待提交候选一次组包。操作者先核实认证后的suite、单包压缩/解压上限、单任务Case数量和活动槽位；允许就一批，超限才稳定拆分。槽位忙时保留待提交清单，不取消旧任务或重复建任务。每批保存Case、R1/候选/ZIP哈希、upload ID、任务ID及逐例结果。写操作前保存提交意向，选中Case的website_status置submission_pending；成功后submitted，结果不明为submission_unknown。重启和网络异常先查询既有任务，再确定是否提交。此记录属于原实验，不建立第二套R1队列。
+
+官网构建与结果收集可以在暂停个人模型付费调用时继续。反馈只归档，不回流R1，不因失败重跑同Case，不自动R2/R3。正式整批启动授权必须明确含website_development_validation_submission=true；该授权绑定完整配置哈希，获准后正常批次不重复索取相同许可。Runner不内置自动上传客户端；上传者沿同一实验记录和已核实官网接口执行。
 
 ## 后续真实启动入口（本轮不执行）
 
@@ -56,7 +60,7 @@ R1Batch.create(new_batch_directory, fixed_200_ids, simulation=False, config=froz
 python -X utf8 -B -m tools.evident_eval.website_r1 run NEW_BATCH_DIRECTORY --authorization EXPLICIT_START_AUTHORIZATION_JSON
 ```
 
-授权记录必须为 `explicit_human_start=true`，绑定完整 `config_sha256` 和 `budget_cny`。不能用禁用草案或旧十例配置启动。授权与预算未知时不给启用配置。canonical累计上限仍200元，不自动充值/提额；保留所有未知预留。模型配置固定DeepSeek / deepseek-flash / responses / https://api.deepseek.com/responses，实际响应model字段从获准的首个真实回执记录，不用付费探测身份。
+授权记录必须为 `explicit_human_start=true`，绑定完整 `config_sha256` 和 `budget_cny`。新窗口流程还要求官网提交权限。不能用禁用草案或旧十例配置启动。整批100元是支出上限，包括付费资格检查，不是每例额度，也不要求事先具有完整100元现金；冻结记录当时批次/共享/账户三者最小可用值，逐请求仍按真实余额和预留准入。canonical累计上限仍200元，不自动充值/提额；保留所有未知预留。模型配置固定DeepSeek / deepseek-flash / responses / https://api.deepseek.com/responses，实际响应model字段从获准的首个真实回执记录，不用付费探测身份。
 
 价格窗口、余额/预算或环境身份过期/变化时门禁拒绝，保留状态和原因。不能通过编辑冻结值、删除intent或清费用预留来继续。跨窗口的后续授权需保留已有记录并重新核验；本模式不提供静默修改冻结的选项。
 
@@ -96,3 +100,11 @@ python -X utf8 -B -m tools.evident_eval.website_r1 status PREPARED_BATCH_DIRECTO
 新包只新增源码按行读取和搜索上下文；构建日志工具、输入类、知识数据、Provider、预算和期限等18个成员与0.1.14相同。它继续执行原文日志128 MiB上限及guest实际大小/哈希检查。材料和源树证据按依赖复用，新增工具仅以禁网模拟Provider检查分派、响应和编辑保护。libyuv保持阻塞，不能因版本更新宣称200/200，也不声称修复率提高。
 
 该包自身ready/Smoke及发布限制仍待处理，预算仍为空。后续独立流式日志修复只有在精确新包和Runner交接发布、另行集成验证后才可采用；这里不提前放行或自动切换。
+
+## 精确0.1.16与可恢复费用暂停
+
+0.1.16绑定生产4584057342d0ca7840ac5708fd30ce7021db98ae及ZIP SHA3017a6cf38ccd37de41de205d1ec167b12bdb9743c29c55521fd9c3ade5896a1，2209056字节。仅该精确版本/提交/ZIP三元身份的原文额度为3GiB；014/015仍128MiB。guest使用original_log_limit(config)，host以validate_input_log(item,config)核验，实际文件大小和完整SHA不变。新包自身资格仍单独核验，不能借旧Smoke。
+
+开例前读取认证账户及共享/本批预留，额度不足在intent前暂停。例内明确预算拒绝只有在确认canonical ticket不存在、请求仍为preparing且不可能发送时，才记录known_not_sent；不能重发该旧身份，也不伪造结算。当前Case的真实终态/拒绝金额保留，暂停记录先于终态保存，后续Case不创建intent。费用、进程或身份不明也暂停先对账；已结算的单例归档I/O故障可单独处理。
+
+续跑使用相同批准批次和run命令。已完成Case跳过；费用暂停复查实时额度及曾被拒绝的金额；未知Case只观察原intent，不能重启模型。旧STOP不被额度恢复或谷时解除。在途Agent继续原1200秒期限，不因峰时直接杀进程或重置时钟；未经单独峰时授权不再发新付费请求。

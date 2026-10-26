@@ -115,13 +115,18 @@ class WebsiteR1AgentTests(unittest.TestCase):
         request=dict(round=1,previous={'rows':[]},case={'case_id':'fixture'},source_archive={'path':'unused-fixture'})
         active={'log':b'excerpt with a different byte identity\n'}
         def prepare(archive,case,workspace,**kwargs):
-            self.assertEqual(kwargs,dict(website_r1=True,max_initial_log_bytes=128*1024*1024))
+            self.assertEqual(kwargs,dict(website_r1=True,max_initial_log_bytes=limit))
             (workspace/'input').mkdir(parents=True)
             shutil.copytree(truth,workspace/'original-source');shutil.copytree(truth,workspace/'work/repo')
             (workspace/'input/initial-build.log').write_bytes(active['log'])
             (workspace/'input/log-input.json').write_text(json.dumps({'original':{'sha256':expected}}),encoding='utf-8')
-        for version in ('0.1.14','0.1.15'):
+        for version in ('0.1.14','0.1.15','0.1.16'):
             cfg['agent_version']=version;active['log']=b'excerpt with a different byte identity\n'
+            limit=128*1024*1024
+            if version=='0.1.16':
+                cfg.update(agent_source_commit='4584057342d0ca7840ac5708fd30ce7021db98ae',
+                    package_sha256='3017a6cf38ccd37de41de205d1ec167b12bdb9743c29c55521fd9c3ade5896a1')
+                limit=3*1024**3
             with self.subTest(version=version),patch.object(source,'prepare_case',side_effect=prepare):
                 with self.assertRaisesRegex(guest.w.Refused,'actual_Agent_log_input'):
                     guest.prepare_agent_workspace(request,root/version/'wrong',cfg)

@@ -176,11 +176,17 @@ class SerialR1(unittest.TestCase):
                 self.assertEqual(bundle.read('cases/fixture-a/worktree/input/'+attachment.name),attachment.read_bytes())
             with self.assertRaises(ValueError):m.make_website_bundle(batch,['fixture-b'],root/'forbidden.zip',suite_id='isolated-fixture')
             self.assertFalse((root/'forbidden.zip').exists())
+            for status in ('submitted','submission_pending','submission_unknown'):
+                states['fixture-a']['website_status']=status
+                with self.subTest(status=status),self.assertRaisesRegex(ValueError,'submission_requires_reconciliation'):
+                    m.make_website_bundle(batch,['fixture-a'],root/(status+'.zip'),suite_id='isolated-fixture')
+                self.assertFalse((root/(status+'.zip')).exists())
+            states['fixture-a']['website_status']='not_submitted'
             receipt.write_bytes(receipt.read_bytes()+b' ')
             with self.assertRaisesRegex(ValueError,'R1_saved_receipt_changed'):
                 m.make_website_bundle(batch,['fixture-a'],root/'tampered.zip',suite_id='isolated-fixture')
             self.assertFalse((root/'tampered.zip').exists())
-    def test_recovery_connection_failure_preserves_intent_and_continues_other_cases(self):
+    def test_recovery_connection_failure_preserves_intent_and_pauses_other_cases(self):
         m=importlib.import_module('tools.evident_eval.website_r1')
         with tempfile.TemporaryDirectory() as root:
             batch=m.R1Batch.create(Path(root)/'batch',['a','b'],simulation=True)
@@ -189,9 +195,9 @@ class SerialR1(unittest.TestCase):
             with patch.object(runtime,'perform',side_effect=interrupt),self.assertRaises(KeyboardInterrupt):batch.run(runtime)
             intent=(batch.path('a')/'intent.json').read_bytes()
             with patch.object(runtime,'observe',side_effect=TimeoutError('isolated SSH observation failure')):batch.run(runtime)
-            self.assertEqual(runtime.calls,['b']);self.assertEqual(batch.state('a')['delivery_status'],'unknown')
+            self.assertEqual(runtime.calls,[]);self.assertEqual(batch.state('a')['delivery_status'],'unknown')
             self.assertEqual((batch.path('a')/'intent.json').read_bytes(),intent)
-            self.assertEqual(batch.state('b')['delivery_status'],'candidate_saved')
+            self.assertEqual(batch.state('b')['delivery_status'],'not_started')
     def test_price_expiry_blocks_new_Agent_but_does_not_gate_recovery_constructor(self):
         from unittest.mock import Mock
         m=importlib.import_module('tools.evident_eval.website_r1_vm')
@@ -236,7 +242,7 @@ class SerialR1(unittest.TestCase):
             archive=batch.path('a')/'archive';manifest=json.loads((archive/'manifest.json').read_bytes())
             for item in manifest['files']:
                 self.assertEqual(hashlib.sha256((archive/item['relative']).read_bytes()).hexdigest(),item['sha256'])
-    def test_saved_unknown_is_paused_but_other_cases_continue(self):
+    def test_saved_unknown_pauses_batch_and_is_not_replayed(self):
         m=importlib.import_module('tools.evident_eval.website_r1')
         with tempfile.TemporaryDirectory() as root:
             batch=m.R1Batch.create(Path(root)/'batch',['a','b'],simulation=True)
@@ -245,8 +251,9 @@ class SerialR1(unittest.TestCase):
                 if request['case_id']=='a':runtime.calls.append('a');raise TimeoutError('unknown request state')
                 return real(request,directory)
             runtime.perform=unavailable;batch.run(runtime);batch.run(runtime)
-            self.assertEqual(runtime.calls,['a','b']);self.assertEqual(batch.state('a')['delivery_status'],'unknown')
-            self.assertEqual(batch.state('b')['delivery_status'],'candidate_saved')
+            self.assertEqual(runtime.calls,['a']);self.assertEqual(batch.state('a')['delivery_status'],'unknown')
+            self.assertEqual(batch.state('b')['delivery_status'],'not_started')
+            self.assertFalse((batch.path('b')/'intent.json').exists())
     def test_archive_failure_pauses_only_case_and_does_not_relaunch(self):
         m=importlib.import_module('tools.evident_eval.website_r1')
         with tempfile.TemporaryDirectory() as root:

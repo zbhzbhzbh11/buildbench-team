@@ -25,11 +25,19 @@ def require_start(config,authorization):
         and authorization.get('explicit_human_start') is True,'website_R1_not_authorized')
     c.need(authorization.get('config_sha256')==c.digest(config)
         and _money(authorization.get('budget_cny'))==_money(config.get('batch_budget_cny'))>0
-        and _money(config['batch_budget_cny'])<=_money(config['shared_remaining_observed_cny']),'website_R1_budget_not_authorized')
+        and _money(config['batch_budget_cny'])<=_money(config.get('budget_cap_cny',200))
+        and _money(config['shared_remaining_observed_cny'])>0,'website_R1_budget_not_authorized')
     c.need(config.get('max_rounds')==1 and config.get('agent_total_seconds')==1200
         and config.get('automatic_feedback_rounds') is False and config.get('local_build_enabled') is False
         and config.get('website_upload_enabled') is False,'website_R1_contract_changed')
     c.need(len(config['case_ids'])==200 and len(set(config['case_ids']))==200,'website_R1_fixed_200_required')
+    policy=config.get('website_submission_policy')
+    if policy is not None:
+        c.need(isinstance(policy,dict) and policy.get('schema')=='buildbench-r1-window-submission-v1'
+            and policy.get('mode')=='offpeak_R1_peak_website_batches'
+            and policy.get('requires_all_R1_complete') is False,'website_R1_window_policy_changed')
+        c.need(authorization.get('website_development_validation_submission') is True,
+            'website_R1_website_submission_not_authorized')
     blocked=config.get('input_blocked_case_ids',[])
     c.need(isinstance(blocked,list) and len(set(blocked))==len(blocked)
         and set(blocked)<=set(config['case_ids']),'website_R1_input_blocked_set_invalid')
@@ -69,8 +77,14 @@ class R1Batch:
         c.need(result.get('task_id')==request['task_id'] and result.get('case_id')==cid and result.get('round')==1
             and result.get('binding')==c.digest(request) and result.get('state')=='completed','R1_receipt_identity_mismatch')
         c.need(result.get('delivery_status') in TERMINAL,'unknown_R1_delivery_status')
-        c.need(all(state in ('settled','simulated_settled') for state in result.get('model_request_states',[])),
+        c.need(all(state in ('settled','simulated_settled','not_sent') for state in result.get('model_request_states',[])),
             'R1_model_request_state_unknown_preserve_reservations')
+        if result.get('batch_pause_reason'):
+            # Persist the denied amount before terminal state; a disk fault
+            # must not lose the funding pause or consume later Case intents.
+            save(self.root/'batch-pause.json',dict(case_id=cid,reason=result['batch_pause_reason'],
+                required_reservation_cny=result.get('required_reservation_cny','0'),
+                task_id=request['task_id'],scope='pause_unstarted_cases; never replay completed R1'))
         b.once(folder/'receipt.json',result)
         if result['delivery_status']=='candidate_saved':
             candidate=result.get('candidate',{})
@@ -119,9 +133,9 @@ class R1Batch:
                     try:observed=runtime.observe(request,folder)
                     except Exception as error:
                         row.update(delivery_status='unknown',reason='recovery_observation_failed:'+str(error))
-                        save(folder/'state.json',row);continue
+                        save(folder/'state.json',row);break
                     if observed.get('state') in ('running','unknown'):
-                        row.update(delivery_status=observed['state'],observation=observed);save(folder/'state.json',row);continue
+                        row.update(delivery_status=observed['state'],observation=observed);save(folder/'state.json',row);break
                     c.need(observed.get('state')=='completed','saved_intent_must_not_be_restarted')
                     result=observed['result']
                 else:
@@ -145,10 +159,17 @@ class R1Batch:
                     save(folder/'state.json',row)
                     try:result=runtime.perform(request,folder)
                     except Exception as error:
-                        row.update(delivery_status='unknown',reason=str(error));save(folder/'state.json',row);continue
+                        row.update(delivery_status='unknown',reason=str(error));save(folder/'state.json',row);break
                 try:self.accept(row,request,result)
-                except (ValueError,OSError) as error:
+                except ValueError as error:
                     row.update(delivery_status='runner_blocked',reason=str(error));save(folder/'state.json',row)
+                    break
+                except OSError as error:
+                    row.update(delivery_status='runner_blocked',reason=str(error));save(folder/'state.json',row)
+                    if result.get('batch_pause_reason'):break
+                    continue
+                if result.get('batch_pause_reason'):
+                    break
         return self.export()
     def export(self):
         executed=[self.state(cid)['actual_Agent_executed'] for cid in self.freeze['case_ids']]
@@ -191,6 +212,8 @@ def make_website_bundle(batch,case_ids,target,*,suite_id):
     exports=[]
     for cid in case_ids:
         row=batch.state(cid);c.need(row['delivery_status']=='candidate_saved','this_R1_candidate_required')
+        c.need(row.get('website_status','not_submitted')=='not_submitted',
+            'R1_candidate_submission_requires_reconciliation')
         for key in ('candidate_archive','receipt'):
             c.need(c.sha(c.plain(row[key]['path']))==row[key]['sha256'],'R1_saved_'+key+'_changed')
         manifest=c.read(c.plain(row['candidate_archive']['path']));candidate=manifest['candidate']

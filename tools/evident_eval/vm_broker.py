@@ -202,7 +202,17 @@ class HostBroker:
                 state['requests'][request_id] = row
                 self._save(state)  # Intent precedes canonical ledger write.
             if row['status'] == 'preparing':
-                self.ledger.reserve(amount, stage, ticket=row['ticket'])
+                if row.get('known_not_sent'):raise ValueError(row['admission_error'])
+                try:self.ledger.reserve(amount, stage, ticket=row['ticket'])
+                except ValueError as error:
+                    if str(error) in ('model_budget_insufficient','batch_model_budget_insufficient'):
+                        with self.ledger.lock():
+                            exists=any(r['id']==row['ticket'] for r in self.ledger.load()['records'])
+                        if not exists:
+                            # No reservation exists and responses() cannot send a
+                            # preparing request. Preserve a proved zero-send denial.
+                            row.update(known_not_sent=True,admission_error=str(error));self._save(state)
+                    raise
                 row['status'] = 'reserved'; self._save(state)
             return {'request_id': request_id, 'ticket': row['ticket'], 'status': 'reserved'}
 

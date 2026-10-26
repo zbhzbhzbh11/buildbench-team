@@ -235,7 +235,8 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         spent, held = authority._totals(prefix); remaining = authority.D(200)-spent-held
         need(remaining > 0 and available > 0, 'VM_freeze_shared_budget_exhausted')
         if website_r1_template is not None:
-            need(0<authority._money(config['batch_budget_cny'])<=min(remaining,available),'website_R1_budget_exceeds_current_available')
+            need(0<authority._money(config['batch_budget_cny'])<=200,'website_R1_budget_ceiling_invalid')
+            config['effective_funding_observed_cny']=str(min(authority._money(config['batch_budget_cny']),remaining,available))
             config['shared_remaining_observed_cny']=str(remaining)
         baseline = {'authorization_kind': 'user-local-rounds-200cny',
             'shared_ledger': config['ledger_path'], 'limit_cny': 200,

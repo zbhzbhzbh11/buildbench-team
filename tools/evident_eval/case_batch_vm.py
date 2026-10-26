@@ -144,9 +144,13 @@ class VMRuntime:
                    'Agent_journal_request_identity_mismatch')
             record=records.get(value.get('ticket'),{})
             if record:c.need(record.get('stage')==row['case_id'],'Agent_journal_ledger_case_mismatch')
+            not_sent=(value.get('status')=='preparing' and value.get('known_not_sent') is True and not record
+                and value.get('admission_error') in ('model_budget_insufficient','batch_model_budget_insufficient'))
             result.append(dict(request_id=request_id,ticket=value.get('ticket'),
                 journal_status=value.get('status'),ledger_status=record.get('status'),
-                status='settled' if value.get('status')=='complete' and record.get('status')=='settled' else 'unknown',
+                status='not_sent' if not_sent else 'settled' if value.get('status')=='complete' and record.get('status')=='settled' else 'unknown',
+                admission_error=value.get('admission_error') if not_sent else None,
+                required_reservation_cny=value.get('amount_cny') if not_sent else None,
                 reservation_cny=record.get('reservation_cny'),cost_cny=record.get('cost_cny')))
         return result
 

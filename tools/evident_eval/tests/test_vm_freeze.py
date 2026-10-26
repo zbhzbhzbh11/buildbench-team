@@ -157,6 +157,30 @@ class FreezeTests(unittest.TestCase):
                 m.create_run(root/'new-run', **args)
             self.assertFalse((root/'new-run').exists())
 
+    def test_website_freeze_keeps_budget_ceiling_above_current_balance(self):
+        from tools.evident_eval import website_r1_agent as agent,website_r1_vm as website
+        with self.fixture() as (m,root,ledger,account,args):
+            before=ledger.read_bytes();template=bridge.template_config()
+            template.update(case_ids=list(m.ORIGINAL_TREES),vm_original_trees=m.ORIGINAL_TREES,
+                experiment_mode='website_r1')
+            selected=dict(agent_version='0.1.16',agent_source_commit='4'*40,
+                package_sha256=bridge.PACKAGE_SHA,agent_package=str(m.PACKAGE),
+                hosted_smoke_receipt=None,hosted_smoke_receipt_sha256=None)
+            window=dict(pricing=dict(currency='CNY',uncached_input_cny_per_m=1,
+                cached_input_cny_per_m=.02,output_cny_per_m=4),
+                valid_from_utc='2026-10-24T16:00:00Z',valid_until_utc='2026-10-26T01:00:00Z')
+            with patch.object(agent,'freeze_fields',return_value=selected), \
+                 patch.object(website,'execution_template',return_value=template), \
+                 patch.object(bridge,'validate_config',return_value=template['vm_runner']), \
+                 patch.object(authority,'_account_available',return_value=authority.D(50)):
+                m.create_run(root/'website-run',**args,website_r1_template=template,
+                    pricing_window=window,catalog_batch_budget=dict(schema='evident-model-batch-budget-v1',id='e'*64,limit_cny=100))
+            config=json.loads((root/'website-run/run-config.json').read_bytes())
+            self.assertEqual(config['batch_budget_cny'],100)
+            self.assertEqual(config['vm_batch_budget']['limit_cny'],100)
+            self.assertEqual(authority.D(config['effective_funding_observed_cny']),authority.D(50))
+            self.assertEqual(ledger.read_bytes(),before)
+
     def test_rejects_changed_zip_or_dirty_worktree(self):
         with self.fixture() as (m, root, ledger, account, args):
             m.PACKAGE.write_bytes(b'changed')
