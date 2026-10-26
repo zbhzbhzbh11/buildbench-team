@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "$id": "buildbench.coverage-config.v1",
+  "type": "object", "required": ["schema_version", "statistics_cutoff", "catalog", "archive", "release", "materials"],
+  "properties": {
+    "schema_version": {"const": "buildbench.coverage-config.v1"},
+    "statistics_cutoff": {"type": "string", "format": "date-time"},
+    "catalog": {"$ref": "#/$defs/ref"}, "archive": {"$ref": "#/$defs/ref"}, "release": {"$ref": "#/$defs/ref"},
+    "materials": {"type": "array", "items": {"$ref": "#/$defs/ref"}}
+  },
+  "$defs": {"ref": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
+}
