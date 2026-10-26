@@ -185,6 +185,18 @@ class SourcePrecheckProbe(PrecheckProbe):
     job_file_records: tuple = ()
 
 
+@dataclasses.dataclass(frozen=True)
+class BuildInterruptionProbe(HostProbe):
+    vm_uuid: str = ''
+    engine_id: str = ''
+    boot_id: str = ''
+    request_sha256: str = ''
+    interruption_sha256: str = ''
+    guest_claim_completed: bool = False
+    source_verified: bool = False
+    terminal_receipt_exists: bool = True
+
+
 class _Lease:
     def __init__(self, guard, identity):
         self.guard, self.identity, self.open = guard, identity, True
@@ -295,6 +307,93 @@ class HostSerialGuard:
         identity = _identity(identity)
         with host_lock(self.lock_path):
             return self._complete(identity, probe, terminal_evidence)
+
+    def recover_interrupted_build(self,identity,*,evidence,probe):
+        """Close a proved reboot-interrupted original build, never invent exit.
+
+        The old boot must be attested by an already completed native prepare in
+        this same canonical serial history. Agent and paid requests are refused.
+        """
+        from .vm_bridge import VM_UUID,ENGINE
+        identity=_identity(identity)
+        with host_lock(self.lock_path):
+            state=self._state();prior=next((row for row in state['completed'] if row['identity']==identity),None)
+            if ((state['active'] is None and prior is None) or
+                (state['active'] is not None and state['active']['identity']!=identity)):
+                raise ValueError('host_active_identity_mismatch')
+            record,record_sha=_snapshot(evidence,'build_interruption_evidence')
+            checked=[]
+            def pinned(ref,label):
+                value,digest=_snapshot(ref['path'],label)
+                if digest!=ref.get('sha256'):raise ValueError('interruption_pinned_evidence_changed:'+label)
+                checked.append((ref['path'],digest))
+                return value,digest
+            request,request_sha=pinned(record['request'],'interruption_request')
+            source,_=pinned(record['source_acceptance'],'interruption_source_acceptance')
+            prepare,prepare_sha=pinned(record['preparation_receipt'],'interruption_original_prepare')
+            guest,guest_sha=pinned(record['guest_audit'],'interruption_guest_audit')
+            original_guest,original_guest_sha=pinned(record['original_guest_claim'],'interruption_original_guest_claim')
+            candidate=source.get('inputs',{}).get(identity['case_id'],{})
+            proof,proof_sha=pinned(candidate['native_source_proof'],'interruption_native_tree')
+            completed_prepare=next((row for row in state['completed'] if
+                row['identity']['case_id']==identity['case_id'] and row.get('terminal_evidence',{}).get('sha256')==prepare_sha
+                and pathlib.Path(row['terminal_evidence']['path']).resolve()==pathlib.Path(record['preparation_receipt']['path']).resolve()),None)
+            if (record.get('schema')!='buildbench-build-interruption-evidence-v1' or record.get('identity')!=identity
+                or record.get('returncode') is not None or record.get('guest')!=guest
+                or request.get('schema')!='evident-vm-request-v1' or any(request.get(k)!=identity[k] for k in IDENTITY_FIELDS)
+                or request.get('experiment_kind')!='environment_runner_acceptance' or request.get('Agent_executed') is not False
+                or request.get('input_role')!='original' or request.get('expected_vm_uuid')!=VM_UUID or request.get('expected_engine_id')!=ENGINE
+                or request.get('candidate_hash')!=request.get('catalog_binding',{}).get('case',{}).get('original_tree_sha256')
+                or source.get('schema')!='buildbench-build-acceptance-v1' or source.get('agent_executed') is not False
+                or source.get('model_permission') is not False or source.get('Runner_commit')!=record.get('execution_Runner_commit')
+                or candidate.get('input_role')!='original' or candidate.get('net_modified') is not False
+                or candidate.get('tree_sha256')!=identity['candidate_hash'] or candidate.get('original_tree_sha256')!=identity['candidate_hash']
+                or proof.get('schema')!='buildbench-native-source-proof-v1' or proof.get('case_id')!=identity['case_id']
+                or proof.get('tree_sha256')!=identity['candidate_hash'] or proof.get('Agent_executed') is not False
+                or proof.get('model_calls')!=0 or proof.get('Case_builds')!=0
+                or completed_prepare is None or prepare.get('source_preparation_only') is not True
+                or prepare.get('Agent_executed') is not False or prepare.get('Case_builds')!=0
+                or prepare.get('status')!='passed' or prepare.get('returncode')!=0
+                or prepare.get('vm_uuid')!=VM_UUID or prepare.get('engine_id')!=ENGINE
+                or not any(row.get('path')=='source-proof.json' and row.get('sha256')==proof_sha for row in prepare.get('files',[]))
+                or guest.get('schema')!='buildbench-build-interruption-guest-v1' or guest.get('identity')!=identity
+                or original_guest_sha!=guest.get('original_claim_sha256') or original_guest.get('state')!='running'
+                or any(original_guest.get(k)!=identity[k] for k in ('attempt_id','case_id','candidate_hash'))
+                or original_guest.get('request_sha256')!=request_sha or original_guest.get('pid')!=guest.get('original_pid')
+                or original_guest.get('process_start_token')!=guest.get('original_start_token')
+                or guest.get('request_sha256')!=request_sha or guest.get('old_boot_id')!=prepare.get('final_probe',{}).get('boot_id')
+                or not guest.get('old_boot_id') or not guest.get('current_boot_id') or guest['old_boot_id']==guest['current_boot_id']
+                or guest.get('vm_uuid')!=VM_UUID or guest.get('engine_id')!=ENGINE
+                or guest.get('status')!='infrastructure_interrupted' or guest.get('returncode') is not None
+                or type(guest.get('original_started_at')) not in (int,float) or type(guest.get('current_boot_started_at')) not in (int,float)
+                or not 0<guest['original_started_at']<guest['current_boot_started_at']
+                or guest.get('terminal_receipt_exists') is not False or guest.get('source_verified') is not True
+                or any(guest.get(key)!=0 for key in ('new_Agent_runs','new_builds','model_calls'))):
+                raise ValueError('reboot_interruption_lineage_or_execution_version_not_proven')
+            observed=probe(copy.deepcopy(identity)) if callable(probe) else None
+            if (not isinstance(observed,BuildInterruptionProbe) or observed.identity!=identity
+                or observed.source!='host_transport' or observed.complete is not True
+                or not isinstance(observed.processes,(tuple,list)) or not isinstance(observed.containers,(tuple,list))
+                or observed.processes or observed.containers
+                or observed.vm_uuid!=VM_UUID or observed.engine_id!=ENGINE or observed.boot_id!=guest['current_boot_id']
+                or observed.request_sha256!=request_sha or observed.interruption_sha256!=guest_sha
+                or observed.guest_claim_completed is not True or observed.source_verified is not True
+                or observed.terminal_receipt_exists is not False):
+                raise ValueError('fresh_completed_guest_interruption_proof_required')
+            if _snapshot(evidence,'build_interruption_evidence')[1]!=record_sha:
+                raise ValueError('interruption_evidence_changed_during_probe')
+            if any(_snapshot(path,'interruption_pinned_input')[1]!=digest for path,digest in checked):
+                raise ValueError('interruption_pinned_input_changed_during_probe')
+            terminal=dict(path=str(pathlib.Path(evidence).resolve()),sha256=record_sha,schema=record['schema'],
+                status='infrastructure_interrupted',returncode=None,request_sha256=request_sha)
+            if state['active'] is None:
+                if prior['terminal_evidence']!=terminal:raise ValueError('completed_interruption_evidence_changed')
+                return record
+            original=copy.deepcopy(state['active'])
+            state['completed'].append(dict(identity=identity,completed_at=_utcnow().isoformat(),terminal_evidence=terminal,
+                probe=dataclasses.asdict(observed),original_active_claim=original,Agent_restarted=False,Case_build_started=False))
+            state['active']=None;_atomic(self.state_path,state)
+            return record
 
     def recover_source_precheck(self,identity,*,probe,request_evidence,audit_evidence):
         """Close a proved old source-preparation refusal, with unknown exit.
