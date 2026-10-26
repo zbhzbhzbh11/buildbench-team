@@ -249,3 +249,13 @@ ZIP; offline tests or historical versions do not establish this version's readin
 付费入口同时要求此确切 ZIP 的新版官网三阶段 Smoke 回执，以及既有失败任务日志的实际
 读取归档身份核验。没有资格时不能通过旧 Smoke 或个人 Key 绕过。尚未运行 `bb ready`。
 
+# 0.1.16：大日志流式读取
+
+日志工具分块解码、计算完整原文SHA256并保留旧splitlines行号语义。
+默认摘要保留原筛选和16000字符预算；精确read_log仍最多2001行。
+不再把完整日志或全部错误索引留在内存。单行超过8 Mi字符或精确范围
+累计超过8 Mi字符时明确报错，不静默裁剪；请缩小读取范围。
+摘要两次扫描核对原文哈希和文件状态，拒绝扫描中变化。
+修复循环、源码工具、知识资源、Provider、费用、时限及编辑保护不变。
+此项不构成自身Smoke、bb ready或真实Case修复通过证据。
+
