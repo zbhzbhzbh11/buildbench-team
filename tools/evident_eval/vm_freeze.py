@@ -102,7 +102,7 @@ def _runner_inventory():
 def create_run(run, *, case_manifest, source_archive, source_tree_proof,
                credential_metadata, account_observation, remote_root, resume_manifest=None,
                archived_core_negative=None, catalog_batch=None, selected_case_ids=None,
-               pricing_window=None, catalog_batch_budget=None):
+               pricing_window=None, catalog_batch_budget=None, website_r1_template=None):
     """Freeze a fresh run after committing runner code and observing real GETs.
 
     Metadata contains no credential bytes. The typed observation must already
@@ -122,9 +122,14 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         (case_manifest, source_archive, source_tree_proof))
     _agent_identity()
     catalog_template=None
-    if catalog_batch is not None:
-        from .case_batch_vm import execution_template
-        catalog_template=execution_template(catalog_batch,case_manifest,source_archive,source_tree_proof,selected_case_ids)
+    if catalog_batch is not None or website_r1_template is not None:
+        if website_r1_template is not None:
+            need(catalog_batch is None and selected_case_ids is None,'website_R1_separate_full_200_freeze_required')
+            from .website_r1_vm import execution_template
+            catalog_template=execution_template(website_r1_template,case_manifest,source_archive,source_tree_proof)
+        else:
+            from .case_batch_vm import execution_template
+            catalog_template=execution_template(catalog_batch,case_manifest,source_archive,source_tree_proof,selected_case_ids)
         case_ids=catalog_template['case_ids'];original_trees=catalog_template['vm_original_trees']
         need(resume_manifest is None and archived_core_negative is None,'catalog_freeze_does_not_rewrite_legacy_resume')
         need(isinstance(pricing_window,dict),'catalog_freeze_explicit_current_pricing_window_required')
@@ -167,7 +172,7 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
     config['vm_runner']['ssh']['key_path'] = str(BASE/'environment/official-validator-vm-20261023/keys/bbvalidator')
     config.update(frozen=True, mode='development', code_commit=commit,
         agent_source_commit=AGENT_SOURCE_COMMIT, agent_version='0.1.12', agent_package=str(PACKAGE.resolve()),
-        external_max_rounds=3, max_build_attempts=0, max_tool_rounds_per_attempt=30,
+        external_max_rounds=1 if website_r1_template is not None else 3, max_build_attempts=0, max_tool_rounds_per_attempt=30,
         max_output_tokens=16000, timeout_seconds=180, transport_retries=2, stagnation_rounds=7,
         budget_cap_cny=200, ledger_path=str(authority.CANONICAL_LEDGER.resolve()),
         case_manifest=str(case_manifest.resolve()), case_manifest_sha256=sha(case_manifest),
@@ -188,6 +193,9 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
         config.update(result_scope='catalog-vm-local',pricing=copy.deepcopy(pricing_window['pricing']),
             pricing_valid_from_utc=pricing_window['valid_from_utc'],pricing_valid_until_utc=pricing_window['valid_until_utc'])
         config['vm_batch_budget']=copy.deepcopy(catalog_batch_budget)
+    if website_r1_template is not None:
+        config.update(execution_enabled=True,website_execution_directory=str(run),
+            batch_budget_cny=catalog_batch_budget['limit_cny'])
     config['vm_runner_inventory_sha256'] = bridge.request_digest(config['vm_runner_inventory'])
     config['vm_runner_sha256'] = bridge.request_digest(config['vm_runner'])
     auth = {'schema': 'evident-host-authority-v1',
@@ -221,6 +229,9 @@ def create_run(run, *, case_manifest, source_archive, source_tree_proof,
              'VM_freeze_account_ledger_checkpoint_changed')
         spent, held = authority._totals(prefix); remaining = authority.D(200)-spent-held
         need(remaining > 0 and available > 0, 'VM_freeze_shared_budget_exhausted')
+        if website_r1_template is not None:
+            need(0<authority._money(config['batch_budget_cny'])<=min(remaining,available),'website_R1_budget_exceeds_current_available')
+            config['shared_remaining_observed_cny']=str(remaining)
         baseline = {'authorization_kind': 'user-local-rounds-200cny',
             'shared_ledger': config['ledger_path'], 'limit_cny': 200,
             'ledger_records_start': len(prefix), 'ledger_records_prefix': prefix,

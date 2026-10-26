@@ -7,6 +7,7 @@ Native capture/restore is explicit and never enabled on Windows.
 import hashlib
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import shutil
 import stat
@@ -26,7 +27,8 @@ def encoded(value):
 
 
 def name(value):
-    need(isinstance(value,str) and value and not any(c in value for c in ('\\',':','\x00')),'unsafe_path')
+    need(isinstance(value,str) and value and not any(c in value for c in ('\\','\x00'))
+        and not re.match(r'^[A-Za-z]:',value),'unsafe_path')
     need(not PurePosixPath(value).is_absolute() and all(p not in ('','.','..') for p in value.split('/')),'unsafe_path')
     return value
 
@@ -80,7 +82,8 @@ def validate_archive(archive,*,expected=None,roots=None):
             elif member.isdir():row.update(kind='directory')
             elif member.issym():
                 target=member.linkname
-                need(isinstance(target,str) and target and not any(c in target for c in ('\\',':','\x00'))
+                need(isinstance(target,str) and target and not any(c in target for c in ('\\','\x00'))
+                    and not re.match(r'^[A-Za-z]:',target)
                     and not PurePosixPath(target).is_absolute(),'unsafe_link')
                 row.update(kind='symlink',link=target)
             else:raise ValueError('POSIX_archive_special_or_hardlink_refused')

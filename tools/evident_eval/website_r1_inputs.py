@@ -41,7 +41,7 @@ def _lines(path,hasher):
                 error=hit is not None,truncated=length>512)
 
 
-def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144):
+def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry=None):
     path=c.plain(Path(path).absolute());destination=c.plain(Path(destination).absolute())
     before=path.stat();hasher=hashlib.sha256();head=[];tail=collections.deque(maxlen=60);previous=collections.deque(maxlen=3)
     first=[];last=collections.deque(maxlen=40);pending=[];count=0;truncated=0;matches=0
@@ -62,7 +62,7 @@ def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144):
     selected={row['line']:row for group in [head,list(tail),*first,*last] for row in group}
     rows=[selected[key] for key in sorted(selected)]
     if excerpted:
-        header='Original log (complete retained): '+str(path)+'\nSHA256: '+original['sha256']+'\nExcerpt rule: '+LOG_RULE+'\n'
+        header='Original log (complete retained): '+(full_entry or str(path))+'\nSHA256: '+original['sha256']+'\nExcerpt rule: '+LOG_RULE+'\n'
         raw=(header+'\n'.join(str(row['line'])+': '+row['text'] for row in rows)+'\n').encode()
         c.need(len(raw)<=limit,'log_excerpt_limit_exceeded')
     else:raw=path.read_bytes()  # Explicit bounded small-file branch only.

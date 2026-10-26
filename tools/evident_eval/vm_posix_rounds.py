@@ -136,7 +136,7 @@ def _checked(row,returned,request,prior,config):
             return source.extractfile(member).read()
         external=json.loads(data('input/external-history.json'))
         need(type(external['number']) is int and external['number']==row['round']
-             and external.get('case_id')==row['case_id'] and external.get('max_rounds')==3
+             and external.get('case_id')==row['case_id'] and external.get('max_rounds')==(1 if config.get('experiment_mode')=='website_r1' else 3)
              and external.get('feedback_source')=='local_development' and external['original_hash']==row['original_hash']
              and external['round_start_hash']==start and len(external['history'])==len(prior),'guest_input_identity_changed')
         need(external['history']==expected_history,'complete_guest_history_changed')
