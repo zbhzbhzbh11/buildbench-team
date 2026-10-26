@@ -1,4 +1,41 @@
-# EvidenT Build-Bench 0.1.14 (bounded log and evidence update experiment)
+# EvidenT Build-Bench 0.1.15 (bounded source windows experiment)
+
+Continues verified 0.1.14 at `75c93451acf1b0260c29bde52fe6ec3c0b864b50`.
+Adds `read_file_lines_tool(file_path,start,end)` without changing the full-file
+read/write tools. Ranges use 1-based inclusive physical LF lines; CRLF, Unicode
+and missing final newlines are preserved. Line numbers and raw text are separate
+fields. Each response contains the full original-byte SHA256, total lines,
+requested/returned ranges, omitted lines and explicit partial/complete status.
+End is clamped visibly to EOF; invalid starts/ranges are rejected, with start=1
+permitted on an empty file. Limits are 200 returned rows, 2000 display characters
+per row, 1024 path characters and 12000 characters for the complete JSON response.
+Long-line text is a marked prefix; its remaining characters require the original
+full-read tool. Partial text never supplies a full-file replacement payload.
+Read sufficient context and use a unique exact replacement with the full-file
+hash; writes still validate the current complete raw bytes and existing guards.
+Non-UTF-8 content remains escaped and read-only.
+
+Literal case-insensitive `search_files` now adds merged three-line neighboring
+context candidates. Its existing hit path/line/text fields remain. Hits have a
+28000-character list budget and priority over optional context; the entire JSON
+is capped at 32000 characters, 100 hits and 120 displayed context rows. Long hit
+lines are displayed around the actual match up to 1000 characters, context rows
+up to 500. Cropped text carries original character offsets and flags. Encoding
+inventory is separately bounded at 1500 JSON characters, with observed omissions
+counted. Incomplete scans return an unknown total; exact totals count matching
+lines, not occurrences. Context, hit and inventory omissions are distinct.
+Narrow the path/query or use the line-read tool to obtain omitted context.
+Results are stable and contain no timing/random fields. This is content search,
+not regex or filename lookup. Full-file read/write semantics and hash error text
+are unchanged; no new read-provenance cache or writing permission is introduced.
+
+Retains 0.1.14 edit evidence updates, local knowledge on/off and external-history
+dedup. Provider, budget, rounds, deadlines, finish/stagnation, repair scoring and
+edit/ABI/functionality guards are unchanged. Archive input-size comparisons are
+read-only mechanical observations, not proof of fewer real model requests or a
+higher repair rate. This new exact ZIP requires separate Smoke qualification.
+
+## Log and evidence behavior inherited from 0.1.14
 
 Continues the verified 0.1.13 code at `98e5d5a4d23c38de0b306558de697079f62dba03`.
 Automatic build-log excerpts recognize explicit CMake, Python traceback/exception,
