@@ -4,6 +4,7 @@ import hashlib
 import importlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -201,6 +202,41 @@ class GuestSupervisorTests(unittest.TestCase):
             (job/'workspace/input/initial-build.log').write_bytes(b'changed feedback')
             with self.assertRaises(ValueError):
                 mod.status(request, job)
+
+    @unittest.skipUnless(os.name == 'posix', 'native POSIX filename required')
+    def test_terminal_epoch_filename_is_verified_without_replaying_episode(self):
+        class EpochExecutor(FakeExecutor):
+            def prepare(self, request, job, config):
+                value = super().prepare(request, job, config)
+                (job/'workspace/input/source_1:0.6.0.diff.gz').write_bytes(b'epoch fixture')
+                return value
+
+        with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+            mod = self.module(); request, job = self.fixture(Path(tmp)); fake = EpochExecutor()
+            first = mod.execute(request, job, 'fixture-token', executor=fake)
+            self.assertEqual(mod.status(request, job), first)
+            self.assertEqual(mod.recover(request, job, executor=fake), first)
+            self.assertEqual(fake.runs, 1)
+            (job/'workspace/input/source_1:0.6.0.diff.gz').write_bytes(b'tampered')
+            with self.assertRaisesRegex(ValueError, 'guest_terminal_evidence_changed'):
+                mod.status(request, job)
+
+    def test_agent_package_epoch_path_is_still_refused_before_child(self):
+        with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+            mod = self.module(); request, job = self.fixture(Path(tmp)); fake = FakeExecutor()
+            with zipfile.ZipFile(request['agent_package']['path'], 'a') as archive:
+                archive.writestr('src/drive:payload.py', b'unsafe package path')
+            request['agent_package']['sha256'] = digest(request['agent_package']['path'])
+            request['broker']['binding']['package_sha256'] = request['agent_package']['sha256']
+            cfg = json.loads(Path(request['config_path']).read_text())
+            cfg['package_sha256'] = request['agent_package']['sha256']; write(Path(request['config_path']), cfg)
+            request['config_sha256'] = digest(request['config_path'])
+            from tools.evident_eval.vm_authority import bound_config_sha256
+            request['config_binding_sha256'] = bound_config_sha256(cfg)
+            request['broker']['binding']['config_sha256'] = request['config_binding_sha256']
+            with self.assertRaisesRegex(ValueError, 'guest_relative_path_invalid'):
+                mod.execute(request, job, 'fixture-token', executor=fake)
+            self.assertEqual(fake.runs, 0)
 
     def test_zip_traversal_is_refused_before_child(self):
         with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:

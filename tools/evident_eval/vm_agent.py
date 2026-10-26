@@ -355,8 +355,11 @@ def status(request, job_dir):
     receipt = read(path)
     need(receipt.get('request_sha256') == hashlib.sha256(encoded(request)).hexdigest(),
          'guest_terminal_request_changed')
+    evidence_relative = relative
+    if os.name == 'posix':
+        from .vm_posix_archive import name as evidence_relative
     for row in receipt['files']:
-        path = job/relative(row['path'])
+        path = job/evidence_relative(row['path'])
         if 'link' in row:
             need(path.is_symlink() and os.readlink(path) == row['link'], 'guest_terminal_link_changed')
         else:
