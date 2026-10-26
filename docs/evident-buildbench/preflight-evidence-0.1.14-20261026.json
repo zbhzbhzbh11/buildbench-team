@@ -1,0 +1,1085 @@
+{
+  "schema": "evident-preflight-acceptance-v1",
+  "date": "2026-10-26",
+  "branch": "feature/evident-knowledge-retrieval",
+  "baseline": {
+    "baseline_head": "98e5d5a4d23c38de0b306558de697079f62dba03",
+    "old_zip": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\evident-knowledge-retrieval-0.1.13-local-final.zip",
+    "old_zip_sha256": "394d9ebd024124c494776d4d1d5839131d553fbb3ab4cc11ce7e1662de430643",
+    "conditional_C": {
+      "decision": "skip",
+      "reason": "all10 inspectable fixed cases are debian-source-package; no confirmed new RPM selection",
+      "manifest": "D:\\竞赛\\build-bench\\测试结果\\official-ten-fixed-20261026\\fixed-case-manifest.json",
+      "sha256": "7fbbc26d8ad8a36a2ef446b8a41b8c6cf7c77318d9db8d4a92a5e3732f954d8c",
+      "cases": [
+        {
+          "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-plucky-amd64-arm64-rust-subversion-b3a4b8c35bb2",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-noble-amd64-arm64-ectrans-50e45e72102d",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-noble-amd64-arm64-libmceliece-5020df9683fc",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-noble-arm64-amd64-libbpp-qt-32eb71858f9f",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-resolute-arm64-amd64-pybigwig-56ac842288ce",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-plucky-arm64-amd64-libevtx-1ee53325da7e",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-resolute-amd64-arm64-html-xml-utils-fe68b3f14b84",
+          "source_format": "debian-source-package"
+        },
+        {
+          "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+          "source_format": "debian-source-package"
+        }
+      ]
+    },
+    "protected_files": {
+      "agents/evident-buildbench/src/knowledge.py": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d",
+      "agents/evident-buildbench/src/knowledge_prompt.txt": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0",
+      "agents/evident-buildbench/src/prompt.txt": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff",
+      "agents/evident-buildbench/src/provider.py": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393",
+      "agents/evident-buildbench/src/hosted_chat.py": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f",
+      "agents/evident-buildbench/src/budget.py": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07",
+      "agents/evident-buildbench/src/deadline.py": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666",
+      "agents/evident-buildbench/src/file_tools.py": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd",
+      "agents/evident-buildbench/src/knowledge/records.jsonl": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211",
+      "agents/evident-buildbench/src/knowledge/manifest.json": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+    }
+  },
+  "production_commit": "f322049fd49f675daa54794f7e66ec2d339aa0e6",
+  "implementation_commits": {
+    "A": "c89cce3",
+    "B": "ffa3122",
+    "A_review_fix": "5406a25",
+    "version": "f322049"
+  },
+  "implemented": [
+    "A_bounded_explicit_log_summary",
+    "B_actual_edit_state_in_next_request"
+  ],
+  "C": {
+    "decision": "skip",
+    "reason": "all10 inspectable fixed cases are debian-source-package; no confirmed new RPM selection",
+    "manifest": "D:\\竞赛\\build-bench\\测试结果\\official-ten-fixed-20261026\\fixed-case-manifest.json",
+    "sha256": "7fbbc26d8ad8a36a2ef446b8a41b8c6cf7c77318d9db8d4a92a5e3732f954d8c",
+    "cases": [
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-rust-subversion-b3a4b8c35bb2",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-noble-amd64-arm64-ectrans-50e45e72102d",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-noble-amd64-arm64-libmceliece-5020df9683fc",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-noble-arm64-amd64-libbpp-qt-32eb71858f9f",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-resolute-arm64-amd64-pybigwig-56ac842288ce",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-plucky-arm64-amd64-libevtx-1ee53325da7e",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-resolute-amd64-arm64-html-xml-utils-fe68b3f14b84",
+        "source_format": "debian-source-package"
+      },
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "source_format": "debian-source-package"
+      }
+    ]
+  },
+  "test_results": {
+    "final_full": {
+      "executed": 228,
+      "passed": 228,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 74.154
+    },
+    "new_methods_included_in_full": {
+      "A": 9,
+      "B": 4
+    },
+    "earlier_full_before_review_fix": {
+      "executed": 227,
+      "passed": 227
+    },
+    "Windows_existing_boundaries": {
+      "executed": 25,
+      "passed": 24,
+      "skipped": 1,
+      "reason": "existing POSIX symlink permission test"
+    },
+    "existing_controller_targeted": {
+      "executed": 19,
+      "passed": 19
+    },
+    "remaining_test_failures": []
+  },
+  "archived_initial_logs": {
+    "status": "passed",
+    "logs": [
+      {
+        "case_id": "launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\aarch64-to-x86_64\\launchpad-jammy-arm64-amd64-libbpp-core-13069fd09280\\logs\\target-failure.log",
+        "sha256": "8e04fbd181175a35f089985bf49667b0813e519cdc39aa3f3e60958d4059c7af",
+        "response_chars": 5920,
+        "failure_candidates": 5,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            1539,
+            1545
+          ],
+          [
+            1774,
+            1780
+          ],
+          [
+            1903,
+            1962
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            1538
+          ],
+          [
+            1546,
+            1773
+          ],
+          [
+            1781,
+            1902
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 41.741
+      },
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-rust-subversion-b3a4b8c35bb2",
+        "path": "D:\\竞赛\\build-bench\\环境材料盘点\\200cases-config-20261026T100644\\releases\\batch-v2\\logs\\launchpad-plucky-amd64-arm64-rust-subversion-b3a4b8c35bb2\\target-failure.log",
+        "sha256": "2754825d891ecf318f07c0af1162780cf8024add12d0f45dfca9c7440cc5d89b",
+        "response_chars": 15676,
+        "failure_candidates": 24,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            3050,
+            3056
+          ],
+          [
+            3058,
+            3064
+          ],
+          [
+            3106,
+            3112
+          ],
+          [
+            3340,
+            3346
+          ],
+          [
+            3447,
+            3453
+          ],
+          [
+            3495,
+            3501
+          ],
+          [
+            3669,
+            3675
+          ],
+          [
+            3861,
+            3867
+          ],
+          [
+            3897,
+            3903
+          ],
+          [
+            3933,
+            3939
+          ],
+          [
+            4037,
+            4043
+          ],
+          [
+            4103,
+            4109
+          ],
+          [
+            4325,
+            4331
+          ],
+          [
+            4475,
+            4481
+          ],
+          [
+            4663,
+            4669
+          ],
+          [
+            4829,
+            4835
+          ],
+          [
+            13769,
+            13775
+          ],
+          [
+            14165,
+            14171
+          ],
+          [
+            14734,
+            14742
+          ],
+          [
+            16457,
+            16516
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            3049
+          ],
+          [
+            3057,
+            3057
+          ],
+          [
+            3065,
+            3105
+          ],
+          [
+            3113,
+            3339
+          ],
+          [
+            3347,
+            3446
+          ],
+          [
+            3454,
+            3494
+          ],
+          [
+            3502,
+            3668
+          ],
+          [
+            3676,
+            3860
+          ],
+          [
+            3868,
+            3896
+          ],
+          [
+            3904,
+            3932
+          ],
+          [
+            3940,
+            4036
+          ],
+          [
+            4044,
+            4102
+          ],
+          [
+            4110,
+            4324
+          ],
+          [
+            4332,
+            4474
+          ],
+          [
+            4482,
+            4662
+          ],
+          [
+            4670,
+            4828
+          ],
+          [
+            4836,
+            13768
+          ],
+          [
+            13776,
+            14164
+          ],
+          [
+            14172,
+            14733
+          ],
+          [
+            14743,
+            16456
+          ]
+        ],
+        "truncated_lines": [
+          14171,
+          14738,
+          14740,
+          16471
+        ],
+        "hash_unchanged": true,
+        "elapsed_ms": 187.765
+      },
+      {
+        "case_id": "launchpad-noble-amd64-arm64-ectrans-50e45e72102d",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\x86_64-to-aarch64\\launchpad-noble-amd64-arm64-ectrans-50e45e72102d\\logs\\target-failure.log",
+        "sha256": "e0b62004655acdfa7dea0ff3cc85ac0bc2ca2b2d6fd6f2aebd31c6e15a0c4849",
+        "response_chars": 6534,
+        "failure_candidates": 12,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            2081,
+            2087
+          ],
+          [
+            2188,
+            2194
+          ],
+          [
+            2204,
+            2210
+          ],
+          [
+            2220,
+            2226
+          ],
+          [
+            2236,
+            2242
+          ],
+          [
+            2252,
+            2258
+          ],
+          [
+            2268,
+            2274
+          ],
+          [
+            2295,
+            2301
+          ],
+          [
+            3422,
+            3481
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            2080
+          ],
+          [
+            2088,
+            2187
+          ],
+          [
+            2195,
+            2203
+          ],
+          [
+            2211,
+            2219
+          ],
+          [
+            2227,
+            2235
+          ],
+          [
+            2243,
+            2251
+          ],
+          [
+            2259,
+            2267
+          ],
+          [
+            2275,
+            2294
+          ],
+          [
+            2302,
+            3421
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 37.431
+      },
+      {
+        "case_id": "launchpad-noble-amd64-arm64-libmceliece-5020df9683fc",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\x86_64-to-aarch64\\launchpad-noble-amd64-arm64-libmceliece-5020df9683fc\\logs\\target-failure.log",
+        "sha256": "8c52ceb0d440f44f2f7c760d5c8bc831e952bfedcfa4104b2e39629ba880bd7f",
+        "response_chars": 4056,
+        "failure_candidates": 8,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            1998,
+            2057
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            1997
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 23.295
+      },
+      {
+        "case_id": "launchpad-noble-arm64-amd64-libbpp-qt-32eb71858f9f",
+        "path": "D:\\竞赛\\build-bench\\环境材料盘点\\200cases-config-20261026T100644\\releases\\batch-v2\\logs\\launchpad-noble-arm64-amd64-libbpp-qt-32eb71858f9f\\target-failure.log",
+        "sha256": "ad1ea0c633a7f6038c4324e5394c46b98738a57ce586b3d83450d6f6d10c13f0",
+        "response_chars": 4106,
+        "failure_candidates": 4,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            2671,
+            2677
+          ],
+          [
+            2684,
+            2743
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            2670
+          ],
+          [
+            2678,
+            2683
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 35.156
+      },
+      {
+        "case_id": "launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446",
+        "path": "D:\\竞赛\\build-bench\\环境材料盘点\\200cases-config-20261026T100644\\releases\\batch-v2\\logs\\launchpad-noble-arm64-amd64-python-intbitset-0ede6db7f446\\target-failure.log",
+        "sha256": "d0e795ce5ecf017dfa2188b53c9d0f6fccb75eb58b25264e48d7db346cdea303",
+        "response_chars": 3992,
+        "failure_candidates": 6,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            1479,
+            1486
+          ],
+          [
+            1506,
+            1565
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            1478
+          ],
+          [
+            1487,
+            1505
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 18.48
+      },
+      {
+        "case_id": "launchpad-resolute-arm64-amd64-pybigwig-56ac842288ce",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\aarch64-to-x86_64\\launchpad-resolute-arm64-amd64-pybigwig-56ac842288ce\\logs\\target-failure.log",
+        "sha256": "1eb040afceeb5dc1203e220d056a7bf0988b81c3904c2b01dd60ecaffbaed723",
+        "response_chars": 7371,
+        "failure_candidates": 11,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            1363,
+            1374
+          ],
+          [
+            1432,
+            1491
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            1362
+          ],
+          [
+            1375,
+            1431
+          ]
+        ],
+        "truncated_lines": [
+          1363,
+          1438
+        ],
+        "hash_unchanged": true,
+        "elapsed_ms": 19.115
+      },
+      {
+        "case_id": "launchpad-plucky-arm64-amd64-libevtx-1ee53325da7e",
+        "path": "D:\\竞赛\\build-bench\\环境材料盘点\\200cases-config-20261026T100644\\releases\\batch-v2\\logs\\launchpad-plucky-arm64-amd64-libevtx-1ee53325da7e\\target-failure.log",
+        "sha256": "454c5a46921a166c6d1ef336b3a1a0976d358614203f944e308e654291783fbf",
+        "response_chars": 4197,
+        "failure_candidates": 11,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            3801,
+            3807
+          ],
+          [
+            3816,
+            3828
+          ],
+          [
+            3834,
+            3894
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            3800
+          ],
+          [
+            3808,
+            3815
+          ],
+          [
+            3829,
+            3833
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 156.144
+      },
+      {
+        "case_id": "launchpad-resolute-amd64-arm64-html-xml-utils-fe68b3f14b84",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\x86_64-to-aarch64\\launchpad-resolute-amd64-arm64-html-xml-utils-fe68b3f14b84\\logs\\target-failure.log",
+        "sha256": "7494fa55bf93a3d6e519ec07e8a05443daf4214f34bb9f56670e55358a76337c",
+        "response_chars": 5356,
+        "failure_candidates": 11,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            1374,
+            1380
+          ],
+          [
+            1387,
+            1447
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            1373
+          ],
+          [
+            1381,
+            1386
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 17.335
+      },
+      {
+        "case_id": "launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91",
+        "path": "D:\\竞赛\\build-bench\\数据集\\buildbench-development-cases-v0.1-full\\buildbench-development-cases-v0.1\\cases\\x86_64-to-aarch64\\launchpad-plucky-amd64-arm64-libunwind-f18b55e03a91\\logs\\target-failure.log",
+        "sha256": "b9502704d149d12cf30cd3f470833e8eacf8c29da7dd383e49dea2347f58c30b",
+        "response_chars": 6037,
+        "failure_candidates": 14,
+        "truncated": true,
+        "selected_ranges": [
+          [
+            2175,
+            2240
+          ]
+        ],
+        "omitted_ranges": [
+          [
+            1,
+            2174
+          ]
+        ],
+        "truncated_lines": [],
+        "hash_unchanged": true,
+        "elapsed_ms": 70.833
+      }
+    ],
+    "content_imported_into_knowledge_or_package": false,
+    "case_builds": 0
+  },
+  "protected_flow": {
+    "baseline": "98e5d5a4d23c38de0b306558de697079f62dba03",
+    "metadata_AST_identical": true,
+    "controller_methods_AST_identical": [
+      "__init__",
+      "run",
+      "verify"
+    ],
+    "dispatch_change": "only compact state in existing full/partial edit returns",
+    "no_extra_provider_request": true
+  },
+  "independent_review": {
+    "schema": "evident-preflight-review-v1",
+    "reviewer": "preflight_review",
+    "independent": true,
+    "initial_findings": [
+      {
+        "severity": "P2",
+        "issue": "explicit classifier caught plain error and moved sole legacy compiler signal into CMake-heavy bucket",
+        "resolution": "legacy classifier first; regression RED then GREEN"
+      }
+    ],
+    "additional_self_found_fix": "bare lowercase error no longer counted as a Python exception; RED then GREEN",
+    "recheck": "both independently reproduced and verified; no remaining actionable findings",
+    "B_findings": [],
+    "declined": [
+      "full regression results",
+      "ZIP verification",
+      "Smoke",
+      "repair rate",
+      "unconfirmed RPM scope"
+    ]
+  },
+  "package": {
+    "schema": "evident-preflight-package-v1",
+    "label": "v2",
+    "agent_version": "0.1.14",
+    "archive": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\evident-preflight-evidence-0.1.14-local-v2.zip",
+    "sha256": "bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6",
+    "bytes": 2203232,
+    "members": [
+      {
+        "path": "agent.yaml",
+        "bytes": 206,
+        "sha256": "be4379a39fee1052d01d613978b6043a2f613b28b7433db527ac849175a2ae1e"
+      },
+      {
+        "path": "README.md",
+        "bytes": 14004,
+        "sha256": "12c38606470faf0e7879c76e6f2a236b20a9fd3cfb7fc16dafb0846c76fce330"
+      },
+      {
+        "path": "requirements.lock",
+        "bytes": 74,
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e"
+      },
+      {
+        "path": "src/__init__.py",
+        "bytes": 63,
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c"
+      },
+      {
+        "path": "src/architecture.py",
+        "bytes": 1430,
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed"
+      },
+      {
+        "path": "src/budget.py",
+        "bytes": 2850,
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07"
+      },
+      {
+        "path": "src/case_adapter.py",
+        "bytes": 4164,
+        "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea"
+      },
+      {
+        "path": "src/controller.py",
+        "bytes": 19441,
+        "sha256": "f587f0d2736262e4430053b73c1ad8b43ec5712cc2ec0f3250c8de43df63df4d"
+      },
+      {
+        "path": "src/deadline.py",
+        "bytes": 1648,
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666"
+      },
+      {
+        "path": "src/debian_tools.py",
+        "bytes": 5635,
+        "sha256": "4fdba404e4722d2065beba0d07382bda20033427fa631c00f792f2f7311e07f4"
+      },
+      {
+        "path": "src/evidence.py",
+        "bytes": 3182,
+        "sha256": "dc0e48730262f8593c4e73e486de3455703d1310e164a95439f404a663c13967"
+      },
+      {
+        "path": "src/feedback.py",
+        "bytes": 238,
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3"
+      },
+      {
+        "path": "src/file_tools.py",
+        "bytes": 15453,
+        "sha256": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd"
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "bytes": 14317,
+        "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f"
+      },
+      {
+        "path": "src/knowledge/manifest.json",
+        "bytes": 1034,
+        "sha256": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+      },
+      {
+        "path": "src/knowledge/README.txt",
+        "bytes": 576,
+        "sha256": "f9598459b52ac30d6f8d1484a8f458c906e47f5b711b8895114d85abd8c5429e"
+      },
+      {
+        "path": "src/knowledge/records.jsonl",
+        "bytes": 12049145,
+        "sha256": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211"
+      },
+      {
+        "path": "src/knowledge.py",
+        "bytes": 10142,
+        "sha256": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d"
+      },
+      {
+        "path": "src/knowledge_prompt.txt",
+        "bytes": 687,
+        "sha256": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0"
+      },
+      {
+        "path": "src/LICENSE",
+        "bytes": 1072,
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+      },
+      {
+        "path": "src/main.py",
+        "bytes": 5449,
+        "sha256": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+      },
+      {
+        "path": "src/prompt.txt",
+        "bytes": 4276,
+        "sha256": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff"
+      },
+      {
+        "path": "src/provider.py",
+        "bytes": 6038,
+        "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+      }
+    ],
+    "knowledge_version": "evident-csv-v1-868f7a3b5a736b7d",
+    "default_knowledge_enabled": true,
+    "actual_enabled_records": 2997,
+    "host_static_rc4_check": "passed; original unmodified module",
+    "official_packager": "passed",
+    "unpack_qa": {
+      "status": "passed",
+      "checks": [
+        {
+          "knowledge_enabled": true,
+          "model_requests_simulated": 4,
+          "log_summary_verified": true,
+          "edit_state_in_next_request": true,
+          "loaded_records": 2997
+        },
+        {
+          "knowledge_enabled": false,
+          "model_requests_simulated": 4,
+          "log_summary_verified": true,
+          "edit_state_in_next_request": true,
+          "loaded_records": 0
+        }
+      ],
+      "network": "all socket construction denied",
+      "source_only_from_unpacked_zip": true,
+      "real_model_calls": 0,
+      "case_builds": 0
+    },
+    "protected_files_unchanged": true,
+    "old_0_1_13_zip_unchanged": true,
+    "data_publication": "local_only_license_review_pending",
+    "container_bb_check": "not_run",
+    "bb_ready": "not_run_forbidden",
+    "smoke": "not_run_forbidden",
+    "real_repair_rate": "not_run"
+  },
+  "freeze": {
+    "production_commit": "f322049fd49f675daa54794f7e66ec2d339aa0e6",
+    "zip": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\evident-preflight-evidence-0.1.14-local-v2.zip",
+    "zip_sha256": "bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6",
+    "zip_bytes": 2203232,
+    "member_inventory": [
+      {
+        "path": "agent.yaml",
+        "bytes": 206,
+        "sha256": "be4379a39fee1052d01d613978b6043a2f613b28b7433db527ac849175a2ae1e"
+      },
+      {
+        "path": "README.md",
+        "bytes": 14004,
+        "sha256": "12c38606470faf0e7879c76e6f2a236b20a9fd3cfb7fc16dafb0846c76fce330"
+      },
+      {
+        "path": "requirements.lock",
+        "bytes": 74,
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e"
+      },
+      {
+        "path": "src/__init__.py",
+        "bytes": 63,
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c"
+      },
+      {
+        "path": "src/architecture.py",
+        "bytes": 1430,
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed"
+      },
+      {
+        "path": "src/budget.py",
+        "bytes": 2850,
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07"
+      },
+      {
+        "path": "src/case_adapter.py",
+        "bytes": 4164,
+        "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea"
+      },
+      {
+        "path": "src/controller.py",
+        "bytes": 19441,
+        "sha256": "f587f0d2736262e4430053b73c1ad8b43ec5712cc2ec0f3250c8de43df63df4d"
+      },
+      {
+        "path": "src/deadline.py",
+        "bytes": 1648,
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666"
+      },
+      {
+        "path": "src/debian_tools.py",
+        "bytes": 5635,
+        "sha256": "4fdba404e4722d2065beba0d07382bda20033427fa631c00f792f2f7311e07f4"
+      },
+      {
+        "path": "src/evidence.py",
+        "bytes": 3182,
+        "sha256": "dc0e48730262f8593c4e73e486de3455703d1310e164a95439f404a663c13967"
+      },
+      {
+        "path": "src/feedback.py",
+        "bytes": 238,
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3"
+      },
+      {
+        "path": "src/file_tools.py",
+        "bytes": 15453,
+        "sha256": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd"
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "bytes": 14317,
+        "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f"
+      },
+      {
+        "path": "src/knowledge/manifest.json",
+        "bytes": 1034,
+        "sha256": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+      },
+      {
+        "path": "src/knowledge/README.txt",
+        "bytes": 576,
+        "sha256": "f9598459b52ac30d6f8d1484a8f458c906e47f5b711b8895114d85abd8c5429e"
+      },
+      {
+        "path": "src/knowledge/records.jsonl",
+        "bytes": 12049145,
+        "sha256": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211"
+      },
+      {
+        "path": "src/knowledge.py",
+        "bytes": 10142,
+        "sha256": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d"
+      },
+      {
+        "path": "src/knowledge_prompt.txt",
+        "bytes": 687,
+        "sha256": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0"
+      },
+      {
+        "path": "src/LICENSE",
+        "bytes": 1072,
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+      },
+      {
+        "path": "src/main.py",
+        "bytes": 5449,
+        "sha256": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+      },
+      {
+        "path": "src/prompt.txt",
+        "bytes": 4276,
+        "sha256": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff"
+      },
+      {
+        "path": "src/provider.py",
+        "bytes": 6038,
+        "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+      }
+    ],
+    "resource_version": "evident-csv-v1-868f7a3b5a736b7d",
+    "actual_loaded_records": 2997,
+    "default_knowledge_enabled": true,
+    "ZIP_matches_committed_production": true,
+    "repeated_package_byte_identical": true,
+    "old012_zip_sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+    "original_CSV_hashes_match_resource_manifest": true
+  },
+  "limits": {
+    "automatic_log_JSON_chars": 16000,
+    "displayed_line_chars": 800,
+    "exact_read_log_range_unchanged": true,
+    "new_edit_update_chars_checked": 1200,
+    "new_Provider_requests_added": 0,
+    "full_history_or_knowledge_reinjected": false,
+    "knowledge_contents_ranking_switch_unchanged": true,
+    "external_history_dedup_preserved": true,
+    "Provider_budget_timeout_rounds_finish_stagnation_scoring_edit_guards_changed": false,
+    "real_Agent_model_calls": 0,
+    "paid_API_calls": 0,
+    "case_builds": 0,
+    "website_uploads": 0,
+    "container_bb_check": "not_run",
+    "bb_ready": "not_run_forbidden",
+    "Smoke": "not_run_forbidden",
+    "real_repair_rate": "not_run"
+  },
+  "logs": {
+    "A-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\A-red.log",
+      "sha256": "6d3d2f1dabf2075415d9e0fbace75b6eadf44fc502d1642c1c66c4e3e8ea767b"
+    },
+    "A-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\A-green.log",
+      "sha256": "36bbbfc6f34a6ddb8e79de24ae67848fbda160ea7a24426a49d4167e3e491280"
+    },
+    "A-existing-boundaries-windows.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\A-existing-boundaries-windows.log",
+      "sha256": "63ae866a536eede585b840f014a8eda8943ee1b065c1effbfda27b9c140c91e3"
+    },
+    "A-review-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\A-review-red.log",
+      "sha256": "0ff3e1b0c17b6691c2b60baf637fc16aac82a42782e951162a9a791ce46b4f41"
+    },
+    "A-review-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\A-review-green.log",
+      "sha256": "2eeb26202dbd0be68dbb3e62c8d1a9a6f22a53a1f5f7d26bbf25df37246276e1"
+    },
+    "B-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\B-red.log",
+      "sha256": "fe009dd22ef7a76abd92ca1e26bc787e17f0decb16b495e6880ff9a2f3eb84ad"
+    },
+    "B-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\B-green.log",
+      "sha256": "eda16bd038b007ad4cdb98d70501c2bb06e4d0c028edb852cabcc8c58f965636"
+    },
+    "B-existing-controller.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\B-existing-controller.log",
+      "sha256": "3c2a74b1c89fb928fc31ade8f3cfec4b9d9391a6932bcd4385ecbd9f1966c26c"
+    },
+    "agent-full-native.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\agent-full-native.log",
+      "sha256": "9ba055279e8f1b967624ab57ed13ba559a89e7907333e183a68d4210663fb71a"
+    },
+    "agent-full-native-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\agent-full-native-final.log",
+      "sha256": "06af23d693586529994e24c71557f684a5ac5d9194940603de09200a684350b5"
+    },
+    "static-check-v2.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\static-check-v2.log",
+      "sha256": "7657b5bf90a76ee19901a60b7988d8ff560fdc5be356d7b4e62209f7c414c619"
+    },
+    "package-v2.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\package-v2.log",
+      "sha256": "7a80fa590cc24fef82f98adfb0751d6ad691ad6b747670a1ebdf60fe37246e75"
+    },
+    "unpack-qa-v2.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-preflight-evidence-20261026\\unpack-qa-v2.log",
+      "sha256": "b9d59e5b50d8cf91d4b08a8cf4040ce0d58df707169d0f5d7698ee7d355cb210"
+    }
+  },
+  "publication": {
+    "method": "ordinary_push",
+    "final_head_and_remote_receipt": "publication.json (local)",
+    "data_and_ZIP_published": false,
+    "reason": "license review pending"
+  }
+}
