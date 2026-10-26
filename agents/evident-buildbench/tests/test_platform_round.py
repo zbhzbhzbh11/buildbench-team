@@ -124,7 +124,9 @@ class PlatformRound(unittest.TestCase):
         self.assertIn('ASSERT feature == 1 FAILED: actual 2',wire['external_round']['quality_feedback']['log_excerpt'])
         self.assertEqual(wire['external_round']['quality_feedback']['review']['reproduction']['command'],
                          ['python3','quality_probe.py'])
-        self.assertEqual(wire['external_round']['history'][0]['feedback']['status'],'success')
+        self.assertEqual(wire['evidence']['history'][0]['feedback']['status'],'success')
+        self.assertEqual(wire['evidence']['history'],self.ctx.raw['external_round']['history'])
+        self.assertNotIn('history',wire['external_round'])
         self.assertEqual(wire['evidence']['current_build_status'],'unverified')
         self.assertNotIn('official_development_validation',requests[0]['input'][1]['content'])
 

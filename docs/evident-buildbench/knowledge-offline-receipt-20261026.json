@@ -1,0 +1,692 @@
+{
+  "schema": "evident-knowledge-offline-acceptance-v1",
+  "date": "2026-10-26",
+  "branch": "feature/evident-knowledge-retrieval",
+  "main_commit": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "production_code_commit": "c50d4ab79e542bd9eb2eaaf39b29ccb8a43022e2",
+  "frozen_agent_commit": "42b3326893e0652e641293b78d571880548af097",
+  "old_zip_sha256": "bc95ed4118513c4415fcbcc05d9e74934ba68dee5f04da151dfbf80f78a22769",
+  "old_zip_unchanged": true,
+  "original_csv_hashes_unchanged": true,
+  "data": {
+    "input_records": 3008,
+    "enabled": 2997,
+    "excluded": 11,
+    "duplicate": 0,
+    "excluded_reasons": {
+      "answer_material": 9,
+      "historical_patch_reference": 2
+    },
+    "inputs": [
+      {
+        "architecture": "aarch64",
+        "bytes": 4966976,
+        "file": "arm64_knowledge_base.csv",
+        "records": 1531,
+        "sha256": "ec77bbfd144a3752b8fad470c324490d8d078acc5eaa846893aa923e13ca2ce5"
+      },
+      {
+        "architecture": "riscv64",
+        "bytes": 2012608,
+        "file": "risc_v_knowledge_base.csv",
+        "records": 790,
+        "sha256": "2ace04ba46930f76f911812d06bbc95fa1ca32d20b07dc9627ccc78228ff5c6b"
+      },
+      {
+        "architecture": "x86_64",
+        "bytes": 1993058,
+        "file": "x86_64_knowledge_base.csv",
+        "records": 687,
+        "sha256": "562d719be2671980de83960b7556d8aaf8d4ffe01ec169690800b3589e2a5183"
+      }
+    ],
+    "license_status_counts": {
+      "declared_unverified": 2138,
+      "unknown": 859
+    },
+    "publication": "local_only; code/hash/generator pushed, content not pushed",
+    "version": "evident-csv-v1-868f7a3b5a736b7d",
+    "validation": "automated parse/markers plus assistant context spot review; no online facts/license validation"
+  },
+  "tests": {
+    "agent_full": {
+      "executed": 215,
+      "passed": 215,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 207.939
+    },
+    "generator": {
+      "executed": 3,
+      "passed": 3
+    },
+    "unique_final_total": 218,
+    "new_agent_methods": 25,
+    "frozen_linux_baseline": {
+      "executed": 190,
+      "passed": 190
+    },
+    "original_windows_baseline": {
+      "executed": 190,
+      "failure_records": 37,
+      "errors": 8,
+      "skipped": 3
+    },
+    "prior_linux_runs": [
+      "211 tests: missing temporary ledger file in unchanged budget code; frozen recheck reproduced it.",
+      "215 tests with owned D-backed VHD temp: budget passes; old platform-round assertion requires updated history location.",
+      "Mounted215 after assertion update: 401/429 subprocess eight-second timeouts and one entry deadline under slow I/O; original settings retained.",
+      "Native215: exact source/data/test SHA256 snapshot on D-backed Ubuntu VHD; all pass."
+    ]
+  },
+  "integration": {
+    "simulated_provider_next_request_and_slot_verified": true,
+    "single_process_lifecycle": true,
+    "response_chars": 6000,
+    "slot_chars": 12000,
+    "max_matches": 3,
+    "disabled_comparison": {
+      "status": "passed",
+      "kind": "equivalent_synthetic_offline_compatibility",
+      "checks": [
+        {
+          "scenario": "candidate",
+          "raw_exact_equal": true,
+          "equal_except_authorized_history_dedup": true,
+          "authorized_difference": null,
+          "requests": 6,
+          "candidate_hash": "9b0d2763e6af6d257be7bf3005eca066d4e8c64c277d2382a9caf94adb9e7201"
+        },
+        {
+          "scenario": "stale_guard",
+          "raw_exact_equal": true,
+          "equal_except_authorized_history_dedup": true,
+          "authorized_difference": null,
+          "requests": 6,
+          "candidate_hash": "309b1440828686cd6b90bc88c076976ccb01d58975106d497dc94d5cafb9c3e0"
+        },
+        {
+          "scenario": "external_history",
+          "raw_exact_equal": false,
+          "equal_except_authorized_history_dedup": true,
+          "authorized_difference": "/model_user/external_round/history omitted; full evidence history and raw input retained",
+          "requests": 6,
+          "candidate_hash": "9b0d2763e6af6d257be7bf3005eca066d4e8c64c277d2382a9caf94adb9e7201"
+        }
+      ],
+      "normalization": "Only exact initial log_path aliases and known JSON envelope object order; all prompts, tools and source bytes compared.",
+      "new_model_calls": 0,
+      "new_case_builds": 0,
+      "limitation": "Synthetic compatibility is not archived wlrctl/uhub replay or a fresh repair success."
+    },
+    "external_history_dedup": "Independently authorized; omit model external_round.history only; evidence/raw/audit/identity validation retained, independent of switch."
+  },
+  "package": {
+    "schema": "evident-local-knowledge-package-v1",
+    "label": "final",
+    "agent_version": "0.1.13",
+    "archive": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\evident-knowledge-retrieval-0.1.13-local-final.zip",
+    "sha256": "394d9ebd024124c494776d4d1d5839131d553fbb3ab4cc11ce7e1662de430643",
+    "bytes": 2200600,
+    "members": [
+      {
+        "path": "agent.yaml",
+        "bytes": 206,
+        "sha256": "6797e56c73a18e4b76b361082dbc653ccbc104b73d73ae4047aab93db7f7cab2"
+      },
+      {
+        "path": "README.md",
+        "bytes": 12222,
+        "sha256": "5b65303a216424586c183b3316c5244449999b61a7bb612a520700c216d3477f"
+      },
+      {
+        "path": "requirements.lock",
+        "bytes": 74,
+        "sha256": "68d86a90c70ea30b5cf73a31eb41e4ee3d59d2ee6687e6c7e62dda9deca8209e"
+      },
+      {
+        "path": "src/__init__.py",
+        "bytes": 63,
+        "sha256": "f567557a0ca6b21f69d5a9df6096d9d41de39c0f59b648cfc363f107968f675c"
+      },
+      {
+        "path": "src/architecture.py",
+        "bytes": 1430,
+        "sha256": "60d69409a26db48bbd2445cfaeada757a7b2177c3c1cdc88a679239f9923f7ed"
+      },
+      {
+        "path": "src/budget.py",
+        "bytes": 2850,
+        "sha256": "79dca1944ad91b60658e3aa78f89931b20032c61e604b2cadd69df7a1bdbdd07"
+      },
+      {
+        "path": "src/case_adapter.py",
+        "bytes": 4164,
+        "sha256": "ec723e3ad2484c48b0259d5e5bb2fce6a5d85d54f666045c699884dd725ac1ea"
+      },
+      {
+        "path": "src/controller.py",
+        "bytes": 19211,
+        "sha256": "82e7ca532adee4bb72175641db261ec2a9488b0063bd3baf5e03c57246284914"
+      },
+      {
+        "path": "src/deadline.py",
+        "bytes": 1648,
+        "sha256": "7f0a26987b7498c3e2fc74efb5b2138eab20150d8813d5689a4ce7053f860666"
+      },
+      {
+        "path": "src/debian_tools.py",
+        "bytes": 1489,
+        "sha256": "08f5318327bd4b6649ca7a9a9e23d2338319731cf9c5718676c4b86e510916a6"
+      },
+      {
+        "path": "src/evidence.py",
+        "bytes": 1925,
+        "sha256": "49267d01a0669628a8ba47f94f67ce0196aadf5773e0e8c45051eaee7d1657fa"
+      },
+      {
+        "path": "src/feedback.py",
+        "bytes": 238,
+        "sha256": "d29c0a236ac64480fd043ce7ced7941a4ecd6311c987d2b4c2876bf26c3405a3"
+      },
+      {
+        "path": "src/file_tools.py",
+        "bytes": 15453,
+        "sha256": "04880a3fd79140d6882db2a7da819fb9e3b4d10069f70d526534fe3a9278f1dd"
+      },
+      {
+        "path": "src/hosted_chat.py",
+        "bytes": 14317,
+        "sha256": "232ae8a4a2d1466910a3ec7f8380565d75e05a4715821a125b21341e2983962f"
+      },
+      {
+        "path": "src/knowledge/manifest.json",
+        "bytes": 1034,
+        "sha256": "70ad0e39601eced52c00ad8df98d2ed95a3de7c6e9f4665fa995d4f5d9c6babe"
+      },
+      {
+        "path": "src/knowledge/README.txt",
+        "bytes": 576,
+        "sha256": "f9598459b52ac30d6f8d1484a8f458c906e47f5b711b8895114d85abd8c5429e"
+      },
+      {
+        "path": "src/knowledge/records.jsonl",
+        "bytes": 12049145,
+        "sha256": "58dce70746bce7d90ead62816b57c852afc00e21cfe7b2e7cc45cc01046a8211"
+      },
+      {
+        "path": "src/knowledge.py",
+        "bytes": 10142,
+        "sha256": "51c5ce8a8b60280dadae9587e12af26a62b08a79915a28b604b7647bbb10f09d"
+      },
+      {
+        "path": "src/knowledge_prompt.txt",
+        "bytes": 687,
+        "sha256": "3ff73f4d964f8524ef1c01227d1887b744b21ca7b36d14129a8a80680f47bff0"
+      },
+      {
+        "path": "src/LICENSE",
+        "bytes": 1072,
+        "sha256": "d916e8170a6093aa8ee2eea95dd6aebbb03f6a0ea45a3491771092e7c0750a25"
+      },
+      {
+        "path": "src/main.py",
+        "bytes": 5449,
+        "sha256": "43e02716a08bb522e4b3b3ccbc0f9b35d7b64dbde411327871e377ef21d6d13e"
+      },
+      {
+        "path": "src/prompt.txt",
+        "bytes": 4276,
+        "sha256": "6f3eb824ad2f86103b5d341e7d17b7f657fd8d27fa0c81e4f26be52b6de952ff"
+      },
+      {
+        "path": "src/provider.py",
+        "bytes": 6038,
+        "sha256": "79482d171f0199c3786239af9590a6d4b500a5c74fb16318a93d2553cfc3b393"
+      }
+    ],
+    "knowledge_version": "evident-csv-v1-868f7a3b5a736b7d",
+    "knowledge_enabled_default": true,
+    "actual_loaded_records": 2997,
+    "bb_check_wrapper": {
+      "exit_code": 1,
+      "command": [
+        "C:/Program Files/Git/bin/bash.exe",
+        "D:\\竞赛\\build-bench\\测试结果\\evident-closing-reminder-20261023\\kit\\buildbench-starter-kit-0.1.0-rc.4\\bb",
+        "check",
+        "--agent",
+        "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\package-stage-final"
+      ]
+    },
+    "official_static_checker": "passed (host Python, same unmodified rc.4 check_submission)",
+    "official_packager": "passed",
+    "unpack_qa": {
+      "status": "passed",
+      "network": "all socket construction denied",
+      "loaded_records": 2997,
+      "version": "evident-csv-v1-868f7a3b5a736b7d",
+      "tool_result_in_next_request": true,
+      "slot_records": 3,
+      "source_module_inside_unpacked_zip": true,
+      "case_builds": 0,
+      "real_model_calls": 0,
+      "package_files_only": true
+    },
+    "bb_ready": "not_run: includes Case execution/builds outside this authorization",
+    "smoke": "not_run_not_qualified",
+    "publication": "local_only_data_license_review_pending"
+  },
+  "performance": {
+    "cold": {
+      "load_ms": 844.901,
+      "search_ms": 22.13,
+      "version": "evident-csv-v1-868f7a3b5a736b7d",
+      "loaded_records": 2997,
+      "hit_count": 14,
+      "returned_count": 3,
+      "status": "available"
+    },
+    "warm": {
+      "n": 100,
+      "median": 22.39199999894481,
+      "p95": 26.876399999309797,
+      "max": 35.265300000901334
+    },
+    "environment": "Windows Python3.11.7; real2997-row enabled corpus;100 warm searches"
+  },
+  "examples": [
+    {
+      "query": "arm_neon.h",
+      "source_arch": "aarch64",
+      "target_arch": "x86_64",
+      "hit_count": 14,
+      "matches": [
+        {
+          "id": "ek-bdefb2ad720f85d0e106b3d5",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 800
+            }
+          ],
+          "truncated": true,
+          "source_urls": [
+            "https://arm-software.github.io/acle/main/acle.html#arm_neonh",
+            "https://creativecommons.org/licenses/by-sa/4.0/"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-9c20f5490078c562dcf42599",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 8
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://arm-software.github.io/acle/main/acle.html",
+            "https://arm-software.github.io/acle/neon_intrinsics/advsimd.html"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-21b57be78ba34abfd0c87dde",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 967
+            }
+          ],
+          "truncated": true,
+          "source_urls": [
+            "https://arm-software.github.io/acle/main/acle.html#availability-of-advanced-simd-intrinsics",
+            "https://creativecommons.org/licenses/by-sa/4.0/"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        }
+      ]
+    },
+    {
+      "query": "栈对齐",
+      "source_arch": "aarch64",
+      "target_arch": "x86_64",
+      "hit_count": 8,
+      "matches": [
+        {
+          "id": "ek-914d6c8aecdcba1141e5f45f",
+          "architectures": [
+            "x86_64"
+          ],
+          "provenance": [
+            {
+              "file": "x86_64_knowledge_base.csv",
+              "record_number": 6
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-7f9da6e770ca4658a5dd733c",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 6
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://raw.githubusercontent.com/ARM-software/abi-aa/2025Q4/aapcs64/aapcs64.rst"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-59e88608f334eb56505f691b",
+          "architectures": [
+            "x86_64"
+          ],
+          "provenance": [
+            {
+              "file": "x86_64_knowledge_base.csv",
+              "record_number": 7
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/Warning-Options.html",
+            "https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        }
+      ]
+    },
+    {
+      "query": "immintrin.h",
+      "source_arch": "x86_64",
+      "target_arch": "riscv64",
+      "hit_count": 3,
+      "matches": [
+        {
+          "id": "ek-688f0e88c48fc0c75eefcfa6",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 14
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://arm-software.github.io/acle/main/acle.html",
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/cpp/Invocation.html"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-f29a5fbca8e1d9ea536bff10",
+          "architectures": [
+            "x86_64"
+          ],
+          "provenance": [
+            {
+              "file": "x86_64_knowledge_base.csv",
+              "record_number": 73
+            }
+          ],
+          "truncated": true,
+          "source_urls": [
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/_005f_005fatomic-Builtins.html#Built-in-Functions-for-Memory-Model-Aware-Atomic-Operations"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-b1921c3edfbf7e1fa1712a96",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 73
+            }
+          ],
+          "truncated": true,
+          "source_urls": [
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/_005f_005fatomic-Builtins.html#Built-in-Functions-for-Memory-Model-Aware-Atomic-Operations"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        }
+      ]
+    },
+    {
+      "query": "unrecognized command-line option",
+      "source_arch": "x86_64",
+      "target_arch": "aarch64",
+      "hit_count": 901,
+      "matches": [
+        {
+          "id": "ek-4362c23496d20ed521d84abe",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 13
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Function-Attributes.html",
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/AArch64-Options.html"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-fa264732f03d6599832f12c5",
+          "architectures": [
+            "x86_64"
+          ],
+          "provenance": [
+            {
+              "file": "x86_64_knowledge_base.csv",
+              "record_number": 14
+            }
+          ],
+          "truncated": false,
+          "source_urls": [
+            "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/x86-Options.html"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        },
+        {
+          "id": "ek-1c4968ed3a2807276f2670dd",
+          "architectures": [
+            "aarch64"
+          ],
+          "provenance": [
+            {
+              "file": "arm64_knowledge_base.csv",
+              "record_number": 222
+            }
+          ],
+          "truncated": true,
+          "source_urls": [
+            "https://sourceware.org/binutils/docs/ld/Options.html#Command_002dline-Options"
+          ],
+          "scope_and_evidence_metadata_retained": true
+        }
+      ]
+    },
+    {
+      "query": "galactic_unicorn_absent_zz42",
+      "source_arch": "aarch64",
+      "target_arch": "riscv64",
+      "hit_count": 0,
+      "matches": []
+    }
+  ],
+  "protected_code": {
+    "frozen_commit": "42b3326893e0652e641293b78d571880548af097",
+    "changed": [
+      "agents/evident-buildbench/README.md",
+      "agents/evident-buildbench/agent.yaml",
+      "agents/evident-buildbench/src/controller.py",
+      "agents/evident-buildbench/src/evidence.py",
+      "agents/evident-buildbench/src/main.py"
+    ],
+    "same_normalizing_crlf": [
+      "agents/evident-buildbench/requirements.lock",
+      "agents/evident-buildbench/src/LICENSE",
+      "agents/evident-buildbench/src/__init__.py",
+      "agents/evident-buildbench/src/architecture.py",
+      "agents/evident-buildbench/src/budget.py",
+      "agents/evident-buildbench/src/case_adapter.py",
+      "agents/evident-buildbench/src/deadline.py",
+      "agents/evident-buildbench/src/debian_tools.py",
+      "agents/evident-buildbench/src/feedback.py",
+      "agents/evident-buildbench/src/file_tools.py",
+      "agents/evident-buildbench/src/hosted_chat.py",
+      "agents/evident-buildbench/src/prompt.txt",
+      "agents/evident-buildbench/src/provider.py"
+    ],
+    "runner_changes": false,
+    "external_history_omission": "separately authorized; independent of knowledge switch"
+  },
+  "review": {
+    "schema": "evident-knowledge-code-review-v1",
+    "independent_reviewer": "knowledge_review",
+    "initial_findings": [
+      {
+        "severity": "P2",
+        "issue": "shrinking could exclude full matching term",
+        "resolution": "RED padding1197, reanchor plus minimum usable excerpt, GREEN"
+      },
+      {
+        "severity": "P2",
+        "issue": "later omitted count could grow beyond 6000 characters",
+        "resolution": "RED 6001 chars, reserve counter width, GREEN"
+      }
+    ],
+    "recheck": "both deterministic reproductions independently rerun; no remaining actionable findings",
+    "external_history_fix_reviewed": true,
+    "declined": [
+      "source redistribution rights and facts",
+      "exhaustive manual contamination screening",
+      "package qualification",
+      "original environment test failures",
+      "Hosted Smoke or repair rate"
+    ]
+  },
+  "configuration": {
+    "package_default_knowledge_enabled": true,
+    "disabled_compatibility_knowledge_enabled": false,
+    "off_config_sha256": "3b80f6718102c824f3d543a3c8a95556c240fe4d49335228ce523ae13ca610e4",
+    "off_config": {
+      "knowledge_enabled": false
+    }
+  },
+  "limits": {
+    "provider_or_scoring_or_repair_limits_changed": false,
+    "real_agent_model_requests": 0,
+    "case_builds": 0,
+    "website_uploads": 0,
+    "smoke": "not_run_not_qualified",
+    "repair_rate_validation": "not_run",
+    "bb_ready": "not_run: includes Case execution; not competition ready"
+  },
+  "logs": {
+    "baseline-agent-tests.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\baseline-agent-tests.log",
+      "sha256": "739d84e770ebf53b8b01f697fb0aaac96ea83db288cd4a3cd06654ecde70bfc3"
+    },
+    "baseline-agent-linux.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\baseline-agent-linux.log",
+      "sha256": "1c52fa001316723447a8ce475fe497f73edda1bc81f75a34c765975269428012"
+    },
+    "prepare-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\prepare-final.log",
+      "sha256": "2a689737ae6acfd13d559880be41419941a3df7779d406a5f88f5f6ea97f1937"
+    },
+    "retrieval-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\retrieval-red.log",
+      "sha256": "6a4944321a752cfb99c610079d982aeb99ee8e4d8d3e8b0e64219e1f5b4aedc0"
+    },
+    "integration-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\integration-red.log",
+      "sha256": "98555da8f1db44b9d8c9f13ead5d69f6854ed63920086f97e656011194e67ead"
+    },
+    "history-dedup-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\history-dedup-red.log",
+      "sha256": "e08895ed6c07b34e45cabb9cb5f27e119196529bd2094ea250b6db1d2613f3a0"
+    },
+    "history-dedup-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\history-dedup-green.log",
+      "sha256": "45161d7e39c2c58dc9bfdf4bf61f516cc0adb888eb7a03ebcf18414404540ffd"
+    },
+    "review-budgets-red.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\review-budgets-red.log",
+      "sha256": "aa3c2d4c7648d3fe71fc0abc1c8b24ad3d2209dbd245c6a380d1452a0383d165"
+    },
+    "review-fixes-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\review-fixes-green.log",
+      "sha256": "88f4ca7eba54010b1ce439fddf07b49bee685f93fbf3f8a65bef5543bdfdb7b0"
+    },
+    "final-agent-linux.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\final-agent-linux.log",
+      "sha256": "8db4ada320c5a5c00332caf483463abfc2fd6692d0b453cad15597c80053872b"
+    },
+    "frozen-budget-recheck.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\frozen-budget-recheck.log",
+      "sha256": "a46e7fa1b70014769cc12ea1e26b15e1725680b020224436fa7c852932ccb7e6"
+    },
+    "final-agent-linux-owned-temp.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\final-agent-linux-owned-temp.log",
+      "sha256": "c5baf451f4376153a4f50cccf5b25d4618b6962808b40f761a70dc874e7906c7"
+    },
+    "final-agent-linux-green.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\final-agent-linux-green.log",
+      "sha256": "7c8d1a6102871f6af58031799143f07c3dfe550bc9ac006b04f32472a5c01fd8"
+    },
+    "final-agent-linux-native.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\final-agent-linux-native.log",
+      "sha256": "3f1b3a513283a8bc96aafac4b4a45481e99b6ff833ec6f48e1e8c2165afd78d1"
+    },
+    "bb-check-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\bb-check-final.log",
+      "sha256": "e9133cf10b02b0b91c8b119848513db0ac541e7c3c19681266939e4b9952f7cc"
+    },
+    "official-static-check-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\official-static-check-final.log",
+      "sha256": "d68932ae6554c4ed68c735dfec9fdaa81cc74441bad6b0320ead7a6712867eed"
+    },
+    "official-package-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\official-package-final.log",
+      "sha256": "cf963772eb48d19f0cc7316c3059e9ad2b629c1339d6d3fd16bbfd867f0b176f"
+    },
+    "unpacked-qa-final.log": {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\evident-knowledge-retrieval-20261026\\unpacked-qa-final.log",
+      "sha256": "25b6f12d0fb269e928a3c918c14334b320619b8570b0d10acb0e05d6e114b71e"
+    }
+  }
+}
