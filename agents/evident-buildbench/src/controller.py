@@ -100,9 +100,13 @@ class AutoRepairClient:
             elif name=='get_structure_of_files':r=self.files.list(args['path'])
             elif name=='search_files':r=self.files.search(**args)
             elif name=='modify_file_tool':
-                r=self.files.replace(args['file_path'],args['new_content'],args['expected_hash']);self.state.edited(r,tree_hash(self.context.repo))
+                r=self.files.replace(args['file_path'],args['new_content'],args['expected_hash'])
+                update=self.state.edited(r,tree_hash(self.context.repo))
+                if r.get('success') and update is not None:r={**r,'evidence_update':update}
             elif name=='replace_text_tool':
-                r=self.files.replace_text(args['file_path'],args['old_text'],args['new_text'],args['expected_hash']);self.state.edited(r,tree_hash(self.context.repo))
+                r=self.files.replace_text(args['file_path'],args['old_text'],args['new_text'],args['expected_hash'])
+                update=self.state.edited(r,tree_hash(self.context.repo))
+                if r.get('success') and update is not None:r={**r,'evidence_update':update}
             elif name=='dependency_constrain_tool':r=metadata(self.files)
             elif name=='arch_knowledge_search_tool':
                 if self.knowledge_enabled:
