@@ -185,6 +185,8 @@ class Runtime:
             binding=c.digest(request),state='completed',delivery_status=mapped.get(status,'agent_error'),actual_Agent_executed=True,
             model_request_states=[item['status'] for item in ledger],raw_Agent_receipt=row.get('vm_agent_evidence'))
         denied=[item for item in ledger if item['status']=='not_sent']
+        if row.get('result',{}).get('model_status')=='environment_error':
+            value['batch_pause_reason']='Agent_environment_error'
         if denied:
             from .vm_authority import _money
             value.update(batch_pause_reason='model_budget_insufficient',

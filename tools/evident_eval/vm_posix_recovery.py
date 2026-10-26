@@ -41,7 +41,7 @@ def _completed_delivery(raw):
         need(nested.get(key)==delivery.get(key),'nested_delivery_changed:'+key)
 
 
-def _verify_archived_sources(raw,origin,proof,tree_archive,tree_index):
+def _verify_archived_sources(raw,origin,proof,tree_archive,tree_index,*,original_digest=None):
     """Shared content checks; public saved-R1 admission retains its own gates."""
     need(arc.sha(tree_archive)==proof['source_tree_archive_sha256']==tree_index['archive_sha256'],'source_archive_changed')
     checked=arc.validate_archive(tree_archive,expected=tree_index['entries'],roots=['original','candidate','roundtrip'])
@@ -51,7 +51,8 @@ def _verify_archived_sources(raw,origin,proof,tree_archive,tree_index):
         actual=arc.source_inventory(checked,label)
         need(actual==raw[key],'source_inventory_changed:'+label)
         expected_hash=origin['original_hash'] if label=='original' else origin['worktree_hash'] if label=='candidate' else origin['candidate_hash']
-        need(platform.digest(actual)==expected_hash,'source_digest_changed:'+label)
+        digest=original_digest if label=='original' and original_digest is not None else platform.digest
+        need(digest(actual)==expected_hash,'source_digest_changed:'+label)
     before,after=raw['candidate_inventory'],raw['roundtrip_inventory']
     changed=sorted(k for k in set(before)|set(after) if before.get(k)!=after.get(k))
     need(changed==sorted(delivery.get('metadata_changes',[])),'export_normalization_not_declared')

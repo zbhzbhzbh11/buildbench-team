@@ -19,6 +19,15 @@ from .source import save, sha
 MODE='posix_archive_v1'
 
 
+def _original_digest(config,inventory):
+    # Website R1 binds its existing 200 native proofs with compact JSON.
+    # Agent worktree/delivery hashes and legacy rounds retain ordinary JSON.
+    if config.get('experiment_mode')=='website_r1':
+        from .case_catalog import digest
+        return digest(inventory)
+    return platform.digest(inventory)
+
+
 def need(ok,message):
     if not ok:raise ValueError('POSIX_round_'+message)
 
@@ -118,7 +127,8 @@ def _checked(row,returned,request,prior,config):
     need(type(proof.get('round')) is int,'proof_round_type_changed')
     for key,value in origin.items():need(proof.get(key)==value,'proof_binding_changed:'+key)
     need(proof.get('origin_archive_sha256')==returned['archive']['sha256'],'raw_archive_binding_changed')
-    recovery._verify_archived_sources(raw,origin,proof,folder/'source-trees.tar',index)
+    recovery._verify_archived_sources(raw,origin,proof,folder/'source-trees.tar',index,
+        original_digest=lambda inventory:_original_digest(config,inventory))
     _bind_source_members(raw,index)
     start=prior[-1]['delivery']['roundtrip_inventory_sha256'] if prior else row['original_hash']
     need(row['round_start_hash']==proof.get('round_start_hash')==start,'round_start_changed')
@@ -135,10 +145,15 @@ def _checked(row,returned,request,prior,config):
             member=source.getmember('workspace/'+name);need(member.isfile(),'metadata_not_file')
             return source.extractfile(member).read()
         external=json.loads(data('input/external-history.json'))
+        external_original,external_start=row['original_hash'],start
+        if config.get('experiment_mode')=='website_r1':
+            agent_inventory={name:value for name,value in raw['original_inventory'].items()
+                if '__pycache__' not in PurePosixPath(name).parts}
+            external_original=external_start=platform.digest(agent_inventory)
         need(type(external['number']) is int and external['number']==row['round']
              and external.get('case_id')==row['case_id'] and external.get('max_rounds')==(1 if config.get('experiment_mode')=='website_r1' else 3)
-             and external.get('feedback_source')=='local_development' and external['original_hash']==row['original_hash']
-             and external['round_start_hash']==start and len(external['history'])==len(prior),'guest_input_identity_changed')
+             and external.get('feedback_source')=='local_development' and external['original_hash']==external_original
+             and external['round_start_hash']==external_start and len(external['history'])==len(prior),'guest_input_identity_changed')
         need(external['history']==expected_history,'complete_guest_history_changed')
         if previous_log is not None:
             need(data('input/initial-build.log')==previous_log,'previous_full_log_changed')
@@ -248,10 +263,11 @@ def snapshot_round(request_path,job,output,session_root,claim):
     again=arc.capture_trees({label:output/'restored'/label for label in roots},output/'restored-trees.tar')
     need(index['entries']==again['entries'],'native_restore_changed')
     external=platform.read(ws/'input/external-history.json')
+    original=_original_digest(config,raw['original_inventory'])
     proof=dict(schema='evident-posix-round-audit-v1',case_id=request['case_id'],round=request['round'],
         request_sha256=digest(request),receipt_sha256=sha(job/'receipt.json'),origin_archive_sha256=sha(job/'host-evidence-export.tar'),
         candidate_hash=delivery['roundtrip_inventory_sha256'],worktree_hash=delivery['candidate_hash'],dsc_sha256=delivery['dsc_sha256'],
-        original_hash=platform.digest(raw['original_inventory']),round_start_hash=external['round_start_hash'],
+        original_hash=original,round_start_hash=original if config.get('experiment_mode')=='website_r1' else external['round_start_hash'],
         source_tree_archive_sha256=sha(tree),source_tree_restore_verified=True,quality=quality,replay=replay,Agent_started=False,model_calls=0)
     need(status(request,job)==raw,'terminal_changed_during_snapshot')
     save(output/'source-tree-index.json',index);save(output/'audit-proof.json',proof)

@@ -25,8 +25,14 @@ def prepare_agent_workspace(request,job,config):
     prepare_case(request['source_archive']['path'],case,workspace,website_r1=True,**options)
     digest=lambda value:hashlib.sha256(arc.encoded(value)).hexdigest()
     original=digest(inventory(workspace/'original-source'))
-    external=dict(number=1,max_rounds=1,case_id=case['case_id'],original_hash=original,
-        round_start_hash=digest(inventory(workspace/'work/repo')),history=[],feedback_source='local_development',
+    # The Agent's external-round contract predates the compact native-proof
+    # digest. Keep the proof unchanged, but pass the Agent its own hash format.
+    def agent_hash(root):
+        files={name:value for name,value in inventory(root).items()
+               if '__pycache__' not in Path(name).parts}
+        return hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
+    external=dict(number=1,max_rounds=1,case_id=case['case_id'],original_hash=agent_hash(workspace/'original-source'),
+        round_start_hash=agent_hash(workspace/'work/repo'),history=[],feedback_source='local_development',
         log_sha256=sha(workspace/'input/initial-build.log'))
     save(workspace/'input/external-history.json',external)
     save(workspace/'input/case.json',{**case,'external_round':external})

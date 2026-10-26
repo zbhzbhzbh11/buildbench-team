@@ -133,6 +133,13 @@ class WebsiteR1AgentTests(unittest.TestCase):
                 active['log']=full
                 result=guest.prepare_agent_workspace(request,root/version/'correct',cfg)
             self.assertEqual(result['log_sha256'],expected)
+            # AutoRepairClient checks the public external-round hash using
+            # the unchanged Agent's ordinary JSON serialization. The native
+            # proof uses compact JSON and must keep its separate identity.
+            agent_hash=hashlib.sha256(json.dumps(source.inventory(truth),sort_keys=True).encode()).hexdigest()
+            self.assertEqual(result['round_start_hash'],agent_hash)
+            self.assertEqual(result['original_hash'],agent_hash)
+            self.assertNotEqual(result['round_start_hash'],cfg['website_r1_frozen_inputs']['fixture']['tree_sha256'])
 
 
 if __name__=='__main__':unittest.main()

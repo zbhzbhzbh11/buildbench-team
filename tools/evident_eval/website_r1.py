@@ -18,6 +18,35 @@ SCHEMA='buildbench-website-r1-experiment-v1'
 TERMINAL={'candidate_saved','unchanged','delivery_failed','timeout','agent_error','input_blocked','policy_rejected'}
 
 
+def _revision_stable(config):
+    """Only execution plumbing and same-tariff observation may be refreshed."""
+    value=copy.deepcopy(config)
+    for key in ('code_commit','website_execution_directory','vm_session_root','vm_runner_inventory',
+            'vm_runner_inventory_sha256','pricing_valid_from_utc','pricing_valid_until_utc',
+            'effective_funding_observed_cny','shared_remaining_observed_cny'):
+        value.pop(key,None)
+    value.get('pricing',{}).pop('valid_until',None)
+    for key in ('authorization_baseline','authorization_baseline_sha256'):
+        value.get('controlled_runtime',{}).pop(key,None)
+    for key in ('refreeze_path','refreeze_sha256','account_evidence_path','account_evidence_sha256'):
+        value.get('vm_authority',{}).pop(key,None)
+    return value
+
+
+def _require_revision(old,new,authorization):
+    require_start(new,authorization)
+    c.need(authorization.get('scope')=='runner_or_price_admission_only'
+        and isinstance(authorization.get('reason'),str) and authorization['reason'].strip(),
+        'R1_configuration_revision_not_authorized')
+    c.need(c.digest(_revision_stable(old))==c.digest(_revision_stable(new)),
+        'R1_configuration_revision_changes_fixed_experiment')
+
+
+def _carried_execution(row):
+    return {key:row[key] for key in ('case_id','task','delivery_status','actual_Agent_executed',
+        'receipt','model_request_states','candidate_archive') if key in row}
+
+
 def require_start(config,authorization):
     from .vm_authority import _money
     c.need(config.get('schema')==SCHEMA and config.get('experiment_mode',config.get('mode'))=='website_r1'
@@ -55,6 +84,52 @@ def require_start(config,authorization):
 class R1Batch:
     def __init__(self,directory):
         self.root=c.plain(Path(directory).absolute());self.freeze=c.read(self.root/'freeze.json');self.sha=c.sha(self.root/'freeze.json')
+        self.configuration_revision=None;self.resolved_batch_pause_sha256=None
+        paths=sorted((self.root/'config-revisions').glob('*.json'))
+        for number,path in enumerate(paths,1):
+            c.need(path.name==f'{number:06d}.json','R1_configuration_revision_chain_invalid')
+            value=c.read(c.plain(path))
+            c.need(value.get('schema')=='buildbench-R1-config-revision-v1'
+                and value.get('original_freeze_sha256')==self.sha
+                and value.get('parent_config_sha256')==c.digest(self.freeze['config'])
+                and value.get('previous_revision_sha256')==self.configuration_revision,
+                'R1_configuration_revision_chain_changed')
+            _require_revision(self.freeze['config'],value['config'],value['authorization'])
+            for cid,state in value['carried_executions'].items():
+                c.need(_carried_execution(self.state(cid))==state,'R1_carried_execution_changed')
+            self.freeze['config']=value['config'];self.configuration_revision=c.sha(path)
+            self.resolved_batch_pause_sha256=value['authorization'].get('resolved_batch_pause_sha256',
+                self.resolved_batch_pause_sha256)
+    def amend_configuration(self,config,authorization):
+        """Append an explicit continuation; never rewrite freeze or replay work."""
+        _require_revision(self.freeze['config'],config,authorization)
+        with host_lock(self.root/'writer.lock'):
+            current=type(self)(self.root)
+            c.need(current.configuration_revision==self.configuration_revision,'R1_stale_configuration_revision')
+            c.need((self.root/'STOP').is_file(),'R1_configuration_revision_requires_paused_batch')
+            pause=self.root/'batch-pause.json'
+            if pause.is_file() and c.read(pause).get('reason')=='Agent_environment_error':
+                c.need(authorization.get('resolved_batch_pause_sha256')==c.sha(pause),
+                    'R1_environment_pause_resolution_required')
+            carried={}
+            for cid in self.freeze['case_ids']:
+                row=self.state(cid)
+                if row.get('task'):
+                    c.need(row['delivery_status'] in TERMINAL and row.get('receipt')
+                        and all(s in ('settled','not_sent') for s in row.get('model_request_states',[])),
+                        'R1_configuration_revision_unresolved_intent')
+                    c.check_ref(row['receipt'],[str(self.root)])
+                    carried[cid]=_carried_execution(row)
+                else:
+                    c.need(not (self.path(cid)/'intent.json').exists(),
+                        'R1_configuration_revision_unresolved_orphan_intent')
+            paths=sorted((self.root/'config-revisions').glob('*.json'))
+            value=dict(schema='buildbench-R1-config-revision-v1',original_freeze_sha256=self.sha,
+                parent_config_sha256=c.digest(self.freeze['config']),previous_revision_sha256=self.configuration_revision,
+                config=copy.deepcopy(config),authorization=copy.deepcopy(authorization),carried_executions=carried,
+                semantics='same batch and fixed cases; completed executions cannot be replayed')
+            b.once(self.root/'config-revisions'/f'{len(paths)+1:06d}.json',value)
+        return type(self)(self.root)
     @classmethod
     def create(cls,directory,case_ids,*,simulation=False,config=None):
         directory=c.plain(Path(directory).absolute());c.need(not directory.exists(),'preserve_existing_R1_batch')
@@ -117,6 +192,9 @@ class R1Batch:
         c.need(bool(getattr(runtime,'simulation',False))==self.freeze['simulation'],'simulation_runtime_mismatch')
         if not self.freeze['simulation']:require_start(self.freeze['config'],authorization)
         with host_lock(self.root/'writer.lock'):
+            current=type(self)(self.root)
+            c.need(current.configuration_revision==self.configuration_revision
+                and current.freeze['config']==self.freeze['config'],'R1_stale_configuration_revision')
             for cid in self.freeze['case_ids']:
                 row=self.state(cid);folder=self.path(cid)
                 if row['delivery_status'] in TERMINAL:continue
@@ -139,6 +217,12 @@ class R1Batch:
                     c.need(observed.get('state')=='completed','saved_intent_must_not_be_restarted')
                     result=observed['result']
                 else:
+                    pause=self.root/'batch-pause.json'
+                    if (pause.is_file() and c.read(pause).get('reason')=='Agent_environment_error'
+                            and self.resolved_batch_pause_sha256!=c.sha(pause)):
+                        row.update(delivery_status='pre_start_blocked',reason='unresolved_Agent_environment_error',
+                            actual_Agent_executed=False)
+                        save(folder/'state.json',row);break
                     if not self.freeze['simulation']:
                         from .model_time_gate import require_case_start,ModelTimeWait
                         try:
@@ -153,6 +237,8 @@ class R1Batch:
                             save(folder/'state.json',row);break
                     request=dict(schema='buildbench-website-r1-task-v1',task_id=uuid.uuid4().hex,case_id=cid,round=1,
                         freeze_sha256=self.sha,agent_total_seconds=1200,local_build_enabled=False,
+                        config_sha256=c.digest(self.freeze.get('config')),
+                        configuration_revision_sha256=self.configuration_revision,
                         historical_fallback_allowed=False,simulation=self.freeze['simulation'])
                     b.once(folder/'intent.json',request);row.update(task=request['task_id'],delivery_status='running')
                     row['actual_Agent_executed']=False if self.freeze['simulation'] else None
@@ -176,6 +262,7 @@ class R1Batch:
         actual=True if any(item is True for item in executed) else None if any(item is None for item in executed) else False
         return dict(schema='buildbench-website-r1-export-v1',experiment_kind='simulation' if self.freeze['simulation'] else 'website_r1',
             run_id=self.freeze['run_id'],freeze_sha256=self.sha,fixed_case_ids=self.freeze['case_ids'],
+            configuration_revision_sha256=self.configuration_revision,
             fixed_denominator=len(self.freeze['case_ids']),max_rounds=1,actual_Agent_executed=actual,
             cases=[self.state(cid) for cid in self.freeze['case_ids']],semantics='execution_facts_only_no_scores')
 

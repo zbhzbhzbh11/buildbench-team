@@ -26,7 +26,16 @@ def module(test):
     return importlib.import_module('tools.evident_eval.vm_posix_rounds')
 
 
-def frozen_config():
+def frozen_config(website_r1=False):
+    if website_r1:
+        from tools.evident_eval.website_r1_vm import disabled_template
+        config=disabled_template([bridge.ECTRANS]+['fixture-%03d'%i for i in range(199)])
+        config['vm_runner']['execution_enabled']=True
+        config['vm_runner_sha256']=bridge.request_digest(config['vm_runner'])
+        config['website_r1_frozen_inputs']={case:dict(ready=False,blocking_reason='isolated fixture',
+            source_archive_sha256='c'*64,initial_log_sha256='b'*64) for case in config['case_ids']}
+        config['provider']=dict(name='deepseek',model='deepseek-flash',protocol='responses',endpoint='https://api.deepseek.com/responses')
+        return config
     config=bridge.template_config_for(bridge.PILOT_CASES)
     for cid,route in config['vm_runner']['routes'].items():
         route['frozen_files']=[dict(path='run.sh',bytes=1,sha256='1'*64)]
@@ -55,10 +64,10 @@ class FlatClient:
     def open_sftp(self):yield FlatSFTP(self.files)
 
 
-def returned_round(root,number=1,start=None,request_override=None,log_override=None,history_mutator=None,external_mutator=None):
+def returned_round(root,number=1,start=None,request_override=None,log_override=None,history_mutator=None,external_mutator=None,website_r1=False):
     """Hand-built native outputs; expected file inventory does not call archive helpers."""
     root.mkdir(parents=True)
-    config=frozen_config();cid=bridge.ECTRANS
+    config=frozen_config(website_r1);cid=bridge.ECTRANS
     config.update(agent_package='D:/fixture/agent.zip',source_archive='D:/fixture/source.zip',source_archive_sha256='c'*64,case_manifest='D:/fixture/cases.json',case_manifest_sha256='d'*64)
     guest=link.REMOTE+'/sessions/fixture/jobs/'+str(number)*32+'/workspace'
     process=dict(exit_code=0,watchdog_timeout=False,cleanup_error=None)
@@ -68,6 +77,9 @@ def returned_round(root,number=1,start=None,request_override=None,log_override=N
                 'dangling':dict(link='generated/future')}
          for label,data in source_files.items()}
     original=platform.digest(inv['original']);canonical=platform.digest(inv['roundtrip'])
+    if website_r1:
+        from tools.evident_eval.case_catalog import digest
+        original=digest(inv['original'])
     start=start or original
     config['vm_original_trees']={bridge.ECTRANS:original,bridge.PYBIGWIG:'9'*64}
     from tools.evident_eval.vm_authority import bound_config_sha256
@@ -96,6 +108,7 @@ def returned_round(root,number=1,start=None,request_override=None,log_override=N
     input_log=log_override if log_override is not None else (b'complete synthetic build error for R1\n' if prior_rows else b'input log\n')
     external=dict(number=number,max_rounds=3,case_id=cid,original_hash=original,round_start_hash=start,
                   history=histories,log_sha256=hashlib.sha256(input_log).hexdigest(),feedback_source='local_development')
+    if website_r1:external.update(max_rounds=1,original_hash=platform.digest(inv['original']),round_start_hash=platform.digest(inv['original']))
     if external_mutator:external_mutator(external)
     content={
         'workspace/input/case.json':json.dumps(dict(case_id=cid,external_round=external)).encode(),
@@ -197,6 +210,27 @@ def request_second(obj,config,first):
 
 
 class PosixRoundsTests(unittest.TestCase):
+    def test_website_R1_consumes_compact_native_proof_and_actual_Agent_hash_metadata(self):
+        m=module(self)
+        with tempfile.TemporaryDirectory() as tmp:
+            config,request,returned,row,raw=returned_round(Path(tmp)/'r1',website_r1=True)
+            native_original=row['original_hash']
+            self.assertNotEqual(native_original,platform.digest(raw['original_inventory']))
+            result=m.finalize_round(row,returned,request,[],config)
+            self.assertEqual(result['status'],'delivered')
+            self.assertEqual(result['original_hash'],native_original)
+            self.assertEqual(m.verified_delivery(result,config)['dsc_sha256'],raw['delivery']['dsc_sha256'])
+
+    def test_website_R1_does_not_accept_an_unrelated_or_mixed_input_hash(self):
+        m=module(self)
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind in ('wrong','mixed'):
+                def mutate(external):
+                    external['round_start_hash']='0'*64 if kind=='wrong' else '1'*64
+                config,request,returned,row,raw=returned_round(Path(tmp)/kind,website_r1=True,external_mutator=mutate)
+                with self.subTest(kind=kind),self.assertRaisesRegex(ValueError,'guest_input_identity_changed'):
+                    m.finalize_round(row,returned,request,[],config)
+
     def test_explicit_frozen_route_only_and_default_pair_unchanged(self):
         m=module(self);config=frozen_config()
         self.assertTrue(m.enabled(config,bridge.ECTRANS))
@@ -403,6 +437,10 @@ class PosixRoundsTests(unittest.TestCase):
 @unittest.skipUnless(os.name=='posix','native Linux links/modes; Windows never impersonates POSIX')
 class NativePosixRoundChain(unittest.TestCase):
     def test_native_prepare_keeps_links_modes_original_and_full_R1_feedback_before_R2_delivery(self):
+        self.native_chain(website_r1=False)
+    def test_website_native_snapshot_keeps_compact_proof_and_Agent_metadata_through_delivery(self):
+        self.native_chain(website_r1=True)
+    def native_chain(self,*,website_r1):
         m=module(self)
         from tools.evident_eval import vm_agent,vm_posix_archive as arc
         from tools.evident_eval.vm_authority import bound_config_sha256
@@ -418,8 +456,11 @@ class NativePosixRoundChain(unittest.TestCase):
                 (destination/'code').write_bytes(b'version one\n')
             dsc=ws/'output/agent-delivery/toy.dsc';dsc.write_bytes(b'dsc\n')
             source=dsc.parent/'toy.tar';source.write_bytes(b'source\n')
-            config=frozen_config();config.update(max_build_attempts=0,
+            config=frozen_config(website_r1);config.update(max_build_attempts=0,
                 vm_original_trees={bridge.ECTRANS:platform.digest(inventory(original)),bridge.PYBIGWIG:'9'*64})
+            if website_r1:
+                from tools.evident_eval.case_catalog import digest
+                config['vm_original_trees'][bridge.ECTRANS]=digest(inventory(original))
             config.pop('case_manifest',None);config.pop('case_manifest_sha256',None)
             config['agent_package']=str(root/'unused-agent.zip');config['source_archive']=str(root/'unused-source.zip')
             config['source_archive_sha256']=hashlib.sha256(b'unused source').hexdigest()
@@ -438,6 +479,7 @@ class NativePosixRoundChain(unittest.TestCase):
             result=dict(model_status='completed',stop_reason='model_finish',agent_delivery=copy.deepcopy(delivery),agent_process=process)
             external=dict(number=1,max_rounds=3,case_id=bridge.ECTRANS,original_hash=config['vm_original_trees'][bridge.ECTRANS],
                 round_start_hash=config['vm_original_trees'][bridge.ECTRANS],history=[],log_sha256=hashlib.sha256(b'original toy log\n').hexdigest(),feedback_source='local_development')
+            if website_r1:external.update(max_rounds=1,original_hash=platform.digest(inventory(original)),round_start_hash=platform.digest(inventory(original)))
             case=dict(case_id=bridge.ECTRANS,external_round=external)
             save(ws/'input/case.json',case);save(ws/'input/external-history.json',external)
             (ws/'input/initial-build.log').write_bytes(b'original toy log\n')
@@ -468,8 +510,14 @@ class NativePosixRoundChain(unittest.TestCase):
             returned['native_audit']=dict(directory=str(audit),files=[{k:v for k,v in f.items() if k!='path'} for f in audit_meta['files']])
             row=dict(case_id=bridge.ECTRANS,round=1,workspace=str(root/'host-return/workspace'),vm_guest_workspace=str(ws),
                 original_hash=external['original_hash'],round_start_hash=external['round_start_hash'],status='running')
+            if website_r1:row.update(original_hash=config['vm_original_trees'][bridge.ECTRANS],round_start_hash=config['vm_original_trees'][bridge.ECTRANS])
             host=actual_driver(root/'host-run',config)
             row=host.finalize(row,Path(row['workspace']),raw,returned,[],request=request)
+            if website_r1:
+                self.assertEqual(platform.read(audit/'audit-proof.json')['original_hash'],config['vm_original_trees'][bridge.ECTRANS])
+                self.assertEqual(row['status'],'delivered')
+                self.assertEqual(m.verified_delivery(row,config)['dsc_sha256'],delivery['dsc_sha256'])
+                return
             with patch.object(local,'frozen',return_value=(config,{bridge.ECTRANS:dict(case_id=bridge.ECTRANS)})), \
                  patch.object(bridge,'SshTransport',InertBuildTransport),patch.object(bridge,'HOST_SERIAL',root/'serial'), \
                  patch('tools.evident_eval.vm_resources.host_check'),patch('tools.evident_eval.vm_resources.host_snapshot',return_value={}):

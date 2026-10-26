@@ -154,6 +154,119 @@ class Inputs(unittest.TestCase):
 
 
 class SerialR1(unittest.TestCase):
+    def test_environment_pause_persists_across_coordinator_reopen(self):
+        from tools.evident_eval import website_r1 as m
+        with tempfile.TemporaryDirectory() as root:
+            batch=m.R1Batch.create(Path(root)/'batch',['a','b'],simulation=True)
+            runtime=m.SimulatedRuntime(Path(root)/'external');perform=runtime.perform
+            def fail(request,directory):
+                result=perform(request,directory)
+                result.update(delivery_status='agent_error',batch_pause_reason='Agent_environment_error')
+                return result
+            runtime.perform=fail;batch.run(runtime);m.R1Batch(batch.root).run(runtime)
+            self.assertEqual(runtime.calls,['a'])
+            self.assertFalse((batch.path('b')/'intent.json').exists())
+
+    def revision_fixture(self,root):
+        from tools.evident_eval import website_r1 as m,case_catalog as c
+        ids=['case-%03d'%i for i in range(200)]
+        cfg=dict(schema=m.SCHEMA,experiment_mode='website_r1',execution_enabled=True,frozen=True,
+            case_ids=ids,max_rounds=1,agent_total_seconds=1200,batch_budget_cny=100,budget_cap_cny=200,
+            shared_remaining_observed_cny='75',automatic_feedback_rounds=False,local_build_enabled=False,
+            website_upload_enabled=False,experiment_id='fixture-experiment',code_commit='a'*40,
+            package_sha256='b'*64,agent_source_commit='c'*40,agent_version='fixture',
+            source_archive_sha256='d'*64,website_r1_frozen_inputs={cid:dict(ready=True) for cid in ids},
+            vm_batch_budget=dict(id='e'*64,limit_cny=100),provider={'model':'fixture'},ledger_path='same-ledger',
+            website_execution_directory='old-session',pricing=dict(output_cny_per_m=4,valid_until='old'),
+            controlled_runtime=dict(delivery_policy='after_delivery',authorization_baseline='old'),
+            vm_authority=dict(account_identity_sha256='f'*64,credential_identity_sha256='1'*64,refreeze_path='old'))
+        batch=m.R1Batch.create(Path(root)/'batch',ids,config=cfg);(batch.root/'STOP').write_text('owned pause')
+        def authorize(config):return dict(explicit_human_start=True,config_sha256=c.digest(config),budget_cny=100,
+            scope='runner_or_price_admission_only',reason='fix Runner input contract; same Agent and no repeats')
+        return m,batch,cfg,authorize
+
+    def test_config_revision_preserves_original_freeze_and_finished_case(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root)
+            cid=cfg['case_ids'][0];receipt=batch.path(cid)/'receipt.json';m.save(receipt,{'known_terminal':True})
+            state=batch.state(cid);state.update(task='finished-task',delivery_status='agent_error',
+                actual_Agent_executed=True,receipt=m.b.ref(receipt),model_request_states=[]);m.save(batch.path(cid)/'state.json',state)
+            original=(batch.root/'freeze.json').read_bytes();case_before=(batch.path(cid)/'state.json').read_bytes()
+            new=copy.deepcopy(cfg);new.update(code_commit='2'*40,website_execution_directory='new-session')
+            revised=batch.amend_configuration(new,authorize(new))
+            self.assertEqual((batch.root/'freeze.json').read_bytes(),original)
+            self.assertEqual((batch.path(cid)/'state.json').read_bytes(),case_before)
+            self.assertEqual(revised.freeze['run_id'],batch.freeze['run_id'])
+            self.assertEqual(revised.sha,batch.sha);self.assertEqual(revised.freeze['config'],new)
+            self.assertEqual(m.R1Batch(batch.root).freeze['config'],new)
+            self.assertEqual(revised.state(cfg['case_ids'][1])['delivery_status'],'not_started')
+
+    def test_config_revision_rejects_strategy_budget_or_case_changes(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root)
+            for field,value in [('package_sha256','0'*64),('case_ids',list(reversed(cfg['case_ids']))),
+                ('batch_budget_cny',99),('vm_batch_budget',dict(id='0'*64,limit_cny=100)),
+                ('provider',{'model':'different'}),('pricing',dict(output_cny_per_m=8,valid_until='new')),
+                ('ledger_path','new-empty-ledger')]:
+                new=copy.deepcopy(cfg);new[field]=value
+                with self.subTest(field=field),self.assertRaises(ValueError):batch.amend_configuration(new,authorize(new))
+            self.assertFalse((batch.root/'config-revisions').exists())
+
+    def test_config_revision_rejects_unresolved_intent_and_tampered_carried_state(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root);cid=cfg['case_ids'][0]
+            row=batch.state(cid);row.update(task='unknown-task',delivery_status='unknown');m.save(batch.path(cid)/'state.json',row)
+            new=copy.deepcopy(cfg);new['code_commit']='2'*40
+            with self.assertRaisesRegex(ValueError,'unresolved'):batch.amend_configuration(new,authorize(new))
+            receipt=batch.path(cid)/'receipt.json';m.save(receipt,{'known_terminal':True})
+            row.update(delivery_status='agent_error',receipt=m.b.ref(receipt),model_request_states=[])
+            m.save(batch.path(cid)/'state.json',row);batch.amend_configuration(new,authorize(new))
+            row['task']='changed-task';m.save(batch.path(cid)/'state.json',row)
+            with self.assertRaisesRegex(ValueError,'carried'):m.R1Batch(batch.root)
+
+    def test_config_revision_requires_pause_and_exact_new_authorization(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root);new=copy.deepcopy(cfg);new['code_commit']='2'*40
+            with self.assertRaisesRegex(ValueError,'authorized'):batch.amend_configuration(new,authorize(cfg))
+            (batch.root/'STOP').unlink()
+            with self.assertRaisesRegex(ValueError,'paused'):batch.amend_configuration(new,authorize(new))
+
+    def test_environment_pause_requires_explicit_hash_bound_resolution(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root)
+            pause=batch.root/'batch-pause.json';m.save(pause,dict(reason='Agent_environment_error',case_id=cfg['case_ids'][0]))
+            new=copy.deepcopy(cfg);new['code_commit']='2'*40
+            with self.assertRaisesRegex(ValueError,'pause_resolution'):batch.amend_configuration(new,authorize(new))
+            auth=authorize(new);auth['resolved_batch_pause_sha256']=m.c.sha(pause)
+            revised=batch.amend_configuration(new,auth)
+            self.assertEqual(revised.resolved_batch_pause_sha256,m.c.sha(pause))
+
+    def test_old_batch_object_cannot_start_after_a_configuration_revision(self):
+        import copy
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root);new=copy.deepcopy(cfg);new['code_commit']='2'*40
+            batch.amend_configuration(new,authorize(new));(batch.root/'STOP').unlink()
+            runtime=Mock(simulation=False)
+            with self.assertRaisesRegex(ValueError,'stale_configuration_revision'):batch.run(runtime,authorization=authorize(cfg))
+            runtime.perform.assert_not_called();runtime.before_start.assert_not_called()
+
+    def test_environment_error_pauses_next_case_even_without_a_model_call(self):
+        from types import SimpleNamespace
+        from tools.evident_eval import website_r1_vm as vm
+        runtime=object.__new__(vm.Runtime);runtime.config={};runtime.driver=SimpleNamespace()
+        request=dict(task_id='fixture-task',case_id='a',round=1)
+        row=dict(status='agent_error',result=dict(model_status='environment_error',stop_reason='ValueError'))
+        from tools.evident_eval.case_batch_vm import VMRuntime
+        with patch.object(VMRuntime,'_ledger',return_value=[]):value=runtime.convert(request,row)
+        self.assertEqual(value['batch_pause_reason'],'Agent_environment_error')
+        self.assertEqual(value['model_request_states'],[])
+
     def test_completed_subset_can_be_packed_while_other_R1_cases_are_unstarted(self):
         from types import SimpleNamespace
         m=importlib.import_module('tools.evident_eval.website_r1')
