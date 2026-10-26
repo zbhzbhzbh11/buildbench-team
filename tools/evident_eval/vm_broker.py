@@ -50,12 +50,16 @@ class HostBroker:
                  expires_at, candidate_hash, live_account=None, transport=None):
         self.config = copy.deepcopy(config)
         self.binding = copy.deepcopy(binding)
+        expected_package=PACKAGE_SHA
+        if config.get('experiment_mode')=='website_r1':
+            from .website_r1_agent import validate as validate_agent
+            validate_agent(config);expected_package=config['package_sha256']
         if (not isinstance(binding, dict) or set(binding) != {
                 'session_id', 'config_sha256', 'package_sha256', 'case_id', 'round'}
                 or not re.fullmatch('[0-9a-f]{32}', str(binding.get('session_id', '')))
                 or binding.get('config_sha256') != authority.bound_config_sha256(config)
                 or binding.get('package_sha256') != config.get('package_sha256')
-                or binding.get('package_sha256') != PACKAGE_SHA
+                or binding.get('package_sha256') != expected_package
                 or not re.fullmatch('[0-9a-f]{64}', str(binding.get('package_sha256', '')))
                 or not isinstance(binding.get('case_id'), str) or not binding['case_id']
                 or (config.get('case_ids') is not None and binding['case_id'] not in config['case_ids'])
@@ -165,6 +169,9 @@ class HostBroker:
         end = pricing.get('valid_until') or pricing.get('valid_until_utc')
         if end is not None and current >= authority._date(end, 'provider_pricing'):
             raise ValueError('broker_frozen_pricing_expired')
+        if self.config.get('experiment_mode')=='website_r1':
+            from .model_time_gate import require_request_start
+            require_request_start(self.config,now=current)
 
     def health(self):
         self._admit()
@@ -271,6 +278,7 @@ class HostBroker:
                 raise ValueError('broker_request_underreserved')
             # Revalidate current authority/account before the one actual HTTP attempt.
             self.ledger.authorize_reserved(row['ticket'])
+            self._admit()  # A slow account observation can cross a billing boundary.
             row.update(status='sending', request_sha256=digest,
                        http_attempt_id=hashlib.sha256((row['ticket']+':1').encode()).hexdigest()[:32],
                        sending_at=authority._utcnow().isoformat(), computed_reservation_cny=str(reservation))

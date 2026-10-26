@@ -62,6 +62,7 @@ class ModelTimeGateTests(unittest.TestCase):
     def test_peak_permission_is_bounded_by_experiment_budget_time_and_hash(self):
         with tempfile.TemporaryDirectory() as folder:
             cfg=config();path=Path(folder)/'human-peak-permission.json'
+            cfg['pricing']=dict(uncached_input_cny_per_m=2,cached_input_cny_per_m=0.04,output_cny_per_m=8)
             receipt=dict(schema='buildbench-model-peak-authorization-v1',experiment_id='formal200',
                 explicit_human_authorization=True,scope='R1_model_requests',
                 valid_from='2026-10-26T09:00:00+08:00',valid_until='2026-10-26T12:00:00+08:00',
@@ -78,6 +79,18 @@ class ModelTimeGateTests(unittest.TestCase):
                 bad=copy.deepcopy(receipt);bad[key]=value;save(bad)
                 self.assertFalse(gate.case_start(cfg,now=stamp('2026-10-26T10:00:00'))['allowed'])
             save(receipt);path.write_text('{}',encoding='utf-8')
+            self.assertFalse(gate.request_start(cfg,now=stamp('2026-10-26T10:00:00'))['allowed'])
+
+    def test_peak_permission_cannot_keep_lower_offpeak_reservation_rates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cfg=config();path=Path(folder)/'permission.json'
+            value=dict(schema='buildbench-model-peak-authorization-v1',experiment_id='formal200',
+                explicit_human_authorization=True,scope='R1_model_requests',
+                valid_from='2026-10-26T09:00:00+08:00',valid_until='2026-10-26T12:00:00+08:00',
+                max_additional_cny=60,authorization_text='Specific peak permission.')
+            path.write_text(json.dumps(value),encoding='utf-8')
+            cfg['model_time_gate']['peak_authorization']=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+            cfg['pricing']=dict(uncached_input_cny_per_m=1,cached_input_cny_per_m=0.02,output_cny_per_m=4)
             self.assertFalse(gate.request_start(cfg,now=stamp('2026-10-26T10:00:00'))['allowed'])
 
     def test_require_functions_raise_a_distinct_nonfailure_wait(self):

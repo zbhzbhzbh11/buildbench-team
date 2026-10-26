@@ -207,6 +207,12 @@ class Executor:
         vm = config['vm_runner']
         need(value['vm_uuid'] == vm['expected_vm_uuid'] and value['engine_id'] == vm['expected_engine_id'],
              'guest_vm_identity_changed')
+        if config.get('experiment_mode')=='website_r1':
+            import platform
+            environment=config['website_agent_environment'];python=Path(sys.executable).resolve()
+            need(str(python)==environment['python_path'] and sha(python)==environment['python_sha256']
+                and sys.version==environment['python_version'] and platform.machine()==environment['machine'],
+                'website_R1_frozen_Agent_environment_changed')
         return value
 
     def broker(self, config, token, case, seconds):
@@ -214,6 +220,9 @@ class Executor:
         return from_config(config, token, case, seconds).health
 
     def prepare(self, request, job, config):
+        if config.get('experiment_mode')=='website_r1':
+            from tools.evident_eval.website_r1_guest import prepare_agent_workspace
+            return prepare_agent_workspace(request,job,config)
         from tools.evident_eval import platform_rounds as platform, local_rounds as local
         previous = request.get('previous', {})
         rows = previous.get('rows', [])

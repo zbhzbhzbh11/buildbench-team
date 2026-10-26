@@ -19,16 +19,29 @@ TERMINAL={'candidate_saved','unchanged','delivery_failed','timeout','agent_error
 
 
 def require_start(config,authorization):
-    c.need(config.get('schema')==SCHEMA and config.get('mode')=='website_r1'
+    from .vm_authority import _money
+    c.need(config.get('schema')==SCHEMA and config.get('experiment_mode',config.get('mode'))=='website_r1'
         and config.get('execution_enabled') is True and isinstance(authorization,dict)
         and authorization.get('explicit_human_start') is True,'website_R1_not_authorized')
-    c.need(authorization.get('config_sha256')==c.digest(config) and authorization.get('budget_cny')==config.get('batch_budget_cny')
-        and isinstance(config.get('batch_budget_cny'),(int,float)) and config['batch_budget_cny']>0
-        and config['batch_budget_cny']<=config['shared_remaining_observed_cny'],'website_R1_budget_not_authorized')
+    c.need(authorization.get('config_sha256')==c.digest(config)
+        and _money(authorization.get('budget_cny'))==_money(config.get('batch_budget_cny'))>0
+        and _money(config['batch_budget_cny'])<=_money(config['shared_remaining_observed_cny']),'website_R1_budget_not_authorized')
     c.need(config.get('max_rounds')==1 and config.get('agent_total_seconds')==1200
         and config.get('automatic_feedback_rounds') is False and config.get('local_build_enabled') is False
         and config.get('website_upload_enabled') is False,'website_R1_contract_changed')
     c.need(len(config['case_ids'])==200 and len(set(config['case_ids']))==200,'website_R1_fixed_200_required')
+    blocked=config.get('input_blocked_case_ids',[])
+    c.need(isinstance(blocked,list) and len(set(blocked))==len(blocked)
+        and set(blocked)<=set(config['case_ids']),'website_R1_input_blocked_set_invalid')
+    inputs=config.get('website_r1_frozen_inputs')
+    if inputs is not None:
+        c.need(isinstance(inputs,dict) and set(inputs)==set(config['case_ids'])
+            and all(isinstance(item,dict) and type(item.get('ready')) is bool for item in inputs.values()),
+            'website_R1_frozen_input_readiness_required')
+        derived=[cid for cid in config['case_ids'] if inputs[cid]['ready'] is False]
+        c.need('input_blocked_case_ids' not in config or set(blocked)==set(derived),'website_R1_input_blocked_set_mismatch')
+        blocked=derived
+    c.need(not blocked or authorization.get('allow_partial_inputs') is True,'website_R1_partial_input_scope_not_authorized')
 
 
 class R1Batch:
@@ -82,16 +95,25 @@ class R1Batch:
             c.need(c.read(final/'manifest.json')==manifest,'R1_final_archive_binding_changed')
             for item in files:c.need(c.sha(final/item['relative'])==item['sha256'],'R1_final_archive_bytes_changed')
             row['candidate_archive']=b.ref(final/'manifest.json')
-        row.update(delivery_status=result['delivery_status'],actual_Agent_executed=not self.freeze['simulation'],
+        row.update(delivery_status=result['delivery_status'],actual_Agent_executed=False if self.freeze['simulation'] else result.get('actual_Agent_executed'),
             receipt=b.ref(folder/'receipt.json'),model_request_states=result.get('model_request_states',[]))
         save(folder/'state.json',row)
-    def run(self,runtime):
+    def run(self,runtime,*,authorization=None):
         c.need(c.sha(self.root/'freeze.json')==self.sha,'R1_freeze_changed')
         c.need(bool(getattr(runtime,'simulation',False))==self.freeze['simulation'],'simulation_runtime_mismatch')
+        if not self.freeze['simulation']:require_start(self.freeze['config'],authorization)
         with host_lock(self.root/'writer.lock'):
             for cid in self.freeze['case_ids']:
                 row=self.state(cid);folder=self.path(cid)
                 if row['delivery_status'] in TERMINAL:continue
+                stop_paths=[self.root/'STOP']
+                execution=(self.freeze.get('config') or {}).get('website_execution_directory')
+                if execution:stop_paths.append(Path(execution)/'STOP')
+                if any(path.exists() for path in stop_paths):
+                    if not self.freeze['simulation'] and not row.get('task'):
+                        row.update(delivery_status='manual_stop',actual_Agent_executed=False)
+                        save(folder/'state.json',row)
+                    break
                 if row.get('task'):
                     request=c.read(folder/'intent.json');observed=runtime.observe(request,folder)
                     if observed.get('state') in ('running','unknown'):
@@ -99,6 +121,18 @@ class R1Batch:
                     c.need(observed.get('state')=='completed','saved_intent_must_not_be_restarted')
                     result=observed['result']
                 else:
+                    if not self.freeze['simulation']:
+                        from .model_time_gate import require_case_start,ModelTimeWait
+                        try:
+                            require_case_start(self.freeze['config'])
+                            before=getattr(runtime,'before_start',None)
+                            if before is not None:before(cid)
+                        except ModelTimeWait as error:
+                            row.update(delivery_status='waiting_offpeak',time_gate=error.decision,actual_Agent_executed=False)
+                            save(folder/'state.json',row);break
+                        except ValueError as error:
+                            row.update(delivery_status='pre_start_blocked',reason=str(error),actual_Agent_executed=False)
+                            save(folder/'state.json',row);break
                     request=dict(schema='buildbench-website-r1-task-v1',task_id=uuid.uuid4().hex,case_id=cid,round=1,
                         freeze_sha256=self.sha,agent_total_seconds=1200,local_build_enabled=False,
                         historical_fallback_allowed=False,simulation=self.freeze['simulation'])
@@ -113,23 +147,77 @@ class R1Batch:
                     row.update(delivery_status='runner_blocked',reason=str(error));save(folder/'state.json',row)
         return self.export()
     def export(self):
+        executed=[self.state(cid)['actual_Agent_executed'] for cid in self.freeze['case_ids']]
+        actual=True if any(item is True for item in executed) else None if any(item is None for item in executed) else False
         return dict(schema='buildbench-website-r1-export-v1',experiment_kind='simulation' if self.freeze['simulation'] else 'website_r1',
             run_id=self.freeze['run_id'],freeze_sha256=self.sha,fixed_case_ids=self.freeze['case_ids'],
-            fixed_denominator=len(self.freeze['case_ids']),max_rounds=1,actual_Agent_executed=any(self.state(cid)['actual_Agent_executed'] for cid in self.freeze['case_ids']),
+            fixed_denominator=len(self.freeze['case_ids']),max_rounds=1,actual_Agent_executed=actual,
             cases=[self.state(cid) for cid in self.freeze['case_ids']],semantics='execution_facts_only_no_scores')
+
+    def compat_export(self):
+        value=self.export();cases=[]
+        statuses=dict(candidate_saved='ready',not_started='ready',delivery_failed='no_legal_delivery',
+            waiting_offpeak='ready',manual_stop='ready',pre_start_blocked='runner_blocked',
+            timeout='agent_error',input_blocked='runner_blocked',unknown='undetermined',policy_rejected='policy_rejected',
+            unchanged='unchanged',agent_error='agent_error',runner_blocked='runner_blocked',running='running')
+        for row in value['cases']:
+            rounds=[]
+            if row['task'] is not None:
+                request=c.read(self.path(row['case_id'])/'intent.json')
+                receipt=c.read(row['receipt']['path']) if row.get('receipt') else {}
+                rounds=[dict(round=1,agent=dict(request=request,receipt=row.get('receipt')),
+                    candidate=receipt.get('candidate',dict(available=False)),builds=[])]
+            cases.append(dict(schema='buildbench-case-state-v1',case_id=row['case_id'],freeze_sha256=self.sha,
+                state=statuses[row['delivery_status']],configuration_status='configuration_checked',
+                rounds=rounds,
+                delivery_status=row['delivery_status'],local_result=row['local_result'],website_status=row['website_status'],
+                actual_Agent_executed=row['actual_Agent_executed'],candidate_archive=row.get('candidate_archive')))
+        return dict(schema='buildbench-runner-export-v1',run_id=value['run_id'],freeze_sha256=self.sha,
+            fixed_case_ids=value['fixed_case_ids'],experiment_kind=value['experiment_kind'],agent_executed=value['actual_Agent_executed'],
+            cases=cases,semantics='execution_facts_and_diagnostics_only',website_submission='not_started',
+            source_protocol='buildbench-website-r1-export-v1',max_rounds=1)
+
+
+def make_website_bundle(batch,case_ids,target,*,suite_id):
+    """Offline packaging only. No upload or substitute-original path exists."""
+    from .source import make_bundle
+    c.need(batch.freeze['simulation'] is False,'simulation_is_not_a_submission_candidate')
+    c.need(all(batch.state(cid)['delivery_status'] in TERMINAL|{'runner_blocked'} for cid in batch.freeze['case_ids']),
+        'R1_phase_not_finished_or_explicitly_blocked')
+    c.need(case_ids and len(set(case_ids))==len(case_ids),'unique_submission_subset_required')
+    exports=[]
+    for cid in case_ids:
+        row=batch.state(cid);c.need(row['delivery_status']=='candidate_saved','this_R1_candidate_required')
+        manifest=c.read(c.plain(row['candidate_archive']['path']));candidate=manifest['candidate']
+        c.need(candidate['origin']=='this_R1' and candidate['net_modified'] is True and candidate['case_id']==cid,
+            'original_or_historical_fallback_forbidden')
+        receipt=c.read(row['receipt']['path']);c.need(receipt['candidate']==candidate,'R1_candidate_receipt_changed')
+        audit=candidate['delivery'];c.need(audit['status']=='verified' and audit.get('source_origin')!='original','verified_R1_source_delivery_required')
+        dsc=Path(audit['dsc']);c.need(c.sha(dsc)==audit['dsc_sha256'],'R1_DSC_changed_before_packaging')
+        for item in audit['source_files']:
+            path=c.plain(dsc.parent/item['name']);c.need(path.stat().st_size==item['bytes'] and c.sha(path)==item['sha256'],'R1_DSC_attachment_changed')
+        exports.append((cid,audit))
+    return make_bundle(exports,target,suite_id=suite_id)
 
 
 class SimulatedRuntime:
     simulation=True
     def __init__(self,directory,outcomes=None):
         self.root=Path(directory);self.root.mkdir(parents=True,exist_ok=True);self.calls=[];self.outcomes=outcomes or {};self.records={}
-        save(self.root/'temporary-ledger.json',dict(schema='isolated-simulation-ledger-v1',records=[],production=False))
+        path=self.root/'temporary-ledger.json'
+        if path.exists():c.need(c.read(path).get('schema')=='isolated-simulation-ledger-v1','simulation_ledger_schema_changed')
+        else:save(path,dict(schema='isolated-simulation-ledger-v1',records=[],production=False))
     def observe(self,request,directory):
         path=self.root/request['task_id']/'result.json'
         return dict(state='completed',result=c.read(path)) if path.exists() else dict(state='unknown')
     def perform(self,request,directory):
         self.calls.append(request['case_id']);folder=self.root/request['task_id'];folder.mkdir()
         status=self.outcomes.get(request['case_id'],'candidate_saved')
+        path=self.root/'temporary-ledger.json';ledger=c.read(path)
+        c.need(not any(row['id']==request['task_id'] for row in ledger['records']),'simulated_model_request_already_exists')
+        ledger['records'].append(dict(id=request['task_id'],case_id=request['case_id'],status='simulated_settled',
+            model='isolated_deterministic_fixture',actual_paid_requests=0,actual_cost_cny=0))
+        save(path,ledger)
         result=dict(schema='buildbench-r1-simulated-receipt-v1',task_id=request['task_id'],case_id=request['case_id'],round=1,
             binding=c.digest(request),state='completed',delivery_status=status,model_request_states=['simulated_settled'])
         if status=='candidate_saved':
@@ -144,9 +232,9 @@ def main():
     item=sub.add_parser('run');item.add_argument('directory');item.add_argument('--authorization',required=True)
     args=parser.parse_args();batch=R1Batch(args.directory)
     if args.action=='run':
-        require_start(batch.freeze['config'],c.read(args.authorization))
+        authorization=c.read(args.authorization);require_start(batch.freeze['config'],authorization)
         from .website_r1_vm import Runtime
-        value=batch.run(Runtime(args.directory,batch.freeze['config']))
+        value=batch.run(Runtime(args.directory,batch.freeze['config']),authorization=authorization)
     else:value=batch.export()
     print(json.dumps(value,ensure_ascii=False))
 

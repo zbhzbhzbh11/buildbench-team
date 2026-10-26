@@ -22,7 +22,8 @@ MODULES = (
     'test_build_diagnosis','test_case_catalog','test_case_batch','test_catalog_vm_routes',
     'test_case_batch_vm','test_batch_revalidation','test_history_replay','test_material_catalog_import','test_catalog_freeze','test_catalog_worker','test_case_acceptance','test_case_acceptance_vm','test_coverage_handoff','test_runner_material_batch','test_catalog_emulator','test_source_precheck',
     'test_vm_account','test_vm_broker','test_vm_broker_client','test_vm_credential',
-    'test_vm_resume','test_vm_resume_driver','test_vm_precheck_recovery','test_build_interruption')
+    'test_vm_resume','test_vm_resume_driver','test_vm_precheck_recovery','test_build_interruption','test_website_r1',
+    'test_model_time_gate','test_website_r1_agent','test_r1_prestart_gates','test_r1_broker_gates')
 
 # These legacy integration tests intentionally open a real local TCP server.
 # The free regression keeps a stricter all-network ban. In-memory RPC and all

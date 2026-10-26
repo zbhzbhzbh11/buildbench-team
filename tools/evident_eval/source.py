@@ -49,8 +49,14 @@ def prepare_case(archive,case,root,*,website_r1=False):
             original=root/'input/original-initial-build.log'
             with z.open(base+case['paths']['target_failure_log']) as stream,original.open('xb') as output:
                 shutil.copyfileobj(stream,output,length=1048576)
-            record=prepare_log(original,root/'input/initial-build.log')
+            member=base+case['paths']['target_failure_log']
+            record=prepare_log(original,root/'input/initial-build.log',full_entry=str(archive)+'!'+member)
+            record['original'].pop('path')
+            record['original'].update(archive_path=str(archive),archive_sha256=sha(archive),archive_member=member)
             save(root/'input/log-input.json',record)
+            # Only the new decompressed scratch copy is removed. The immutable
+            # archive retains the complete member, whose own SHA is above.
+            original.unlink()
         else:(root/'input/initial-build.log').write_bytes(z.read(base+case['paths']['target_failure_log']))
     save(root/'input/case.json',case);dscs=list(source.glob('*.dsc'))
     if len(dscs)!=1:raise ValueError('expected_one_dsc')

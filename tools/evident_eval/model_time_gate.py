@@ -25,6 +25,10 @@ def _stamp(value):
     return stamp.astimezone(SHANGHAI)
 
 
+def _utcnow():
+    return dt.datetime.now(dt.timezone.utc)
+
+
 def _peak_permission(config,gate,point,end):
     reference=gate.get('peak_authorization')
     if not isinstance(reference,dict):return False
@@ -35,6 +39,9 @@ def _peak_permission(config,gate,point,end):
         if hashlib.sha256(raw).hexdigest()!=reference['sha256']:return False
         permission=json.loads(raw.decode('utf-8-sig'))
         amount=float(permission['max_additional_cny']);budget=float(config['batch_budget_cny'])
+        pricing=config.get('pricing',{})
+        peak_rates=all(float(pricing.get(key,0))==rate for key,rate in (
+            ('uncached_input_cny_per_m',2),('cached_input_cny_per_m',0.04),('output_cny_per_m',8)))
         start,expiry=_stamp(permission['valid_from']),_stamp(permission['valid_until'])
         return bool(permission.get('schema')=='buildbench-model-peak-authorization-v1'
             and permission.get('explicit_human_authorization') is True
@@ -43,6 +50,7 @@ def _peak_permission(config,gate,point,end):
             and permission.get('experiment_id')==config['experiment_id']
             and isinstance(permission.get('authorization_text'),str) and permission['authorization_text'].strip()
             and type(permission['max_additional_cny']) in (int,float)
+            and type(config.get('batch_budget_cny')) in (int,float) and peak_rates
             and math.isfinite(amount) and math.isfinite(budget) and 0<budget<=amount
             and start<=point<expiry and end<=expiry)
     except (KeyError,TypeError,ValueError,OSError):return False
@@ -69,7 +77,7 @@ def _decision(config,now,horizon,phase):
             raise ValueError('invalid_gate_contract')
         if not isinstance(calendar,dict) or not calendar.get('source_url'):
             raise ValueError('calendar_source_required')
-        now=now or dt.datetime.now(dt.timezone.utc)
+        now=now or _utcnow()
         if now.tzinfo is None:raise ValueError('timezone_required')
         now=now.astimezone(SHANGHAI)
         end=now+dt.timedelta(seconds=horizon+margin if phase=='case' else 0)

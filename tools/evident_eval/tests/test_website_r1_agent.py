@@ -50,5 +50,15 @@ class WebsiteR1AgentTests(unittest.TestCase):
         cfg=self.selected();cfg['package_sha256']='bb92943048e15e7272d0eb4b28b8ad43b5622d0851cf100bf9ff3540b815dcd6'
         self.assertEqual(identity.validate(cfg)['zip_bytes'],2203232)
 
+    def test_excerpt_cannot_masquerade_as_exact_original_log_access(self):
+        binding=dict(ready=True,initial_log_delivery='excerpt',initial_log_sha256='a'*64,agent_log_sha256='b'*64)
+        with self.assertRaisesRegex(ValueError,'original_log_tool_access'):
+            identity.validate_input_log(binding)
+        binding.update(initial_log_delivery='original_bytes',agent_log_sha256='a'*64)
+        self.assertTrue(identity.validate_input_log(binding))
+
+    def test_known_log_block_is_kept_as_an_unrun_case(self):
+        self.assertFalse(identity.validate_input_log(dict(ready=False,blocking_reason='selected_Agent_original_log_tool_access_missing')))
+
 
 if __name__=='__main__':unittest.main()

@@ -761,7 +761,8 @@ class HostLedger:
         if self.batch is not None:
             if (self.batch.get('schema') != 'evident-model-batch-budget-v1'
                     or not re.fullmatch('[0-9a-f]{64}',str(self.batch.get('id','')))
-                    or _money(self.batch.get('limit_cny')) != D(5)):
+                    or (_money(self.batch.get('limit_cny')) != D(5) if config.get('experiment_mode')!='website_r1' else
+                        not (D(0)<_money(self.batch.get('limit_cny'))==_money(config.get('batch_budget_cny'))<=D(200)))):
                 raise ValueError('batch_budget_freeze_invalid')
 
     def _refresh(self):

@@ -34,3 +34,18 @@ def freeze_fields(template):
         package_sha256=template['package_sha256'],agent_package=str(Path(template['agent_package']).absolute()),
         hosted_smoke_receipt=template.get('hosted_smoke_receipt'),
         hosted_smoke_receipt_sha256=template.get('hosted_smoke_receipt_sha256'))
+
+
+def validate_input_log(binding):
+    """The selected unchanged Agent's exact read_log reads its initial log file.
+
+    An archive URI in an excerpt header is an archive for humans, not a log-tool
+    capability. Do not quietly replace that contract or change the Agent.
+    """
+    if binding.get('ready') is False and binding.get('blocking_reason'):return False
+    if (binding.get('initial_log_delivery')!='original_bytes'
+            or binding.get('agent_log_sha256')!=binding.get('initial_log_sha256')
+            or not isinstance(binding.get('initial_log_sha256'),str)
+            or len(binding['initial_log_sha256'])!=64):
+        raise ValueError('website_R1_selected_Agent_original_log_tool_access_missing')
+    return True

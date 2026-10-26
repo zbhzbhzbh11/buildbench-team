@@ -114,6 +114,9 @@ def _inventory(items):
 
 
 def validate_config(config):
+    if config.get('experiment_mode')=='website_r1':
+        from .website_r1_vm import validate_config as validate_website_r1
+        return validate_website_r1(config)
     if 'vm_case_catalog' in config:
         from .case_catalog import validate_vm_config
         return validate_vm_config(config)

@@ -22,10 +22,13 @@ def prepare_agent_workspace(request,job,config):
     digest=lambda value:hashlib.sha256(arc.encoded(value)).hexdigest()
     original=digest(inventory(workspace/'original-source'))
     external=dict(number=1,max_rounds=1,case_id=case['case_id'],original_hash=original,
-        round_start_hash=digest(inventory(workspace/'work/repo')),history=[],
+        round_start_hash=digest(inventory(workspace/'work/repo')),history=[],feedback_source='local_development',
         log_sha256=sha(workspace/'input/initial-build.log'))
     save(workspace/'input/external-history.json',external)
     save(workspace/'input/case.json',{**case,'external_round':external})
+    binding=config['website_r1_frozen_inputs'][case['case_id']]
+    w.need(original==binding['tree_sha256'] and json.loads((workspace/'input/log-input.json').read_bytes())['original']['sha256']==binding['initial_log_sha256'],
+        'website_R1_original_tree_or_log_mismatch')
     return external
 
 
