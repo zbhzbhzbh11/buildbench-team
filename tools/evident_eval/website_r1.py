@@ -30,6 +30,9 @@ def _revision_stable(config):
         value.get('controlled_runtime',{}).pop(key,None)
     for key in ('refreeze_path','refreeze_sha256','account_evidence_path','account_evidence_sha256'):
         value.get('vm_authority',{}).pop(key,None)
+    # A fresh read may observe a new disk timestamp while the configured key,
+    # account hashes, profile, path, size and permission modes stay identical.
+    value.get('vm_authority',{}).get('credential_metadata',{}).pop('vhdx_mtime_ns',None)
     return value
 
 

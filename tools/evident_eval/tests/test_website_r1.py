@@ -179,7 +179,9 @@ class SerialR1(unittest.TestCase):
             vm_batch_budget=dict(id='e'*64,limit_cny=100),provider={'model':'fixture'},ledger_path='same-ledger',
             website_execution_directory='old-session',pricing=dict(output_cny_per_m=4,valid_until='old'),
             controlled_runtime=dict(delivery_policy='after_delivery',authorization_baseline='old'),
-            vm_authority=dict(account_identity_sha256='f'*64,credential_identity_sha256='1'*64,refreeze_path='old'))
+            vm_authority=dict(account_identity_sha256='f'*64,credential_identity_sha256='1'*64,refreeze_path='old',
+                credential_metadata=dict(vhdx_mtime_ns=1,vhdx_bytes=123,configured_profile='same-profile',
+                    account_identity_sha256='f'*64,credential_identity_sha256='1'*64)))
         batch=m.R1Batch.create(Path(root)/'batch',ids,config=cfg);(batch.root/'STOP').write_text('owned pause')
         def authorize(config):return dict(explicit_human_start=True,config_sha256=c.digest(config),budget_cny=100,
             scope='runner_or_price_admission_only',reason='fix Runner input contract; same Agent and no repeats')
@@ -201,6 +203,20 @@ class SerialR1(unittest.TestCase):
             self.assertEqual(revised.sha,batch.sha);self.assertEqual(revised.freeze['config'],new)
             self.assertEqual(m.R1Batch(batch.root).freeze['config'],new)
             self.assertEqual(revised.state(cfg['case_ids'][1])['delivery_status'],'not_started')
+
+    def test_observed_disk_timestamp_can_refresh_without_changing_credential_identity(self):
+        import copy
+        with tempfile.TemporaryDirectory() as root:
+            m,batch,cfg,authorize=self.revision_fixture(root)
+            for key,value in [('credential_identity_sha256','9'*64),('account_identity_sha256','8'*64),
+                    ('configured_profile','different-profile'),('vhdx_bytes',999)]:
+                bad=copy.deepcopy(cfg);bad['vm_authority']['credential_metadata'][key]=value
+                with self.subTest(key=key),self.assertRaisesRegex(ValueError,'changes_fixed_experiment'):
+                    batch.amend_configuration(bad,authorize(bad))
+            new=copy.deepcopy(cfg);new['code_commit']='2'*40
+            new['vm_authority']['credential_metadata']['vhdx_mtime_ns']=2
+            revised=batch.amend_configuration(new,authorize(new))
+            self.assertEqual(revised.freeze['config']['vm_authority']['credential_metadata']['vhdx_mtime_ns'],2)
 
     def test_config_revision_rejects_strategy_budget_or_case_changes(self):
         import copy
