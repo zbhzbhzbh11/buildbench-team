@@ -1,0 +1,41 @@
+{
+  "schema": "uhub-postflight-only-change-proof-v1",
+  "old_path": "D:\\\u7ade\u8d5b\\build-bench\\\u6d4b\u8bd5\u7ed3\u679c\\riscv-uhub-runner-20261025T133300Z\\inputs\\vm_riscv_uhub-original-362bda69.py",
+  "old_sha256": "362bda6942d5d694d520eb8c9ef3ade415d3e010c21603fb41f7586c3e8ee3c6",
+  "new_path": "D:\\\u7ade\u8d5b\\build-bench\\tmp\\riscv-uhub-runner-20261025T133300Z\\tools\\evident_eval\\vm_riscv_uhub.py",
+  "new_sha256": "11eba0209729ec67af9181a06718ec9b3bfc9a45d6e641dc994374143085eb3d",
+  "changed_existing_symbols": [
+    "NativeRuntime.cleanup"
+  ],
+  "added_symbols": [
+    "NativeRuntime.verify_absence",
+    "reconcile_original_postflight",
+    "verify_original_postflight"
+  ],
+  "unchanged_existing_symbols": [
+    "BuildProcesses.__getattr__",
+    "BuildProcesses.__init__",
+    "BuildProcesses.run",
+    "Controller.__init__",
+    "Controller.do_build",
+    "NativeRuntime.__init__",
+    "NativeRuntime.capture",
+    "NativeRuntime.run",
+    "adapt_build_command",
+    "claim_once",
+    "classify_result",
+    "load_backend",
+    "main",
+    "native_run",
+    "need",
+    "plain",
+    "read",
+    "ref",
+    "verify_backend",
+    "verify_config",
+    "verify_image",
+    "verify_packages",
+    "verify_source"
+  ],
+  "builds_executed": 0
+}

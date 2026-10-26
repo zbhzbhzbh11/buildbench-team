@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:buildbench:runner-case-policy:1",
+  "type": "object",
+  "required": ["schema", "allowed_roots", "case_bindings"],
+  "properties": {
+    "schema": {"const": "buildbench-case-policy-v1"},
+    "allowed_roots": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "case_bindings": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+  },
+  "description": "Separately reviewed operator allowlist. Each value is SHA256 of canonical UTF-8 JSON for one complete Case entry (sorted keys, compact separators, no NaN). Never derive approval automatically from an untrusted material catalog."
+}

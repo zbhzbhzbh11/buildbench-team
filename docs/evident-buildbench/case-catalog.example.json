@@ -1,0 +1,37 @@
+{
+  "schema": "buildbench-case-catalog-v1",
+  "catalog_id": "example-only-not-executable",
+  "cases": [{
+    "case_id": "example-arm64-case",
+    "source": {"path": "D:/isolated/materials/public-cases.zip", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+    "manifest": {"path": "D:/isolated/materials/manifest.json", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+    "dependencies": {"path": "D:/isolated/materials/dependency-index.json", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+    "original_tree_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "allowed_paths": ["debian/", "src/"],
+    "build": {
+      "type": "vm-script-case-v1",
+      "script": {"path": "D:/isolated/materials/run.sh", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+      "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image_platform": "linux/arm64",
+      "architecture": "aarch64",
+      "cpu": {"mode": "qemu", "model": "max", "qemu_sha256": "0000000000000000000000000000000000000000000000000000000000000000", "handler_path": "/proc/sys/fs/binfmt_misc/qemu-aarch64", "handler_sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+      "jobs": 2,
+      "timeout_seconds": 3600,
+      "outer_timeout_seconds": 4200,
+      "parameters": [],
+      "expected_artifacts": {"binary": ["example_*_arm64.deb"]},
+      "vm_route": {
+        "kind": "catalog-case", "root": "/opt/buildbench-local/example-not-qualified", "case_relative": "cases/example-arm64-case",
+        "script": "/opt/buildbench-local/example-not-qualified/run.sh", "script_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "image_platform": "linux/arm64", "image_tag": null,
+        "target_architecture": "aarch64", "jobs": 2, "inner_timeout_seconds": 3600, "outer_timeout_seconds": 4200,
+        "global_lock": "/opt/buildbench-results/source-build-validation-20261023T153915Z/.serial-experiment.lock",
+        "source_return_mode": "posix_archive_v1", "qemu_binary": "/usr/bin/qemu-aarch64-static",
+        "cpu": {"mode": "qemu", "model": "max", "qemu_sha256": "0000000000000000000000000000000000000000000000000000000000000000", "handler_path": "/proc/sys/fs/binfmt_misc/qemu-aarch64", "handler_sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+        "parameters": [], "expected_artifacts": {"binary": ["example_*_arm64.deb"]},
+        "frozen_files": [{"path": "run.sh", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+        "case_inventory": [{"path": "manifest.json", "bytes": 0, "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}]
+      }
+    }
+  }]
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:buildbench:runner-case-catalog:1",
+  "title": "Runner Case catalog v1 (configuration, never execution authorization)",
+  "type": "object",
+  "required": ["schema", "catalog_id", "cases"],
+  "properties": {
+    "schema": {"const": "buildbench-case-catalog-v1"},
+    "catalog_id": {"type": "string", "minLength": 1},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ref": {
+      "type": "object", "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "cpu": {
+      "type": "object", "required": ["mode", "model"],
+      "properties": {
+        "mode": {"enum": ["native", "qemu"]},
+        "model": {"type": ["string", "null"]},
+        "qemu_sha256": {"$ref": "#/$defs/sha256"},
+        "handler_path": {"type": "string"},
+        "handler_sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {"if": {"properties": {"mode": {"const": "qemu"}}}, "then": {"required": ["qemu_sha256"], "properties": {"model": {"type": "string", "minLength": 1}}}},
+        {"if": {"properties": {"mode": {"const": "native"}}}, "then": {"properties": {"model": {"type": "null"}}}}
+      ]
+    },
+    "build": {
+      "type": "object",
+      "required": ["type", "script", "image_id", "image_platform", "architecture", "cpu", "jobs", "timeout_seconds", "outer_timeout_seconds", "parameters", "expected_artifacts"],
+      "properties": {
+        "type": {"enum": ["vm-script-single-v1", "vm-script-case-v1", "riscv-uhub-v1"]},
+        "script": {"$ref": "#/$defs/ref"},
+        "image_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "image_platform": {"enum": ["linux/arm64", "linux/amd64", "linux/riscv64"]},
+        "architecture": {"enum": ["aarch64", "x86_64", "riscv64"]},
+        "cpu": {"$ref": "#/$defs/cpu"},
+        "jobs": {"type": "integer", "minimum": 1},
+        "timeout_seconds": {"type": "integer", "minimum": 1},
+        "outer_timeout_seconds": {"type": "integer", "minimum": 1},
+        "parameters": {"type": "array", "items": {"type": "string"}},
+        "expected_artifacts": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
+        "vm_route": {"type": "object", "description": "Reviewed exact guest root, script, CPU, frozen files, Case inventory and native proof. Required for VM execution, not supplied or inferred by material import."}
+      }
+    },
+    "case": {
+      "type": "object", "required": ["case_id", "source", "manifest", "dependencies", "original_tree_sha256", "allowed_paths", "build"],
+      "properties": {
+        "case_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$"},
+        "source": {"$ref": "#/$defs/ref"},
+        "manifest": {"$ref": "#/$defs/ref"},
+        "dependencies": {"$ref": "#/$defs/ref"},
+        "original_tree_sha256": {"$ref": "#/$defs/sha256"},
+        "allowed_paths": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "materials": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+        "build": {"$ref": "#/$defs/build"}
+      }
+    }
+  }
+}
