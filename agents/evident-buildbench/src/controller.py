@@ -131,11 +131,11 @@ class AutoRepairClient:
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
         if self.knowledge_enabled:
             prompt+='\n'+pathlib.Path(__file__).with_name('knowledge_prompt.txt').read_text(encoding='utf-8')
-        if self.delivery_policy=='after_delivery':
-            prompt=prompt.replace('In synchronous-feedback development mode, check_build_result invokes the configured external builder with this exact candidate hash when available; otherwise it returns unverified. Failed candidates and new full log references are retained for the next attempt. In competition mode no complete local build is available; keep build status unverified and finish honestly. Never claim success without fresh validated artifacts. There is one repair loop; the host executes and reports feedback without diagnosing or writing patches.',
-                'In this round check_build_result always returns unverified. Acceptance happens after delivery: the platform builds and validates the candidate after this Agent exits. Implement a minimal candidate when the failure log and source support a causal fix; the lack of a running build interface alone is not a reason to leave it unapplied. Until actual acceptance, report the candidate as unverified and do not claim success.')
-            prompt=prompt.replace('When a candidate is prepared, use check_build_result if available, then finish.',
-                'When a candidate is prepared, call finish. A check request does not deliver or end the round.')
+        feedback_policy=(
+            'Acceptance happens after delivery. check_build_result returns unverified; it neither builds nor delivers. Apply supported causal edits and call finish. A missing build interface alone is not a reason to leave a supported fix unapplied. Do not claim build success before acceptance.'
+            if self.delivery_policy=='after_delivery' else
+            'Use check_build_result before finish for configured external validation with this exact candidate hash when available; otherwise it returns unverified. In competition mode no complete local build is available. Failed feedback remains available for the next attempt. Never claim success without fresh validated artifacts.')
+        prompt=prompt.replace('{{build_feedback_policy}}',feedback_policy)
         attempts=self.max_builds if self.context.mode=='development' and self.delivery_policy!='after_delivery' else 1
         for attempt in range(1,attempts+1):
             items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({

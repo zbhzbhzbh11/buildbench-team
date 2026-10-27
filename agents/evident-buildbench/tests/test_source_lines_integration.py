@@ -8,6 +8,14 @@ from src.controller import AutoRepairClient
 from src.budget import BudgetExceeded
 
 
+class ToolSequence(Sequence):
+    def __init__(self,outputs):
+        super().__init__(outputs);self.tool_specs=[]
+    def request(self,items,tools,stage,force=None):
+        self.tool_specs.append(json.loads(json.dumps(tools)))
+        return super().request(items,tools,stage,force)
+
+
 class SourceLineIntegration(unittest.TestCase):
     setUp=fixture.Controller.setUp
 
@@ -18,7 +26,7 @@ class SourceLineIntegration(unittest.TestCase):
         for enabled in (False,True):
             with self.subTest(knowledge_enabled=enabled):
                 raw=b'header\nold\nfooter\n';path=self.ctx.repo/'README';path.write_bytes(raw);mode=path.stat().st_mode
-                provider=Sequence([response(call('read_file_lines_tool',{'file_path':'README','start':2,'end':2},'read')),
+                provider=ToolSequence([response(call('read_file_lines_tool',{'file_path':'README','start':2,'end':2},'read')),
                     response(call('replace_text_tool',{'file_path':'README','expected_hash':hashlib.sha256(raw).hexdigest(),'old_text':'old','new_text':'new'},'edit')),
                     response(call('finish',{'summary':'candidate unverified'},'end'))])
                 client=AutoRepairClient(self.ctx,provider,delivery_policy='after_delivery',knowledge_enabled=enabled)
@@ -30,7 +38,11 @@ class SourceLineIntegration(unittest.TestCase):
                 self.assertTrue(edit['changed']);self.assertEqual(edit['evidence_update']['current_build_status'],'unverified')
                 self.assertEqual(path.read_bytes(),b'header\nnew\nfooter\n');self.assertEqual(path.stat().st_mode,mode)
                 self.assertEqual(len(provider.requests),3);self.assertEqual(result['build_attempts'],0)
-                self.assertIn('read_file_lines_tool',provider.requests[0][0]['content'])
+                reader=next(t for t in provider.tool_specs[0] if t['name']=='read_file_lines_tool')
+                self.assertEqual(reader['parameters']['properties']['start'],{'type':'integer'})
+                self.assertEqual(reader['parameters']['properties']['end'],{'type':'integer'})
+                self.assertIn('get_file_content_tool',reader['description'])
+                self.assertIn('never treat a slice as the full file',reader['description'])
 
     def test_source_change_after_partial_read_rejects_old_full_hash_in_next_request(self):
         raw=b'header\nold\nfooter\n';path=self.ctx.repo/'README';path.write_bytes(raw);outer=self

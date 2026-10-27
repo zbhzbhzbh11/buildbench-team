@@ -1,4 +1,23 @@
-# EvidenT Build-Bench 0.1.15 (bounded source windows experiment)
+# EvidenT Build-Bench 0.1.18 (simplified prompt experiment)
+
+Independent local candidate from the exact 0.1.16 production commit
+`4584057342d0ca7840ac5708fd30ce7021db98ae`. Simplifies the main prompt by
+removing repeated tool manuals and lists of unrelated package/platform scenarios.
+The existing user context continues to supply the actual package type, recipe,
+architectures and patch policy. Task/validator/environment settings and their
+dependency locks remain fixed; allowed package build files can be repaired.
+Functionality, tests, documentation, installed contents, required exports and
+independent ABI evidence remain explicit requirements.
+
+A single template slot renders the existing delivery policy; tool schemas,
+tool descriptions/return guidance, Provider, knowledge prompt/resources/switch,
+request limits, time limits, closing/recovery messages and editing guards are
+unchanged. The separate 0.1.17 consistency paragraph is not included.
+Offline tests establish wiring and compatibility only. No real-model repair,
+real Case build, Hosted Smoke, bb ready or official acceptance has been run for
+this identity. Do not automatically replace or register it in the frozen R1.
+
+## Source windows inherited from 0.1.15
 
 Continues verified 0.1.14 at `75c93451acf1b0260c29bde52fe6ec3c0b864b50`.
 Adds `read_file_lines_tool(file_path,start,end)` without changing the full-file
