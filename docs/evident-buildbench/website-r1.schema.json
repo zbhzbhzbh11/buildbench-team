@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:buildbench:website-r1:1",
+  "oneOf": [
+    {"type":"object","required":["schema","experiment_mode","case_ids","external_max_rounds","execution_enabled"],"properties":{"schema":{"const":"buildbench-website-r1-experiment-v1"},"experiment_mode":{"const":"website_r1"},"case_ids":{"type":"array","minItems":200,"maxItems":200,"uniqueItems":true,"items":{"type":"string"}},"external_max_rounds":{"const":1},"execution_enabled":{"type":"boolean"},"batch_budget_cny":{"type":["number","string","null"]}}},
+    {"type":"object","required":["schema","fixed_case_ids","cases","actual_Agent_executed","experiment_kind"],"properties":{"schema":{"const":"buildbench-website-r1-export-v1"},"actual_Agent_executed":{"type":["boolean","null"]},"experiment_kind":{"enum":["website_r1","simulation"]},"fixed_case_ids":{"type":"array","uniqueItems":true},"cases":{"type":"array","items":{"type":"object","required":["case_id","delivery_status","local_result","website_status"],"properties":{"local_result":{"const":"not_run"},"actual_Agent_executed":{"type":["boolean","null"]}}}}}},
+    {"type":"object","required":["schema","original","Agent_input","rule","excerpted","ranges"],"properties":{"schema":{"const":"buildbench-r1-log-input-v1"},"excerpted":{"type":"boolean"},"ranges":{"type":"array"}}},
+    {"type":"object","required":["schema","case_id","source_inventory","type_link_mode_roundtrip_verified","Agent_executed","Case_builds"],"properties":{"schema":{"const":"buildbench-website-r1-native-proof-v1"},"Agent_executed":{"const":false},"Case_builds":{"const":0},"type_link_mode_roundtrip_verified":{"const":true}}}
+  ]
+}
