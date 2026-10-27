@@ -32,10 +32,10 @@
 
 **Interfaces:** Produce search_log(path,query,start=1)->dict; expose tool search_log(query:string,start:integer). Return matched_lines, match_count, matches_omitted, excerpt, selected_ranges, truncated_lines, next_start, scan_complete, searched_range, path, sha256 and total_lines.
 
-- [ ] Write behavioral tests for omitted middle failures, literal matching, paging, empty results, long lines, streaming encodings, identity changes and limits; exercise real dispatcher and summary-error recovery.
-- [ ] Run `python3 -m unittest discover -s tests -p test_log_search.py -q`; expected failure because the new tool/module is absent.
-- [ ] Implement bounded two-pass search, current-log dispatch, recoverable initial summary and concise fallback guidance. Version becomes 0.1.19.
-- [ ] Run the targeted tests; expected all pass.
-- [ ] Run `python3 -m unittest discover -s tests -q`; expected all pass (baseline 263).
-- [ ] Check archived receptor/v2ray logs read-only, record hashes and exact failure-line hits, then review the diff.
-- [ ] Update external 文档/开发进度.md before committing; commit only this feature and record verification and remaining limits.
+- [x] Write behavioral tests for omitted middle failures, literal matching, paging, empty results, long lines, streaming encodings, identity changes and limits; exercise real dispatcher and summary-error recovery.
+- [x] Run `python3 -m unittest discover -s tests -p test_log_search.py -q`; expected failure because the new tool/module is absent.
+- [x] Implement bounded two-pass search, current-log dispatch, recoverable initial summary and concise fallback guidance. Version becomes 0.1.19.
+- [x] Run the targeted tests; expected all pass (18 on Linux and Windows).
+- [x] Run `python3 -m unittest discover -s tests -q`; all 281 pass (baseline 263).
+- [x] Check archived receptor/v2ray logs read-only, record hashes and exact failure-line hits, then review the diff. All seven expected failure lines recovered; independent review reports no issues.
+- [x] Update external 文档/开发进度.md before committing; commit only this feature and record verification and remaining limits. Implementation commit 2085917.
