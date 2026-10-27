@@ -54,7 +54,8 @@ class DirectTests(unittest.TestCase):
 
         provider = Scripted()
         ledger = Ledger(self.root / 'output/ledger.json', max_cny=1)
-        budget = CaseBudget(max_calls=options.pop('max_calls', 12), token_limit=options.pop('tokens', 120000))
+        override=options.pop('case_budget_override',None)
+        budget = override or CaseBudget(max_calls=options.pop('max_calls', 12), token_limit=options.pop('tokens', 120000))
         with patch('subprocess.Popen', side_effect=AssertionError('Formal Agent must not launch a build')):
             report = run(Workspace.load(self.root, development=False), provider, ledger, budget,
                          self.root / 'output/runtime', rag_enabled=options.pop('rag_enabled', False), **options)
@@ -243,6 +244,30 @@ class DirectTests(unittest.TestCase):
             {'action':'apply_edits','edits':[one,unread]}, {'action':'finish'}])
         self.assertFalse(report['tool_results'][1]['ok'])
         self.assertEqual(self.file.read_bytes(),content)
+
+
+    def test_wall_time_converges_without_imposing_a_new_read_or_call_limit(self):
+        clock=[0.0]
+        budget=CaseBudget(seconds=1200,max_calls=2**63-1,clock=lambda:clock[0])
+        self.file.write_bytes(b'abcdefghijklmnopqrstuvwxyz0123456789\n')
+        script=[]
+        for offset in range(23):
+            def read(history, offset=offset):
+                clock[0]+=40
+                return {'action':'read_file','path':'input/value.c','offset':offset,'limit':1}
+            script.append(read)
+        script.append({'action':'finish'})
+        with patch('src.direct_controller.time.monotonic',side_effect=lambda:clock[0]):
+            report,provider,_=self.run_script(script,case_budget_override=budget,max_attempts=2**63-1,
+                repair_guards_enabled=True,candidate_review_enabled=True,repeated_action_limit=0)
+        status=json.loads(json.loads(provider.bodies[-1])['input'][-1]['content'])['budget']
+        self.assertGreater(status['remaining_calls'],1000000)
+        self.assertEqual(status['phase'],'edit')
+        self.assertTrue(status['time_planning']['converge'])
+        self.assertEqual(report['http_attempts'],24)
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        self.assertEqual(len([r for r in report['tool_results'] if r['tool']=='read_file' and r['ok']]),23)
+        self.assertIn('apply_edits',[tool['name'] for tool in json.loads(provider.bodies[-1])['tools']])
 
 
 if __name__ == '__main__':

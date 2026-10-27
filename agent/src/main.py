@@ -38,7 +38,8 @@ def _run_main(config=None,deadline=None) -> int:
                                  state_path=output / 'case-budget.json')
         if config and config.hosted:
             from .hosted_provider import HostedProvider
-            provider=HostedProvider(os.environ,tool_specs=specs(),deadline=deadline,timeout=config.model_timeout)
+            from .hosted_delivery import delivery_specs
+            provider=HostedProvider(os.environ,tool_specs=delivery_specs(specs()),deadline=deadline,timeout=config.model_timeout)
         else:
             provider = Provider(config.base_url,config.api_key,config.model,provider_id=config.provider,
                    protocol=config.protocol,mode=config.mode,parameters=config.parameters,timeout=60,
@@ -46,7 +47,8 @@ def _run_main(config=None,deadline=None) -> int:
         options = dict(max_output=config.max_output,max_attempts=config.max_attempts,
                        input_price=config.input_price,output_price=config.output_price,
                        pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled,
-                       candidate_review_enabled=True,context_bytes=config.context_bytes,
+                       candidate_review_enabled=not config.hosted,repair_guards_enabled=not config.hosted,
+                       direct_delivery=config.hosted,context_bytes=config.context_bytes,
                        transport_retries=config.transport_retries,
                        repeated_action_limit=config.repeated_action_limit,
                        protocol_retries=config.protocol_retries,resume=config.resume) if config else {}
@@ -57,7 +59,7 @@ def _run_main(config=None,deadline=None) -> int:
             from .common import write_json
             write_json(output / 'run-report.json',report)
         print(report['termination']['kind']+'; target validation not run')
-        if config and config.hosted and report['termination']['kind']!='model_finished':
+        if config and (config.hosted or report.get('repair_guards_enabled')) and report['termination']['kind']!='model_finished':
             from .common import write_json
             write_json(workspace.root/'output/agent-result.json',{'schema_version':'0.1','status':'failed',
                 'message':report['termination']['kind']+'; model_requests='+str(report['http_attempts']),

@@ -10,6 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 
 PROVIDERS = ("openai", "deepseek", "longcat", "organizer")
+HOSTED_TRANSPORT_TIMEOUT = 620
 
 
 def endpoint(base, provider, protocol):
@@ -49,7 +50,7 @@ class Capabilities:
     def __post_init__(self):
         if (self.provider not in PROVIDERS or self.protocol not in ("responses", "chat_completions") or
             self.mode not in ("native", "json") or not isinstance(self.model, str) or not self.model.strip() or
-            type(self.timeout) is not int or not 1 <= self.timeout <= (600 if self.provider=='organizer' else 60) or
+            type(self.timeout) is not int or not 1 <= self.timeout <= (HOSTED_TRANSPORT_TIMEOUT if self.provider=='organizer' else 60) or
             type(self.output_limit) is not int or not 1 <= self.output_limit <= 16000 or type(self.parameters) is not dict):
             raise ValueError("invalid_provider_config")
         if self.protocol == "responses" and self.provider not in ("openai", "deepseek"):

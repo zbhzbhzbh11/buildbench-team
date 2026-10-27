@@ -49,6 +49,18 @@ class HostedIntegrationTests(unittest.TestCase):
         reply=self.reply();reply['choices'][0]['finish_reason']='length'
         self.assertIsNotNone(p.parse(reply).error)
 
+    def test_confirmed_envelope_parameter_error_is_tool_feedback_not_transport_failure(self):
+        p=self.provider();reply=self.reply()
+        reply['choices'][0]['message']['tool_calls'][0]['function']={
+            'name':'read_file','arguments':json.dumps({'path':5})}
+        batch=p.parse(reply)
+        self.assertIsNone(batch.error)
+        self.assertTrue(batch.calls[0].error)
+        self.assertIsNone(batch.calls[0].decision)
+        history=[];p.feedback(history,batch,[{'ok':False,'error':batch.calls[0].error}])
+        body=json.loads(p.prepare('system',history,4096))
+        self.assertEqual(body['messages'][-1]['role'],'tool')
+
     def test_platform_ledger_has_no_one_yuan_gate_and_no_fake_cny_total(self):
         from src.platform_usage import PlatformLedger
         ledger=PlatformLedger(self.root/'usage.json')
@@ -95,6 +107,10 @@ class HostedIntegrationTests(unittest.TestCase):
                 patch.object(HostedProvider,'complete_prepared',complete),patch('subprocess.Popen',side_effect=AssertionError('No builds in formal mode')):
             self.assertEqual(main(),0)
         self.assertEqual(json.loads((self.root/'output/agent-result.json').read_text())['status'],'completed')
+        report=json.loads((self.root/'output/runtime-state/run-report.json').read_text())
+        self.assertFalse(report['repair_guards_enabled'])
+        self.assertEqual(report['delivery_profile'],'reference_direct_delivery')
+        self.assertEqual(report['agent_version'],'0.5.9')
 
     def test_invalid_message_is_a_failed_batch_without_parser_exception(self):
         reply=self.reply();reply['choices'][0]['message']=None
@@ -118,6 +134,102 @@ class HostedIntegrationTests(unittest.TestCase):
                 patch('src.deadline.Deadline.guard',return_value=nullcontext()),patch.object(HostedProvider,'complete_prepared',complete):
             self.assertEqual(main(),0)
         self.assertLessEqual(seen[0],7)
+
+    def test_hosted_transport_allows_official_response_delivery_margin(self):
+        from contextlib import contextmanager
+        from src.hosted_provider import HostedProvider
+        with patch.dict(os.environ,self.env,clear=True):cfg=RuntimeConfig.from_env()
+        guards=[]
+        class Guard:
+            @contextmanager
+            def guard(self,cap):
+                guards.append(cap);yield
+        provider=HostedProvider(self.env,tool_specs=specs(),deadline=Guard(),timeout=cfg.model_timeout)
+        with patch('src.providers.Provider.complete_prepared',return_value='terminal-response'):
+            self.assertEqual(provider.complete_prepared(b'{}'),'terminal-response')
+        self.assertEqual(guards,[620])
+
+    def test_deadline_preserves_report_usage_and_safe_console_progress(self):
+        import io
+        from contextlib import redirect_stdout
+        from src.main import main
+        from src.deadline import DeadlineExpired
+        self.workspace();console=io.StringIO()
+        with patch.dict(os.environ,{**self.env,'BB_WORKSPACE':str(self.root)},clear=True), \
+                patch('src.deadline.Deadline.guard',return_value=nullcontext()), \
+                patch('src.providers.Provider.complete_prepared',side_effect=DeadlineExpired('agent_or_model_deadline_exceeded')), \
+                redirect_stdout(console):
+            self.assertEqual(main(),1)
+        self.assertTrue((self.root/'output/runtime-state/run-report.json').is_file(),
+                        'A timed-out model request must retain its diagnostic report')
+        report=json.loads((self.root/'output/runtime-state/run-report.json').read_text())
+        self.assertEqual(report['termination']['kind'],'deadline_exceeded')
+        self.assertEqual(report['http_attempts'],1)
+        self.assertEqual(report['global_budget']['unknown_attempts'],1)
+        self.assertEqual(report['global_budget']['attempts'],1)
+        self.assertEqual(report['target_validation'],'not_run')
+        result=json.loads((self.root/'output/agent-result.json').read_text())
+        self.assertEqual(result['status'],'failed')
+        self.assertIn('deadline_exceeded',result['message'])
+        text=console.getvalue()
+        self.assertIn('model_request_started',text)
+        self.assertIn('deadline_exceeded',text)
+        self.assertIn('author',text)
+        self.assertNotIn('synthetic-platform-token',text)
+        self.assertNotIn('int value',text)
+
+    @unittest.skipUnless(hasattr(__import__('signal'),'setitimer'),'requires POSIX timer')
+    def test_real_model_deadline_is_finalized_without_retry(self):
+        import time
+        import threading
+        from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+        from src.main import main
+        self.workspace();received=[]
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self,*args):pass
+            def do_POST(self):
+                self.rfile.read(int(self.headers['Content-Length']));received.append(1)
+                time.sleep(2)
+                try:self.send_response(503);self.end_headers()
+                except OSError:pass
+        server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        env={**self.env,'BB_WORKSPACE':str(self.root),
+             'BB_MODEL_BASE_URL':'http://127.0.0.1:'+str(server.server_port)+'/v1',
+             'BB_AGENT_MAX_SECONDS':'30','BB_AGENT_MODEL_TIMEOUT':'1'}
+        try:
+            with patch.dict(os.environ,env,clear=True),patch('src.main.ENTRY_STARTED',time.monotonic()):
+                self.assertEqual(main(),1)
+            report=json.loads((self.root/'output/runtime-state/run-report.json').read_text())
+            self.assertEqual(report['termination']['kind'],'deadline_exceeded')
+            self.assertEqual(len(received),1)
+            self.assertEqual(report['global_budget']['unknown_attempts'],1)
+        finally:
+            server.shutdown();server.server_close();thread.join(timeout=3)
+
+    def test_hosted_tool_failure_console_identifies_reason_without_source_or_path(self):
+        import io
+        from contextlib import redirect_stdout
+        from src.main import main
+        from src.hosted_provider import HostedProvider
+        self.workspace();console=io.StringIO();sent=[]
+        def complete(provider,body):
+            sent.append(body);reply=self.reply()
+            call=reply['choices'][0]['message']['tool_calls'][0]
+            call['id']='diagnostic-call-'+str(len(sent))
+            if len(sent)==1:
+                call['function']={'name':'read_file','arguments':json.dumps({'path':'input/private-fragment-DoNotLog.c'})}
+            return provider.parse(reply)
+        with patch.dict(os.environ,{**self.env,'BB_WORKSPACE':str(self.root)},clear=True), \
+                patch('src.deadline.Deadline.guard',return_value=nullcontext()), \
+                patch.object(HostedProvider,'complete_prepared',complete),redirect_stdout(console):
+            self.assertEqual(main(),0)
+        rows=[json.loads(line) for line in console.getvalue().splitlines() if line.startswith('{')]
+        failures=[row for row in rows if row.get('event')=='tool_result' and row.get('ok') is False]
+        self.assertEqual(len(failures),1)
+        self.assertEqual(failures[0]['error_code'],'source_file_not_found')
+        self.assertNotIn('private-fragment',console.getvalue())
+        self.assertNotIn('synthetic-platform-token',console.getvalue())
 
 
 if __name__=='__main__':unittest.main()

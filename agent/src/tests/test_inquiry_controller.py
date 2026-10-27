@@ -24,6 +24,22 @@ class InquiryControllerTests(unittest.TestCase):
     run_script=fixture.DirectTests.run_script
     edit=fixture.DirectTests.edit
 
+    def test_schema_valid_dual_probe_metadata_reaches_source_edit_and_review(self):
+        def edit(history):
+            probe=outputs(history)[-1]['inquiry_probe']
+            return {**self.edit(),'basis':[{'issue_id':probe['issue_id'],
+                'evidence_ids':probe['evidence_ids'],'explanation':'Correct the observed invalid constant'}]}
+        report,provider,_=self.run_script([
+            {'action':'read_file','path':'input/value.c','inquiry':{
+                'issue_id':'Q1','question':'Which definition causes the invalid constant?',
+                'purpose':'Read the failing definition'}},
+            edit,ready,{'action':'finish'}],candidate_review_enabled=True,tokens=300000)
+        self.assertTrue(all(r['ok'] for r in report['tool_results']))
+        self.assertEqual(report['termination']['kind'],'model_finished')
+        self.assertIn(b'value = 2',self.file.read_bytes())
+        self.assertEqual(len(provider.bodies),4)
+
+
     def test_inline_goal_and_patch_basis_work_without_extra_diagnosis_round(self):
         def edit(history):
             r=outputs(history)[-1]['inquiry_probe']

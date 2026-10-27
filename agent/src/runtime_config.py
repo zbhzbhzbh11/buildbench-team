@@ -28,7 +28,7 @@ class RuntimeConfig:
     input_price: float = 0
     output_price: float = 0
     pricing_basis: str = ''
-    max_cny: float = 1
+    max_cny: float | None = None
     rag_enabled: bool = True
     checkpoint_rounds: int = 2
     convergence_fraction: float = .35
@@ -44,16 +44,16 @@ class RuntimeConfig:
 
     @classmethod
     def from_env(cls):
-        from .hosted_provider import CONFIG_KEYS, configuration
+        from .hosted_provider import CONFIG_KEYS, configuration, HOSTED_TRANSPORT_TIMEOUT
         if any(k in os.environ for k in CONFIG_KEYS):
             base,model,key=configuration(os.environ)
             try:
                 values={name:int(os.environ.get(env,default)) for name,env,default in (
                     ('max_seconds','BB_AGENT_MAX_SECONDS','1200'),('max_attempts','BB_AGENT_MAX_ATTEMPTS',str(2**63-1)),
                     ('token_limit','BB_AGENT_TOKEN_LIMIT',str(2**63-1)),('max_output','BB_AGENT_MAX_OUTPUT','16000'),
-                    ('model_timeout','BB_AGENT_MODEL_TIMEOUT','600'),('context_bytes','BB_AGENT_CONTEXT_BYTES','120000'))}
+                    ('model_timeout','BB_AGENT_MODEL_TIMEOUT',str(HOSTED_TRANSPORT_TIMEOUT)),('context_bytes','BB_AGENT_CONTEXT_BYTES','120000'))}
             except ValueError:raise AgentError('invalid_hosted_limits') from None
-            if (any(v<1 for v in values.values()) or values['max_output']>16000 or values['model_timeout']>600 or values['context_bytes']<4096):
+            if (any(v<1 for v in values.values()) or values['max_output']>16000 or values['model_timeout']>HOSTED_TRANSPORT_TIMEOUT or values['context_bytes']<4096):
                 raise AgentError('invalid_hosted_limits')
             return cls('organizer',base,model,'chat_completions','native',key,{},**values,
                        hosted=True,input_price=0,output_price=0,pricing_basis='platform_managed',transport_retries=0,protocol_retries=0)
@@ -78,18 +78,19 @@ class RuntimeConfig:
                 token_limit=int(os.environ.get('BB_AGENT_TOKEN_LIMIT',str(DEFAULT_CASE_TOKEN_LIMIT))),
                 input_price=float(os.environ.get('BB_AGENT_INPUT_CNY_PER_M','0')),
                 output_price=float(os.environ.get('BB_AGENT_OUTPUT_CNY_PER_M','0')),
-                max_cny=float(os.environ.get('BB_AGENT_MAX_CNY','1')),
+                max_cny=(None if os.environ.get('BB_AGENT_MAX_CNY','unlimited') == 'unlimited'
+                         else float(os.environ['BB_AGENT_MAX_CNY'])),
                 checkpoint_rounds=int(os.environ.get('BB_AGENT_CHECKPOINT_ROUNDS','2')),
                 convergence_fraction=float(os.environ.get('BB_AGENT_CONVERGENCE_FRACTION','0.35')),
                 context_bytes=int(os.environ.get('BB_AGENT_CONTEXT_BYTES','120000')),
-                transport_retries=int(os.environ.get('BB_AGENT_TRANSPORT_RETRIES','5')),
-                repeated_action_limit=int(os.environ.get('BB_AGENT_REPEATED_ACTION_LIMIT','8')),
+                transport_retries=int(os.environ.get('BB_AGENT_TRANSPORT_RETRIES','0')),
+                repeated_action_limit=int(os.environ.get('BB_AGENT_REPEATED_ACTION_LIMIT','3')),
                 protocol_retries=int(os.environ.get('BB_AGENT_PROTOCOL_RETRIES','8')))
         except ValueError:
             raise AgentError('invalid_numeric_runtime_config') from None
         if not (512 <= values['max_output'] <= 16000 and values['max_attempts'] >= 1 and
                 values['max_seconds'] >= 1 and 1 <= values['token_limit'] <= MAX_CASE_TOKEN_LIMIT and
-                math.isfinite(values['max_cny']) and values['max_cny'] > 0 and values['checkpoint_rounds']>=1 and
+                (values['max_cny'] is None or (math.isfinite(values['max_cny']) and values['max_cny'] > 0)) and values['checkpoint_rounds']>=1 and
                 values['context_bytes']>=4096 and values['transport_retries']>=0 and values['repeated_action_limit']>=0 and values['protocol_retries']>=0 and
                 math.isfinite(values['convergence_fraction']) and .1<=values['convergence_fraction']<=.8):
             raise AgentError('runtime_limit_out_of_range')

@@ -5,6 +5,24 @@ from src.common import AgentError, digest
 
 
 class InquiryTests(unittest.TestCase):
+    def test_probe_existing_id_and_question_are_compatible_read_metadata(self):
+        s=self.state();before=s.export()
+        probe=s.select_probe({'issue_id':'Q1','question':'Which command produced this failure?',
+                              'purpose':'Inspect the current recipe'})
+        self.assertEqual(probe['issue_id'],'Q1')
+        self.assertEqual(probe['question'],'Which command produced this failure?')
+        self.assertEqual(s.issues,before['issues'])
+        receipt=s.observe('read_file',{'path':'input/component.spec'},
+            {'path':'input/component.spec','sha256':'a'*64,'offset':0,'content':'make check\n'},probe)
+        self.assertTrue(receipt['evidence_ids'])
+        self.assertEqual(s.probe_history[-1]['question'],probe['question'])
+
+    def test_probe_with_question_still_rejects_unknown_id_without_creating_issue(self):
+        s=self.state();before=s.export()
+        with self.assertRaisesRegex(AgentError,'unknown_inquiry_issue'):
+            s.select_probe({'issue_id':'invented','question':'A new question','purpose':'Read recipe'})
+        self.assertEqual(s.export(),before)
+
     def state(self, count=1):
         self.assertIsNotNone(importlib.util.find_spec('src.inquiry_state'))
         from src.inquiry_state import InquiryState

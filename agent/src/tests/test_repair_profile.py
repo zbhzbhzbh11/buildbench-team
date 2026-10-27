@@ -32,13 +32,13 @@ class EffectiveRequestTests(unittest.TestCase):
         self.assertEqual(ledger.summary()['attempts'],35)
 
 class ProfileTests(unittest.TestCase):
-    def test_default_profile_supports_extended_repairs_with_same_money_budget(self):
+    def test_default_local_profile_supports_extended_repairs_without_money_cap(self):
         with patch.dict(os.environ, {'BB_AGENT_ALLOW_NETWORK':'1','BB_AGENT_PROVIDER':'deepseek',
             'DEEPSEEK_API_KEY':'synthetic','BB_AGENT_INPUT_CNY_PER_M':'2',
             'BB_AGENT_OUTPUT_CNY_PER_M':'8','BB_AGENT_PRICING_BASIS':'offline'}, clear=True):
             config = RuntimeConfig.from_env()
         self.assertEqual(config.max_attempts,120)
-        self.assertEqual(config.max_cny,1)
+        self.assertIsNone(config.max_cny)
 
     def test_reserve_reports_call_limit_separately(self):
         budget = CaseBudget(max_calls=1)

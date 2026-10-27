@@ -70,12 +70,17 @@ class InquiryState:
         purpose=text(inquiry.get('purpose'),'purpose')
         identity=inquiry.get('issue_id')
         question=inquiry.get('question')
-        if identity and question:raise AgentError('inquiry_choose_issue_id_or_new_question')
+        if question is not None:question=text(question,'question')
+        # A read may name an existing issue AND describe its discriminating
+        # question. Both are allowed by the published tool schema. The ID binds
+        # provenance; the question is audit metadata, never a new issue or proof.
         if identity:self._issue(identity)
         elif question:identity=self.open(question)['issue_id']
         else:identity=self.focus if default_focus is _DEFAULT else default_focus
         if identity:self.focus=identity
-        return {'issue_id':identity,'purpose':purpose,'association':'explicit' if inquiry.get('issue_id') or question else 'inherited_focus'}
+        return {'issue_id':identity,'purpose':purpose,
+                **({'question':question} if question else {}),
+                'association':'explicit' if inquiry.get('issue_id') or question else 'inherited_focus'}
 
     def _add(self, record):
         identity='V'+digest(json_bytes(record))[:24]

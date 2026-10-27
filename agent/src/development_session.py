@@ -14,6 +14,8 @@ from .log_analyzer import analyze
 
 def generation_state(report):
     kind=report['termination']['kind'];changed=bool(report['candidate']['modified_paths'])
+    if kind in {'candidate_not_approved','review_failure'}:
+        return 'candidate_not_approved' if changed else 'analysis_incomplete'
     if kind in {'transport_error','configuration_error','protocol_failure','controller_error','cancelled'}:
         return 'interrupted_with_candidate' if changed else 'analysis_incomplete'
     return 'candidate_unverified' if changed else 'no_change_unverified'

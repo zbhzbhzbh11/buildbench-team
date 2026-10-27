@@ -7,8 +7,11 @@ from pathlib import Path
 import urllib.request
 from .providers import Provider, TransportError, ModelResponse, NoRedirect
 from .common import AgentError
+from .capabilities import HOSTED_TRANSPORT_TIMEOUT
 
 CONFIG_KEYS=('BB_MODEL_BASE_URL','BB_MODEL_NAME','BB_MODEL_TOKEN_FILE')
+# Official SDK example: allow delivery of the server's terminal response after
+# its 600-second inference limit. This does not extend the Agent's deadline.
 
 
 def configuration(env):
@@ -25,7 +28,7 @@ def configuration(env):
 
 class HostedProvider(Provider):
     stop_on_error=True
-    def __init__(self,env,*,tool_specs,deadline=None,timeout=600):
+    def __init__(self,env,*,tool_specs,deadline=None,timeout=HOSTED_TRANSPORT_TIMEOUT):
         base,model,key=configuration(env)
         super().__init__(base,key,model,provider_id='organizer',protocol='chat_completions',
                          mode='native',parameters={},timeout=timeout,tool_specs=tool_specs)
@@ -57,7 +60,9 @@ class HostedProvider(Provider):
         choices=envelope.get('choices') if isinstance(envelope,dict) else None
         message=choices[0].get('message',{}) if isinstance(choices,list) and len(choices)==1 and isinstance(choices[0],dict) else {}
         if not isinstance(message,dict):message={}
-        if message.get('role')!='assistant' or batch.usage is None or any(c.error for c in batch.calls):
+        # Confirmed, pairable calls with invalid arguments need a tool refusal
+        # and correction, not a fatal transport/envelope classification.
+        if message.get('role')!='assistant' or batch.usage is None:
             batch.error=batch.error or 'hosted_response_or_usage_unconfirmed'
         if isinstance(choices,list) and choices and isinstance(choices[0],dict):
             if bool(message.get('tool_calls'))!=(choices[0].get('finish_reason')=='tool_calls'):
@@ -71,7 +76,7 @@ class HostedProvider(Provider):
     def complete_prepared(self,body):
         try:
             if self.deadline:
-                with self.deadline.guard(min(self.timeout,600)):return super().complete_prepared(body)
+                with self.deadline.guard(min(self.timeout,HOSTED_TRANSPORT_TIMEOUT)):return super().complete_prepared(body)
             return super().complete_prepared(body)
         except TransportError as exc:
             exc.recoverable=False

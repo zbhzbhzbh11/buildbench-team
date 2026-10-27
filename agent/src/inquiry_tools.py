@@ -19,7 +19,7 @@ def extend_specs(specs):
         fields=spec['parameters']['properties'];name=spec['name']
         if name in PROBES:
             fields['inquiry']=probe
-            spec['description']+=' Optional inquiry: issue_id or new question plus purpose; otherwise current focus/exploration. State what the probe distinguishes.'
+            spec['description']+=' Optional inquiry: purpose plus issue_id and/or question. ID selects existing issue; question alone opens one. Both: question describes probe, no new issue.'
         elif name=='apply_edits':
             fields['basis']={'type':'array','items':basis}
             spec['description']+=' Supply basis (issue_id, actual evidence_ids, explanation) inline to bind the repair without an extra round. Legacy reasons remain accepted but require issue explanations during ready review.'

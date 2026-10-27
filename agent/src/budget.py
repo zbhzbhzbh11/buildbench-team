@@ -122,8 +122,8 @@ class _Store:
 class Ledger:
     def __init__(self, path, max_cny=10, max_attempts=90, provider_limits=None, *, cached_input_prices=None):
         self.cached_input_prices={k:_decimal(v) for k,v in (cached_input_prices or {}).items()}
-        cny = _decimal(max_cny)
-        if cny <= 0 or type(max_attempts) is not int or max_attempts < 1:
+        cny = None if max_cny is None else _decimal(max_cny)
+        if (cny is not None and cny <= 0) or type(max_attempts) is not int or max_attempts < 1:
             raise ValueError("global_budget_exceeds_hard_cap")
         limits = dict(provider_limits or {})
         if any(type(key) is not str or not key or type(limit) is not int or limit < 1 for key, limit in limits.items()):
@@ -133,12 +133,22 @@ class Ledger:
             state = self.store.read()
             if state is None:
                 state = {"schema_version": "1", "kind": "http_ledger", "limits": {
-                    "max_cny": str(cny), "max_attempts": max_attempts, "provider_limits": limits},
+                    "max_cny": None if cny is None else str(cny), "max_attempts": max_attempts, "provider_limits": limits},
                     "provider_pricing": {}, "records": []}
             else:
                 self._validate(state)
-                # A restart can tighten a cap; it cannot loosen an existing cap.
-                state["limits"]["max_cny"] = str(min(cny, _decimal(state["limits"]["max_cny"])))
+                # Finite configurations can only tighten. Explicit None opts
+                # out of the monetary cap, preserving identity and all charges.
+                previous = state["limits"]["max_cny"]
+                if cny is None:
+                    if previous is not None:
+                        state.setdefault('cost_limit_changes', []).append({
+                            'previous_max_cny': previous, 'new_max_cny': None,
+                            'retained_records': len(state['records']),
+                            'reason': 'explicit_uncapped_configuration'})
+                    state["limits"]["max_cny"] = None
+                else:
+                    state["limits"]["max_cny"] = str(cny if previous is None else min(cny, _decimal(previous)))
                 state["limits"]["max_attempts"] = min(max_attempts, state["limits"]["max_attempts"])
                 for provider, limit in limits.items():
                     old = state["limits"]["provider_limits"].get(provider, state['limits']['max_attempts'])
@@ -156,7 +166,7 @@ class Ledger:
             limits = state["limits"]
             if (state["schema_version"] != "1" or state["kind"] != "http_ledger" or
                 type(limits["max_attempts"]) is not int or limits["max_attempts"] < 1 or
-                _decimal(limits["max_cny"]) <= 0 or type(limits["provider_limits"]) is not dict or
+                (limits["max_cny"] is not None and _decimal(limits["max_cny"]) <= 0) or type(limits["provider_limits"]) is not dict or
                 any(type(v) is not int or v < 1 for v in limits["provider_limits"].values()) or
                 type(state["provider_pricing"]) is not dict or type(state["records"]) is not list):
                 raise ValueError()
@@ -198,7 +208,8 @@ class Ledger:
         return {"attempts": len(state["records"]), "cost_cny": float(total), "known_cny": float(known),
                 "unknown_reserved_cny": float(unknown), "unknown_attempts": unknown_attempts,
                 "providers": providers, "limits": state["limits"],
-                "budget_exhausted": len(state["records"]) >= state["limits"]["max_attempts"] or total >= _decimal(state["limits"]["max_cny"]),
+                "budget_exhausted": len(state["records"]) >= state["limits"]["max_attempts"] or
+                    (state["limits"]["max_cny"] is not None and total >= _decimal(state["limits"]["max_cny"])),
                 "records": state["records"]}
 
     def reserve(self, provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis):
@@ -219,7 +230,8 @@ class Ledger:
             used = summary["providers"].get(provider, {"attempts": 0, **{name: 0 for name in STAGES}})
             cost = sum((_decimal(record["charged_cny"]) for record in state["records"]), Decimal(0))
             if (summary["attempts"] >= limits["max_attempts"] or used["attempts"] >= limits["provider_limits"].get(provider, limits['max_attempts']) or
-                cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])):
+                (limits["max_cny"] is not None and
+                 (cost >= _decimal(limits["max_cny"]) or cost + estimated > _decimal(limits["max_cny"])))):
                 raise BudgetError("http_budget_exhausted")
             existing = state["provider_pricing"].get(provider)
             if existing is not None and existing != pricing:
@@ -256,14 +268,14 @@ class Ledger:
                 code = 'global_http_limit_exhausted'
             elif used['attempts'] >= limits['provider_limits'].get(provider, limits['max_attempts']):
                 code = 'provider_http_limit_exhausted'
-            elif cost >= _decimal(limits['max_cny']):
+            elif limits['max_cny'] is not None and cost >= _decimal(limits['max_cny']):
                 code = 'cost_budget_exhausted'
-            elif cost+estimated > _decimal(limits['max_cny']):
+            elif limits['max_cny'] is not None and cost+estimated > _decimal(limits['max_cny']):
                 code = 'next_request_cost_reservation_insufficient'
             elif provider in state['provider_pricing'] and state['provider_pricing'][provider] != pricing:
                 code = 'provider_pricing_changed'
             return {'fits': code is None, 'code': code, 'reserved_cny': float(estimated),
-                    'remaining_cny': float(max(Decimal(0),_decimal(limits['max_cny'])-cost))}
+                    'remaining_cny': None if limits['max_cny'] is None else float(max(Decimal(0),_decimal(limits['max_cny'])-cost))}
 
     def cancel_unsent(self, attempt_id):
         with self.store.lock():
