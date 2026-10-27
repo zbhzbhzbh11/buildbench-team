@@ -1,18 +1,23 @@
-# EvidenT Build-Bench 0.1.18 (simplified prompt experiment)
+# EvidenT Build-Bench 0.1.20 (build-success prompt experiment)
 
-Independent local candidate from the exact 0.1.16 production commit
-`4584057342d0ca7840ac5708fd30ce7021db98ae`. Simplifies the main prompt by
-removing repeated tool manuals and lists of unrelated package/platform scenarios.
-The existing user context continues to supply the actual package type, recipe,
-architectures and patch policy. Task/validator/environment settings and their
-dependency locks remain fixed; allowed package build files can be repaired.
-Functionality, tests, documentation, installed contents, required exports and
-independent ABI evidence remain explicit requirements.
+Independent candidate on top of 0.1.18 (`e4ee0c3`), retaining the exact 0.1.16
+production behavior (`4584057`). Clarifies the goal as the smallest complete
+causal repair, including necessary related edits. Removes evidence-slot jargon,
+knowledge process-lifetime explanations and repeated delivery instructions.
+The Case still supplies its package type, recipe, architectures and patch policy.
+Task/validator/environment settings and their dependency locks stay fixed;
+allowed package build files can be repaired. Functionality, components, tests,
+assertions, documentation/diagrams, installed contents, binary inventory and
+architectures remain protected. Symbol edits must corroborate required exports
+against source/API declarations or existing binary/ABI records; passing a build
+alone is insufficient. Required exports and checks cannot be weakened.
 
-A single template slot renders the existing delivery policy; tool schemas,
-tool descriptions/return guidance, Provider, knowledge prompt/resources/switch,
-request limits, time limits, closing/recovery messages and editing guards are
-unchanged. The separate 0.1.17 consistency paragraph is not included.
+A single template slot still renders the delivery policy. Only the main,
+knowledge and delivery-policy wording changes; tool schemas/descriptions/returns,
+Provider, knowledge data/switch, request/time limits, closing/recovery messages
+and editing guards are unchanged. The separate 0.1.17 paragraph is not included.
+The parallel 0.1.19 log-search feature is a separate change until explicitly
+integrated and tested; do not overwrite either branch's prompt or tool additions.
 Offline tests establish wiring and compatibility only. No real-model repair,
 real Case build, Hosted Smoke, bb ready or official acceptance has been run for
 this identity. Do not automatically replace or register it in the frozen R1.

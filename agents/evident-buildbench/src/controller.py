@@ -132,9 +132,9 @@ class AutoRepairClient:
         if self.knowledge_enabled:
             prompt+='\n'+pathlib.Path(__file__).with_name('knowledge_prompt.txt').read_text(encoding='utf-8')
         feedback_policy=(
-            'Acceptance happens after delivery. check_build_result returns unverified; it neither builds nor delivers. Apply supported causal edits and call finish. A missing build interface alone is not a reason to leave a supported fix unapplied. Do not claim build success before acceptance.'
+            'Acceptance happens after delivery. check_build_result cannot build or deliver. Complete supported repairs without waiting for build access; report unverified until acceptance.'
             if self.delivery_policy=='after_delivery' else
-            'Use check_build_result before finish for configured external validation with this exact candidate hash when available; otherwise it returns unverified. In competition mode no complete local build is available. Failed feedback remains available for the next attempt. Never claim success without fresh validated artifacts.')
+            'When available, use check_build_result before finish for validation with this exact candidate hash; otherwise report unverified. In competition mode no complete local build is available. Use actual failed feedback for the next attempt; never claim success without validated artifacts.')
         prompt=prompt.replace('{{build_feedback_policy}}',feedback_policy)
         attempts=self.max_builds if self.context.mode=='development' and self.delivery_policy!='after_delivery' else 1
         for attempt in range(1,attempts+1):
