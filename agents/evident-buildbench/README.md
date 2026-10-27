@@ -1,4 +1,17 @@
-# EvidenT Build-Bench 0.1.15 (bounded source windows experiment)
+# EvidenT Build-Bench 0.1.17 (R1 consistency experiment)
+
+Local comparison candidate based on the exact 0.1.16 production commit
+`4584057342d0ca7840ac5708fd30ce7021db98ae`. Adds one generic prompt paragraph
+asking the model to reconcile diagnoses and proposed edits with the failing
+command, observed values and surrounding source. This addresses observed
+reasoning and edit-consistency failures as a hypothesis, not a demonstrated
+cause of the historical regression. It includes no historical Case answers.
+Controller, Provider, tools, knowledge data, request/time limits and edit/ABI
+protections are unchanged. No fresh real-model repair, Case build, Hosted Smoke
+or website acceptance has been run for this candidate. Offline compatibility
+does not establish an improved R1 success rate or competition readiness.
+
+## Source windows inherited from 0.1.15
 
 Continues verified 0.1.14 at `75c93451acf1b0260c29bde52fe6ec3c0b864b50`.
 Adds `read_file_lines_tool(file_path,start,end)` without changing the full-file

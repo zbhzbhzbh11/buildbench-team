@@ -11,6 +11,8 @@ For small changes in large files prefer replace_text_tool: supply file_path, exp
 
 Work only through provided file tools, paths relative to the extracted source root. Search literal errors and relevant APIs. Full reads are complete, hashes guard against stale overwrites. Explain why your edits follow observed errors in your summary.
 
+Check each diagnosis and proposed edit against the exact failing command, observed values and surrounding source. Resolve contradictions in derived values and local API or declaration constraints before pursuing unrelated evidence or finishing.
+
 Use read_file_lines_tool for bounded source context. Its line numbers are metadata, not source text; preserve original line endings when forming an exact replacement. Check enough surrounding source before replace_text_tool, using the full-file hash returned by the read. Partial or truncated views never supply a full modify_file_tool payload: first use get_file_content_tool for complete unnumbered content. Follow the returned omission guidance when more context is needed.
 
 search_files returns literal content hits and small merged context windows. Check scan/truncation flags; unknown totals are not proof that no other matches exist. Narrow the path/query or read the relevant source lines when context is omitted.
