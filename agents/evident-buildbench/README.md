@@ -1,11 +1,28 @@
-# EvidenT Build-Bench 0.1.21 (integrated development release)
+# EvidenT Build-Bench 0.1.22 (mandatory competition-rule boundaries)
 
-Integrates the completed Agent `2884268`, audited Runner `5873941`, and
-result-reporting tools `6b3fd73` in one repository version. The Agent runtime,
-tools, prompts, Provider and editing guards are inherited byte-for-byte from
-0.1.20; only this README and the Agent version identify the new release.
-The full integration manifest and verification scope are documented in
-`docs/evident-buildbench/integrated-0.1.21.md` at the repository root.
+Continues integrated 0.1.21 (`e469b0a`). After checking the live
+[competition rules](https://matrix.cstcloud.cn/build-bench/rules.html?lang=zh)
+and [submission guide](https://matrix.cstcloud.cn/build-bench/submission.html?lang=zh),
+adds a mandatory `src/competition_rules.txt` block to every system prompt,
+independent of knowledge on/off, protocol or feedback mode. It covers all seven
+Section 6 prohibitions, hidden-asset handling, declared model/network/credential
+and supplied resource limits, direct worktree delivery and real build acceptance.
+In particular, passing by skipping necessary tests or removing supported targets
+is prohibited. Existing functionality, artifact, architecture and ABI protections
+remain. Legitimate package source and build-file repairs remain allowed.
+
+Missing/blank rule assets, missing/duplicate prohibition sections and
+missing/duplicate template slots fail before a
+model request. The tests verify delivery and fail-closed wiring; prompt text is
+not a semantic sandbox and cannot certify that a generated patch follows rules.
+Keep path/permission/budget controls and independent candidate policy review.
+Team registration, package hygiene, source licensing, method disclosure and
+exact-version qualification still require release review outside the prompt.
+
+The repair loop, tool schemas, Provider, knowledge resources, Runner and reporting
+code remain unchanged. Only prompt assembly/assets, version and documentation
+change. The inherited integration manifest and historical verification scope are
+in `docs/evident-buildbench/integrated-0.1.21.md`; they do not qualify this identity.
 
 The Runner is a host-side component and is not bundled into the Agent ZIP.
 Its fixes include consistent Agent/tree identities, raw symlink preservation,

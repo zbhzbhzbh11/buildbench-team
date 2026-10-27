@@ -139,6 +139,15 @@ class AutoRepairClient:
         status='round_limit';reason='tool_round_limit';start=time.monotonic();stop=False
         recovery_used=False;closing_reminded=False
         prompt=pathlib.Path(__file__).with_name('prompt.txt').read_text(encoding='utf-8')
+        try:
+            rules=pathlib.Path(__file__).with_name('competition_rules.txt').read_text(encoding='utf-8').strip()
+        except (OSError,UnicodeError) as exc:
+            raise ValueError('mandatory_competition_rules_unavailable') from exc
+        section_ids=[line.partition('. ')[0] for line in rules.splitlines()
+                     if line.partition('. ')[0].isdigit()]
+        if not rules or section_ids!=[str(i) for i in range(1,8)] or prompt.count('{{competition_rules}}')!=1:
+            raise ValueError('mandatory_competition_rules_invalid')
+        prompt=prompt.replace('{{competition_rules}}',rules)
         if self.knowledge_enabled:
             prompt+='\n'+pathlib.Path(__file__).with_name('knowledge_prompt.txt').read_text(encoding='utf-8')
         feedback_policy=(
