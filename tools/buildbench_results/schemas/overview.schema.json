@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "buildbench.overview-config.v1",
+  "title": "只读发布证据总览输入清单",
+  "type": "object",
+  "required": ["schema_version", "statistics_cutoff", "coverage", "experiments", "runner_exports"],
+  "properties": {
+    "schema_version": {"const": "buildbench.overview-config.v1"},
+    "statistics_cutoff": {"type": "string", "format": "date-time"},
+    "shared_handoffs": {"type": "object", "required": ["materials", "runner"], "properties": {"materials": {"$ref": "#/$defs/entryRef"}, "runner": {"$ref": "#/$defs/entryRef"}}},
+    "coverage": {"type": "object", "required": ["schema_version", "catalog", "archive", "release"],
+      "properties": {"schema_version": {"const": "buildbench.coverage-config.v1"}, "catalog": {"$ref": "#/$defs/ref"}, "archive": {"$ref": "#/$defs/ref"}, "release": {"$ref": "#/$defs/ref"}, "material_handoff": {"$ref": "#/$defs/ref"}, "runner_publication": {"type": "object", "required": ["handoff", "publication", "material_check"], "properties": {"handoff": {"$ref": "#/$defs/ref"}, "publication": {"$ref": "#/$defs/ref"}, "material_check": {"$ref": "#/$defs/ref"}, "history": {"$ref": "#/$defs/ref"}}}}},
+    "scoring": {"$ref": "#/$defs/ref"},
+    "experiments": {"type": "array", "items": {"type": "object", "required": ["experiment_id", "run"], "properties": {"experiment_id": {"type": "string"}, "run": {"type": "string"}, "official_index": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha"}}}, "previous_reconciliations": {"type": "array", "items": {"$ref": "#/$defs/ref"}}}}},
+    "runner_exports": {"type": "array", "items": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha"}}}},
+    "pending_deliveries": {"type": "array", "items": {"type": "object"}}
+  },
+  "$defs": {"sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "entryRef": {"type": "object", "required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha"}}}, "ref": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"$ref": "#/$defs/sha"}}}}
+}

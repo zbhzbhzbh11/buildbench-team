@@ -1,0 +1,38 @@
+{
+  "schema": "evident-integrated-development-release-v1",
+  "version": "0.1.21",
+  "base_main": "26b5725e8e04652ce8f78d9ce29bfcf862f29b82",
+  "sources": {
+    "agent": "28842687215de408bd76be5f42de6abe16e24af3",
+    "runner": "58739412bdfb2139df2e5827e470f855264bfb4f",
+    "reporting": "6b3fd7386c27fc20823c414a85942bf0f9113d24"
+  },
+  "package": {
+    "filename": "evident-integrated-0.1.21-local.zip",
+    "sha256": "2c01f7c05fcab9794f46b8075422eb30517e3f919e326e7d8e8d7f80806a33ac",
+    "bytes": 2210691,
+    "members": 24,
+    "official_static_check": "passed",
+    "official_packager": "passed",
+    "knowledge_records": 2997,
+    "publication": "local_only"
+  },
+  "verification": {
+    "agent_linux": {"run": 281, "passed": 281},
+    "runner_contracts_linux": {"run": 53, "passed": 53},
+    "reporting_linux": {"run": 90, "passed": 89, "skipped": 1},
+    "reporting_windows_paths": {"run": 6, "passed": 6},
+    "exact_zip_linux": {"run": 30, "passed": 30},
+    "source_identity": "passed",
+    "independent_review": "no_blocking_findings",
+    "real_model_calls": 0,
+    "real_case_builds": 0,
+    "bb_check": "not_run",
+    "bb_ready": "not_run",
+    "hosted_smoke": "not_run"
+  },
+  "excluded": ["uncommitted_peak_budget_draft", "historical_alternative_agent_experiments"],
+  "live_experiment_registration_changed": false,
+  "deferred_minor": "Add direct synthetic build_attempts/build_status assertions to the new integration regression.",
+  "known_limits": ["upstream_short_deadline_fixtures_not_requalified", "not_proof_of_real_repair_success"]
+}

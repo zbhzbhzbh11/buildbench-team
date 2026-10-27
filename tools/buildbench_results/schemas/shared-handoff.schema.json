@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "buildbench.shared-handoff.v1",
+  "title": "计分任务原子发布入口；上游兼容schema由只读导入器显式列出",
+  "type": "object",
+  "required": ["schema", "task", "status", "version", "updated_at_utc", "code_commit", "artifacts", "completed_scope", "remaining"],
+  "properties": {
+    "schema": {"const": "buildbench.shared-handoff.v1"},
+    "task": {"const": "scoring"},
+    "status": {"enum": ["working", "final", "blocked"]},
+    "version": {"type": "string", "minLength": 1},
+    "updated_at_utc": {"type": "string", "format": "date-time"},
+    "code_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "artifacts": {"type": "array", "items": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string", "description": "实际产物绝对路径"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}},
+    "completed_scope": {"type": "array"},
+    "remaining": {"type": "array"},
+    "adopted_input_versions": {"type": "object"}
+  }
+}

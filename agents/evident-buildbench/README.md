@@ -1,4 +1,24 @@
-# EvidenT Build-Bench 0.1.20 (build-success prompt and full-log search)
+# EvidenT Build-Bench 0.1.21 (integrated development release)
+
+Integrates the completed Agent `2884268`, audited Runner `5873941`, and
+result-reporting tools `6b3fd73` in one repository version. The Agent runtime,
+tools, prompts, Provider and editing guards are inherited byte-for-byte from
+0.1.20; only this README and the Agent version identify the new release.
+The full integration manifest and verification scope are documented in
+`docs/evident-buildbench/integrated-0.1.21.md` at the repository root.
+
+The Runner is a host-side component and is not bundled into the Agent ZIP.
+Its fixes include consistent Agent/tree identities, raw symlink preservation,
+safe task recovery, precise initialization errors and epoch attachment names.
+Reporting keeps build evidence and independent quality judgments distinct.
+Uncommitted peak-budget work is excluded. Existing frozen experiments, STOP
+files, shared ledgers and run registrations are not changed by this release.
+
+This development release needs its own qualification before it replaces a
+frozen experiment. Offline checks do not establish real repair success or
+`bb ready` acceptance.
+
+## Agent behavior inherited from 0.1.20
 
 Combines the prompt refinement (`52e5a88`) with the independently verified
 0.1.19 full-log search (`2085917`, archived at `c4b09ba`), both based on
