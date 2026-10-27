@@ -93,4 +93,47 @@ class ArchiveReturnTests(unittest.TestCase):
                 self.assertEqual({p.name:sha(p.read_bytes()) for p in job.iterdir()},before)
 
 
+class RawLinkTargetTests(unittest.TestCase):
+    """Run the actual guest export script; virtualize only the OS link on Windows."""
+    def export(self,expected,actual,*,is_link=True):
+        import os,sys
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);job=root/'session/jobs/fixture';job.mkdir(parents=True)
+            name='workspace/source/link';p=job/name;p.parent.mkdir(parents=True)
+            p.write_bytes(b'OS-link fixture; not a real source file')
+            raw=dict(files=[dict(path=name,link=expected,mode=0o777)])
+            receipt=json.dumps(raw).encode();(job/'receipt.json').write_bytes(receipt)
+            archive=job/'host-evidence-export.tar'
+            tar_fixture(archive,[dict(path='receipt.json',kind='file',mode=0o600,data=receipt),
+                dict(path=name,kind='symlink',mode=0o777,link=expected)])
+            before=archive.read_bytes();original_link=Path.is_symlink;original_readlink=os.readlink
+            obj=object.__new__(link.VMLink);obj.root=str(root/'session')
+            def local(code,*args,**kwargs):
+                out=io.StringIO()
+                with patch.object(sys,'argv',['fixture',*map(str,args)]),contextlib.redirect_stdout(out):
+                    exec(compile(code,'actual-guest-export','exec'),{})
+                return out.getvalue().encode()
+            obj.python=local
+            with patch.object(Path,'is_symlink',lambda q:is_link if q==p else original_link(q)), \
+                 patch.object(os,'readlink',lambda q,*a,**kw:actual if Path(q)==p else original_readlink(q,*a,**kw)):
+                try:
+                    result=obj._export_job_archive(str(job),raw,read_only=True)
+                    self.assertEqual(result['sha256'],sha(before))
+                finally:
+                    self.assertEqual(archive.read_bytes(),before)
+                    self.assertEqual((job/'receipt.json').read_bytes(),receipt)
+
+    def test_raw_target_spellings_survive_saved_archive_validation(self):
+        for target in ('../../shew/','../../','./directory/','dir//nested/','missing'):
+            with self.subTest(target=target):self.export(target,target)
+
+    def test_even_equivalent_but_changed_raw_target_is_rejected_with_path(self):
+        with self.assertRaisesRegex(ValueError,'VM_export_link_target_changed:workspace/source/link'):
+            self.export('../../shew/','../../shew')
+
+    def test_regular_file_cannot_replace_recorded_symlink(self):
+        with self.assertRaisesRegex(ValueError,'VM_export_link_type_changed:workspace/source/link'):
+            self.export('../../shew/','../../shew/',is_link=False)
+
+
 if __name__=='__main__':unittest.main()

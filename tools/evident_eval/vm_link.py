@@ -241,7 +241,9 @@ for row in raw['files']:
  for parent in p.parents:
   if parent==job:break
   assert not parent.is_symlink()
- if 'link' in row:assert p.is_symlink() and p.readlink().as_posix()==row['link']
+ if 'link' in row:
+  if not p.is_symlink():raise ValueError('VM_export_link_type_changed:'+name)
+  if os.readlink(p)!=row['link']:raise ValueError('VM_export_link_target_changed:'+name)
  else:
   assert p.is_file() and not p.is_symlink() and p.stat().st_size==row['bytes']
   with p.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==row['sha256']
