@@ -1,4 +1,25 @@
-# EvidenT Build-Bench 0.1.18 (simplified prompt experiment)
+# EvidenT Build-Bench 0.1.19 (full-log search fallback)
+
+Continues the 0.1.18 simplified-prompt candidate with `search_log(query,start)`.
+When automatic excerpts are unavailable or do not identify the concrete blocking
+failure, search the original current-feedback log, follow `next_start` for omitted
+matches, and use `read_log` around the returned original line numbers. A failed
+initial summary no longer prevents the Agent from using the log search tool.
+
+Search uses case-insensitive single-line literal queries (1-256 characters),
+streams all original bytes and returns SHA256, total lines and complete match
+counts for the requested suffix. Each page includes at most 50 matching lines,
+two neighboring lines on either side, 800-character marked display previews and
+at most 16000 characters of complete JSON. Long matching lines retain the query
+in their preview. Shortening and omitted matches are explicit; an empty result
+is not evidence that the log or failure is absent. Search accepts no arbitrary
+path, performs no model/network requests, and does not write package sources.
+Existing summary output and exact `read_log` semantics remain unchanged.
+
+This is a local development candidate. Its tests and archived-log checks do not
+establish real-model repair success, a ready package or official acceptance.
+
+## Prompt simplification inherited from 0.1.18
 
 Independent local candidate from the exact 0.1.16 production commit
 `4584057342d0ca7840ac5708fd30ce7021db98ae`. Simplifies the main prompt by
