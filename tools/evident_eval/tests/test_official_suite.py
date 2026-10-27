@@ -18,6 +18,23 @@ class SuiteTests(unittest.TestCase):
         for invalid in (rows[:9],rows+[rows[0]],[rows[0]]*10):
             with self.assertRaises(ValueError):suite.check_selection(invalid)
 
+    def test_explicit_subset_keeps_ten_default_and_rejects_count_mismatch(self):
+        rows=[{'case_id':'case-'+str(i)} for i in range(3)]
+        suite.check_selection(rows,expected_cases=3)
+        with self.assertRaises(ValueError):suite.check_selection(rows)
+        for count in (0,True,11):
+            with self.subTest(count=count),self.assertRaises(ValueError):suite.check_selection(rows,expected_cases=count)
+        with self.assertRaises(ValueError):suite.check_selection(rows+[rows[0]],expected_cases=3)
+
+    def test_subset_execute_reports_actual_denominator_without_starting_other_cases(self):
+        cases=[{'case_id':'case-'+str(i)} for i in range(3)]
+        config={'cases':cases,'repair_protocol':'agent-feedback-v2','repair_rounds':3}
+        for name,data in [('run-config.json',config),('progress.json',[{'phase':'completed'} for _ in cases]),('results.json',cases)]:
+            (self.root/name).write_text(json.dumps(data))
+        with patch.object(suite,'check_ready',return_value={'ready':True}),patch.object(suite,'agent_environment',return_value={}),patch.object(suite,'phase') as phase:
+            result=suite.execute(self.root);self.assertEqual(result['selected_cases'],3);self.assertEqual(result['completed_cases'],3)
+        phase.assert_not_called()
+
     def test_stop_and_missing_execute_prevent_any_work(self):
         self.assertFalse(suite.execution_allowed(self.root,False))
         (self.root/'STOP').write_text('paused')

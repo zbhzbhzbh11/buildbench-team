@@ -11,6 +11,12 @@ def provider_from_environment(ledger,wire,environ=None):
     root=pathlib.Path(os.environ['BB_WORKSPACE']);positions={}
     class Model:
         def request(self,items,tools,stage,force=None):
+            (root/'output/model-host-capabilities.json').write_text(json.dumps(json.loads(items[1]['content']).get('host_capabilities')))
+            if os.environ.get('OFFLINE_MODE') in ('crash_after_edit','stop_after_edit','hang_after_edit'):
+                (root/'work/repo/code').write_text('unvalidated candidate\\n')
+                if os.environ['OFFLINE_MODE']=='crash_after_edit':os._exit(7)
+                if os.environ['OFFLINE_MODE']=='stop_after_edit':(root.parents[3]/'STOP').write_text('fixture stop')
+                time.sleep(20)
             if os.environ.get('OFFLINE_MODE')=='hang':
                 import subprocess,sys
                 subprocess.Popen([sys.executable,'-c','import time,pathlib,sys;time.sleep(2);pathlib.Path(sys.argv[1]).write_text("late")',str(root/'output/late-writer')])
@@ -70,6 +76,44 @@ class OfficialV2(unittest.TestCase):
         result=self.episode(['build_failed','build_failed','success'])
         self.assertEqual(len(self.h.builds),3,result);self.assertEqual(result['agent_processes_started'],1)
         self.assertEqual(result['agent']['build_status'],'success');self.assertEqual(len(result['agent']['rounds']),3)
+
+    def test_agent_crash_retains_actual_modified_candidate_without_agent_receipt(self):
+        result=self.episode([],mode='crash_after_edit')
+        self.assertEqual(result['status'],'agent_failed')
+        self.assertEqual(result['candidate_status'],'modified')
+        self.assertEqual(result['changed_paths'],['code'])
+        self.assertEqual(result['final_candidate']['status'],'unverified')
+        self.assertEqual(self.h.builds,[])
+
+    def test_stop_preserves_snapshot_before_propagating_interruption(self):
+        with self.assertRaises(InterruptedError):self.episode([],mode='stop_after_edit')
+        result=json.loads((self.h.ws.parent/'native-agent/result.json').read_text())
+        self.assertEqual(result['stop_reason'],'user_stop')
+        self.assertEqual(result['candidate_status'],'modified')
+        self.assertEqual(self.h.builds,[])
+
+    def test_hard_timeout_retains_modified_candidate_without_starting_validation(self):
+        result=self.episode([],mode='hang_after_edit',seconds=1)
+        self.assertEqual(result['stop_reason'],'round_hard_time_limit')
+        self.assertEqual(result['candidate_status'],'modified')
+        self.assertEqual(result['final_candidate']['status'],'unverified')
+        self.assertEqual(self.h.builds,[])
+
+    def test_prepared_quilt_capability_is_visible_to_actual_agent_process(self):
+        repo=self.h.ws/'work/repo';(repo/'debian/source').mkdir(parents=True)
+        (repo/'debian/source/format').write_text('3.0 (quilt)\n')
+        (self.h.ws/'input/source/toy.orig.tar.gz').write_bytes(b'offline fixture material')
+        shutil.rmtree(self.h.ws/'original-source');shutil.copytree(repo,self.h.ws/'original-source')
+        self.h.row['initial_tree']=inventory(repo)
+        result=self.episode(['success'])
+        workspace=self.h.ws.parent/'native-agent/workspace'
+        caps=json.loads((workspace/'output/model-host-capabilities.json').read_text())
+        self.assertEqual(caps['source_difference_export']['status'],'available',result)
+        self.assertEqual(caps['initial_tree_hash'],hashlib.sha256(json.dumps(self.h.row['initial_tree'],sort_keys=True).encode()).hexdigest())
+        policy=json.loads((workspace/'output/trajectory.json').read_text())[0]
+        self.assertEqual(policy['event'],'quilt_policy_initialized')
+        self.assertTrue(policy['policy']['active'])
+        self.assertEqual(policy['host_capabilities'],caps)
     def test_export_rejection_does_not_build_and_corrected_candidate_uses_same_round(self):
         self.precheck_rejects=1
         result=self.episode(['success'])

@@ -19,4 +19,16 @@ def log_excerpt(path,start=None,end=None):
         selected=set(range(max(0,n-60),n))
         for i in matched[:5]+matched[-40:]:selected.update(range(max(0,i-3),min(n,i+4)))
         indices=sorted(selected)
-    return {'path':str(p),'sha256':digest(raw),'total_lines':n,'excerpt':'\n'.join(f'{i+1}: {lines[i]}' for i in indices),'summary_only':start is None}
+    result={'path':str(p),'sha256':digest(raw),'total_lines':n,'excerpt':'\n'.join(f'{i+1}: {lines[i]}' for i in indices),'summary_only':start is None}
+    if any('dpkg-gensymbols' in line for line in lines):
+        matches=[(i+1,line) for i,line in enumerate(lines) if re.match(r'^\s*(?:[+-]?#(?:MISSING|NEW)\b|[+-](?![+-]))',line)]
+        eligible=[(i,line) for i,line in matches if (start is None or i>=start) and (end is None or i<=end)]
+        page=eligible[:80];last=page[-1][0] if page else end or n
+        following=next((i for i,_ in matches if i>last),None)
+        refs=sorted(set(re.findall(r'debian/[\w+.-]+\.symbols(?:\.[\w+-]+)?','\n'.join(lines))))
+        result['symbol_differences']={'entries':[{'line':i,'text':line[:700],'text_truncated':len(line)>700} for i,line in page],
+            'reference_files':refs,'total_matches':len(matches),'complete':bool(matches) and len(page)==len(matches) and all(len(line)<=700 for _,line in page),
+            'truncated':len(page)<len(matches) or any(len(line)>700 for _,line in page),
+            'coverage':'recognized_diff_lines_only',
+            'next_read':{'start':following,'end':min(n,following+2000)} if following is not None else None}
+    return result

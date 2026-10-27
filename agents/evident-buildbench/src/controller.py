@@ -11,6 +11,8 @@ from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
 from .runtime import TimeBudget, TimeBudgetExceeded, activate
+from .feedback import checked_capabilities
+from .quilt_policy import QuiltEditError, QuiltPolicy
 
 DECISION_POLICY_VERSION='evidence-to-candidate-v1'
 ANALYSIS_CHECKPOINT_TURN=20
@@ -76,15 +78,23 @@ class AutoRepairClient:
         self.time_budget=time_budget or TimeBudget.from_environment()
         if hasattr(provider,'time_budget'):provider.time_budget=self.time_budget
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
-        self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo)
+        self.stagnation=stagnation;self.backend=feedback_backend
+        self.files=Files(context.repo,quilt_policy=QuiltPolicy(context.repo,
+                         source_prefix='input' if context.input_format=='task.json' else '.'))
+        self.host_capabilities=checked_capabilities(
+            getattr(feedback_backend,'host_capabilities',None) if context.mode=='development' and
+            getattr(feedback_backend,'protocol',None)=='agent-feedback-v2' else None,context.case_id)
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
         self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
                                   'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
-        self.events=[];self.builds=0
+        self.events=[{'event':'quilt_policy_initialized','policy':self.files.quilt_policy.audit(),
+                      'host_capabilities':self.host_capabilities}];self.builds=0
         self.managed_feedback=bool(getattr(feedback_backend,'round_managed',False))
         self.rounds=[];self.attempt=0;self.validated_hashes={self.initial_hash};self.validation_skip=None
         self.protocol=getattr(feedback_backend,'protocol','agent-feedback-v1')
         self.validation_requests=0;self.next_action=None;self.used_continuations=set()
+        self.validation_inflight=None;self.validation_receipts={};self.last_validation=None
+        self.handoff_skipped_reason=None
     def verify(self):
         if self.protocol=='agent-feedback-v2':
             from .managed import verify_v2
@@ -147,8 +157,11 @@ class AutoRepairClient:
                 self.state.findings[name+json.dumps(args,sort_keys=True)]={'candidate_hash':tree_hash(self.context.repo),'result':r}
             return r
         except TimeBudgetExceeded:raise
+        except QuiltEditError as e:return e.result(self.host_capabilities)
         except FileEditError as e:return {'success':False,'error':e.code,'recovery':e.recovery}
-        except (OSError,ValueError,UnicodeError) as e:return {'success':False,'error':type(e).__name__,'reason':str(e)[:300]}
+        except (OSError,ValueError,UnicodeError) as e:
+            if name=='check_build_result' and self.validation_inflight:raise
+            return {'success':False,'error':type(e).__name__,'reason':str(e)[:300]}
     def run(self):
         with activate(self.time_budget):
             try:
@@ -264,6 +277,8 @@ class AutoRepairClient:
             current=self.state.current(tree_hash(self.context.repo))['feedback']
             bound=current.get('candidate_hash')==result['candidate_hash']
             result.update(repair_protocol=self.protocol,validation_requests=self.validation_requests,
+                          validation_inflight=self.validation_inflight,last_validation=self.last_validation,
+                          handoff_skipped_reason=self.handoff_skipped_reason,
                           patch_review=current.get('patch_review',{'status':'not_run'}) if bound else {'status':'not_run'},
                           effective_repair=current.get('effective_repair','pending') if bound else 'pending')
         self.context.output.mkdir(parents=True,exist_ok=True)

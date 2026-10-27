@@ -6,6 +6,39 @@ from .source import inventory,save
 from .official_feedback import candidate_hash
 
 PROTOCOL='agent-feedback-v2'
+
+
+def host_capabilities(workspace,case_id,initial_tree):
+    """Declare this backend's export path only for a pinned, prepared quilt tree."""
+    from .source import inventory
+    workspace=Path(workspace);repo=workspace/'work/repo'
+    result={'schema_version':1,'provider':'official-feedback-v2','case_id':case_id,'source_root':'.',
+            'source_format':'unknown','source_difference_export':{'status':'unknown'},
+            'old_quilt_patch_body_edit':'protected','patch_metadata_edit':'allowed_with_body_unchanged',
+            'manual_quilt_refresh':'unavailable','reason':'preparation_evidence_incomplete'}
+    try:
+        fmt=repo/'debian/source/format'
+        if fmt.is_symlink():return result
+        result['source_format']=fmt.read_text().strip()
+        if result['source_format']!='3.0 (quilt)':return result
+        if not initial_tree or inventory(repo)!=initial_tree or inventory(workspace/'original-source')!=initial_tree:return result
+        materials=list((workspace/'input/source').glob('*orig*.tar.*'))
+        if not materials or any(p.is_symlink() or not p.is_file() or p.stat().st_size==0 for p in materials):return result
+        series=repo/'debian/patches/series'
+        wanted=[line.split('#',1)[0].split()[0] for line in series.read_text().splitlines() if line.split('#',1)[0].strip()] if series.exists() else []
+        if series.is_symlink():return result
+        for name in wanted:
+            rel=Path(name);patch=series.parent/rel
+            if rel.is_absolute() or '..' in rel.parts or '\\' in name or patch.is_symlink() or not patch.is_file():return result
+        if wanted:
+            applied=repo/'.pc/applied-patches'
+            if applied.is_symlink() or applied.read_text().splitlines()!=wanted:return result
+        result['source_difference_export']={'status':'available','method':'dpkg-source --auto-commit',
+                                            'scope':'export_copy','old_patch_repair':False}
+        result['initial_tree_hash']=hashlib.sha256(json.dumps(initial_tree,sort_keys=True).encode()).hexdigest()
+        result['reason']='pinned_prepared_quilt_with_original_materials'
+    except (OSError,UnicodeError,ValueError):pass
+    return result
 LIMITS={'preflight':120.,'query':5.,'review':15.,'cleanup':2.}
 
 
@@ -205,6 +238,66 @@ class Backend:
         feedback['acceptance']=acceptance_result;feedback['effective_repair']=acceptance_result['assessment']
 
 
+def episode_result(workspace,backend,exit_code,hard=False,interruption=None):
+    """After process exit, preserve source facts independently of an Agent receipt."""
+    workspace=Path(workspace)
+    result={'workspace':str(workspace),'rounds':backend.records,'actual_build_attempts':backend.builds,
+            'agent_processes_started':1,'status':'agent_failed','exit_code':exit_code,
+            'stop_reason':(str(interruption) or type(interruption).__name__) if interruption is not None else 'round_hard_time_limit' if hard else 'agent_result_missing'}
+    try:
+        final=inventory(workspace/'work/repo');initial=inventory(workspace/'original-source')
+        if not (workspace/'work/repo').is_dir() or not (workspace/'original-source').is_dir():raise ValueError('source_snapshot_missing')
+        h=hashlib.sha256(json.dumps(final,sort_keys=True).encode()).hexdigest()
+        ih=hashlib.sha256(json.dumps(initial,sort_keys=True).encode()).hexdigest()
+        changed=sorted(name for name in set(final)|set(initial) if final.get(name)!=initial.get(name))
+        result.update(candidate_hash=h,initial_hash=ih,candidate_status='modified' if changed else 'unchanged',changed_paths=changed)
+        entries=[(r.get('round',0),i,r['candidate']) for i,r in enumerate(backend.records)]
+        # A target build can complete before bounded post-review writes its
+        # final record. Keep that fact, still explicitly pending review.
+        known={r.get('validation_id') for r in backend.records if r.get('validation_id')};identity=getattr(backend,'identity',{})
+        for fact in sorted((workspace.parent/'rounds').glob('*/requests/*/build-fact.json')):
+            if fact.is_symlink():continue
+            try:
+                data=json.loads(fact.read_text());checksum=data.get('candidate_hash');identifier=data.get('validation_id') or fact.parent.name
+                if (identity and all(data.get(k)==v for k,v in identity.items()) and
+                    isinstance(checksum,str) and re.fullmatch('[a-f0-9]{64}',checksum) and identifier not in known):
+                    entries.append((int(fact.parents[2].name),len(entries),data));known.add(identifier)
+            except (OSError,ValueError,AttributeError):pass
+        candidates=[data for _,_,data in sorted(entries,key=lambda entry:entry[:2])]
+        bound=next((r for r in reversed(candidates) if r.get('candidate_hash')==h),None)
+        result['last_validation']=candidates[-1] if candidates else None
+        result['final_candidate']=bound or {'candidate_hash':h,'status':'unverified','target_build_started':False}
+        if bound:result['candidate']=bound
+        path=workspace/'output/case-result.json';agent=None
+        if path.is_file() and not hard and interruption is None:
+            try:
+                agent=json.loads(path.read_text())
+                if not isinstance(agent,dict) or agent.get('candidate_hash')!=h:
+                    raise ValueError('final_candidate_mismatch')
+                result['agent']=agent;result['stop_reason']=agent['stop_reason']
+            except (OSError,ValueError,KeyError) as error:
+                result['snapshot_error']='final_candidate_mismatch' if str(error)=='final_candidate_mismatch' else 'agent_result_invalid'
+                result['stop_reason']=result['snapshot_error'];agent=None
+        if agent is not None and exit_code==0 and not hard and interruption is None:
+            if bound and bound.get('status')=='success':
+                result['status']='target_build_review_rejected' if bound.get('patch_review',{}).get('status')=='rejected' else 'target_build_verified_pending_review'
+            elif agent.get('model_status')=='environment_error':result['status']='environment_blocked'
+            elif not changed and agent['stop_reason']=='no_new_candidate':result['status']='no_candidate_change'
+            else:result['status']='candidate_not_verified'
+        inflight=[]
+        for request in (workspace/'output/feedback/requests').glob('*.json'):
+            if request.is_symlink() or (workspace/'output/feedback/responses'/request.name).is_file():continue
+            try:
+                data=json.loads(request.read_text())
+                if data.get('operation') in ('validate','review'):
+                    inflight.append({k:data.get(k) for k in ('validation_id','candidate_hash','operation','round')})
+            except (OSError,ValueError):pass
+        result['validation_without_receipt']=inflight
+    except (OSError,ValueError) as error:
+        result.update(candidate_status='unknown',snapshot_error=str(error)[:160])
+    return result
+
+
 def run_episode(run,row,config,baseline,env,mark,phase_runner):
     from .official_suite import cancel_process_tree
     run=Path(run);episode=Path(row['workspace']).parent/'native-agent'
@@ -214,7 +307,8 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
     channel=workspace/'output/feedback';channel.mkdir(parents=True)
     build_timeout=official.verify_profile(row['profile'])['build']['timeout_seconds']+240
     save(channel/'config.json',{'protocol':PROTOCOL,'case_id':row['case_id'],'repair_rounds':config['repair_rounds'],
-                              'agent_seconds':config['agent_seconds'],'build_timeout':build_timeout,'limits':LIMITS})
+                              'agent_seconds':config['agent_seconds'],'build_timeout':build_timeout,'limits':LIMITS,
+                              'host_capabilities':host_capabilities(workspace,row['case_id'],row.get('initial_tree'))})
     initial_log=channel/'initial-build.log';shutil.copyfile(baseline['log_path'],initial_log)
     save(channel/'initial.json',{**baseline,'case_id':row['case_id'],'candidate_hash':candidate_hash(workspace/'work/repo'),'log_path':str(initial_log)})
     backend=Backend(run,row,config,workspace,baseline,env,mark,phase_runner)
@@ -222,7 +316,7 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
     for name in ('DOCKER_HOST','DOCKER_CONTEXT','EVIDENT_LOCAL_REPAIR_CONTEXT'):worker_env.pop(name,None)
     command=[sys.executable,'-B','-m','src.local_eval']
     if config.get('cpuset_cpus'):command=['taskset','--cpu-list',config['cpuset_cpus'],*command]
-    observed=0;seen=set();started=time.monotonic();deadline=started+config['agent_seconds']*(1190/1200);hard=False
+    observed=0;seen=set();started=time.monotonic();deadline=started+config['agent_seconds']*(1190/1200);hard=False;interruption=None
     with (episode/'agent-console.log').open('wb') as log:
         process=subprocess.Popen(command,cwd=run/'agent',env=worker_env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
         backend.agent_process=process
@@ -261,20 +355,13 @@ def run_episode(run,row,config,baseline,env,mark,phase_runner):
                     save(channel/'responses'/request.name,{**data,'result':result})
                     mark({'phase':'agent_running','repair_round':observed})
                 time.sleep(.025)
+        except BaseException as error:
+            interruption=error
         finally:
             if process.poll() is None:cancel_process_tree(process)
-    result={'workspace':str(workspace),'rounds':backend.records,'actual_build_attempts':backend.builds,
-            'agent_processes_started':1,'status':'agent_failed','stop_reason':'round_hard_time_limit' if hard else 'agent_result_missing'}
-    path=workspace/'output/case-result.json'
-    if path.is_file() and not hard:
-        agent=json.loads(path.read_text());result['agent']=agent;result['stop_reason']=agent['stop_reason']
-        if agent['candidate_hash']!=candidate_hash(workspace/'work/repo'):raise ValueError('final_candidate_mismatch')
-        bound=next((r['candidate'] for r in reversed(backend.records) if r['candidate_hash']==agent['candidate_hash']),None)
-        if bound:result['candidate']=bound
-        if process.returncode==0:
-            if agent['build_status']=='success':result['status']='target_build_review_rejected' if agent['patch_review']['status']=='rejected' else 'target_build_verified_pending_review'
-            elif agent['model_status']=='environment_error':result['status']='environment_blocked'
-            elif agent['stop_reason']=='no_new_candidate':result['status']='no_candidate_change'
-            else:result['status']='candidate_not_verified'
+    result=episode_result(workspace,backend,process.returncode,hard,interruption)
     if hard:(workspace/'output/agent-result.json').unlink(missing_ok=True)
-    save(episode/'result.json',result);return result
+    save(episode/'result.json',result)
+    if interruption is not None:raise interruption
+    if result.get('snapshot_error'):raise ValueError(result['snapshot_error'])
+    return result

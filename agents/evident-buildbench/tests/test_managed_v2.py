@@ -5,6 +5,43 @@ from src.runtime import RoundTimeBudget
 
 
 class ManagedV2(unittest.TestCase):
+    def test_host_capability_reaches_every_round_and_rejection_guides_source_edit(self):
+        from test_quilt_policy import quilt_tree, PATCH
+        from src.feedback import FeedbackProxyV2
+        name=quilt_tree(self.ctx.repo);seen=[];responses=[];outer=self
+        declared={'schema_version':1,'provider':'official-feedback-v2','case_id':'toy','source_format':'3.0 (quilt)',
+                  'source_root':'.','source_difference_export':{'status':'available','method':'dpkg-source --auto-commit',
+                  'scope':'export_copy','old_patch_repair':False},'old_quilt_patch_body_edit':'protected',
+                  'patch_metadata_edit':'allowed_with_body_unchanged','manual_quilt_refresh':'unavailable'}
+        backend=self.backend([{'status':'build_failed'},{'status':'success','artifacts':[{'name':'toy'}]}])
+        backend.host_capabilities=FeedbackProxyV2(self.root/'channel','toy',self.budget,{'host_capabilities':declared}).host_capabilities
+        class Model:
+            repair_round=0
+            def request(self,items,tools,stage,force=None):
+                ctx=json.loads(items[1]['content']);seen.append(ctx)
+                if not responses:
+                    read=outer.client.files.read(name)
+                    name_call,args='modify_file_tool',{'file_path':name,'new_content':read['content'].replace('+libs=', '+# broken\n+libs='),'expected_hash':read['sha256']}
+                elif len(responses)==1:
+                    rejection=json.loads(items[-1]['output'])
+                    outer.assertEqual(rejection['error'],'quilt_patch_body_protected')
+                    outer.assertEqual(rejection['suggested_source_paths'],['setup.py'])
+                    outer.assertFalse(rejection['changed']);outer.assertEqual(outer.requests,[])
+                    outer.assertEqual((outer.ctx.repo/name).read_bytes(),PATCH)
+                    read=outer.client.files.read('setup.py')
+                    name_call,args='modify_file_tool',{'file_path':'setup.py','new_content':'libs=["m"]\n','expected_hash':read['sha256']}
+                elif ctx['repair_round']==2 and len(responses)==3:
+                    name_call,args=outer.edit()
+                else:name_call,args=outer.finish()
+                responses.append(name_call)
+                return {'status':'completed','output':[{'type':'function_call','call_id':str(len(responses)),'name':name_call,'arguments':json.dumps(args)}]}
+        self.client=AutoRepairClient(self.ctx,Model(),feedback_backend=backend,time_budget=self.budget)
+        result=self.client.run()
+        self.assertEqual({x['repair_round'] for x in seen},{1,2})
+        self.assertTrue(all(x['host_capabilities']['source_difference_export']['status']=='available' for x in seen))
+        self.assertEqual(result['build_attempts'],2);self.assertEqual(result['validation_requests'],2)
+        self.assertEqual((self.ctx.repo/name).read_bytes(),PATCH)
+
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=pathlib.Path(self.tmp.name)
         for n in ('input','work/repo','output'):(self.root/n).mkdir(parents=True)

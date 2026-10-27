@@ -1,5 +1,6 @@
 import difflib, hashlib, json, os, pathlib, secrets, stat, tempfile
 from .runtime import checkpoint
+from .quilt_policy import QuiltPolicy
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 
@@ -32,8 +33,9 @@ class FileEditError(ValueError):
         super().__init__(code)
 
 class Files:
-    def __init__(self,root):
+    def __init__(self,root,quilt_policy=None):
         self.root=pathlib.Path(root).resolve(strict=True)
+        self.quilt_policy=quilt_policy if quilt_policy is not None else QuiltPolicy(self.root)
         self._versions={};self._current={};self._serial=0;self._namespace=secrets.token_hex(4)
     def path(self,name):
         if not isinstance(name,str) or not name or '\\' in name:raise ValueError('relative_posix_path_required')
@@ -92,6 +94,7 @@ class Files:
         old_text=old.decode('utf-8');new_text=new.decode('utf-8')
         changed=old!=new
         if changed:
+            self.quilt_policy.check(p,old,new)
             self._guard(old,new,partial)
             mode=stat.S_IMODE(p.stat().st_mode)
             temp=self._temporary(p,new,mode,'.evident-');replaced=False

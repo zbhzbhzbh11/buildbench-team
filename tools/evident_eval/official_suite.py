@@ -76,10 +76,11 @@ def agent_environment(run,config,environ=None):
     return env
 
 
-def check_selection(rows):
+def check_selection(rows,expected_cases=10):
     ids=[row['case_id'] for row in rows]
-    if len(ids)!=10 or len(set(ids))!=10 or any(not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',x) for x in ids):
-        raise ValueError('expected_ten_unique_cases')
+    if type(expected_cases) is not int or not 1<=expected_cases<=10:raise ValueError('invalid_expected_case_count')
+    if len(ids)!=expected_cases or len(set(ids))!=expected_cases or any(not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',x) for x in ids):
+        raise ValueError('expected_ten_unique_cases' if expected_cases==10 else 'expected_unique_cases:'+str(expected_cases))
 
 
 def execution_allowed(run, execute):
@@ -113,7 +114,7 @@ def checked_inputs(case, metadata):
     return paths
 
 
-def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=official.BUNDLE, model_profile=None):
+def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=official.BUNDLE, model_profile=None,case_count=10):
     repo,dataset,selection,agent_zip,run=map(lambda p:Path(p).resolve(),(repo,dataset,selection,agent_zip,run))
     supplied=json.loads(Path(model_profile).read_text(encoding='utf-8')) if model_profile else {}
     selected=model_settings(supplied)
@@ -122,7 +123,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
         raise ValueError('credential_profile_mismatch')
     key_file=key_file or supplied.get('key_file') or '/root/.config/buildbench/novacode.key'
     if not Path(key_file).is_absolute():raise ValueError('absolute_credential_path_required')
-    rows=list(csv.DictReader(selection.open(encoding='utf-8-sig')));check_selection(rows)
+    rows=list(csv.DictReader(selection.open(encoding='utf-8-sig')));check_selection(rows,case_count)
     if run.exists():raise ValueError('preserve_existing_run')
     if sys.version_info<(3,11):raise ValueError('python311_required')
     for command in ('dpkg-source','git','tar','xz'):
@@ -175,7 +176,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
             save(run/'acceptance'/f'{cid}.json',case_rows[-1]['acceptance_manifest'])
         progress.append({'case_id':cid,'phase':'prepared'})
         print('PREPARED '+cid,flush=True)
-    config={'schema':'evident.official10.v1',**selected,'key_file':str(key_file),'cases':case_rows,
+    config={'schema':'evident.official10.v1',**selected,'key_file':str(key_file),'cases':case_rows,'selected_case_count':case_count,
             'agent_zip_sha256':sha(run/'agent.zip'),'dataset':str(dataset)}
     if model_profile:config['model_profile_sha256']=sha(run/'model-profile.json')
     save(run/'run-config.json',config);save(run/'progress.json',progress);save(run/'results.json',[])
@@ -197,7 +198,7 @@ def prepare(repo, dataset, selection, agent_zip, run, key_file=None, bundle=offi
 
 def check_ready(run):
     run=Path(run);freeze=verify_freeze(run)
-    config=json.loads((run/'run-config.json').read_text(encoding='utf-8'));check_selection(config['cases'])
+    config=json.loads((run/'run-config.json').read_text(encoding='utf-8'));check_selection(config['cases'],config.get('selected_case_count',10))
     selected=model_settings(config)
     if config.get('model_profile_sha256'):
         profile=json.loads((run/'model-profile.json').read_text(encoding='utf-8'))
@@ -320,7 +321,7 @@ def execute(run):
             state['error_type']=type(error).__name__;save(run/'progress.json',progress)
             (run/'STOP').write_text('Interrupted stage preserved; review before resuming.\n')
             raise
-    return {'status':'stopped' if (run/'STOP').exists() else 'finished','completed_cases':len(results),'selected_cases':10}
+    return {'status':'stopped' if (run/'STOP').exists() else 'finished','completed_cases':len(results),'selected_cases':len(config['cases'])}
 
 
 def main():
@@ -330,11 +331,12 @@ def main():
     mode.add_argument('--preflight',action='store_true');mode.add_argument('--execute',action='store_true')
     p.add_argument('--repo',type=Path);p.add_argument('--dataset',type=Path);p.add_argument('--selection',type=Path)
     p.add_argument('--agent-zip',type=Path);p.add_argument('--key-file');p.add_argument('--model-profile',type=Path)
+    p.add_argument('--case-count',type=int,default=10,help='Explicit expected selection count; default retains official ten-case behavior')
     args=p.parse_args();run=args.run.resolve()
     if args.execute and not execution_allowed(run,True):print('STOPPED: no model requests or builds.');return 0
     if args.prepare:
         if not all((args.repo,args.dataset,args.selection,args.agent_zip)):p.error('prepare requires repo, dataset, selection, agent-zip')
-        result=prepare(args.repo,args.dataset,args.selection,args.agent_zip,run,args.key_file,model_profile=args.model_profile)
+        result=prepare(args.repo,args.dataset,args.selection,args.agent_zip,run,args.key_file,model_profile=args.model_profile,case_count=args.case_count)
     elif args.check_ready:result=check_ready(run)
     else:
         import fcntl
@@ -345,7 +347,7 @@ def main():
                 check_ready(run);config=json.loads((run/'run-config.json').read_text(encoding='utf-8'))
                 output=run/('readiness-preflight-'+time.strftime('%Y%m%dT%H%M%S'))
                 receipts=[official.preflight(row['profile'],output/row['case_id']) for row in config['cases']]
-                result={'passed':len(receipts),'cases':10,'model_requests':0,'case_builds':0};save(output/'summary.json',result)
+                result={'passed':len(receipts),'cases':len(config['cases']),'model_requests':0,'case_builds':0};save(output/'summary.json',result)
     print(json.dumps(result,ensure_ascii=False,indent=2));return 0
 
 

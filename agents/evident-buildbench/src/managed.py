@@ -8,17 +8,28 @@ from .budget import BudgetExceeded
 from .feedback import unavailable
 
 CONTINUATION_TOOLS={'get_file_content_tool','search_files','query_dependencies','read_diagnostics','read_log'}
+CANCELLED_REASONS={'user_stop','request_abandoned','agent_exited','superseded_round','superseded_candidate','activity_budget_exhausted'}
+
+
+class ValidationStopped(RuntimeError):pass
 
 
 def continuation(client,args):
     from .controller import PARAMETERS,valid_argument
+    errors=[];data=None
+    if args['tool_name'] not in CONTINUATION_TOOLS:errors.append('unsupported_continuation_tool')
     try:data=json.loads(args['arguments'])
-    except ValueError:return {'success':False,'error':'invalid_next_action'}
-    if args['tool_name'] not in CONTINUATION_TOOLS or not isinstance(data,dict) or not args['reason'].strip():
-        return {'success':False,'error':'concrete_next_action_required'}
-    schema=PARAMETERS[args['tool_name']]
-    if set(data)!=set(schema) or any(not valid_argument(value,schema[key]) for key,value in data.items()):
-        return {'success':False,'error':'invalid_next_action'}
+    except ValueError:errors.append('invalid_next_action_json')
+    if not args['reason'].strip():errors.append('continuation_reason_required')
+    if 'invalid_next_action_json' not in errors and not isinstance(data,dict):errors.append('invalid_next_action_schema')
+    if not errors:
+        schema=PARAMETERS[args['tool_name']]
+        if set(data)!=set(schema) or any(not valid_argument(value,schema[key]) for key,value in data.items()):
+            errors.append('invalid_next_action_schema')
+    if errors:
+        return {'success':False,'error':errors[0],'errors':errors,'allowed_tools':sorted(CONTINUATION_TOOLS),
+                'schema':PARAMETERS.get(args['tool_name']) if args['tool_name'] in CONTINUATION_TOOLS else None,
+                'recovery':'Registration failed; existing source edits remain. Use an allowed read-only tool and a JSON object string within the original budget.'}
     if args['tool_name'] in ('query_dependencies','search_files') and not data.get('query','').strip():
         return {'success':False,'error':'specific_query_required'}
     if args['tool_name']=='get_file_content_tool':
@@ -40,16 +51,57 @@ def continuation(client,args):
 def verify_v2(client):
     h=tree_hash(client.context.repo)
     if client.context.mode!='development':return unavailable(h)
+    if client.validation_inflight:return {**unavailable(h),'reason':'validation_in_flight'}
     if client.builds>client.attempt_build_start:return client.state.feedback if client.state.feedback.get('candidate_hash')==h else unavailable(h)
     if client.builds>=client.max_builds:return {**unavailable(h),'reason':'build_attempt_limit'}
     client.validation_requests+=1
     previous=client.state.current(h)['feedback']
     operation='review' if previous.get('candidate_hash')==h and previous.get('review_pending_action') else 'validate'
-    feedback=client.backend.request(h,client.attempt,operation)
-    client.state.update_feedback(feedback,h)
+    client.validation_inflight={'candidate_hash':h,'round':client.attempt,'operation':operation}
+    try:
+        feedback=client.backend.request(h,client.attempt,operation)
+        client.state.update_feedback(feedback,h)
+    except BaseException as error:
+        client.validation_inflight.update(error_type=type(error).__name__,error_code=str(error)[:160])
+        raise
+    client.validation_receipts[h]=feedback;client.last_validation=feedback;client.validation_inflight=None
+    if feedback.get('reason') in CANCELLED_REASONS:raise ValidationStopped(feedback['reason'])
     if feedback.get('target_build_started'):client.builds+=1
     client.validation_skip=feedback.get('reason') if feedback.get('reused') else None
     return feedback
+
+
+def handoff_candidate(client):
+    """Normal closeout only. Exceptions are recorded by the caller, never retried here."""
+    client.time_budget.check()
+    h=tree_hash(client.context.repo)
+    def skip(reason):
+        client.handoff_skipped_reason=reason
+        client.events.append({'event':'candidate_handoff_skipped','attempt':client.attempt,'candidate_hash':h,'reason':reason})
+    if client.context.mode!='development':skip('host_capability_unavailable');return
+    if client.validation_inflight:skip('validation_in_flight');return
+    current=client.state.current(h);feedback=current['feedback']
+    if (feedback.get('status') in ('environment_error','timeout') or
+        feedback.get('reason') in CANCELLED_REASONS):
+        skip(feedback.get('reason') or feedback['status']);return
+    if client.builds>client.attempt_build_start:skip('round_build_already_started');return
+    if client.builds>=client.max_builds:skip('build_attempt_limit');return
+    receipt=client.validation_receipts.get(h)
+    if receipt is None and feedback.get('candidate_hash')==h:receipt=feedback
+    review=bool(receipt and receipt.get('status')=='success' and receipt.get('review_pending_action'))
+    if h==client.initial_hash:skip('unchanged');return
+    if receipt and not review:
+        client.state.update_feedback(receipt,h)
+        skip({'candidate_rejected':'preflight_already_rejected','unverified':'validation_unverified'}.get(receipt.get('status'),'already_validated'));return
+    client.handoff_skipped_reason=None
+    client.events.append({'event':'candidate_handoff','attempt':client.attempt,'candidate_hash':h,
+                          'operation':'review' if review else 'validate'})
+    if review and client.state.feedback.get('candidate_hash')!=h:client.state.update_feedback(receipt,h)
+    result=client.verify()
+    client.events.append({'event':'candidate_handoff_result','attempt':client.attempt,'candidate_hash':h,
+                          'status':result.get('status'),'target_build_started':result.get('target_build_started',False),
+                          'reason':result.get('reason')})
+    return result
 
 
 def review_rejected(current):
@@ -80,11 +132,12 @@ def run_managed(client):
         items=[{'role':'system','content':prompt},{'role':'user','content':json.dumps({
             'case_id':client.context.case_id,'source_arch':client.context.source_arch,'target_arch':client.context.target_arch,
             'mode':client.context.mode,'build_attempt':attempt,'repair_round':attempt,
+            'host_capabilities':client.host_capabilities,
             'validation_requests':client.validation_requests,'actual_builds':client.builds,
             'next_action':previous_action,'evidence':current,
             'round_review':{'last_edits':client.state.history[-6:],'last_feedback':current['feedback'],
                             'hypotheses_are_unconfirmed':True}},ensure_ascii=False)}]
-        reminded=False;exhausted=False;empty_searches=0;search_guided=False;observations=set();stagnant=0;force_finish=False;pending_handoff=False
+        reminded=False;exhausted=False;empty_searches=0;search_guided=False;observations=set();stagnant=0;force_finish=False
         def guide(reason,message,turn):
             items.append({'role':'user','content':message})
             client.events.append({'event':'decision_guidance','reason':reason,'attempt':attempt,'turn':turn,
@@ -130,13 +183,10 @@ def run_managed(client):
                     if client.builds>client.attempt_build_start:break
                 if client.builds>client.attempt_build_start:break
                 if force:client.events.append({'event':'closeout_complete','attempt':attempt})
-                if finished:
-                    current=client.state.current(tree_hash(client.context.repo))
-                    modified=tree_hash(client.context.repo)!=client.round_input_hash
-                    if (modified and current['current_build_status']!='success') or current['feedback'].get('review_pending_action'):
-                        if force:
-                            pending_handoff=True;break
-                        result=client.verify()
+                if finished or not calls:
+                    if force:break
+                    result=handoff_candidate(client)
+                    if result is not None:
                         preflight_failed=result.get('status')=='candidate_rejected'
                         if preflight_failed and not reminded and not force:
                             items.append({'role':'user','content':'Candidate preflight rejected. Use its exact log/file evidence to correct it within the remaining round budget, then resubmit. '+json.dumps(result,ensure_ascii=False)})
@@ -147,19 +197,22 @@ def run_managed(client):
                 if stagnant>=client.stagnation:force_finish=True
                 if not force_finish and not search_guided and empty_searches>=EMPTY_SEARCH_REMINDER and tree_hash(client.context.repo)==client.round_input_hash:
                     guide('empty_search_streak',SEARCH_MESSAGE,turn+1);search_guided=True
-            if pending_handoff:
+            if force:
                 # Closeout cannot execute validation tools. Preserve the old
                 # candidate handoff as a separate phase after it has ended.
-                client.time_budget.check()
-                client.events.append({'event':'candidate_handoff','attempt':attempt,
-                                      'candidate_hash':tree_hash(client.context.repo)})
-                client.verify()
+                handoff_candidate(client)
         except TimeBudgetExceeded:
             status='time_budget_exhausted';reason='round_time_budget_exhausted';exhausted=True
+            if client.validation_inflight:stop=True
         except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True
+        except ValidationStopped as error:status='model_error';reason=str(error);stop=True
         except IncompleteResponse as error:status='model_error';reason=error.code;stop=True
         except Exception as error:status='model_error';reason=type(error).__name__;stop=True
         with activate(None):
+            if exhausted or stop:
+                client.handoff_skipped_reason=reason
+                client.events.append({'event':'candidate_handoff_skipped','attempt':attempt,
+                                      'candidate_hash':tree_hash(client.context.repo),'reason':reason})
             client._record_round(status)
             current=client.state.current(tree_hash(client.context.repo));feedback=current['feedback']
         if stop:break
@@ -168,8 +221,8 @@ def run_managed(client):
             continue
         if current['current_build_status']=='success' and not review_rejected(current):
             status='build_verified';reason='target_build_passed_review_pending_or_passed';break
-        if current['current_build_status'] in ('environment_error','timeout'):
-            status='environment_error';reason=current['current_build_status'];break
+        if feedback.get('status') in ('environment_error','timeout'):
+            status='environment_error';reason=feedback['status'];break
         if attempt==min(client.max_builds,3):status='round_limit';reason='repair_round_limit';break
         if client.builds>client.attempt_build_start or review_rejected(current):continue
         if client.next_action:continue

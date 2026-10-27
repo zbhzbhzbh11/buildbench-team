@@ -38,10 +38,31 @@ def unavailable(candidate):
     return {'candidate_hash':candidate,'validator':'none','status':'unverified','exit_code':None,'log_path':None,'artifacts':[]}
 
 
+def checked_capabilities(value,case_id):
+    """Only a bound, understood local-host declaration can enable export guidance."""
+    unknown={'schema_version':1,'case_id':case_id,'source_difference_export':{'status':'unknown'},
+             'reason':'host_capability_missing_or_invalid'}
+    if not isinstance(value,dict):return unknown
+    export=value.get('source_difference_export')
+    if (type(value.get('schema_version')) is not int or value['schema_version']!=1 or
+        value.get('case_id')!=case_id or value.get('provider')!='official-feedback-v2' or
+        value.get('source_root')!='.' or not isinstance(export,dict) or
+        export.get('status') not in ('available','unknown','unavailable')):return unknown
+    if export['status']=='available' and (
+        value.get('source_format')!='3.0 (quilt)' or export.get('method')!='dpkg-source --auto-commit' or
+        export.get('scope')!='export_copy' or export.get('old_patch_repair') is not False or
+        value.get('old_quilt_patch_body_edit')!='protected' or
+        value.get('patch_metadata_edit')!='allowed_with_body_unchanged' or
+        value.get('manual_quilt_refresh')!='unavailable'):return unknown
+    # Copy the declaration: a caller mutating config later cannot enable a capability.
+    return json.loads(json.dumps(value))
+
+
 class FeedbackProxyV2(FeedbackProxy):
     protocol='agent-feedback-v2'
     def __init__(self,root,case_id,budget,config):
         super().__init__(root,case_id);self.budget=budget;self.config=config
+        self.host_capabilities=checked_capabilities(config.get('host_capabilities'),case_id)
 
     def request(self,candidate,round_number,operation='validate',arguments=None):
         if not 1<=round_number<=3 or operation not in ('validate','review','dependencies','diagnostics'):

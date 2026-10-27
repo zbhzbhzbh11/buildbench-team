@@ -241,6 +241,167 @@ class CloseoutV2(unittest.TestCase):
         self.assertIsNone(client.next_action)
         self.assertEqual(self.host_calls, [])
 
+    def test_candidate_without_finish_is_handed_off_after_illegal_or_empty_closeout(self):
+        invalid=('continue_repair',{'tool_name':'read_file_tool','arguments':'{"file_path":"code"}','reason':'read pending source'})
+        for closing in ([invalid],[]):
+            with self.subTest(closing=closing):
+                self.host_calls.clear();self.model_calls.clear();self.clock=0.;self.budget=RoundTimeBudget(1200,clock=lambda:self.clock)
+                (self.context.repo/'code').write_text('0\n')
+                client=self.client({1:[lambda:[self.edit()],closing]})
+                result=client.run()
+                self.assertEqual(result['build_status'],'success',result)
+                self.assertEqual([x[1] for x in self.host_calls],['validate'])
+                self.assertEqual(len(self.model_calls),2)
+
+    def test_two_rounds_failed_h1_and_unfinished_h2_do_not_share_build_status(self):
+        def edit_two():
+            text=(self.context.repo/'code').read_text()
+            return [('modify_file_tool',{'file_path':'code','new_content':'2\n','expected_hash':hashlib.sha256(text.encode()).hexdigest()})]
+        invalid=('continue_repair',{'tool_name':'edit_file_tool','arguments':'not json','reason':'clean header'})
+        client=self.client({1:[lambda:[self.edit()], [self.finish()]],2:[edit_two,[invalid]]})
+        original=client.backend.request
+        def request(candidate,number,operation='validate',arguments=None):
+            result=original(candidate,number,operation,arguments)
+            if operation=='validate' and number==1:result.update(status='build_failed',artifacts=[])
+            return result
+        client.backend.request=request;result=client.run()
+        self.assertEqual([x[0] for x in self.host_calls if x[1]=='validate'],[1,2])
+        self.assertEqual(result['build_status'],'success',result)
+        self.assertEqual(result['build_attempts'],2)
+
+    def test_same_preflight_rejection_is_not_submitted_again_by_closeout(self):
+        client=self.client({1:[lambda:[self.edit(),('check_build_result',{})],[]]})
+        client.max_builds=1
+        def rejected(candidate,number,operation='validate',arguments=None):
+            self.host_calls.append((number,operation,arguments))
+            return {'candidate_hash':candidate,'status':'candidate_rejected','target_build_started':False,'reason':'source_command_failed'}
+        client.backend.request=rejected;result=client.run()
+        self.assertEqual([x[1] for x in self.host_calls],['validate'])
+        self.assertEqual(result['build_attempts'],0)
+
+    def test_inflight_validation_cannot_be_resubmitted_by_closeout(self):
+        from src import managed
+        client=self.client({});client.attempt=1;client.attempt_build_start=0;client.round_input_hash=client.initial_hash
+        client.dispatch(*('modify_file_tool',json.dumps(self.edit()[1])))
+        def lost(candidate,number,operation='validate',arguments=None):
+            self.host_calls.append((number,operation,arguments));raise RuntimeError('response_missing')
+        client.backend.request=lost
+        with self.assertRaisesRegex(RuntimeError,'response_missing'):client.verify()
+        managed.handoff_candidate(client)
+        self.assertEqual(len(self.host_calls),1)
+        self.assertEqual(client.events[-1]['reason'],'validation_in_flight')
+
+    def test_bound_success_with_review_pending_only_reviews(self):
+        client=self.client({1:[lambda:[self.edit()],[self.finish()]],2:[[self.finish()]]})
+        original=client.backend.request;built={}
+        def request(candidate,number,operation='validate',arguments=None):
+            if operation=='review':
+                self.host_calls.append((number,operation,arguments));return {**built,'target_build_started':False,'review_pending_action':False}
+            result=original(candidate,number,operation,arguments)
+            if operation=='validate':result['review_pending_action']=True;built.update(result)
+            return result
+        client.backend.request=request;result=client.run()
+        self.assertEqual([x[1] for x in self.host_calls if x[1] in ('validate','review')],['validate','review'])
+        self.assertEqual(result['build_attempts'],1)
+
+    def test_expired_modified_candidate_keeps_explicit_unverified_reason(self):
+        def expired():self.clock+=1200;return []
+        result=self.client({1:[lambda:[self.edit()],expired]}).run()
+        self.assertEqual(result['candidate_status'],'modified')
+        self.assertEqual(self.host_calls,[])
+        self.assertEqual(result['handoff_skipped_reason'],'round_time_budget_exhausted')
+
+    def test_registration_reports_tool_and_json_errors_without_writing(self):
+        client=self.client({});before=(self.context.repo/'code').read_bytes()
+        for tool,args,errors in (
+            ('edit_file_tool','not json',['unsupported_continuation_tool','invalid_next_action_json']),
+            ('edit_file_tool','{}',['unsupported_continuation_tool']),
+            ('get_file_content_tool','{"wrong":1}',['invalid_next_action_schema']),
+            ('get_file_content_tool','{"file_path":"code"}',[])):
+            result=client.dispatch('continue_repair',json.dumps({'tool_name':tool,'arguments':args,'reason':'inspect source'}))
+            self.assertEqual(result.get('errors',[]),errors,result)
+            self.assertEqual((self.context.repo/'code').read_bytes(),before)
+
+    def test_registration_without_finish_survives_failed_candidate_handoff(self):
+        client=self.client({1:[lambda:[self.edit()],[self.register()]],2:[[self.finish()]]})
+        original=client.backend.request
+        def request(candidate,number,operation='validate',arguments=None):
+            result=original(candidate,number,operation,arguments)
+            if operation=='validate':result.update(status='build_failed',artifacts=[])
+            return result
+        client.backend.request=request;result=client.run()
+        self.assertEqual([x[1] for x in self.host_calls],['validate','dependencies'])
+        self.assertEqual(len(result['rounds']),2);self.assertEqual(result['build_attempts'],1)
+
+    def test_restoring_all_edits_does_not_create_a_candidate(self):
+        def restore():
+            text=(self.context.repo/'code').read_text()
+            return [('modify_file_tool',{'file_path':'code','new_content':'0\n','expected_hash':hashlib.sha256(text.encode()).hexdigest()})]
+        result=self.client({1:[lambda:[self.edit()],restore,[]]},max_rounds=2).run()
+        self.assertEqual(result['candidate_status'],'unchanged');self.assertEqual(self.host_calls,[])
+
+    def test_h2_time_exhaustion_preserves_h1_failure_only_as_history(self):
+        def changed():
+            text=(self.context.repo/'code').read_text()
+            return [('modify_file_tool',{'file_path':'code','new_content':'2\n','expected_hash':hashlib.sha256(text.encode()).hexdigest()})]
+        def expired():self.clock+=1200;return []
+        client=self.client({1:[lambda:[self.edit()],[self.finish()]],2:[changed,expired]})
+        original=client.backend.request
+        def failed(candidate,number,operation='validate',arguments=None):
+            result=original(candidate,number,operation,arguments);result.update(status='build_failed',artifacts=[]);return result
+        client.backend.request=failed;result=client.run()
+        self.assertEqual(result['build_status'],'unverified')
+        self.assertEqual(result['last_validation']['status'],'build_failed')
+        self.assertNotEqual(result['last_validation']['candidate_hash'],result['candidate_hash'])
+        self.assertEqual(result['build_attempts'],1)
+
+    def test_environment_failure_stops_handoff_even_after_another_source_edit(self):
+        def changed():
+            text=(self.context.repo/'code').read_text()
+            return [('modify_file_tool',{'file_path':'code','new_content':'2\n','expected_hash':hashlib.sha256(text.encode()).hexdigest()})]
+        client=self.client({1:[lambda:[self.edit(),('check_build_result',{})],changed,[self.finish()]]},max_rounds=3)
+        def blocked(candidate,number,operation='validate',arguments=None):
+            self.host_calls.append((number,operation,arguments))
+            return {'status':'environment_error','candidate_hash':candidate,'target_build_started':False,'reason':'fixture_environment_blocked'}
+        client.backend.request=blocked;result=client.run()
+        self.assertEqual(len(self.host_calls),1)
+        self.assertEqual(result['model_status'],'environment_error')
+        self.assertEqual(result['build_status'],'unverified')
+
+    def test_validation_transport_error_stops_without_another_model_request(self):
+        for error in (OSError,ValueError):
+            with self.subTest(error=error):
+                self.host_calls.clear();self.model_calls.clear();self.clock=0.;self.budget=RoundTimeBudget(1200,clock=lambda:self.clock)
+                (self.context.repo/'code').write_text('0\n')
+                client=self.client({1:[lambda:[self.edit(),('check_build_result',{})]]})
+                def broken(candidate,number,operation='validate',arguments=None):
+                    self.host_calls.append((number,operation,arguments));raise error('invalid_feedback_receipt')
+                client.backend.request=broken;result=client.run()
+                self.assertEqual(len(self.model_calls),1)
+                self.assertEqual(result['model_status'],'model_error')
+                self.assertEqual(result['validation_inflight']['error_type'],error.__name__)
+
+    def test_host_stop_receipt_ends_without_another_model_or_validation_request(self):
+        client=self.client({1:[lambda:[self.edit(),('check_build_result',{})]]})
+        def stopped(candidate,number,operation='validate',arguments=None):
+            self.host_calls.append((number,operation,arguments))
+            return {'status':'unverified','candidate_hash':candidate,'target_build_started':False,'reason':'user_stop'}
+        client.backend.request=stopped;result=client.run()
+        self.assertEqual(len(self.model_calls),1)
+        self.assertEqual(result['stop_reason'],'user_stop')
+        self.assertEqual(len(self.host_calls),1)
+        self.assertIsNone(result['validation_inflight'])
+
+    def test_unconfirmed_validation_expiry_cannot_use_registered_next_round(self):
+        from src.runtime import TimeBudgetExceeded
+        client=self.client({1:[lambda:[self.register(),self.edit(),('check_build_result',{})]]},max_rounds=3)
+        def expired(candidate,number,operation='validate',arguments=None):
+            self.host_calls.append((number,operation,arguments));raise TimeBudgetExceeded('unconfirmed validation')
+        client.backend.request=expired;result=client.run()
+        self.assertEqual(len(self.model_calls),1)
+        self.assertEqual(len(self.host_calls),1)
+        self.assertEqual(len(result['rounds']),1)
+
 
 if __name__ == '__main__':
     unittest.main()

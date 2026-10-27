@@ -1,0 +1,13 @@
+{
+  "tool": "edit_file_tool",
+  "arguments": {
+    "file_path": "debian/patches/prepareForExternalLibBigWig.patch",
+    "version_id": "v9ec6ed2a-2",
+    "replacements": [
+      {
+        "old_text": "-libs=[\"m\", \"z\"]\n+libs=[\"BigWig\", \"m\", \"z\"]",
+        "new_text": "-libs=[\"m\", \"z\"]\n+# Link to the bigWig C API in its shared form only, so that the\n+# non-PIC static archive shipped by libbigwig-dev is never preferred.\n+libs=[:bigWig, \"m\", \"z\"]"
+      }
+    ]
+  }
+}
