@@ -33,4 +33,4 @@
 - [x] Run full Agent and reporting offline suites; rerun Runner affected contracts and generous-deadline synthetic delivery.
 - [x] Stage package from tracked Agent files plus unchanged pinned knowledge resources; run official static validation/packaging and exact-ZIP checks.
 - [x] Independently review the integration and record tests, source identities and any unresolved limitations.
-- [ ] Update external progress before commits, complete merges, fast-forward main and verify normal push without changing live experiment state.
+- [x] Update external progress before commits, complete merges, fast-forward main and verify normal push without changing live experiment state. Integrated release 916adfa was pushed to main and the integration branch; final receipts preserve package/source identities and the deferred nonblocking test enhancement.
