@@ -276,6 +276,21 @@ def _builder(workspace, case, run, config):
     return Builder(workspace, case, run, environment=profile)
 
 
+def _execution_failure(exc, *, initializing):
+    """Keep known contract errors identifiable without publishing arbitrary text."""
+    known = {'external_round_evidence_identity_mismatch',
+             'independent_quality_feedback_binding_mismatch', 'initial_log_empty',
+             'controlled_provider_config_invalid',
+             'controlled_personal_development_provider_required',
+             'provider_pricing_invalid', 'controlled_case_requires_explicit_environment',
+             'broker_guest_requires_frozen_provider', 'credential_unavailable'}
+    code = exc.args[0] if isinstance(exc, ValueError) and len(exc.args) == 1 else None
+    return {'model_status': 'environment_error', 'stop_reason': type(exc).__name__,
+            'build_status': 'unverified',
+            'error_code': code if isinstance(code, str) and code in known else 'unclassified_execution_error',
+            'error_stage': 'agent_initialization' if initializing else 'agent_execution'}
+
+
 def _delivery_failure(workspace, exc):
     """Expose bounded, allowlisted facts; arbitrary error/log text stays local."""
     result = {'status': 'failed', 'reason': type(exc).__name__,
@@ -507,7 +522,7 @@ def execute(job, secret):
         result = {'model_status': 'environment_error', 'stop_reason': 'broker_request_unknown_requires_recovery',
                   'build_status': 'unverified'}
     except Exception as exc:
-        result = {'model_status': 'environment_error', 'stop_reason': type(exc).__name__, 'build_status': 'unverified'}
+        result = _execution_failure(exc, initializing=client is None)
     finally:
         if old_time is not None:
             provider_module.time = old_time
@@ -666,7 +681,7 @@ def run_episode(workspace, agent_root, case, run, config, *, secret=None, cleanu
 
 def verified_delivery(workspace, delivery):
     """Reuse the exact budget-time source package, never silently repackage it."""
-    from .source import inventory, sha
+    from .source import inventory, sha, source_filename
     ws = pathlib.Path(workspace); root = ws/'output/agent-delivery'
     dsc = pathlib.Path(delivery['dsc'])
     if (dsc.parent.resolve() != root.resolve() or dsc.is_symlink() or not dsc.is_file()
@@ -676,9 +691,14 @@ def verified_delivery(workspace, delivery):
     if delivery['candidate_hash'] != candidate:
         raise ValueError('candidate_changed_after_agent_exit')
     for ref in delivery['source_files']:
-        name = ref['name']; p = root/name
-        if (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*', name) or p.is_symlink()
-                or not p.is_file() or p.stat().st_size != ref['bytes'] or sha(p) != ref['sha256']):
+        name = ref['name']
+        try:
+            source_filename(name)
+        except ValueError:
+            raise ValueError('agent_delivered_attachment_changed') from None
+        p = root/name
+        if (p.is_symlink() or not p.is_file()
+                or p.stat().st_size != ref['bytes'] or sha(p) != ref['sha256']):
             raise ValueError('agent_delivered_attachment_changed')
     roundtrip = hashlib.sha256(json.dumps(inventory(root/'roundtrip'), sort_keys=True).encode()).hexdigest()
     if roundtrip != delivery['roundtrip_inventory_sha256']:

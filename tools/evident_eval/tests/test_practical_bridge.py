@@ -3,6 +3,7 @@ import hashlib
 import importlib
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import tempfile
@@ -10,7 +11,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-from tools.evident_eval.source import save, sha
+from tools.evident_eval.source import save, sha, source_filename
 from tools.evident_eval.validator import candidate_digest
 
 
@@ -20,7 +21,7 @@ class PracticalBridgeTests(unittest.TestCase):
                              'current controlled runtime lacks final-source v29 routing')
         return importlib.import_module('tools.evident_eval.practical_bridge')
 
-    def fixture(self, root, quilt=False, origin='agent_budget_delivery'):
+    def fixture(self, root, quilt=False, origin='agent_budget_delivery', source_name='candidate.tar'):
         ws=root/'agent'; final=ws/'independent-final-workspace'; run=root/'run';run.mkdir()
         for p in [ws/'original-source',ws/'work/repo',ws/'output',final/'work/repo',final/'input',final/'output']:
             p.mkdir(parents=True,exist_ok=True)
@@ -34,10 +35,10 @@ class PracticalBridgeTests(unittest.TestCase):
             metadata=['debian/patches/series']
         shutil.copytree(source/'roundtrip',final/'work/repo',dirs_exist_ok=True)
         (source/'candidate.dsc').write_text('offline DSC identity fixture\n')
-        (source/'candidate.tar').write_bytes(b'original payload identity')
+        (source/source_name).write_bytes(b'original payload identity')
         audit={'status':'verified','candidate_hash':candidate_digest(ws/'work/repo'),
                'dsc':str(source/'candidate.dsc'),'dsc_sha256':sha(source/'candidate.dsc'),
-               'source_files':[{'name':'candidate.tar','bytes':(source/'candidate.tar').stat().st_size,'sha256':sha(source/'candidate.tar')}],
+               'source_files':[{'name':source_name,'bytes':(source/source_name).stat().st_size,'sha256':sha(source/source_name)}],
                'roundtrip_inventory_sha256':candidate_digest(source/'roundtrip'),
                'metadata_changes':metadata,'source_origin':origin}
         save(final/'input/delivered-source.json',audit)
@@ -47,8 +48,8 @@ class PracticalBridgeTests(unittest.TestCase):
                 'controlled_runtime':{'delivery_policy':'candidate_first'}}
         return ws,final,run,config,audit
 
-    def exercise(self, root, *, quality='clean', quilt=False, origin='agent_budget_delivery', package='succeeded', legacy_audit=False):
-        bridge=self.module();ws,final,run,config,audit=self.fixture(root,quilt,origin);observed={}
+    def exercise(self, root, *, quality='clean', quilt=False, origin='agent_budget_delivery', package='succeeded', legacy_audit=False, source_name='candidate.tar'):
+        bridge=self.module();ws,final,run,config,audit=self.fixture(root,quilt,origin,source_name);observed={}
         if legacy_audit:
             audit.pop('roundtrip_inventory_sha256')
             save(final/'input/delivered-source.json',audit)
@@ -135,3 +136,31 @@ class PracticalBridgeTests(unittest.TestCase):
             self.assertEqual(bridge.from_run(final, {'case_id':'outside-strict9'}, run, config).workspace, final)
             config['validation_source'] = 'official_development_validation'
             with self.assertRaises(ValueError): bridge.from_run(final, {'case_id':'outside-strict9'}, run, config)
+
+    @unittest.skipUnless(os.name == 'posix', 'legal colon filenames require a POSIX filesystem')
+    def test_exporter_legal_epoch_attachment_reaches_independent_builder(self):
+        name = 'candidate_1:2.0.orig.tar.xz'
+        self.assertEqual(source_filename(name), name)
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                result, seen, audit, _ = self.exercise(pathlib.Path(directory), source_name=name)
+            except ValueError as error:
+                self.fail('Exporter-legal source attachment rejected by final bridge: '+str(error))
+            self.assertEqual(result['status'], 'success')
+            self.assertEqual(seen['exported_source'], audit)
+            self.assertEqual(audit['source_files'][0]['name'], name)
+
+    def test_unsafe_attachment_name_never_reaches_independent_builder(self):
+        bridge = self.module()
+        with tempfile.TemporaryDirectory() as directory:
+            _, final, run, config, audit = self.fixture(pathlib.Path(directory))
+            for name in ('../outside.tar', '/outside.tar', 'C:outside.tar',
+                         'C:/outside.tar', 'sub/file.tar', r'sub\file.tar'):
+                with self.subTest(name=name):
+                    audit['source_files'][0]['name'] = name
+                    save(final/'input/delivered-source.json', audit)
+                    with patch.object(bridge, '_support') as support:
+                        with self.assertRaisesRegex(ValueError, 'bridge_unsafe_attachment'):
+                            bridge.from_run(final, {'case_id':'outside-strict9'}, run, config)(
+                                candidate_digest(final/'work/repo'))
+                        support.assert_not_called()

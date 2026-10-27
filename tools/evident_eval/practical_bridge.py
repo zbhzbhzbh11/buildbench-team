@@ -8,12 +8,11 @@ import hashlib
 import importlib
 import json
 import pathlib
-import re
 import sys
 import time
 import types
 
-from .source import save, sha
+from .source import save, sha, source_filename
 from .validator import candidate_digest
 
 SUPPORT_FILES = frozenset(('practical.py','delivery.py','locked_builder.py',
@@ -80,8 +79,10 @@ class PracticalFinalBridge:
             raise ValueError('bridge_delivered_dsc_changed')
         for item in audit['source_files']:
             name = item['name']
-            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+_~-]*', name):
-                raise ValueError('bridge_unsafe_attachment')
+            try:
+                source_filename(name)
+            except ValueError:
+                raise ValueError('bridge_unsafe_attachment') from None
             p = dsc.parent/name
             if p.is_symlink() or not p.is_file() or p.stat().st_size != item['bytes'] or sha(p) != item['sha256']:
                 raise ValueError('bridge_delivered_attachment_changed')
