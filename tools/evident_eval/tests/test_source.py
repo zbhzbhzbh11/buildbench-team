@@ -2,6 +2,63 @@ import pathlib, tempfile, unittest, subprocess, json, sys
 from tools.evident_eval.source import export_worktree, prepare_case, clean_replay
 
 class Source(unittest.TestCase):
+    def quilt_workspace(self, root):
+        import difflib, shutil
+        repo=root/'ws/work/repo';(repo/'debian/source').mkdir(parents=True)
+        (root/'ws/input/source').mkdir(parents=True)
+        (repo/'debian/control').write_text('Source: toy\nSection: devel\nPriority: optional\nMaintainer: Test <test@example.com>\nStandards-Version: 4.5.0\n\nPackage: toy\nArchitecture: any\nDescription: toy\n toy\n')
+        (repo/'debian/changelog').write_text('toy (1.0-1) unstable; urgency=medium\n\n  * Test.\n\n -- Test <test@example.com>  Wed, 14 Oct 2026 00:00:00 +0000\n')
+        (repo/'debian/rules').write_text('#!/usr/bin/make -f\n%:\n\tdh $@\n');(repo/'debian/rules').chmod(0o755)
+        (repo/'debian/source/format').write_text('3.0 (quilt)\n')
+        original=root/'toy-1.0';original.mkdir();(original/'hello').write_text('original\n')
+        subprocess.run(['tar','czf',str(root/'ws/input/source/toy_1.0.orig.tar.gz'),'-C',str(root),'toy-1.0'],check=True)
+        (repo/'hello').write_text('original\n');patches=repo/'debian/patches';patches.mkdir()
+        for name,old,new in [('first.patch','original\n','first\n'),('second.patch','first\n','first\nsecond\n')]:
+            body=''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/hello',tofile='b/hello'))
+            (patches/name).write_text('Description: fixture change\nForwarded: not-needed\n\n'+body)
+        (patches/'series').write_text('first.patch\nsecond.patch\n')
+        subprocess.run(['dpkg-source','--before-build',str(repo)],check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        (root/'ws/input/case.json').write_text(json.dumps({'package':{'name':'toy','version':'1.0-1'}}))
+        shutil.copytree(repo,root/'ws/original-source',symlinks=True)
+        return root/'ws'
+
+    def test_quilt_source_edit_keeps_old_patch_bytes_order_and_metadata(self):
+        from tools.evident_eval.source import inventory
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);workspace=self.quilt_workspace(root);repo=workspace/'work/repo'
+            self.assertEqual((repo/'hello').read_text(),'first\nsecond\n')
+            patches=repo/'debian/patches'
+            # A legitimate metadata-only edit remains part of the submitted candidate.
+            first=patches/'first.patch';first.write_text(first.read_text().replace('Forwarded: not-needed','Forwarded: https://example.invalid/fixture'))
+            old={p.name:p.read_bytes() for p in patches.iterdir()}
+            (repo/'hello').write_text('first\nsecond\ncandidate\n');before=inventory(repo)
+            result=export_worktree(workspace,root/'export')
+            replay=root/'export/roundtrip';self.assertEqual(result['status'],'verified')
+            self.assertEqual((replay/'hello').read_text(),'first\nsecond\ncandidate\n')
+            for name,content in old.items():
+                if name!='series':self.assertEqual((replay/'debian/patches'/name).read_bytes(),content)
+            series=(replay/'debian/patches/series').read_text().splitlines()
+            self.assertEqual(series[:2],['first.patch','second.patch']);self.assertEqual(len(series),3)
+            self.assertEqual(inventory(repo),before)
+            self.assertTrue(clean_replay(workspace,root/'replay')['verified'])
+
+    def test_malformed_old_quilt_patch_is_rejected_then_source_only_candidate_exports(self):
+        from tools.evident_eval import preflight_v2
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory);workspace=self.quilt_workspace(root);repo=workspace/'work/repo'
+            patch=repo/'debian/patches/second.patch';valid=patch.read_bytes()
+            (repo/'hello').write_text('first\nsecond\ncandidate\n')
+            patch.write_bytes(valid.replace(b'@@ -1 +1,2 @@',b'@@ -1 +1,20 @@'))
+            rejected=preflight_v2.run(workspace,root/'rejected',root/'no-official-case-needed')
+            self.assertEqual(rejected['status'],'candidate_rejected',rejected)
+            self.assertEqual(rejected['reason'],'source_command_failed')
+            self.assertFalse((root/'rejected/export/source-audit.json').exists())
+            self.assertIn('unexpected end of diff',(root/'rejected/preflight.log').read_text())
+            patch.write_bytes(valid)
+            corrected=preflight_v2.run(workspace,root/'corrected',root/'no-official-case-needed')
+            self.assertEqual(corrected['status'],'pass',corrected)
+            self.assertEqual((root/'corrected/export/roundtrip/hello').read_text(),'first\nsecond\ncandidate\n')
+
     def test_bundle_rejects_replaced_export_bytes(self):
         from tools.evident_eval.source import make_bundle,sha
         with tempfile.TemporaryDirectory() as directory:

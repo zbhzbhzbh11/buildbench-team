@@ -7,18 +7,30 @@ from .runtime import TimeBudgetExceeded,activate
 from .budget import BudgetExceeded
 from .feedback import unavailable
 
+CONTINUATION_TOOLS={'get_file_content_tool','search_files','query_dependencies','read_diagnostics','read_log'}
+
 
 def continuation(client,args):
-    allowed={'get_file_content_tool','search_files','query_dependencies','read_diagnostics','read_log'}
+    from .controller import PARAMETERS,valid_argument
     try:data=json.loads(args['arguments'])
     except ValueError:return {'success':False,'error':'invalid_next_action'}
-    if args['tool_name'] not in allowed or not isinstance(data,dict) or not args['reason'].strip():
+    if args['tool_name'] not in CONTINUATION_TOOLS or not isinstance(data,dict) or not args['reason'].strip():
         return {'success':False,'error':'concrete_next_action_required'}
+    schema=PARAMETERS[args['tool_name']]
+    if set(data)!=set(schema) or any(not valid_argument(value,schema[key]) for key,value in data.items()):
+        return {'success':False,'error':'invalid_next_action'}
     if args['tool_name'] in ('query_dependencies','search_files') and not data.get('query','').strip():
         return {'success':False,'error':'specific_query_required'}
     if args['tool_name']=='get_file_content_tool':
-        try:client.files.read(data.get('file_path',''))
+        try:
+            if not client.files.read_path(data['file_path']).is_file():raise ValueError('not_a_file')
         except (OSError,ValueError):return {'success':False,'error':'next_material_unavailable'}
+    if args['tool_name']=='search_files':
+        try:
+            if not client.files.read_path(data['path']).exists():raise ValueError('missing_path')
+        except (OSError,ValueError):return {'success':False,'error':'next_material_unavailable'}
+    if args['tool_name']=='read_log' and not (1<=data['start']<=data['end'] and data['end']-data['start']<=2000):
+        return {'success':False,'error':'invalid_next_action'}
     key=(tree_hash(client.context.repo),args['tool_name'],json.dumps(data,sort_keys=True))
     if key in client.used_continuations:return {'success':False,'error':'repeated_next_action_without_progress'}
     client.next_action={**args,'arguments':data};client.used_continuations.add(key)
@@ -53,6 +65,9 @@ def run_managed(client):
     prompt+='\nDevelopment feedback-v2: Build status, patch review and acceptance are independent. '
     prompt+='Correct deterministic candidate rejection within this round. A real build ends this round; the next round receives its feedback. '
     prompt+='If no new candidate but a specific obtainable fact can change the repair, record continue_repair with that action, then finish. '
+    prompt+='Before any finish without a candidate, distinguish a concrete new obtainable fact from an unavailable fact or a repeated action. '
+    prompt+='Register the former using continue_repair in the same response as finish; otherwise finish with the precise blocker. '
+    prompt+='The next round executes a registered action before model analysis and supplies next_action_result; do not repeat it blindly. '
     prompt+='Do not restore a failed baseline and call it a fix. Query exact dependency files rather than assume a shared library exists. '
     prompt+='Do not delete required checks just to pass. Package inventories are static evidence, not installed-state evidence.\n'
     stop=False
@@ -69,25 +84,39 @@ def run_managed(client):
             'next_action':previous_action,'evidence':current,
             'round_review':{'last_edits':client.state.history[-6:],'last_feedback':current['feedback'],
                             'hypotheses_are_unconfirmed':True}},ensure_ascii=False)}]
-        reminded=False;exhausted=False;empty_searches=0;search_guided=False;observations=set();stagnant=0;force_finish=False
+        reminded=False;exhausted=False;empty_searches=0;search_guided=False;observations=set();stagnant=0;force_finish=False;pending_handoff=False
         def guide(reason,message,turn):
             items.append({'role':'user','content':message})
             client.events.append({'event':'decision_guidance','reason':reason,'attempt':attempt,'turn':turn,
                                   'candidate_hash':tree_hash(client.context.repo),'message':message})
         try:
+            client.time_budget.check()
+            if previous_action:
+                result=client.dispatch(previous_action['tool_name'],json.dumps(previous_action['arguments']))
+                client.time_budget.check()
+                client.events.append({'event':'next_action_executed','attempt':attempt,
+                                      'action':previous_action,'result':result})
+                context=json.loads(items[1]['content']);context['next_action_result']=result
+                items[1]['content']=json.dumps(context,ensure_ascii=False)
             for turn in range(client.max_rounds+1):
                 client.time_budget.check();force=force_finish or turn==client.max_rounds
                 if not force and turn==ANALYSIS_CHECKPOINT_TURN and tree_hash(client.context.repo)==client.round_input_hash:
                     guide('analysis_checkpoint',CHECKPOINT_MESSAGE,turn)
-                if force:items.append({'role':'user','content':'Ordinary tool budget exhausted; only honest finish is allowed.'})
-                response=client.provider.request(items,specs(['finish'] if force else None),client.context.case_id,force='finish' if force else None)
+                if force:items.append({'role':'user','content':'Ordinary tool budget exhausted. Only continue_repair registration and honest finish are allowed in this response. Register a concrete new read-only action for the next round if obtainable, then finish; otherwise finish with the blocker. No investigation, edit or build tool may execute now. An existing candidate will be handed to the original external validation after closeout ends.'})
+                response=client.provider.request(items,specs(['finish','continue_repair'] if force else None),client.context.case_id)
                 client.time_budget.check();calls=parse_response(response);items.extend(response['output'])
                 client.events.append({'attempt':attempt,'turn':turn,'output':response['output']})
                 finished=False;preflight_failed=False;new_evidence=False;before=tree_hash(client.context.repo)
                 for call in calls:
                     client.time_budget.check()
-                    result=({'success':False,'error':'finish_only_required'} if force and call['name']!='finish'
+                    call_hash=tree_hash(client.context.repo)
+                    result=({'success':False,'error':'closeout_only_required'} if force and call['name'] not in ('finish','continue_repair')
                             else client.dispatch(call['name'],call['arguments']))
+                    if not force and call['name'] in CONTINUATION_TOOLS and result.get('error')!='invalid_arguments':
+                        # Ordinary observations count too: a known unavailable
+                        # query must not buy another round on the same inputs.
+                        data=json.loads(call['arguments'])
+                        client.used_continuations.add((call_hash,call['name'],json.dumps(data,sort_keys=True)))
                     client.events.append({'attempt':attempt,'call_id':call['call_id'],'tool':call['name'],'result':result})
                     if call['name']=='search_files' and isinstance(result,dict) and isinstance(result.get('hits'),list):
                         empty_searches=0 if result['hits'] else empty_searches+1
@@ -100,10 +129,13 @@ def run_managed(client):
                     if isinstance(result,dict) and result.get('finish'):finished=True
                     if client.builds>client.attempt_build_start:break
                 if client.builds>client.attempt_build_start:break
+                if force:client.events.append({'event':'closeout_complete','attempt':attempt})
                 if finished:
                     current=client.state.current(tree_hash(client.context.repo))
                     modified=tree_hash(client.context.repo)!=client.round_input_hash
                     if (modified and current['current_build_status']!='success') or current['feedback'].get('review_pending_action'):
+                        if force:
+                            pending_handoff=True;break
                         result=client.verify()
                         preflight_failed=result.get('status')=='candidate_rejected'
                         if preflight_failed and not reminded and not force:
@@ -115,6 +147,13 @@ def run_managed(client):
                 if stagnant>=client.stagnation:force_finish=True
                 if not force_finish and not search_guided and empty_searches>=EMPTY_SEARCH_REMINDER and tree_hash(client.context.repo)==client.round_input_hash:
                     guide('empty_search_streak',SEARCH_MESSAGE,turn+1);search_guided=True
+            if pending_handoff:
+                # Closeout cannot execute validation tools. Preserve the old
+                # candidate handoff as a separate phase after it has ended.
+                client.time_budget.check()
+                client.events.append({'event':'candidate_handoff','attempt':attempt,
+                                      'candidate_hash':tree_hash(client.context.repo)})
+                client.verify()
         except TimeBudgetExceeded:
             status='time_budget_exhausted';reason='round_time_budget_exhausted';exhausted=True
         except BudgetExceeded:status='budget_exhausted';reason='model_budget_insufficient';stop=True

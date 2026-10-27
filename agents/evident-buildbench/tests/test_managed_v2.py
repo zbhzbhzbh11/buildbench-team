@@ -46,7 +46,8 @@ class ManagedV2(unittest.TestCase):
         result=self.run_case({1:[self.edit,self.finish],2:[action,self.finish],3:[self.edit,self.finish]},
                              [{'status':'build_failed'},{'status':'success','artifacts':[{'name':'toy'}]}])
         self.assertEqual([r['round'] for r in result['rounds']],[1,2,3],result)
-        self.assertEqual(result['build_attempts'],2);self.assertEqual([r[0] for r in self.requests],[1,3])
+        self.assertEqual(result['build_attempts'],2);self.assertEqual([r[0] for r in self.requests if r[2]=='validate'],[1,3])
+        self.assertEqual([(r[0],r[2]) for r in self.requests],[(1,'validate'),(3,'dependencies'),(3,'validate')])
         self.assertEqual(result['build_status'],'success')
     def test_R2_no_candidate_no_concrete_action_stops(self):
         result=self.run_case({},[]);self.assertEqual(len(result['rounds']),1);self.assertEqual(self.requests,[])

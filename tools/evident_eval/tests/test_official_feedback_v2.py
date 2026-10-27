@@ -70,6 +70,16 @@ class OfficialV2(unittest.TestCase):
         result=self.episode(['build_failed','build_failed','success'])
         self.assertEqual(len(self.h.builds),3,result);self.assertEqual(result['agent_processes_started'],1)
         self.assertEqual(result['agent']['build_status'],'success');self.assertEqual(len(result['agent']['rounds']),3)
+    def test_export_rejection_does_not_build_and_corrected_candidate_uses_same_round(self):
+        self.precheck_rejects=1
+        result=self.episode(['success'])
+        self.assertEqual(result['agent_processes_started'],1)
+        self.assertEqual(self.prechecks,2,result)
+        self.assertEqual(len(self.h.builds),1,result)
+        self.assertEqual(len(result['agent']['rounds']),1,result)
+        self.assertEqual(result['agent']['validation_requests'],2,result)
+        self.assertEqual(result['agent']['build_attempts'],1,result)
+        self.assertEqual(result['agent']['build_status'],'success',result)
     def test_R1_second_round_without_build_third_round_still_legal(self):
         result=self.episode(['build_failed','success'],mode='investigate')
         self.assertEqual(len(self.h.builds),2,result);self.assertEqual(len(result['agent']['rounds']),3)
