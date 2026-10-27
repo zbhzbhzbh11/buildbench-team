@@ -1,7 +1,8 @@
-# EvidenT Build-Bench 0.1.20 (build-success prompt experiment)
+# EvidenT Build-Bench 0.1.20 (build-success prompt and full-log search)
 
-Independent candidate on top of 0.1.18 (`e4ee0c3`), retaining the exact 0.1.16
-production behavior (`4584057`). Clarifies the goal as the smallest complete
+Combines the prompt refinement (`52e5a88`) with the independently verified
+0.1.19 full-log search (`2085917`, archived at `c4b09ba`), both based on
+0.1.18 (`e4ee0c3`). Clarifies the goal as the smallest complete
 causal repair, including necessary related edits. Removes evidence-slot jargon,
 knowledge process-lifetime explanations and repeated delivery instructions.
 The Case still supplies its package type, recipe, architectures and patch policy.
@@ -12,15 +13,31 @@ architectures remain protected. Symbol edits must corroborate required exports
 against source/API declarations or existing binary/ABI records; passing a build
 alone is insufficient. Required exports and checks cannot be weakened.
 
-A single template slot still renders the delivery policy. Only the main,
-knowledge and delivery-policy wording changes; tool schemas/descriptions/returns,
-Provider, knowledge data/switch, request/time limits, closing/recovery messages
-and editing guards are unchanged. The separate 0.1.17 paragraph is not included.
-The parallel 0.1.19 log-search feature is a separate change until explicitly
-integrated and tested; do not overwrite either branch's prompt or tool additions.
+A single template slot still renders the delivery policy. Apart from the log
+search and initial-summary error recovery inherited from 0.1.19, execution,
+other tool interfaces, Provider, knowledge data/switch, request/time limits,
+closing/recovery messages and editing guards are unchanged. The separate
+0.1.17 paragraph is not included.
 Offline tests establish wiring and compatibility only. No real-model repair,
 real Case build, Hosted Smoke, bb ready or official acceptance has been run for
 this identity. Do not automatically replace or register it in the frozen R1.
+
+## Full-log search inherited from 0.1.19
+
+If automatic excerpts are unavailable or do not locate the blocking failure,
+use `search_log(query,start)`, then `read_log` around the original line numbers.
+Follow `next_start` for omitted matches; an empty result does not establish that
+the log or failure is absent. An initial summary error leaves this recovery
+path available. The prompt states the recovery rule once; tool descriptions
+supply parameters and paging details.
+
+Search uses case-insensitive single-line literal queries (1-256 characters),
+streams all original bytes and returns SHA256, total lines and complete match
+counts for the requested suffix. Each page includes at most 50 matching lines,
+two neighboring lines on either side, 800-character marked display previews and
+at most 16000 characters of complete JSON. Long matching lines retain the query
+in their preview. Search accepts no arbitrary path, performs no model/network
+requests, and does not write package sources. Exact `read_log` semantics remain.
 
 ## Source windows inherited from 0.1.15
 

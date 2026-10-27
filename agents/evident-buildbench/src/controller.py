@@ -7,6 +7,7 @@ import json, pathlib, time
 from .file_tools import Files, inventory, tree_hash
 from .evidence import EvidenceState
 from .debian_tools import metadata, log_excerpt
+from .log_search import search_log
 from .provider import parse_response, IncompleteResponse
 from .budget import BudgetExceeded
 from .feedback import unavailable
@@ -20,6 +21,7 @@ PARAMETERS={
  'modify_file_tool':{'file_path':'string','new_content':'string','expected_hash':'string'},
  'replace_text_tool':{'file_path':'string','expected_hash':'string','old_text':'string','new_text':'string'},
  'log_anomaly_detection_tool':{},'read_log':{'start':'integer','end':'integer'},
+ 'search_log':{'query':'string','start':'integer'},
  'dependency_constrain_tool':{},'arch_knowledge_search_tool':{'query':'string'},
  'check_build_result':{},'finish':{'summary':'string'}}
 DESCRIPTIONS={
@@ -29,8 +31,9 @@ DESCRIPTIONS={
  'search_files':'Find literal case-insensitive content with file/line references and small merged context windows. At most100 hits and a bounded total response; omission/scan flags distinguish unknown totals. Narrow path/query or use read_file_lines_tool for more. No regex or filename search.',
  'modify_file_tool':'Replace entire existing file using full new_content and current expected_hash. Preserve checks and functionality. Blank content or suspicious large shrinkage is rejected; reread and provide the entire file.',
  'replace_text_tool':'Replace one exact nonempty unique old_text with new_text in an existing UTF-8 file, guarded by current expected_hash. Prefer for small edits in large files. All path, policy and cumulative shrinkage guards apply. Preserve tests, ABI and functionality.',
- 'log_anomaly_detection_tool':'Latest complete build log reference plus line-numbered failure excerpts, not a full log.',
+ 'log_anomaly_detection_tool':'Latest complete build log reference plus heuristic line-numbered failure excerpts. If unavailable or the blocking failure is not located, use search_log on the original log.',
  'read_log':'Read exact original log lines by one-based inclusive range, up to2001 lines.',
+ 'search_log':'Search the latest feedback log for a case-insensitive single-line literal query (1-256 characters), without an extra model call. Use start=1 to search the full log; continue at next_start if matches are omitted. Returns original-byte hash, line numbers and nearby context, at most50 hits and a bounded JSON response. Shortened lines are marked; use read_log for exact context. No match for a query does not prove the log or failure evidence is missing. No path or regex argument.',
  'dependency_constrain_tool':'Read Debian control, source format and ordered patch series. Already applied patches must not be applied twice.',
  'arch_knowledge_search_tool':'Get source-attributed applicable architecture references. May return no matches.',
  'check_build_result':'Ask configured external host to validate current hash. Competition returns unverified without build.',
@@ -53,8 +56,13 @@ class AutoRepairClient:
         self.context=context;self.provider=provider;self.max_rounds=max_rounds;self.max_builds=max_builds
         self.stagnation=stagnation;self.backend=feedback_backend;self.files=Files(context.repo,context.raw.get('patch_policy'))
         self.initial=inventory(context.repo);self.initial_hash=tree_hash(context.repo)
+        try:initial_excerpt=log_excerpt(context.log)
+        except (OSError,ValueError) as e:
+            initial_excerpt={'path':str(context.log),'summary_only':True,'summary_unavailable':True,
+                             'error':type(e).__name__,'reason':str(e)[:300],
+                             'recovery':'Use search_log to locate failure lines, then read_log for exact context.'}
         self.state=EvidenceState({'candidate_hash':self.initial_hash,'validator':'public_initial_log','status':'build_failed',
-                                  'log_path':str(context.log),'excerpt':log_excerpt(context.log)})
+                                  'log_path':str(context.log),'excerpt':initial_excerpt})
         self.events=[];self.builds=0
         external=context.raw.get('external_round')
         if external is not None:
@@ -119,6 +127,8 @@ class AutoRepairClient:
                 else:r={'matches':self.state.knowledge,'history_case_library':'disabled_pending_overlap_review'}
             elif name in ('log_anomaly_detection_tool','read_log'):
                 r=log_excerpt(self.state.feedback.get('log_path') or self.context.log,**args)
+            elif name=='search_log':
+                r=search_log(self.state.feedback.get('log_path') or self.context.log,**args)
             elif name=='check_build_result':r=self.verify()
             else:r={'success':True,'finish':True,'summary':args['summary']}
             if name in ('dependency_constrain_tool','get_structure_of_files','search_files'):
