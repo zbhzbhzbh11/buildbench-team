@@ -35,18 +35,30 @@ def no_links(path: Path) -> Path:
     return path.resolve()
 
 
-def relative_path(value: str) -> PurePosixPath:
+def source_relative_path(value: str) -> PurePosixPath:
+    """Validate inert snapshot paths; this grants no model access permission."""
     if not isinstance(value, str) or not value or len(value) > 512:
         raise AgentError("Invalid relative path")
     p = PurePosixPath(value)
     if (p.is_absolute() or value != p.as_posix() or "\\" in value or ":" in value
             or any(ord(c) < 32 for c in value) or any(x in {".", "..", ""} for x in p.parts)):
         raise AgentError("Path escapes or is not canonical")
-    if any(x.lower() in FORBIDDEN or x.lower().startswith(".env") for x in p.parts):
-        raise AgentError("Protected path")
     if any(x.endswith((".", " ")) or re.fullmatch(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?", x, re.I)
            for x in p.parts):
         raise AgentError("Non-portable or aliased path")
+    return p
+
+
+def protected_path(value: str) -> bool:
+    parts = source_relative_path(value).parts
+    return any(x.lower() in FORBIDDEN or x.lower() == '.envrc' or
+               re.match(r'^\.env[._-]', x, re.I) for x in parts)
+
+
+def relative_path(value: str) -> PurePosixPath:
+    p = source_relative_path(value)
+    if protected_path(value):
+        raise AgentError("Protected path")
     return p
 
 
@@ -62,12 +74,19 @@ def checked_file(root: Path, relative: str) -> Path:
 
 
 def checked_source_file(root: Path, relative: str) -> Path:
-    """Internal snapshots only: preserve inert gitdir bytes, never resolve them.
+    """Internal snapshots only: preserve opaque originals and inert gitdir bytes.
 
     Model-facing readers and writers must continue using checked_file.
     """
     if PurePosixPath(relative).name != '.git':
-        return checked_file(root, relative)
+        p = source_relative_path(relative)
+        target = no_links(root.joinpath(*p.parts))
+        if not target.is_relative_to(no_links(root)):
+            raise AgentError('Source snapshot escapes workspace')
+        info = target.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise AgentError('Only ordinary non-linked source files are allowed')
+        return target
     relative_path(relative[:-4] + 'bb-inert-marker')
     target = no_links(root / relative)
     if not target.is_relative_to(no_links(root)):
@@ -184,13 +203,13 @@ def inventory(root: Path, prefix: str = "") -> dict[str, dict]:
             else:
                 no_links(path)
         dirs[:] = sorted(d for d in dirs if not (Path(directory) / d).is_symlink()
-                         and d.lower() not in FORBIDDEN and not d.lower().startswith(".env"))
+                         and (d.lower() not in FORBIDDEN or d.lower() == '.env'))
         for name in sorted(files):
             rel = (Path(directory) / name).relative_to(root).as_posix()
             if name == '.git':
                 checked_source_file(root, rel)
             else:
-                relative_path(rel)
+                source_relative_path(rel)
             if len(result) >= MAX_FILES:
                 raise AgentError("Repository exceeds MVP inventory limit")
             if (Path(directory) / name).is_symlink():

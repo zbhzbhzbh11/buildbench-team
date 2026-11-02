@@ -68,6 +68,8 @@ class IntelligenceTests(unittest.TestCase):
         raw={'status':'incomplete','output':[{'type':'function_call','call_id':'not-executed',
              'name':'apply_edits','arguments':json.dumps(args)}]}
         report,_,_=self.run_script([{'action':'read_file','path':'input/value.c'},
-                                    {'raw':raw},{'raw':raw},self.edit(),{'action':'finish'}])
+                                    {'raw':raw},{'raw':raw},self.edit(),{'action':'finish'}],tokens=240000)
+        # Isolate rejected-edit memory: both incomplete replies retain their
+        # complete unknown-usage reserves, including the expanded tool schemas.
         self.assertEqual(self.file.read_bytes(),b'int value = 2;\n')
         self.assertTrue(report['tool_results'][3]['ok'])

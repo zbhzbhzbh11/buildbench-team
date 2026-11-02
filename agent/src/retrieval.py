@@ -120,6 +120,8 @@ class Retriever:
                 elif not isinstance(allowed, list) or not 1 <= len(allowed) <= 32 or any(
                         not isinstance(value, str) or len(value) > 100 for value in allowed):
                     raise AgentError("Applicability requires nonempty text lists")
+            if item.get('match_policy') not in (None,'symptom_phrase'):
+                raise AgentError('Unknown knowledge matching policy')
             index[item["id"]] = _tokens(" ".join(item["symptoms"]) + " " + item["diagnostic"])
         self._entries, self._index, self._version, self._digest = entries, index, document["knowledge_version"], digest
         self._cache.clear()
@@ -153,7 +155,13 @@ class Retriever:
         words = _tokens(query)
         ranked = []
         for item in self._entries:
+            if item.get('enabled') is False or item.get('review_status','approved')!='approved':
+                continue
             if not _applicable(item, normalized, stage):
+                continue
+            if item.get('match_policy')=='symptom_phrase' and not any(
+                    re.search(r'(?<!\w)'+re.escape(symptom)+r'(?!\w)',query,re.I)
+                    for symptom in item['symptoms'] if symptom.strip()):
                 continue
             overlap = words & self._index[item["id"]]
             if overlap:
@@ -164,6 +172,7 @@ class Retriever:
                         ("id", "source", "license", "provenance", "version", "conditions", "symptoms", "diagnostic", "risk")}
             if isinstance(item.get("title"), str):
                 selected["title"] = item["title"][:200]
+            selected['references']=[ref[:500] for ref in item.get('references',[])[:5] if isinstance(ref,str)]
             for field, cap in {"source": 500, "provenance": 600, "diagnostic": 1600, "risk": 600}.items():
                 selected[field] = selected[field][:cap]
             selected["symptoms"] = [value[:300] for value in selected["symptoms"][:8]]

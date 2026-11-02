@@ -110,7 +110,7 @@ class HostedIntegrationTests(unittest.TestCase):
         report=json.loads((self.root/'output/runtime-state/run-report.json').read_text())
         self.assertFalse(report['repair_guards_enabled'])
         self.assertEqual(report['delivery_profile'],'reference_direct_delivery')
-        self.assertEqual(report['agent_version'],'0.5.9')
+        self.assertEqual(report['agent_version'],'0.6.0')
 
     def test_invalid_message_is_a_failed_batch_without_parser_exception(self):
         reply=self.reply();reply['choices'][0]['message']=None

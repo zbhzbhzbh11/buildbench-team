@@ -183,7 +183,7 @@ class DirectTests(unittest.TestCase):
         (self.root / 'input/initial-build.log').write_text('dpkg-gensymbols: error: some symbols or patterns disappeared\n')
         report, provider, _ = self.run_script([self.edit(), {'action': 'finish'}], rag_enabled=True)
         first = json.loads(json.loads(provider.bodies[0])['input'][0]['content'])
-        self.assertTrue(first.get('diagnostic_references', {}).get('items'))
+        self.assertTrue(first.get('knowledge_context', {}).get('items'))
         self.assertEqual(report['candidate']['modified_paths'], [])
 
     def test_omitted_hash_binds_to_last_observed_version_not_current_disk(self):

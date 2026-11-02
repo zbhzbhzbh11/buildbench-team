@@ -120,6 +120,8 @@ class DirectBudgetGuidanceTests(unittest.TestCase):
         self.assertEqual(provider.bodies[0], prepared[0])
         status = budget_status(provider.bodies[0])
         self.assertEqual(status['reservation_accuracy'], 'lower_bound')
+        self.assertEqual(status['money']['reservation_accuracy'], 'lower_bound')
+        self.assertNotEqual(status['money']['accounting'], 'estimated_ceiling')
         self.assertEqual(status['current_context_headroom'], 'uncertain')
         self.assertTrue(status['may_be_last_request'])
         self.assertLessEqual(status['current_request_reserved_tokens'], report['requests'][0]['reserved_tokens'])

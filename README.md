@@ -1,6 +1,8 @@
 # buildbench-team
 
-Build-Bench 团队修复 Agent，当前版本 **my-agent 0.5.9**。本次更新使用已通过官方 Hosted Smoke 的冻结包，Agent 源码与该包的 114 个文件逐字节一致。正式入口为 `python -m src.main`，使用 Python 3.11 标准库。配置与运行方法见 [Agent 使用说明](agent/README.md)。
+Build-Bench 团队修复 Agent，当前版本 **my-agent 0.6.0**。基于当前本地 0.5.9，接入经来源审核的离线诊断知识，修正受限格式恢复与交付容量管理。正式入口为 `python -m src.main`，使用 Python 3.11 标准库。配置与运行方法见 [Agent 使用说明](agent/README.md)。修改依据与本版本验证状态见 [0.6.0 发布记录](docs/releases/0.6.0.md)。
+
+本地Linux验证721项通过、1项跳过；用户已手动提交并确认0.6.0官方冒烟通过。本仓库尚未存档该次提交ID/网页回执，冒烟状态依据用户确认。Agent源码与发布记录所列冻结包逐文件一致。
 
 ## 修复流程
 
@@ -8,7 +10,7 @@ Build-Bench 团队修复 Agent，当前版本 **my-agent 0.5.9**。本次更新�
 
 完整构建由宿主或赛事平台独立执行；`completed` 只表示合法交付，不代表修复成功。比赛若安排多轮，由外部提供新源码和日志，再次调用同一份 Agent。正式 Agent 不依赖本机 Docker、SSH 或编译环境。
 
-## 冻结身份与验证范围
+## 历史 0.5.9 验证记录（不代表 0.6.0）
 
 - 原始提交包：`my-agent-0.5.9-reference-flow.zip`。
 - ZIP SHA256：`6e8f27e48d7e571d846fbd4a10c016a1cc9fdf5c67c37a4284d3f6a87beb25e7`。
@@ -17,7 +19,7 @@ Build-Bench 团队修复 Agent，当前版本 **my-agent 0.5.9**。本次更新�
 
 个人开发模式保留 `evidence-guarded-repair.1` 的调查和候选审查路径，不能把其结果直接当成 Hosted 直接交付路径的验证结果。托管配置不完整时失败，不回退个人密钥。
 
-版本与打包说明见 [0.5.9 发布记录](docs/releases/agent-0.5.9-smoke-20261027.md)。本次不混入冻结包之后的开发修改，不重新提交平台或启动付费测试。
+历史版本与打包说明见 [0.5.9 发布记录](docs/releases/agent-0.5.9-smoke-20261027.md)。新版本只在 feature/knowledge-repair-agent-0.6.0 分支开发，保留旧分支及历史提交。本轮不启动批量付费 Case 测试。
 
 既有 `tools/` 保存外部开发辅助工具，不属于正式 Agent 的赛事运行依赖；本次未更新该目录，也不将其视为与当前包完成配套验证的新版本。本地三轮宿主实验、测试机管理、数据集、Case 修复工作树、API Key 和模型运行历史不随本次更新上传。
 

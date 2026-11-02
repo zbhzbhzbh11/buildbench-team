@@ -28,6 +28,16 @@ def configuration(env):
 
 class HostedProvider(Provider):
     stop_on_error=True
+    max_format_corrections=2
+
+    @staticmethod
+    def recoverable_response(batch):
+        """Only confirmed, complete format errors; no prose is ever executed."""
+        return (batch.pairable and batch.usage is not None and (
+            batch.error=='too_many_tool_calls' and batch.status=='tool_calls' or
+            batch.error in {'body_text_in_native_mode','body_dsml','no_action'} and
+            batch.status=='stop' and not batch.calls))
+
     def __init__(self,env,*,tool_specs,deadline=None,timeout=HOSTED_TRANSPORT_TIMEOUT):
         base,model,key=configuration(env)
         super().__init__(base,key,model,provider_id='organizer',protocol='chat_completions',
@@ -63,12 +73,12 @@ class HostedProvider(Provider):
         # Confirmed, pairable calls with invalid arguments need a tool refusal
         # and correction, not a fatal transport/envelope classification.
         if message.get('role')!='assistant' or batch.usage is None:
-            batch.error=batch.error or 'hosted_response_or_usage_unconfirmed'
+            batch.error='hosted_response_or_usage_unconfirmed'
         if isinstance(choices,list) and choices and isinstance(choices[0],dict):
             if bool(message.get('tool_calls'))!=(choices[0].get('finish_reason')=='tool_calls'):
                 batch.error='hosted_tool_finish_mismatch'
         if any(c.id in self.seen_ids for c in batch.calls):batch.error='hosted_duplicate_call_id'
-        if not batch.error:
+        if not batch.error or self.recoverable_response(batch):
             self.seen_ids.update(c.id for c in batch.calls)
             batch.history=[self._redact(message)]
         return batch

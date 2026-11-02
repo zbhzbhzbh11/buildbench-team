@@ -1,5 +1,5 @@
 {
-  "knowledge_version": "buildbench-original.3",
+  "knowledge_version": "buildbench-knowledge-0.6.0.1",
   "license": {
     "spdx": "MIT",
     "copyright": "Copyright (c) 2026 BuildBench contributors",
@@ -268,8 +268,23 @@
       "license": "MIT",
       "provenance": "Original diagnostic summary based on the official Debian manual consulted 2026-10-19. No case names, answers or copied patches. MIT applies to this summary, not the upstream manual.",
       "version": "1",
-      "conditions": {"ecosystem": ["debian"], "stage": ["test", "configure", "package"]},
-      "symptoms": ["dh_auto_test", "backend", "parameter forwarding", "dune runtest", "make test"],
+      "conditions": {
+        "ecosystem": [
+          "debian"
+        ],
+        "stage": [
+          "test",
+          "configure",
+          "package"
+        ]
+      },
+      "symptoms": [
+        "dh_auto_test",
+        "backend",
+        "parameter forwarding",
+        "dune runtest",
+        "make test"
+      ],
       "diagnostic": "dh_auto_test detects a build system and forwards arguments after -- to its chosen program. Replacing a direct test command with this wrapper can select a different backend, especially where multiple build systems coexist. Read the actual debian/rules override, build-system declarations, working directory and dependency search configuration. Check the forwarded arguments against the selected backend. Preserve the original registered test set; retaining a command named test does not establish equivalent execution. Current documentation may describe a newer debhelper than the case, so bind conclusions to the recorded version.",
       "risk": "A helper can exit successfully without running a test suite. Do not disable tests or assume wrapper/backend equivalence without source evidence."
     },
@@ -280,10 +295,421 @@
       "license": "MIT",
       "provenance": "Original diagnostic summary based on the official Cargo Book consulted 2026-10-19. No benchmark identifiers, historical patches or copied implementation. MIT applies to this summary; upstream documentation retains its license.",
       "version": "1",
-      "conditions": {"build_system": ["cargo"], "stage": ["configure", "compile", "link", "test", "package"]},
-      "symptoms": ["OUT_DIR", "build.rs", "generated bindings", "rerun-if-changed", "CARGO_MANIFEST_DIR", "rustc-link-lib"],
+      "conditions": {
+        "build_system": [
+          "cargo"
+        ],
+        "stage": [
+          "configure",
+          "compile",
+          "link",
+          "test",
+          "package"
+        ]
+      },
+      "symptoms": [
+        "OUT_DIR",
+        "build.rs",
+        "generated bindings",
+        "rerun-if-changed",
+        "CARGO_MANIFEST_DIR",
+        "rustc-link-lib"
+      ],
       "diagnostic": "When generated code is absent, inspect build.rs, generator dependencies, templates and inputs, and the source include/use sites that consume OUT_DIR. Trace emitted compiler/link directives and their ordering. Check the case's Cargo version before choosing directive syntax. The absence of a generated output is not evidence that its generator or source-side helper is unavailable. Follow source provenance without executing generators in formal mode; distinguish known inputs from inferred generated contents.",
       "risk": "Do not invent generated bindings, overwrite unknown generated code or treat generator rules as proof of the exact generated output. Link metadata must preserve the intended static/dynamic dependency contract."
+    },
+    {
+      "id": "history200-dependency-resolution",
+      "title": "Debian 构建依赖：先核对条件与可用性",
+      "source": "https://www.debian.org/doc/debian-policy/ch-relationships.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. ",
+      "references": [
+        "https://www.debian.org/doc/debian-policy/ch-relationships.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "dependency",
+          "configure",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "Unmet build dependencies",
+        "unmet dependencies",
+        "Build-Depends",
+        "Build-Depends-Arch",
+        "Build-Depends-Indep",
+        "unresolvable"
+      ],
+      "diagnostic": "先核对 debian/control 中的依赖、版本关系、替代项、架构和构建 profile 限定，再比较日志中的目标架构与请求的构建类型。依赖声明、实际提供者和可用版本是不同证据；缺少清单时只能记为未知。nothing provides 等跨生态措辞不能单独证明 Debian 声明错误。需要确认源码声明有误，才能在允许范围内修改；平台仓库或安装故障应交给外部环境处理。",
+      "risk": "不要删除必需依赖、跳过依赖检查或关闭功能。当前声明规则不保证目标发行版提供相同包；跨生态依赖语义须另行核对。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-link-symbol",
+      "title": "链接失败：区分实现参与、库搜索与接口不一致",
+      "source": "https://sourceware.org/binutils/docs/ld/Options.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. Additional official manuals: https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html",
+      "references": [
+        "https://sourceware.org/binutils/docs/ld/Options.html",
+        "https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "compile",
+          "link",
+          "configure",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "undefined reference",
+        "undefined symbol",
+        "cannot find -l",
+        "DSO missing from command line"
+      ],
+      "diagnostic": "从缺失符号定位声明和实现，核对实现是否被条件编译或未加入目标，再查看失败日志中的实际链接命令、对象、库和搜索路径。GNU ld 的文件与库选项顺序可能影响解析；其他链接器须核对对应手册。区分缺库、顺序错误、实现未编译和签名不一致，不要仅凭缺符号就添加依赖。没有对象或符号表证据时保留不确定性。",
+      "risk": "同名符号不证明 ABI 兼容；不要移除符号检查、忽略未解析符号或制造空实现。Agent 不具备执行工具时，仅利用已供源码和日志调查。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-compile-interface",
+      "title": "C/C++ 编译诊断：追踪声明、头文件与语言条件",
+      "source": "https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. Additional official manuals: https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "references": [
+        "https://gcc.gnu.org/onlinedocs/gcc/Directory-Options.html",
+        "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "configure",
+          "compile",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "fatal error",
+        "has no member",
+        "not declared",
+        "no matching function",
+        "implicit declaration",
+        "incompatible pointer"
+      ],
+      "diagnostic": "选择具体编译诊断及其上下文，而非只看最终构建包装器报错。核对实际头文件搜索路径、声明与调用、语言标准和条件宏，再确认头文件/API 与编译器版本。GCC 警告和错误的处理可受选项影响，关闭诊断不等于修复实现。缺少文件时区分依赖、搜索路径和生成步骤；未读取接口两侧前不要猜测签名。",
+      "risk": "“第一条错误”不一定是根因。不要盲目禁用警告、移除严格检查或添加不相容声明；具体新选项必须匹配目标工具版本。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-tests-and-numerics",
+      "title": "CTest 失败：核对执行范围与具体断言",
+      "source": "https://cmake.org/cmake/help/latest/manual/ctest.1.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. ",
+      "references": [
+        "https://cmake.org/cmake/help/latest/manual/ctest.1.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "cmake"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "test",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "ctest",
+        "CTestTestfile.cmake",
+        "Assertion",
+        "doctest",
+        "FAILED",
+        "segmentation fault",
+        "SIGSEGV"
+      ],
+      "diagnostic": "在 CMake/CTest 构建中先确认实际测试目录、已注册测试、选择/排除条件及退出状态，再读取失败断言、实际值和对应实现。错误退出也可能来自参数或测试配置，不一定是断言缺陷；零退出也应核对是否执行了预期测试，相关行为会随 CTest 版本变化。失败数量只能定位调查范围，不能证明是浮点容差或架构问题。",
+      "risk": "不要删断言、过滤失败用例或任意放宽容差。当前条目没有证明数值修复方案，也不覆盖所有测试框架；模型提出的期望值不是执行证据。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-documentation-wrapper",
+      "title": "help2man：追踪实际 help/version 命令及包装器",
+      "source": "https://manpages.debian.org/unstable/help2man/help2man.1.en.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. ",
+      "references": [
+        "https://manpages.debian.org/unstable/help2man/help2man.1.en.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "configure",
+          "compile",
+          "package",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "help2man",
+        "can't get `--help' info",
+        "--help-option",
+        "--version-option"
+      ],
+      "diagnostic": "help2man 通常从被调用程序的 help/version 输出生成手册页，可配置对应选项。沿配方追踪实际程序、包装脚本、解释器、工作目录、环境与构建时序；区分程序找不到、调用错误、输出通道与程序本身失败。仅凭 help2man 报错不能确定是哪一层，应读取实际包装器和日志证据。",
+      "risk": "不要删除手册目标或安装产物。不要无依据更换解释器、放开权限或开启忽略输出错误的选项；Sphinx/Doxygen 不属于本条已审核范围。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-build-timeout",
+      "title": "Debian 构建超时：核对阶段、资源与并行选项传播",
+      "source": "https://manpages.debian.org/unstable/dpkg-dev/dpkg-buildpackage.1.en.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. ",
+      "references": [
+        "https://manpages.debian.org/unstable/dpkg-dev/dpkg-buildpackage.1.en.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "configure",
+          "compile",
+          "link",
+          "test",
+          "package",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "timeout",
+        "timed out",
+        "time limit",
+        "parallel=",
+        "DEB_BUILD_OPTIONS",
+        "--jobs"
+      ],
+      "diagnostic": "确认超时发生的阶段、日志进展和实际资源限制，再核对 debian/rules、嵌套构建命令与 DEB_BUILD_OPTIONS 的并行设置是否生效。dpkg 不同版本的 -j、--jobs、--jobs-force 语义不同；现代默认行为不能套到历史版本。核对显式用户设置、实际参数形式和内存压力；超时不单独证明串行构建，也不自动支持加并行度。",
+      "risk": "不要无条件使用 nproc 或强制并行；可能增加内存或触发竞态。不得删除目标架构、语言、测试和功能来缩短构建，也不能突破资源或时间约束。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-source-package",
+      "title": "Debian 源码包交付：区分候选修改与实际提交内容",
+      "source": "https://manpages.debian.org/unstable/dpkg-dev/dpkg-source.1.en.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. ",
+      "references": [
+        "https://manpages.debian.org/unstable/dpkg-dev/dpkg-source.1.en.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "configure",
+          "compile",
+          "package",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "dpkg-source",
+        "quilt",
+        "malformed patch",
+        "hunk",
+        "checksum mismatch",
+        "debian/patches/series"
+      ],
+      "diagnostic": "检查实际可读的源码格式、补丁 series 顺序和差异，区分程序缺陷与源码包交付失败。3.0 (quilt) 的 series 控制补丁应用顺序，不能只因工作树已修改就认为源包包含变化。实际解包、应用和往返核验由有权限的外部宿主完成；正式 Agent 没有此能力时应说明该边界，遵守补丁只读及 manifest 策略。保留包/修订交付元数据不能证明原始新补丁已被构建。",
+      "risk": "不得绕过文件权限去改归档/补丁或在 Agent 内运行未授权构建。包格式与哈希合法不证明功能正确；宿主核验通过也必须绑定最终提交身份。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
+    },
+    {
+      "id": "history200-generated-source",
+      "title": "生成代码：追踪受支持构建系统中的维护输入与生成规则",
+      "source": "https://cmake.org/cmake/help/latest/command/add_custom_command.html",
+      "license": "MIT (original diagnostic summary only; cited sources retain their own rights)",
+      "provenance": "Original diagnostic guidance source-reviewed on 2026-11-02. Historical symptom matches are motivation, not causal or repair-effect proof. No case-specific answers. Additional official manuals: https://doc.rust-lang.org/cargo/reference/build-scripts.html ; https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html",
+      "references": [
+        "https://cmake.org/cmake/help/latest/command/add_custom_command.html",
+        "https://doc.rust-lang.org/cargo/reference/build-scripts.html",
+        "https://cython.readthedocs.io/en/stable/src/userguide/source_files_and_compilation.html"
+      ],
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "cmake",
+          "cargo",
+          "python"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "configure",
+          "compile",
+          "link",
+          "test",
+          "package",
+          "unknown"
+        ]
+      },
+      "symptoms": [
+        "add_custom_command",
+        "BYPRODUCTS",
+        "OUT_DIR",
+        "build.rs",
+        "cython",
+        "Cython.Compiler.Errors",
+        "rerun-if-changed"
+      ],
+      "diagnostic": "先确认构建系统与实际生成链。CMake 核对生成规则的 OUTPUT、DEPENDS 及使用输出的目标；Cargo 核对 build.rs、OUT_DIR 和使用生成结果的位置；Cython 区分 .pyx/.py 到 C/C++ 再到扩展模块的阶段。检查输入、生成器版本和执行时序，再确定维护层的修复位置；缺失输出不单独证明输入或生成器不存在。正式 Agent 仅阅读已有材料，不执行生成器。",
+      "risk": "不要猜造生成内容或只改下一次会被覆盖的临时文件。不同版本的指令与生成依赖规则需要单独核对；bindgen/protoc/SWIG 专项机制未在本条审核。",
+      "review_status": "approved",
+      "enabled": true,
+      "match_policy": "symptom_phrase"
     }
-  ]
+  ],
+  "reviewed_seed": {
+    "version": "buildbench-reviewed-history200.1",
+    "review_date": "2026-11-02",
+    "type": "source-reviewed diagnostic guidance; not validated repair recipes"
+  }
 }

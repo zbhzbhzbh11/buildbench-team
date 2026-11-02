@@ -69,6 +69,11 @@ class EvidenceContext:
         self.active=True;self.rebuilds+=1
         initial={k:deepcopy(v) for k,v in self.initial.items() if k not in ('log_windows','source_listing')}
         initial['evidence_mode']='versioned_projection'
+        knowledge=initial.get('knowledge_context')
+        if isinstance(knowledge,dict):
+            # Retained advice is bounded independently from raw source evidence.
+            while knowledge.get('items') and len(json.dumps(knowledge,ensure_ascii=False).encode())>min(6000,byte_limit//4):
+                knowledge['items'].pop()
         initial['source_evidence']=[];initial['log_evidence']=[];initial['recent_findings']={}
         initial['candidate_state']={k:self.candidate[k] for k in ('candidate_sha256','verification_status') if k in self.candidate}
         modified=self.candidate.get('modified_paths',[])
@@ -101,6 +106,22 @@ class EvidenceContext:
             cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
             if used+cost+256>byte_limit:return False
             container.append(value);used+=cost;return True
+        # Source reads must not evict the diagnostic block that motivated them.
+        # Pin only raw lines already observed in initial windows; these remain
+        # log evidence, never source-read permission or inferred causal proof.
+        anchors=[item['line'] for item in self.initial.get('failure_summary',{}).get('candidates',[])
+                 if type(item.get('line')) is int]
+        initial_lines=set()
+        import re
+        for receipt in self.initial.get('log_windows',[]):
+            initial_lines.update(int(n) for n in re.findall(r'(?m)^(\d+):',receipt.get('text','')))
+        pinned=set();pin_bytes=0;pin_limit=min(4096,max(512,byte_limit//4))
+        for number in sorted(initial_lines,key=lambda n:(min((abs(n-a) for a in anchors),default=0),n)):
+            row=self.logs.get(number)
+            if row is None:continue
+            cost=len(json.dumps(json.dumps(row,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
+            if pin_bytes+cost<=pin_limit and include(initial['log_evidence'],row):
+                pinned.add(number);pin_bytes+=cost
         chunk=max(128,min(8192,byte_limit//8))
         for (path,version),pieces in reversed(list(self.sources.items())):
             parts=[(left+i,text[i:i+chunk]) for left,text in pieces for i in range(0,len(text),chunk)]
@@ -110,7 +131,7 @@ class EvidenceContext:
                 ref={'path':path,'sha256':version,'offset':offset,'end_offset':offset+len(text),'content':text}
                 if include(initial['source_evidence'],ref):visible.append(ref)
         for row in reversed(list(self.logs.values())):
-            include(initial['log_evidence'],row)
+            if row['line'] not in pinned:include(initial['log_evidence'],row)
         initial['log_evidence'].sort(key=lambda x:x['line'])
         facts={**self.findings,'candidate_diff':{'diff':self.candidate.get('diff','')[:16000],
             'diff_truncated':len(self.candidate.get('diff',''))>16000}}
@@ -122,6 +143,9 @@ class EvidenceContext:
         return history+selected,visible,{'rebuilds':self.rebuilds,'body_history_bytes':len(json_bytes(history+selected)),
             'source_ranges':len(initial['source_evidence']),'omitted_source_ranges':initial['omitted_source_ranges'],
             'omitted_log_lines':initial['omitted_log_lines'],'recent_groups':len(selected)}
+
+    def set_knowledge(self,packet):
+        if packet.get('enabled'):self.initial['knowledge_context']=deepcopy(packet)
 
     @staticmethod
     def _receipt_sources(receipt):

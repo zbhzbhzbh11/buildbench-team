@@ -11,7 +11,8 @@ import stat
 from pathlib import Path
 
 from .common import AgentError, atomic_write, digest, strict_json, write_json
-from .policy_guard import checked_file, checked_source_file, inventory, no_links, relative_path, source_link
+from .policy_guard import (checked_file, checked_source_file, inventory, no_links,
+                           relative_path, source_relative_path, protected_path, source_link)
 
 
 def tree_sha256(entries: dict) -> str:
@@ -30,10 +31,8 @@ def checked_target(root: Path, relative: str) -> Path:
 
 
 def _snapshot_target(root: Path, relative: str) -> Path:
-    """Replay an original marker as opaque bytes; never authorize an edit."""
-    if Path(relative).name != '.git':
-        return checked_target(root, relative)
-    relative_path(relative[:-4] + 'bb-inert-marker')
+    """Replay original opaque bytes; never authorize model access or an edit."""
+    source_relative_path(relative)
     target = no_links(root / relative)
     if not target.is_relative_to(no_links(root)):
         raise AgentError('Snapshot destination escapes workspace')
@@ -83,7 +82,8 @@ class CandidateStore:
         self.baseline_sha256 = tree_sha256(self.baseline)
         self.links = {path: info for path, info in self.baseline.items() if 'link' in info}
         self.git_markers = {path: info for path, info in self.baseline.items() if Path(path).name == '.git'}
-        if self.links or self.git_markers:
+        self.opaque = {path: info for path, info in self.baseline.items() if protected_path(path)}
+        if self.links or self.git_markers or self.opaque:
             self.check_links()
 
     def check_links(self, current=None):
@@ -92,6 +92,8 @@ class CandidateStore:
             raise AgentError("Source links are immutable; creation, deletion or replacement is not allowed")
         if {path: info for path, info in current.items() if Path(path).name == '.git'} != self.git_markers:
             raise AgentError('Original Git markers are immutable')
+        if {path: info for path, info in current.items() if protected_path(path)} != self.opaque:
+            raise AgentError('Protected original source is immutable')
 
     def baseline_content(self, relative: str) -> bytes:
         if 'link' in self.baseline[relative]:

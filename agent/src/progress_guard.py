@@ -34,6 +34,11 @@ def facts(actions, receipts):
     """
     found = []
     for action, receipt in zip(actions, receipts):
+        if receipt.get('ok') and action and action.get('action')=='record_hypothesis':
+            # Rewording a judgment, label, gap or prediction is not new evidence.
+            found.append(digest(json_bytes({'hypothesis_receipts':sorted(set(
+                receipt.get('support_ids',[])+receipt.get('counter_ids',[])))})))
+            continue
         if receipt.get('ok') and receipt.get('kind') == 'log':
             lines = receipt.get('text', '').splitlines()
             if lines:

@@ -501,7 +501,7 @@ class Provider:
                 if batch.error=='invalid_tool_parameters' and isinstance(parsed,dict) and parsed.get('action') in self.specs:
                     args={key:value for key,value in parsed.items() if key!='action'}
                     batch.refusal=_parameter_refusal(args,self.specs[parsed['action']]['parameters'])
-        if len(batch.calls) > 8:
+        if len(batch.calls) > 8 and not batch.error:
             batch.error = "too_many_tool_calls"
         if credential_reflected:
             batch.error = "credential_in_model_response"

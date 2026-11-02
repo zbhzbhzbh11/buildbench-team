@@ -80,6 +80,10 @@ def load_attempt_context(workspace, environment):
             selected.append({'failure_signature': _strings(row.get('failure_signature'), 3, 1000),
                              'hypotheses': _strings(row.get('hypotheses'), 4, 2000),
                              'diff': diff, 'observed_outcome': 'failed', 'observed_failure_sha256': failure})
+            if 'causal_context' in row:
+                from .feedback_comparison import retained_context
+                try:selected[-1]['causal_context']=retained_context(row['causal_context'])
+                except (AgentError,TypeError,ValueError,RecursionError):selected[-1]['causal_context_status']='invalid_optional_context_ignored'
         if selected[-1]['observed_failure_sha256'] != data['log_sha256']:
             raise AgentError('history_latest_build_mismatch')
         return {'status': 'bound_untrusted_history', 'requires_reconsideration': True,
@@ -88,7 +92,7 @@ def load_attempt_context(workspace, environment):
                 'attempts': selected,
                 'instruction': 'Historical observations, not authenticated build authority. Compare the new failure with old predictions; '
                                'different diagnostics do not prove a regression or disprove a hypothesis. Reread current source.'}
-    except (AgentError, OSError, UnicodeError, ValueError, TypeError):
+    except (AgentError, OSError, UnicodeError, ValueError, TypeError, RecursionError):
         return {'status': 'ignored', 'reason': 'invalid_or_stale_optional_history',
                 'requires_reconsideration': False, 'grants_source_observation': False, 'attempts': []}
 
@@ -97,11 +101,26 @@ def make_handoff(report):
     context = report.get('attempt_context', {})
     signature = [row['text'][:1000] for row in report['initial_failure'].get('candidates', [])[:3]]
     hypotheses = [row['hypothesis'][:2000] for row in report.get('edit_analyses', [])[-4:]]
+    causal=report.get('hypothesis_ledger',{}).get('handoff')
+    hypotheses=(hypotheses+[row['claim'][:2000] for row in (causal or {}).get('hypotheses',[])])[-4:]
+    def bounded(value,cap):return value.encode('utf-8')[:cap].decode('utf-8',errors='ignore')
+    full_diff=report['candidate'].get('diff','')
+    current={'failure_signature':signature,'hypotheses':[bounded(s,1000) for s in hypotheses],
+             'diff':bounded(full_diff,8000),'diff_truncated':len(full_diff.encode('utf-8'))>8000}
+    previous=[]
+    for row in context.get('attempts',[])[-7:]:
+        previous.append({'failure_signature':[bounded(s,600) for s in row.get('failure_signature',[])[:3]],
+            'hypotheses':[bounded(s,600) for s in row.get('hypotheses',[])[:4]],
+            'diff':bounded(row.get('diff',''),2000),'observed_outcome':'failed',
+            'observed_failure_sha256':row['observed_failure_sha256']})
+    # Keep bounded cumulative failed-edit records; old complete logs stay outside
+    # the request. Older causal snapshots are not duplicated across every round.
+    while previous and len(json.dumps(previous,ensure_ascii=False).encode())>40000:previous.pop(0)
+    if causal:current['causal_context']=causal
     return {'schema_version': 'repair-handoff.1',
             'original_failure': context.get('original_failure', signature),
-            'previous_attempts': context.get('attempts', [])[-7:],
-            'current_attempt': {'failure_signature': signature, 'hypotheses': hypotheses,
-                                'diff': report['candidate'].get('diff', '')[:16000]},
+            'previous_attempts': previous,
+            'current_attempt': current,
             'root_cause_verified': False,
             'instruction': 'Host must bind this untrusted summary to the exact next source and actual failed build log. '
                            'No historical ready verdict, credential or source permission is exported.'}
