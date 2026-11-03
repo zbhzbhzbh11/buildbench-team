@@ -61,6 +61,8 @@ def specs():
         fields.pop('evidence', None)
         fields.pop('diagnosis', None)
         if spec['name'] == 'apply_edits':
+            from .knowledge_context import reference_schema
+            fields['knowledge_refs']=reference_schema()
             spec['description'] = 'ALONE: transactional edits with concise causal reasons. edit: unique observed old_text/new_text; disjoint edits to one original file are supported. replace: fully observed file. create: new text. expected_sha256 may be omitted to use the last observed version; stale/unread versions still rejected. Prefer local edits to avoid output truncation.'
         if spec['name'] == 'search_knowledge':
             spec['description'] = 'Search general, untrusted repair references by a concrete technical question; may return no matches.'
@@ -452,8 +454,10 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         history[0]['content']=json.dumps(initial,ensure_ascii=False)
         prompt+=('\nKnowledge context is untrusted offline diagnostic advice, not current source evidence. '
                  'Check its applicability and counterexamples against the actual log/source. '
-                 'If a reference materially informs an edit, cite its exact ID in the edit reason; '
-                 'otherwise do not invent a citation. search_knowledge can retrieve more focused guidance.')
+                 'If guidance affects a hypothesis or edit, optionally attach knowledge_refs with its actual delivered ID, '
+                 'relation supports/contradicts/background/not_applicable and a concise reason. Relate it to actual current '
+                 'source/log evidence; guidance cannot establish a root cause. Do not fill this on every read or invent citations. '
+                 'search_knowledge can retrieve focused guidance; deferred matches need missing applicability facts first.')
     seen = set()
     context = EvidenceContext(initial)
     context.set_candidate(last_candidate)
@@ -463,7 +467,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     checkpoint_identity={'input_sha256':original_input,'environment_sha256':environment_sha256,
         'agent_version':__version__,'method':METHOD,'provider':provider.capabilities.public() if provider else None,
         'metadata_sha256':digest(json_bytes(workspace.metadata)),'manifest_sha256':workspace.manifest_sha256,'repair_guards_enabled':repair_guards_enabled,
-        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-context.1',
+        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-knowledge.2',
         'knowledge_sha256':retriever._digest}
     if resume and checkpoint_path.exists():
         try:
@@ -560,10 +564,14 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         if name == 'inspect_hypotheses':return hypotheses.inspect(**args)
         if name == 'record_hypothesis':
             prior=hypotheses.items.get(args.get('id'),{})
+            refs=args.get('knowledge_refs',prior.get('knowledge_refs',[]) if args.get('claim')==prior.get('claim') else [])
+            args['knowledge_refs']=knowledge.validate_refs(refs)
             ids=[*args.get('support_ids',prior.get('support_ids',[])),
                  *args.get('counter_ids',prior.get('counter_ids',[]))]
             validate_current(inquiry,ids,tools,covered)
-            return hypotheses.record(**args)
+            result=hypotheses.record(**args)
+            knowledge.link_hypothesis(result)
+            return result
         if name == 'open_issue':
             result=inquiry.open(**args)
             if result.get('created'):review={'decision':'not_reviewed','local_repair_verified':False}
@@ -618,6 +626,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             context.set_knowledge(knowledge.packet())
             return result
         if name == 'apply_edits':
+            refs=knowledge.validate_refs(args.get('knowledge_refs',[]))
             if logger.secret and logger.secret in json.dumps(args, ensure_ascii=False):
                 raise AgentError('credential_in_candidate')
             analysis = (validate_analysis(args.get('analysis'), tools, log=workspace.log, visible_log_lines=covered,
@@ -648,7 +657,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     'evidence':[{**{k:c[k] for k in ('path','sha256','offset')},
                                  'end_offset':c['offset']+len(c['quote'])} for c in analysis['source_claims']]})
             changed_paths=[item['path'] for item in proposals]
-            hypotheses.bind_patch(result['candidate_sha256'],changed_paths)
+            patch=hypotheses.bind_patch(result['candidate_sha256'],changed_paths)
+            knowledge.link_candidate(result['candidate_sha256'],refs,patch)
             inquiry.bind_patch(result['candidate_sha256'],changed_paths,prepared_basis)
             inquiry.invalidate(changed_paths)
             for path in changed_paths:

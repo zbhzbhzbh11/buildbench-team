@@ -60,7 +60,7 @@ class KnowledgeTests(unittest.TestCase):
         for query in ('undefined reference','fatal error','ctest','dpkg-source','timeout','add_custom_command'):
             k.search(query,stage='unknown',limit=1)
         self.assertNotIn(ident,k.items)
-        k.delivered(json.dumps(first).encode(),1)
+        k.delivered(json.dumps({'input':[{'role':'user','content':json.dumps({'knowledge_context':first})}]}).encode(),1)
         self.assertTrue(k.request_exposures)
         self.assertIn(ident,k.request_exposures[0]['ids'])
 

@@ -6,6 +6,7 @@ from .inquiry_state import text
 
 
 def tool_specs():
+    from .knowledge_context import reference_schema
     string={'type':'string','minLength':1,'maxLength':1600}
     ids={'type':'array','maxItems':8,'items':{'type':'string','minLength':1,'maxLength':80}}
     literals={'type':'array','maxItems':4,'items':{'type':'string','minLength':1,'maxLength':500}}
@@ -16,6 +17,7 @@ def tool_specs():
             'status':{'enum':['investigating','supported','contradicted','unresolved']},'explanation':string,
             'support_ids':ids,'counter_ids':ids,'gaps':{'type':'array','maxItems':8,'items':string},
             'next_probe':string,'previous_hypothesis_id':{'type':'string','maxLength':80},
+            'knowledge_refs':reference_schema(),
             'prediction':{'type':'object','additionalProperties':False,'properties':{
                 'expected_absent':literals,'expected_present':literals}}}}},
         {'name':'inspect_hypotheses','description':'Read paginated hypotheses, separate support/counter receipts, gaps, stale/hidden evidence and prior build-prediction comparisons. Metadata never grants read/edit permission.',
@@ -41,13 +43,14 @@ class HypothesisLedger:
         self.feedback=deepcopy(feedback or {'status':'unavailable','items':[]})
 
     def record(self,*,claim,status,explanation,id=None,support_ids=None,counter_ids=None,gaps=None,
-               next_probe='',prediction=None,previous_hypothesis_id=None):
+               next_probe='',prediction=None,previous_hypothesis_id=None,knowledge_refs=None):
         claim=text(claim,'claim');explanation=text(explanation,'explanation')
         if len(claim)>1600 or len(explanation)>1600:raise AgentError('hypothesis_text_too_large')
         if status not in {'investigating','supported','contradicted','unresolved'}:raise AgentError('invalid_hypothesis_status')
         if id is not None and id not in self.items:raise AgentError('unknown_hypothesis_id')
         if id is None and len(self.items)>=32:raise AgentError('hypothesis_capacity_reached: revise an existing hypothesis')
         old=self.items.get(id,{})
+        knowledge_links=knowledge_refs if knowledge_refs is not None else old.get('knowledge_refs',[]) if claim==old.get('claim') else []
         supports=old.get('support_ids',[]) if support_ids is None else support_ids
         counters=old.get('counter_ids',[]) if counter_ids is None else counter_ids
         for refs in (supports,counters):
@@ -62,7 +65,7 @@ class HypothesisLedger:
         probe=text(next_probe,'next_probe',True) if next_probe else old.get('next_probe','')
         if len(probe)>1600:raise AgentError('hypothesis_text_too_large')
         predicted=validate_prediction(prediction if prediction is not None else old.get('prediction',{}))
-        if len(json.dumps([claim,explanation,gaps,probe,predicted],ensure_ascii=False).encode())>12000:
+        if len(json.dumps([claim,explanation,gaps,probe,predicted,knowledge_links],ensure_ascii=False).encode())>12000:
             raise AgentError('hypothesis_record_too_large: maximum 12000 UTF-8 bytes; shorten prose, gaps or prediction literal lists')
         previous=previous_hypothesis_id or old.get('previous_hypothesis_id')
         if previous and previous not in {row['id'] for row in self.feedback.get('items',[])}:
@@ -77,6 +80,7 @@ class HypothesisLedger:
              'support_ids':list(dict.fromkeys(supports)),'counter_ids':list(dict.fromkeys(counters)),
              'support_evidence':references(supporting),'counter_evidence':references(contrary),'gaps':gaps,'next_probe':probe,
              'prediction':predicted,'previous_hypothesis_id':previous,'judgment':'model_reported',
+             'knowledge_refs':deepcopy(knowledge_links),
              'root_cause_verified':False}
         self.items[id]=row
         self.history.append(deepcopy(row));self.history=self.history[-64:]
@@ -124,6 +128,7 @@ class HypothesisLedger:
                            gaps=[s[:120] for s in view['gaps'][:2]],next_probe=view['next_probe'][:160],
                            prediction_counts={k:len(v) for k,v in view['prediction'].items()},
                            omitted_details='Use inspect_hypotheses for full evidence, explanation and literal predictions.')
+            compact['knowledge_refs']=[{k:ref[k] for k in ('id','relation')} for ref in view.get('knowledge_refs',[])]
             if len(json.dumps({**packet,'items':packet['items']+[compact]},ensure_ascii=False).encode())<=4800:packet['items'].append(compact)
             if len(packet['items'])>=4:break
         for ref in reversed(available[-16:]):
@@ -138,6 +143,7 @@ class HypothesisLedger:
         self.links.append({'candidate_sha256':candidate,'hypothesis_ids':[r['id'] for r in matching],
                            'hypothesis_snapshots':deepcopy(matching[-4:]),'association':'source_overlap_not_causal_proof'})
         self.links=self.links[-16:]
+        return deepcopy(self.links[-1])
 
     def handoff(self):
         rows=[self._view(row) for row in list(self.items.values())[-8:]]

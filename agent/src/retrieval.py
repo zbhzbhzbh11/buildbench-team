@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .common import AgentError, strict_json
 from .environment_profile import normalize_arch, profile
+from .knowledge_query import canonical_text,phrase_matches
 
 _CONDITIONS = {"source_arch", "target_arch", "direction", "ecosystem", "build_system", "toolchain_version", "stage"}
 _TOKEN = re.compile(r"(?:--?)[A-Za-z_][A-Za-z0-9_.+-]*(?:=[A-Za-z0-9_.+:-]+)?|[A-Za-z_][A-Za-z0-9_.+]*(?:::[A-Za-z0-9_]+)*|[\u4e00-\u9fff]+")
@@ -52,17 +53,34 @@ def _versions_match(conditions: dict, actual: object) -> bool:
 
 
 def _applicable(entry: dict, environment: dict, stage: str | None) -> bool:
+    return _applicability(entry,environment,stage)['status']=='matched'
+
+
+def _applicability(entry,environment,stage):
     conditions = entry["conditions"]
+    missing=[]
     for key in _CONDITIONS - {"toolchain_version"}:
-        if key == "stage" and stage is None:
-            continue
-        actual = stage if key == "stage" else environment.get(key, "unknown")
+        actual = (stage or 'unknown') if key == "stage" else environment.get(key, "unknown")
         allowed = conditions.get(key, ["*"])
         if key in {"source_arch", "target_arch"}:
             allowed = [normalize_arch(item) if item != "*" else item for item in allowed]
         if "*" not in allowed and actual not in allowed:
-            return False
-    return _versions_match(conditions.get("toolchain_version", {}), environment.get("toolchain_version"))
+            if key=='direction' and 'unknown' in actual:
+                current=actual.split('->')
+                compatible=[pattern for pattern in allowed if len(pattern.split('->'))==2 and all(
+                    known=='unknown' or known==normalize_arch(required) for known,required in zip(current,pattern.split('->')))]
+                if not compatible:return {'status':'mismatch','missing_conditions':[]}
+                missing.append(key)
+            elif actual in (None,'unknown'):missing.append(key)
+            else:return {'status':'mismatch','missing_conditions':[]}
+    versions=conditions.get('toolchain_version',{})
+    actual=environment.get('toolchain_version')
+    for tool,requirement in versions.items():
+        value=actual.get(tool) if isinstance(actual,dict) else None
+        if value is None or value=='unknown' or isinstance(requirement,dict) and _version(value) is None:
+            missing.append('toolchain_version:'+tool)
+        elif not _versions_match({tool:requirement},{tool:value}):return {'status':'mismatch','missing_conditions':[]}
+    return {'status':'needs_verification' if missing else 'matched','missing_conditions':sorted(missing)}
 
 
 class Retriever:
@@ -132,12 +150,16 @@ class Retriever:
         if not isinstance(environment, dict) or (stage is not None and not isinstance(stage, str)):
             raise AgentError("Retrieval requires environment and optional stage")
         result = {"knowledge_version": self._version, "knowledge_sha256": self._digest, "query": query,
-                  "items": [], "enabled": bool(self.enabled), "cache_hit": False}
+                  "items": [], 'deferred':[], "enabled": bool(self.enabled), "cache_hit": False}
         if not self.enabled:
             return result
         self._load()
         result["knowledge_sha256"] = self._digest
         normalized = profile(environment)
+        normalized_query=canonical_text(query)
+        effective_stage=stage
+        result.update(query_normalized=normalized_query,effective_stage=effective_stage,
+                      stage_basis='provided' if stage is not None else 'unknown')
         direction = environment.get("direction")
         if direction is not None:
             parts = direction.split("->") if isinstance(direction, str) else []
@@ -146,27 +168,29 @@ class Retriever:
                 # Contradictory conditions cannot justify an applicable hint.
                 result["knowledge_version"] = self._version
                 return result
-        key = json.dumps([self._version, self._digest, query, normalized, stage, min(limit, 5)], sort_keys=True)
+        key = json.dumps([self._version, self._digest, query, normalized, effective_stage, min(limit, 5)], sort_keys=True)
         if key in self._cache:
             result = deepcopy(self._cache[key])
             result["cache_hit"] = True
             return result
         result["knowledge_version"] = self._version
-        words = _tokens(query)
+        words = _tokens(normalized_query)
         ranked = []
         for item in self._entries:
             if item.get('enabled') is False or item.get('review_status','approved')!='approved':
                 continue
-            if not _applicable(item, normalized, stage):
+            applicability=_applicability(item,normalized,effective_stage)
+            if applicability['status']=='mismatch':
                 continue
-            if item.get('match_policy')=='symptom_phrase' and not any(
-                    re.search(r'(?<!\w)'+re.escape(symptom)+r'(?!\w)',query,re.I)
-                    for symptom in item['symptoms'] if symptom.strip()):
+            phrases=[s for s in item['symptoms'] if phrase_matches(s,query)]
+            if item.get('match_policy')=='symptom_phrase' and not phrases:
                 continue
             overlap = words & self._index[item["id"]]
             if overlap:
-                score = sum(4 if token.startswith("-") or "_" in token or "::" in token else 1 for token in overlap)
-                ranked.append((score, item["id"], item))
+                score = sum(4 if token.startswith("-") or "_" in token or "::" in token else 1 for token in overlap)+6*len(phrases)
+                if applicability['status']=='needs_verification':
+                    result['deferred'].append({'id':item['id'],'title':item.get('title',item['id']),**applicability})
+                else:ranked.append((score, item["id"], item))
         for score, _, item in sorted(ranked, key=lambda row: (-row[0], row[1]))[:min(limit, 5)]:
             selected = {field: deepcopy(item[field]) for field in
                         ("id", "source", "license", "provenance", "version", "conditions", "symptoms", "diagnostic", "risk")}
@@ -177,9 +201,12 @@ class Retriever:
                 selected[field] = selected[field][:cap]
             selected["symptoms"] = [value[:300] for value in selected["symptoms"][:8]]
             selected["score"] = score
+            selected['matched_symptoms']=[s[:300] for s in item['symptoms'] if phrase_matches(s,query)][:4]
+            selected['applicability']={'status':'matched','effective_stage':effective_stage,'basis':'provided metadata and diagnostic hints; not execution proof'}
             result["items"].append(selected)
         # Run-local only; bounded even when the model keeps changing query text.
         if len(self._cache) >= 128:
             self._cache.pop(next(iter(self._cache)))
+        result['deferred']=result['deferred'][:min(limit,5)]
         self._cache[key] = deepcopy(result)
         return result

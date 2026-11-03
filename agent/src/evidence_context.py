@@ -72,8 +72,8 @@ class EvidenceContext:
         knowledge=initial.get('knowledge_context')
         if isinstance(knowledge,dict):
             # Retained advice is bounded independently from raw source evidence.
-            while knowledge.get('items') and len(json.dumps(knowledge,ensure_ascii=False).encode())>min(6000,byte_limit//4):
-                knowledge['items'].pop()
+            from .knowledge_selection import select_packet
+            initial['knowledge_context']=select_packet(knowledge,min(6000,byte_limit//4))
         initial['source_evidence']=[];initial['log_evidence']=[];initial['recent_findings']={}
         initial['candidate_state']={k:self.candidate[k] for k in ('candidate_sha256','verification_status') if k in self.candidate}
         modified=self.candidate.get('modified_paths',[])
