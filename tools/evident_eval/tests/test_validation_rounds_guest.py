@@ -20,6 +20,24 @@ def module(test):
 
 
 class GuestInputs(unittest.TestCase):
+    def test_R1_uses_existing_streaming_input_preparer_and_frozen_original_log(self):
+        guest=module(self)
+        from tools.evident_eval import source
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);ws=root/'workspace';cid='fixture'
+            def prepare(archive,case,destination,**options):
+                self.assertTrue(options['website_r1']);self.assertEqual(options['max_initial_log_bytes'],3000000000)
+                (destination/'input').mkdir(parents=True);(destination/'original-source').mkdir();(destination/'work/repo').mkdir(parents=True)
+                (destination/'original-source/file').write_bytes(b'original');(destination/'work/repo/file').write_bytes(b'original')
+                (destination/'input/initial-build.log').write_bytes(b'bounded excerpt')
+                save(destination/'input/log-input.json',dict(original=dict(sha256='a'*64)))
+            config=dict(validation_initial_log_sha256s={cid:'a'*64},validation_max_initial_log_bytes=3000000000)
+            with patch.object(source,'prepare_case',side_effect=prepare):
+                value=guest.prepare_initial_input(dict(source_archive=dict(path='unused'),case=dict(case_id=cid)),ws,config)
+            self.assertEqual(value['history'],[]);self.assertEqual(value['number'],1)
+            self.assertEqual(value['log_sha256'],sha(ws/'input/initial-build.log'))
+            with self.assertRaises(ValueError):guest.prepare_initial_input(dict(source_archive=dict(path='unused'),case=dict(case_id=cid)),root/'other',{})
+
     def test_continuation_uses_extracted_applied_quilt_state_without_reapplying_patch(self):
         import shutil
         from tools.evident_eval.source import inventory

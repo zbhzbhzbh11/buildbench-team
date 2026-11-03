@@ -16,6 +16,21 @@ from .validation_rounds_vm import validate_agent_request,need
 SOURCE='validation_rounds'
 
 
+def prepare_initial_input(request,workspace,config):
+    """Reuse the streaming original-log path; never materialize a giant ZIP read."""
+    from . import source
+    expected=config.get('validation_initial_log_sha256s',{}).get(request['case']['case_id'])
+    need(isinstance(expected,str) and len(expected)==64,'frozen_original_log_identity_required')
+    source.prepare_case(request['source_archive']['path'],request['case'],workspace,website_r1=True,
+        max_initial_log_bytes=config.get('validation_max_initial_log_bytes'))
+    record=platform.read(Path(workspace)/'input/log-input.json')
+    need(record['original']['sha256']==expected,'original_log_identity_changed')
+    tree=platform.digest(inventory(Path(workspace)/'original-source'))
+    return dict(number=1,max_rounds=config['external_max_rounds'] if 'external_max_rounds' in config else 3,
+        case_id=request['case']['case_id'],original_hash=tree,round_start_hash=tree,history=[],
+        log_sha256=sha(Path(workspace)/'input/initial-build.log'))
+
+
 def checked_log(log):
     from .vm_posix_recovery import _plain
     path=_plain(log.get('path',''))
@@ -104,10 +119,12 @@ def prepare_agent_workspace(request,job,config):
     compat=copy.deepcopy(rows)
     for row in compat:
         row['validation']['log_path']=row['validation']['log']['path']
-    external=platform.prepare_round(request['source_archive']['path'],request['case'],Path(job)/'workspace',
-        previous.get('workspace'),compat,feedback_source=SOURCE,
-        feedback_validator=lambda row,value:validate_prior(row,{k:v for k,v in value.items() if k!='log_path'},config),
-        round_selector=lambda old:len(old)+1 if len(old)<config['external_max_rounds'] else None)
+    if not rows:external=prepare_initial_input(request,Path(job)/'workspace',config)
+    else:
+        external=platform.prepare_round(request['source_archive']['path'],request['case'],Path(job)/'workspace',
+            previous.get('workspace'),compat,feedback_source=SOURCE,
+            feedback_validator=lambda row,value:validate_prior(row,{k:v for k,v in value.items() if k!='log_path'},config),
+            round_selector=lambda old:len(old)+1 if len(old)<config['external_max_rounds'] else None)
     external['max_rounds']=config['external_max_rounds']
     ws=Path(job)/'workspace'
     native_original=config['vm_original_trees'][request['case_id']]

@@ -49,6 +49,8 @@ flowchart TD
 
 日志分别标为`full_public/public_excerpt/truncated/unknown/missing`。下载成功不会变成完整。可信源码续轮须有真实日志中的明确上下文和结构化阶段/位置证据；完整公开日志、足够的公开片段或已知截断可准入，未知完整性及证据不足不续轮。不用关键词推断全部根因。反馈原文可读取且限制16MiB，超限明确拒绝，不静默裁掉错误。初始大日志复用既有流式处理，不能拿初始日志替代新的失败反馈。
 
+新guest的R1专门复用`source.prepare_case(...,website_r1=True)`流式原日志路径，保留原ZIP入口和原始SHA。新VM冻结须含`validation_initial_log_sha256s`，可显式绑定所选Agent的`validation_max_initial_log_bytes`；缺原日志身份拒绝。R2/R3只取已验证最新反馈，不回到初始日志。这里复用的是输入准备能力，不会调用旧200例R1调度。
+
 本地成功还要求complete_build、required_checks_passed、environment_bound及产物证明。官网成功按平台结果与身份，附加本地ABI/硬件质量备注不会扣除它；也不将未修改原包通过算成Agent产生有效修复。
 
 `OfficialAdapter`通过显式transport支持suite/Case、已知包体/批量/活动任务限制、写前唯一意向、服务器回执、逐例状态及日志归档。槽位忙等待，不取消他人任务。提交不明只查原意向；回执迟到或进程重启不重传。Windows归档路径采用短组件，内容中完整身份及碰撞校验不省略。
