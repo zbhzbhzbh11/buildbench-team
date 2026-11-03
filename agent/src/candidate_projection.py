@@ -3,6 +3,7 @@
 This reads the controller's candidate receipt only. It does not read files or
 repair malformed difflib output (notably unterminated input lines).
 """
+from copy import deepcopy
 import json
 import re
 
@@ -153,21 +154,29 @@ def _diff_units(text, paths):
     return fragments, unparsed + pending_header
 
 
-def candidate_overview(candidate, byte_limit):
+def candidate_overview(candidate, byte_limit, patch_history=None):
     """Return complete records within overview_bytes, or None if none fit.
 
-    Paths take priority over diff units, then optional hash/mode metadata.
+    Paths take priority, then complete historical reasons, diff units and optional
+    hash/mode metadata. Historical reasons never authorize current source edits.
     Paths and diff text are never sliced. diff_unparsed counts
     unmatched lines or invalid hunk segments, separately from budget omissions.
     """
     changes = _changes(candidate)
-    if not changes:
+    history=patch_history or {}
+    records=history.get('records',[])
+    has_history=bool(records or history.get('omitted_records') or history.get('legacy_records'))
+    if not changes and not has_history:
         return None
     fragments, unparsed = _diff_units(candidate.get('diff', ''), [item['path'] for item in changes])
     result = {'candidate_sha256': candidate.get('candidate_sha256'), 'target_build': 'unverified',
               'grants_source_observation': False, 'changes': [],
               'modified_paths_total': len(changes), 'omitted_paths': len(changes),
               'diff_fragments': [], 'diff_fragments_omitted': len(fragments), 'diff_unparsed': unparsed}
+    if has_history:
+        result['edit_history']={'records':[],'retained_records':len(records),'omitted_records':len(records),
+            'storage_omitted_records':history.get('omitted_records',0),'legacy_records':history.get('legacy_records',0),
+            'scope':'historical_successful_transactions','grants_source_observation':False}
     if overview_bytes(result) > byte_limit:
         return None
     for record in changes:
@@ -177,6 +186,16 @@ def candidate_overview(candidate, byte_limit):
             continue
         result['changes'].pop()
         result['omitted_paths'] += 1
+    if has_history:
+        for row in reversed(records):
+            if len(result['edit_history']['records'])>=4:break
+            record=deepcopy({k:v for k,v in row.items() if k!='hypothesis_snapshots'})
+            record['omitted_hypothesis_snapshots']=len(row.get('hypothesis_snapshots',[]))
+            result['edit_history']['records'].append(record)
+            result['edit_history']['omitted_records']-=1
+            if overview_bytes(result)>byte_limit:
+                result['edit_history']['records'].pop()
+                result['edit_history']['omitted_records']+=1
     for fragment in fragments:
         result['diff_fragments'].append(fragment)
         result['diff_fragments_omitted'] -= 1

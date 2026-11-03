@@ -68,7 +68,7 @@ class EvidenceContext:
     def append_group(self,items,receipts):
         if items:self.groups.append({'items':deepcopy(items),'receipts':deepcopy(receipts)})
 
-    def project(self,byte_limit,recent_groups=2):
+    def project(self,byte_limit,recent_groups=2,patch_history=None):
         from .candidate_projection import candidate_overview
         self.active=True;self.rebuilds+=1
         initial={k:deepcopy(v) for k,v in self.initial.items() if k not in ('log_windows','source_listing')}
@@ -83,8 +83,9 @@ class EvidenceContext:
             *(row['path'] for row in self.candidate.get('changes',[]) if isinstance(row,dict) and isinstance(row.get('path'),str))]))
         initial['candidate_state'].update(modified_paths=[],modified_paths_total=len(modified),
             modified_paths_omitted=len(modified),target_build='unverified')
+        has_history=bool(patch_history and (patch_history.get('records') or patch_history.get('omitted_records') or patch_history.get('legacy_records')))
         initial['candidate_overview']=None
-        initial['candidate_overview_omitted']=bool(modified)
+        initial['candidate_overview_omitted']=bool(modified or has_history)
         retained=len(self.findings.scans)
         initial['analysis_display']={'retained_scans':retained,'shown_scans':0,'omitted_scans':retained,'complete':retained==0}
         retention=self.findings.projected()['analysis_retention']
@@ -107,7 +108,7 @@ class EvidenceContext:
         # Slots are proportions of the space after mandatory identity/markers,
         # capped independently. Unused space immediately returns to raw evidence.
         analysis_slot=min(8192,available*3//10) if retained else 0
-        candidate_slot=min(4096,available//5) if modified or self.candidate.get('changes') else 0
+        candidate_slot=min(4096,available//5) if modified or self.candidate.get('changes') or has_history else 0
         if analysis_slot:
             facts,display=self.findings.select(analysis_slot, [*self.focus,*modified])
             initial['recent_findings'].update(facts);initial['analysis_display']=display
@@ -116,7 +117,7 @@ class EvidenceContext:
             # Include the compatibility path list in the same measured slot.
             allowance=candidate_slot
             while allowance>0:
-                overview=candidate_overview(self.candidate,allowance)
+                overview=candidate_overview(self.candidate,allowance,patch_history=patch_history)
                 if overview is None:break
                 before=size()
                 initial['candidate_overview']=overview
@@ -127,7 +128,7 @@ class EvidenceContext:
                 cost=size()-before
                 if cost<=candidate_slot:break
                 initial['candidate_overview']=None
-                initial['candidate_overview_omitted']=bool(modified)
+                initial['candidate_overview_omitted']=bool(modified or has_history)
                 initial['candidate_state'].update(modified_paths=[],modified_paths_total=len(modified),modified_paths_omitted=len(modified))
                 allowance-=max(1,cost-candidate_slot)
         # Native call/output groups remain indivisible.

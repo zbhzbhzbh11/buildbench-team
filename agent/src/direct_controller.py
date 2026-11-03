@@ -645,7 +645,12 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     item['expected_sha256'] = observed_versions[item['path']]
             decision['edits']=proposals
             memory.guard_edit(decision)
+            before_candidate=last_candidate['candidate_sha256']
             result = tools.apply_edits(proposals)
+            changed_paths=[item['path'] for item in proposals]
+            patch=hypotheses.bind_patch(result['candidate_sha256'],changed_paths,
+                transaction_id=result['transaction_id'],before_candidate=before_candidate,
+                edits=proposals,basis=prepared_basis,knowledge_refs=refs)
             analysis_cache.invalidate()
             knowledge.cite_edits(proposals,result['candidate_sha256'])
             last_candidate = result
@@ -656,8 +661,6 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     'question':analysis['prediction'], 'next_probe':analysis['alternatives'][0],
                     'evidence':[{**{k:c[k] for k in ('path','sha256','offset')},
                                  'end_offset':c['offset']+len(c['quote'])} for c in analysis['source_claims']]})
-            changed_paths=[item['path'] for item in proposals]
-            patch=hypotheses.bind_patch(result['candidate_sha256'],changed_paths)
             knowledge.link_candidate(result['candidate_sha256'],refs,patch)
             inquiry.bind_patch(result['candidate_sha256'],changed_paths,prepared_basis)
             inquiry.invalidate(changed_paths)
@@ -794,7 +797,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             cost_preview=ledger.preview(provider.capabilities.provider,stage,len(body),max_output,input_price,output_price,pricing_basis)
             if not is_review and (context.active or len(body)>context_bytes or context_preview['code'] or cost_preview['code']):
                 for fraction,recent in ((1,2),(.6,1),(.3,0)):
-                    model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent)
+                    model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent,patch_history=hypotheses.patch_history())
                     body=_prepare_with_budget_guidance(provider,prompt,model_history,status,max_output,case_budget,
                         allowed_tools,cost_preview=monetary_preview)
                     if (not case_budget.preview(len(body),max_output)['code'] and

@@ -1,7 +1,7 @@
 """Model-reported causal judgments bound to InquiryState receipts, never proof."""
 from copy import deepcopy
 import json
-from .common import AgentError
+from .common import AgentError, json_bytes
 from .inquiry_state import text
 
 
@@ -38,8 +38,11 @@ def validate_prediction(value):
 
 
 class HypothesisLedger:
+    MAX_PATCH_LINKS=16
+    MAX_PATCH_BYTES=65536
+
     def __init__(self,inquiry,feedback=None):
-        self.inquiry=inquiry;self.items={};self.sequence=0;self.links=[];self.history=[]
+        self.inquiry=inquiry;self.items={};self.sequence=0;self.links=[];self.history=[];self.links_omitted=0
         self.feedback=deepcopy(feedback or {'status':'unavailable','items':[]})
 
     def record(self,*,claim,status,explanation,id=None,support_ids=None,counter_ids=None,gaps=None,
@@ -110,7 +113,8 @@ class HypothesisLedger:
             row=rows[0];rows=[{'id':row.get('id'),'candidate_sha256':row.get('candidate_sha256'),
                              'entry_truncated':True,'guidance':'Full record remains in audit; inspect hypotheses/history separately.'}]
         end=offset+len(rows)
-        return {'view':view,'items':rows,'total':len(all_rows),'next_offset':end if end<len(all_rows) else None,
+        return {**({'omitted_records':self.links_omitted} if view=='patches' else {}),
+                'view':view,'items':rows,'total':len(all_rows),'next_offset':end if end<len(all_rows) else None,
                 'feedback_status':self.feedback.get('status'),'root_cause_verified':False}
 
     def packet(self):
@@ -137,13 +141,45 @@ class HypothesisLedger:
         packet['omitted_hypotheses']=len(self.items)-len(packet['items'])
         return packet
 
-    def bind_patch(self,candidate,paths):
+    def _bound_patch_links(self):
+        retained=[row for row in self.links if len(json_bytes([row]))<=self.MAX_PATCH_BYTES]
+        self.links_omitted+=len(self.links)-len(retained);self.links=retained
+        while self.links and (len(self.links)>self.MAX_PATCH_LINKS or len(json_bytes(self.links))>self.MAX_PATCH_BYTES):
+            self.links.pop(0);self.links_omitted+=1
+
+    def bind_patch(self,candidate,paths,*,transaction_id=None,before_candidate=None,edits=None,basis=None,knowledge_refs=None):
+        # Called only after SourceTools commits. Retained transaction IDs identify
+        # events; a tree hash can recur after independent edits or net reversion.
+        if transaction_id:
+            for row in self.links:
+                if row.get('transaction_id')==transaction_id:return deepcopy(row)
         matching=[row for row in self.items.values() if any(
             self.inquiry.evidence.get(ref['id'],{}).get('path') in paths for ref in row['support_evidence']+row['counter_evidence'])]
-        self.links.append({'candidate_sha256':candidate,'hypothesis_ids':[r['id'] for r in matching],
-                           'hypothesis_snapshots':deepcopy(matching[-4:]),'association':'source_overlap_not_causal_proof'})
-        self.links=self.links[-16:]
-        return deepcopy(self.links[-1])
+        row={'candidate_sha256':candidate,'hypothesis_ids':[r['id'] for r in matching],
+             'hypothesis_snapshots':deepcopy(matching[-4:]),'association':'source_overlap_not_causal_proof'}
+        if transaction_id:
+            # Explicit validated references remain historical metadata, never
+            # current source-read authority or automatically supported claims.
+            historical_basis=deepcopy(basis or [])
+            row.update(transaction_id=transaction_id,before_candidate_sha256=before_candidate,
+                status='committed',paths=list(dict.fromkeys(paths)),
+                edits=[{key:deepcopy(edit[key]) for key in ('path','kind','reason')} for edit in (edits or [])],
+                basis=historical_basis,knowledge_refs=deepcopy(knowledge_refs or []),
+                evidence_scope='historical_pre_edit',judgment='model_reported',
+                target_validation='not_run',root_cause_verified=False,grants_source_observation=False)
+        if len(json_bytes([row]))>self.MAX_PATCH_BYTES:
+            self.links_omitted+=1
+            return deepcopy(row)
+        self.links.append(row)
+        self._bound_patch_links()
+        # Return the committed fact even when too large to retain. Capacity is
+        # not an edit failure; the complete reason remains in transaction audit.
+        return deepcopy(row)
+
+    def patch_history(self):
+        records=[deepcopy(row) for row in self.links if row.get('transaction_id') and row.get('status')=='committed']
+        return {'records':records,'omitted_records':self.links_omitted,
+                'legacy_records':len(self.links)-len(records)}
 
     def handoff(self):
         rows=[self._view(row) for row in list(self.items.values())[-8:]]
@@ -151,13 +187,14 @@ class HypothesisLedger:
         return {'schema_version':'causal-handoff.1','hypotheses':rows,
                 'omitted_hypotheses':len(self.items)-len(rows),'root_cause_verified':False}
 
-    def export(self):return deepcopy({'items':self.items,'sequence':self.sequence,'links':self.links,'history':self.history,'feedback':self.feedback})
+    def export(self):return deepcopy({'items':self.items,'sequence':self.sequence,'links':self.links,'links_omitted':self.links_omitted,'history':self.history,'feedback':self.feedback})
 
     def restore(self,state):
         self.items=deepcopy(state['items']);self.sequence=state['sequence'];self.links=deepcopy(state['links']);self.feedback=deepcopy(state['feedback'])
         self.history=deepcopy(state.get('history',[]))
+        self.links_omitted=state.get('links_omitted',0);self._bound_patch_links()
 
     def report(self):
         return {**self.inspect(limit=16),'items':[self._view(row) for row in self.items.values()],
-                'candidate_links':deepcopy(self.links),'revision_history':deepcopy(self.history),
+                'candidate_links':deepcopy(self.links),'omitted_patch_records':self.links_omitted,'revision_history':deepcopy(self.history),
                 'feedback_comparison':deepcopy(self.feedback),'handoff':self.handoff()}
