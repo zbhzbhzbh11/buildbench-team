@@ -1,0 +1,289 @@
+{
+  "knowledge_version": "buildbench-original.3",
+  "license": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2026 BuildBench contributors",
+    "text": "Permission is hereby granted, free of charge, to any person obtaining a copy of these original knowledge summaries and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+  },
+  "entries": [
+    {
+      "id": "generic-cmake-package-search",
+      "title": "Check CMake package discovery inputs",
+      "source": "https://cmake.org/cmake/help/latest/command/find_package.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "*"
+        ],
+        "build_system": [
+          "cmake"
+        ],
+        "toolchain_version": {
+          "cmake": {
+            "min": "3.12"
+          }
+        },
+        "stage": [
+          "configure"
+        ]
+      },
+      "symptoms": [
+        "find_package",
+        "Could not find a package configuration file",
+        "CMAKE_PREFIX_PATH",
+        "Package_ROOT"
+      ],
+      "diagnostic": "Separate a missing dependency from a discovery-path error. Inspect find_package mode, requested version, installed target-library configuration, CMAKE_PREFIX_PATH, and Package_ROOT. Root-variable behavior depends on CMake policies and version; cite the actual configure output before proposing a change.",
+      "risk": "Pointing discovery at host libraries can hide a cross-build mismatch. Do not remove REQUIRED or skip the feature to make configuration pass."
+    },
+    {
+      "id": "x86-native-instruction-set",
+      "title": "Host-native flags can select an unsuitable x86 instruction set",
+      "source": "https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "x86_64"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "*"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "compile",
+          "test"
+        ]
+      },
+      "symptoms": [
+        "-march=native",
+        "illegal instruction",
+        "SIGILL",
+        "-mtune=native"
+      ],
+      "diagnostic": "Inspect where -march=native enters the compile command and identify the actual target CPU requirement. GCC can select instructions supported by the compiling machine; tuning alone has a different role. Compare failing instructions and target feature evidence before changing the selected baseline.",
+      "risk": "A lower ISA target can alter optimized code paths and performance. Preserve required features and test coverage; an architecture label alone does not establish CPU feature availability."
+    },
+    {
+      "id": "aarch64-outline-atomic-helpers",
+      "title": "AArch64 atomic helpers require compatible compilation and linking",
+      "source": "https://gcc.gnu.org/onlinedocs/gcc/AArch64-Options.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "aarch64"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "*"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "compile",
+          "link"
+        ]
+      },
+      "symptoms": [
+        "-moutline-atomics",
+        "-mno-outline-atomics",
+        "__aarch64_cas4_acq_rel",
+        "__aarch64_ldadd4_acq_rel",
+        "undefined reference"
+      ],
+      "diagnostic": "When a referenced __aarch64 atomic helper is unresolved, inspect the GCC version, object-producing flags, final link driver, and available runtime libraries. -moutline-atomics may use runtime helpers for base ARMv8 atomics. Establish the exact symbol and library mismatch before selecting a repair.",
+      "risk": "Disabling outlined atomics or adding unsupported LSE instructions can change runtime compatibility. Do not infer CPU extensions from aarch64 alone."
+    },
+    {
+      "id": "riscv-isa-abi-consistency",
+      "title": "RISC-V ISA and ABI must agree across objects and libraries",
+      "source": "https://gcc.gnu.org/onlinedocs/gcc/RISC-V-Options.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "riscv64"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "*"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "compile",
+          "link"
+        ]
+      },
+      "symptoms": [
+        "-mabi=lp64d",
+        "-mabi=lp64",
+        "-march=rv64gc",
+        "can't link double-float modules with soft-float modules",
+        "ABI"
+      ],
+      "diagnostic": "Compare the actual -march and -mabi values for objects, dependencies, and the link step. ISA extensions and floating-point calling convention are separate choices. An ABI mismatch needs evidence from both sides; riscv64 does not imply a specific floating-point ABI.",
+      "risk": "Changing -mabi without rebuilding compatible dependencies can preserve or worsen the failure. Metadata normalization is not evidence of a successful RISC-V build."
+    },
+    {
+      "id": "debian-build-dependency-conditions",
+      "title": "Debian build dependency conditions affect availability",
+      "source": "https://www.debian.org/doc/debian-policy/ch-relationships.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "debian"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "dependency",
+          "configure"
+        ]
+      },
+      "symptoms": [
+        "Build-Depends",
+        "Build-Depends-Indep",
+        "Build-Depends-Arch",
+        "Unmet build dependencies",
+        "architecture restrictions"
+      ],
+      "diagnostic": "Read the declared Build-Depends fields and their architecture or profile restrictions. Compare the requested build kind and target architecture with the failing dependency check. A missing dependency and an incorrectly conditional dependency declaration require different evidence.",
+      "risk": "Do not bypass dependency checks or silently drop build features. Package relationships must remain valid for the intended binary and architecture builds."
+    },
+    {
+      "id": "rpm-buildrequires-context",
+      "title": "RPM BuildRequires is part of the build contract",
+      "source": "https://rpm.org/docs/4.20.x/manual/spec.html",
+      "license": "MIT",
+      "provenance": "Original BuildBench diagnostic summary written from the linked official manual on 2026-10-09. No upstream prose, implementation, historical patch, or CSV content copied. MIT applies to this original summary; the referenced manual retains its own license.",
+      "version": "1",
+      "conditions": {
+        "source_arch": [
+          "*"
+        ],
+        "target_arch": [
+          "*"
+        ],
+        "direction": [
+          "*"
+        ],
+        "ecosystem": [
+          "rpm"
+        ],
+        "build_system": [
+          "*"
+        ],
+        "toolchain_version": {},
+        "stage": [
+          "dependency",
+          "configure"
+        ]
+      },
+      "symptoms": [
+        "BuildRequires",
+        "Failed build dependencies",
+        "%generate_buildrequires",
+        "%ifarch"
+      ],
+      "diagnostic": "Inspect BuildRequires and architecture conditionals in the spec, including dynamically generated requirements when present. Bind the failure to the actual target and RPM toolchain version. Keep preparation and dependency installation in the RPM backend rather than treating a package name as a repair recipe.",
+      "risk": "Using --nodeps or skipping required dependencies can manufacture a misleading pass. A development RPM record must match the original failing environment."
+    },
+    {
+      "id": "debian-private-symbol-drift",
+      "title": "Distinguish missing public ABI from private C++ symbol drift",
+      "source": "https://manpages.debian.org/unstable/dpkg-dev/deb-src-symbols.5.en.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Debian manual, consulted 2026-10-13. No package names, benchmark IDs, known patches or copied implementation. MIT applies to this summary; upstream documentation keeps its license.",
+      "version": "1",
+      "conditions": {
+        "stage": [
+          "package"
+        ]
+      },
+      "symptoms": [
+        "dpkg-gensymbols",
+        "symbols or patterns disappeared",
+        "dh_makeshlibs",
+        "#MISSING"
+      ],
+      "diagnostic": "Read every changed line of the observed symbols diff and the matching current template entries. A minimum-version bump cannot restore an absent exported symbol. Determine whether missing entries are public ABI or private compiler-emitted C++ instantiations/inline artifacts. Debian supports per-entry (optional) tags for private symbols whose disappearance does not break ABI, including many C++ template instantiations; retained entries keep their original minimum versions. For a justified private entry, insert the tag directly before its symbol name; do not edit unrelated entries. Architecture tags require evidence about which architectures actually provide that symbol. Public ABI disappearance instead requires restoring the implementation/export or deliberate ABI migration. Verify every proposed old_text differs from new_text. A candidate still needs a real target build.",
+      "risk": "Do not disable dpkg-gensymbols or mark the entire symbols file optional. A missing public interface must not be hidden by metadata changes. Check all missing entries, not only the first diagnostic hunk."
+    },
+    {
+      "id": "debian-test-backend-contract",
+      "title": "Preserve the selected test backend and parameter semantics",
+      "source": "https://manpages.debian.org/testing/debhelper/dh_auto_test.1.en.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Debian manual consulted 2026-10-19. No case names, answers or copied patches. MIT applies to this summary, not the upstream manual.",
+      "version": "1",
+      "conditions": {"ecosystem": ["debian"], "stage": ["test", "configure", "package"]},
+      "symptoms": ["dh_auto_test", "backend", "parameter forwarding", "dune runtest", "make test"],
+      "diagnostic": "dh_auto_test detects a build system and forwards arguments after -- to its chosen program. Replacing a direct test command with this wrapper can select a different backend, especially where multiple build systems coexist. Read the actual debian/rules override, build-system declarations, working directory and dependency search configuration. Check the forwarded arguments against the selected backend. Preserve the original registered test set; retaining a command named test does not establish equivalent execution. Current documentation may describe a newer debhelper than the case, so bind conclusions to the recorded version.",
+      "risk": "A helper can exit successfully without running a test suite. Do not disable tests or assume wrapper/backend equivalence without source evidence."
+    },
+    {
+      "id": "cargo-generated-source-provenance",
+      "title": "Trace generated sources through Cargo build scripts",
+      "source": "https://doc.rust-lang.org/cargo/reference/build-scripts.html",
+      "license": "MIT",
+      "provenance": "Original diagnostic summary based on the official Cargo Book consulted 2026-10-19. No benchmark identifiers, historical patches or copied implementation. MIT applies to this summary; upstream documentation retains its license.",
+      "version": "1",
+      "conditions": {"build_system": ["cargo"], "stage": ["configure", "compile", "link", "test", "package"]},
+      "symptoms": ["OUT_DIR", "build.rs", "generated bindings", "rerun-if-changed", "CARGO_MANIFEST_DIR", "rustc-link-lib"],
+      "diagnostic": "When generated code is absent, inspect build.rs, generator dependencies, templates and inputs, and the source include/use sites that consume OUT_DIR. Trace emitted compiler/link directives and their ordering. Check the case's Cargo version before choosing directive syntax. The absence of a generated output is not evidence that its generator or source-side helper is unavailable. Follow source provenance without executing generators in formal mode; distinguish known inputs from inferred generated contents.",
+      "risk": "Do not invent generated bindings, overwrite unknown generated code or treat generator rules as proof of the exact generated output. Link metadata must preserve the intended static/dynamic dependency contract."
+    }
+  ]
+}

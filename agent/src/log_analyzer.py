@@ -19,16 +19,31 @@ def lines(path: Path, limit: int = 4096):
             number += 1
             truncated = len(first) > limit
             part = first
+            diagnostic = None
+            overlap = b''
             while part and not part.endswith(b"\n"):
+                candidate=(overlap+part).decode('utf-8',errors='replace')
+                if rank(candidate,'unknown')>=85:diagnostic=candidate[:limit]
+                overlap=part[-256:]
                 part = stream.readline(limit + 1)
+            if part and rank((overlap+part).decode('utf-8',errors='replace'),'unknown')>=85:
+                diagnostic=(overlap+part).decode('utf-8',errors='replace')[:limit]
             text = first[:limit].decode("utf-8", errors="replace").rstrip("\r\n")
+            if truncated and rank(text,'unknown')<85 and diagnostic:
+                text=diagnostic.rstrip('\r\n')
             yield number, text + (" [line truncated]" if truncated else "")
 
 
 def rank(text: str, stage: str) -> int:
     value = text.lower()
-    if re.search(r"assertion.*fail|assert.*failed|traceback|segmentation fault", value):
+    if re.search(r'\[\s*failed\s*\]|--- fail:|\btest[^\n]*\.\.\.\s*(?:fail|error)|:\s*failure\s*$|\*\*\*failed|\bFAIL\s+\S+',text,re.I):
+        return 95
+    if re.search(r'panic:|nothing provides|not a compilation unit description|#missing:|hidden symbol.*referenced',value):
+        return 90
+    if re.search(r"assertion.*fail|assert.*failed|segmentation fault", value) or re.search(r"^\s*traceback \(most recent call last\):", value):
         return 100
+    if re.search(r"\b(?:can't|cannot) (?:get|obtain)\b.*--(?:help|version)\b", value):
+        return 85
     if re.search(r"undefined reference|fatal error:|error:|cannot find -l|no rule to make", value):
         if re.search(r"dpkg-buildpackage:|dh_auto_|returned exit|subprocess", value):
             return 15
@@ -40,6 +55,15 @@ def rank(text: str, stage: str) -> int:
     if re.search(r"failed|failure", value):
         return 35
     return 0
+
+
+def failure_kind(text):
+    value=text.lower()
+    if '#missing:' in value:return 'missing_symbol'
+    if re.search(r'\[\s*failed\s*\]|--- fail:|:\s*failure\s*$|assert|\*\*\*failed|\bFAIL\s+\S+|test.*\.\.\.\s*(?:fail|error)',text,re.I):return 'test_failure'
+    if re.search(r'undefined reference|hidden symbol|undefined symbol',value):return 'link_failure'
+    if re.search(r'nothing provides|unmet dependencies|not a compilation unit description',value):return 'dependency_failure'
+    return 'diagnostic'
 
 
 def analyze(path: Path) -> dict:
@@ -54,7 +78,9 @@ def analyze(path: Path) -> dict:
         if len(head) < 8:
             head.append([number, text[:400]])
         tail.append([number, text[:400]])
-        if re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
+        if re.search(r"\b(?:dh_(?:auto_install|makeshlibs|shlibdeps|gencontrol|builddeb)|dpkg-(?:gensymbols|shlibdeps|deb))\b", text):
+            stage = "package"
+        elif re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
             stage = "test"
         elif re.search(r"dh_auto_configure|checking |\./configure", text):
             stage = "configure"

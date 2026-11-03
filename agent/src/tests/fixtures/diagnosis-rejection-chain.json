@@ -1,0 +1,11 @@
+{
+  "origin": "20261010T113220 captured refusals, minimal deidentified fixture",
+  "source": "before\n",
+  "edited_source": "after\n",
+  "path": "input/probe.txt",
+  "revisions": [
+    {"stage": "locate/fix: obsolete label", "candidate_plan": true},
+    {"stage": "unknown", "candidate_plan": false},
+    {"stage": "unknown", "candidate_plan": true}
+  ]
+}
