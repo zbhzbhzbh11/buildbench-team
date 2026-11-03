@@ -468,7 +468,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         'agent_version':__version__,'method':METHOD,'provider':provider.capabilities.public() if provider else None,
         'metadata_sha256':digest(json_bytes(workspace.metadata)),'manifest_sha256':workspace.manifest_sha256,'repair_guards_enabled':repair_guards_enabled,
         'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-knowledge.2',
-        'knowledge_sha256':retriever._digest}
+        'knowledge_sha256':retriever._digest,'context_schema_version':2}
     if resume and checkpoint_path.exists():
         try:
             saved=strict_json(checkpoint_path.read_text(encoding='utf-8'))
@@ -956,7 +956,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                             knowledge_ids.extend(item['id'] for item in hints['items'])
                             context.set_knowledge(knowledge.packet())
                     memory.observe(call.decision,receipt)
-                    context.observe(call.name,receipt)
+                    context.observe(call.name,receipt,{k:v for k,v in call.decision.items() if k!='action'})
                 elif not receipt.get('ok'):
                     memory.observe({'action':call.name},receipt)
                 receipts.append(receipt)

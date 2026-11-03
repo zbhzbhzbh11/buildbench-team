@@ -6,12 +6,13 @@ indivisible. Omitted source must be reread before it can authorize an edit.
 from copy import deepcopy
 import json
 from .common import AgentError, json_bytes
+from .paged_findings import PagedFindings, PAGE_KEYS
 
 
 class EvidenceContext:
     def __init__(self,initial):
         self.initial=deepcopy(initial)
-        self.sources={};self.logs={};self.groups=[];self.findings={}
+        self.sources={};self.logs={};self.groups=[];self.findings=PagedFindings()
         self.focus={};self.candidate={}
         self.rebuilds=0;self.active=False
         for receipt in initial.get('log_windows',[]):self.observe('read_log_window',receipt)
@@ -20,14 +21,18 @@ class EvidenceContext:
         for key in list(self.sources):
             if key[0] in paths:del self.sources[key]
         for path in paths:self.focus.pop(path,None)
-        for name in ('inspect_build','inspect_errors','inspect_impact','inspect_relations'):
-            self.findings.pop(name,None)
+        self.findings.clear()
 
     def set_candidate(self,candidate):
+        if self.candidate.get('candidate_sha256')!=candidate.get('candidate_sha256'):
+            self.findings.clear()
         self.candidate=deepcopy(candidate)
 
-    def observe(self,name,receipt):
+    def observe(self,name,receipt,arguments=None):
         if receipt.get('ok') is False:return
+        if name in PAGE_KEYS:
+            self.findings.observe(name,receipt,self.candidate,arguments)
+            return
         refs=receipt.get('matches',[]) if name=='search_text' else [receipt]
         for ref in refs:
             text=ref.get('content',ref.get('text') if name=='search_text' else None)
@@ -59,8 +64,6 @@ class EvidenceContext:
                                       'truncated':m[2].endswith(' [line truncated]')})
             for row in rows:
                 if type(row.get('line')) is int:self.logs[row['line']]=deepcopy(row)
-        if name in ('inspect_errors','inspect_build','inspect_impact','inspect_relations'):
-            self.findings[name]=deepcopy(receipt)
 
     def append_group(self,items,receipts):
         if items:self.groups.append({'items':deepcopy(items),'receipts':deepcopy(receipts)})
@@ -133,10 +136,12 @@ class EvidenceContext:
         for row in reversed(list(self.logs.values())):
             if row['line'] not in pinned:include(initial['log_evidence'],row)
         initial['log_evidence'].sort(key=lambda x:x['line'])
-        facts={**self.findings,'candidate_diff':{'diff':self.candidate.get('diff','')[:16000],
+        facts={**self.findings.projected(),'candidate_diff':{'diff':self.candidate.get('diff','')[:16000],
             'diff_truncated':len(self.candidate.get('diff',''))>16000}}
+        initial['omitted_findings']=[]
         for name,value in facts.items():
             if include([],value):initial['recent_findings'][name]=value
+            else:initial['omitted_findings'].append(name)
         initial['omitted_source_ranges']=fragments-len(initial['source_evidence'])
         initial['omitted_log_lines']=len(self.logs)-len(initial['log_evidence'])
         size()
@@ -193,15 +198,17 @@ class EvidenceContext:
         return visible
 
     def export(self):
-        return {'initial':self.initial,'sources':[{'path':p,'sha256':v,'pieces':pieces} for (p,v),pieces in self.sources.items()],
-            'logs':list(self.logs.values()),'groups':self.groups,'findings':self.findings,'rebuilds':self.rebuilds,
+        return {'schema_version':2,'initial':self.initial,'sources':[{'path':p,'sha256':v,'pieces':pieces} for (p,v),pieces in self.sources.items()],
+            'logs':list(self.logs.values()),'groups':self.groups,'findings':self.findings.export(),'rebuilds':self.rebuilds,
             'candidate':self.candidate,'focus':self.focus}
 
     @classmethod
     def restore(cls,data):
+        if data.get('schema_version')!=2:
+            raise ValueError('incompatible_evidence_context_schema')
         context=cls(data['initial'])
         context.sources={(x['path'],x['sha256']):[tuple(p) for p in x['pieces']] for x in data['sources']}
         context.logs={x['line']:x for x in data['logs']};context.groups=data['groups']
-        context.findings=data['findings'];context.rebuilds=data['rebuilds'];context.active=True
+        context.findings.restore(data['findings']);context.rebuilds=data['rebuilds'];context.active=True
         context.candidate=data.get('candidate',{});context.focus=data.get('focus',{})
         return context
