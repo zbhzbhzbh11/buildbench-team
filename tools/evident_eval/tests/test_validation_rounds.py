@@ -22,6 +22,15 @@ def config(root,n=1,mode='auto',goal='official_confirmed'):
 
 
 class Rounds(unittest.TestCase):
+    def test_input_blocked_and_policy_rejected_keep_valid_legacy_export_states(self):
+        import jsonschema
+        m=module();schema=c.read(Path(m.__file__).resolve().parents[2]/'docs/evident-buildbench/runner-data.schema.json')
+        for status in ('input_blocked','policy_rejected'):
+            with self.subTest(status=status),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp);batch=self.setup_batch(root);runtime=m.SimulatedRuntime(root/'service',agent_outcomes=[status]);batch.run(runtime)
+                self.assertEqual(batch.case('case-00')['state'],status)
+                jsonschema.validate(batch.compat_export(),schema)
+
     def test_pending_same_round_candidates_can_bind_one_new_group_bundle(self):
         m=module()
         with tempfile.TemporaryDirectory() as tmp:

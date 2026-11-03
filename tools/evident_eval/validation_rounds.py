@@ -366,7 +366,7 @@ class RoundBatch:
         """Read-only legacy view. Original requests and route results stay intact."""
         value=self.export();cases=[]
         mapping=dict(passed_local='passed',passed_official='passed',ready='ready',agent='running',validation='running',
-            blocked='undetermined',waiting='undetermined',delivery_failed='no_legal_delivery',timeout='agent_error')
+            blocked='undetermined',waiting='undetermined',delivery_failed='no_legal_delivery',timeout='agent_error',input_blocked='runner_blocked')
         for case in value['cases']:
             rounds=[]
             for row in case['rounds']:
