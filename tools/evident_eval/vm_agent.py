@@ -220,6 +220,9 @@ class Executor:
         return from_config(config, token, case, seconds).health
 
     def prepare(self, request, job, config):
+        if config.get('experiment_mode')=='validation_rounds':
+            from tools.evident_eval.validation_rounds_guest import prepare_agent_workspace
+            return prepare_agent_workspace(request,job,config)
         if config.get('experiment_mode')=='website_r1':
             from tools.evident_eval.website_r1_guest import prepare_agent_workspace
             return prepare_agent_workspace(request,job,config)

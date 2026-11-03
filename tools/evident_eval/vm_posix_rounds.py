@@ -49,6 +49,9 @@ def _reference(ref):
 
 def _previous_input(request,prior,config,number):
     """Recompute the actual production guest mapping; do not accept a thin history."""
+    if config.get('experiment_mode')=='validation_rounds':
+        from .validation_rounds_guest import previous_input
+        return previous_input(request,prior,config,number)
     from . import local_rounds
     from .vm_experiment import guest_feedback_bundle
     previous=request.get('previous',{})
@@ -150,9 +153,12 @@ def _checked(row,returned,request,prior,config):
             agent_inventory={name:value for name,value in raw['original_inventory'].items()
                 if '__pycache__' not in PurePosixPath(name).parts}
             external_original=external_start=platform.digest(agent_inventory)
+        is_validation=config.get('experiment_mode')=='validation_rounds'
+        expected_max=(config['external_max_rounds'] if is_validation else
+                      1 if config.get('experiment_mode')=='website_r1' else 3)
         need(type(external['number']) is int and external['number']==row['round']
-             and external.get('case_id')==row['case_id'] and external.get('max_rounds')==(1 if config.get('experiment_mode')=='website_r1' else 3)
-             and external.get('feedback_source')=='local_development' and external['original_hash']==external_original
+             and external.get('case_id')==row['case_id'] and external.get('max_rounds')==expected_max
+             and external.get('feedback_source')==('validation_rounds' if is_validation else 'local_development') and external['original_hash']==external_original
              and external['round_start_hash']==external_start and len(external['history'])==len(prior),'guest_input_identity_changed')
         need(external['history']==expected_history,'complete_guest_history_changed')
         if previous_log is not None:
@@ -164,6 +170,12 @@ def _checked(row,returned,request,prior,config):
         need(hashlib.sha256(data('input/initial-build.log')).hexdigest()==external.get('log_sha256'),'input_log_changed')
         metadata={name:data(name) for name in ('input/case.json','input/external-history.json','input/initial-build.log',
             'output/trajectory.json','agent-process-receipt.json')}
+        if is_validation:
+            core=data('input/validation-rounds-history.json')
+            need(json.loads(core)==request.get('validation_rounds_request')
+                 and platform.digest(json.loads(core))==external.get('validation_rounds_input_sha256'),
+                 'complete_normalized_input_changed')
+            metadata['input/validation-rounds-history.json']=core
         dsc=PurePosixPath(raw['delivery']['dsc']).name;arc.name(dsc)
         attachments={dsc:data('output/agent-delivery/'+dsc)}
         need(hashlib.sha256(attachments[dsc]).hexdigest()==raw['delivery']['dsc_sha256'],'dsc_changed')

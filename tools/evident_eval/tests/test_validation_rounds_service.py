@@ -1,0 +1,193 @@
+import copy
+import pathlib
+import tempfile
+import unittest
+from tools.evident_eval import case_catalog as c
+from tools.evident_eval import official_validation as official
+from tools.evident_eval import validation_rounds_service as service
+from tools.evident_eval.validation_rounds import RoundBatch,SimulatedRuntime
+from tools.evident_eval.tests.test_validation_rounds import config
+from tools.evident_eval.tests.test_official_validation import SimulatedTransport
+
+
+class Backend(SimulatedRuntime):
+    def validate_local(self,request,directory):return self.perform_validation(request,directory)
+    def observe_local(self,request,directory):return self.observe_validation(request,directory)
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=pathlib.Path(self.tmp.name)
+    def test_disabled_production_rejected_before_backend_or_transport_use(self):
+        with self.assertRaisesRegex(ValueError,'authorization|disabled'):service.ServiceRuntime(config(self.root),backend=object())
+    def test_missing_new_frozen_backend_rejected_without_old_fallback(self):
+        cfg=config(self.root);cfg['execution_enabled']=True
+        with self.assertRaises(ValueError):service.ServiceRuntime(cfg,backend=object(),authorization={})
+    def test_agent_accounting_dicts_normalized_and_preserved(self):
+        cfg=config(self.root);backend=Backend(self.root/'backend')
+        runtime=service.ServiceRuntime(cfg,backend=backend,simulation=True)
+        request=dict(case_id='case-00',round=1,task_id='stage-agent',experiment_id=cfg['experiment_id'])
+        backend.perform_agent=lambda request,directory:dict(state='completed',binding=c.digest(request),task_id=request['task_id'],delivery_status='unchanged',actual_Agent_executed=False,model_request_states=[{'status':'settled','request_id':'fixture'}])
+        value=runtime.perform_agent(request,self.root/'stage')
+        self.assertEqual(value['model_request_states'],['settled']);self.assertEqual(value['raw_model_request_states'][0]['request_id'],'fixture')
+    def test_official_pending_is_observed_without_resubmit(self):
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport()
+        adapter=self.adapter(cfg,transport);runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True)
+        request=self.request(cfg)
+        transport.receipt={'task_id':'website-task','status':'queued'}
+        result=runtime.perform_validation(request,self.root/'task');self.assertEqual(result['state'],'running')
+        transport.receipt={'task_id':'website-task','status':'running'}
+        self.assertEqual(runtime.observe_validation(request,self.root/'task')['state'],'running');self.assertEqual(len(transport.calls),1)
+    def test_official_terminal_feedback_preserves_real_task_and_proves_stage_binding(self):
+        cfg=config(self.root,mode='official');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
+        request=self.request(cfg);transport.receipt=self.success(request)
+        value=runtime.perform_validation(request,self.root/'task')
+        self.assertEqual(value['state'],'completed');self.assertEqual(value['task_id'],'runner-stage')
+        self.assertEqual(value['feedback']['task_id'],'website-task');self.assertEqual(value['feedback']['stage_task_id'],'runner-stage')
+        binding=value['official_binding'];ref=binding['receipt'];self.assertTrue(pathlib.Path(ref['path']).is_file())
+        receipt=c.read(ref['path']);self.assertEqual(receipt['task_id'],'website-task');self.assertEqual(receipt['bundle_sha256'],request['bundle_sha256'])
+    def test_local_backend_interface_runs_without_official_adapter(self):
+        cfg=config(self.root,mode='local',goal='local_estimate');backend=Backend(self.root/'backend');runtime=service.ServiceRuntime(cfg,backend=backend,simulation=True)
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
+        self.assertEqual(batch.case('case-00')['state'],'passed_local');self.assertEqual(backend.counts['agent'],1)
+    def adapter(self,cfg,transport):
+        contract=dict(experiment_id=cfg['experiment_id'],suite='fixture',supported_suites=['fixture'],supported_cases=['case-00'],max_bundle_bytes=10000,max_batch_size=2,max_active_tasks=1,active_tasks=0)
+        return official.OfficialAdapter(self.root/'official',contract,transport,simulation=True)
+    def request(self,cfg):
+        path=self.root/'fixture.tar';path.write_bytes(b'fixture-only')
+        ref=dict(path=str(path),bytes=path.stat().st_size,sha256=c.sha(path))
+        return dict(experiment_id=cfg['experiment_id'],case_id='case-00',round=1,task_id='runner-stage',route='official',candidate_sha256='a'*64,original_sha256='b'*64,bundle_sha256=ref['sha256'],candidate={'tree_sha256':'a'*64,'bundle':ref})
+    def success(self,request):
+        return {'task_id':'website-task','status':'succeeded','cases':[{'case_id':request['case_id'],'status':'succeeded','artifact_evidence':{'verified':True,'task_id':'website-task','candidate_sha256':request['candidate_sha256']}}]}
+    def test_three_case_roundbatch_service_official_composition(self):
+        class Website(SimulatedTransport):
+            def submit(inner,intent):
+                inner.calls.append(intent)
+                row=intent['candidates'][0];task='website-'+row['case_id']
+                return {'task_id':task,'status':'succeeded','cases':[{'case_id':row['case_id'],'status':'succeeded','artifact_evidence':{'verified':True,'task_id':task,'candidate_sha256':row['candidate_sha256']}}]}
+        cfg=config(self.root,n=3,mode='official');backend=Backend(self.root/'backend');transport=Website()
+        adapter=self.adapter(cfg,transport);adapter.contract['supported_cases']=[row['case_id'] for row in cfg['cases']]
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True)
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
+        self.assertTrue(all(row['state']=='passed_official' for row in batch.export()['cases']))
+        self.assertEqual(backend.counts['agent'],3);self.assertEqual(len(transport.calls),3)
+        batch=RoundBatch(self.root/'batch');batch.run(runtime)
+        self.assertEqual(len(transport.calls),3);self.assertEqual(backend.counts['agent'],3)
+
+    def test_non_simulation_freshly_bound_inert_backend_observation_protocol(self):
+        import datetime
+        class InertBackend:
+            new_frozen_backend=True
+            def observe_agent(inner,request,directory):
+                return {'state':'completed','task_id':request['task_id'],'binding':c.digest(request),'actual_Agent_executed':False,'delivery_status':'unchanged','model_request_states':[{'status':'settled','request_id':'offline-only'}]}
+        cfg=config(self.root);cfg['execution_enabled']=True
+        now=datetime.datetime.now(datetime.timezone.utc)
+        auth=dict(explicit_human_start=True,scope='validation_rounds',experiment_id=cfg['experiment_id'],config_sha256=c.digest(cfg),issued_at=(now-datetime.timedelta(seconds=10)).isoformat(),expires_at=(now+datetime.timedelta(minutes=1)).isoformat())
+        backend=InertBackend();backend.validation_rounds_binding={'experiment_id':cfg['experiment_id'],'config_sha256':c.digest(cfg)}
+        runtime=service.ServiceRuntime(cfg,backend=backend,authorization=auth)
+        result=runtime.observe_agent({'task_id':'offline-observation'},self.root/'stage')
+        self.assertEqual(result['result']['model_request_states'],['settled']);self.assertFalse(result['result']['actual_Agent_executed'])
+
+    def test_crash_after_official_submit_before_return_recovers_without_duplicate(self):
+        from unittest.mock import patch
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True);request=self.request(cfg)
+        transport.receipt=self.success(request);original=adapter.submit
+        def crash(*args,**kwargs):
+            original(*args,**kwargs);raise KeyboardInterrupt('after remote receipt persisted')
+        with patch.object(adapter,'submit',side_effect=crash),self.assertRaises(KeyboardInterrupt):runtime.perform_validation(request,self.root/'stage')
+        result=runtime.observe_validation(request,self.root/'stage')
+        self.assertEqual(result['state'],'completed');self.assertEqual(len(transport.calls),1)
+
+    def test_busy_slot_can_later_submit_once_without_losing_stage(self):
+        cfg=config(self.root,mode='official');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        adapter.contract['active_tasks']=1
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True);request=self.request(cfg)
+        pending=runtime.perform_validation(request,self.root/'stage');self.assertEqual(pending['state'],'running');self.assertEqual(pending['reason'],'slot_wait')
+        adapter.contract['active_tasks']=0;transport.receipt=self.success(request)
+        result=runtime.observe_validation(request,self.root/'stage')
+        self.assertEqual(result['state'],'completed');self.assertEqual(len(transport.calls),1)
+    def test_roundbatch_pending_official_recovers_terminal_without_new_agent(self):
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True)
+        transport.receipt={'task_id':'website-task','status':'queued'}
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
+        self.assertEqual(batch.case('case-00')['state'],'waiting');self.assertEqual(backend.counts['agent'],1)
+        candidate=transport.calls[0]['candidates'][0]
+        transport.receipt={'task_id':'website-task','status':'succeeded','cases':[{'case_id':'case-00','status':'succeeded','artifact_evidence':{'verified':True,'task_id':'website-task','candidate_sha256':candidate['candidate_sha256']}}]}
+        batch=RoundBatch(self.root/'batch');batch.run(runtime)
+        self.assertEqual(batch.case('case-00')['state'],'passed_official');self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(transport.calls),1)
+    def test_direct_backend_agent_observation_uses_core_wrapper(self):
+        cfg=config(self.root);backend=Backend(self.root/'backend');runtime=service.ServiceRuntime(cfg,backend=backend,simulation=True)
+        request={'task_id':'stage'}
+        backend.observe_agent=lambda request,directory:dict(state='completed',task_id='stage',binding=c.digest(request),actual_Agent_executed=False,model_request_states=[])
+        value=runtime.observe_agent(request,self.root/'stage')
+        self.assertEqual(value['result']['task_id'],'stage')
+
+    def test_official_terminal_without_case_log_still_blocks_in_core(self):
+        cfg=config(self.root,mode='official');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
+        request=self.request(cfg)
+        for status in ('cancelled','timeout','system_error','invalid_worktree'):
+            transport.receipt={'task_id':'website-task','status':status}
+            result=runtime.perform_validation(request,self.root/'stage')
+            self.assertEqual(result['state'],'completed');self.assertEqual(result['feedback']['raw_status'],status)
+            self.assertFalse(result['feedback']['actionable'])
+
+    def test_roundbatch_busy_slot_wait_then_success_without_new_agent(self):
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport();adapter=self.adapter(cfg,transport);adapter.contract['active_tasks']=1
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True);batch=RoundBatch.create(self.root/'batch',cfg,simulation=True)
+        batch.run(runtime);self.assertEqual(batch.case('case-00')['state'],'waiting');self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(transport.calls),0)
+        candidate=batch.case('case-00')['rounds'][0]['candidate'];adapter.contract['active_tasks']=0
+        transport.receipt={'task_id':'website-task','status':'succeeded','cases':[{'case_id':'case-00','status':'succeeded','artifact_evidence':{'verified':True,'task_id':'website-task','candidate_sha256':candidate['tree_sha256']}}]}
+        batch=RoundBatch(self.root/'batch');batch.run(runtime)
+        self.assertEqual(batch.case('case-00')['state'],'passed_official');self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(transport.calls),1)
+    def test_deep_experiment_paths_archive_full_identities_and_recover(self):
+        cfg=config(self.root,mode='official');transport=SimulatedTransport()
+        adapter=self.adapter(cfg,transport)
+        adapter.root=self.root/('experiment-'+'x'*30)/'official-adapter'
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
+        request=self.request(cfg);transport.receipt=self.success(request)
+        result=runtime.perform_validation(request,self.root/'stage')
+        self.assertEqual(result['state'],'completed')
+        intent=result['official_binding']['intent_id']
+        self.assertEqual(c.read(adapter.intent_path(intent))['intent_id'],intent)
+        self.assertEqual(runtime.observe_validation(request,self.root/'stage')['state'],'completed')
+        self.assertEqual(len(transport.calls),1)
+    def test_explicit_batch_pending_core_stages_share_one_official_submission(self):
+        class Website(SimulatedTransport):
+            def submit(inner,intent):
+                inner.calls.append(intent);task='shared-website-task'
+                inner.receipt={'task_id':task,'status':'succeeded','cases':[{'case_id':row['case_id'],'status':'succeeded','artifact_evidence':{'verified':True,'task_id':task,'candidate_sha256':row['candidate_sha256']}} for row in intent['candidates']]}
+                return inner.receipt
+        cfg=config(self.root,n=2,mode='official');common=self.root/'group-fixture.tar';common.write_bytes(b'isolated shared group fixture')
+        common_ref=dict(path=str(common),bytes=common.stat().st_size,sha256=c.sha(common))
+        class SharedBundleBackend(Backend):
+            def _record(inner,request,result,kind):
+                if kind=='agent':result['candidate']['bundle']=copy.deepcopy(common_ref)
+                return super()._record(request,result,kind)
+        backend=SharedBundleBackend(self.root/'backend');transport=Website();adapter=self.adapter(cfg,transport);adapter.contract['supported_cases']=['case-00','case-01']
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True);batch=RoundBatch.create(self.root/'batch',cfg,simulation=True)
+        batch.run(runtime,passes=1)
+        requests=[batch.request(batch.case(row['case_id']),'validation',route='official',attempt=1) for row in cfg['cases']]
+        directories=[batch.folder(request['case_id'])/'tasks'/request['task_id'] for request in requests]
+        result=runtime.submit_batch(requests,directories)
+        self.assertEqual(result['status'],'succeeded');self.assertEqual(len(transport.calls),1);self.assertEqual(len(transport.calls[0]['candidates']),2)
+        bindings=[c.read(path/'official-intent-binding.json') for path in directories]
+        self.assertEqual(bindings[0]['intent_id'],bindings[1]['intent_id']);self.assertEqual(len(bindings[0]['group_candidates']),2)
+        batch=RoundBatch(self.root/'batch');batch.run(runtime)
+        self.assertTrue(all(row['state']=='passed_official' for row in batch.export()['cases']));self.assertEqual(len(transport.calls),1);self.assertEqual(backend.counts['agent'],2)
+
+    def test_group_slot_wait_recovery_preserves_full_batch_and_rejects_conflict(self):
+        cfg=config(self.root,n=2,mode='official');transport=SimulatedTransport();adapter=self.adapter(cfg,transport);adapter.contract['supported_cases']=['case-00','case-01'];adapter.contract['active_tasks']=1
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
+        first=self.request(cfg);second=copy.deepcopy(first);second.update(case_id='case-01',task_id='runner-stage-2',candidate_sha256='d'*64);second['candidate']['tree_sha256']='d'*64
+        requests=[first,second];directories=[self.root/'stage-1',self.root/'stage-2']
+        self.assertEqual(runtime.submit_batch(requests,directories)['status'],'slot_wait');self.assertEqual(len(transport.calls),0)
+        adapter.contract['active_tasks']=0;transport.receipt={'task_id':'shared','status':'queued'}
+        self.assertEqual(runtime.observe_validation(first,directories[0])['state'],'running');self.assertEqual(len(transport.calls),1);self.assertEqual(len(transport.calls[0]['candidates']),2)
+        runtime.observe_validation(second,directories[1]);self.assertEqual(len(transport.calls),1)
+        altered=copy.deepcopy(first);altered['task_id']='wrong-stage'
+        with self.assertRaises(ValueError):runtime.submit_batch([altered,second],directories)
+        self.assertEqual(len(transport.calls),1)

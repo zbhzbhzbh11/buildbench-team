@@ -30,7 +30,7 @@
         "run_id": {"type": "string"},
         "freeze_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "fixed_case_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-        "experiment_kind": {"enum": ["environment_runner_acceptance", "website_r1", "simulation"]},
+        "experiment_kind": {"enum": ["environment_runner_acceptance", "website_r1", "validation_rounds", "simulation"]},
         "agent_executed": {"type": ["boolean", "null"]},
         "agent_rounds_used": {"type": "integer", "minimum": 0},
         "cases": {"type": "array", "items": {"$ref": "#/$defs/case_state"}},

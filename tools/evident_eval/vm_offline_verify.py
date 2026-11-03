@@ -24,7 +24,9 @@ MODULES = (
     'test_vm_account','test_vm_broker','test_vm_broker_client','test_vm_credential',
     'test_vm_resume','test_vm_resume_driver','test_vm_precheck_recovery','test_build_interruption','test_website_r1',
     'test_model_time_gate','test_website_r1_agent','test_r1_prestart_gates','test_r1_broker_gates',
-    'test_streaming_log_delivery','test_streaming_log_identity','test_r1_window_policy','test_r1_funding_pause')
+    'test_streaming_log_delivery','test_streaming_log_identity','test_r1_window_policy','test_r1_funding_pause',
+    'test_validation_rounds','test_validation_feedback','test_official_validation',
+    'test_validation_rounds_service','test_validation_rounds_vm','test_validation_rounds_guest')
 
 # These legacy integration tests intentionally open a real local TCP server.
 # The free regression keeps a stricter all-network ban. In-memory RPC and all
