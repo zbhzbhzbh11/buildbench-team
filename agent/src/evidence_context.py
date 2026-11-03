@@ -69,49 +69,82 @@ class EvidenceContext:
         if items:self.groups.append({'items':deepcopy(items),'receipts':deepcopy(receipts)})
 
     def project(self,byte_limit,recent_groups=2):
+        from .candidate_projection import candidate_overview
         self.active=True;self.rebuilds+=1
         initial={k:deepcopy(v) for k,v in self.initial.items() if k not in ('log_windows','source_listing')}
         initial['evidence_mode']='versioned_projection'
         knowledge=initial.get('knowledge_context')
         if isinstance(knowledge,dict):
-            # Retained advice is bounded independently from raw source evidence.
             from .knowledge_selection import select_packet
             initial['knowledge_context']=select_packet(knowledge,min(6000,byte_limit//4))
         initial['source_evidence']=[];initial['log_evidence']=[];initial['recent_findings']={}
         initial['candidate_state']={k:self.candidate[k] for k in ('candidate_sha256','verification_status') if k in self.candidate}
-        modified=self.candidate.get('modified_paths',[])
-        initial['candidate_state'].update(modified_paths=modified[:40],modified_paths_total=len(modified),
-            modified_paths_omitted=max(0,len(modified)-40),target_build='unverified')
+        modified=list(dict.fromkeys([*self.candidate.get('modified_paths',[]),
+            *(row['path'] for row in self.candidate.get('changes',[]) if isinstance(row,dict) and isinstance(row.get('path'),str))]))
+        initial['candidate_state'].update(modified_paths=[],modified_paths_total=len(modified),
+            modified_paths_omitted=len(modified),target_build='unverified')
+        initial['candidate_overview']=None
+        initial['candidate_overview_omitted']=bool(modified)
+        retained=len(self.findings.scans)
+        initial['analysis_display']={'retained_scans':retained,'shown_scans':0,'omitted_scans':retained,'complete':retained==0}
+        retention=self.findings.projected()['analysis_retention']
+        if retained or retention['omitted_pages']:
+            initial['recent_findings']['analysis_retention']=retention
+        initial['omitted_findings']=list(dict.fromkeys(scan['tool'] for scan in self.findings.scans.values()))
+        chunk=max(128,min(8192,byte_limit//8))
+        fragments=sum((len(text)+chunk-1)//chunk for pieces in self.sources.values() for _,text in pieces)
+        initial['omitted_source_ranges']=fragments;initial['omitted_log_lines']=len(self.logs)
         initial['limitations']=['Omitted raw evidence remains in the audit, not in this request.',
-            'Read omitted/current source before editing. Locations and analysis scans grant no edit authority.',
+            'Read omitted/current source before editing. Locations, candidate diffs and analysis scans grant no edit authority.',
             'Facts are observations; model hypotheses and static checks are not build verification.']
-        history=[{'role':'user','content':json.dumps(initial,ensure_ascii=False)}]
-        selected=[];visible=[]
-        def size():
+        history=[{'role':'user','content':''}];selected=[];visible=[]
+        def size(items=None):
             history[0]['content']=json.dumps(initial,ensure_ascii=False)
-            return len(json_bytes(history+selected))
-        # Keep complete latest native groups or none, never orphan outputs.
+            return len(json_bytes(history+(selected if items is None else items)))
+        base=size()
+        if base>byte_limit:raise AgentError('evidence_projection_base_exceeds_limit')
+        available=byte_limit-base
+        # Slots are proportions of the space after mandatory identity/markers,
+        # capped independently. Unused space immediately returns to raw evidence.
+        analysis_slot=min(8192,available*3//10) if retained else 0
+        candidate_slot=min(4096,available//5) if modified or self.candidate.get('changes') else 0
+        if analysis_slot:
+            facts,display=self.findings.select(analysis_slot, [*self.focus,*modified])
+            initial['recent_findings'].update(facts);initial['analysis_display']=display
+            initial['omitted_findings']=[name for name in initial['omitted_findings'] if name not in facts]
+        if candidate_slot:
+            # Include the compatibility path list in the same measured slot.
+            allowance=candidate_slot
+            while allowance>0:
+                overview=candidate_overview(self.candidate,allowance)
+                if overview is None:break
+                before=size()
+                initial['candidate_overview']=overview
+                initial['candidate_overview_omitted']=False
+                shown=[row['path'] for row in overview['changes']]
+                initial['candidate_state'].update(modified_paths=shown,
+                    modified_paths_total=overview['modified_paths_total'],modified_paths_omitted=overview['omitted_paths'])
+                cost=size()-before
+                if cost<=candidate_slot:break
+                initial['candidate_overview']=None
+                initial['candidate_overview_omitted']=bool(modified)
+                initial['candidate_state'].update(modified_paths=[],modified_paths_total=len(modified),modified_paths_omitted=len(modified))
+                allowance-=max(1,cost-candidate_slot)
+        # Native call/output groups remain indivisible.
         groups=self.groups[-recent_groups:] if recent_groups else []
         for group in reversed(groups):
-            items=group['items']
-            proposed=items+selected
-            if len(json_bytes(history+proposed))<byte_limit//2:
+            proposed=group['items']+selected
+            if len(json_bytes(history+proposed))<byte_limit//2 and size(proposed)<=byte_limit:
                 selected=proposed
                 for ref in group['receipts']:
-                    if ref.get('ok') is not False:
-                        visible.extend(self._receipt_sources(ref))
-        # Estimate serialized contribution conservatively, then measure the
-        # finished request exactly in the controller. Avoid O(n * context) JSON
-        # serialization for thousands of observed log lines.
-        used=size();fragments=0
+                    if ref.get('ok') is not False:visible.extend(self._receipt_sources(ref))
+        used=size()
         def include(container,value):
             nonlocal used
             cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
-            if used+cost+256>byte_limit:return False
+            if used+cost>byte_limit:return False
             container.append(value);used+=cost;return True
-        # Source reads must not evict the diagnostic block that motivated them.
-        # Pin only raw lines already observed in initial windows; these remain
-        # log evidence, never source-read permission or inferred causal proof.
+        # Keep existing log pinning and order, independent of fact relevance.
         anchors=[item['line'] for item in self.initial.get('failure_summary',{}).get('candidates',[])
                  if type(item.get('line')) is int]
         initial_lines=set()
@@ -125,10 +158,8 @@ class EvidenceContext:
             cost=len(json.dumps(json.dumps(row,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
             if pin_bytes+cost<=pin_limit and include(initial['log_evidence'],row):
                 pinned.add(number);pin_bytes+=cost
-        chunk=max(128,min(8192,byte_limit//8))
         for (path,version),pieces in reversed(list(self.sources.items())):
             parts=[(left+i,text[i:i+chunk]) for left,text in pieces for i in range(0,len(text),chunk)]
-            fragments+=len(parts)
             anchor=self.focus.get(path,(version,0,0))[1]
             for offset,text in sorted(parts,key=lambda p:abs(p[0]-anchor)):
                 ref={'path':path,'sha256':version,'offset':offset,'end_offset':offset+len(text),'content':text}
@@ -136,18 +167,16 @@ class EvidenceContext:
         for row in reversed(list(self.logs.values())):
             if row['line'] not in pinned:include(initial['log_evidence'],row)
         initial['log_evidence'].sort(key=lambda x:x['line'])
-        facts={**self.findings.projected(),'candidate_diff':{'diff':self.candidate.get('diff','')[:16000],
-            'diff_truncated':len(self.candidate.get('diff',''))>16000}}
-        initial['omitted_findings']=[]
-        for name,value in facts.items():
-            if include([],value):initial['recent_findings'][name]=value
-            else:initial['omitted_findings'].append(name)
         initial['omitted_source_ranges']=fragments-len(initial['source_evidence'])
         initial['omitted_log_lines']=len(self.logs)-len(initial['log_evidence'])
-        size()
-        return history+selected,visible,{'rebuilds':self.rebuilds,'body_history_bytes':len(json_bytes(history+selected)),
+        # Check the actual nested JSON bytes, including all omission markers.
+        # The incremental cost is conservative; this guard is a hard boundary.
+        actual=size()
+        if actual>byte_limit:raise AgentError('evidence_projection_exceeds_limit')
+        return history+selected,visible,{'rebuilds':self.rebuilds,'body_history_bytes':actual,
             'source_ranges':len(initial['source_evidence']),'omitted_source_ranges':initial['omitted_source_ranges'],
-            'omitted_log_lines':initial['omitted_log_lines'],'recent_groups':len(selected)}
+            'omitted_log_lines':initial['omitted_log_lines'],'recent_groups':len(selected),
+            'analysis_slot_bytes':analysis_slot,'candidate_slot_bytes':candidate_slot}
 
     def set_knowledge(self,packet):
         if packet.get('enabled'):self.initial['knowledge_context']=deepcopy(packet)

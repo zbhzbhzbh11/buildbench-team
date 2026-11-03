@@ -165,7 +165,7 @@ class PagedFindingBoundaries(unittest.TestCase):
         self.assertLess(receipt['next_offset'], 8, 'Fixture must trigger real page byte reduction')
         returned = len(receipt['related_sites'])
         scan = self.scans(context)[0]
-        self.assertEqual(len(scan['related_sites']), returned)
+        self.assertEqual(len(scan['related_sites'])+scan['display']['omitted_entries'], returned)
         self.assertEqual(scan['coverage']['ranges'], [[0, returned]])
         self.assertFalse(scan['coverage']['all_pages_observed'])
 
@@ -344,7 +344,7 @@ class PagedFindingBoundaries(unittest.TestCase):
         scan = findings['inspect_impact']['scans'][0]
         self.assertFalse(scan['coverage']['all_pages_observed'])
         self.assertFalse(scan['retained_entries_complete'])
-        self.assertEqual(len(scan['related_sites']), retention['retained_entries'])
+        self.assertEqual(len(scan['related_sites'])+scan['display']['omitted_entries'], retention['retained_entries'])
 
     def test_byte_capacity_is_enforced_even_below_page_and_entry_limits(self):
         from src.paged_findings import PagedFindings
@@ -379,8 +379,9 @@ class PagedFindingBoundaries(unittest.TestCase):
         self.assertNotIn('inspect_impact', compact['recent_findings'])
         self.assertIn('inspect_impact', compact['omitted_findings'])
         scan = self.scans(context)[0]
-        self.assertEqual(scan['related_sites'], result['related_sites'])
+        self.assertEqual(context.findings.projected()['inspect_impact']['scans'][0]['related_sites'], result['related_sites'])
         self.assertTrue(scan['retained_entries_complete'])
+        self.assertEqual(len(scan['related_sites'])+scan['display']['omitted_entries'], 2)
 
     def test_disagreeing_page_totals_do_not_claim_complete_scan(self):
         context = self.context()

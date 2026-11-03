@@ -157,3 +157,101 @@ class PagedFindings:
             'omitted_pages': self.omitted_pages, 'bytes': len(json_bytes(self.export())),
             'grants_source_observation': False}
         return result
+
+    def select(self, byte_limit, preferred_paths=()):
+        """Choose whole facts; retained coverage and display coverage are distinct.
+
+        All observed warnings and interpretation metadata travel with a displayed
+        scan. If that bundle cannot fit, omit the scan rather than hide a warning.
+        Retained scope insertion order supplies deterministic scope priority without new state.
+        """
+        from .candidate_projection import overview_bytes
+        preferred = set(preferred_paths)
+        full = [(key, scan, self._project_scan(scan)) for key, scan in reversed(list(self.scans.items()))]
+        # Round-robin across tools before admitting another scope of one tool.
+        tools = {}
+        for item in full:
+            tools.setdefault(item[1]['tool'], []).append(item)
+        ordered = []
+        while any(tools.values()):
+            for queue in tools.values():
+                if queue:
+                    ordered.append(queue.pop(0))
+        facts = {}
+        selected = []
+
+        def metadata(pages):
+            groups = {}
+            for page in pages:
+                navigation = {k: v for k, v in page.items() if k in ('offset', 'next_offset')}
+                content = {k: v for k, v in page.items() if k not in navigation}
+                token = _canonical(content)
+                groups.setdefault(token, {**deepcopy(content), 'page_observations': []})['page_observations'].append(navigation)
+            return list(groups.values())
+
+        def refresh(view, original, origins):
+            counts = {}
+            for key in PAGE_KEYS[view['tool']]:
+                spans = [span for entry in view[key] for span in origins[key][_canonical(entry)]]
+                counts[key] = {'shown': len(view[key]), 'omitted': len(original[key]) - len(view[key]),
+                               'ranges': _ranges(spans)}
+            omitted = sum(item['omitted'] for item in counts.values())
+            view['display'] = {'complete': omitted == 0, 'shown_entries': sum(item['shown'] for item in counts.values()),
+                               'omitted_entries': omitted, 'lists': counts}
+
+        for scan_id, raw, original in ordered:
+            keys = PAGE_KEYS[raw['tool']]
+            # Warnings are indivisible interpretation context, but a giant
+            # bundle must not crowd every other category out of the slot.
+            if original.get('warnings') and overview_bytes(original['warnings']) > byte_limit // 2:
+                continue
+            origins = {key: {} for key in keys}
+            for page in raw['pages'].values():
+                for key in keys:
+                    for i, entry in enumerate(page.get(key, [])):
+                        offset = page.get('offset')
+                        spans = origins[key].setdefault(_canonical(entry), [])
+                        if type(offset) is int and offset >= 0:
+                            spans.append((offset + i, offset + i + 1))
+            view = {k: deepcopy(v) for k, v in original.items() if k not in keys}
+            view.update(scan_id=scan_id, coverage_scope='internally_retained_observations')
+            view['page_metadata'] = metadata(original['page_metadata'])
+            for key in keys:
+                view[key] = deepcopy(original[key]) if key == 'warnings' else []
+            refresh(view, original, origins)
+            destination = facts.setdefault(raw['tool'], {'scans': []})['scans']
+            destination.append(view)
+            if overview_bytes(facts) > byte_limit:
+                destination.pop()
+                if not destination:
+                    del facts[raw['tool']]
+                continue
+            selected.append((view, original, origins))
+        # A category gets one opportunity per round; oversized entries are
+        # skipped whole so they cannot block smaller complete facts behind them.
+        queues = []
+        for view, original, origins in selected:
+            for key in PAGE_KEYS[view['tool']]:
+                if key == 'warnings':
+                    continue
+                entries = sorted(original[key], key=lambda entry: 0 if
+                                 (entry.get('path') if isinstance(entry, dict) else entry if isinstance(entry, str) else None)
+                                 in preferred else 1)
+                queues.append((view, original, origins, key, list(entries)))
+        while any(queue[-1] for queue in queues):
+            for view, original, origins, key, entries in queues:
+                while entries:
+                    entry = entries.pop(0)
+                    # No individual optional fact may consume over half the slot.
+                    if overview_bytes(entry) > byte_limit // 2:
+                        continue
+                    view[key].append(deepcopy(entry))
+                    refresh(view, original, origins)
+                    if overview_bytes(facts) <= byte_limit:
+                        break
+                    view[key].pop()
+                    refresh(view, original, origins)
+        displayed = sum(len(value['scans']) for value in facts.values())
+        complete = displayed == len(full) and all(view['display']['complete'] for view, _, _ in selected)
+        return facts, {'retained_scans': len(full), 'shown_scans': displayed,
+                       'omitted_scans': len(full) - displayed, 'complete': complete}
