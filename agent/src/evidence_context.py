@@ -6,6 +6,7 @@ indivisible. Omitted source must be reread before it can authorize an edit.
 from copy import deepcopy
 import json
 from .common import AgentError, json_bytes
+from .inquiry_state import covers
 
 
 class EvidenceContext:
@@ -13,6 +14,7 @@ class EvidenceContext:
         self.initial=deepcopy(initial)
         self.sources={};self.logs={};self.groups=[];self.findings={}
         self.focus={};self.candidate={}
+        self.priority_evidence=[]
         self.rebuilds=0;self.active=False
         for receipt in initial.get('log_windows',[]):self.observe('read_log_window',receipt)
 
@@ -25,6 +27,9 @@ class EvidenceContext:
 
     def set_candidate(self,candidate):
         self.candidate=deepcopy(candidate)
+
+    def set_priority_evidence(self,refs):
+        self.priority_evidence=deepcopy(refs[:16])
 
     def observe(self,name,receipt):
         if receipt.get('ok') is False:return
@@ -100,12 +105,53 @@ class EvidenceContext:
         # Estimate serialized contribution conservatively, then measure the
         # finished request exactly in the controller. Avoid O(n * context) JSON
         # serialization for thousands of observed log lines.
-        used=size();fragments=0
+        used=size()
         def include(container,value):
             nonlocal used
             cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
             if used+cost+256>byte_limit:return False
             container.append(value);used+=cost;return True
+        pinned=set()
+        priority_bytes=0
+        priority_limit=min(6000,byte_limit//3)
+        delivered_priorities=0
+        recent_logs=self.visible_log_lines(selected)
+        for ref in self.priority_evidence:
+            candidates=[]
+            if ref.get('kind')=='source':
+                visible_ranges=[(r['offset'],r['offset']+len(r['content'])) for r in visible
+                                if r['path']==ref['path'] and r['sha256']==ref['sha256']]
+                if covers(visible_ranges,ref['offset'],ref['end_offset']):
+                    delivered_priorities+=1
+                    continue
+                for start,text in self.sources.get((ref.get('path'),ref.get('sha256')),[]):
+                    left=max(start,ref['offset']);right=min(start+len(text),ref['end_offset'])
+                    for offset in range(left,right,2048):
+                        content=text[offset-start:min(right-start,offset-start+2048)]
+                        candidates.append({'path':ref['path'],'sha256':ref['sha256'],
+                            'offset':offset,'end_offset':offset+len(content),'content':content})
+                container=initial['source_evidence']
+            elif ref.get('kind')=='log' and ref.get('sha256')==self.initial.get('failure_log_sha256'):
+                if ref.get('line') in recent_logs:
+                    delivered_priorities+=1;pinned.add(ref['line'])
+                    continue
+                row=self.logs.get(ref.get('line'))
+                if row and not row.get('truncated'):candidates=[row]
+                container=initial['log_evidence']
+            else:
+                continue
+            admitted=False
+            for value in candidates:
+                cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
+                if priority_bytes+cost<=priority_limit and include(container,value):
+                    priority_bytes+=cost;admitted=True
+                    if ref['kind']=='source':visible.append(value)
+                    else:pinned.add(value['line'])
+            if ref['kind']=='source':
+                ranges=[(r['offset'],r['offset']+len(r['content'])) for r in visible
+                        if r['path']==ref['path'] and r['sha256']==ref['sha256']]
+                delivered_priorities+=int(covers(ranges,ref['offset'],ref['end_offset']))
+            else:delivered_priorities+=int(admitted)
         # Source reads must not evict the diagnostic block that motivated them.
         # Pin only raw lines already observed in initial windows; these remain
         # log evidence, never source-read permission or inferred causal proof.
@@ -115,19 +161,21 @@ class EvidenceContext:
         import re
         for receipt in self.initial.get('log_windows',[]):
             initial_lines.update(int(n) for n in re.findall(r'(?m)^(\d+):',receipt.get('text','')))
-        pinned=set();pin_bytes=0;pin_limit=min(4096,max(512,byte_limit//4))
+        pin_bytes=0;pin_limit=min(4096,max(512,byte_limit//4))
         for number in sorted(initial_lines,key=lambda n:(min((abs(n-a) for a in anchors),default=0),n)):
             row=self.logs.get(number)
-            if row is None:continue
+            if row is None or number in pinned:continue
             cost=len(json.dumps(json.dumps(row,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
             if pin_bytes+cost<=pin_limit and include(initial['log_evidence'],row):
                 pinned.add(number);pin_bytes+=cost
         chunk=max(128,min(8192,byte_limit//8))
         for (path,version),pieces in reversed(list(self.sources.items())):
             parts=[(left+i,text[i:i+chunk]) for left,text in pieces for i in range(0,len(text),chunk)]
-            fragments+=len(parts)
             anchor=self.focus.get(path,(version,0,0))[1]
             for offset,text in sorted(parts,key=lambda p:abs(p[0]-anchor)):
+                ranges=[(r['offset'],r['offset']+len(r['content'])) for r in visible
+                        if r['path']==path and r['sha256']==version]
+                if covers(ranges,offset,offset+len(text)):continue
                 ref={'path':path,'sha256':version,'offset':offset,'end_offset':offset+len(text),'content':text}
                 if include(initial['source_evidence'],ref):visible.append(ref)
         for row in reversed(list(self.logs.values())):
@@ -137,7 +185,17 @@ class EvidenceContext:
             'diff_truncated':len(self.candidate.get('diff',''))>16000}}
         for name,value in facts.items():
             if include([],value):initial['recent_findings'][name]=value
-        initial['omitted_source_ranges']=fragments-len(initial['source_evidence'])
+        visible_ranges={}
+        for ref in visible:
+            visible_ranges.setdefault((ref['path'],ref['sha256']),[]).append(
+                (ref['offset'],ref['offset']+len(ref['content'])))
+        omitted=0
+        for key,pieces in self.sources.items():
+            for left,text in pieces:
+                for offset in range(0,len(text),chunk):
+                    omitted+=not covers(visible_ranges.get(key,()),left+offset,left+min(len(text),offset+chunk))
+        initial['omitted_source_ranges']=omitted
+        initial['priority_evidence_omitted']=len(self.priority_evidence)-delivered_priorities
         initial['omitted_log_lines']=len(self.logs)-len(initial['log_evidence'])
         size()
         return history+selected,visible,{'rebuilds':self.rebuilds,'body_history_bytes':len(json_bytes(history+selected)),
@@ -195,7 +253,7 @@ class EvidenceContext:
     def export(self):
         return {'initial':self.initial,'sources':[{'path':p,'sha256':v,'pieces':pieces} for (p,v),pieces in self.sources.items()],
             'logs':list(self.logs.values()),'groups':self.groups,'findings':self.findings,'rebuilds':self.rebuilds,
-            'candidate':self.candidate,'focus':self.focus}
+            'candidate':self.candidate,'focus':self.focus,'priority_evidence':self.priority_evidence}
 
     @classmethod
     def restore(cls,data):
@@ -204,4 +262,5 @@ class EvidenceContext:
         context.logs={x['line']:x for x in data['logs']};context.groups=data['groups']
         context.findings=data['findings'];context.rebuilds=data['rebuilds'];context.active=True
         context.candidate=data.get('candidate',{});context.focus=data.get('focus',{})
+        context.priority_evidence=deepcopy(data.get('priority_evidence',[]))
         return context

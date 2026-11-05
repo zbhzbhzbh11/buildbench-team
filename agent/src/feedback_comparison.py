@@ -5,6 +5,8 @@ import json
 from .common import AgentError
 from .hypothesis_ledger import validate_prediction
 
+MAX_FEEDBACK_BYTES=256*1024*1024
+
 
 def retained_context(value):
     if not isinstance(value,dict) or value.get('schema_version')!='causal-handoff.1':raise AgentError('invalid_causal_history')
@@ -53,7 +55,9 @@ def compare_feedback(history,log_path):
         predicted=validate_prediction(row.get('prediction',{}))
         patterns.update(predicted['expected_absent']+predicted['expected_present'])
     found={p:False for p in patterns}
-    if log_path.stat().st_size>256*1024*1024:raise AgentError('feedback_log_too_large')
+    if log_path.stat().st_size>MAX_FEEDBACK_BYTES:
+        return {**result,'reason':'feedback_log_exceeds_comparison_scope',
+                'scope':'Prior prediction comparison unavailable; use current build diagnostics.'}
     overlap=max((len(p)-1 for p in patterns),default=0);tail=''
     with log_path.open(encoding='utf-8',errors='replace',newline='') as stream:
         while chunk:=stream.read(65536):

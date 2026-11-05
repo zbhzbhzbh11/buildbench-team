@@ -100,8 +100,18 @@ class HostedIntegrationTests(unittest.TestCase):
     def test_main_success_and_no_source_execution(self):
         from src.main import main
         from src.hosted_provider import HostedProvider
-        self.workspace();envelope=self.reply()
-        def complete(provider,body):return provider.parse(envelope)
+        self.workspace();envelopes=[]
+        for number,(name,args) in enumerate([
+            ('read_file',{'path':'input/value.c'}),
+            ('apply_edits',{'edits':[{'kind':'edit','path':'input/value.c','old_text':'value = 1',
+                'new_text':'value = 2','reason':'Fix the observed synthetic constant.'}]}),
+            ('finish',{})]):
+            envelope=self.reply()
+            call=envelope['choices'][0]['message']['tool_calls'][0]
+            call.update(id='success-'+str(number),function={'name':name,'arguments':json.dumps(args)})
+            envelopes.append(envelope)
+        replies=iter(envelopes)
+        def complete(provider,body):return provider.parse(next(replies))
         with patch.dict(os.environ,{**self.env,'BB_WORKSPACE':str(self.root)},clear=True), \
                 patch('src.deadline.Deadline.guard',return_value=nullcontext()), \
                 patch.object(HostedProvider,'complete_prepared',complete),patch('subprocess.Popen',side_effect=AssertionError('No builds in formal mode')):

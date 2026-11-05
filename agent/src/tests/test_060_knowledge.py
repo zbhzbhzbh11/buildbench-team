@@ -81,6 +81,8 @@ class KnowledgeControllerTests(unittest.TestCase):
         self.assertFalse(report['knowledge_context']['semantic_use_verified'])
 
     def test_explicit_knowledge_survives_compression_on_next_request(self):
+        task=self.root/'input/task.json'
+        metadata=json.loads(task.read_text());metadata['ecosystem']='debian';task.write_text(json.dumps(metadata))
         report,provider,_=self.run_script([
             {'action':'search_knowledge','query':'undefined reference symbol','stage':'compile'},
             {'action':'finish'}],rag_enabled=True,direct_delivery=True,context_bytes=10000,tokens=240000)

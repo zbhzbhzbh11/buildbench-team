@@ -35,6 +35,7 @@ class HostedProvider(Provider):
         """Only confirmed, complete format errors; no prose is ever executed."""
         return (batch.pairable and batch.usage is not None and (
             batch.error=='too_many_tool_calls' and batch.status=='tool_calls' or
+            batch.error=='hosted_tool_finish_mismatch' and batch.status=='stop' and bool(batch.calls) or
             batch.error in {'body_text_in_native_mode','body_dsml','no_action'} and
             batch.status=='stop' and not batch.calls))
 
@@ -74,7 +75,7 @@ class HostedProvider(Provider):
         # and correction, not a fatal transport/envelope classification.
         if message.get('role')!='assistant' or batch.usage is None:
             batch.error='hosted_response_or_usage_unconfirmed'
-        if isinstance(choices,list) and choices and isinstance(choices[0],dict):
+        if not batch.error and isinstance(choices,list) and choices and isinstance(choices[0],dict):
             if bool(message.get('tool_calls'))!=(choices[0].get('finish_reason')=='tool_calls'):
                 batch.error='hosted_tool_finish_mismatch'
         if any(c.id in self.seen_ids for c in batch.calls):batch.error='hosted_duplicate_call_id'

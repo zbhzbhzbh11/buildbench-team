@@ -615,7 +615,7 @@ class RuntimeTests(unittest.TestCase):
                                  capture_output=True, text=True, timeout=30)
         self.assertEqual(outcome.returncode, 0, outcome.stderr)
         result = json.loads((self.root / 'output/agent-result.json').read_text())
-        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['status'], 'failed')
         reports = list((self.root / 'output').rglob('run-report.json'))
         self.assertEqual(len(reports), 1)
         self.assertEqual(json.loads(reports[0].read_text())['termination']['kind'], 'configuration_error')

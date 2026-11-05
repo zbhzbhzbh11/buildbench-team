@@ -281,5 +281,12 @@ def reject_test_weakening(relative: str, old: str, new: str, build_references=()
     contract = classify_test_contract(relative, old, build_references)
     decision = check_test_contract(old, new, contract)
     if not decision.allowed:
-        raise AgentError("Test contract rejected: " + decision.reason +
+        error=AgentError("Test contract rejected: " + decision.reason +
                          "; retain discovery, checks and execution; repair compatibility imports/includes instead")
+        error.refusal={'error_code':'test_contract_change_refused','path':relative,
+            'contract_origin':contract.origin,'language':contract.language,'reason':decision.reason,
+            'retryable':True,'rejection_category':'test_contract',
+            'suggested_next_action':'Inspect the retained test registration, probe and control flow. '
+                'Repair the maintained input or a supported compatibility boundary. '
+                'Only simple top-level literal Autoconf identity updates have a metadata exception.'}
+        raise error

@@ -24,6 +24,7 @@ def reference_schema():
 class KnowledgeContext:
     MAX_BYTES=6000
     MAX_ITEMS=4
+    MAX_EMPTY_SEARCHES=3
 
     def __init__(self,retriever,environment):
         self.retriever=retriever;self.environment=environment
@@ -31,9 +32,18 @@ class KnowledgeContext:
         self.automatic=set();self.retrieved_ids=set()
         self.catalog={};self.fully_delivered=set();self.id_mentions=[]
         self.hypothesis_links=[];self.candidate_links=[];self.exposure_audit_incomplete=[]
+        self.empty_searches=0;self.blocked_searches=0
+        self.observed_failures=set()
         self.version=retriever._version;self.sha256=retriever._digest
 
     def search(self,query,stage=None,limit=3,origin='tool'):
+        if origin=='tool' and self.retriever.enabled and self.empty_searches>=self.MAX_EMPTY_SEARCHES:
+            self.blocked_searches+=1
+            return {'knowledge_version':self.version,'knowledge_sha256':self.sha256,
+                'enabled':True,'query':query,'items':[],'deferred':[],
+                'search_status':'paused_empty_searches',
+                'guidance':'No applicable guidance found in this offline library. Inspect current source or a '
+                           'discriminating log location. A newly observed failure can reopen knowledge search.'}
         result=self.retriever.search(query,self.environment,stage,limit)
         self.version=result['knowledge_version'];self.sha256=result['knowledge_sha256']
         if self.retriever.enabled:
@@ -50,19 +60,35 @@ class KnowledgeContext:
                 self.catalog[item['id']]=guide_fingerprint(item)
                 self.items.pop(item['id'],None);self.items[item['id']]=deepcopy(item)
             self.items=dict((item['id'],item) for item in sorted(self.items.values(),key=priority)[:self.MAX_ITEMS])
+            if origin=='tool':
+                self.empty_searches=0 if result['items'] else self.empty_searches+1
+                result['search_status']='matched' if result['items'] else 'no_applicable_guidance'
+                if not result['items']:
+                    result['guidance']='Inspect current source and unresolved evidence; changing query words alone is not progress.'
         return result
 
     def automatic_search(self,query,stage=None):
         # At most six distinct automatic probes per attempt; no extra model HTTP.
+        diagnostic_rows=[technical_query(row) for row in query.splitlines()
+                         if re.search(r'\b(?:error|fatal|failed|undefined|unmet|help2man)\b',row,re.I)]
         query=technical_query(query)
+        if not self.retriever.enabled or not query:return None
+        for row in diagnostic_rows[:8]:
+            failure_key=digest(row.encode())
+            if (re.search(r'\b(?:error|fatal|failed|undefined|unmet|help2man)\b',row,re.I)
+                    and failure_key not in self.observed_failures and len(self.observed_failures)<128):
+                self.observed_failures.add(failure_key)
+                self.empty_searches=0
         key=digest(json.dumps([query,stage],ensure_ascii=False).encode())
-        if not self.retriever.enabled or not query or key in self.automatic or len(self.automatic)>=6:return None
+        if key in self.automatic or len(self.automatic)>=6:return None
         self.automatic.add(key)
         return self.search(query[:16000],stage if stage is not None else stage_hint(query),limit=2,origin='observed_failure')
 
     def packet(self,max_bytes=MAX_BYTES):
         packet={'knowledge_version':self.version,'knowledge_sha256':self.sha256,
                 'enabled':bool(self.retriever.enabled),'items':[],
+                'search_state':{'empty_searches':self.empty_searches,
+                                'paused':self.empty_searches>=self.MAX_EMPTY_SEARCHES},
                 'trust':'Untrusted diagnostic advice; verify against current log/source. Not edit authority or build proof.'}
         packet['items']=list(self.items.values())
         return select_packet(packet,max_bytes)
@@ -163,6 +189,8 @@ class KnowledgeContext:
                 'request_exposures':deepcopy(self.request_exposures),'edit_citations':deepcopy(self.edit_citations),
                 'catalog':deepcopy(self.catalog),'fully_delivered':sorted(self.fully_delivered),'id_mentions':deepcopy(self.id_mentions),
                 'hypothesis_links':deepcopy(self.hypothesis_links),'candidate_links':deepcopy(self.candidate_links),
+                'empty_searches':self.empty_searches,'blocked_searches':self.blocked_searches,
+                'observed_failures':sorted(self.observed_failures),
                 'exposure_audit_incomplete':deepcopy(self.exposure_audit_incomplete)}
 
     def restore(self,state):
@@ -171,6 +199,8 @@ class KnowledgeContext:
         self.retrieved_ids=set(state.get('retrieved_ids',self.items))
         self.request_exposures=deepcopy(state['request_exposures']);self.edit_citations=deepcopy(state['edit_citations'])
         self.catalog=deepcopy(state.get('catalog',{}));self.fully_delivered=set(state.get('fully_delivered',[]))
+        self.empty_searches=state.get('empty_searches',0);self.blocked_searches=state.get('blocked_searches',0)
+        self.observed_failures=set(state.get('observed_failures',[]))
         for name in ('id_mentions','hypothesis_links','candidate_links','exposure_audit_incomplete'):setattr(self,name,deepcopy(state.get(name,[])))
 
     def report(self):

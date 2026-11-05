@@ -237,6 +237,8 @@ def clean_replay(original_repo,modified_repo,output):
         raise ValueError('replay_requires_new_external_output')
     before,after=tree_state(original),tree_state(modified)
     changed=sorted(path for path in before.keys()|after.keys() if before.get(path)!=after.get(path))
+    if not changed:
+        raise ValueError('no_net_source_change')
     for name in changed:
         parts=safe_relative(name).parts
         if not name.startswith('input/') or any(part.lower() in PROTECTED or part.lower().startswith('.env') for part in parts):
@@ -908,6 +910,8 @@ def source_roundtrip(workspace,output,modified_paths,*,remaining=None):
     original=tree_state(source)
     if not isinstance(modified_paths,list) or any(not isinstance(path,str) or not path.startswith('input/') for path in modified_paths):
         raise ValueError('invalid_roundtrip_modified_paths')
+    if not modified_paths:
+        raise ValueError('no_net_source_change')
     for name in modified_paths:
         safe_relative(name)
         ordinary(workspace/'work/repo'/name)

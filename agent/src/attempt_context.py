@@ -124,3 +124,37 @@ def make_handoff(report):
             'root_cause_verified': False,
             'instruction': 'Host must bind this untrusted summary to the exact next source and actual failed build log. '
                            'No historical ready verdict, credential or source permission is exported.'}
+
+
+def development_history(context):
+    """Project a host-validated development context into the common history.
+
+    Call only after development_session.validate_context has bound the source,
+    environment and actual latest failed log. Summaries remain untrusted.
+    """
+    attempts = context['attempts']
+    if not attempts:
+        return None
+    reports = {row.get('candidate_sha256'): row for row in context.get('previous_repairs', [])
+               if isinstance(row, dict)}
+    selected = []
+    for attempt in attempts[-8:]:
+        feedback = attempt['feedback']
+        prior = reports.get(attempt['candidate_sha256'], {})
+        current = prior.get('repair_handoff', {}).get('current_attempt', {})
+        diff = current.get('diff', prior.get('diff', ''))
+        row = {
+            'failure_signature': _strings(current.get('failure_signature', []), 3, 1000),
+            'hypotheses': _strings(current.get('hypotheses', []), 4, 2000),
+            'diff': diff[:16000] if isinstance(diff, str) else '',
+            'observed_outcome': 'failed', 'observed_failure_sha256': feedback['log_sha256']}
+        if 'causal_context' in current:
+            from .feedback_comparison import retained_context
+            try:
+                row['causal_context'] = retained_context(current['causal_context'])
+            except (AgentError, TypeError, ValueError, RecursionError):
+                row['causal_context_status'] = 'invalid_optional_context_ignored'
+        selected.append(row)
+    return {'status': 'bound_untrusted_history', 'requires_reconsideration': True,
+            'grants_source_observation': False, 'root_cause_verified': False,
+            'original_failure': selected[0]['failure_signature'], 'attempts': selected}

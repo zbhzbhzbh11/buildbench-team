@@ -55,10 +55,13 @@ def _control_fields(text):
 
 def analyze_documents(documents, metadata):
     dependencies=[];commands=[];systems=[];warnings=[];references=[]
+    from .recipe_context import recipe_facts
+    recipes=[]
     markers={'cmakelists.txt':'cmake','meson.build':'meson','dune-project':'dune',
         'dune':'dune','cargo.toml':'cargo','pyproject.toml':'python','makefile':'make',
         'gnumakefile':'make','configure.ac':'autotools','configure.in':'autotools'}
     for path,text in sorted(documents.items()):
+        recipes.extend(recipe_facts(path,text))
         name=PurePosixPath(path).name.lower()
         if name in markers:systems.append({'path':path,'system':markers[name],'basis':'file marker, not effective backend proof'})
         if name=='control':
@@ -95,6 +98,7 @@ def analyze_documents(documents, metadata):
             if re.search(r'cython|swig|bindgen|protoc|generate|codegen|configure_file|add_custom_command|build\.rs',line,re.I):
                 references.append({'path':path,'line':line_no,'text':line[:600],'relation':'possible generator/build rule; heuristic'})
     return {'schema_version':'build-contracts.1','dependencies':dependencies,'commands':commands,
+        'recipe_facts':recipes,
         'build_systems':systems,'generator_references':references,'warnings':warnings,
         'build_verified':False,'source_observed':False,
         'limitations':['No macro execution, dependency solving or host probes.',

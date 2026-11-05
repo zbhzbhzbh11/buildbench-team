@@ -131,11 +131,16 @@ def specs():
     return witness_specs(extend_specs(result))+hypothesis_specs()
 
 
-def _search_log_lines(path, query):
+def _search_log_lines(path, query, *, start_byte=0, first_line=1, max_bytes=None):
     """Scan complete physical lines with bounded Unicode buffers and excerpts."""
     with path.open('r', encoding='utf-8', errors='replace', newline='\n') as stream:
-        number = 0
-        while part := stream.readline(4096):
+        stream.seek(start_byte)
+        number = first_line-1
+        # The byte target is soft for a single long line: finish it before
+        # advancing the line-number cursor. Unicode buffers remain bounded.
+        while max_bytes is None or stream.tell()<start_byte+max_bytes:
+            part=stream.readline(4096)
+            if not part:break
             number += 1
             prefix, tail, length, match = '', '', 0, None
             while part:
@@ -152,7 +157,7 @@ def _search_log_lines(path, query):
                     break
                 part = stream.readline(4096)
             # Account for escaped controls as well as ordinary Unicode text.
-            while len(json.dumps(prefix, ensure_ascii=False)) > 1024:
+            while len(json.dumps(prefix, ensure_ascii=False).encode('utf-8')) > 1024:
                 prefix = prefix[:len(prefix) // 2]
             yield {'line': number, 'text': prefix, 'truncated': length > len(prefix)}, match
 
@@ -168,14 +173,25 @@ def _search_log(path, query, *, start=1, limit=10, context=1, covered=()):
         query.encode('utf-8')
     except UnicodeError:
         raise AgentError('Invalid log search parameters') from None
-    if path.stat().st_size > 256 * 1024 * 1024:
-        raise AgentError('Log exceeds search scan limit')
-    with path.open('rb') as stream:
-        version = hashlib.file_digest(stream, 'sha256').hexdigest()
+    from .log_analyzer import large_log
+    indexed=large_log(path)
+    if indexed:
+        from .log_access import log_index
+        index=log_index(path)
+        version=index.sha256
+        first_line,start_byte=index.anchor(max(1,start-context))
+        from .log_access import PAGE_BYTES
+        scanned=_search_log_lines(path,query,start_byte=start_byte,first_line=first_line,max_bytes=PAGE_BYTES)
+    else:
+        with path.open('rb') as stream:
+            version = hashlib.file_digest(stream, 'sha256').hexdigest()
+        scanned=_search_log_lines(path,query)
     before, rows, hits = deque(maxlen=context), {}, []
     through, next_match = 0, None
-    for row, offset in _search_log_lines(path, query):
+    last_scanned=start-1
+    for row, offset in scanned:
         number = row['line']
+        last_scanned=number
         if number <= through:
             rows[number] = row
         if number >= start and offset is not None:
@@ -192,6 +208,15 @@ def _search_log(path, query, *, start=1, limit=10, context=1, covered=()):
     result = {'kind': 'log_search', 'path': 'input/initial-build.log', 'sha256': version,
         'query': query, 'start': start, 'matches': [], 'lines': [], 'already_visible_lines': [],
         'next_start': next_match, 'truncated': next_match is not None}
+    if indexed:
+        if next_match is None and last_scanned<index.total_lines:
+            result['next_start']=last_scanned+1
+            result['truncated']=True
+        result.update(search_scope='large_log_page',scan_complete=False,
+            total_lines=index.total_lines,
+            page_byte_target=PAGE_BYTES,physical_lines_completed_before_pagination=True,
+            guidance='Only a bounded physical-line page was searched. Continue next_start or use known failure '
+                     'line locations. Long physical lines are partial excerpts.')
     selected = set()
     for hit in hits:
         numbers = selected | {number for number in range(max(1, hit['line'] - context), hit['line'] + context + 1)
@@ -199,8 +224,8 @@ def _search_log(path, query, *, start=1, limit=10, context=1, covered=()):
         lines = [rows[number] for number in sorted(numbers) if number not in covered]
         candidate = {**result, 'matches': result['matches'] + [hit], 'lines': lines,
             'already_visible_lines': [number for number in sorted(numbers) if number in covered],
-            'truncated': next_match is not None or any(row['truncated'] for row in lines)}
-        if len(json.dumps(candidate, ensure_ascii=False)) > 15500:
+            'truncated': result['next_start'] is not None or any(row['truncated'] for row in lines)}
+        if len(json.dumps(candidate, ensure_ascii=False).encode('utf-8')) > 15500:
             result.update(next_start=hit['line'], truncated=True)
             break
         result, selected = candidate, numbers
@@ -215,6 +240,8 @@ def _error_feedback(error, native_tools):
     guidance = {
         'conflicting_tool_batch': 'Only independent reads may share a response; edits and finish must be alone.',
         'too_many_tool_calls': 'Send at most eight independent read calls; edits and finish must each be alone.',
+        'hosted_tool_finish_mismatch': 'The complete response had conflicting tool calls and finish_reason. '
+            'No call was executed. Send the intended action again with a new call ID and finish_reason=tool_calls.',
         'invalid_tool_parameters': 'Correct the indicated arguments to match the declared tool schema, then resubmit.',
         'invalid_arguments_json': json_guidance,
         'duplicate_json_keys': json_guidance,
@@ -345,6 +372,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     if development_context is not None:
         from .development_session import validate_context
         validate_context(development_context,workspace,tools.candidate()['candidate_sha256'])
+        from .attempt_context import development_history
+        attempt_context=development_history(development_context) or attempt_context
     retriever = Retriever(enabled=rag_enabled)
     if rag_enabled:retriever._load()  # Bind even attempts with no ranked initial error.
     from .knowledge_context import KnowledgeContext
@@ -445,6 +474,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     source_receipts = []
     visible_source_pages = set()
     review = {'decision':'not_reviewed', 'local_repair_verified':False}
+    delivery_checks={'findings':[],'review_ranges':[]}
     last_candidate = tools.candidate()
     if rag_enabled:
         for failure in summary['candidates']:
@@ -467,7 +497,9 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     checkpoint_identity={'input_sha256':original_input,'environment_sha256':environment_sha256,
         'agent_version':__version__,'method':METHOD,'provider':provider.capabilities.public() if provider else None,
         'metadata_sha256':digest(json_bytes(workspace.metadata)),'manifest_sha256':workspace.manifest_sha256,'repair_guards_enabled':repair_guards_enabled,
-        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-knowledge.2',
+        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-evident-depth.4',
+        'ledger_id':ledger.identity,
+        'case_budget_id':case_budget.identity if case_budget.store is not None else None,
         'knowledge_sha256':retriever._digest}
     if resume and checkpoint_path.exists():
         try:
@@ -478,6 +510,11 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     or digest(json_bytes(audit))!=saved['history_sha256']
                     or digest(json_bytes(saved['state']))!=saved['state_sha256']):
                 raise ValueError('identity')
+            budget_state=case_budget.summary()
+            if case_budget.store is not None and saved.get('case_attempts')!=budget_state['attempts']:
+                raise ValueError('unresolved_dispatch_since_checkpoint')
+            if any(record.get('usage') is None for record in budget_state['records']):
+                raise AgentError('unreconciled_request_usage: retain the audit and reconcile usage before resuming')
             history=audit;context=EvidenceContext.restore(saved['state']['context'])
             if 'knowledge' in saved['state']:knowledge.restore(saved['state']['knowledge'])
             format_corrections=saved['state'].get('format_corrections',0)
@@ -486,6 +523,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             hypotheses.inquiry=inquiry
             if 'hypotheses' in saved['state']:hypotheses.restore(saved['state']['hypotheses'])
             if 'analysis_cache' in saved['state']:analysis_cache.restore(saved['state']['analysis_cache'])
+            delivery_checks=deepcopy(saved['state'].get('delivery_checks',delivery_checks))
             if repair_guards_enabled:
                 if (saved.get('case_attempts') != case_budget.summary()['attempts'] or
                         saved['state'].get('unresolved_review_dispatch')):
@@ -506,6 +544,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         state=logger.clean({'context':context.export(),'knowledge':knowledge.export(),
             'format_corrections':format_corrections,'hypotheses':hypotheses.export(),'analysis_cache':analysis_cache.export(),
             'memory':memory.export(),'inquiry':inquiry.export(),
+            'delivery_checks':delivery_checks,
             'edit_analyses':edit_analyses,'independent_reviews':independent_reviews,
             'pending_review':pending_review,'independent_approval':independent_approval,'review':review})
         state['unresolved_review_dispatch']=unresolved_review_dispatch
@@ -537,7 +576,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         return packet
 
     def execute_tool(decision):
-        nonlocal review, last_candidate, pending_review, independent_approval
+        nonlocal review, last_candidate, pending_review, independent_approval, delivery_checks
         name = decision['action']
         args = {k: v for k, v in decision.items() if k != 'action'}
         if name == 'list_files':
@@ -645,7 +684,15 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     item['expected_sha256'] = observed_versions[item['path']]
             decision['edits']=proposals
             memory.guard_edit(decision)
+            prepared=tools.validate_edits(proposals)
+            from .delivery_checks import check_options, candidate_audit
+            log_rows=[row['text'] for number,row in context.logs.items()
+                      if number in covered and not row.get('truncated')]
+            guides=[item for item in retriever._entries if item['id'] in knowledge.fully_delivered]
+            check_options(prepared,tools,log_rows,guides)
             result = tools.apply_edits(proposals)
+            delivery_checks=candidate_audit(tools,result)
+            result['delivery_checks']=delivery_checks
             analysis_cache.invalidate()
             knowledge.cite_edits(proposals,result['candidate_sha256'])
             last_candidate = result
@@ -691,6 +738,17 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             return {'candidate_review':review, 'target_validation':'not_run'}
         if name == 'finish':
             candidate = tools.candidate()
+            from .delivery_checks import missing_source_review
+            missing=missing_source_review(delivery_checks,tools,candidate['modified_paths'])
+            if direct_delivery and missing:
+                if closing_delivery:
+                    return {'finished':True,'candidate_approved':False,
+                            'message':'Changed build source could not be reviewed before delivery.',
+                            'target_validation':'not_run'}
+                return {'finished':False,'error':'candidate_changed_source_review_required',
+                        'missing_ranges':missing[:4],
+                        'guidance':'Read these changed ranges at the current hash. Check retained assertions, '
+                                   'macro definitions and generation order, then call finish.'}
             if (candidate_review_enabled and candidate['modified_paths']
                     and (review.get('candidate_sha256') != candidate['candidate_sha256'] or
                          review.get('decision')=='ready' and not inquiry.ready(candidate['candidate_sha256']))):
@@ -756,6 +814,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             status['repair_memory']={**state,'hypotheses':state['hypotheses'][-4:]}
             status['inquiry']=inquiry.summary()
             status['hypothesis_context']=hypotheses.packet()
+            context.set_priority_evidence(hypotheses.priority_evidence())
             if direct_delivery:
                 status.pop('inquiry',None)
                 status['phase']='finish' if current['modified_paths'] else 'evidence'
@@ -1011,9 +1070,11 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     candidate = tools.candidate()
     candidate.update(input_sha256=original_input, environment_sha256=environment_sha256, target_arch=env['target_arch'])
     termination['candidate_has_net_modifications'] = bool(candidate['modified_paths'])
+    from .delivery_checks import delivery_eligibility
     report = {'schema_version': 'internal-runtime.1', 'method': METHOD, 'agent_version': __version__,
         'code_commit': code_commit, 'case': workspace.metadata, 'environment': env, 'candidate': candidate,
-        'termination': termination, 'initial_failure': summary, 'candidate_review':review,
+        'termination': termination, 'delivery_eligibility':delivery_eligibility(candidate,termination),
+        'initial_failure': summary, 'candidate_review':review,'delivery_checks':delivery_checks,
         'requests': requests, 'tool_results': tool_results,
         'repair_memory':memory.snapshot(),'edit_analyses':edit_analyses,
         'independent_reviews':independent_reviews,
@@ -1039,7 +1100,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     save_checkpoint()
     logger.save('candidate.json', candidate)
     write_json(workspace.root / 'output/agent-result.json', {'schema_version': '0.1',
-        'status': 'failed' if (repair_guards_enabled or direct_delivery) and termination['kind']!='model_finished' else 'completed',
+        'status': 'completed' if report['delivery_eligibility']['eligible'] else 'failed',
         'message': report['generation_state']+'; '+termination['kind'] + '; target validation not run', 'modified_paths': candidate['modified_paths']})
     return report
 

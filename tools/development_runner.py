@@ -82,6 +82,7 @@ class DevelopmentRunner:
                     previous.append({'candidate_sha256':report['candidate']['candidate_sha256'],
                         'modified_paths':report['candidate']['modified_paths'],'diff':report['candidate']['diff'],
                         'repair_memory':report['repair_memory'],'inquiry':report['inquiry'],
+                        'repair_handoff':report.get('repair_handoff',{}),
                         'termination':report['termination']})
                 context={'candidate_sha256':before,'environment':self.environment,'environment_sha256':self.environment_sha256,
                          'attempts':attempts,'previous_repairs':previous,'historical_source_is_current_evidence':False}

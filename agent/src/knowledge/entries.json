@@ -1,5 +1,5 @@
 {
-  "knowledge_version": "buildbench-knowledge-0.6.0.1",
+  "knowledge_version": "buildbench-knowledge-0.6.0.3",
   "license": {
     "spdx": "MIT",
     "copyright": "Copyright (c) 2026 BuildBench contributors",
@@ -45,7 +45,8 @@
         "Package_ROOT"
       ],
       "diagnostic": "Separate a missing dependency from a discovery-path error. Inspect find_package mode, requested version, installed target-library configuration, CMAKE_PREFIX_PATH, and Package_ROOT. Root-variable behavior depends on CMake policies and version; cite the actual configure output before proposing a change.",
-      "risk": "Pointing discovery at host libraries can hide a cross-build mismatch. Do not remove REQUIRED or skip the feature to make configuration pass."
+      "risk": "Pointing discovery at host libraries can hide a cross-build mismatch. Do not remove REQUIRED or skip the feature to make configuration pass.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "x86-native-instruction-set",
@@ -83,7 +84,8 @@
         "-mtune=native"
       ],
       "diagnostic": "Inspect where -march=native enters the compile command and identify the actual target CPU requirement. GCC can select instructions supported by the compiling machine; tuning alone has a different role. Compare failing instructions and target feature evidence before changing the selected baseline.",
-      "risk": "A lower ISA target can alter optimized code paths and performance. Preserve required features and test coverage; an architecture label alone does not establish CPU feature availability."
+      "risk": "A lower ISA target can alter optimized code paths and performance. Preserve required features and test coverage; an architecture label alone does not establish CPU feature availability.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "aarch64-outline-atomic-helpers",
@@ -118,11 +120,11 @@
         "-moutline-atomics",
         "-mno-outline-atomics",
         "__aarch64_cas4_acq_rel",
-        "__aarch64_ldadd4_acq_rel",
-        "undefined reference"
+        "__aarch64_ldadd4_acq_rel"
       ],
       "diagnostic": "When a referenced __aarch64 atomic helper is unresolved, inspect the GCC version, object-producing flags, final link driver, and available runtime libraries. -moutline-atomics may use runtime helpers for base ARMv8 atomics. Establish the exact symbol and library mismatch before selecting a repair.",
-      "risk": "Disabling outlined atomics or adding unsupported LSE instructions can change runtime compatibility. Do not infer CPU extensions from aarch64 alone."
+      "risk": "Disabling outlined atomics or adding unsupported LSE instructions can change runtime compatibility. Do not infer CPU extensions from aarch64 alone.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "riscv-isa-abi-consistency",
@@ -157,11 +159,11 @@
         "-mabi=lp64d",
         "-mabi=lp64",
         "-march=rv64gc",
-        "can't link double-float modules with soft-float modules",
-        "ABI"
+        "can't link double-float modules with soft-float modules"
       ],
       "diagnostic": "Compare the actual -march and -mabi values for objects, dependencies, and the link step. ISA extensions and floating-point calling convention are separate choices. An ABI mismatch needs evidence from both sides; riscv64 does not imply a specific floating-point ABI.",
-      "risk": "Changing -mabi without rebuilding compatible dependencies can preserve or worsen the failure. Metadata normalization is not evidence of a successful RISC-V build."
+      "risk": "Changing -mabi without rebuilding compatible dependencies can preserve or worsen the failure. Metadata normalization is not evidence of a successful RISC-V build.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "debian-build-dependency-conditions",
@@ -200,7 +202,8 @@
         "architecture restrictions"
       ],
       "diagnostic": "Read the declared Build-Depends fields and their architecture or profile restrictions. Compare the requested build kind and target architecture with the failing dependency check. A missing dependency and an incorrectly conditional dependency declaration require different evidence.",
-      "risk": "Do not bypass dependency checks or silently drop build features. Package relationships must remain valid for the intended binary and architecture builds."
+      "risk": "Do not bypass dependency checks or silently drop build features. Package relationships must remain valid for the intended binary and architecture builds.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "rpm-buildrequires-context",
@@ -238,7 +241,8 @@
         "%ifarch"
       ],
       "diagnostic": "Inspect BuildRequires and architecture conditionals in the spec, including dynamically generated requirements when present. Bind the failure to the actual target and RPM toolchain version. Keep preparation and dependency installation in the RPM backend rather than treating a package name as a repair recipe.",
-      "risk": "Using --nodeps or skipping required dependencies can manufacture a misleading pass. A development RPM record must match the original failing environment."
+      "risk": "Using --nodeps or skipping required dependencies can manufacture a misleading pass. A development RPM record must match the original failing environment.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "debian-private-symbol-drift",
@@ -259,7 +263,8 @@
         "#MISSING"
       ],
       "diagnostic": "Read every changed line of the observed symbols diff and the matching current template entries. A minimum-version bump cannot restore an absent exported symbol. Determine whether missing entries are public ABI or private compiler-emitted C++ instantiations/inline artifacts. Debian supports per-entry (optional) tags for private symbols whose disappearance does not break ABI, including many C++ template instantiations; retained entries keep their original minimum versions. For a justified private entry, insert the tag directly before its symbol name; do not edit unrelated entries. Architecture tags require evidence about which architectures actually provide that symbol. Public ABI disappearance instead requires restoring the implementation/export or deliberate ABI migration. Verify every proposed old_text differs from new_text. A candidate still needs a real target build.",
-      "risk": "Do not disable dpkg-gensymbols or mark the entire symbols file optional. A missing public interface must not be hidden by metadata changes. Check all missing entries, not only the first diagnostic hunk."
+      "risk": "Do not disable dpkg-gensymbols or mark the entire symbols file optional. A missing public interface must not be hidden by metadata changes. Check all missing entries, not only the first diagnostic hunk.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "debian-test-backend-contract",
@@ -286,7 +291,8 @@
         "make test"
       ],
       "diagnostic": "dh_auto_test detects a build system and forwards arguments after -- to its chosen program. Replacing a direct test command with this wrapper can select a different backend, especially where multiple build systems coexist. Read the actual debian/rules override, build-system declarations, working directory and dependency search configuration. Check the forwarded arguments against the selected backend. Preserve the original registered test set; retaining a command named test does not establish equivalent execution. Current documentation may describe a newer debhelper than the case, so bind conclusions to the recorded version.",
-      "risk": "A helper can exit successfully without running a test suite. Do not disable tests or assume wrapper/backend equivalence without source evidence."
+      "risk": "A helper can exit successfully without running a test suite. Do not disable tests or assume wrapper/backend equivalence without source evidence.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "cargo-generated-source-provenance",
@@ -316,7 +322,8 @@
         "rustc-link-lib"
       ],
       "diagnostic": "When generated code is absent, inspect build.rs, generator dependencies, templates and inputs, and the source include/use sites that consume OUT_DIR. Trace emitted compiler/link directives and their ordering. Check the case's Cargo version before choosing directive syntax. The absence of a generated output is not evidence that its generator or source-side helper is unavailable. Follow source provenance without executing generators in formal mode; distinguish known inputs from inferred generated contents.",
-      "risk": "Do not invent generated bindings, overwrite unknown generated code or treat generator rules as proof of the exact generated output. Link metadata must preserve the intended static/dynamic dependency contract."
+      "risk": "Do not invent generated bindings, overwrite unknown generated code or treat generator rules as proof of the exact generated output. Link metadata must preserve the intended static/dynamic dependency contract.",
+      "match_policy": "symptom_phrase"
     },
     {
       "id": "history200-dependency-resolution",
@@ -590,12 +597,12 @@
         ]
       },
       "symptoms": [
-        "timeout",
-        "timed out",
-        "time limit",
         "parallel=",
         "DEB_BUILD_OPTIONS",
-        "--jobs"
+        "--jobs",
+        "build timed out",
+        "build timeout",
+        "build time limit"
       ],
       "diagnostic": "确认超时发生的阶段、日志进展和实际资源限制，再核对 debian/rules、嵌套构建命令与 DEB_BUILD_OPTIONS 的并行设置是否生效。dpkg 不同版本的 -j、--jobs、--jobs-force 语义不同；现代默认行为不能套到历史版本。核对显式用户设置、实际参数形式和内存压力；超时不单独证明串行构建，也不自动支持加并行度。",
       "risk": "不要无条件使用 nproc 或强制并行；可能增加内存或触发竞态。不得删除目标架构、语言、测试和功能来缩短构建，也不能突破资源或时间约束。",

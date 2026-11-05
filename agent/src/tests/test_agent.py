@@ -207,7 +207,7 @@ class TempCase(unittest.TestCase):
         with patch.dict(os.environ, {"BB_WORKSPACE": str(self.ws.root), "BB_DEV_ALLOW_NETWORK": "1"}), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(protocol_main(), 0)
         report = json.loads((self.ws.root / "output" / "agent-result.json").read_text())
-        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["status"], "failed")
         self.assertEqual(report["modified_paths"], [])
 
     def test_protocol_does_not_reuse_legacy_development_credentials(self):

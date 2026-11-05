@@ -47,7 +47,7 @@ class HypothesisLedger:
         claim=text(claim,'claim');explanation=text(explanation,'explanation')
         if len(claim)>1600 or len(explanation)>1600:raise AgentError('hypothesis_text_too_large')
         if status not in {'investigating','supported','contradicted','unresolved'}:raise AgentError('invalid_hypothesis_status')
-        if id is not None and id not in self.items:raise AgentError('unknown_hypothesis_id')
+        if id is not None and id not in self.items:raise self._id_error('unknown_hypothesis_id')
         if id is None and len(self.items)>=32:raise AgentError('hypothesis_capacity_reached: revise an existing hypothesis')
         old=self.items.get(id,{})
         knowledge_links=knowledge_refs if knowledge_refs is not None else old.get('knowledge_refs',[]) if claim==old.get('claim') else []
@@ -69,7 +69,7 @@ class HypothesisLedger:
             raise AgentError('hypothesis_record_too_large: maximum 12000 UTF-8 bytes; shorten prose, gaps or prediction literal lists')
         previous=previous_hypothesis_id or old.get('previous_hypothesis_id')
         if previous and previous not in {row['id'] for row in self.feedback.get('items',[])}:
-            raise AgentError('unknown_previous_hypothesis')
+            raise self._id_error('unknown_previous_hypothesis')
         if id is None:self.sequence+=1;id='H'+str(self.sequence)
         def references(records):
             refs=[{k:r[k] for k in ('id','kind','path','sha256','offset','end_offset','line') if k in r} for r in records]
@@ -95,6 +95,26 @@ class HypothesisLedger:
                 needs=needs or ref['stale']
         if needs:result['reported_status']=result['status'];result['status']='needs_recheck'
         return result
+
+    def _id_error(self, code):
+        error=AgentError(code)
+        error.refusal={'error_code':code,'current_hypothesis_ids':list(self.items)[-8:],
+            'previous_hypothesis_ids':[row['id'] for row in self.feedback.get('items',[])[:8]],
+            'recovery':{'tool':'inspect_hypotheses','arguments':{
+                'view':'feedback' if code=='unknown_previous_hypothesis' else 'hypotheses'}},
+            'suggested_next_action':'Use an actual returned ID. Omit id to create a new current hypothesis. '
+                                    'Previous-build IDs belong in previous_hypothesis_id.'}
+        return error
+
+    def priority_evidence(self):
+        refs={}
+        for row in reversed(list(self.items.values())):
+            for field in ('counter_evidence','support_evidence'):
+                for ref in row[field]:
+                    current=self.inquiry.evidence.get(ref['id'],{})
+                    if current.get('kind') in {'source','log'} and not current.get('stale',True):
+                        refs.setdefault(ref['id'],deepcopy(current))
+        return list(refs.values())[:16]
 
     def inspect(self,offset=0,limit=8,view='hypotheses'):
         if type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=16:

@@ -5,21 +5,26 @@ mechanically flagged. Changed entries still need ABI/semantic judgment.
 """
 import re
 from pathlib import PurePosixPath
-from .log_analyzer import lines, rank, failure_kind
+from .log_analyzer import diagnostic_lines, rank, failure_kind, build_stage, diagnostic_signature, large_log
 from .common import AgentError
 
 
 class ErrorCoverage:
     def __init__(self, path):
         self.items=[]
-        self.truncated=False
+        self.truncated=large_log(path)
         seen={}
-        for number,text in lines(path):
+        stage='unknown'
+        previous=0
+        for number,text in diagnostic_lines(path):
+            if number>previous+1:stage='unknown'
+            previous=number
+            stage=build_stage(text,stage)
             missing=re.search(r'#MISSING:[^#\n]*#\s+(\S+@\S+)',text)
             if missing:
                 kind,key='missing_symbol',missing[1]
-            elif rank(text,'unknown')>=85:
-                kind,key=failure_kind(text),text.strip()[:800]
+            elif rank(text,stage)>=85:
+                kind,key=failure_kind(text),diagnostic_signature(text.strip()[:800])
             else:continue
             identity=(kind,key)
             if identity in seen:

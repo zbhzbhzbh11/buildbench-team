@@ -32,11 +32,13 @@ def covers(ranges, start, end):
 
 class InquiryState:
     def __init__(self, obligations=(), *, log_sha256):
+        obligations=list(obligations)
         self.log_sha256=log_sha256
         self.issues={};self.evidence={};self.patches=[];self.reviews={};self.probes={};self.probe_history=[]
+        self._questions={};self._materialized_obligations=set()
         self.focus=None;self.candidate_sha256=None;self.sequence=0
         self.obligation_ids={x['id'] for x in obligations}
-        for item in obligations:
+        for item in obligations[:64]:
             self.open('Investigate '+item['key'],obligation_ids=[item['id']],origin='initial_log')
         self.focus=next(iter(self.issues)) if len(self.issues)==1 else None
 
@@ -50,13 +52,20 @@ class InquiryState:
         ids=obligation_ids or []
         if not isinstance(ids,list) or any(x not in self.obligation_ids for x in ids):
             raise AgentError('unknown_inquiry_obligation')
-        existing=next((q for q in self.issues.values() if q['question']==question),None)
-        if existing:self.focus=existing['id'];return {'issue_id':existing['id'],'created':False}
+        existing=self.issues.get(self._questions.get(question))
+        if existing:
+            if set(ids)-set(existing['obligation_ids']):
+                self.reviews.pop(existing['id'],None)
+            existing['obligation_ids']=list(dict.fromkeys(existing['obligation_ids']+ids))
+            self._materialized_obligations.update(ids)
+            self.focus=existing['id'];return {'issue_id':existing['id'],'created':False}
         self.sequence+=1;identity='Q'+str(self.sequence)
         self.issues[identity]={'id':identity,'question':question,'hypothesis':hypothesis,
             'next_probe':next_probe,'obligation_ids':list(dict.fromkeys(ids)),'origin':origin,
             'status':'open','judgment':'model_reported','evidence_ids':[],
             'explanation':'','reads_without_new_evidence':0,'updates':[]}
+        self._questions[question]=identity
+        self._materialized_obligations.update(ids)
         self.focus=identity
         self.reviews={}
         return {'issue_id':identity,'created':True,'root_cause_verified':False}
@@ -249,10 +258,15 @@ class InquiryState:
         proposed={**self.reviews,**updates}
         missing=[q for q in self.issues if q not in proposed]
         unresolved=[q for q,value in proposed.items() if value['disposition']=='unresolved']
+        deferred=len(self.obligation_ids-self._materialized_obligations)
+        if ready and deferred:
+            raise AgentError('inquiry_review_deferred_obligations: '+str(deferred)+
+                             '; page inspect_errors and associate remaining IDs using open_issue')
         if ready and missing:raise AgentError('inquiry_review_unexplained_issues: '+','.join(missing[:20])+'; use inspect_inquiry')
         if ready and unresolved:raise AgentError('inquiry_review_unresolved_issues: '+','.join(unresolved[:20]))
         self.reviews=proposed
-        return {'unexplained_total':len(missing),'unresolved_total':len(unresolved),
+        return {'unexplained_total':len(missing)+deferred,'unresolved_total':len(unresolved),
+                'deferred_initial_obligations':deferred,
                 'judgment':'model_reported','root_cause_verified':False}
 
     def inspect(self, view='issues', offset=0, limit=20, issue_id=None):
@@ -287,7 +301,7 @@ class InquiryState:
             'note':'IDs retain provenance; they never authorize source edits or establish semantic truth.'}
 
     def ready(self, candidate_sha256):
-        return candidate_sha256==self.candidate_sha256 and all(q in self.reviews and
+        return not (self.obligation_ids-self._materialized_obligations) and candidate_sha256==self.candidate_sha256 and all(q in self.reviews and
             self.reviews[q]['disposition']!='unresolved' for q in self.issues)
 
     def summary(self, limit=4):
@@ -297,9 +311,11 @@ class InquiryState:
                'hypothesis':q['hypothesis'][:240],'next_probe':q['next_probe'][:240],
                'reads_without_new_evidence':q['reads_without_new_evidence']} for q in values[:limit]]
         return {'schema_version':SCHEMA,'focus':self.focus,'issues':rows,'total_issues':len(values),
+            'deferred_initial_obligations':len(self.obligation_ids-self._materialized_obligations),
             'issues_omitted':max(0,len(values)-limit),'evidence_total':len(self.evidence),
-            'unexplained_total':sum(q not in self.reviews for q in self.issues),
+            'unexplained_total':sum(q not in self.reviews for q in self.issues)+len(self.obligation_ids-self._materialized_obligations),
             'root_cause_verified':False,'guidance':'Use inspect_inquiry for full paginated questions/evidence. '
+            'Page inspect_errors and associate deferred obligation IDs using open_issue. '
             'State which uncertainty a probe will distinguish; update a judgment only from actual receipts.'}
 
     def export(self):
@@ -318,6 +334,8 @@ class InquiryState:
                 setattr(state,key,deepcopy(data[key]))
             for key in ('patches','focus','candidate_sha256','sequence','probe_history'):setattr(state,key,deepcopy(data[key]))
             state.obligation_ids=set(data['obligation_ids'])
+            state._questions={row['question']:key for key,row in state.issues.items()}
+            state._materialized_obligations={ident for row in state.issues.values() for ident in row['obligation_ids']}
             if state.focus:state._issue(state.focus)
             return state
         except (KeyError,TypeError,ValueError):raise AgentError('invalid_inquiry_checkpoint') from None

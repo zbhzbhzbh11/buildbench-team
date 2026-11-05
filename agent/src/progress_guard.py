@@ -34,6 +34,16 @@ def facts(actions, receipts):
     """
     found = []
     for action, receipt in zip(actions, receipts):
+        if receipt.get('ok') and action and action.get('action')=='search_knowledge':
+            found.append(digest(json_bytes({'knowledge':receipt.get('items',[]),
+                                            'deferred':receipt.get('deferred',[])})))
+            continue
+        if receipt.get('ok') and isinstance(receipt.get('matches'),list) and not receipt['matches']:
+            found.append(digest(json_bytes({'empty_search':action.get('action')})))
+            continue
+        if receipt.get('ok') and isinstance(receipt.get('evidence_ids'),list):
+            found.extend(receipt['evidence_ids'] or ['no_new_source_or_log_evidence'])
+            continue
         if receipt.get('ok') and action and action.get('action')=='record_hypothesis':
             # Rewording a judgment, label, gap or prediction is not new evidence.
             found.append(digest(json_bytes({'hypothesis_receipts':sorted(set(

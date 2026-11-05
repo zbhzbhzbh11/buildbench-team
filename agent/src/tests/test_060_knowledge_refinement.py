@@ -17,7 +17,7 @@ ENV={'ecosystem':'debian','target_arch':'arm64','build_system':'cmake'}
 class RankingTests(unittest.TestCase):
     def test_highest_rank_survives_projection_not_last_inserted(self):
         k=KnowledgeContext(Retriever(),ENV)
-        result=k.search('undefined reference __atomic_load cannot find -l','compile',3)
+        result=k.search('undefined reference __aarch64_cas4_acq_rel cannot find -l','compile',3)
         self.assertGreater(len(result['items']),1)
         best=result['items'][0]['id']
         self.assertEqual(k.packet()['items'][0]['id'],best)

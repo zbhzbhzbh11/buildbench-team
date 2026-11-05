@@ -1,11 +1,25 @@
 from __future__ import annotations
 
-import heapq
 import re
 from collections import deque
 from pathlib import Path
 
 from .common import AgentError
+
+FULL_SCAN_BYTES=256*1024*1024
+SAMPLE_BYTES=2*1024*1024
+
+
+def large_log(path):
+    return path.stat().st_size>FULL_SCAN_BYTES
+
+
+def diagnostic_lines(path):
+    if large_log(path):
+        from .log_access import log_index
+        yield from log_index(path).sample(SAMPLE_BYTES,rank)
+    else:
+        yield from lines(path)
 
 
 def lines(path: Path, limit: int = 4096):
@@ -66,48 +80,77 @@ def failure_kind(text):
     return 'diagnostic'
 
 
+def build_stage(text, current):
+    if re.search(r'\b(?:dh_(?:auto_install|makeshlibs|shlibdeps|gencontrol|builddeb)|dpkg-(?:gensymbols|shlibdeps|deb))\b|Executing\(%install\)',text):
+        return 'package'
+    if re.search(r'dh_auto_test|ctest|pytest|running.*tests|Executing\(%check\)',text,re.I):
+        return 'test'
+    if re.search(r'dh_auto_configure|^\s*checking |\./configure',text):
+        return 'configure'
+    if re.search(r'dh_auto_build|Executing\(%build\)|^\s*(?:make\s|ninja\s|cmake\s+--build)',text):
+        return 'compile'
+    if current!='configure' and re.search(r'\b(?:gcc|g\+\+|clang)\b',text):
+        return 'compile'
+    return current
+
+
+def diagnostic_signature(text):
+    # Remove source coordinates, retaining numeric API/ISA names and widths.
+    return re.sub(r'(?<=\S):\d+(?::\d+)?(?=:|\s|$)',':LINE',text).strip()
+
+
 def analyze(path: Path) -> dict:
-    if path.stat().st_size > 256 * 1024 * 1024:
-        raise AgentError("Log exceeds MVP scan limit")
-    best = []
+    best = {}
+    groups = {}
     head, tail = [], deque(maxlen=8)
     stage = "unknown"
     count = 0
-    for number, text in lines(path):
+    for number, text in diagnostic_lines(path):
+        if number>count+1:stage='unknown'
         count = number
         if len(head) < 8:
             head.append([number, text[:400]])
         tail.append([number, text[:400]])
-        if re.search(r"\b(?:dh_(?:auto_install|makeshlibs|shlibdeps|gencontrol|builddeb)|dpkg-(?:gensymbols|shlibdeps|deb))\b", text):
-            stage = "package"
-        elif re.search(r"dh_auto_test|ctest|pytest|running.*tests", text, re.I):
-            stage = "test"
-        elif re.search(r"dh_auto_configure|checking |\./configure", text):
-            stage = "configure"
-        elif re.search(r"dh_auto_build|\b(?:gcc|g\+\+|clang)\b", text):
-            stage = "compile"
+        stage=build_stage(text,stage)
         score = rank(text, stage)
         if score:
             entry = (score, -number, number, text[:800], stage)
-            heapq.heappush(best, entry)
-            if len(best) > 30:
-                heapq.heappop(best)
-    selected, seen = [], set()
-    for score, _, number, text, stage in sorted(best, reverse=True):
-        fingerprint = re.sub(r"\d+", "#", text)
-        if fingerprint not in seen:
-            selected.append({"line": number, "text": text, "stage": stage, "score": score})
-            seen.add(fingerprint)
-        if len(selected) == 3:
-            break
-    return {"total_lines": count, "candidates": selected, "head": head, "tail": list(tail)}
+            fingerprint=diagnostic_signature(text[:800])
+            if entry>best.get(fingerprint,()):
+                best[fingerprint]=entry
+                if len(best)>30:del best[min(best,key=best.get)]
+            group=(failure_kind(text),stage)
+            if entry>groups.get(group,()):groups[group]=entry
+    selected,seen,selected_groups=[],set(),set()
+    ranked=sorted(set(best.values())|set(groups.values()),reverse=True)
+    for diverse in (True,False):
+        for score, _, number, text, stage in ranked:
+            fingerprint=diagnostic_signature(text)
+            group=(failure_kind(text),stage)
+            if fingerprint in seen or diverse and group in selected_groups:
+                continue
+            selected.append({"line":number,"text":text,"stage":stage,"score":score})
+            seen.add(fingerprint);selected_groups.add(group)
+            if len(selected)==3:break
+        if len(selected)==3:break
+    complete=not large_log(path)
+    if not complete:
+        from .log_access import log_index
+        count=log_index(path).total_lines
+    return {"total_lines": count, "candidates": selected, "head": head, "tail": list(tail),
+            'scan_complete':complete,'scan_scope':'full_log' if complete else 'bounded_head_and_tail',
+            'sample_bytes_per_end':None if complete else SAMPLE_BYTES}
 
 
 def window(path: Path, start: int, count: int = 40) -> dict:
     if type(start) is not int or type(count) is not int or start < 1 or not 1 <= count <= 100:
         raise AgentError("Invalid log window")
     selected, size = [], 0
-    for number, text in lines(path):
+    if large_log(path):
+        from .log_access import log_index
+        rows=log_index(path).rows(start)
+    else:rows=lines(path)
+    for number, text in rows:
         if number < start:
             continue
         if number >= start + count:

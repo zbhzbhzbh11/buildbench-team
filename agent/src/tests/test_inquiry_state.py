@@ -35,15 +35,17 @@ class InquiryTests(unittest.TestCase):
         return s.observe('read_lines',{'path':'input/a.c','start':1},
             {'path':'input/a.c','sha256':digest(text.encode()),'offset':start,'content':text},ctx)
 
-    def test_initial_obligations_are_stable_issues_and_all_pageable(self):
+    def test_initial_issues_are_bounded_and_remaining_obligations_stay_addressable(self):
         s=self.state(180)
-        self.assertEqual(len(s.issues),180)
+        self.assertEqual(len(s.issues),64)
+        self.assertEqual(len(s.obligation_ids),180)
+        self.assertEqual(s.summary()['deferred_initial_obligations'],116)
         offset=0;items=[]
         while True:
             page=s.inspect(offset=offset,limit=100);items+=page['items']
             if page['next_offset'] is None:break
             offset=page['next_offset']
-        self.assertEqual(len(items),180)
+        self.assertEqual(len(items),64)
         self.assertLessEqual(len(s.summary()['issues']),4)
 
     def test_supported_requires_actual_evidence_not_a_location_hint(self):
@@ -158,6 +160,7 @@ class InquiryTests(unittest.TestCase):
 
     def test_explicit_grouped_dispositions_cover_many_related_errors_without_repeated_prose(self):
         s=self.state(180);ids=self.read(s)['evidence_ids'];s.bind_patch('a'*64,['input/a.c'],[])
+        s.open('Inspect all remaining related diagnostics',obligation_ids=sorted(s.obligation_ids-s._materialized_obligations))
         s.review('a'*64,[{'issue_ids':list(s.issues),'disposition':'downstream',
             'reason':'These explicitly selected diagnostics are consequences of the same observed type mismatch.',
             'evidence_ids':ids}],ready=True)

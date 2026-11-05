@@ -35,10 +35,17 @@ def run(output):
                 if received:
                     assistants=[x for x in body['messages'] if x['role']=='assistant']
                     outputs=[x for x in body['messages'] if x['role']=='tool']
-                    assert assistants[-1]['tool_calls'][0]['id']==outputs[-1]['tool_call_id']=='loopback-read'
+                    expected='loopback-read' if len(received)==1 else 'loopback-edit'
+                    assert assistants[-1]['tool_calls'][0]['id']==outputs[-1]['tool_call_id']==expected
                     assert assistants[-1]['reasoning_content']=='synthetic reasoning'
                 received.append(body)
-                name,args,ident=('read_file',{'path':'input/value.c'},'loopback-read') if len(received)==1 else ('finish',{},'loopback-finish')
+                steps=[
+                    ('read_file',{'path':'input/value.c'},'loopback-read'),
+                    ('apply_edits',{'edits':[{'kind':'edit','path':'input/value.c',
+                        'old_text':'value = 1','new_text':'value = 2',
+                        'reason':'Repair the synthetic constant using observed source.'}]},'loopback-edit'),
+                    ('finish',{},'loopback-finish')]
+                name,args,ident=steps[len(received)-1]
                 reply={'choices':[{'finish_reason':'tool_calls','message':{'role':'assistant','content':None,
                     'reasoning_content':'synthetic reasoning','tool_calls':[{'id':ident,'type':'function','function':{
                         'name':name,'arguments':json.dumps(args)}}]}}], 'usage':{'prompt_tokens':100,'completion_tokens':20}}
@@ -58,7 +65,8 @@ def run(output):
     finally:server.shutdown();server.server_close();thread.join(timeout=5)
     receipt=json.loads((root/'output/agent-result.json').read_text())
     usage=json.loads((root/'output/runtime-state/platform-usage.json').read_text())
-    passed=result.returncode==0 and receipt['status']=='completed' and len(received)==2 and not errors
+    passed=(result.returncode==0 and receipt['status']=='completed' and len(received)==3 and not errors
+            and (root/'work/repo/input/value.c').read_bytes()==b'int value = 2;\n')
     if (root/'output/runtime-state/budget-ledger.json').exists():passed=False
     summary={'status':'passed' if passed else 'failed','external_model_api_calls':0,'loopback_http_requests':len(received),
         'entrypoint_exit':result.returncode,'usage_records':len(usage['records']),'official_smoke':False,

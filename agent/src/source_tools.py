@@ -228,7 +228,14 @@ class SourceTools:
         integer(start,'start',1);integer(count,'count',1,1000)
         _,text,_=self._text(path)
         rows=text.splitlines(keepends=True)
-        if start>max(1,len(rows)):raise AgentError('source_line_out_of_range')
+        if start>max(1,len(rows)):
+            error=AgentError('source_line_out_of_range')
+            error.refusal={'error_code':'source_line_out_of_range','total_lines':len(rows),
+                'total_characters':len(text),
+                'units':{'start':'1-based physical line','offset':'0-based Unicode character'},
+                'recovery':{'tool':'read_lines','arguments':{'path':path,'start':max(1,len(rows)-count+1),'count':count}},
+                'suggested_next_action':'Use a returned line number or search_text hit. For character offsets use read_file(offset=...).'}
+            raise error
         left=sum(map(len,rows[:start-1]))
         wanted=''.join(rows[start-1:start-1+count])
         result=self.read_file(path,left,min(MAX_PAGE_CHARS,max(1,len(wanted))))
@@ -270,7 +277,7 @@ class SourceTools:
         result.update(scan_complete=not errors,unreadable_files=len(errors),
                       scan_scope='recognized build/packaging files only')
         return page(result,
-            ['dependencies','commands','build_systems','generator_references','warnings'],offset,limit)
+            ['dependencies','commands','build_systems','generator_references','recipe_facts','warnings'],offset,limit)
 
     def inspect_impact(self,offset=0,limit=20):
         from .patch_impact import analyze_impact
@@ -355,7 +362,7 @@ class SourceTools:
         from copy import deepcopy
         cache,observed=deepcopy(self._cache),deepcopy(self._observed)
         try:
-            self._prepare(edits)
+            return self._prepare(edits)
         finally:
             self._cache,self._observed=cache,observed
 
