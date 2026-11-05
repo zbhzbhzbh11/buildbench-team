@@ -36,6 +36,14 @@ class ProjectionV2Tests(unittest.TestCase):
                                        'lines':[{'line':9,'text':'current error'}]})
         self.assertEqual(native_log_keys(items,scope),set())
 
+    def test_json_log_action_receipt_inherits_only_known_attempt_identity(self):
+        scope='a'*64
+        items=[{'role':'assistant','content':json.dumps({'action':'search_log','query':'error'})},
+               {'role':'user','content':json.dumps({'lines':[{'line':9,'text':'exact error'}]})}]
+        self.assertIn((scope,9,'exact error',False),native_log_keys(items,scope))
+        self.assertEqual(native_log_keys(items,None),set())
+        self.assertEqual(native_log_keys(items[1:],scope),set())
+
     def test_selected_json_receipt_source_remains_visible_without_hypotheses(self):
         c=EvidenceContext({})
         text='observed old source '*18

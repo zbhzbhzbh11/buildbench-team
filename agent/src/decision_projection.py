@@ -37,10 +37,16 @@ outputs are not log calls. Exact text, line and truncation state must match.
         for call in item.get('tool_calls',[]):
             names[call.get('id')]=call.get('function',{}).get('name')
     result=set()
-    for item in items:
+    for position,item in enumerate(items):
         call_id=item.get('call_id') if item.get('type')=='function_call_output' else item.get('tool_call_id')
-        if names.get(call_id) not in ('search_log','read_log_window'):continue
-        raw=item.get('output') if item.get('type')=='function_call_output' else item.get('content') if item.get('role')=='tool' else None
+        if names.get(call_id) in ('search_log','read_log_window'):
+            raw=item.get('output') if item.get('type')=='function_call_output' else item.get('content') if item.get('role')=='tool' else None
+        elif item.get('role')=='user' and position and items[position-1].get('role')=='assistant':
+            try:action=json.loads(items[position-1].get('content'))
+            except (TypeError,ValueError):continue
+            if not isinstance(action,dict) or action.get('action') not in ('search_log','read_log_window'):continue
+            raw=item.get('content')
+        else:continue
         try:data=json.loads(raw)
         except (TypeError,ValueError):continue
         if not isinstance(data,dict) or data.get('ok') is False:continue
