@@ -1,0 +1,9 @@
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 50.757s
+
+OK
+model_finished; target validation not run
+model_finished; target validation not run
+model_finished; target validation not run
+model_finished; target validation not run

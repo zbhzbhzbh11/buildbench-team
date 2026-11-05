@@ -1,0 +1,29 @@
+FFF
+======================================================================
+FAIL: test_isolated_priority_without_joint_capacity_falls_back_to_raw_order (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_isolated_priority_without_joint_capacity_falls_back_to_raw_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 17, in test_isolated_priority_without_joint_capacity_falls_back_to_raw_order
+    self.assertEqual(audit['priority_raw_bytes'],0)
+AssertionError: 249 != 0
+
+======================================================================
+FAIL: test_native_chat_log_pair_deduplicates_only_this_attempt_and_exact_text (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_native_chat_log_pair_deduplicates_only_this_attempt_and_exact_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 25, in test_native_chat_log_pair_deduplicates_only_this_attempt_and_exact_text
+    self.assertIn((scope,9,'current error',False),native_log_keys(items,scope))
+AssertionError: ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 9, 'current error', False) not found in set()
+
+======================================================================
+FAIL: test_selected_json_receipt_source_remains_visible_without_hypotheses (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_selected_json_receipt_source_remains_visible_without_hypotheses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 42, in test_selected_json_receipt_source_remains_visible_without_hypotheses
+    self.assertTrue(source_covered(ref,visible))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+FAILED (failures=3)

@@ -1,0 +1,34 @@
+{
+  "stage1_implementation_commit": "bc3b05a246f89bdc2906b38aba8181daae539d90",
+  "original_baseline": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "frozen_v1": "c990531532a3c3ad68ee278268fab1bb164bd1f8",
+  "frozen_v1_report": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "old_report_files_unchanged": 14,
+  "fixed_frozen_artifacts_unchanged": 7,
+  "main_old_reports_unchanged": 2,
+  "interim_v2_original_sha256": "c1f2785f30ef889dd5a1e8112fd2309692399f7bbea468a7f61d2ee6c2a0e3c9",
+  "runtime_prompt_directory": "agent/src/prompt_templates",
+  "prompt_migration_not_staged_by_this_task": true,
+  "other_task_changes_preserved": true,
+  "code_sha256": {
+    "agent/src/decision_evidence_selection.py": "9e0115e83dd8b00e35bcdf4befb9451e38d4d04bbccd5db66d7357ab90e0f7f5",
+    "agent/src/decision_projection.py": "9974fc0af3aad923e709d883960fba9022cf7d8e9440443f76984b526c5c0efc",
+    "agent/src/evidence_context.py": "2f7c9179b68519807d54f32b9adfd1a8cda17272867ceecb7c0edca4934b134e",
+    "tools/decision_dedup_baseline.py": "49062094bb34b4475b8fdcc000a9f3762f72a9ffdfa83275fc8642e9fa043799",
+    "tools/offline_decision_comparison_v2.py": "5c01c8b6c54932c8849f7453947383c2667d5fc76460c3849bffbd726bcaaf98",
+    "tools/run_decision_v2_checks.py": "8ef52983159a4c1b51f3148006ffe9b0ffc1e9396dc2ecf33b9b44f01e809884"
+  },
+  "working_tree_still_has_other_task_prompt_migration": " M agent/src/decision_projection.py\n M agent/src/direct_controller.py\n M agent/src/hosted_delivery.py\n M agent/src/tests/test_decision_v2_projection.py\n M tools/run_decision_selection_checks.py\n?? .offline-temp/prompt-extraction-final.txt\n?? .offline-temp/prompt-extraction-regression.txt\n?? .offline-temp/prompt-extraction-targeted-corrected.txt\n?? .offline-temp/prompt-extraction-targeted-final.txt\n?? .offline-temp/tmp2uoxggqu/input/task.json\n?? .offline-temp/tmp2uoxggqu/output/ledger.json\n?? .offline-temp/tmp2uoxggqu/output/ledger.json.lock\n?? .offline-temp/tmp2uoxggqu/output/runtime/run-manifest.json\n?? .offline-temp/tmp2uoxggqu/output/runtime/source-state/source-state/baseline.json\n?? .offline-temp/tmp2uoxggqu/output/runtime/source-state/source-state/baseline/0.bin\n?? .offline-temp/tmp2uoxggqu/output/runtime/source-state/write-policy.json\n?? .offline-temp/tmp2uoxggqu/work/repo/input/value.c\n?? .offline-temp/tmpc4smoek5/input/task.json\n?? .offline-temp/tmpc4smoek5/output/ledger.json\n?? .offline-temp/tmpc4smoek5/output/ledger.json.lock\n?? .offline-temp/tmpc4smoek5/output/runtime/checkpoint.json\n?? .offline-temp/tmpc4smoek5/output/runtime/events.jsonl\n?? .offline-temp/tmpc4smoek5/output/runtime/history.json\n?? .offline-temp/tmpc4smoek5/output/runtime/run-manifest.json\n?? .offline-temp/tmpc4smoek5/output/runtime/source-state/source-state/baseline.json\n?? .offline-temp/tmpc4smoek5/output/runtime/source-state/source-state/baseline/0.bin\n?? .offline-temp/tmpc4smoek5/output/runtime/source-state/write-policy.json\n?? .offline-temp/tmpc4smoek5/work/repo/input/value.c\n?? agent/src/prompt_loader.py\n?? agent/src/prompt_templates/README.md\n?? agent/src/prompt_templates/hosted_delivery_system.txt\n?? agent/src/prompt_templates/knowledge_guidance.txt\n?? agent/src/prompt_templates/repair_system.txt\n?? agent/src/tests/prompt_externalization_golden.json\n?? agent/src/tests/test_prompt_externalization.py\n?? docs/evidence-decision-selection-v2/README.md\n?? docs/evidence-decision-selection-v2/dedup-baseline.diff\n?? docs/evidence-decision-selection-v2/design-plan.md\n?? docs/evidence-decision-selection-v2/experiment-disabled.json\n?? docs/evidence-decision-selection-v2/findings.md\n?? docs/evidence-decision-selection-v2/independent-verification.json\n?? docs/evidence-decision-selection-v2/interim-v2-rawmix.json\n?? docs/evidence-decision-selection-v2/interim-v2-rawmix.md\n?? docs/evidence-decision-selection-v2/isolated-index-check-output.txt\n?? docs/evidence-decision-selection-v2/isolated-index-check.json\n?? docs/evidence-decision-selection-v2/offline-comparison-v2.json\n?? docs/evidence-decision-selection-v2/offline-comparison-v2.md\n?? docs/evidence-decision-selection-v2/preparation.json\n?? docs/evidence-decision-selection-v2/preparation.md\n?? docs/evidence-decision-selection-v2/projection-red.txt\n?? docs/evidence-decision-selection-v2/prompt-path-audit.json\n?? docs/evidence-decision-selection-v2/prompt-path-audit.md\n?? docs/evidence-decision-selection-v2/real-validation-proposal.md\n?? docs/evidence-decision-selection-v2/regression-output.txt\n?? docs/evidence-decision-selection-v2/review-red.txt\n?? docs/evidence-decision-selection-v2/stage1-regression-output.txt\n?? docs/evidence-decision-selection-v2/test-evidence.md\n?? docs/evidence-decision-selection/prompt-extraction.md\n?? tools/decision_dedup_baseline.py\n?? tools/offline_decision_comparison_v2.py\n",
+  "final_free_regression": {
+    "run": 272,
+    "passed": 263,
+    "skipped": 9,
+    "failed": 0,
+    "isolated_stage1_passed": 45,
+    "isolated_final_protocol_passed": 34
+  },
+  "main_head": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "readonly_reference_head": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "final_implementation_commit": "b5bfcd56db3f29cb2a2872ed3d7bc84f773eac9c",
+  "snapshot_status_not_final_git_status": true
+}

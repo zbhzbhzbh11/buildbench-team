@@ -1,0 +1,9 @@
+{
+  "independent_repeat": "PASS",
+  "identical_implementation_and_tool_identity": true,
+  "all_comparison_summaries_equal": true,
+  "comparisons": 72,
+  "disabled_exact_A": 72,
+  "hard_check_failures": 0,
+  "external_raw_output": "D:/竞赛/build-bench/测试结果/evidence-decision-selection-v2-20261105/verified-final-comparison-v2.json"
+}

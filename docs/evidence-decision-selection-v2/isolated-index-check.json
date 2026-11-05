@@ -1,0 +1,16 @@
+{
+  "path": "D:\\竞赛\\build-bench\\tmp\\evidence-v2-index-check-3f927254",
+  "base_commit": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "copied_own_files": [
+    "agent/src/decision_evidence_selection.py",
+    "agent/src/evidence_context.py",
+    "agent/src/decision_projection.py",
+    "agent/src/tests/test_decision_evidence_selection.py",
+    "agent/src/tests/test_decision_selection_boundaries.py",
+    "agent/src/tests/test_decision_v2_focus.py",
+    "agent/src/tests/test_decision_v2_projection.py",
+    "agent/src/tests/test_decision_v2_controller.py",
+    "tools/run_decision_v2_checks.py"
+  ],
+  "excluded_other_task_prompt_migration": true
+}

@@ -1,0 +1,100 @@
+FEEEEEEEFFF
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=1100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=1200)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=1600)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=2048)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=4500)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=6500)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+ERROR: test_missing_only_index_long_paths_and_tiny_budgets_are_exact (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_missing_only_index_long_paths_and_tiny_budgets_are_exact) (budget=10000)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 59, in test_missing_only_index_long_paths_and_tiny_budgets_are_exact
+    self.assertLessEqual(a['index_bytes'],min(512,budget//16))
+                         ~^^^^^^^^^^^^^^^
+KeyError: 'index_bytes'
+
+======================================================================
+FAIL: test_fully_visible_references_do_not_duplicate_index_locators (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_fully_visible_references_do_not_duplicate_index_locators)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 28, in test_fully_visible_references_do_not_duplicate_index_locators
+    self.assertFalse(visible & indexed)
+AssertionError: {'V807694b3bb5acdd297e8a8d8', 'V63922fe32820da56ccb73789', 'Vd7b627afe1bbf81b270e008c'} is not false
+
+======================================================================
+FAIL: test_no_focus_ordinary_read_paths_never_trigger_priority (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_no_focus_ordinary_read_paths_never_trigger_priority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 67, in test_no_focus_ordinary_read_paths_never_trigger_priority
+    self.assertEqual(a['fallback_reason'],'no_active_association')
+AssertionError: None != 'no_active_association'
+
+======================================================================
+FAIL: test_small_budget_index_never_evicts_preselected_raw (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_small_budget_index_never_evicts_preselected_raw)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 37, in test_small_budget_index_never_evicts_preselected_raw
+    self.assertNotIn('decision_evidence',fallback)
+AssertionError: 'decision_evidence' unexpectedly found in {'failure_log_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'evidence_mode': 'versioned_projection', 'source_evidence': [{'path': 'input/early.c', 'sha256': 'e6abb4331a0c42ba852e29b5d4fe4e12f3a93218f9c2179a512fa5b0eb208d5f', 'offset': 0, 'end_offset': 19, 'content': 'int supported = 1;\n'}], 'log_evidence': [{'line': 99, 'text': 'error: missing symbol'}], 'recent_findings': {}, 'candidate_state': {'modified_paths': [], 'modified_paths_total': 0, 'modified_paths_omitted': 0, 'target_build': 'unverified'}, 'candidate_overview': None, 'candidate_overview_omitted': False, 'analysis_display': {'retained_scans': 0, 'shown_scans': 0, 'omitted_scans': 0, 'complete': True}, 'omitted_findings': [], 'decision_evidence': {'scope': 'model_links_not_causal_proof_no_read_authority', 'references': [{'id': 'V807694b3bb5acdd297e8a8d8', 'kind': 'source', 'path': 'input/early.c', 'sha256': 'e6abb4331a0c42ba852e29b5d4fe4e12f3a93218f9c2179a512fa5b0eb208d5f', 'offset': 0, 'end_offset': 19, 'visibility': 'visible'}, {'id': 'Vd7b627afe1bbf81b270e008c', 'kind': 'source', 'path': 'input/counter.c', 'sha256': '22b85fddea0f1800bc47907754dd35f7a85192b8d55dbad84f1926ef3f391276', 'offset': 0, 'end_offset': 24, 'visibility': 'omitted'}, {'id': 'V63922fe32820da56ccb73789', 'kind': 'log', 'sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'line': 99, 'visibility': 'visible'}], 'omitted_index_entries': 0}, 'omitted_source_ranges': 375, 'omitted_log_lines': 0, 'limitations': ['Omitted raw evidence remains in the audit, not in this request.', 'Read omitted/current source before editing. Locations, candidate diffs and analysis scans grant no edit authority.', 'Facts are observations; model hypotheses and static checks are not build verification.']}
+
+======================================================================
+FAIL: test_wrong_focus_keeps_a_bounded_priority_share_and_legacy_filler (src.tests.test_decision_v2_projection.ProjectionV2Tests.test_wrong_focus_keeps_a_bounded_priority_share_and_legacy_filler)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\����\build-bench\tmp\evidence-decision-selection\agent\src\tests\test_decision_v2_projection.py", line 48, in test_wrong_focus_keeps_a_bounded_priority_share_and_legacy_filler
+    self.assertTrue(any(r['path'].startswith('input/recent') for r in visible))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.038s
+
+FAILED (failures=4, errors=7)

@@ -1,0 +1,21 @@
+{
+  "schema_version": "decision-selection-offline-only.2",
+  "enabled": false,
+  "real_run_authorized": false,
+  "status": "DISABLED_PENDING_SEPARATE_AUTHORIZATION",
+  "strategy_version": "decision-evidence.2",
+  "default_environment": {"BB_AGENT_DECISION_EVIDENCE_SELECTION": "0"},
+  "original_baseline": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "frozen_v1_implementation": "c990531532a3c3ad68ee278268fab1bb164bd1f8",
+  "frozen_v1_report": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "frozen_059_control": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "C_dedup_only_production_mode": false,
+  "real_validation_proposal": "real-validation-proposal.md",
+  "proposal_initial_cases": ["xsimd", "gnome-shell", "python-pyaudio"],
+  "proposal_initial_model_runs": 6,
+  "proposal_initial_research_cny_cap": 5,
+  "proposal_expanded_total_cny_cap": 10,
+  "proposal_is_activation_authorization": false,
+  "repair_success_rate": "未测",
+  "forbidden_in_current_stage": ["real_model_request", "connectivity_probe", "real_repair_agent", "full_case_build", "website_operation", "hosted_smoke", "scheduled_task"]
+}

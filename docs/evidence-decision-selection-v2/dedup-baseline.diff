@@ -1,0 +1,23 @@
+--- A_pinned_1d135d8
++++ C_offline_dedup_only
+@@ -140,11 +140,19 @@
+                 for ref in group['receipts']:
+                     if ref.get('ok') is not False:visible.extend(self._receipt_sources(ref))
+         used=size()
++        _offline_log_seen=_offline_native_log_identities(selected,self.initial.get('failure_log_sha256'))
+         def include(container,value):
+             nonlocal used
++            if container is initial['source_evidence'] and _offline_source_fully_present(visible,value):return False
++            _offline_log_key=None
++            if container is initial['log_evidence']:
++                _offline_log_key=(self.initial.get('failure_log_sha256'),value['line'],value.get('text',''),bool(value.get('truncated')))
++                if _offline_log_key in _offline_log_seen:return False
+             cost=len(json.dumps(json.dumps(value,ensure_ascii=False),ensure_ascii=False).encode('utf-8'))+4
+             if used+cost>byte_limit:return False
+-            container.append(value);used+=cost;return True
++            container.append(value);used+=cost
++            if _offline_log_key is not None:_offline_log_seen.add(_offline_log_key)
++            return True
+         # Keep existing log pinning and order, independent of fact relevance.
+         anchors=[item['line'] for item in self.initial.get('failure_summary',{}).get('candidates',[])
+                  if type(item.get('line')) is int]

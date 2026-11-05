@@ -1,0 +1,113 @@
+{
+  "schema_version": "prompt-path-audit.1",
+  "read_only": true,
+  "timestamp_utc": "2026-11-05T09:20:55.642201+00:00",
+  "baseline": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "head_before": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "head_after": "3a4fb62ef08ff7ae7489ffc39fd657746c70c618",
+  "tracked_source_snapshot_stable_during_audit": true,
+  "network_requests": 0,
+  "model_requests": 0,
+  "builds": 0,
+  "tests_run_by_this_audit": 0,
+  "runtime_prompt_directory": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\prompt_templates",
+  "nonexistent_guessed_directory": {
+    "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\prompts",
+    "exists": false
+  },
+  "loader": {
+    "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\prompt_loader.py",
+    "sha256": "6c6516f9e159ecd54d583aacd334b4cc90373ea769341f944e403c9bbf9184c1",
+    "resolution": "Path(__file__).resolve().parent / prompt_templates / name",
+    "encoding": "utf-8; Path.read_text universal newline",
+    "strip_content": false,
+    "missing_asset": "FileNotFoundError",
+    "empty_or_whitespace_asset": "ValueError"
+  },
+  "assets": [
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\prompt_templates\\repair_system.txt",
+      "old_origin": "agent/src/direct_controller.py SYSTEM Assign + AugAssign",
+      "old_runtime_utf8_sha256": "bf79f34daae083d501bb0bcea46f35f0629e5c477e27abb14db7cf3500a892cb",
+      "new_raw_sha256": "bf79f34daae083d501bb0bcea46f35f0629e5c477e27abb14db7cf3500a892cb",
+      "new_text_utf8_sha256": "bf79f34daae083d501bb0bcea46f35f0629e5c477e27abb14db7cf3500a892cb",
+      "bytes": 4302,
+      "characters": 4302,
+      "lf_count": 8,
+      "crlf_count": 0,
+      "bare_cr_count": 0,
+      "utf8_bom": false,
+      "starts_with_lf": false,
+      "ends_with_lf": false,
+      "exact_utf8_bytes_equal": true,
+      "exact_text_equal": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\prompt_templates\\hosted_delivery_system.txt",
+      "old_origin": "agent/src/hosted_delivery.py SYSTEM",
+      "old_runtime_utf8_sha256": "6ae22d0d082687a8b88e55a4b0d03ad24fa59d9ab72a93b6fe7e8baaaaa552da",
+      "new_raw_sha256": "6ae22d0d082687a8b88e55a4b0d03ad24fa59d9ab72a93b6fe7e8baaaaa552da",
+      "new_text_utf8_sha256": "6ae22d0d082687a8b88e55a4b0d03ad24fa59d9ab72a93b6fe7e8baaaaa552da",
+      "bytes": 3356,
+      "characters": 3356,
+      "lf_count": 7,
+      "crlf_count": 0,
+      "bare_cr_count": 0,
+      "utf8_bom": false,
+      "starts_with_lf": false,
+      "ends_with_lf": false,
+      "exact_utf8_bytes_equal": true,
+      "exact_text_equal": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\prompt_templates\\knowledge_guidance.txt",
+      "old_origin": "agent/src/direct_controller.py prompt knowledge AugAssign",
+      "old_runtime_utf8_sha256": "a365573e4f8d117e16962256627cc539ae8c02ac11ba7a17aa362e3fb3bb9afe",
+      "new_raw_sha256": "a365573e4f8d117e16962256627cc539ae8c02ac11ba7a17aa362e3fb3bb9afe",
+      "new_text_utf8_sha256": "a365573e4f8d117e16962256627cc539ae8c02ac11ba7a17aa362e3fb3bb9afe",
+      "bytes": 591,
+      "characters": 591,
+      "lf_count": 1,
+      "crlf_count": 0,
+      "bare_cr_count": 0,
+      "utf8_bom": false,
+      "starts_with_lf": true,
+      "ends_with_lf": false,
+      "exact_utf8_bytes_equal": true,
+      "exact_text_equal": true
+    }
+  ],
+  "source_comparisons": [
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\direct_controller.py",
+      "current_raw_sha256": "414c63c1e3b8c8fdd60899e404d780040930f8fcad5efd88dd8c4c306428bcba",
+      "normalized_ast_equal": true,
+      "normalization": "仅将三个已逐字核验的load_prompt调用替回常量、移除该加载器import、合并旧SYSTEM追加常量；不归一化其他逻辑。"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection\\agent\\src\\hosted_delivery.py",
+      "current_raw_sha256": "ff4d27dda4b27cd2e5cdb1a1f85da288cbfc6267cc706f0e5312908895774299",
+      "normalized_ast_equal": true,
+      "normalization": "仅将三个已逐字核验的load_prompt调用替回常量、移除该加载器import、合并旧SYSTEM追加常量；不归一化其他逻辑。"
+    }
+  ],
+  "source_snapshot_sha256": {
+    "agent/src/direct_controller.py": "414c63c1e3b8c8fdd60899e404d780040930f8fcad5efd88dd8c4c306428bcba",
+    "agent/src/hosted_delivery.py": "ff4d27dda4b27cd2e5cdb1a1f85da288cbfc6267cc706f0e5312908895774299",
+    "agent/src/prompt_loader.py": "6c6516f9e159ecd54d583aacd334b4cc90373ea769341f944e403c9bbf9184c1",
+    "agent/src/prompt_templates/README.md": "2b9b84e8348e811b701ca388faccbef4860fcaa1be9639387fd795eca6aebc94",
+    "tools/run_decision_selection_checks.py": "f127c4e5320f76bfa04460405c245892210dda4f5092c53a5f1f5ee8bb0546c0"
+  },
+  "execution_prompt": {
+    "path": "D:\\竞赛\\build-bench\\文档\\证据管理改进执行提示词-基于1d135d8-20261105.md",
+    "exists": true,
+    "sha256": "0b0db3c1d65cd4a43f4afa41cd2821402f9046843f93e1597fac543d6def913e",
+    "note": "只确认当前存在和指纹；该仓库外文件没有与Git基线比较，未推断其完整搬迁历史。"
+  },
+  "runner_change": "tools/run_decision_selection_checks.py仅增加test_prompt_externalization到离线测试模块列表；没有agent/src/runner.py。",
+  "scope_caveats": [
+    "本审计只核验固定提示词搬迁；工作树同时存在V2证据选择代码修改，未把它们归入纯搬迁。",
+    "文件加载引入打包及本地I/O依赖，缺失/空文件现在明确失败；不能宣称所有故障行为毫无变化。",
+    "没有运行已有16组合mock测试或官方打包检查；它们的既有日志不是本审计新增验证。"
+  ]
+}
