@@ -41,10 +41,14 @@ class RuntimeConfig:
     hosted: bool = False
     model_timeout: int = 60
     ledger_path: str | None = None
+    decision_evidence_selection: bool = False
 
     @classmethod
     def from_env(cls):
         from .hosted_provider import CONFIG_KEYS, configuration, HOSTED_TRANSPORT_TIMEOUT
+        decision_selection=os.environ.get('BB_AGENT_DECISION_EVIDENCE_SELECTION','0')
+        if decision_selection not in ('0','1'):
+            raise AgentError('invalid_decision_evidence_selection_switch')
         if any(k in os.environ for k in CONFIG_KEYS):
             base,model,key=configuration(os.environ)
             try:
@@ -56,7 +60,8 @@ class RuntimeConfig:
             if (any(v<1 for v in values.values()) or values['max_output']>16000 or values['model_timeout']>HOSTED_TRANSPORT_TIMEOUT or values['context_bytes']<4096):
                 raise AgentError('invalid_hosted_limits')
             return cls('organizer',base,model,'chat_completions','native',key,{},**values,
-                       hosted=True,input_price=0,output_price=0,pricing_basis='platform_managed',transport_retries=0,protocol_retries=0)
+                       hosted=True,input_price=0,output_price=0,pricing_basis='platform_managed',transport_retries=0,protocol_retries=0,
+                       decision_evidence_selection=decision_selection=='1')
         if os.environ.get('BB_AGENT_ALLOW_NETWORK') != '1':
             raise AgentError('model_network_not_explicitly_enabled')
         provider = os.environ.get('BB_AGENT_PROVIDER','')
@@ -111,7 +116,7 @@ class RuntimeConfig:
             raise AgentError('invalid_cached_input_price')
         return cls(provider,base,model,protocol,mode,key,parameters,
                    **values,pricing_basis=basis,rag_enabled=rag == '1',resume=resume=='1',cached_input_price=cached,
-                   ledger_path=os.environ.get('BB_AGENT_LEDGER'))
+                   ledger_path=os.environ.get('BB_AGENT_LEDGER'),decision_evidence_selection=decision_selection=='1')
 
     def public(self):
         return {k:v for k,v in vars(self).items() if k != 'api_key'}

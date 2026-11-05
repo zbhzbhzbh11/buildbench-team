@@ -49,6 +49,7 @@ def _run_main(config=None,deadline=None) -> int:
                        pricing_basis=config.pricing_basis,rag_enabled=config.rag_enabled,
                        candidate_review_enabled=not config.hosted,repair_guards_enabled=not config.hosted,
                        direct_delivery=config.hosted,context_bytes=config.context_bytes,
+                       decision_evidence_selection=config.decision_evidence_selection,
                        transport_retries=config.transport_retries,
                        repeated_action_limit=config.repeated_action_limit,
                        protocol_retries=config.protocol_retries,resume=config.resume) if config else {}

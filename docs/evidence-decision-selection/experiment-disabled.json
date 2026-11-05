@@ -1,0 +1,13 @@
+{
+  "schema_version": "decision-selection-offline-only.1",
+  "enabled": false,
+  "real_run_authorized": false,
+  "allowed_mode": "synthetic_mock_offline",
+  "production_environment": {"BB_AGENT_DECISION_EVIDENCE_SELECTION": "0"},
+  "candidate_environment_for_separately_authorized_experiment": {"BB_AGENT_DECISION_EVIDENCE_SELECTION": "1"},
+  "baseline_commit": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "frozen_control_commit": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "forbidden": ["real_model_requests", "connectivity_probe", "real_repair_agent", "full_case_build", "website_write", "hosted_smoke", "scheduled_tasks"],
+  "repair_success_rate": "未测",
+  "activation_requires": "另行授权真实实验；本文件是禁用交接说明，不是可执行评测队列"
+}

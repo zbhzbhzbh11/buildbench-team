@@ -203,11 +203,15 @@ def main(argv=None):
                       mode=config.mode,parameters=config.parameters,tool_specs=specs())
     backend=FullBuildBackend(workspace,workspace.metadata,a.output,environment,timeout=a.build_timeout,
                             preparation_timeout=a.preparation_timeout,build_environment=profile)
+    run_options={'max_output':config.max_output,'input_price':config.input_price,'output_price':config.output_price,
+        'pricing_basis':config.pricing_basis,'context_bytes':config.context_bytes,'rag_enabled':config.rag_enabled,
+        'candidate_review_enabled':True,'transport_retries':config.transport_retries,
+        'protocol_retries':config.protocol_retries,'repeated_action_limit':config.repeated_action_limit}
+    # The raw option dictionary is part of durable development-session identity.
+    # Preserve the baseline dictionary exactly while this strategy is disabled.
+    if config.decision_evidence_selection:run_options['decision_evidence_selection']=True
     result=DevelopmentRunner(workspace,provider,ledger,budget,a.output,environment,backend,max_iterations=a.max_iterations,
-        run_options={'max_output':config.max_output,'input_price':config.input_price,'output_price':config.output_price,
-            'pricing_basis':config.pricing_basis,'context_bytes':config.context_bytes,'rag_enabled':config.rag_enabled,
-            'candidate_review_enabled':True,'transport_retries':config.transport_retries,
-            'protocol_retries':config.protocol_retries,'repeated_action_limit':config.repeated_action_limit}).run()
+        run_options=run_options).run()
     print(json.dumps({'status':result['status'],'formal_score':False}));return 0 if result['status']=='verified_success' else 1
 
 

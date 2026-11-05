@@ -323,7 +323,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         max_output=4096, max_attempts=120, rag_enabled=True, code_commit='unknown',
         candidate_review_enabled=False,context_bytes=120000,transport_retries=5,repeated_action_limit=8,
         protocol_retries=8,resume=False,development_context=None,source_state=None,repair_guards_enabled=False,
-        direct_delivery=False):
+        direct_delivery=False,decision_evidence_selection=False):
     if direct_delivery:
         candidate_review_enabled=repair_guards_enabled=False
     if (development_context is not None or source_state is not None) and workspace.development is not True:
@@ -469,11 +469,16 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         'metadata_sha256':digest(json_bytes(workspace.metadata)),'manifest_sha256':workspace.manifest_sha256,'repair_guards_enabled':repair_guards_enabled,
         'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-knowledge.2',
         'knowledge_sha256':retriever._digest,'context_schema_version':2}
+    from .decision_evidence_selection import VERSION as DECISION_SELECTION_VERSION
+    if decision_evidence_selection:
+        checkpoint_identity.update(decision_evidence_selection=True,
+            decision_selection_version=DECISION_SELECTION_VERSION,decision_context_bytes=context_bytes)
     if resume and checkpoint_path.exists():
         try:
             saved=strict_json(checkpoint_path.read_text(encoding='utf-8'))
             audit=strict_json(no_links(output/'history.json').read_text(encoding='utf-8'))
-            if (any(saved.get(k)!=v for k,v in checkpoint_identity.items())
+            if (bool(saved.get('decision_evidence_selection',False))!=bool(decision_evidence_selection)
+                    or any(saved.get(k)!=v for k,v in checkpoint_identity.items())
                     or saved['candidate_sha256']!=tools.candidate()['candidate_sha256']
                     or digest(json_bytes(audit))!=saved['history_sha256']
                     or digest(json_bytes(saved['state']))!=saved['state_sha256']):
@@ -523,6 +528,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             'repeated_action_limit':repeated_action_limit},
         'validation_mode': 'development_external_feedback' if development_context is not None else 'formal_no_build',
         'build_feedback_available': development_context is not None, 'recovery': recovery})
+    if decision_evidence_selection:
+        logger.event(event='decision_selection_configuration',enabled=True,strategy_version=DECISION_SELECTION_VERSION)
 
     def review_packet():
         audit=coverage.audit(tools)
@@ -778,6 +785,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 status['phase_guidance']+=' Repeated evidence did not advance: inspect a full relevant definition or a different discriminator, revise the hypothesis, or finish honestly.'
             # This status is request-local; native call/output groups never change.
             model_history=history
+            selection_trials=[]
             is_review=repair_guards_enabled and pending_review is not None
             request_prompt=review_prompt(provider.mode,specs()) if is_review else prompt
             allowed_tools=['review_candidate'] if is_review else ['finish'] if closing_delivery else None
@@ -797,7 +805,14 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             cost_preview=ledger.preview(provider.capabilities.provider,stage,len(body),max_output,input_price,output_price,pricing_basis)
             if not is_review and (context.active or len(body)>context_bytes or context_preview['code'] or cost_preview['code']):
                 for fraction,recent in ((1,2),(.6,1),(.3,0)):
-                    model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent,patch_history=hypotheses.patch_history())
+                    selection_options={}
+                    if decision_evidence_selection:
+                        selection_options={'decision_evidence_selection':True,'decision_state':{
+                            'hypotheses':list(hypotheses.items.values()),'evidence':inquiry.evidence,
+                            'issues':inquiry.issues,'focus':inquiry.focus}}
+                    model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent,
+                        patch_history=hypotheses.patch_history(),**selection_options)
+                    if decision_evidence_selection:selection_trials.append(deepcopy(context_stats['decision_selection']))
                     body=_prepare_with_budget_guidance(provider,prompt,model_history,status,max_output,case_budget,
                         allowed_tools,cost_preview=monetary_preview)
                     if (not case_budget.preview(len(body),max_output)['code'] and
@@ -833,6 +848,10 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 'reservation_basis': 'request_utf8_bytes_plus_512_and_max_output',
                 'required_token_limit_for_request': budget['charged_tokens'] + preview['reserved_tokens']}
             requests.append(metrics)
+            if decision_evidence_selection:
+                metrics['decision_selection']={'enabled':True,'strategy_version':DECISION_SELECTION_VERSION,
+                    'projection_trials':selection_trials,'actual_request_body_bytes':len(body),
+                    'projected':bool(selection_trials),'sent_is_correctly_used':False}
             if finish_capacity is not None:metrics['finish_capacity']=finish_capacity
             logger.event(event='request_preflight', request_body=json.loads(body), **metrics)
             if code:
@@ -1033,6 +1052,10 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         'case_budget': case_budget.summary(), 'http_attempts': attempts, 'target_validation': 'not_run',
         'build_feedback_available': development_context is not None, 'elapsed_seconds': round(time.monotonic() - started, 3)}
     report['candidate_review_enabled'] = candidate_review_enabled
+    if decision_evidence_selection:
+        report['decision_evidence_selection']={'enabled':True,'strategy_version':DECISION_SELECTION_VERSION}
+        logger.save('decision-selection.json',{'enabled':True,'strategy_version':DECISION_SELECTION_VERSION,
+            'requests':[{'attempt':r['attempt'],'sent':r['sent'],**r['decision_selection']} for r in requests]})
     report['delivery_profile']='reference_direct_delivery' if direct_delivery else 'evidence_guarded_review'
     report['repair_handoff']=make_handoff(report)
     from .development_session import generation_state
