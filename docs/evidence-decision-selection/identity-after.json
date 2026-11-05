@@ -1,0 +1,75 @@
+{
+  "implementation_commit": "c990531532a3c3ad68ee278268fab1bb164bd1f8",
+  "worktree": "D:\\竞赛\\build-bench\\tmp\\evidence-decision-selection",
+  "branch": "feature/evidence-decision-selection",
+  "main_head": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "main_status": "?? docs/evident-buildbench/platform-rounds-round3-local-complete-20261022T074735Z.json\n?? docs/evident-buildbench/platform-rounds-round3-local-complete-20261022T074735Z.md",
+  "readonly_reference_head": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "readonly_reference_status": "",
+  "frozen_control_branch": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "frozen_artifacts": [
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\source-snapshot.zip",
+      "sha256": "0115c94163970836aecfc247d1752035360ae5819803ff711fe6dae1d7e8af59",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\agent-current-worktree-0.5.9.zip",
+      "sha256": "14063ef0e4742cda0ce7eac83f03ebb65171f8e8bb290008094a3cda4826feee",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\source-files.json",
+      "sha256": "955610d8765b06cb57908352eb9ce16d7990f8eec47b0f755277cd4bcf73df73",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\worktree.diff.patch",
+      "sha256": "b8e12973e185b8822630a125bd09d82af493fe556be778de7d3d2f170cc1203e",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\git-status.txt",
+      "sha256": "5d8e6836a506f6e60976254906b67142e7876261c4a94208a22ebd878f61dc07",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\ignored-paths.txt",
+      "sha256": "9842c42f7fc52e6fff993906c1be758ac5a70b954581611853225bf2a9fa3daf",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\freeze-manifest.json",
+      "sha256": "40d03fe2f82dfd37154dc2f17c27a21a961a25cb3a7a330adc940cbf9b38d749",
+      "unchanged": true
+    }
+  ],
+  "main_untracked_reports": [
+    {
+      "path": "D:\\竞赛\\build-bench\\buildbench-team\\docs\\evident-buildbench\\platform-rounds-round3-local-complete-20261022T074735Z.json",
+      "sha256": "573ab78ee5bbf565658d484f98735bea804167e8667a1803d3b76b902a933b3b",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\buildbench-team\\docs\\evident-buildbench\\platform-rounds-round3-local-complete-20261022T074735Z.md",
+      "sha256": "eca2a540a23bb07e257b448a477f3b16aaea1a953344bd30338cd839c0eeb7e0",
+      "unchanged": true
+    }
+  ],
+  "code_file_sha256": {
+    "agent/src/decision_evidence_selection.py": "0ba46bf06695f97116d45d2161fbd24a24db2f0191071106a84549a49afcc81d",
+    "agent/src/direct_controller.py": "e224036baa39fd30bb0bd8fe26141eb27b254c46913e8f4a1bf04bb7efb57102",
+    "agent/src/evidence_context.py": "2cc237b995473dfcc38371c2dfeea3ac8614d6e995d590463ffb0ee29bf0c195",
+    "agent/src/main.py": "9c171fbabddd097bf55ca05a78476dc3abad87b0aa6cf4ccb17a37e4eb1babb2",
+    "agent/src/runtime_config.py": "331784ea1ccd0cd4772dfa69643a8cc7201e1afa11cd98b20e75a47a06e2eb76",
+    "agent/src/tests/test_decision_evidence_selection.py": "4172012525722f2d032e7961633dceb027f4199f3bda8ddb8d74b67bdb22e0a3",
+    "agent/src/tests/test_decision_selection_boundaries.py": "ec5de6c2a64b3d4b97e82c176f08e28583330357e701d7da05e77564b4866b74",
+    "agent/src/tests/test_decision_selection_config.py": "a8096d782dce73f8097814c103ed922381b16d8f526e5b322ebc9b39c024d160",
+    "agent/src/tests/test_decision_selection_controller.py": "b95cee24d78ab7ccc70202de649eb95a954afc5cbcc2637bebfcad96efe8d2df",
+    "agent/src/tests/test_decision_selection_development_cli.py": "1441c7d83e3c06af7fc59bf9abcc5628e0bdedd542a4737735bbb7e2a2c00aac",
+    "tools/development_runner.py": "4ecfb515d8db97900bfd5abb0cb5b81553e61b79611e7ea1318c65f8e8666b2d",
+    "tools/offline_decision_comparison.py": "1a2d63f3889ea54e2228efcf6c87881515ad89ab23eb6287c52966b45e389a68",
+    "tools/run_decision_selection_checks.py": "dfef86b5bdee9c833e60ec5fa0460ee3c207c1be750885d9a8b31a6cd7cee982"
+  },
+  "historical_archive_sha256": "c3f791d3d0657375ec6f73b784ff9e8073ec2e88f9e22d2973f6d0e3c9626513"
+}

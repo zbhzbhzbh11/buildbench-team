@@ -1,0 +1,50 @@
+{
+  "baseline_commit": "1d135d8c6f0187eee3aa26b5caaf28dc9715235b",
+  "frozen_control_commit": "37c306b11f87071e0bafb63a1b6ec446865cbdb9",
+  "frozen_artifacts": [
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\source-snapshot.zip",
+      "sha256": "0115c94163970836aecfc247d1752035360ae5819803ff711fe6dae1d7e8af59",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\agent-current-worktree-0.5.9.zip",
+      "sha256": "14063ef0e4742cda0ce7eac83f03ebb65171f8e8bb290008094a3cda4826feee",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\source-files.json",
+      "sha256": "955610d8765b06cb57908352eb9ce16d7990f8eec47b0f755277cd4bcf73df73",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\worktree.diff.patch",
+      "sha256": "b8e12973e185b8822630a125bd09d82af493fe556be778de7d3d2f170cc1203e",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\git-status.txt",
+      "sha256": "5d8e6836a506f6e60976254906b67142e7876261c4a94208a22ebd878f61dc07",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\ignored-paths.txt",
+      "sha256": "9842c42f7fc52e6fff993906c1be758ac5a70b954581611853225bf2a9fa3daf",
+      "matches_manifest": true
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\测试结果\\generic059-pre-evidence-controller-baseline-20261103\\freeze\\freeze-manifest.json",
+      "sha256": "40d03fe2f82dfd37154dc2f17c27a21a961a25cb3a7a330adc940cbf9b38d749"
+    }
+  ],
+  "main_untracked_reports": [
+    {
+      "path": "D:\\竞赛\\build-bench\\buildbench-team\\docs\\evident-buildbench\\platform-rounds-round3-local-complete-20261022T074735Z.json",
+      "sha256": "573ab78ee5bbf565658d484f98735bea804167e8667a1803d3b76b902a933b3b"
+    },
+    {
+      "path": "D:\\竞赛\\build-bench\\buildbench-team\\docs\\evident-buildbench\\platform-rounds-round3-local-complete-20261022T074735Z.md",
+      "sha256": "eca2a540a23bb07e257b448a477f3b16aaea1a953344bd30338cd839c0eeb7e0"
+    }
+  ]
+}
