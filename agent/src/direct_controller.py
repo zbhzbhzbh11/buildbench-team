@@ -809,7 +809,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     if decision_evidence_selection:
                         selection_options={'decision_evidence_selection':True,'decision_state':{
                             'hypotheses':list(hypotheses.items.values()),'evidence':inquiry.evidence,
-                            'issues':inquiry.issues,'focus':inquiry.focus}}
+                            'issues':inquiry.issues,'focus':inquiry.focus,'probe_history':inquiry.probe_history}}
                     model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent,
                         patch_history=hypotheses.patch_history(),**selection_options)
                     if decision_evidence_selection:selection_trials.append(deepcopy(context_stats['decision_selection']))

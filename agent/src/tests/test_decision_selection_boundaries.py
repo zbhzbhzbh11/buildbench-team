@@ -65,12 +65,16 @@ class DecisionSelectionBoundaryTests(unittest.TestCase):
         return inquiry.observe('read_file', {}, receipt, probe)['evidence_ids'][0]
 
     def hypothesis(self, ledger, supports, counters=(), status='investigating', claim='Uncertain fixture explanation.'):
+        if ledger.inquiry.focus is None:
+            issue=ledger.inquiry.open('Current boundary fixture question')['issue_id']
+            ledger.inquiry.update(issue,status='evidence_needed',explanation='Inspect the fixture evidence',
+                                  evidence_ids=list(supports)+list(counters))
         return ledger.record(claim=claim, status=status, explanation='A model judgment, never a fact.',
                              support_ids=list(supports), counter_ids=list(counters))
 
     def project(self, context, inquiry, ledger, limit=8000, recent=0, **kwargs):
         state = {'hypotheses': list(ledger.items.values()), 'evidence': inquiry.evidence,
-                 'issues': inquiry.issues, 'focus': inquiry.focus}
+                 'issues': inquiry.issues, 'focus': inquiry.focus,'probe_history':inquiry.probe_history}
         history, visible, stats = context.project(limit, recent, decision_evidence_selection=True,
                                                   decision_state=state, **kwargs)
         self.assertLessEqual(len(json_bytes(history)), limit)
@@ -101,7 +105,10 @@ class DecisionSelectionBoundaryTests(unittest.TestCase):
                 self.hypothesis(ledger, [latest_id], status='supported', claim='Latest unrelated explanation.')
                 inquiry.focus = active
                 _, data, _, stats = self.project(context, inquiry, ledger, 3500)
-                self.assertEqual(data['source_evidence'][0]['path'], 'input/focus.c')
+                # A single shared supporting/counter reference keeps the focus
+                # rank, but v2 conservatively falls back when no joint raw basis
+                # can be prioritized. It must still remain actually visible.
+                self.assertIn('input/focus.c',[r['path'] for r in data['source_evidence']])
                 self.assertEqual(stats['decision_selection']['focus_hypotheses'][0]['id'], current['id'])
 
     def test_hidden_reference_regains_permission_only_after_exact_raw_is_projected(self):

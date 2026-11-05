@@ -10,7 +10,8 @@ from itertools import zip_longest
 from .common import digest
 from .inquiry_state import covers
 
-VERSION = 'decision-evidence.1'
+VERSION = 'decision-evidence.2'
+FOCUS_LIMIT = 4
 
 
 def raw_log_hashes(items):
@@ -45,49 +46,100 @@ class DecisionSelection:
         self.sources = sources
         self.logs = logs
         self.log_sha256 = log_sha256
+        self.active_ids = set()
+        self.hypotheses_total = 0
+        self.omitted_hypothesis_details = []
         evidence = state.get('evidence', {})
         hypotheses = state.get('hypotheses', [])
+        self.hypotheses_total = len(hypotheses)
         if not hypotheses:
             self.fallback = 'no_hypotheses'
             return
         focus = state.get('focus')
-        focused_ids = set(state.get('issues', {}).get(focus, {}).get('evidence_ids', []))
-        paths = set(state.get('paths', []))
+        issue = state.get('issues', {}).get(focus) if focus else None
+        issue_ids = set(issue.get('evidence_ids', [])) if isinstance(issue, dict) else set()
+        probes = state.get('probe_history', [])
+        explicit_ids, inherited_ids, unknown_origin_ids = set(), set(), set()
+        if isinstance(issue, dict):
+            for probe in probes:
+                if probe.get('issue_id') != focus:
+                    continue
+                if probe.get('association') == 'explicit':
+                    explicit_ids.update(probe.get('evidence_ids', []))
+                elif probe.get('association') == 'inherited_focus':
+                    inherited_ids.update(probe.get('evidence_ids', []))
+            if not probes:
+                # Legacy membership records did not preserve whether a probe
+                # explicitly named this issue or merely inherited its focus.
+                unknown_origin_ids = {eid for eid, ref in evidence.items()
+                                      if focus in ref.get('issue_ids', [])}
+        modified_paths = set(state.get('modified_paths', []))
 
-        def rank(row):
+        def association(row):
             ids = row.get('support_ids', []) + row.get('counter_ids', [])
-            if any(i in focused_ids or focus and focus in evidence.get(i, {}).get('issue_ids', []) for i in ids):
-                return 0
-            if any(evidence.get(i, {}).get('path') in paths for i in ids):
-                return 1
-            return 2
+            if issue_ids.intersection(ids):
+                return 0, 'explicit_issue', 'current_issue_evidence_ids'
+            if explicit_ids.intersection(ids):
+                return 0, 'explicit_issue', 'explicit_probe'
+            if inherited_ids.intersection(ids):
+                return 1, 'inherited_focus', 'inherited_probe'
+            if unknown_origin_ids.intersection(ids):
+                return 1, 'controller_rule', 'evidence_issue_membership_unknown_origin'
+            if any(evidence.get(eid, {}).get('path') in modified_paths for eid in ids):
+                return 2, 'modified_path_overlap', 'current_candidate_modified_paths'
+            return None, 'controller_rule', 'no_active_association'
 
-        queues = []
-        for row in sorted(hypotheses, key=rank):  # Stable: never rank model confidence or recency.
-            association = ('inherited_focus' if rank(row) == 0 else
-                           'path_overlap' if rank(row) == 1 else 'controller_rule_stable_order')
-            self.focus.append({'id': row['id'], 'association': association,
-                               'priority': rank(row),
-                               'judgment': 'model_reported_not_proof', 'gaps': deepcopy(row.get('gaps', []))})
-            queue = []
-            for support, counter in zip_longest(row.get('support_ids', []), row.get('counter_ids', [])):
-                for role, eid in [('support', support), ('counter', counter)]:
-                    if eid:
-                        queue.append((eid, role, row['id']))
-            queues.append(queue)
+        associated = [(row, association(row)) for row in hypotheses]
+        best = min((meta[0] for _, meta in associated if meta[0] is not None), default=None)
+        # Only the best available association tier receives priority. Input
+        # order breaks ties deterministically; status/revision/recency do not.
+        selected, excluded = [], []
+        for row, meta in associated:
+            priority, origin, source = meta
+            if best is not None and priority == best and len(selected) < FOCUS_LIMIT:
+                selected.append(row)
+                self.active_ids.add(row['id'])
+                self.focus.append({'id': row['id'], 'association': origin, 'association_source': source,
+                    'priority': priority, 'judgment': 'model_reported_not_proof',
+                    'gaps': deepcopy(row.get('gaps', []))})
+            else:
+                excluded.append(row)
+                self.omitted_hypothesis_details.append({'id': row['id'], 'association': origin,
+                    'association_source': source, 'priority': priority,
+                    'reason': ('no_active_association' if priority is None else
+                               'focus_limit' if priority == best else 'lower_association_tier')})
+        if not selected:
+            self.fallback = 'no_active_association'
+
+        turns = []
+        # Keep active references ahead of excluded references in the audit while
+        # preserving support/counter and multi-hypothesis round-robin turns.
+        for rows in (selected, excluded):
+            queues = []
+            for row in rows:
+                queue = []
+                for support, counter in zip_longest(row.get('support_ids', []), row.get('counter_ids', [])):
+                    for role, eid in [('support', support), ('counter', counter)]:
+                        if eid:
+                            queue.append((eid, role, row['id']))
+                queues.append(queue)
+            turns.extend(zip_longest(*queues))
         by_id = {}
-        for turn in zip_longest(*queues):
+        for turn in turns:
             for item in turn:
                 if item is None:
                     continue
                 eid, role, hid = item
+                link = {'hypothesis': hid, 'role': role, 'association': 'explicit_reference',
+                        'focus_selected': hid in self.active_ids}
                 if eid in by_id:
-                    by_id[eid]['links'].append({'hypothesis': hid, 'role': role, 'association': 'explicit_reference'})
+                    by_id[eid]['links'].append(link)
+                    by_id[eid]['focus_selected'] |= hid in self.active_ids
                     continue
                 ref = deepcopy(evidence.get(eid, {'id': eid, 'kind': 'unknown'}))
                 record = {'id': eid, 'locator': {k: ref[k] for k in
                     ('kind', 'path', 'sha256', 'offset', 'end_offset', 'line') if k in ref},
-                    'links': [{'hypothesis': hid, 'role': role, 'association': 'explicit_reference'}],
+                    'links': [link], 'focus_selected': hid in self.active_ids,
                     'previously_visible': bool(ref.get('visible')), 'historical': bool(ref.get('stale')),
                     'text_sha256': ref.get('text_sha256'), 'raw_visibility': 'omitted',
                     'visibility': 'omitted', 'reason': 'budget_or_missing_raw', 'units': []}
@@ -110,10 +162,10 @@ class DecisionSelection:
                     record['reason'] = 'not_raw_source_or_log'
         # Large supporting ranges cannot consume all turns before a small
         # contrary observation has its first opportunity.
-        for turn in zip_longest(*(r['units'] for r in self.references)):
+        for turn in zip_longest(*(r['units'] for r in self.references if r['focus_selected'])):
             for key in turn:
                 if key is not None and key not in self.order:self.order.append(key)
-        if not self.order:
+        if selected and not self.order:
             self.fallback = 'no_available_raw_references'
 
     def marker(self):
@@ -151,5 +203,9 @@ class DecisionSelection:
     def audit(self, limit, used):
         return {'strategy_version': VERSION, 'enabled': True, 'input_history_budget': limit,
                 'actual_history_bytes': used, 'focus_hypotheses': self.focus,
+                'active_hypothesis_ids': [row['id'] for row in self.focus],
+                'hypotheses_total': self.hypotheses_total, 'focus_limit': FOCUS_LIMIT,
+                'omitted_hypotheses': len(self.omitted_hypothesis_details),
+                'omitted_hypothesis_details': deepcopy(self.omitted_hypothesis_details),
                 'references': deepcopy(self.references), 'fallback_reason': self.fallback,
                 'association_is_proof': False, 'sent_is_correctly_used': False}

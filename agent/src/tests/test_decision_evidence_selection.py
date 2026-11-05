@@ -11,16 +11,19 @@ from src.hypothesis_ledger import HypothesisLedger
 def fixture():
     inquiry = InquiryState(log_sha256='a' * 64)
     ledger = HypothesisLedger(inquiry)
+    issue = inquiry.open('Current evidence-selection fixture question')['issue_id']
     context = EvidenceContext({'failure_log_sha256': inquiry.log_sha256})
     ids = []
     for path, text in [('input/early.c', 'int supported = 1;\n'),
                        ('input/counter.c', 'int counterexample = 1;\n')]:
         ref = {'path': path, 'sha256': digest(text.encode()), 'offset': 0, 'content': text}
         context.observe('read_file', ref)
-        ids.append(inquiry.observe('read_file', {}, ref)['evidence_ids'][0])
+        ids.append(inquiry.observe('read_file', {}, ref,
+            {'issue_id':issue,'purpose':'Compare the actual source','association':'explicit'})['evidence_ids'][0])
     log = {'lines': [{'line': 99, 'text': 'error: missing symbol'}]}
     context.observe('search_log', log)
-    log_id = inquiry.observe('search_log', {}, log)['evidence_ids'][0]
+    log_id = inquiry.observe('search_log', {}, log,
+        {'issue_id':issue,'purpose':'Compare the actual diagnostic','association':'explicit'})['evidence_ids'][0]
     ledger.record(claim='An intentionally uncertain explanation', status='supported',
                   explanation='Model judgment, not fact.', support_ids=[ids[0], log_id],
                   counter_ids=[ids[1]], gaps=['Check the actual link condition.'])
@@ -33,7 +36,8 @@ def fixture():
 
 def state(inquiry, ledger):
     return {'hypotheses': list(ledger.items.values()), 'evidence': deepcopy(inquiry.evidence),
-            'issues': deepcopy(inquiry.issues), 'focus': inquiry.focus}
+            'issues': deepcopy(inquiry.issues), 'focus': inquiry.focus,
+            'probe_history': deepcopy(inquiry.probe_history)}
 
 
 class DecisionSelectionTests(unittest.TestCase):
