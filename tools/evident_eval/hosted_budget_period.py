@@ -235,7 +235,15 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
     c.need(period.get('legacy_record_count') == len(gate.legacy_ids)
         and period.get('legacy_unresolved_count') == len(gate.legacy_holds),
         'incremental_legacy_opening_counts_changed')
-    authority = load_factory().open_for_runner(config, authorization, request_gate=gate)
+    if 'tariff_renewal' in authorization:
+        from .hosted_round_driver import _load
+        from .hosted_tariff_renewal import TariffRenewal
+
+        tariff = TariffRenewal(config, authorization, period)
+        successor_factory = _load(tariff.gateway_ref, roots, '_frozen_renewed_joint_budget_')
+        authority = successor_factory.open_for_runner(config, authorization, request_gate=gate, tariff_policy=tariff)
+    else:
+        authority = load_factory().open_for_runner(config, authorization, request_gate=gate)
     c.need(getattr(authority,'request_gate',None) is gate and authority.binding == binding
         and authority.simulation is False, 'incremental_authority_gateway_not_bound')
     return authority
