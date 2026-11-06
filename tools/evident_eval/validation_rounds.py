@@ -95,9 +95,18 @@ def _public_launch_evidence(config,auth):
         and production.get('zip_sha256')==agent['zip']['sha256'],'public200_production_entry_not_qualified')
     c.check_ref(factory,roots)
     funds=c.read(c.check_ref(config['provider_funding'],roots))
+    funding_limit = _money(budget.get('limit_cny'))
+    observed_cash = _money(funds.get('verified_available_cny'))
+    if budget.get('period_id'):
+        from .hosted_budget_period import AGGREGATE, BINDING_SCHEMA
+        binding = funds.get('joint_authority', {})
+        funding_ok = (binding.get('schema') == BINDING_SCHEMA and binding.get('period_id') == budget['period_id']
+            and bool(budget.get('period_authorization')) and observed_cash > 0 and funding_limit <= AGGREGATE)
+    else:
+        funding_ok = observed_cash >= funding_limit
     c.need(funds.get('schema')=='buildbench-public200-funding-v1' and funds.get('experiment_id')==config['experiment_id']
         and funds.get('model')==model and funds.get('price_window')=='verified_offpeak'
-        and _money(funds.get('verified_available_cny'))>=_money(budget.get('limit_cny'))==_money(auth.get('budget_cny'))>0,
+        and funding_ok and funding_limit==_money(auth.get('budget_cny'))>0,
         'public200_new_funding_and_offpeak_scope_required')
     website=c.read(c.check_ref(config['website_access'],roots))
     ids=[row['case_id'] for row in config['cases']]

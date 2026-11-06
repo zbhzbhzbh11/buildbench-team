@@ -266,30 +266,39 @@ def create_runtime(config, authorization):
     roots = config['allowed_roots']
     section = config['hosted_rounds']
     release = c.read(c.check_ref(section['release_handoff'], roots))
+    release_budget = release.get('budget', {})
     agent = config['agent']
     c.need(release.get('schema') == 'buildbench-evidence-061-handoff-v1' and release.get('ready_for_runner') is True
         and release.get('commit') == agent['source_commit'] and release.get('version') == agent['version']
         and release.get('entrypoint') == agent['entrypoint']
         and release.get('official_zip', {}).get('sha256') == agent['zip']['sha256']
         and release.get('joint_delivery_projection') is True and release.get('decision_evidence_selection') is False
-        and release.get('budget', {}).get('owner') == 'runner'
-        and release.get('budget', {}).get('dispatch_enabled') is True
-        and release.get('budget', {}).get('handoff_complete') is True,
+        and release_budget.get('dispatch_enabled') is True
+        and release_budget.get('handoff_complete') is True,
         'hosted_final_candidate_and_budget_handoff_required')
     funding = c.read(c.check_ref(config['provider_funding'], roots))
     binding = funding.get('joint_authority', {})
-    opening = sum((_money(binding.get(key)) for key in ('small_regression_settled_cny',
-        'small_regression_unknown_reserved_cny', 'small_regression_in_flight_reserved_cny')), start=_money(0))
-    c.need(binding.get('aggregate_limit_cny') == 120 and binding.get('small_regression_limit_cny') == 5
-        and binding.get('small_regression_closed') is True and binding.get('offpeak_every_request') is True
-        and binding.get('runner_experiment_id') == config['experiment_id']
-        and binding.get('authority_id') == release['budget']['authority_id']
-        and _money(120) - opening >= _money(binding.get('runner_available_cny')) >= _money(config['budget']['limit_cny']) > 0
-        and _money(binding.get('legacy_available_cny')) >= _money(config['budget']['limit_cny']),
-        'hosted_joint_budget_handoff_required')
-    module = _load(section['joint_authority_factory'], roots, '_frozen_joint_budget_')
-    authority = module.open_for_runner(copy.deepcopy(config), copy.deepcopy(authorization))
-    c.need(authority.binding == binding and authority.simulation is False, 'hosted_joint_budget_binding_changed')
+
+    def load_factory():
+        return _load(section['joint_authority_factory'], roots, '_frozen_joint_budget_')
+
+    if config['budget'].get('period_id'):
+        from tools.evident_eval.hosted_budget_period import bind_incremental_gateway
+        authority = bind_incremental_gateway(copy.deepcopy(config), copy.deepcopy(authorization),
+            release_budget, binding, load_factory)
+    else:
+        opening = sum((_money(binding.get(key)) for key in ('small_regression_settled_cny',
+            'small_regression_unknown_reserved_cny', 'small_regression_in_flight_reserved_cny')), start=_money(0))
+        c.need(release_budget.get('owner') == 'runner'
+            and binding.get('aggregate_limit_cny') == 120 and binding.get('small_regression_limit_cny') == 5
+            and binding.get('small_regression_closed') is True and binding.get('offpeak_every_request') is True
+            and binding.get('runner_experiment_id') == config['experiment_id']
+            and binding.get('authority_id') == release_budget['authority_id']
+            and _money(120) - opening >= _money(binding.get('runner_available_cny')) >= _money(config['budget']['limit_cny']) > 0
+            and _money(binding.get('legacy_available_cny')) >= _money(config['budget']['limit_cny']),
+            'hosted_joint_budget_handoff_required')
+        authority = load_factory().open_for_runner(copy.deepcopy(config), copy.deepcopy(authorization))
+        c.need(authority.binding == binding and authority.simulation is False, 'hosted_joint_budget_binding_changed')
     native = load_archived_native(section['native_module'], roots)
     executor = LinuxHostedExecutor(config, authority)
     directory = c.plain(section['batch_root'])

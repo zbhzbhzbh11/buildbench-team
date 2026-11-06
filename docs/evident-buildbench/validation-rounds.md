@@ -127,4 +127,14 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_BATCH --author
 
 生产工厂需要发布方完成权威账本交接。`hosted_rounds.joint_authority_factory` 固定共同预算适配器的代码，`open_for_runner(config, authorization)` 返回相同 authority ID 的权威客户端。它提供 `admit(case_id)`、`session(stage_request)` 和 `request_states(stage_request)`。会话只给子进程回环网关和私有阶段令牌。会话绑定 Case、轮次、任务 ID 和完整请求 SHA。网关在每次上游发送前，按共同账本锁核验已结算、未知和在途预留、谷时、余额及仍有效的旧项目累计额度。Runner 读取权威状态，并保留任何未结算的阶段意向。旧单实验代理不满足此接口。
 
+### 新增 120 元预算期
+
+只有显式设置 `budget.period_id` 的新实验走增量准入。发布方在同一 authority ID 和原生锁下发布 `budget.period_authorization`，其规范化 schema 为 `buildbench-joint-incremental-budget-period-v1`。它绑定旧账本的冻结快照、当时的记录与未决条数、旧外部支出、精确账户、总上限 120 元及小回归子限额 5 元。发布方同时固定 `buildbench-joint-incremental-release-close-v1` 小回归结账快照。接续逐笔核对其身份及金额，保留未决或核对其后续结算。既有 200 元累计限额及快照用于历史核对。当前期只加总归属同一 `period_id` 的小回归与 Runner 已结算、未知和在途预留。历史请求结算仍按冻结的旧请求 ID 归类。
+
+发布方的原子移交记录要绑定同一期、同一锁及 `runner200` 所有者。移交所签的 successor 授权是独立 SHA 固定的文件，绑定模型、ZIP 和新实验身份。Runner 启动授权还要引用其原始 SHA，并按已有流程绑定完整实验配置。此结构使发布方移交和完整配置冻结可以依次进行。Funding 证据中的 `joint_authority` 使用 `buildbench-hosted-incremental-budget-binding-v1`，固定这两份预算授权和同一锁。启动时确认已有正的真实余额，实际每次请求再核验它能覆盖下一次预留。
+
+新版网关由 `open_for_runner(config, authorization, request_gate=gate)` 构造，并在持有同一权威事务锁时通过 `gate.dispatch(...)` 发送。权威客户端负责持久化、结算和恢复，Runner 提供校验。事务要返回 `buildbench-joint-incremental-budget-snapshot-v1`，包含移交身份和本期请求。已结算账目用实际费用，保留状态使用预留费用。认证账户快照区分可用现金和未反映的资金责任，挂账包含同账户旧期未决。网关对实际报文执行 1,048,576 输入及 16,000 输出 Token 上限，并提交该上界及实际报文 SHA。新请求先核对精确 DeepSeek 模型、谷价、余额与授权时段，再持久化预留与发送意向。最后一次时间检查在 transport 调用之前。已有请求只通过权威回执恢复。Runner 存在未知发送意向时先对账，新的请求序号也会等待。
+
+发布方仍负责写入权威账本及移交文件。旧冻结的网关未提供上述增量事务入口。Smoke、小回归和实际网关接线全部通过后才启用。
+
 官网采用已授权浏览器操作。先用团队认证的当前任务列表对账，再为固定 ZIP 创建一次任务。通过 `website_browser_ingest` 校验原始任务、包 SHA、逐例结果和日志，向文件适配器发布原始证据关联的回执。上传回执未知时先按包 SHA、套件及 Case 集合查历史。槽位观察必须在每次实际创建之前重新核对。
