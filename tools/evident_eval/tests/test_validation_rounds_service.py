@@ -47,6 +47,23 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(value['feedback']['task_id'],'website-task');self.assertEqual(value['feedback']['stage_task_id'],'runner-stage')
         binding=value['official_binding'];ref=binding['receipt'];self.assertTrue(pathlib.Path(ref['path']).is_file())
         receipt=c.read(ref['path']);self.assertEqual(receipt['task_id'],'website-task');self.assertEqual(receipt['bundle_sha256'],request['bundle_sha256'])
+
+    def test_core_rejects_a_different_raw_case_status_under_same_official_task(self):
+        from tools.evident_eval import case_batch
+        from tools.evident_eval.source import save
+        cfg=config(self.root,mode='official');transport=SimulatedTransport();adapter=self.adapter(cfg,transport)
+        runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True)
+        request=self.request(cfg);transport.receipt=self.success(request)
+        result=runtime.perform_validation(request,self.root/'stage')
+        binding=result['official_binding'];proof=c.read(binding['receipt']['path'])
+        raw=c.read(proof['raw_receipt']['path']);raw['cases'][0]['status']='failed'
+        raw_path=self.root/'other-raw.json';save(raw_path,raw)
+        proof['raw_receipt']=case_batch.ref(raw_path)
+        proof_path=self.root/'other-proof.json';save(proof_path,proof)
+        binding['receipt']=case_batch.ref(proof_path)
+        with self.assertRaisesRegex(ValueError,'official_case_status'):
+            batch.checked_feedback(request,result['feedback'],binding)
     def test_local_backend_interface_runs_without_official_adapter(self):
         cfg=config(self.root,mode='local',goal='local_estimate');backend=Backend(self.root/'backend');runtime=service.ServiceRuntime(cfg,backend=backend,simulation=True)
         batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
@@ -161,19 +178,37 @@ class ServiceTests(unittest.TestCase):
                 inner.calls.append(intent);task='shared-website-task'
                 inner.receipt={'task_id':task,'status':'succeeded','cases':[{'case_id':row['case_id'],'status':'succeeded','artifact_evidence':{'verified':True,'task_id':task,'candidate_sha256':row['candidate_sha256']}} for row in intent['candidates']]}
                 return inner.receipt
-        cfg=config(self.root,n=2,mode='official');common=self.root/'group-fixture.tar';common.write_bytes(b'isolated shared group fixture')
-        common_ref=dict(path=str(common),bytes=common.stat().st_size,sha256=c.sha(common))
+        cfg=config(self.root,n=2,mode='official');cfg['official_submission']='operator_batch'
         class SharedBundleBackend(Backend):
             def _record(inner,request,result,kind):
-                if kind=='agent':result['candidate']['bundle']=copy.deepcopy(common_ref)
+                if kind=='agent':
+                    source=self.root/request['case_id'];source.mkdir()
+                    dsc=source/'fixture.dsc';dsc.write_bytes(b'fixture only')
+                    result['candidate']['delivery']=dict(status='verified',dsc=str(dsc),dsc_sha256=c.sha(dsc),source_files=[])
                 return super()._record(request,result,kind)
         backend=SharedBundleBackend(self.root/'backend');transport=Website();adapter=self.adapter(cfg,transport);adapter.contract['supported_cases']=['case-00','case-01']
         runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=adapter,simulation=True);batch=RoundBatch.create(self.root/'batch',cfg,simulation=True)
-        batch.run(runtime,passes=1)
+        batch.run(runtime)
+        group=self.root/'group.zip';batch.make_official_bundle(['case-00','case-01'],group,suite_id='fixture')
+        plan=batch.plan_official_group(group)
         requests=[batch.request(batch.case(row['case_id']),'validation',route='official',attempt=1) for row in cfg['cases']]
         directories=[batch.folder(request['case_id'])/'tasks'/request['task_id'] for request in requests]
-        result=runtime.submit_batch(requests,directories)
+        self.assertEqual(len(transport.calls),0)
+        stop=batch.root/'STOP';stop.write_text('stop')
+        with self.assertRaisesRegex(ValueError,'STOP'):
+            batch.submit_official_group(runtime,group)
+        self.assertEqual(len(transport.calls),0)
+        stop.unlink()
+        from unittest.mock import patch
+        with patch.object(service,'save',side_effect=KeyboardInterrupt('before first member marker')):
+            with self.assertRaises(KeyboardInterrupt):batch.submit_official_group(runtime,group)
+        batch=RoundBatch(self.root/'batch');batch.run(runtime)
+        self.assertEqual(len(transport.calls),0)
+        with self.assertRaisesRegex(ValueError,'saved_official_group'):
+            batch.make_official_bundle(['case-01'],self.root/'other.zip',suite_id='fixture')
+        result=batch.submit_official_group(runtime,group)
         self.assertEqual(result['status'],'succeeded');self.assertEqual(len(transport.calls),1);self.assertEqual(len(transport.calls[0]['candidates']),2)
+        self.assertEqual(transport.calls[0]['intent_sha256'],plan['intent_sha256'])
         bindings=[c.read(path/'official-intent-binding.json') for path in directories]
         self.assertEqual(bindings[0]['intent_id'],bindings[1]['intent_id']);self.assertEqual(len(bindings[0]['group_candidates']),2)
         batch=RoundBatch(self.root/'batch');batch.run(runtime)
@@ -184,10 +219,10 @@ class ServiceTests(unittest.TestCase):
         runtime=service.ServiceRuntime(cfg,backend=Backend(self.root/'backend'),official_adapter=adapter,simulation=True)
         first=self.request(cfg);second=copy.deepcopy(first);second.update(case_id='case-01',task_id='runner-stage-2',candidate_sha256='d'*64);second['candidate']['tree_sha256']='d'*64
         requests=[first,second];directories=[self.root/'stage-1',self.root/'stage-2']
-        self.assertEqual(runtime.submit_batch(requests,directories)['status'],'slot_wait');self.assertEqual(len(transport.calls),0)
+        self.assertEqual(runtime._submit_batch(requests,directories)['status'],'slot_wait');self.assertEqual(len(transport.calls),0)
         adapter.contract['active_tasks']=0;transport.receipt={'task_id':'shared','status':'queued'}
         self.assertEqual(runtime.observe_validation(first,directories[0])['state'],'running');self.assertEqual(len(transport.calls),1);self.assertEqual(len(transport.calls[0]['candidates']),2)
         runtime.observe_validation(second,directories[1]);self.assertEqual(len(transport.calls),1)
         altered=copy.deepcopy(first);altered['task_id']='wrong-stage'
-        with self.assertRaises(ValueError):runtime.submit_batch([altered,second],directories)
+        with self.assertRaises(ValueError):runtime._submit_batch([altered,second],directories)
         self.assertEqual(len(transport.calls),1)

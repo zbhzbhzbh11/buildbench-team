@@ -12,8 +12,9 @@ import pathlib
 import re
 import uuid
 
+from .case_catalog import check_ref, plain
 from .platform_rounds import writer
-from .validation_feedback import normalize_feedback, validate_feedback
+from .validation_feedback import MAX_LOG_BYTES, normalize_feedback, validate_feedback
 
 
 def digest(value):
@@ -21,13 +22,40 @@ def digest(value):
 
 
 def _intent_identity(payload):
-    rows = [{key: row[key] for key in ('case_id', 'round', 'candidate_sha256', 'original_sha256')}
-            for row in payload['candidates']]
+    rows = []
+    for row in payload['candidates']:
+        identity = {key: row[key] for key in ('case_id', 'round', 'candidate_sha256', 'original_sha256')}
+        if 'attempt' in row:
+            identity['attempt'] = row['attempt']
+        rows.append(identity)
     return digest({key: value for key, value in payload.items() if key != 'candidates'} | {'candidates': rows})
+
+
+def group_payload(experiment_id, suite, simulation, candidates):
+    """Build the stable payload identity without touching the bundle files."""
+    rows = sorted(copy.deepcopy(list(candidates)), key=lambda row: row['case_id'])
+    rounds = {row.get('round') for row in rows}
+    bundles = {(row.get('bundle') or {}).get('sha256') for row in rows}
+    if (len(rounds) != 1 or len(bundles) != 1 or any(type(row.get('round')) is not int for row in rows)
+            or not rounds <= {1, 2, 3} or not re.fullmatch('[0-9a-f]{64}', next(iter(bundles)) or '')):
+        raise ValueError('official_batch_round_or_bundle_mismatch')
+    return dict(schema='buildbench-official-intent-v1', experiment_id=experiment_id,
+                suite=suite, simulation=simulation, candidates=rows,
+                round=next(iter(rounds)), bundle_sha256=next(iter(bundles)))
 
 
 def _read(path):
     return json.loads(pathlib.Path(path).read_text(encoding='utf-8-sig'))
+
+
+def _reference(path):
+    return dict(path=str(path), bytes=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def _feedback_request(intent, candidate, task):
+    request = {key: candidate[key] for key in ('case_id', 'round', 'candidate_sha256', 'original_sha256')}
+    return dict(request, experiment_id=intent['experiment_id'], task_id=task, route='official',
+                bundle_sha256=intent['bundle_sha256'])
 
 
 def _write(path, value):
@@ -59,7 +87,7 @@ class BrowserAssistedFileTransport:
         return self.observe(intent)
 
     def observe(self, intent):
-        path = self.receipt_root / (intent['intent_id'] + '.json')
+        path = plain(self.receipt_root / (intent['intent_id'] + '.json'))
         if not path.is_file():
             return {'status': 'external_browser_assistance_required'}
         receipt = _read(path)
@@ -69,10 +97,10 @@ class BrowserAssistedFileTransport:
 
     def fetch_log(self, receipt, destination):
         ref = receipt.get('log') or {}
-        path = pathlib.Path(ref.get('path', '')).resolve()
-        if not path.is_relative_to(self.receipt_root) or not path.is_file():
+        path = plain(ref.get('path', ''))
+        if not path.is_relative_to(self.receipt_root):
             raise ValueError('browser_log_outside_receipt_root')
-        if path.stat().st_size > 16 * 1024 * 1024:
+        if path.stat().st_size > MAX_LOG_BYTES:
             raise ValueError('browser_log_size_limit')
         data = path.read_bytes()
         if ref.get('sha256') != hashlib.sha256(data).hexdigest() or ref.get('bytes') != len(data):
@@ -107,32 +135,26 @@ class OfficialAdapter:
                for key in ('max_bundle_bytes', 'max_batch_size', 'max_active_tasks', 'active_tasks')):
             raise ValueError('official_known_limits_required')
         seen = set()
-        bundles = set()
-        rounds = set()
-        rows = copy.deepcopy(candidates)
-        for row in rows:
+        bundle_hashes = {}
+        for row in candidates:
             case = row.get('case_id')
             if case not in contract.get('supported_cases', []) or case in seen:
                 raise ValueError('unsupported_or_duplicate_official_case')
             seen.add(case)
-            rounds.add(row.get('round'))
             for key in ('candidate_sha256', 'original_sha256'):
                 if not re.fullmatch('[0-9a-f]{64}', row.get(key, '')):
                     raise ValueError('official_candidate_identity_required')
             ref = row.get('bundle') or {}
-            path = pathlib.Path(ref.get('path', ''))
-            if path.is_symlink() or not path.is_file() or path.stat().st_size > contract['max_bundle_bytes']:
+            path = plain(ref.get('path', ''))
+            if not path.is_file() or path.stat().st_size > contract['max_bundle_bytes']:
                 raise ValueError('official_bundle_size_or_path')
-            data = path.read_bytes()
-            if ref.get('bytes') != len(data) or ref.get('sha256') != hashlib.sha256(data).hexdigest():
-                raise ValueError('official_bundle_identity_changed')
-            bundles.add(ref['sha256'])
-        if len(bundles) != 1 or len(rounds) != 1 or not rounds <= {1, 2, 3}:
-            raise ValueError('official_batch_round_or_bundle_mismatch')
-        rows.sort(key=lambda row: row['case_id'])
-        return dict(schema='buildbench-official-intent-v1', experiment_id=contract['experiment_id'],
-                    suite=contract['suite'], simulation=self.simulation, candidates=rows,
-                    round=next(iter(rounds)), bundle_sha256=next(iter(bundles)))
+            try:
+                check_ref(ref, [path.parent], cache=bundle_hashes)
+            except ValueError as error:
+                raise ValueError('official_bundle_identity_changed') from error
+            if ref['bytes'] > contract['max_bundle_bytes']:
+                raise ValueError('official_bundle_size_or_path')
+        return group_payload(contract['experiment_id'], contract['suite'], self.simulation, candidates)
 
     def _authorize(self, payload, authorization):
         self._check_transport()
@@ -165,7 +187,7 @@ class OfficialAdapter:
             path = self.intent_path(identity)
             if path.exists():
                 previous = _read(path)
-                if previous['intent_id'] != identity:
+                if previous != intent:
                     raise ValueError('official_immutable_intent_conflict')
                 return self._observe(previous)
             active = self.contract['active_tasks']
@@ -181,6 +203,8 @@ class OfficialAdapter:
             _write(path, intent)  # Durable intent precedes the only submission call.
             try:
                 receipt = self.transport.submit(copy.deepcopy(intent))
+            except ValueError:
+                raise
             except Exception as error:
                 return self._record(intent, None, type(error).__name__)
             return self._record(intent, receipt)
@@ -193,6 +217,8 @@ class OfficialAdapter:
             raise ValueError('official_saved_intent_identity_changed')
         try:
             receipt = self.transport.observe(copy.deepcopy(intent))
+        except ValueError:
+            raise
         except Exception as error:
             return self._record(intent, None, type(error).__name__)
         return self._record(intent, receipt)
@@ -218,57 +244,122 @@ class OfficialAdapter:
 
     def _record(self, intent, receipt, error=None):
         state_path = self.root/'states'/(intent['intent_id'][:24]+'.json')
-        old = _read(state_path) if state_path.exists() else {}
-        if old and old.get('intent',{}).get('intent_id') != intent['intent_id']:
+        result = _read(state_path) if state_path.exists() else dict(
+            status='unknown', task_id=None, feedback=[], intent=intent)
+        if result['intent']['intent_id'] != intent['intent_id']:
             raise ValueError('official_state_short_path_collision')
-        if not receipt:
-            # Failed observation cannot erase a previously confirmed task or result.
-            result = old or dict(status='unknown', task_id=None, feedback=[], intent=intent)
-            if error:
-                result['observation_error'] = error
-            _write(state_path, result)
-            return result
-        receipt = copy.deepcopy(receipt)
-        for key in ('intent_id', 'intent_sha256', 'bundle_sha256', 'experiment_id'):
-            if key in receipt and receipt[key] != intent[key]:
-                raise ValueError('official_receipt_binding_mismatch:' + key)
-        task = receipt.get('task_id') or old.get('task_id')
-        if old.get('task_id') and task != old['task_id']:
-            raise ValueError('official_receipt_task_changed')
-        rows = receipt.get('cases', [])
+        refs = result.setdefault('case_receipt_refs', {})
+        observations = result.setdefault('case_observations', {})
+        # Old snapshots may lack per-case provenance. A fresh observation can
+        # rebuild it; a different task-level receipt cannot establish it.
+        current = {row['case_id']: row for row in result['feedback'] if row['case_id'] in refs}
         candidates = {row['case_id']: row for row in intent['candidates']}
-        feedback = []
-        seen = set()
-        for row in rows:
-            case = row.get('case_id')
-            if case not in candidates or case in seen or not task:
-                raise ValueError('official_receipt_case_or_task_mismatch')
-            seen.add(case)
-            candidate = candidates[case]
-            request = {key: candidate[key] for key in ('case_id', 'round', 'candidate_sha256', 'original_sha256')}
-            request.update(experiment_id=intent['experiment_id'], task_id=task, route='official', bundle_sha256=intent['bundle_sha256'])
-            raw = copy.deepcopy(row)
-            raw['raw_status'] = raw.get('raw_status', raw.get('status', receipt.get('status', 'unknown')))
-            if raw.get('log') or raw.get('log_completeness') or raw.get('has_log'):
-                log_root = self.root/'logs'/intent['intent_id'][:24]
-                log_root.mkdir(parents=True, exist_ok=True)
-                log_id=digest({'case':case,'receipt':receipt})
-                log_binding=dict(intent_id=intent['intent_id'],log_id=log_id,case_id=case)
-                metadata_path=log_root/(log_id[:24]+'.meta.json')
-                if metadata_path.exists() and _read(metadata_path)!=log_binding:
-                    raise ValueError('official_log_short_path_collision')
-                if not metadata_path.exists():_write(metadata_path,log_binding)
-                destination = log_root/(log_id[:24]+'.log')
-                metadata = self.transport.fetch_log(copy.deepcopy(row), destination) or {}
-                if not destination.is_file() or destination.is_symlink() or destination.stat().st_size > 16*1024*1024:
-                    raise ValueError('official_downloaded_log_invalid')
-                data = destination.read_bytes()
-                raw['log'] = dict(path=str(destination), bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), completeness=metadata.get('completeness', 'unknown'))
-            feedback.append(validate_feedback(request, normalize_feedback(request, raw), [self.root/'logs']))
-        # Preserve earlier per-case feedback when a later observation contains fewer cases.
-        current = {row['case_id']: row for row in old.get('feedback', [])}
-        current.update({row['case_id']: row for row in feedback})
-        result = dict(status=receipt.get('status', 'unknown'), task_id=task, feedback=list(current.values()), intent=intent, receipt=receipt)
+        if receipt:
+            receipt = copy.deepcopy(receipt)
+            for key in ('intent_id', 'intent_sha256', 'bundle_sha256', 'experiment_id'):
+                if key in receipt and receipt[key] != intent[key]:
+                    raise ValueError('official_receipt_binding_mismatch:' + key)
+            raw_task = receipt.get('task_id')
+            if result['task_id'] and raw_task and raw_task != result['task_id']:
+                raise ValueError('official_receipt_task_changed')
+            task = raw_task or result['task_id']
+            normalized = {}
+            for row in receipt.get('cases', []):
+                case = row.get('case_id')
+                if case not in candidates or case in normalized or not raw_task:
+                    raise ValueError('official_receipt_case_or_task_mismatch')
+                request = _feedback_request(intent, candidates[case], task)
+                normalized[case] = normalize_feedback(request, row)
+            ref = self._archive_receipt(intent, receipt, task)
+            result.update(status=receipt.get('status', 'unknown'), task_id=task, receipt=receipt, receipt_ref=ref)
+            result.pop('observation_error', None)
+            for case, value in normalized.items():
+                if refs.get(case) == ref and case in current:
+                    continue
+                previous = observations.get(case) or current.get(case) or {}
+                if value['status'] in ('waiting', 'unknown') and previous.get('status') in ('passed', 'failed', 'blocked'):
+                    continue
+                observations[case] = dict(state='pending_log', status=value['status'], receipt_ref=ref)
+        if error:
+            result['observation_error'] = error
+        result['feedback'] = list(current.values())
+        _write(state_path, result)  # Preserve raw receipt and task before any log work.
+        for case, observation in observations.copy().items():
+            if observation['state'] != 'pending_log':
+                continue
+            request = _feedback_request(intent, candidates[case], result['task_id'])
+            ref = observation['receipt_ref']
+            try:
+                feedback = self._case_feedback(intent, request, ref)
+            except OSError:
+                continue  # Temporary log absence leaves this case open.
+            except ValueError as exc:
+                observations[case] = {**observation, 'state': 'invalid', 'reason': str(exc)}
+                continue
+            current[case] = feedback
+            refs[case] = ref
+            del observations[case]
+        result['feedback'] = list(current.values())
+        _write(state_path, result)
+        return result
+
+    def _case_feedback(self, intent, request, ref):
+        roots = [self.root/'receipts']
+        proof = _read(check_ref(ref, roots))
+        receipt = _read(check_ref(proof['raw_receipt'], roots))
+        if proof['intent_id'] != intent['intent_id'] or receipt.get('task_id') != request['task_id']:
+            raise ValueError('official_case_receipt_identity_changed')
+        row, = [row for row in receipt['cases'] if row['case_id'] == request['case_id']]
+        value = normalize_feedback(request, row)
+        if value['status'] in ('waiting', 'unknown'):
+            value['log'] = None
+            return validate_feedback(request, value, [self.root/'logs'])
+        source_ref = row.get('log') or {}
+        if source_ref.get('completeness') != 'missing' and (source_ref or row.get('log_completeness') or row.get('has_log')):
+            value['log'] = self._fetch_log(intent, receipt, row)
+        if (value['status'] == 'failed' and value['category'] == 'source_failure'
+                and (not value['log'] or value['log'].get('completeness') == 'missing')):
+            raise FileNotFoundError('official_source_log_pending')
+        return validate_feedback(request, value, [self.root/'logs'])
+
+    def _fetch_log(self, intent, receipt, row):
+        log_root = plain(self.root/'logs'/intent['intent_id'][:24])
+        log_root.mkdir(parents=True, exist_ok=True)
+        case = row['case_id']
+        log_id = digest({'case': case, 'receipt': receipt})
+        log_binding = dict(intent_id=intent['intent_id'], log_id=log_id, case_id=case)
+        metadata_path = log_root/(log_id[:24]+'.meta.json')
+        if metadata_path.exists() and _read(metadata_path) != log_binding:
+            raise ValueError('official_log_short_path_collision')
+        if not metadata_path.exists():
+            _write(metadata_path, log_binding)
+        destination = plain(log_root/(log_id[:24]+'.log'))
+        temporary = log_root/('.log-' + uuid.uuid4().hex[:12])
+        try:
+            metadata = self.transport.fetch_log(copy.deepcopy(row), temporary) or {}
+            if not temporary.is_file():
+                raise FileNotFoundError('official_log_pending')
+            if temporary.is_symlink() or temporary.stat().st_size > MAX_LOG_BYTES:
+                raise ValueError('official_downloaded_log_invalid')
+            ref = _reference(temporary)
+            upstream = row.get('log') or {}
+            if any(key in upstream and upstream[key] != ref[key] for key in ('bytes', 'sha256')):
+                raise ValueError('official_downloaded_log_identity_changed')
+            declared = upstream.get('completeness', row.get('log_completeness'))
+            completeness = metadata.get('completeness', 'unknown')
+            if declared is not None and completeness != declared:
+                raise ValueError('official_downloaded_log_scope_changed')
+            if destination.exists():
+                existing = _reference(destination)
+                if any(existing[key] != ref[key] for key in ('bytes', 'sha256')):
+                    raise ValueError('official_archived_log_identity_changed')
+            else:
+                temporary.replace(destination)
+            return {**ref, 'path': str(destination), 'completeness': completeness}
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def _archive_receipt(self, intent, receipt, task):
         archive = self.root/'receipts'/intent['intent_id'][:24]/(digest(receipt)[:24]+'.json')
         if archive.exists() and _read(archive)!=receipt:
             raise ValueError('official_receipt_short_path_collision')
@@ -286,7 +377,4 @@ class OfficialAdapter:
             raise ValueError('official_binding_receipt_short_path_collision')
         if not proof_path.exists():
             _write(proof_path, proof)
-        result['receipt_ref'] = dict(path=str(proof_path), bytes=proof_path.stat().st_size,
-                                    sha256=hashlib.sha256(proof_path.read_bytes()).hexdigest())
-        _write(state_path, result)
-        return result
+        return _reference(proof_path)

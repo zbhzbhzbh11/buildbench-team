@@ -53,11 +53,11 @@ flowchart TD
 
 本地成功还要求complete_build、required_checks_passed、environment_bound及产物证明。官网成功按平台结果与身份，附加本地ABI/硬件质量备注不会扣除它；也不将未修改原包通过算成Agent产生有效修复。
 
-`OfficialAdapter`通过显式transport支持suite/Case、已知包体/批量/活动任务限制、写前唯一意向、服务器回执、逐例状态及日志归档。槽位忙等待，不取消他人任务。提交不明只查原意向；回执迟到或进程重启不重传。Windows归档路径采用短组件，内容中完整身份及碰撞校验不省略。
+`OfficialAdapter`通过显式transport核对suite、Case、包体、批量和活动任务限制。先保存原始回执与任务ID，再逐例处理日志。迟到日志单独等待，错误哈希单独阻塞。每例反馈保留产生该状态的原始回执引用，后续空回执或登录失效不会替换它。仅将原始逐例 `succeeded` 和绑定的产物证据视为官网成功。提交不明时只查原意向。Windows归档路径使用短组件并保留完整身份校验。
 
 `BrowserAssistedFileTransport`只消费授权操作者通过合法浏览器取得的回执及日志，不登录、不上传、不联网；真实创建任务仍需外部授权浏览器协助。它不是已验证的Runner原生无人值守官网客户端。内部请求路径没有被当成稳定公开API。模拟transport必须显式simulation_only，不存在真实服务fallback。
 
-同轮批量接口：先收集同轮已归档候选，用`batch.make_official_bundle(ids, target, suite_id=...)`离线组包并绑定独立包身份（不改变候选或历史），再从`batch.request(state,'validation',route='official',attempt=...)`取得阶段请求，调用`service.submit_batch(requests, directories, authorization=...)`。所有stage绑定同一官网意向；后续各例独立恢复与续轮。任何已有官方stage意向的候选不得改包重传。网站槽位与Agent修复准入分开检查。
+`official_submission=operator_batch` 让 Runner 等待操作者收集同轮候选。先运行 `pack-official` 离线组包，再运行 `plan-official` 读取授权所需的 `intent_sha256`。提交时检查 STOP、冻结配置及授权，然后在同一写锁内一次性为包内各例保留当前构建尝试。中断后只沿用同一 ZIP 和意向。若槽位忙，待槽位空闲后显式接续同一批；已持久化的远端意向只查询。逐例可信失败可进入后续轮次。原有省略此字段的配置继续使用 `per_case`。
 
 ## 执行与恢复的可信边界
 
@@ -67,7 +67,7 @@ flowchart TD
 
 模型准入在每次新Agent前；backend继续执行既有单请求门禁、账本预留与进程看门狗。1200秒标为本地实验配置，不冒称官方限制。默认不在峰时启动；原R1峰时授权不会授权本实验。官网只读查询、恢复观察不走模型时间门禁。网站写入还需要单独、短时、hash绑定的提交授权。
 
-所有阶段先intent再I/O；未知只observe，已完成用绑定回执，不重复调用模型或构建。未结算模型请求暂停采纳候选，未知预留不删。只读观察失败保留未知；身份/哈希破坏明确阻塞。STOP只读，不自动移除。`run`是一次有界调度推进，不创建定时任务或后台守护。
+所有阶段先保存意向再执行。未知阶段只观察，已完成阶段复用绑定回执。未结算模型请求暂停采纳候选，未知预留继续保留。归档复制中断后从已保存的 Agent 回执恢复；只有副本哈希通过才发布。下一轮预算或时间门禁拒绝时停在该轮准入，不回头重验上一候选。`run` 是一次有界调度推进，STOP 由操作者管理。
 
 ## 数据与命令
 
@@ -91,6 +91,16 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds status NEW_DIRECTORY
 ```powershell
 python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_FROZEN_DIRECTORY --authorization NEW_AUTHORIZATION.json
 ```
+
+未来官网同轮组包和接续入口也只适用于新冻结实验。本轮只在模拟适配器中验收。
+
+```powershell
+python -X utf8 -B -m tools.evident_eval.validation_rounds pack-official NEW_FROZEN_DIRECTORY BUNDLE.zip CASE_ID_1 CASE_ID_2 --suite development-recommended-v1
+python -X utf8 -B -m tools.evident_eval.validation_rounds plan-official NEW_FROZEN_DIRECTORY BUNDLE.zip
+python -X utf8 -B -m tools.evident_eval.validation_rounds submit-official NEW_FROZEN_DIRECTORY BUNDLE.zip --authorization NEW_AUTHORIZATION.json --official-authorization NEW_INTENT_AUTHORIZATION.json
+```
+
+使用现有文件回执 transport 时，最后一个命令保存 Runner 意向并等待授权浏览器交付回执。浏览器操作仍需单独授权。后续 `run` 按原意向读取反馈。
 
 新冻结中的`runtime_factory`必须是经新授权配置SHA绑定的操作者Python文件引用及`create_runtime(config, authorization)`函数。它返回已绑定的`ServiceRuntime`；缺失时明确拒绝，绝不自动找旧Provider。工厂是经授权的执行代码，不能来自Case或模型输出。disabled/status/simulate不会导入工厂。正式启动前须核验它创建的是所选原Driver、正确费用账本与合法官网通道；本轮没有提供生产工厂或启用配置。
 

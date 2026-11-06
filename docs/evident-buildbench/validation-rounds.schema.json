@@ -10,6 +10,7 @@
         "schema":{"const":"buildbench-validation-rounds-config-v1"},
         "mode":{"enum":["local","official","auto"]},
         "stop_goal":{"enum":["local_estimate","official_confirmed"]},
+        "official_submission":{"enum":["per_case","operator_batch"]},
         "execution_enabled":{"type":"boolean"},"website_write_enabled":{"type":"boolean"},
         "max_rounds":{"type":"integer","minimum":1,"maximum":3},
         "agent_total_seconds":{"const":1200},"max_validation_attempts":{"type":"integer","minimum":1,"maximum":3},

@@ -161,6 +161,21 @@ class Rounds(unittest.TestCase):
                 runtime=m.SimulatedRuntime(root/'service',outcomes={'local':outcomes});batch.run(runtime)
                 self.assertEqual(batch.case('case-00')['state'],'passed_local');self.assertEqual(runtime.counts['agent'],rounds)
 
+    def test_budget_denial_between_rounds_never_revalidates_previous_candidate(self):
+        m=module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);batch=self.setup_batch(root,mode='local',goal='local_estimate')
+            runtime=m.SimulatedRuntime(root/'service',outcomes={'local':['source_failure','passed']})
+            batch.run(runtime,passes=2)
+            runtime.blocked_gate='budget'
+            batch.run(runtime);batch.run(runtime)
+            self.assertEqual(runtime.counts,{'agent':1,'local':1,'official':0})
+            self.assertEqual(batch.case('case-00')['reason'],'Agent_budget')
+            runtime.blocked_gate=None
+            batch.run(runtime)
+            self.assertEqual(batch.case('case-00')['state'],'passed_local')
+            self.assertEqual(runtime.counts,{'agent':2,'local':2,'official':0})
+
     def test_local_pass_official_failure_uses_exact_candidate_and_latest_feedback(self):
         m=module()
         with tempfile.TemporaryDirectory() as tmp:
@@ -214,6 +229,20 @@ class Rounds(unittest.TestCase):
             with patch.object(batch,'archive_candidate',side_effect=KeyboardInterrupt('receipt committed before archive')),self.assertRaises(KeyboardInterrupt):batch.run(runtime)
             batch=m.RoundBatch(root/'batch');batch.run(runtime)
             self.assertEqual(runtime.counts['agent'],1);self.assertEqual(batch.case('case-00')['state'],'passed_local')
+
+    def test_partial_archive_copy_resumes_from_saved_agent_receipt(self):
+        m=module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);batch=self.setup_batch(root,mode='local',goal='local_estimate')
+            runtime=m.SimulatedRuntime(root/'service')
+            def interrupt(source,target):
+                Path(target).write_bytes(Path(source).read_bytes()[:4])
+                raise KeyboardInterrupt('source archive copy interrupted')
+            with patch.object(m.shutil,'copyfile',side_effect=interrupt),self.assertRaises(KeyboardInterrupt):
+                batch.run(runtime)
+            batch=m.RoundBatch(root/'batch');batch.run(runtime)
+            self.assertEqual(batch.case('case-00')['state'],'passed_local')
+            self.assertEqual(runtime.counts,{'agent':1,'local':1,'official':0})
 
     def test_stop_budget_time_and_unauthorized_real_execution_have_no_side_effects(self):
         m=module()
