@@ -247,9 +247,22 @@ class Ledger:
 
     def preview(self, provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis):
         """Read-only preflight. It never records or consumes an HTTP attempt."""
+        return self._preview(provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis)
+
+    def preview_pair(self, provider, stage, input_bytes, max_output, finish_bytes, finish_output,
+                     input_price, output_price, pricing_basis):
+        """Price two individually bounded requests without reserving either."""
+        return self._preview(provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis,
+                             finish=(finish_bytes, finish_output))
+
+    def _preview(self, provider, stage, input_bytes, max_output, input_price, output_price, pricing_basis, *, finish=None):
         if type(provider) is not str or not provider or stage not in STAGES or type(pricing_basis) is not str or not pricing_basis.strip():
             raise ValueError('invalid_reservation_identity')
         prompt, output = _reservation(input_bytes, max_output)
+        if finish is not None:
+            finish_prompt, finish_output = _reservation(*finish)
+            prompt += finish_prompt
+            output += finish_output
         price_in, price_out = _decimal(input_price), _decimal(output_price)
         estimated = (prompt*price_in+output*price_out)/1000000
         pricing = {'input_price': str(price_in), 'output_price': str(price_out), 'pricing_basis': pricing_basis}

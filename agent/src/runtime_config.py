@@ -42,6 +42,7 @@ class RuntimeConfig:
     model_timeout: int = 60
     ledger_path: str | None = None
     decision_evidence_selection: bool = False
+    joint_delivery_projection: bool = False
 
     @classmethod
     def from_env(cls):
@@ -49,6 +50,9 @@ class RuntimeConfig:
         decision_selection=os.environ.get('BB_AGENT_DECISION_EVIDENCE_SELECTION','0')
         if decision_selection not in ('0','1'):
             raise AgentError('invalid_decision_evidence_selection_switch')
+        joint_projection=os.environ.get('BB_AGENT_JOINT_DELIVERY_PROJECTION','0')
+        if joint_projection not in ('0','1'):
+            raise AgentError('invalid_joint_delivery_projection_switch')
         if any(k in os.environ for k in CONFIG_KEYS):
             base,model,key=configuration(os.environ)
             try:
@@ -61,7 +65,7 @@ class RuntimeConfig:
                 raise AgentError('invalid_hosted_limits')
             return cls('organizer',base,model,'chat_completions','native',key,{},**values,
                        hosted=True,input_price=0,output_price=0,pricing_basis='platform_managed',transport_retries=0,protocol_retries=0,
-                       decision_evidence_selection=decision_selection=='1')
+                       decision_evidence_selection=decision_selection=='1',joint_delivery_projection=joint_projection=='1')
         if os.environ.get('BB_AGENT_ALLOW_NETWORK') != '1':
             raise AgentError('model_network_not_explicitly_enabled')
         provider = os.environ.get('BB_AGENT_PROVIDER','')
@@ -116,7 +120,8 @@ class RuntimeConfig:
             raise AgentError('invalid_cached_input_price')
         return cls(provider,base,model,protocol,mode,key,parameters,
                    **values,pricing_basis=basis,rag_enabled=rag == '1',resume=resume=='1',cached_input_price=cached,
-                   ledger_path=os.environ.get('BB_AGENT_LEDGER'),decision_evidence_selection=decision_selection=='1')
+                   ledger_path=os.environ.get('BB_AGENT_LEDGER'),decision_evidence_selection=decision_selection=='1',
+                   joint_delivery_projection=joint_projection=='1')
 
     def public(self):
-        return {k:v for k,v in vars(self).items() if k != 'api_key'}
+        return {k:v for k,v in vars(self).items() if k != 'api_key' and (k!='joint_delivery_projection' or v)}

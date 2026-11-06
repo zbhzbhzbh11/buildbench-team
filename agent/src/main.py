@@ -53,6 +53,7 @@ def _run_main(config=None,deadline=None) -> int:
                        transport_retries=config.transport_retries,
                        repeated_action_limit=config.repeated_action_limit,
                        protocol_retries=config.protocol_retries,resume=config.resume) if config else {}
+        if config and config.joint_delivery_projection:options['joint_delivery_projection']=True
         report = run(workspace,provider,ledger,case_budget,output,**options,
                      code_commit=os.environ.get('BB_AGENT_CODE_COMMIT','unknown'))
         if configuration_error:
