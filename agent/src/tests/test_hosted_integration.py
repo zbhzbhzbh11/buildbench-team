@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from contextlib import nullcontext
+from src import __version__
 from src.common import AgentError
 from src.direct_controller import specs
 from src.runtime_config import RuntimeConfig
@@ -110,7 +111,29 @@ class HostedIntegrationTests(unittest.TestCase):
         report=json.loads((self.root/'output/runtime-state/run-report.json').read_text())
         self.assertFalse(report['repair_guards_enabled'])
         self.assertEqual(report['delivery_profile'],'reference_direct_delivery')
-        self.assertEqual(report['agent_version'],'0.6.0')
+        self.assertEqual(report['agent_version'],__version__)
+
+    def test_release_manifest_entrypoint_freezes_profile_on_hosted_start(self):
+        from importlib import import_module
+        from src.hosted_provider import HostedProvider
+
+        manifest=(Path(__file__).parents[2]/'agent.yaml').read_text(encoding='utf-8')
+        self.assertIn('version: "0.6.1"',manifest)
+        self.assertIn('- "src.release_061"',manifest)
+        self.workspace()
+        env={**self.env,'BB_WORKSPACE':str(self.root),'BB_AGENT_JOINT_DELIVERY_PROJECTION':'0',
+             'BB_AGENT_DECISION_EVIDENCE_SELECTION':'1'}
+        def complete(provider,body):
+            return provider.parse(self.reply())
+        with patch.dict(os.environ,env,clear=True),patch('src.deadline.Deadline.guard',return_value=nullcontext()), \
+                patch.object(HostedProvider,'complete_prepared',complete),patch('subprocess.Popen',side_effect=AssertionError('No builds in formal mode')):
+            self.assertEqual(import_module('src.release_061').main(),0)
+            self.assertEqual(os.environ['BB_AGENT_DECISION_EVIDENCE_SELECTION'],'0')
+        runtime=self.root/'output/runtime-state'
+        report=json.loads((runtime/'run-report.json').read_text())
+        self.assertEqual(report['agent_version'],'0.6.1')
+        self.assertTrue(report['joint_delivery_projection']['enabled'])
+        self.assertNotIn('decision_evidence_selection',report)
 
     def test_invalid_message_is_a_failed_batch_without_parser_exception(self):
         reply=self.reply();reply['choices'][0]['message']=None

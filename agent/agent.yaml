@@ -1,13 +1,13 @@
 schema_version: "0.1"
 agent:
   name: "my-agent"
-  version: "0.6.0"
+  version: "0.6.1"
 runtime:
   type: "managed"
   profile: "python-3.11"
 entrypoint:
   - "python"
   - "-m"
-  - "src.main"
+  - "src.release_061"
 protocol:
   version: "0.1"
