@@ -1,11 +1,19 @@
-"""Normalize and verify candidate source modes before the pinned VM dispatch."""
-from contextlib import contextmanager
+"""Candidate uploads and narrowly scoped readback for the pinned VM bridge."""
+from contextlib import ExitStack, contextmanager
+import errno
 import hashlib
+import io
+import json
 import re
 import stat
+import sys
 
 
 CANDIDATE_MODE = 0o644
+_RECEIPT_OBJECTS = {
+    'output/build-result.json': 'validator_result',
+    'output/build-diagnostics.json': 'validator_diagnostics',
+}
 
 
 @contextmanager
@@ -95,17 +103,92 @@ class _CandidateConnection:
         self.connection.close()
 
 
+class _ReceiptSftp:
+    """Supply exact bytes already authenticated in a terminal VM receipt."""
+
+    def __init__(self, sftp, remote, remote_root, raw, request, bridge):
+        self.sftp = sftp
+        self.remote = remote
+        self.remote_root = remote_root
+        self.raw = raw
+        self.request = request
+        self.bridge = bridge
+        self.paths = {remote + '/' + name: name for name in _RECEIPT_OBJECTS}
+
+    def __getattr__(self, name):
+        return getattr(self.sftp, name)
+
+    def open(self, path, mode):
+        if mode == 'rb' and path in self.paths:
+            return self._open_receipt_file(path)
+        return self.sftp.open(path, mode)
+
+    @contextmanager
+    def _open_receipt_file(self, path):
+        with ExitStack() as stack:
+            try:
+                stream = stack.enter_context(self.sftp.open(path, 'rb'))
+            except OSError as error:
+                if error.errno != errno.EACCES:
+                    raise
+                stream = stack.enter_context(io.BytesIO(self._receipt_bytes(path)))
+            yield stream
+
+    def _receipt_bytes(self, path):
+        request, raw = self.request, self.raw
+        if not isinstance(request, dict) or not isinstance(raw, dict):
+            raise ValueError('receipt_readback_request_changed')
+        attempt = request.get('attempt_id')
+        if (not isinstance(attempt, str) or not re.fullmatch('[0-9a-f]{32}', attempt)
+                or self.remote != f'{self.remote_root}/{attempt}'):
+            raise ValueError('receipt_readback_request_changed')
+        bound = {key: request.get(key) for key in ('attempt_id', 'case_id', 'round', 'candidate_hash',
+                                                  'dsc_sha256', 'source_files')}
+        route = request.get('route', {})
+        bound.update(vm_uuid=request.get('expected_vm_uuid'), engine_id=request.get('expected_engine_id'),
+                     image_id=route.get('image_id'), script_sha256=route.get('script_sha256'))
+        if 'catalog_binding' in request:
+            bound['catalog_helper_sha256'] = request.get('catalog_helper_sha256')
+        if (raw.get('schema') != 'evident-vm-receipt-v1'
+                or raw.get('feedback_source') != 'local_development'
+                or raw.get('request_sha256') != self.bridge.request_digest(request)
+                or any(value is None or raw.get(key) != value for key, value in bound.items())
+                or any(raw.get(key) is not True for key in ('immutable_case_verified', 'input_verified', 'log_complete'))):
+            raise ValueError('receipt_readback_request_changed')
+
+        name = self.paths[path]
+        value = raw.get(_RECEIPT_OBJECTS[name])
+        if not isinstance(value, dict) or value.get('case_id') != request['case_id']:
+            raise ValueError('receipt_readback_object_invalid')
+        entries = [item for item in raw['files'] if item['path'] == name]
+        if len(entries) != 1:
+            raise ValueError('receipt_readback_inventory_invalid')
+        entry = entries[0]
+        data = (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + '\n').encode('utf-8')
+        if len(data) != entry['bytes'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
+            raise ValueError('receipt_readback_bytes_changed')
+        info = self.sftp.lstat(path)
+        if not stat.S_ISREG(info.st_mode) or info.st_size != entry['bytes']:
+            raise ValueError('receipt_readback_remote_file_changed')
+        print(f"VM receipt readback {name} sha256={entry['sha256']}", file=sys.stderr)
+        return data
+
+
 def ssh_transport(bridge, vm):
-    """Use the pinned bridge, wrapping only the connection used to execute."""
+    """Retain the pinned collector and its exclusive local evidence writes."""
     class TrialTransport(bridge.SshTransport):
+        def _collect(self, sftp, remote, raw, destination, *, request=None):
+            readback = _ReceiptSftp(sftp, remote, self.vm['remote_root'], raw, request, bridge)
+            return super()._collect(readback, remote, raw, destination, request=request)
+
         def execute(self, request, files, destination):
             files = tuple(files)
             expected = _candidate_paths(self.vm['remote_root'], request, files)
 
-            class UploadTransport(bridge.SshTransport):
+            class UploadTransport(TrialTransport):
                 def _connect(self):
                     return _CandidateConnection(super()._connect(), expected)
 
-            return UploadTransport(self.vm).execute(request, files, destination)
+            return bridge.SshTransport.execute(UploadTransport(self.vm), request, files, destination)
 
     return TrialTransport(vm)

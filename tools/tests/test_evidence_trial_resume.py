@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import Mock
 
 from tools.evidence_trial import StageUncertain, read, write
-from tools.evidence_trial_resume import seed_ledger, recheck_eeg
+from tools.evidence_trial_resume import RECOVERED_ATTEMPT, seed_ledger, recheck_eeg
 
 
 class TrialResumeTests(unittest.TestCase):
@@ -58,3 +58,21 @@ class TrialResumeTests(unittest.TestCase):
             "previous_attempts": [{"attempt_id": "a" * 32, "receipt_sha256": "b" * 64}]})
         with self.assertRaises(StageUncertain):
             recheck_eeg({}, row, folder, {**parent, "old_attempt": "d" * 32}, validate)
+
+    def test_same_attempt_readback_records_evidence_without_dispatch(self):
+        parent = {"old_attempt": "a" * 32, "old_receipt_sha256": "b" * 64,
+                  "export": {"source_tree_sha256": "c" * 64},
+                  "recovered_eeg": {"proof": {"sha256": "d" * 64},
+                                    "result": {"outcome": "success", "build_seconds": 42, "evidence": []}}}
+        row = {"case_id": "eeg", "validation": {"policy": "fixed"}}
+        folder = self.root / "after-readback" / "H"
+        validate = Mock(side_effect=AssertionError("would repeat the EEG H build"))
+        result = recheck_eeg({}, row, folder, parent, validate)
+        self.assertEqual(result["recovered_attempt"], RECOVERED_ATTEMPT)
+        self.assertEqual(result["build_seconds"], 42)
+        self.assertEqual(read(folder / "same-attempt-recovery.json"), parent["recovered_eeg"]["proof"])
+        self.assertEqual(result, recheck_eeg({}, row, folder, parent, validate))
+        validate.assert_not_called()
+        changed = {**parent, "recovered_eeg": {**parent["recovered_eeg"], "proof": {"sha256": "e" * 64}}}
+        with self.assertRaisesRegex(StageUncertain, "persisted_stage_binding_changed"):
+            recheck_eeg({}, row, folder, changed, validate)

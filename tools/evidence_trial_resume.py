@@ -18,6 +18,15 @@ CANDIDATE = "957f68b203e85ce90c5658bb2ea35b29770ee0d742c8fa961f56f2a3cb74e46a"
 OLD_ATTEMPT = "7411861c155d4650a3ed9049b5af5b40"
 OLD_RECEIPT = "3e451e8c2f9809dff322bfed3e4b80e2511cf09fef29226511ff15edbea3f7f2"
 ATTACHMENT_ERROR = b"source_POSIX_mode_changed:eegdev_0.2-8.1.debian.tar.xz"
+RECOVERED_ATTEMPT = "899f3de8639446f0aa8c57db72d2b20e"
+FIRST_CONTINUATION = "11fa12b65ae5f7a89e1db91bd941a6a6b5964f0f1d14695f2e6961b885cf0fc0"
+FIRST_FREEZE = "ce049d9fefe5b644f23d501126f526b0453141162f9edc1d091500cbffaffa6b"
+FIRST_STOP = "e591d650c716beb0b84ae1362da8fcc64b030af1ae58c9922e68445a7d49034d"
+FIRST_LEDGER = "546e6aa8f0095a93ae9e138f6ed3821c4566a64061412a8261260e2229bc4e4b"
+RECHECK_VM_REQUEST = "3f6d1dc9371318a686d12d758fec1ce8ea777541f61f3a62c03614048f95dbde"
+RECHECK_VALIDATION_REQUEST = "f22f91cd68876b7f007ff62845027a7e0c0eb9eda75165809bef5297e7bafda6"
+RECHECK_PENDING_BUILD = "c4bab1bb67d2bfb5f53f097e60bc8cb7d11f31e5578240c9c533fdf3dbf21848"
+RECOVERED_TERMINAL = "4a95cb24344500c9b2f4aae969b1c9b6c1c99af1469d845f8b8cf3f98eeef1a0"
 
 
 def parent_root(config, output):
@@ -28,8 +37,78 @@ def parent_root(config, output):
     require(set(config) == set(prior) | {"continuation", "transport"}
             and all(config[key] == prior[key] for key in prior.keys() - refreshed), "original_trial_contract_changed")
     old = plain(prior["output"])
-    require(output == old.with_name(old.name + "-continuation"), "continuation_output_not_separate")
+    suffix = "-continuation-after-readback" if "terminal_recovery" in config["continuation"] else "-continuation"
+    require(output == old.with_name(old.name + suffix), "continuation_output_not_separate")
     return old
+
+
+def locked_parent(config, output, native, money, locks):
+    old = parent_root(config, output)
+    locks.enter_context(money.locked_file(old / "trial.lock"))
+    first = old.with_name(old.name + "-continuation")
+    recovery = config["continuation"].get("terminal_recovery")
+    if recovery is not None:
+        locks.enter_context(money.locked_file(first / "trial.lock"))
+    parent = load_parent(config, old, native)
+    if recovery is not None:
+        parent["recovered_eeg"] = load_recovered_eeg(first, config, recovery, parent["ledger"])
+    return parent
+
+
+def load_recovered_eeg(first, config, recovery, parent_ledger):
+    if __package__:
+        from .evidence_trial_validate import ROOT, load_runner, verify_result
+    else:
+        from evidence_trial_validate import ROOT, load_runner, verify_result
+
+    folder = first / "cases" / EEG / "H"
+    original_vm_request = folder / "vm-request.json"
+    first_ledger = first / "model-proxy/trial-ledger.json"
+    frozen = ((first / "freeze.json", FIRST_FREEZE), (first / "STOP", FIRST_STOP),
+              (first_ledger, FIRST_LEDGER), (original_vm_request, RECHECK_VM_REQUEST),
+              (folder / "validation-request.json", RECHECK_VALIDATION_REQUEST),
+              (folder / "build-receipt.json", RECHECK_PENDING_BUILD))
+    for path, sha256 in frozen:
+        require(ref(path)["sha256"] == sha256, "first_continuation_evidence_changed:" + path.name)
+    require(read(first / "freeze.json")["config_sha256"] == FIRST_CONTINUATION
+            and read(first / "STOP") == {"case_id": EEG, "arm": "H", "reason": "unverified"}
+            and read(first_ledger) == parent_ledger
+            and not any((first / "cases" / row["case_id"] / arm / "agent-intent.json").exists()
+                        for row in config["cases"] for arm in "HAD")
+            and not any((first / "model-proxy/audit").glob("*")), "first_continuation_evidence_changed")
+
+    recovered = folder / ("recovered-" + RECOVERED_ATTEMPT)
+    proof_path = verify_ref(recovery, recovered)
+    require(proof_path == recovered / "recovery.json", "unexpected_same_attempt_recovery_path")
+    proof = read(proof_path)
+    require(proof["schema"] == "buildbench-had-same-attempt-recovery-v1"
+            and verify_ref(proof["vm_request"], folder) == original_vm_request, "recovery_request_unbound")
+    terminal = verify_ref(proof["terminal"], recovered)
+    raw_terminal = verify_ref(proof["raw_terminal"], recovered)
+    require(terminal == recovered / "vm/receipt.json" and raw_terminal == recovered / "raw-terminal.json"
+            and proof["terminal"]["sha256"] == proof["raw_terminal"]["sha256"] == RECOVERED_TERMINAL,
+            "unexpected_terminal_readback_path")
+    request, raw = read(original_vm_request)["vm_request"], read(raw_terminal)
+    require(request["attempt_id"] == RECOVERED_ATTEMPT and request["candidate_hash"] == CANDIDATE
+            and raw == read(terminal), "same_attempt_terminal_changed")
+    bridge, authority = load_runner()
+    result = verify_result(bridge, request, raw, terminal.parent)
+    require(result["outcome"] == "success" and result["required_tests_passed"] is True
+            and result["artifacts_passed"] is True, "same_attempt_acceptance_unverified")
+
+    serial = plain(ROOT + "/environment/official-validator-vm-20261023/runner-serial")
+    with authority.host_lock(serial.with_suffix(".lock")):
+        state = read(serial.with_suffix(".json"))
+        matches = [record for record in state["completed"] if record["identity"]["attempt_id"] == RECOVERED_ATTEMPT]
+        require(state["active"] is None and matches == [proof["host_record"]], "same_attempt_host_claim_unresolved")
+        record = matches[0]
+        require(record["identity"] == {key: request[key] for key in ("attempt_id", "case_id", "round", "candidate_hash")}
+                and record["terminal_evidence"] == {"path": str(terminal), "sha256": ref(terminal)["sha256"],
+                                                     "schema": raw["schema"], "status": raw["status"],
+                                                     "returncode": raw["returncode"]}
+                and record["probe"] == {"source": "host_transport", "complete": True,
+                                         "processes": [], "containers": []}, "same_attempt_host_receipt_changed")
+    return {"proof": recovery, "result": result}
 
 
 def load_parent(config, old, native):
@@ -150,6 +229,21 @@ def recheck_eeg(config, row, folder, parent, validate):
     previous = {"attempt_id": parent["old_attempt"], "receipt_sha256": parent["old_receipt_sha256"]}
     binding = {"case_id": row["case_id"], "arm": "H", "candidate": exported["source_tree_sha256"],
                "contract": digest(row["validation"]), "previous": previous}
+    if "recovered_eeg" in parent:
+        recovered = parent["recovered_eeg"]
+        proof = recovered["proof"]
+        binding["same_attempt_recovery"] = proof["sha256"]
+        evidence = folder / "same-attempt-recovery.json"
+        observed = {**recovered["result"], "recovered_attempt": RECOVERED_ATTEMPT}
+
+        def record_recovery():
+            write(evidence, proof, exclusive=True)
+            return {**observed, "evidence": [ref(evidence)]}
+
+        saved = stage_once(folder, "build", binding, record_recovery)
+        require(read(evidence) == proof and saved == {**observed, "evidence": [ref(evidence)]},
+                "same_attempt_record_changed")
+        return saved
     authorization = {"infrastructure_restored": True, "previous_attempts": [previous]}
     return stage_once(folder, "build", binding,
                       lambda: validate(config, row, folder, exported, workspace=plain(parent["workspace"]),

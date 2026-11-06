@@ -216,6 +216,9 @@ def authorize(config_path, auth_path, interpreter, now):
         else:
             from evidence_trial_resume import PARENT_CONFIG
         require(auth.get("continuation_of") == PARENT_CONFIG, "explicit_continuation_authorization_required")
+        recovery = config["continuation"].get("terminal_recovery")
+        if recovery is not None:
+            require(auth.get("after_recovery") == recovery["sha256"], "same_attempt_recovery_not_frozen")
         require(verify_ref(config["transport"]) == Path(__file__).with_name("evidence_trial_transport.py").resolve()
                 and verify_ref(config["continuation"]["runner_support"]) ==
                 Path(__file__).with_name("evidence_trial_resume.py").resolve(), "continuation_runner_not_frozen")
@@ -440,9 +443,7 @@ def run(config, auth, config_sha256, output, *, recheck_only=False):
                 from . import evidence_trial_resume as resume
             else:
                 import evidence_trial_resume as resume
-            old = resume.parent_root(config, output)
-            locks.enter_context(money.locked_file(old / "trial.lock"))
-            parent = resume.load_parent(config, old, native)
+            parent = resume.locked_parent(config, output, native, money, locks)
         require(not recheck_only or parent is not None, "recheck_requires_bound_parent")
         output.mkdir(parents=True, exist_ok=True)
         locks.enter_context(money.locked_file(output / "trial.lock"))
@@ -554,9 +555,8 @@ def main():
             native, _, _, money = frozen_legacy(config)
             if "continuation" in config:
                 import evidence_trial_resume as resume
-                old = resume.parent_root(config, output)
-                with money.locked_file(old / "trial.lock"):
-                    resume.load_parent(config, old, native)
+                with ExitStack() as locks:
+                    resume.locked_parent(config, output, native, money, locks)
             print(json.dumps({"status": "static_identity_only", "project_headroom_cny": str(project_remaining(config))}))
             return 0
         return run(config, auth, config_sha256, output, recheck_only=args.mode == "recheck")
