@@ -97,3 +97,24 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_FROZEN_DIRECTO
 新授权scope为validation_rounds，绑定experiment_id、整个配置SHA、有效期、预算；VM backend还绑定新freeze SHA、模型与ZIP。官网批量写入需要其单独意向授权。旧实验/旧STOP不参与新35例。
 
 此次逐例就绪表与禁用草案位于`D:/竞赛/build-bench/测试结果/runner35-three-round-20261103/`。全部35例源码材料可准备，但本轮现行本地及官网认证资格均未核实，因此不能将它们称为可立即付费执行。
+
+## 公开 200 例：按已归档候选显式分批
+
+`official_submission: operator_batch` 是显式选择。候选不需要由 Agent Driver 自带 ZIP；等待组包时其它 Case 可以继续。Runner 在同一个批次锁下检查每例的轮次、验收 attempt、原始身份、候选、DSC 与全部附件。ZIP 仅包含 manifest 与源码包，普通附件按 0644 写入并核对实际写入的字节；源码包内部的 POSIX 类型及链接不经 Windows 展开。先验证临时 ZIP，再发布最终路径。若进程在发布后、逐例绑定完成前中断，保留旧 ZIP；没有验收意向时可在新路径重组，不能覆盖旧包。已有正式组意向时只对账原组。
+
+已授权新实验的真实组包和后续操作，从仓库根执行：
+
+```powershell
+python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_BATCH --authorization NEW_EXPERIMENT_AUTHORIZATION --new-agent-limit 16
+python -X utf8 -B -m tools.evident_eval.validation_rounds pack-official NEW_BATCH NEW_ZIP --suite VERIFIED_SUITE CASE_ID_1 CASE_ID_2
+python -X utf8 -B -m tools.evident_eval.validation_rounds plan-official NEW_BATCH NEW_ZIP
+python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_BATCH --authorization NEW_EXPERIMENT_AUTHORIZATION --official-bundle NEW_ZIP --official-authorization NEW_INTENT_AUTHORIZATION
+```
+
+中间命令只给出包、完整组身份及授权需绑定的 `intent_sha256`。带组参数的 `run` 只派发该组，不启动 Agent。槽位忙时保存分组绑定，需同包显式重试。提交状态不明时后续 `run` 只查已有意向。使用浏览器文件适配器时，意向发布仍不会上传；获准的操作者在官网创建一次任务，然后在适配器目录下原子发布绑定 `intent_id`、`intent_sha256`、真实 task ID、官网原始状态和对应逐例日志的同名 JSON。Runner 保存逐例结果对应的原始回执；少量日志尚未到达不虚构失败或完成。当前仅证明公开日志片段通道可读；不能把片段标成全日志。
+
+`--new-agent-limit` 只限制这次推进新开多少轮；已开始的阶段仍可对账，已完成的阶段不会重跑。首批可以在有限轮次完成后打包，官网活动期间再继续其它 Case。传 `0` 不新增 Agent 轮次；显式提交组仍需要带上述组授权参数。
+
+公开集合额外启用 `launch_profile: public200_three_rounds_v1`。它校验有序 200 例哈希、三轮和显式组策略。进入运行前必须有新的明确授权，并用既有验证器核验选中 ZIP 自身的 Hosted Smoke。另需同实验的生产预检、模型资金/费率、认证官网能力证据及按字节绑定的 runtime factory。生产预检说明原生输入和三轮 Driver 是否经独立验收；资金证据应给出已核余额与谷价范围；网站证据应记录完整已核的 Case 列表、suite、每批 Case/字节上限、槽位和逐例反馈通道。当前草案保留这些项为空，旧试验的授权和峰时权限均不能沿用。本公开集合入口当前只支持已核谷价，峰时若后续获明确授权仍需独立接入并验证预算及请求级门禁。
+
+2026-11-06 的 200 例准备发布另存。运行旧生产 R1 Driver 不能代替新冻结三轮 Driver 的接续验证；在冻结版本确定前只做封存 Driver 导入探针和隔离模拟。

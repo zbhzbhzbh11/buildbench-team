@@ -185,7 +185,7 @@ def export_original_source(workspace,dest):
             'metadata_changes':[],'tree_files':len(before)}
     save(audit_path,result);return result
 
-def make_bundle(exports,target,suite_id='development-recommended-v1'):
+def make_bundle(exports,target,suite_id='development-recommended-v1',*,portable_source_files=False):
     target=pathlib.Path(target)
     if target.exists():raise ValueError('preserve_existing_bundle')
     manifest={'schema_version':'0.1','suite_id':suite_id,'cases':[]};ids=set()
@@ -195,7 +195,22 @@ def make_bundle(exports,target,suite_id='development-recommended-v1'):
             if cid in ids or audit['status']!='verified':raise ValueError('bundle_invalid_case')
             ids.add(cid);worktree='cases/'+cid+'/worktree';manifest['cases'].append({'case_id':cid,'worktree':worktree})
             dsc=pathlib.Path(audit['dsc'])
-            for p in [dsc,*[dsc.parent/f['name'] for f in audit['source_files']]]:z.write(p,worktree+'/input/'+p.name)
+            for p in [dsc,*[dsc.parent/f['name'] for f in audit['source_files']]]:
+                name=worktree+'/input/'+p.name
+                if portable_source_files:
+                    if p.is_symlink() or not p.is_file():raise ValueError('bundle_source_regular_file_required')
+                    attachment=next((f for f in audit['source_files'] if f['name']==p.name),None)
+                    expected_size=attachment['bytes'] if attachment else p.stat().st_size
+                    expected_hash=attachment['sha256'] if attachment else audit['dsc_sha256']
+                    digest=hashlib.sha256();size=0
+                    entry=zipfile.ZipInfo(name);entry.create_system=3
+                    entry.external_attr=0o100644<<16;entry.compress_type=zipfile.ZIP_DEFLATED
+                    with p.open('rb') as source,z.open(entry,'w',force_zip64=expected_size>=zipfile.ZIP64_LIMIT) as output:
+                        for block in iter(lambda:source.read(1024*1024),b''):
+                            digest.update(block);size+=len(block);output.write(block)
+                    if size!=expected_size or digest.hexdigest()!=expected_hash:
+                        raise ValueError('bundle_source_changed_during_pack')
+                else:z.write(p,name)
         z.writestr('manifest.json',json.dumps(manifest,indent=2)+'\n')
     with zipfile.ZipFile(target) as z:
         if z.testzip() is not None:raise ValueError('corrupt_bundle')

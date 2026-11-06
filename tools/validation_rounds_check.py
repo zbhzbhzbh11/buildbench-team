@@ -10,7 +10,8 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 MODULES=('test_validation_rounds','test_validation_feedback','test_official_validation',
-    'test_validation_rounds_service','test_validation_rounds_vm','test_validation_rounds_guest')
+    'test_validation_rounds_service','test_validation_rounds_vm','test_validation_rounds_guest',
+    'test_validation_operator_batches')
 
 def main():
     root=Path('D:/竞赛/build-bench/tmp/runner35-free-fixtures');root.mkdir(parents=True,exist_ok=True)

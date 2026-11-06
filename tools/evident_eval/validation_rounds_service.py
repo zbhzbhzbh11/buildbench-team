@@ -5,6 +5,7 @@ validation_rounds_binding={experiment_id, config_sha256}. The caller owns that
 trusted boundary. A JSON configuration never creates or authenticates a backend.
 """
 import copy
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import case_catalog as c
@@ -15,6 +16,7 @@ class ServiceRuntime:
     def __init__(self, config, *, backend=None, official_adapter=None, authorization=None, simulation=False):
         self.config=copy.deepcopy(config);self.backend=backend;self.official_adapter=official_adapter
         self.authorization=copy.deepcopy(authorization);self.simulation=bool(simulation)
+        self._group_observations=None
         if not self.simulation:
             from .validation_rounds import authorize
             authorize(self.config,self.authorization,stage='observe')
@@ -27,6 +29,19 @@ class ServiceRuntime:
         if official_adapter is not None:
             c.need(official_adapter.simulation==self.simulation,'official_service_simulation_boundary')
             c.need(official_adapter.contract.get('experiment_id')==self.config['experiment_id'],'official_service_experiment_binding')
+        if not self.simulation and self.config.get('launch_profile')=='public200_three_rounds_v1':
+            website=c.read(c.check_ref(self.config['website_access'],self.config['allowed_roots']))
+            c.need(official_adapter is not None and all(official_adapter.contract.get(key)==website[key]
+                for key in ('suite','max_batch_size','max_bundle_bytes','max_active_tasks'))
+                and official_adapter.contract.get('supported_cases')==website['supported_case_ids'],
+                'public200_official_adapter_not_bound_to_verified_contract')
+
+    @contextmanager
+    def observation_pass(self):
+        """Read each grouped receipt once per sweep; a later sweep observes afresh."""
+        self._group_observations={}
+        try:yield
+        finally:self._group_observations=None
 
     def admit_agent(self, config, cid):
         c.need(c.digest(config)==c.digest(self.config),'service_frozen_config_changed')
@@ -87,6 +102,8 @@ class ServiceRuntime:
         c.need(bundle['sha256']==request.get('bundle_sha256') and candidate['tree_sha256']==request['candidate_sha256'],'official_stage_candidate_binding')
         row=dict(case_id=request['case_id'],round=request['round'],candidate_sha256=request['candidate_sha256'],
                  original_sha256=request['original_sha256'],bundle=copy.deepcopy(bundle))
+        operator_batch=self.config.get('official_submission')=='operator_batch'
+        if operator_batch:row['attempt']=request['attempt']
         path=Path(directory)/'official-intent-binding.json'
         stored=c.read(path) if path.is_file() else None
         if stored:c.need(stored['stage_request_sha256']==c.digest(request),'official_stage_request_changed')
@@ -109,15 +126,21 @@ class ServiceRuntime:
                 if str(error)=='official_active_task_limit_wait':
                     return dict(status='slot_wait', feedback=[])
                 raise
-        if observe:
+        if observe or operator_batch:
             if not path.is_file():return dict(state='unknown',reason='official_intent_not_known_no_resubmit')
             stored=c.read(path);c.need(stored['stage_request_sha256']==c.digest(request),'official_stage_request_changed')
             if adapter.intent_path(stored['intent_id']).is_file():
-                result=adapter.recover(stored['intent_id'])
-            else:
+                identity=stored['intent_id'];cache=self._group_observations if operator_batch else None
+                if cache is not None and identity in cache:result=cache[identity]
+                else:
+                    result=adapter.recover(identity)
+                    if cache is not None:cache[identity]=result
+            elif not operator_batch:
                 # The adapter guarantees no remote write without its durable intent.
                 # Busy slots and a crash before that intent can safely be admitted again.
                 result=submit_once()
+            else:
+                return dict(state='unknown',reason='official_group_not_admitted_no_submit')
         else:
             if path.exists():return self._official(request,directory,observe=True)
             if not self.simulation:
@@ -135,24 +158,39 @@ class ServiceRuntime:
             result=submit_once()
         status=result.get('status','unknown')
         feedback=next((copy.deepcopy(item) for item in result.get('feedback',[]) if item.get('case_id')==request['case_id']),None)
-        if feedback is None and result.get('task_id') and status in (
+        if feedback is None and not operator_batch and result.get('task_id') and status in (
                 'failed','build_failed','invalid_worktree','system_error','cancelled','timeout'):
             from .validation_feedback import normalize_feedback,validate_feedback
             official_request={**request,'task_id':result['task_id']}
             feedback=validate_feedback(official_request,normalize_feedback(official_request,dict(
                 raw_status=status,phase=result.get('receipt',{}).get('phase','unknown'))),[adapter.root/'logs'])
-        if feedback is None and status=='succeeded':
+        if feedback is None and status=='succeeded' and not operator_batch:
             raise ValueError('official_terminal_success_evidence_missing')
+        if (operator_batch and feedback and feedback['status']=='failed' and not feedback['actionable']
+                and (feedback.get('log') or {}).get('completeness','missing') in ('missing','unknown')):
+            return dict(state='unknown',reason='official_failure_log_evidence_pending',
+                        task_id=request['task_id'],official_task_id=result.get('task_id'))
         if feedback is None or feedback.get('status') in ('waiting','unknown'):
             return dict(state='running' if status in ('queued','running','slot_wait') else 'unknown',task_id=request['task_id'],
                         official_task_id=result.get('task_id'),reason=status)
         real_task=result.get('task_id')
-        c.need(feedback.get('task_id')==real_task and result.get('receipt_ref'),'official_confirmed_receipt_required')
+        proof=result.get('case_receipt_refs',{}).get(request['case_id'])
+        if not operator_batch:proof=proof or result.get('receipt_ref')
+        c.need(feedback.get('task_id')==real_task and proof,'official_confirmed_receipt_required')
         feedback.update(stage_task_id=request['task_id'],official_task_id=real_task)
         value=dict(state='completed',task_id=request['task_id'],binding=c.digest(request),feedback=feedback,
             official_binding=dict(stage_task_id=request['task_id'],official_task_id=real_task,
-                                  intent_id=result['intent']['intent_id'],receipt=result['receipt_ref']))
+                                  intent_id=result['intent']['intent_id'],receipt=proof))
         return value
+
+    def has_official_group_intent(self,request,directory):
+        adapter=self.official_adapter
+        marker=Path(directory)/'official-intent-binding.json'
+        if adapter is None or not marker.is_file():return False
+        value=c.read(marker)
+        c.need(value['stage_request_sha256']==c.digest(request),'official_stage_request_changed')
+        c.need(bool(value.get('group_candidates')),'operator_batch_group_binding_required')
+        return adapter.intent_path(value['intent_id']).is_file()
 
     def submit_batch(self, requests, directories, authorization=None):
         """Explicit same-round shared-bundle batch; stages subsequently only recover it.
@@ -172,6 +210,7 @@ class ServiceRuntime:
             c.need(candidate['tree_sha256']==request['candidate_sha256'] and bundle['sha256']==request['bundle_sha256'],'official_batch_candidate_binding')
             rows.append(dict(case_id=request['case_id'],round=request['round'],candidate_sha256=request['candidate_sha256'],
                              original_sha256=request['original_sha256'],bundle=copy.deepcopy(bundle)))
+            if self.config.get('official_submission')=='operator_batch':rows[-1]['attempt']=request['attempt']
         payload=adapter._payload(rows);identity=_intent_identity(payload)
         auth=copy.deepcopy(authorization)
         if auth is not None:
@@ -182,7 +221,8 @@ class ServiceRuntime:
             authorize(self.config,self.authorization,stage='official')
         adapter._authorize(payload,auth)
         markers=[(Path(directory)/'official-intent-binding.json',dict(stage_request_sha256=c.digest(request),
-                 intent_id=identity,group_candidates=copy.deepcopy(payload['candidates']),group_authorization=auth))
+                 intent_id=identity,group_candidates=copy.deepcopy(payload['candidates']))
+                 | ({} if self.config.get('official_submission')=='operator_batch' else {'group_authorization':auth}))
                  for request,directory in zip(requests,directories)]
         adapter.root.mkdir(parents=True,exist_ok=True)
         with host_lock(adapter.root/'group-service.lock'):

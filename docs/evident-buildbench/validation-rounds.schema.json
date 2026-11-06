@@ -9,6 +9,9 @@
       "properties": {
         "schema":{"const":"buildbench-validation-rounds-config-v1"},
         "mode":{"enum":["local","official","auto"]},
+        "official_submission":{"enum":["per_case","operator_batch"]},
+        "operator_agent_slice":{"type":"integer","minimum":1,"maximum":200},
+        "launch_profile":{"const":"public200_three_rounds_v1"},
         "stop_goal":{"enum":["local_estimate","official_confirmed"]},
         "execution_enabled":{"type":"boolean"},"website_write_enabled":{"type":"boolean"},
         "max_rounds":{"type":"integer","minimum":1,"maximum":3},

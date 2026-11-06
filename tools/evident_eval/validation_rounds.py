@@ -4,13 +4,16 @@ No provider, credential or website client is imported by preparation or simulati
 All production work requires a new authorization and an explicitly admitted adapter.
 """
 import argparse
+from contextlib import nullcontext
 import copy
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
 import uuid
+import zipfile
 
 from . import case_catalog as c, case_batch as b
 from .source import save
@@ -18,6 +21,8 @@ from .vm_authority import host_lock, _money
 from .validation_feedback import normalize_feedback, validate_feedback
 
 SCHEMA='buildbench-validation-rounds-config-v1'
+PUBLIC200_PROFILE='public200_three_rounds_v1'
+PUBLIC200_IDS_SHA='3e126c41d33af7be6a7aa4e5465b309bd7bef7beed5f2086c76af0d271900894'
 TERMINAL={'passed_local','passed_official','unchanged','duplicate','delivery_failed','timeout','agent_error','rounds_exhausted','policy_rejected','input_blocked'}
 
 
@@ -26,6 +31,10 @@ def validate_config(config):
     c.need(config.get('stop_goal') in ('local_estimate','official_confirmed') and not (
         config['mode']=='local' and config['stop_goal']=='official_confirmed'),'mode_cannot_satisfy_stop_goal')
     c.need(config['mode']!='official' or config['stop_goal']=='official_confirmed','official_mode_requires_official_goal')
+    c.need(config.get('official_submission','per_case') in ('per_case','operator_batch'),
+        'official_submission_policy_required')
+    cap=config.get('operator_agent_slice')
+    c.need(cap is None or (type(cap) is int and 1<=cap<=200),'bounded_operator_agent_slice_required')
     c.need(type(config.get('max_rounds')) is int and 1<=config['max_rounds']<=3
         and config.get('agent_total_seconds')==1200 and type(config.get('max_validation_attempts')) is int
         and 1<=config['max_validation_attempts']<=3,'bounded_rounds_and_validation_attempts_required')
@@ -39,6 +48,12 @@ def validate_config(config):
             item=row.get(route,{})
             c.need(type(item.get('qualified')) is bool,'explicit_route_qualification_required')
             c.need(not item['qualified'] or bool(item.get('evidence')),'qualified_route_requires_evidence')
+    c.need(config.get('launch_profile') in (None,PUBLIC200_PROFILE),'unknown_launch_profile')
+    if config.get('launch_profile')==PUBLIC200_PROFILE:
+        roster=''.join(cid+'\n' for cid in ids).encode('utf-8')
+        c.need(len(ids)==200 and hashlib.sha256(roster).hexdigest()==PUBLIC200_IDS_SHA
+            and config['max_rounds']==3 and config.get('official_submission')=='operator_batch',
+            'public200_fixed_roster_and_three_rounds_required')
     c.need(config.get('allowed_roots') and config.get('registry_root'),'allowed_roots_and_registry_required')
     registry=c.plain(config['registry_root'])
     c.need(any(registry.is_relative_to(c.plain(root)) for root in config['allowed_roots']),'registry_outside_allowed_roots')
@@ -58,6 +73,42 @@ def choose_route(config,case):
         evidence=copy.deepcopy(case[route]['evidence']) if route else [],mode=config['mode'])
 
 
+def _public_launch_evidence(config,auth):
+    """Use the existing exact-ZIP hosted Smoke verifier before loading operator code."""
+    from .platform_rounds import require_smoke
+    roots=config['allowed_roots'];agent=config.get('agent') or {};model=config.get('model') or {}
+    budget=config.get('budget') or {}
+    c.need(all(isinstance(config.get(key),dict) for key in (
+        'production_entry','provider_funding','website_access','runtime_factory'))
+        and re.fullmatch('[0-9a-f]{40}',str(agent.get('source_commit','')))
+        and isinstance(agent.get('version'),str) and agent.get('version') and isinstance(agent.get('switches'),dict)
+        and all(isinstance(model.get(key),str) and model[key] for key in ('name','model','protocol','endpoint')),
+        'public200_final_qualification_required')
+    package=c.check_ref(agent.get('zip'),roots);smoke=c.check_ref(agent.get('smoke'),roots)
+    require_smoke(dict(agent_package=str(package),package_sha256=agent['zip']['sha256'],
+        hosted_smoke_receipt=str(smoke),hosted_smoke_receipt_sha256=agent['smoke']['sha256']))
+    factory=config['runtime_factory']
+    production=c.read(c.check_ref(config['production_entry'],roots))
+    c.need(production.get('schema')=='buildbench-public200-production-admission-v1'
+        and production.get('experiment_id')==config['experiment_id'] and production.get('native_preflight_verified') is True
+        and production.get('three_round_driver_verified') is True and production.get('runtime_factory_sha256')==factory['sha256']
+        and production.get('zip_sha256')==agent['zip']['sha256'],'public200_production_entry_not_qualified')
+    c.check_ref(factory,roots)
+    funds=c.read(c.check_ref(config['provider_funding'],roots))
+    c.need(funds.get('schema')=='buildbench-public200-funding-v1' and funds.get('experiment_id')==config['experiment_id']
+        and funds.get('model')==model and funds.get('price_window')=='verified_offpeak'
+        and _money(funds.get('verified_available_cny'))>=_money(budget.get('limit_cny'))==_money(auth.get('budget_cny'))>0,
+        'public200_new_funding_and_offpeak_scope_required')
+    website=c.read(c.check_ref(config['website_access'],roots))
+    ids=[row['case_id'] for row in config['cases']]
+    c.need(website.get('schema')=='buildbench-public200-website-access-v1'
+        and website.get('experiment_id')==config['experiment_id'] and website.get('authenticated_readonly_verified') is True
+        and website.get('supported_case_ids')==ids and website.get('suite')
+        and all(type(website.get(k)) is int and website[k]>0 for k in ('max_batch_size','max_bundle_bytes','max_active_tasks'))
+        and website.get('case_feedback_channel_verified') is True,
+        'public200_current_website_contract_required')
+
+
 def authorize(config,authorization,*,stage,now=None):
     """Reject before adapter construction; old R1 or peak authorization is insufficient."""
     validate_config(config);auth=authorization or {}
@@ -69,6 +120,7 @@ def authorize(config,authorization,*,stage,now=None):
     end=dt.datetime.fromisoformat(auth['expires_at'].replace('Z','+00:00'))
     c.need(start.tzinfo is not None and end.tzinfo is not None,'authorization_timezone_required')
     if stage!='observe':c.need(start<=now<end,'authorization_expired')
+    if config.get('launch_profile')==PUBLIC200_PROFILE:_public_launch_evidence(config,auth)
     if stage=='agent':
         c.need(_money(config['budget'].get('limit_cny'))==_money(auth.get('budget_cny'))>0,'new_budget_authorization_required')
         from .model_time_gate import case_start
@@ -162,13 +214,21 @@ class RoundBatch:
             c.need(official_binding['stage_task_id']==request['task_id']
                 and feedback.get('stage_task_id')==request['task_id'],'official_stage_identity_changed')
             receipt=c.read(c.check_ref(official_binding['receipt'],self.config['allowed_roots']))
-            c.check_ref(receipt['raw_receipt'],self.config['allowed_roots'])
+            raw_path=c.check_ref(receipt['raw_receipt'],self.config['allowed_roots'])
             task=official_binding['official_task_id']
             c.need(feedback.get('official_task_id')==task and receipt['task_id']==task and receipt['experiment_id']==request['experiment_id']
                 and receipt['bundle_sha256']==request['bundle_sha256']
                 and receipt['intent_id']==official_binding['intent_id'],'official_task_binding_changed')
-            c.need(any(all(row.get(key)==request[key] for key in ('case_id','round','candidate_sha256','original_sha256'))
+            identity=('case_id','round','candidate_sha256','original_sha256')
+            if self.config.get('official_submission')=='operator_batch':identity+=('attempt',)
+            c.need(any(all(row.get(key)==request[key] for key in identity)
                 for row in receipt['candidates']),'official_candidate_binding_changed')
+            if self.config.get('official_submission')=='operator_batch':
+                raw=c.read(raw_path)
+                matching=[row for row in raw.get('cases',[]) if row.get('case_id')==request['case_id']]
+                c.need(raw.get('task_id')==task and len(matching)==1
+                    and matching[0].get('raw_status',matching[0].get('status',raw.get('status')))==feedback['raw_status'],
+                    'official_case_status_receipt_missing_or_changed')
             bound['task_id']=task
         elif request['route']=='official':c.need(self.freeze['simulation'],'official_server_receipt_required')
         return validate_feedback(bound,feedback,self.config['allowed_roots'])
@@ -189,7 +249,7 @@ class RoundBatch:
         request['task_id']=c.digest(request)[:32];return request
 
     def task(self,runtime,request):
-        directory=self.folder(request['case_id'])/'tasks'/request['task_id'];intent=directory/'intent.json';receipt=directory/'receipt.json'
+        directory=self.task_directory(request);intent=directory/'intent.json';receipt=directory/'receipt.json'
         if receipt.exists():
             c.need(c.read(intent)==request,'stage_intent_changed');saved=c.read(receipt)
             c.need(saved['binding']==c.digest(request),'stage_receipt_identity_changed');return saved['result']
@@ -215,6 +275,9 @@ class RoundBatch:
                 'unsettled_model_requests_preserved_no_new_round')
         elif result['feedback']['status'] in ('waiting','unknown'):return None
         b.once(receipt,dict(binding=c.digest(request),result=result));return result
+
+    def task_directory(self,request):
+        return self.folder(request['case_id'])/'tasks'/request['task_id']
 
     def archive_candidate(self,row,candidate):
         current=row['rounds'][-1]
@@ -245,9 +308,19 @@ class RoundBatch:
                     and candidate and candidate['origin']=='this_experiment' and candidate['net_modified'] is True,
                     'pending_this_experiment_candidate_required')
                 c.need(eligible(spec,'official') and spec['official'].get('suite_id')==suite_id,'qualified_group_suite_required')
-                for intent in (self.folder(cid)/'tasks').glob('*/intent.json'):
+                attempt=1+sum(x['request']['route']=='official' for x in current['validations'])
+                task_root=self.folder(cid)/'tasks'
+                for intent in task_root.glob('*/intent.json'):
                     prior=c.read(intent)
-                    c.need(not(prior.get('round')==current['round'] and prior.get('route')=='official'),'saved_official_intent_must_not_be_repacked')
+                    same_attempt=(self.config.get('official_submission')!='operator_batch'
+                        or prior.get('attempt')==attempt)
+                    c.need(not(prior.get('round')==current['round'] and prior.get('route')=='official' and same_attempt),
+                        'saved_official_intent_must_not_be_repacked')
+                if self.config.get('official_submission')=='operator_batch':
+                    for marker in task_root.glob('*/official-intent-binding.json'):
+                        c.need(not any(row['case_id']==cid and row['round']==current['round']
+                            and row.get('attempt')==attempt for row in c.read(marker).get('group_candidates',[])),
+                            'saved_official_group_intent_must_not_be_repacked')
                 c.check_ref(candidate['archive'],self.config['allowed_roots']);audit=candidate['delivery']
                 c.need(audit['status']=='verified' and audit.get('source_origin')!='original','verified_delivery_required')
                 dsc=c.plain(audit['dsc']);c.need(c.sha(dsc)==audit['dsc_sha256'],'delivery_DSC_changed')
@@ -257,26 +330,86 @@ class RoundBatch:
                 exports.append((cid,audit));rows.append(row);numbers.add(current['round'])
             c.need(len(numbers)==1,'same_round_group_required')
             target=c.plain(Path(target).absolute());c.need(any(target.is_relative_to(c.plain(root)) for root in self.config['allowed_roots']),'bundle_outside_allowed_roots')
-            make_bundle(exports,target,suite_id=suite_id);ref=b.ref(target)
+            if self.config.get('official_submission')=='operator_batch':
+                c.need(not target.exists(),'preserve_existing_bundle')
+                temporary=target.with_name('.packing-'+uuid.uuid4().hex[:12])
+                make_bundle(exports,temporary,suite_id=suite_id,portable_source_files=True)
+                c.need(not target.exists(),'preserve_existing_bundle')
+                temporary.rename(target)
+            else:make_bundle(exports,target,suite_id=suite_id)
+            ref=b.ref(target)
             for row in rows:
                 row['rounds'][-1]['official_bundle']=ref;self.persist(row)
             return ref
 
-    def _step(self,row,runtime):
+    def _official_group(self,target):
+        c.need(self.config.get('official_submission')=='operator_batch','operator_batch_policy_required')
+        c.need(c.sha(self.root/'freeze.json')==self.sha,'experiment_freeze_changed')
+        target=c.plain(Path(target).absolute())
+        c.need(any(target.is_relative_to(c.plain(root)) for root in self.config['allowed_roots']),
+            'bundle_outside_allowed_roots')
+        with zipfile.ZipFile(target) as archive:
+            c.need(archive.getinfo('manifest.json').file_size<=1024*1024,'official_group_manifest_size_limit')
+            manifest=json.loads(archive.read('manifest.json'))
+        suite=manifest['suite_id'];ids=[entry['case_id'] for entry in manifest['cases']]
+        c.need(manifest['schema_version']=='0.1' and ids and len(ids)==len(set(ids)),
+            'official_group_manifest_invalid')
+        bundle=b.ref(target);requests=[];candidates=[]
+        for cid in ids:
+            row=self.case(cid);current=row['rounds'][-1] if row['rounds'] else {}
+            spec=self.specs[cid]
+            c.need(row['state'] in ('validation','waiting') and row.get('next_route')=='official'
+                and eligible(spec,'official') and spec['official'].get('suite_id')==suite
+                and current.get('official_bundle')==bundle,'official_group_not_bound_to_pending_candidate')
+            attempt=1+sum(item['request']['route']=='official' for item in current['validations'])
+            c.need(attempt<=self.config['max_validation_attempts'],'validation_retry_limit')
+            request=self.request(row,'validation',route='official',attempt=attempt)
+            requests.append(request)
+            candidates.append({key:request[key] for key in ('case_id','round','attempt','candidate_sha256','original_sha256')} | {'bundle':bundle})
+        from .official_validation import group_payload, _intent_identity
+        payload=group_payload(self.config['experiment_id'],suite,self.freeze['simulation'],candidates)
+        return requests,payload,_intent_identity(payload)
+
+    def plan_official_group(self,target):
+        """Inspect the exact approval digest without loading a runtime or a website client."""
+        with host_lock(self.root/'writer.lock'):
+            _,payload,identity=self._official_group(target)
+            return dict(intent_id=identity,intent_sha256=c.digest(payload),payload=payload)
+
+    def submit_official_group(self,runtime,target,authorization=None):
+        """Stage only the entire frozen ZIP; never run an Agent during this operation."""
+        c.need(bool(getattr(runtime,'simulation',False))==self.freeze['simulation'],'runtime_simulation_boundary')
+        c.need(getattr(runtime,'config',None)==self.config,'service_frozen_config_changed')
+        with host_lock(self.root/'writer.lock'):
+            c.need(not (self.root/'STOP').exists(),'experiment_STOP_blocks_official_group')
+            requests,payload,_=self._official_group(target)
+            adapter=getattr(runtime,'official_adapter',None)
+            c.need(adapter and adapter.contract.get('suite')==payload['suite'],'official_group_suite_binding_changed')
+            return runtime.submit_batch(requests,[self.task_directory(row) for row in requests],authorization)
+
+    def _step(self,row,runtime,allow_new_agent=True):
         cid=row['case_id'];spec=self.specs[cid]
         if row['state'] in TERMINAL or row['state']=='blocked':return
         if not row['rounds'] or row['state']=='ready':
+            if not allow_new_agent:return
             if not choose_route(self.config,spec)['route']:row.update(state='blocked',reason='no_admitted_validation_route');return
             if row['rounds']:
                 last=row['rounds'][-1];self.checked_feedback(last['validations'][-1]['request'],last['feedback'],last['validations'][-1].get('official_binding'))
                 c.check_ref(last['candidate']['archive'],self.config['allowed_roots'])
+            gate=runtime.admit_agent(self.config,cid)
+            if not gate.get('allowed'):
+                # A prior round is complete. Remain at the new Agent admission step;
+                # "waiting" with a prior candidate would re-enter its validation.
+                row.update(state='ready' if row['rounds'] else 'waiting',reason='Agent_'+gate.get('reason','admission'));return
             if not self.freeze['simulation']:
                 materials=spec.get('input_materials',{})
                 c.need(set(materials)>={'source_archive','initial_log','case_metadata'}
                     and materials['source_archive']['sha256']==spec['original_sha256'],'original_material_bindings_required')
-                for ref in materials.values():c.check_ref(ref,self.config['allowed_roots'])
-            gate=runtime.admit_agent(self.config,cid)
-            if not gate.get('allowed'):row.update(state='waiting',reason='Agent_'+gate.get('reason','admission'));return
+                for key,ref in materials.items():
+                    # Continuation takes the checked latest feedback above, not the
+                    # potentially multi-GB R1 log. Keep the original binding in freeze.
+                    if key=='initial_log' and row['rounds'] and self.config.get('launch_profile')==PUBLIC200_PROFILE:continue
+                    c.check_ref(ref,self.config['allowed_roots'])
             number=len(row['rounds'])+1;c.need(number<=self.config['max_rounds'],'fourth_Agent_round_forbidden')
             row['rounds'].append(dict(round=number,candidate=None,feedback=None,validations=[],agent_request=None,agent_receipt=None))
             row.update(state='agent');self.persist(row)
@@ -297,7 +430,14 @@ class RoundBatch:
             row.update(state='validation',next_route=choice['route']);return
         route=row['next_route'];attempt=1+sum(item['request']['route']==route for item in current['validations'])
         if attempt>self.config['max_validation_attempts']:row.update(state='blocked',reason='validation_retry_limit');return
-        request=self.request(row,'validation',route=route,attempt=attempt);result=self.task(runtime,request)
+        operator_batch=route=='official' and self.config.get('official_submission')=='operator_batch'
+        if operator_batch and not current.get('official_bundle'):
+            row.update(state='waiting',reason='official_waiting_for_bundle');return
+        request=self.request(row,'validation',route=route,attempt=attempt)
+        has_intent=getattr(runtime,'has_official_group_intent',None)
+        if operator_batch and not (has_intent and has_intent(request,self.task_directory(request))):
+            row.update(state='waiting',reason='official_waiting_for_group_admission');return
+        result=self.task(runtime,request)
         if result is None:row.update(state='waiting',reason=route+'_validation_running_or_unknown');return
         feedback=self.checked_feedback(request,result['feedback'],result.get('official_binding'))
         if feedback['status'] in ('waiting','unknown'):
@@ -336,21 +476,29 @@ class RoundBatch:
                 and repair.get('route') in ('local','official') and eligible(self.specs[cid],repair['route']),
                 'same_candidate_infrastructure_repair_evidence_required')
             b.once(self.folder(cid)/'repairs'/(c.digest(repair)+'.json'),repair)
+            if repair['route']=='official' and self.config.get('official_submission')=='operator_batch':
+                last.pop('official_bundle',None)
             row.update(state='validation',next_route=repair['route']);self.persist(row)
 
-    def run(self,runtime,*,passes=16):
+    def run(self,runtime,*,passes=16,new_agent_limit=None):
         c.need(bool(getattr(runtime,'simulation',False))==self.freeze['simulation'],'runtime_simulation_boundary')
+        if new_agent_limit is None:new_agent_limit=self.config.get('operator_agent_slice')
+        c.need(new_agent_limit is None or (type(new_agent_limit) is int and 0<=new_agent_limit<=200),
+            'invalid_new_Agent_round_limit')
+        started=0
         if not self.freeze['simulation']:authorize(self.config,getattr(runtime,'authorization',None),stage='observe')
         with host_lock(self.root/'writer.lock'):
             c.need(c.sha(self.root/'freeze.json')==self.sha,'experiment_freeze_changed')
             for _ in range(passes):
                 changed=False
-                for cid in self.specs:
-                    if (self.root/'STOP').exists():return self.export()
-                    row=self.case(cid);before=c.digest(row)
-                    try:self._step(row,runtime)
-                    except (ValueError,OSError) as error:row.update(state='blocked',reason=str(error))
-                    self.persist(row);changed|=before!=c.digest(row)
+                with getattr(runtime,'observation_pass',nullcontext)():
+                    for cid in self.specs:
+                        if (self.root/'STOP').exists():return self.export()
+                        row=self.case(cid);before=c.digest(row);prior_rounds=len(row['rounds'])
+                        try:self._step(row,runtime,allow_new_agent=new_agent_limit is None or started<new_agent_limit)
+                        except (ValueError,OSError) as error:row.update(state='blocked',reason=str(error))
+                        started+=len(row['rounds'])-prior_rounds
+                        if before!=c.digest(row):self.persist(row);changed=True
                 if not changed:break
         return self.export()
 
@@ -448,14 +596,34 @@ def main():
     item=sub.add_parser('prepare');item.add_argument('config');item.add_argument('directory')
     for action in ('status','simulate','run'):
         item=sub.add_parser(action);item.add_argument('directory')
-        if action=='run':item.add_argument('--authorization',required=True)
+        if action=='run':
+            item.add_argument('--authorization',required=True)
+            item.add_argument('--new-agent-limit',type=int,help='max new rounds in this invocation; 0 only observes existing work')
+            item.add_argument('--official-bundle')
+            item.add_argument('--official-authorization')
+    pack=sub.add_parser('pack-official');pack.add_argument('directory');pack.add_argument('bundle')
+    pack.add_argument('--suite',required=True);pack.add_argument('case_ids',nargs='+')
+    plan=sub.add_parser('plan-official');plan.add_argument('directory');plan.add_argument('bundle')
     args=parser.parse_args()
     if args.action=='prepare':
         cfg=c.read(args.config);c.need(cfg.get('execution_enabled') is False and cfg.get('website_write_enabled') is False,'only_disabled_preparation_here')
         batch=RoundBatch.create(Path(args.directory),cfg);(batch.root/'STOP').write_text('Prepared only; fresh authorization required.\n')
     else:batch=RoundBatch(args.directory)
     if args.action=='run':
-        auth=c.read(args.authorization);batch.run(load_runtime(batch.config,auth))
+        c.need(bool(args.official_bundle)==bool(args.official_authorization),'paired_official_bundle_and_authorization_required')
+        auth=c.read(args.authorization);authorize(batch.config,auth,stage='observe')
+        c.need(not (batch.root/'STOP').exists(),'experiment_STOP_blocks_execution')
+        runtime=load_runtime(batch.config,auth)
+        if args.official_bundle:
+            result=batch.submit_official_group(runtime,args.official_bundle,c.read(args.official_authorization))
+            print(json.dumps(result,ensure_ascii=False));return
+        batch.run(runtime,new_agent_limit=args.new_agent_limit)
+    elif args.action=='pack-official':
+        c.need(batch.config.get('official_submission')=='operator_batch','operator_batch_policy_required')
+        result=batch.make_official_bundle(args.case_ids,args.bundle,suite_id=args.suite)
+        print(json.dumps(result,ensure_ascii=False));return
+    elif args.action=='plan-official':
+        print(json.dumps(batch.plan_official_group(args.bundle),ensure_ascii=False));return
     elif args.action=='simulate':
         c.need(batch.freeze['simulation'],'simulation_batch_required');batch.run(SimulatedRuntime(batch.root/'simulated-service'))
     print(json.dumps(batch.export(),ensure_ascii=False))
