@@ -4,8 +4,8 @@ Raw source stays in the audit/context. IDs and model judgments grant no read
 authority. Pre-edit evidence can explain a candidate only as historical data.
 """
 from copy import deepcopy
-import re
 from .common import AgentError, digest, json_bytes
+from .log_analyzer import window_rows
 
 SCHEMA = 'inquiry-state.1'
 _DEFAULT = object()
@@ -126,13 +126,7 @@ class InquiryState:
                         if not covers(ranges,start,end):novel.append(eid)
                         self.evidence[eid].update(visible=True,stale=False)
             elif action in {'search_log','read_log_window'}:
-                rows=receipt.get('lines',[])
-                if action=='read_log_window':
-                    rows=[]
-                    for line in receipt.get('text','').splitlines():
-                        m=re.match(r'^(\d+): (.*)',line)
-                        if m:rows.append({'line':int(m[1]),'text':m[2],
-                                          'truncated':m[2].endswith(' [line truncated]')})
+                rows = window_rows(receipt.get('text','')) if action=='read_log_window' else receipt.get('lines',[])
                 for row in rows:
                     record={'kind':'hint' if row.get('truncated') else 'log',
                             'sha256':self.log_sha256,'line':row['line'],

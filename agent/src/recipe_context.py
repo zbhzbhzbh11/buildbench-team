@@ -6,6 +6,28 @@ from pathlib import PurePosixPath
 RPM_STAGES = {'%prep','%build','%install','%check','%generate_buildrequires',
               '%package','%description','%files','%changelog','%clean'}
 MAKE_NAMES = {'rules','makefile','gnumakefile','makefile.am','makefile.in'}
+BRANCHES = {
+    'make': (r'^(?:ifeq|ifneq|ifdef|ifndef)\b',
+             r'^else(?:\s+((?:ifeq|ifneq|ifdef|ifndef)\b.*))?$', r'^endif$'),
+    'rpm': (r'^%if(?:arch|narch|os|nos)?\b',
+            r'^(?:%else|(%elif(?:arch|narch|os|nos)?\b.*))$', r'^%endif$'),
+    'cmake': (r'^if\s*\(', r'^(?:(elseif\s*\(.*)|else\s*\(.*\))$', r'^endif\s*\(.*\)$'),
+}
+CMAKE_TOKENS = re.compile(
+    r'#?\[(?P<equals>=*)\[.*?\](?P=equals)\]|"(?:\\.|[^"\\])*"|\\.|#[^\n]*|[()]',
+    re.S,
+)
+
+
+def recipe_dialect(path):
+    name = PurePosixPath(path).name.lower()
+    if name.endswith('.spec'):
+        return 'rpm'
+    if name in MAKE_NAMES or name.endswith(('.mk', '.am')):
+        return 'make'
+    if name == 'cmakelists.txt' or name.endswith('.cmake'):
+        return 'cmake'
+    return None
 
 
 def make_directive(line):
@@ -16,37 +38,108 @@ def make_directive(line):
     return line
 
 
-def recipe_facts(path, text):
-    name=PurePosixPath(path).name.lower()
-    rpm=name.endswith('.spec')
-    if not rpm and name not in MAKE_NAMES and not name.endswith(('.mk','.am')):
-        return []
-    facts=[]
-    conditions=[]
-    stage='preamble' if rpm else 'global'
-    for number,raw in enumerate(text.splitlines(),1):
-        line=raw.strip()
+def recipe_lines(text, join_continuations):
+    """Retain original source offsets while joining literal recipe continuations."""
+    parts = []
+    offset = start = 0
+    first = 1
+    for number, raw in enumerate(text.splitlines(keepends=True), 1):
+        if not parts:
+            first, start = number, offset
+        offset += len(raw)
+        line = raw.rstrip('\r\n')
+        if join_continuations and line.endswith('\\') and raw.endswith('\n'):
+            parts.append(line[:-1])
+            continue
+        yield first, start, offset - len(raw) + len(line), ' '.join([*parts, line])
+        parts.clear()
+    if parts:
+        yield first, start, offset, ' '.join(parts)
+
+
+def cmake_recipe_lines(text):
+    """Keep complete multiline predicates, ignoring delimiters in quotes and comments."""
+    def mask(token):
+        return re.sub(r'[^\r\n]', ' ', token)
+
+    code = CMAKE_TOKENS.sub(lambda m: mask(m[0]) if m[0].startswith('#') else m[0], text)
+    delimiters = CMAKE_TOKENS.sub(lambda m: m[0] if m[0] in {'(', ')'} else mask(m[0]), code)
+    start = offset = depth = 0
+    first = 1
+    for number, raw in enumerate(delimiters.splitlines(keepends=True), 1):
+        offset += len(raw)
+        depth += raw.count('(') - raw.count(')')
+        if depth > 0:
+            continue
+        statement = code[start:offset].rstrip('\r\n')
+        yield first, start, start + len(statement), statement
+        start, first, depth = offset, number + 1, 0
+    if start < offset:
+        yield first, start, offset, code[start:offset]
+
+
+def cmake_predicate(code):
+    """Ignore layout outside literals while preserving quoted argument values."""
+    parts = []
+    offset = 0
+    for token in CMAKE_TOKENS.finditer(code):
+        parts.append(re.sub(r'[ \t\r\n]+', ' ', code[offset:token.start()]))
+        parts.append(token[0])
+        offset = token.end()
+    parts.append(re.sub(r'[ \t\r\n]+', ' ', code[offset:]))
+    return ''.join(parts).strip()
+
+
+def scoped_recipe_rows(path, text):
+    """Yield literal recipe statements and their enclosing branch predicates."""
+    dialect = recipe_dialect(path)
+    flags = re.I | re.S if dialect == 'cmake' else 0
+    conditions = []
+    rows = cmake_recipe_lines(text) if dialect == 'cmake' else recipe_lines(text, dialect in {'make', 'rpm'})
+    for number, start, end, raw in rows:
+        command = dialect == 'make' and raw.startswith('\t')
+        code = make_directive(raw) if dialect in {'make', 'rpm'} and not command else raw
+        line = code.strip()
         if not line or line.startswith('#'):
             continue
-        if rpm:
-            if re.match(r'^%if(?:arch|narch|os|nos)?\b',line):
-                conditions.append([line[:500]])
+        if dialect and not command:
+            opening, alternate, closing = BRANCHES[dialect]
+            if re.match(opening, line, flags):
+                conditions.append([cmake_predicate(line) if dialect == 'cmake' else line])
                 continue
-            if re.match(r'^%(?:else|elif)\b',line):
+            alternative = re.match(alternate, line, flags)
+            if alternative:
                 if conditions:
-                    branch=conditions[-1]
-                    branch[-1]='%else of '+branch[-1]
-                    if line!='%else':branch.append(line[:500])
+                    branch = conditions[-1]
+                    prefix = '%else of ' if dialect == 'rpm' else 'else of '
+                    branch[-1] = prefix + branch[-1]
+                    if alternative[1]:
+                        condition = alternative[1]
+                        branch.append(cmake_predicate(condition) if dialect == 'cmake' else condition)
                 continue
-            if line=='%endif':
+            if re.match(closing, line, flags):
                 if conditions:
                     conditions.pop()
                 continue
+        yield number, start, end, code, tuple(value for branch in conditions for value in branch)
+
+
+def recipe_facts(path, text):
+    dialect = recipe_dialect(path)
+    if dialect not in {'make', 'rpm'}:
+        return []
+    rpm = dialect == 'rpm'
+    facts=[]
+    stage='preamble' if rpm else 'global'
+    for number, _, _, raw, conditions in scoped_recipe_rows(path, text):
+        line=raw.strip()
+        displayed_conditions = [condition[:500] for condition in conditions[-16:]]
+        if rpm:
             keyword=line.split()[0]
             if keyword in RPM_STAGES:
                 stage=keyword
                 facts.append({'path':path,'line':number,'kind':'stage','stage':stage,
-                              'conditions':[v for branch in conditions for v in branch][-16:],'value':line[:1024]})
+                              'conditions':displayed_conditions,'value':line[:1024]})
                 continue
             macro=re.match(r'^%(?:global|define)\s+(\S+)\s+(.*)',line)
             dependency=re.match(r'^(BuildRequires|Requires|Provides)\s*:\s*(.*)',line,re.I)
@@ -59,21 +152,6 @@ def recipe_facts(path, text):
             else:
                 continue
         else:
-            control=make_directive(line)
-            if not raw.startswith('\t') and re.match(r'^(?:ifeq|ifneq|ifdef|ifndef)\b',control):
-                conditions.append([control[:500]])
-                continue
-            alternate=re.match(r'^else(?:\s+((?:ifeq|ifneq|ifdef|ifndef)\b.*))?$',control)
-            if not raw.startswith('\t') and alternate:
-                if conditions:
-                    branch=conditions[-1]
-                    branch[-1]='else of '+branch[-1]
-                    if alternate[1]:branch.append(alternate[1][:500])
-                continue
-            if not raw.startswith('\t') and control=='endif':
-                if conditions:
-                    conditions.pop()
-                continue
             variable=re.match(r'^(?:export\s+)?([\w.+-]+)\s*([:+?!]?=)\s*(.*)',line)
             target=re.match(r'^([\w./%+ -]+):(?!=)(.*)',line)
             if raw.startswith('\t'):
@@ -86,6 +164,6 @@ def recipe_facts(path, text):
             else:
                 continue
         facts.append({'path':path,'line':number,'kind':kind,'name':key,'value':value[:1024],
-                      'stage':stage,'conditions':[v for branch in conditions for v in branch][-16:],
+                      'stage':stage,'conditions':displayed_conditions,
                       'interpretation':'literal declaration; branches, macros and commands not evaluated'})
     return facts

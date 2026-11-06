@@ -142,6 +142,15 @@ def analyze(path: Path) -> dict:
             'sample_bytes_per_end':None if complete else SAMPLE_BYTES}
 
 
+def window_rows(text):
+    """Decode rendered log windows with the same LF framing as the file reader."""
+    for line in text.split('\n'):
+        number, separator, content = line.partition(': ')
+        if separator and number.isascii() and number.isdecimal():
+            yield {'line': int(number), 'text': content,
+                   'truncated': content.endswith(' [line truncated]')}
+
+
 def window(path: Path, start: int, count: int = 40) -> dict:
     if type(start) is not int or type(count) is not int or start < 1 or not 1 <= count <= 100:
         raise AgentError("Invalid log window")

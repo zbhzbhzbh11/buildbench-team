@@ -42,7 +42,7 @@ def validate_analysis(data, tools, *, log, visible_log_lines, previous_failure=F
     if not isinstance(claims, list) or not 1 <= len(claims) <= 8:
         raise AgentError('log_claims_required')
     raw = log.read_bytes()
-    lines = raw.decode('utf-8', errors='replace').splitlines()
+    lines = [line.rstrip('\r') for line in raw.decode('utf-8', errors='replace').split('\n')]
     for claim in claims:
         if not isinstance(claim, dict) or set(claim) != {'line', 'sha256', 'quote'}:
             raise AgentError('invalid_log_claim')

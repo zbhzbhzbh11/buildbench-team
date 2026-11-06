@@ -11,9 +11,10 @@ class PreparedLocalEdit:
 
 
 class LocalEditError(AgentError):
-    def __init__(self, message, code, *, offset=0, matches=None):
+    def __init__(self, message, code, *, offset=0, end_offset=None, matches=None):
         super().__init__(message)
         self.code, self.offset, self.matches = code, offset, matches
+        self.end_offset = end_offset
 
 
 def prepare_local_edit_group(content: str, version: str, observed_ranges: list[tuple[int, int]],
@@ -37,11 +38,11 @@ def prepare_local_edit_group(content: str, version: str, observed_ranges: list[t
                 matches += 1
                 cursor = content.find(old, cursor + 1)
             raise LocalEditError('Local edit requires one exact unique nonempty match',
-                                 'source_edit_match_not_unique', matches=matches)
+                                 'source_edit_match_not_unique', offset=max(0, start), matches=matches)
         end = start + len(old)
         if not any(left <= start and right >= end for left, right in observed_ranges):
             raise LocalEditError('Local edit lacks observation of matching current source',
-                                 'source_edit_range_unobserved', offset=start)
+                                 'source_edit_range_unobserved', offset=start, end_offset=end)
         spans.append((start, end, new))
     spans.sort(key=lambda item: item[0])
     if any(left[1] > right[0] for left, right in zip(spans, spans[1:])):

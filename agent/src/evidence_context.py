@@ -7,6 +7,7 @@ from copy import deepcopy
 import json
 from .common import AgentError, json_bytes
 from .inquiry_state import covers
+from .log_analyzer import window_rows
 
 
 class EvidenceContext:
@@ -54,14 +55,7 @@ class EvidenceContext:
                 else:merged.append((left,content))
             self.sources[key]=merged
         if name in ('search_log','read_log_window'):
-            import re
-            rows=receipt.get('lines',[])
-            if name=='read_log_window':
-                rows=[]
-                for line in receipt.get('text','').splitlines():
-                    m=re.match(r'^(\d+): (.*)',line)
-                    if m:rows.append({'line':int(m[1]),'text':m[2],
-                                      'truncated':m[2].endswith(' [line truncated]')})
+            rows = window_rows(receipt.get('text','')) if name=='read_log_window' else receipt.get('lines',[])
             for row in rows:
                 if type(row.get('line')) is int:self.logs[row['line']]=deepcopy(row)
         if name in ('inspect_errors','inspect_build','inspect_impact','inspect_relations'):
@@ -69,6 +63,30 @@ class EvidenceContext:
 
     def append_group(self,items,receipts):
         if items:self.groups.append({'items':deepcopy(items),'receipts':deepcopy(receipts)})
+
+    def delivery_projection(self, ranges):
+        """Focus a closing request on already-read changed source.
+
+        This can exceed the soft history target. The caller must check the
+        full serialized request against the actual token and money limits.
+        """
+        visible = []
+        for row in ranges:
+            path, version = row['path'], row['sha256']
+            start, end = row['offset'], row['end_offset']
+            for offset, text in self.sources.get((path, version), []):
+                left, right = max(start, offset), min(end, offset + len(text))
+                if left < right or start == end == left == right:
+                    visible.append({'path': path, 'sha256': version, 'offset': left,
+                                    'end_offset': right, 'content': text[left-offset:right-offset]})
+        payload = {key: self.initial[key] for key in
+                   ('case', 'environment', 'failure_summary', 'failure_log_sha256') if key in self.initial}
+        payload.update(evidence_mode='delivery_review', source_evidence=visible,
+                       candidate_state={key: self.candidate[key] for key in
+                                        ('candidate_sha256', 'modified_paths') if key in self.candidate},
+                       instruction='Review these actual changed ranges. Read any remaining ranges, '
+                                   'then finish with the candidate status. Target build is unverified.')
+        return [{'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)}], visible
 
     def project(self,byte_limit,recent_groups=2):
         self.active=True;self.rebuilds+=1
@@ -232,7 +250,6 @@ class EvidenceContext:
 
     @staticmethod
     def visible_log_lines(history):
-        import re
         visible=set()
         for item in history:
             if item.get('role')=='user':raw=item.get('content')
@@ -245,9 +262,8 @@ class EvidenceContext:
             for row in [*data.get('log_evidence',[]),*data.get('lines',[])]:
                 if isinstance(row,dict) and type(row.get('line')) is int and not row.get('truncated'):
                     visible.add(row['line'])
-            for row in data.get('text','').splitlines():
-                match=re.match(r'^(\d+): ',row)
-                if match and not row.endswith(' [line truncated]'):visible.add(int(match[1]))
+            visible.update(row['line'] for row in window_rows(data.get('text',''))
+                           if not row['truncated'])
         return visible
 
     def export(self):

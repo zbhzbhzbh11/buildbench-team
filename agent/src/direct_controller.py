@@ -18,11 +18,11 @@ from .common import AgentError, BudgetError, digest, json_bytes, write_json, str
 from .policy_guard import no_links
 from .controller import input_identity
 from .environment_profile import profile
-from .log_analyzer import analyze, window
+from .log_analyzer import analyze, window, window_rows
 from .providers import TransportError
 from .repair_controller import RunLog
 from .retrieval import Retriever
-from .source_tools import SourceTools
+from .source_tools import SourceEditError, SourceTools
 from .candidate_review import build_review_packet, parse_review_result, request_phase
 from .error_coverage import ErrorCoverage
 from .failure_memory import FailureMemory
@@ -36,6 +36,18 @@ from .attempt_context import load_attempt_context, make_handoff
 from .progress_guard import facts as progress_facts, gains_observation
 from .deadline import DeadlineExpired
 from .workflow_pacing import time_plan
+from .delivery_checks import candidate_audit, check_options, missing_source_review, review_reads
+from .candidate_progress import CandidateProgress, FOCUS_AFTER_REQUESTS, edit_refusal_code
+
+
+DELIVERY_REVIEW_TOOLS = ['read_file', 'read_lines', 'read_context']
+
+
+def delivery_review_status(status, reads):
+    return {**status, 'phase': 'review_changed_source',
+            'phase_guidance': 'Read the required changed ranges at their current versions. '
+                              'Batch independent reads, then finish in a separate request.',
+            'review_reads': reads[:8], 'review_reads_remaining': len(reads)}
 
 METHOD = 'evidence-guarded-repair.1'
 DIRECT_READ_ONLY = READ_ONLY | {'search_log','read_context','inspect_errors','read_lines','locate_source','inspect_build','inspect_impact','inspect_inquiry','inspect_relations','inspect_hypotheses'}
@@ -332,6 +344,7 @@ def delivery_capacity(provider,prompt,history,status,max_output,case_budget,cost
     """Pure preview; reserve real current normal + finish, never future usage."""
     final_status={**status,'phase':'finish','phase_guidance':
         'Capacity is reserved for delivery. Call finish alone now; summarize actual changes or precise missing evidence. Target build remains unverified.'}
+    final_status.pop('repair_step', None)
     final,cap=prepare_fitting_request(provider,prompt,history,final_status,min(max_output,1024),case_budget,
         cost_check,allowed_tools=['finish'],cost_preview=cost_preview)
     normal=case_budget.preview(len(body),request_output)
@@ -398,8 +411,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             start = max(1, item['line'] - 8)
             receipt = window(workspace.log, start, 60)
             windows.append(receipt)
-            covered.update(int(line.split(':', 1)[0]) for line in receipt['text'].splitlines()
-                           if not line.endswith(' [line truncated]'))
+            covered.update(row['line'] for row in window_rows(receipt['text'])
+                           if not row['truncated'])
     initial = {'case': workspace.metadata, 'environment': env, 'allowed_prefix': workspace.prefix,
         'failure_log_sha256':inquiry.log_sha256,
         'previous_attempt_context':attempt_context,
@@ -475,6 +488,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     visible_source_pages = set()
     review = {'decision':'not_reviewed', 'local_repair_verified':False}
     delivery_checks={'findings':[],'review_ranges':[]}
+    candidate_progress = CandidateProgress(FOCUS_AFTER_REQUESTS)
     last_candidate = tools.candidate()
     if rag_enabled:
         for failure in summary['candidates']:
@@ -497,7 +511,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
     checkpoint_identity={'input_sha256':original_input,'environment_sha256':environment_sha256,
         'agent_version':__version__,'method':METHOD,'provider':provider.capabilities.public() if provider else None,
         'metadata_sha256':digest(json_bytes(workspace.metadata)),'manifest_sha256':workspace.manifest_sha256,'repair_guards_enabled':repair_guards_enabled,
-        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-evident-depth.4',
+        'direct_delivery':direct_delivery,'rag_enabled':rag_enabled,'controller_revision':'0.6.0-candidate-progress.6',
         'ledger_id':ledger.identity,
         'case_budget_id':case_budget.identity if case_budget.store is not None else None,
         'knowledge_sha256':retriever._digest}
@@ -524,6 +538,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             if 'hypotheses' in saved['state']:hypotheses.restore(saved['state']['hypotheses'])
             if 'analysis_cache' in saved['state']:analysis_cache.restore(saved['state']['analysis_cache'])
             delivery_checks=deepcopy(saved['state'].get('delivery_checks',delivery_checks))
+            if direct_delivery:
+                candidate_progress = CandidateProgress.restore(saved['state']['candidate_progress'])
             if repair_guards_enabled:
                 if (saved.get('case_attempts') != case_budget.summary()['attempts'] or
                         saved['state'].get('unresolved_review_dispatch')):
@@ -544,7 +560,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         state=logger.clean({'context':context.export(),'knowledge':knowledge.export(),
             'format_corrections':format_corrections,'hypotheses':hypotheses.export(),'analysis_cache':analysis_cache.export(),
             'memory':memory.export(),'inquiry':inquiry.export(),
-            'delivery_checks':delivery_checks,
+            'delivery_checks':delivery_checks, 'candidate_progress':candidate_progress.export(),
             'edit_analyses':edit_analyses,'independent_reviews':independent_reviews,
             'pending_review':pending_review,'independent_approval':independent_approval,'review':review})
         state['unresolved_review_dispatch']=unresolved_review_dispatch
@@ -649,13 +665,13 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         if name == 'read_log_window':
             result = window(workspace.log, args['start'], args.get('count', 40))
             new, cached = [], []
-            for line in result['text'].splitlines(keepends=True):
-                number = int(line.split(':', 1)[0])
+            for row in window_rows(result['text']):
+                number = row['line']
                 if number in covered:
                     cached.append(number)
                 else:
-                    new.append(line)
-                    if not line.rstrip('\r\n').endswith(' [line truncated]'):
+                    new.append(f"{number}: {row['text']}\n")
+                    if not row['truncated']:
                         covered.add(number)
             return {**result, 'text': ''.join(new), 'already_visible_lines': cached,
                     'note': 'Previously shown lines remain in the initial evidence or earlier tool receipts.'}
@@ -680,18 +696,38 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             for item in proposals:
                 if item['kind'] != 'create' and 'expected_sha256' not in item:
                     if item['path'] not in observed_versions:
-                        raise AgentError('Edit requires a previously observed source version; read the source first')
+                        path = item['path']
+                        tools._path(path, writing=True, field='edits.path')
+                        _, current_text, version = tools._text(path, field='edits.path')
+                        quote = item.get('old_text')
+                        offset = max(0, current_text.find(quote)) if isinstance(quote, str) else 0
+                        raise SourceEditError('Edit requires a previously observed source version; read the source first',
+                                              code='source_edit_version_unobserved', path=path,
+                                              version=version, ranges=[], offset=offset)
                     item['expected_sha256'] = observed_versions[item['path']]
             decision['edits']=proposals
             memory.guard_edit(decision)
             prepared=tools.validate_edits(proposals)
-            from .delivery_checks import check_options, candidate_audit
             log_rows=[row['text'] for number,row in context.logs.items()
                       if number in covered and not row.get('truncated')]
             guides=[item for item in retriever._entries if item['id'] in knowledge.fully_delivered]
-            check_options(prepared,tools,log_rows,guides)
+            check_options(prepared, tools, log_rows, guides, last_candidate['modified_paths'])
+            next_checks = candidate_audit(tools, last_candidate, prepared)
+            if direct_delivery:
+                pages = review_reads(next_checks, tools)
+                needed = (len(pages) + 7) // 8 + 1
+                remaining = status['remaining_calls'] - 1
+                if pages and remaining < needed:
+                    error = AgentError('Insufficient remaining calls for changed-source review and finish')
+                    error.refusal = {
+                        'error_code': 'candidate_review_capacity_insufficient',
+                        'remaining_calls': remaining, 'required_calls': needed,
+                        'required_read_pages': len(pages), 'retryable': False,
+                        'suggested_next_action': 'Preserve the existing candidate. Finish honestly if the '
+                            'required review cannot fit, or choose a supported repair that fits the remaining calls.'}
+                    raise error
             result = tools.apply_edits(proposals)
-            delivery_checks=candidate_audit(tools,result)
+            delivery_checks=next_checks
             result['delivery_checks']=delivery_checks
             analysis_cache.invalidate()
             knowledge.cite_edits(proposals,result['candidate_sha256'])
@@ -738,8 +774,7 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             return {'candidate_review':review, 'target_validation':'not_run'}
         if name == 'finish':
             candidate = tools.candidate()
-            from .delivery_checks import missing_source_review
-            missing=missing_source_review(delivery_checks,tools,candidate['modified_paths'])
+            missing=missing_source_review(delivery_checks,tools)
             if direct_delivery and missing:
                 if closing_delivery:
                     return {'finished':True,'candidate_approved':False,
@@ -777,6 +812,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             observation=result.pop('inquiry_probe')
             result['evidence_ids']=[eid for eid in observation['evidence_ids']
                                     if inquiry.evidence[eid]['kind'] in {'source','log'}]
+            new_candidate_evidence.extend(eid for eid in observation['new_evidence_ids']
+                                          if inquiry.evidence[eid]['kind'] in {'source','log'})
         if review.get('decision')=='ready' and not inquiry.ready(last_candidate['candidate_sha256']):
             review={'decision':'not_reviewed','local_repair_verified':False}
         return result
@@ -794,9 +831,15 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 'remaining_calls': min(max_attempts - attempts, (budget['max_calls'] or max_attempts) - budget['attempts']),
                 'remaining_seconds': budget['remaining_seconds']}
             current = last_candidate
+            repair_phase, repair_tools = 'normal', None
+            review_pages = review_reads(delivery_checks, tools) if direct_delivery else []
+            review_calls = (len(review_pages) + 7) // 8
+            review_only = False
             status['phase'] = request_phase(status['remaining_calls'], bool(current['modified_paths']),
                 review.get('candidate_sha256') == current['candidate_sha256'])
             status['reserved_workflow_calls'] = 2 if not current['modified_paths'] else 1
+            if direct_delivery:
+                status['reserved_workflow_calls'] = 1 + review_calls if current['modified_paths'] else 3
             if repair_guards_enabled:
                 status['reserved_workflow_calls']=(5 if not current['modified_paths'] else
                     2 if pending_review is not None else 1 if independent_approval is not None else 4)
@@ -814,19 +857,34 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             status['repair_memory']={**state,'hypotheses':state['hypotheses'][-4:]}
             status['inquiry']=inquiry.summary()
             status['hypothesis_context']=hypotheses.packet()
-            context.set_priority_evidence(hypotheses.priority_evidence())
+            recovery_refs = [inquiry.evidence[eid] for eid in candidate_progress.recovery_evidence
+                             if eid in inquiry.evidence and not inquiry.evidence[eid].get('stale')]
+            context.set_priority_evidence([*recovery_refs, *hypotheses.priority_evidence()])
             if direct_delivery:
                 status.pop('inquiry',None)
                 status['phase']='finish' if current['modified_paths'] else 'evidence'
                 status['phase_guidance']='Inspect actual changed source; finish with an honest unverified summary. No diagnostic or review form is required.'
                 if status['time_planning']['converge']:
                     status['phase_guidance']+=' Delivery time is tight: apply a supported minimal candidate or name the specific gap, then finish.'
-                if status['remaining_calls']<=1:closing_delivery=True
-                if closing_delivery:
+                if status['remaining_calls'] <= 1 + review_calls:
+                    closing_delivery = True
+                review_only = closing_delivery and bool(review_pages) and status['remaining_calls'] > 1
+                if review_only:
+                    status.update(delivery_review_status(status, review_pages))
+                elif closing_delivery:
                     status['phase']='finish'
                     status['phase_guidance']='No more evidence gathering in this attempt. Call finish now with an honest summary; only finish is available. Unchanged/unvalidated source is not repair success.'
             if repair_guards_enabled and independent_reviews:
                 status['independent_review']=independent_reviews[-1]
+            if direct_delivery and not closing_delivery:
+                repair_phase, repair_tools = candidate_progress.scope(status['remaining_calls'],
+                                                                      bool(current['modified_paths']))
+                if repair_tools is not None:
+                    status['phase'] = repair_phase
+                    status['repair_step'] = candidate_progress.guidance(repair_phase, repair_tools)
+                    if repair_phase.startswith('candidate_'):
+                        status['repair_step']['blocking_diagnostic'] = (summary['candidates'] or [None])[0]
+                    status['phase_guidance'] = status['repair_step']['instruction']
             status['initial_obligations']=[{k:item[k] for k in ('id','kind','key','log_lines')}
                                            for item in coverage.items[:12]]
             status['obligations_omitted']=max(0,len(coverage.items)-12)
@@ -836,7 +894,9 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             model_history=history
             is_review=repair_guards_enabled and pending_review is not None
             request_prompt=review_prompt(provider.mode,specs()) if is_review else prompt
-            allowed_tools=['review_candidate'] if is_review else ['finish'] if closing_delivery else None
+            allowed_tools=['review_candidate'] if is_review else repair_tools
+            if closing_delivery:
+                allowed_tools = DELIVERY_REVIEW_TOOLS if review_only else ['finish']
             if direct_delivery and allowed_tools is None:
                 from .hosted_delivery import NAMES
                 allowed_tools=sorted(NAMES.intersection(provider.specs))
@@ -847,19 +907,45 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 model_history=[{'role':'user','content':json.dumps({'independent_review':pending_review},ensure_ascii=False)}]
             monetary_preview=lambda payload_bytes,cap:ledger.preview(provider.capabilities.provider,stage,payload_bytes,cap,
                 input_price,output_price,pricing_basis)
-            body = _prepare_with_budget_guidance(provider, request_prompt, model_history, request_status, max_output,
+            cost_check = lambda payload, cap: monetary_preview(len(payload), cap)['code']
+            request_cap = min(max_output, 2048) if review_only else max_output
+            body = _prepare_with_budget_guidance(provider, request_prompt, model_history, request_status, request_cap,
                 case_budget,allowed_tools,cost_preview=monetary_preview)
-            context_preview=case_budget.preview(len(body),max_output)
-            cost_preview=ledger.preview(provider.capabilities.provider,stage,len(body),max_output,input_price,output_price,pricing_basis)
+            context_preview=case_budget.preview(len(body),request_cap)
+            cost_preview=monetary_preview(len(body),request_cap)
             if not is_review and (context.active or len(body)>context_bytes or context_preview['code'] or cost_preview['code']):
                 for fraction,recent in ((1,2),(.6,1),(.3,0)):
                     model_history,visible,context_stats=context.project(max(2048,int(context_bytes*fraction)),recent)
-                    body=_prepare_with_budget_guidance(provider,prompt,model_history,status,max_output,case_budget,
+                    body=_prepare_with_budget_guidance(provider,prompt,model_history,status,request_cap,case_budget,
                         allowed_tools,cost_preview=monetary_preview)
-                    if (not case_budget.preview(len(body),max_output)['code'] and
-                            not ledger.preview(provider.capabilities.provider,stage,len(body),max_output,input_price,output_price,pricing_basis)['code']):
+                    if (not case_budget.preview(len(body),request_cap)['code'] and
+                            not monetary_preview(len(body),request_cap)['code']):
                         break
                 context.restrict_observations(tools,visible)
+                if direct_delivery and closing_delivery and review_reads(delivery_checks, tools) != review_pages:
+                    # A soft projection can omit a receipt the reviewer just
+                    # requested. Try a focused, exact-budgeted closing body.
+                    focused_history, focused_source = context.delivery_projection(delivery_checks['review_ranges'])
+                    if focused_source:
+                        focused_body, focused_cap = prepare_fitting_request(
+                            provider, request_prompt, focused_history, request_status, request_cap,
+                            case_budget, cost_check, allowed_tools=allowed_tools, cost_preview=monetary_preview)
+                        if not case_budget.preview(len(focused_body), focused_cap)['code'] and not cost_check(focused_body, focused_cap):
+                            model_history = focused_history
+                            context.restrict_observations(tools, focused_source)
+                            context_stats['delivery_review_projection'] = True
+                    review_pages = review_reads(delivery_checks, tools)
+                    review_only = bool(review_pages) and status['remaining_calls'] > 1
+                    if review_only:
+                        status.update(delivery_review_status(status, review_pages))
+                        allowed_tools = DELIVERY_REVIEW_TOOLS
+                    else:
+                        status['phase'] = 'finish'
+                        status['phase_guidance'] = 'Call finish with the actual candidate status.'
+                        status.pop('review_reads', None)
+                        status.pop('review_reads_remaining', None)
+                        allowed_tools = ['finish']
+                    request_cap = min(max_output, 2048) if review_only else max_output
                 memory.sync_visible(tools._observed)
                 observed_versions.clear()
                 observed_versions.update({path:ref['sha256'] for path,ref in tools._observed.items()})
@@ -867,17 +953,31 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 covered.intersection_update(context.visible_log_lines(model_history))
                 inquiry.sync_visibility(tools._observed,covered)
                 status['hypothesis_context']=hypotheses.packet()
-                body=_prepare_with_budget_guidance(provider,prompt,model_history,status,max_output,case_budget,
+                body=_prepare_with_budget_guidance(provider,prompt,model_history,status,request_cap,case_budget,
                     allowed_tools,cost_preview=monetary_preview)
-            body,request_output=prepare_fitting_request(provider,request_prompt,model_history,request_status,max_output,case_budget,
-                lambda payload,cap:ledger.preview(provider.capabilities.provider,stage,len(payload),cap,input_price,output_price,pricing_basis)['code'],
+            body,request_output=prepare_fitting_request(provider,request_prompt,model_history,request_status,request_cap,case_budget,
+                cost_check,
                 prepared_body=body,allowed_tools=allowed_tools,cost_preview=monetary_preview)
             finish_capacity=None
-            if direct_delivery and not closing_delivery:
+            if direct_delivery and (not closing_delivery or review_only):
                 body,request_output,finish_capacity=delivery_capacity(provider,request_prompt,model_history,
-                    request_status,max_output,case_budget,
-                    lambda payload,cap:monetary_preview(len(payload),cap)['code'],monetary_preview,body,request_output)
-                if finish_capacity['close']:closing_delivery=True
+                    request_status,max_output,case_budget,cost_check,monetary_preview,body,request_output)
+                if finish_capacity['close']:
+                    closing_delivery = True
+                    review_pages = review_reads(delivery_checks, tools)
+                    if not review_only and review_pages and status['remaining_calls'] > 1:
+                        review_status = delivery_review_status(status, review_pages)
+                        review_body, review_output = prepare_fitting_request(
+                            provider, request_prompt, model_history, review_status, min(max_output, 2048),
+                            case_budget, cost_check, allowed_tools=DELIVERY_REVIEW_TOOLS, cost_preview=monetary_preview)
+                        review_body, review_output, review_capacity = delivery_capacity(
+                            provider, request_prompt, model_history, review_status, max_output, case_budget,
+                            cost_check, monetary_preview, review_body, review_output)
+                        if not review_capacity['close']:
+                            body, request_output, finish_capacity = review_body, review_output, review_capacity
+                            review_only = True
+                    if finish_capacity['close']:
+                        review_only = False
             preview = case_budget.preview(len(body), request_output)
             cost = ledger.preview(provider.capabilities.provider, stage, len(body), request_output,
                                   input_price, output_price, pricing_basis)
@@ -889,6 +989,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 'reservation_basis': 'request_utf8_bytes_plus_512_and_max_output',
                 'required_token_limit_for_request': budget['charged_tokens'] + preview['reserved_tokens']}
             requests.append(metrics)
+            if direct_delivery:
+                metrics['repair_phase'] = ('delivery_review' if review_only else 'finish') if closing_delivery else repair_phase
             if finish_capacity is not None:metrics['finish_capacity']=finish_capacity
             logger.event(event='request_preflight', request_body=json.loads(body), **metrics)
             if code:
@@ -988,12 +1090,24 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
             names = [call.name for call in batch.calls]
             conflict = len(names) > 1 and not all(name in DIRECT_READ_ONLY for name in names)
             receipts, finished = [], False
+            new_candidate_evidence = []
+            progress_names = []
             batch_focus=inquiry.focus
             observation_before = deepcopy(tools._observed)
             for call in batch.calls:
                 executed=False
                 error = batch.error or ('conflicting_tool_batch' if conflict else None) or call.error
-                if closing_delivery and call.name!='finish':error='finish_only_required'
+                if closing_delivery:
+                    if review_only and call.name not in DELIVERY_REVIEW_TOOLS:
+                        error = 'delivery_review_only'
+                    elif not review_only and call.name != 'finish':
+                        error = 'finish_only_required'
+                elif repair_tools is not None:
+                    if call.name not in repair_tools:
+                        error = 'candidate_phase_tool_unavailable'
+                    elif (not error and call.decision is not None and repair_phase == 'edit_recovery_read'
+                          and call.name != 'finish' and not candidate_progress.target_matches(call.name, call.decision)):
+                        error = 'edit_recovery_target_mismatch'
                 if error or call.decision is None:
                     receipt = _error_feedback(error or 'invalid_action', provider.native_tools)
                     if not batch.error and not conflict and call.refusal:
@@ -1006,6 +1120,13 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                     except (AgentError, OSError, ValueError) as exc:
                         receipt = {'ok': False, 'error': str(exc) if isinstance(exc, AgentError) else 'tool_unavailable',
                             **getattr(exc, 'refusal', {})}
+                phase_refusal = error in {'candidate_phase_tool_unavailable', 'edit_recovery_target_mismatch',
+                                          'delivery_review_only', 'finish_only_required'}
+                progress_names.append(None if phase_refusal else call.name)
+                if phase_refusal:
+                    receipt['error_code'] = error
+                elif direct_delivery and call.name == 'apply_edits' and not receipt.get('ok'):
+                    receipt['error_code'] = edit_refusal_code(receipt)
                 if executed:
                     if call.name in ('read_log_window','search_log') and receipt.get('ok'):
                         query=receipt.get('text','') or '\n'.join(row.get('text','') for row in receipt.get('lines',[]))
@@ -1030,6 +1151,9 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                 correction=batch_correction(batch,provider.native_tools) if batch.error else None)
             context.append_group(history[before_feedback:],receipts)
             logger.save('history.json', history)
+            if direct_delivery and not closing_delivery and not batch.error and batch.usage is not None:
+                candidate_progress.observe(repair_phase, progress_names, receipts, new_candidate_evidence,
+                                           budget['attempts'] + 1, bool(last_candidate['modified_paths']))
             save_checkpoint()
             if finished:
                 termination = {'kind': 'model_finished' if receipts[0].get('candidate_approved',True) else 'candidate_not_approved',
@@ -1052,6 +1176,9 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
                         or any(item not in seen for item in observations) else repeated + 1)
             seen.update(observations)
             if repeated_action_limit and repeated >= repeated_action_limit:
+                if direct_delivery and not closing_delivery and (
+                        candidate_progress.recovery or repair_phase == 'candidate_probe'):
+                    continue
                 if direct_delivery and not closing_delivery:
                     closing_delivery=True
                     continue
@@ -1092,6 +1219,8 @@ def run(workspace, provider, ledger, case_budget, output: Path, *, stage='case1'
         'build_feedback_available': development_context is not None, 'elapsed_seconds': round(time.monotonic() - started, 3)}
     report['candidate_review_enabled'] = candidate_review_enabled
     report['delivery_profile']='reference_direct_delivery' if direct_delivery else 'evidence_guarded_review'
+    if direct_delivery:
+        report['candidate_progress'] = candidate_progress.report()
     report['repair_handoff']=make_handoff(report)
     from .development_session import generation_state
     report['generation_state']=generation_state(report)

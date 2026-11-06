@@ -32,17 +32,20 @@ MAX_PAGE_CHARS = 65536
 
 class SourceEditError(AgentError):
     """Return locations and recovery instructions without granting read coverage."""
-    def __init__(self, message, *, code, path, version, ranges, offset=0, matches=None):
+    def __init__(self, message, *, code, path, version, ranges, offset=0, end_offset=None, matches=None):
         super().__init__(message)
+        limit = min(MAX_PAGE_CHARS, max(4096, (end_offset or offset) - offset))
         self.refusal = {"error_code": code, "retryable": True, "path": path,
             "sha256": version, "observed_ranges": [list(r) for r in ranges],
-            "recovery": {"tool": "read_file", "arguments": {"path": path, "offset": offset, "limit": 4096}},
+            "recovery": {"tool": "read_file", "arguments": {"path": path, "offset": offset, "limit": limit}},
             "suggested_next_action": "Read the indicated current source page and check complete/next_offset. "
                 "For no or multiple matches, search_text within this exact path using a short observed fragment, "
                 "then read enough surrounding text for one unique exact old_text. Preserve whitespace and line endings. "
                 "Location hints grant no source observation; do not repeat the same rejected edit."}
         if matches is not None:
             self.refusal["match_count"] = matches
+        if end_offset is not None:
+            self.refusal["required_range"] = [offset, end_offset]
 
 
 class SourcePathError(AgentError):
@@ -415,21 +418,29 @@ class SourceTools:
                 new_count += 1
             else:
                 before, old, version = self._text(path, field="edits.path")
+                observed = self._observed.get(path, {})
+                ranges = observed.get('ranges', []) if observed.get('sha256') == version else []
                 if edit.get("expected_sha256") != version:
-                    raise AgentError("Source SHA-256 precondition is stale")
+                    quote = edit.get('old_text')
+                    offset = max(0, old.find(quote)) if isinstance(quote, str) else 0
+                    raise SourceEditError("Source SHA-256 precondition is stale",
+                                          code='source_edit_stale_version', path=path,
+                                          version=version, ranges=ranges, offset=offset)
                 mode = stat.S_IMODE(checked_file(self.repo, path).stat().st_mode)
                 if kind == "replace":
                     if not self._covered(path, version, 0, len(old)):
-                        raise AgentError("Full replacement requires observation of the complete current source")
+                        offset = ranges[0][1] if ranges and ranges[0][0] == 0 else 0
+                        raise SourceEditError("Full replacement requires observation of the complete current source",
+                                              code='source_edit_full_read_required', path=path,
+                                              version=version, ranges=ranges, offset=offset, end_offset=len(old))
                     content = edit.get("content")
                 else:
-                    observed = self._observed.get(path, {})
-                    ranges = observed.get('ranges', []) if observed.get('sha256') == version else []
                     try:
                         local = prepare_local_edit_group(old, version, ranges, group)
                     except LocalEditError as exc:
                         raise SourceEditError(str(exc), code=exc.code, path=path, version=version,
-                                              ranges=ranges, offset=exc.offset, matches=exc.matches) from exc
+                                              ranges=ranges, offset=exc.offset, end_offset=exc.end_offset,
+                                              matches=exc.matches) from exc
                     content = local.content
             if not isinstance(content, str) or "\0" in content:
                 raise AgentError("Source content must be text without NUL bytes")
