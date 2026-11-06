@@ -42,6 +42,27 @@ class OfficialTests(unittest.TestCase):
         with self.assertRaises(KeyboardInterrupt): self.adapter().submit([self.candidate])
         self.transport.receipt={'task_id':'task-1','status':'running'}
         self.assertEqual(self.adapter().recover()['status'],'running')
+    def test_active_and_unknown_site_states_occupy_slot_until_bound_terminal(self):
+        adapter = self.adapter()
+        other = {**self.candidate, 'case_id': 'c2'}
+        for status in ('checking', 'queued', 'preparing', 'running', 'cancelling', 'future_status', None):
+            with self.subTest(status=status):
+                self.transport.receipt = {'task_id': 'task-1', 'status': status}
+                self.assertEqual(adapter.submit([self.candidate])['status'], status)
+                with self.assertRaisesRegex(ValueError, 'official_active_task_limit_wait'):
+                    adapter.submit([other])
+        self.transport.receipt = {'task_id': 'task-1', 'status': 'completed'}
+        self.assertEqual(adapter.recover()['status'], 'completed')
+        self.transport.receipt = {'task_id': 'task-2', 'status': 'queued'}
+        self.assertEqual(adapter.submit([other])['task_id'], 'task-2')
+        self.assertEqual(len(self.transport.calls), 2)
+
+    def test_terminal_label_without_task_identity_keeps_slot_occupied(self):
+        adapter = self.adapter()
+        self.transport.receipt = {'status': 'completed'}
+        self.assertIsNone(adapter.submit([self.candidate])['task_id'])
+        with self.assertRaisesRegex(ValueError, 'official_active_task_limit_wait'):
+            adapter.submit([{**self.candidate, 'case_id': 'c2'}])
     def test_limits_and_invalid_identity_fail_before_intent(self):
         for update in ({'suite':'unsupported'},{'max_bundle_bytes':1},{'max_batch_size':0},{'active_tasks':1}):
             self.contract.update(update)

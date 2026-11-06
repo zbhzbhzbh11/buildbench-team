@@ -204,8 +204,12 @@ class RoundBatch:
             feedback=self.checked_feedback(latest['request'],latest['feedback'],latest.get('official_binding'))
             c.need(feedback==item['feedback'] and feedback['category']=='source_failure' and feedback['actionable'],
                 'latest_actionable_feedback_required')
-            result.append(dict(case_id=row['case_id'],round=item['round'],original_sha256=self.specs[row['case_id']]['original_sha256'],
-                candidate=copy.deepcopy(item['candidate']),feedback=copy.deepcopy(feedback)))
+            history_entry = dict(case_id=row['case_id'],round=item['round'],
+                original_sha256=self.specs[row['case_id']]['original_sha256'],
+                candidate=copy.deepcopy(item['candidate']),feedback=copy.deepcopy(feedback))
+            if self.config.get('hosted_rounds'):
+                history_entry['validation_attempt'] = latest['request']['attempt']
+            result.append(history_entry)
         return result
 
     def checked_feedback(self,request,feedback,official_binding=None):

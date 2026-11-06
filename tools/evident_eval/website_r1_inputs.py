@@ -22,7 +22,7 @@ def source_name(value):
     return value
 
 
-def _lines(path,hasher):
+def _lines(path,hasher,expected_bytes=None):
     with path.open('rb') as stream:
         number=0;offset=0
         while True:
@@ -30,6 +30,7 @@ def _lines(path,hasher):
             if not piece:break
             number+=1;start=offset;prefix=piece[:512];suffix=piece[-200:];hit=None;explicit=None;carry=b'';length=0
             while piece:
+                c.need(expected_bytes is None or offset+len(piece)<=expected_bytes,'log_stream_size_exceeded')
                 hasher.update(piece);offset+=len(piece);length+=len(piece)
                 match=ERROR.search(carry+piece)
                 if match and hit is None:
@@ -46,11 +47,12 @@ def _lines(path,hasher):
                 error=signal is not None,explicit_error=explicit is not None,truncated=length>512)
 
 
-def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry=None):
+def prepare_log(path,destination,*,threshold=8*1024*1024,limit=262144,full_entry=None,expected_original_bytes=None):
     path=c.plain(Path(path).absolute());destination=c.plain(Path(destination).absolute())
     before=path.stat();hasher=hashlib.sha256();head=[];tail=collections.deque(maxlen=60);previous=collections.deque(maxlen=3)
+    c.need(expected_original_bytes is None or before.st_size==expected_original_bytes,'log_original_size_changed')
     first=[];explicit=[];explicit_lines=[];last=collections.deque(maxlen=40);pending=[];count=0;truncated=0;matches=0;first_explicit_line=None
-    for row in _lines(path,hasher):
+    for row in _lines(path,hasher,expected_original_bytes):
         count=row['line'];truncated+=row['truncated']
         if len(head)<40:head.append(row)
         tail.append(row)

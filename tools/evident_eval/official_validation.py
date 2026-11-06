@@ -15,6 +15,13 @@ import uuid
 from .platform_rounds import writer
 from .validation_feedback import normalize_feedback, validate_feedback
 
+# The first three are the site run terminal states. Keep existing transport
+# aliases so that already archived receipts can still release their slots.
+TERMINAL_RUN_STATUSES = (
+    'completed', 'cancelled', 'system_error',
+    'succeeded', 'failed', 'build_failed', 'timeout', 'invalid_worktree',
+)
+
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
@@ -182,7 +189,9 @@ class OfficialAdapter:
                 return self._observe(previous)
             active = self.contract['active_tasks']
             for state_path in (self.root/'states').glob('*.json'):
-                if _read(state_path).get('status') in ('unknown', 'queued', 'running', 'login_required', 'session_expired', 'external_browser_assistance_required'):
+                state = _read(state_path)
+                task_id = state.get('task_id')
+                if not isinstance(task_id, str) or not task_id.strip() or state.get('status') not in TERMINAL_RUN_STATUSES:
                     active += 1
             # Intents without observations can represent a crashed submission.
             for prior in (self.root/'intents').glob('*.json'):

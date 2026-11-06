@@ -172,6 +172,24 @@ class OperatorBatchTests(unittest.TestCase):
         self.assertEqual(self.batch.case(second['case_id'])['state'],'passed_official')
         self.assertEqual(len(self.transport.calls),1)
 
+    def test_downloaded_unclassified_failure_waits_but_known_blockers_remain_explicit(self):
+        self.adapter.contract['active_tasks'] = 0
+        self.batch.run(self.runtime, passes=1)
+        target = self.root/'group.zip'
+        self.batch.make_official_bundle(self.ids, target, suite_id='fixture')
+        self.transport.receipt = dict(task_id='site-fixture', status='completed', cases=[
+            dict(case_id=self.ids[0], status='failed', log_completeness='public_excerpt'),
+            dict(case_id=self.ids[1], status='infrastructure_error'),
+            dict(case_id=self.ids[2], status='invalid_patch'),
+        ])
+        self.batch.submit_official_group(self.runtime, target)
+        self.batch.run(self.runtime)
+        pending, infrastructure, delivery = [self.batch.case(cid) for cid in self.ids]
+        self.assertEqual(pending['state'], 'waiting')
+        self.assertEqual(infrastructure['reason'], 'environment_blocked')
+        self.assertEqual(delivery['reason'], 'runner_blocked')
+        self.assertEqual([len(row['rounds']) for row in (pending,infrastructure,delivery)], [1,1,1])
+
     def test_budget_wait_before_next_round_never_restarts_previous_validation(self):
         local = config(self.root, mode='local', goal='local_estimate')
         local['experiment_id'] = 'admission-fixture'

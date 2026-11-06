@@ -58,6 +58,32 @@ class FeedbackTests(unittest.TestCase):
         value=self.validate({**self.raw,'raw_status':'succeeded','local_quality':'failed','artifact_evidence':{'task_id':'task-1','candidate_sha256':'a'*64,'verified':True}})
         self.assertEqual(value['category'],'passed');self.assertEqual(value['status'],'passed')
 
+    def test_official_preparation_and_build_statuses_are_waiting(self):
+        for status in ('preparing', 'canonicalizing', 'building'):
+            with self.subTest(status=status):
+                value = self.validate({**self.raw, 'raw_status': status})
+                self.assertEqual(value['raw_status'], status)
+                self.assertEqual(value['status'], 'waiting')
+                self.assertEqual(value['category'], 'undetermined')
+                self.assertFalse(value['actionable'])
+
+    def test_infrastructure_and_invalid_patch_are_separate_blockers(self):
+        for status, category in (('infrastructure_error', 'environment_blocked'), ('invalid_patch', 'runner_blocked')):
+            with self.subTest(status=status):
+                value = self.validate({**self.raw, 'raw_status': status})
+                self.assertEqual(value['raw_status'], status)
+                self.assertEqual(value['status'], 'blocked')
+                self.assertEqual(value['category'], category)
+                self.assertFalse(value['actionable'])
+
+    def test_saved_v1_feedback_keeps_its_original_status_mapping(self):
+        saved = self.validate({**self.raw, 'raw_status': 'preparing'})
+        saved.update(mapping_version='validation-status-v1', status='unknown')
+        self.assertEqual(feedback.validate_feedback(self.request, saved, [self.root])['status'], 'unknown')
+        saved['status'] = 'waiting'
+        with self.assertRaisesRegex(ValueError, 'feedback_status_mapping_changed'):
+            feedback.validate_feedback(self.request, saved, [self.root])
+
     def test_missing_success_evidence_rejected(self):
         with self.assertRaises(ValueError): self.validate({**self.raw,'raw_status':'succeeded'})
     def test_structured_location_must_be_in_excerpt_and_phase_known(self):

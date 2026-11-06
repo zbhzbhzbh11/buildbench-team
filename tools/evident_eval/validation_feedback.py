@@ -5,14 +5,22 @@ import pathlib
 import re
 
 SCHEMA = 'buildbench-validation-feedback-v1'
-MAPPING_VERSION = 'validation-status-v1'
+LEGACY_MAPPING_VERSION = 'validation-status-v1'
+MAPPING_VERSION = 'validation-status-v2'
 BINDINGS = ('experiment_id', 'case_id', 'round', 'candidate_sha256', 'original_sha256', 'task_id', 'route')
 COMPLETENESS = {'full_public', 'public_excerpt', 'truncated', 'unknown', 'missing'}
 MAX_LOG_BYTES = 16 * 1024 * 1024
 SOURCE_KINDS = {'compiler_diagnostic', 'linker_diagnostic', 'test_failure', 'build_configuration_failure', 'candidate_delivery_failure'}
 
 
-def _status(raw):
+def _status(raw, mapping_version=MAPPING_VERSION):
+    if not isinstance(raw, str):
+        return 'unknown'
+    if mapping_version == MAPPING_VERSION:
+        if raw in ('checking', 'preparing', 'canonicalizing', 'building', 'cancelling'):
+            return 'waiting'
+        if raw in ('infrastructure_error', 'invalid_patch'):
+            return 'blocked'
     return {'succeeded': 'passed', 'passed': 'passed', 'success': 'passed',
             'failed': 'failed', 'build_failed': 'failed', 'source_failure': 'failed',
             'invalid_worktree': 'blocked', 'queued': 'waiting', 'running': 'waiting',
@@ -34,10 +42,14 @@ def normalize_feedback(request, raw):
     value.setdefault('evidence_context', {})
     if value['status'] == 'passed':
         value['category'] = 'passed'
-    elif status in ('queued', 'running', 'unknown'):
+    elif value['status'] == 'waiting':
         value['category'] = 'undetermined'
-    elif status in ('system_error', 'cancelled', 'timeout', 'invalid_worktree', 'login_required', 'session_expired'):
-        value['category'] = 'environment_blocked' if status in ('system_error', 'login_required', 'session_expired') else 'runner_blocked'
+    elif status in ('system_error', 'infrastructure_error', 'login_required', 'session_expired'):
+        value['category'] = 'environment_blocked'
+    elif status in ('cancelled', 'timeout', 'invalid_worktree', 'invalid_patch'):
+        value['category'] = 'runner_blocked'
+    elif value['status'] == 'unknown':
+        value['category'] = 'undetermined'
     elif value.get('category') not in ('source_failure', 'environment_blocked', 'runner_blocked', 'undetermined'):
         value['category'] = 'undetermined'
     value['actionable'] = False
@@ -61,7 +73,8 @@ def _file(ref, allowed_roots):
 def validate_feedback(request, value, allowed_roots):
     """Revalidate immutable identities, original log and explicit diagnostic evidence."""
     value = copy.deepcopy(value)
-    if value.get('schema') != SCHEMA or value.get('mapping_version') != MAPPING_VERSION:
+    mapping_version = value.get('mapping_version')
+    if value.get('schema') != SCHEMA or mapping_version not in (LEGACY_MAPPING_VERSION, MAPPING_VERSION):
         raise ValueError('feedback_schema_or_mapping_version')
     if request.get('route') not in ('official', 'local') or not 1 <= request.get('round', 0) <= 3:
         raise ValueError('feedback_request_route_or_round')
@@ -71,7 +84,7 @@ def validate_feedback(request, value, allowed_roots):
     for key in ('candidate_sha256', 'original_sha256') + (('bundle_sha256',) if request['route'] == 'official' else ()):
         if not re.fullmatch('[0-9a-f]{64}', request[key]):
             raise ValueError('feedback_invalid_hash:' + key)
-    if value.get('status') != _status(value.get('raw_status')):
+    if value.get('status') != _status(value.get('raw_status'), mapping_version):
         raise ValueError('feedback_status_mapping_changed')
     if value.get('category') not in ('passed', 'source_failure', 'environment_blocked', 'runner_blocked', 'undetermined'):
         raise ValueError('feedback_category')

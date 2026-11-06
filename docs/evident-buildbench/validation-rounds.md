@@ -118,3 +118,13 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_BATCH --author
 公开集合额外启用 `launch_profile: public200_three_rounds_v1`。它校验有序 200 例哈希、三轮和显式组策略。进入运行前必须有新的明确授权，并用既有验证器核验选中 ZIP 自身的 Hosted Smoke。另需同实验的生产预检、模型资金/费率、认证官网能力证据及按字节绑定的 runtime factory。生产预检说明原生输入和三轮 Driver 是否经独立验收；资金证据应给出已核余额与谷价范围；网站证据应记录完整已核的 Case 列表、suite、每批 Case/字节上限、槽位和逐例反馈通道。当前草案保留这些项为空，旧试验的授权和峰时权限均不能沿用。本公开集合入口当前只支持已核谷价，峰时若后续获明确授权仍需独立接入并验证预算及请求级门禁。
 
 2026-11-06 的 200 例准备发布另存。运行旧生产 R1 Driver 不能代替新冻结三轮 Driver 的接续验证；在冻结版本确定前只做封存 Driver 导入探针和隔离模拟。
+
+## Hosted Linux 生产接线
+
+`tools/evident_eval/hosted_round_driver.py:create_runtime` 可作为新实验的 SHA 固定工厂。控制器和子进程运行于已核验的同一 Linux Python 3.11。工厂核对交接、ZIP、包内入口、开关、Smoke 证据、原材料和验收资格。0.6.1 的已发布入口为 `python -m src.release_061`。该模块从包内应用联合预留补救开、证据选择器关的冻结配置。
+
+新实验使用绝对 Linux 路径。只读原材料可位于 `/mnt/d`。可写工作树、源码解包及阶段状态位于原生 Linux 文件系统。每轮保存源、候选树、官网回执和验收 attempt 的绑定。R2 与 R3 从上一份已验证 DSC 重新解包，交付保留累积修改及链接。当前收到的失败日志放在 Agent 已支持的输入位置，原始状态和片段范围随阶段归档。Libyuv 保留原日志 SHA 和单独的原文位置。精确 0.6.1 的分析和搜索上限为 256 MiB，实际可读输入是经核验的有界摘录。
+
+生产工厂需要发布方完成权威账本交接。`hosted_rounds.joint_authority_factory` 固定共同预算适配器的代码，`open_for_runner(config, authorization)` 返回相同 authority ID 的权威客户端。它提供 `admit(case_id)`、`session(stage_request)` 和 `request_states(stage_request)`。会话只给子进程回环网关和私有阶段令牌。会话绑定 Case、轮次、任务 ID 和完整请求 SHA。网关在每次上游发送前，按共同账本锁核验已结算、未知和在途预留、谷时、余额及仍有效的旧项目累计额度。Runner 读取权威状态，并保留任何未结算的阶段意向。旧单实验代理不满足此接口。
+
+官网采用已授权浏览器操作。先用团队认证的当前任务列表对账，再为固定 ZIP 创建一次任务。通过 `website_browser_ingest` 校验原始任务、包 SHA、逐例结果和日志，向文件适配器发布原始证据关联的回执。上传回执未知时先按包 SHA、套件及 Case 集合查历史。槽位观察必须在每次实际创建之前重新核对。

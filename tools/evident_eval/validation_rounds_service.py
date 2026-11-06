@@ -167,11 +167,11 @@ class ServiceRuntime:
         if feedback is None and status=='succeeded' and not operator_batch:
             raise ValueError('official_terminal_success_evidence_missing')
         if (operator_batch and feedback and feedback['status']=='failed' and not feedback['actionable']
-                and (feedback.get('log') or {}).get('completeness','missing') in ('missing','unknown')):
+                and feedback['category'] in ('undetermined','source_failure')):
             return dict(state='unknown',reason='official_failure_log_evidence_pending',
                         task_id=request['task_id'],official_task_id=result.get('task_id'))
         if feedback is None or feedback.get('status') in ('waiting','unknown'):
-            return dict(state='running' if status in ('queued','running','slot_wait') else 'unknown',task_id=request['task_id'],
+            return dict(state='running' if status in ('checking','queued','preparing','running','cancelling','slot_wait') else 'unknown',task_id=request['task_id'],
                         official_task_id=result.get('task_id'),reason=status)
         real_task=result.get('task_id')
         proof=result.get('case_receipt_refs',{}).get(request['case_id'])
