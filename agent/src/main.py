@@ -13,9 +13,11 @@ from .runtime_config import RuntimeConfig
 from .policy_guard import no_links
 
 
-def _run_main(config=None,deadline=None) -> int:
+def _run_main(config=None,deadline=None,*,trace=None) -> int:
     try:
+        if trace is not None:trace('workspace_open')
         workspace = Workspace.load(Path(os.environ.get('BB_WORKSPACE','/workspace')),development=False)
+        if trace is not None:trace('output_open')
         no_links(workspace.root / 'output')
         output = no_links(workspace.root / 'output/runtime-state')
         output.mkdir(parents=True,exist_ok=True)
@@ -25,6 +27,7 @@ def _run_main(config=None,deadline=None) -> int:
                 config = RuntimeConfig.from_env()
             except AgentError as exc:
                 configuration_error = str(exc)
+        if trace is not None:trace('budget_setup')
         if config and config.hosted:
             from .platform_usage import PlatformLedger
             ledger=PlatformLedger(output/'platform-usage.json')
@@ -36,6 +39,7 @@ def _run_main(config=None,deadline=None) -> int:
                                  token_limit=config.token_limit if config else DEFAULT_CASE_TOKEN_LIMIT,
                                  max_calls=config.max_attempts if config else 120,
                                  state_path=output / 'case-budget.json')
+        if trace is not None:trace('provider_setup')
         if config and config.hosted:
             from .hosted_provider import HostedProvider
             from .hosted_delivery import delivery_specs
@@ -54,8 +58,10 @@ def _run_main(config=None,deadline=None) -> int:
                        repeated_action_limit=config.repeated_action_limit,
                        protocol_retries=config.protocol_retries,resume=config.resume) if config else {}
         if config and config.joint_delivery_projection:options['joint_delivery_projection']=True
+        if trace is not None:trace('controller')
         report = run(workspace,provider,ledger,case_budget,output,**options,
                      code_commit=os.environ.get('BB_AGENT_CODE_COMMIT','unknown'))
+        if trace is not None:trace('delivery',model_requests=report['http_attempts'])
         if configuration_error:
             report['termination']['code'] = configuration_error
             from .common import write_json
@@ -70,23 +76,35 @@ def _run_main(config=None,deadline=None) -> int:
         return 0
     except AgentError as exc:
         if config and config.hosted:raise
-        print(str(exc))
+        if trace is not None:trace.failure(exc)
+        else:print(str(exc))
         return 1
-    except Exception:
+    except Exception as exc:
         if config and config.hosted:raise
-        print('Agent input or execution error; no repair claimed')
+        if trace is not None:trace.failure(exc)
+        else:print('Agent input or execution error; no repair claimed')
         return 1
 
 
-def main() -> int:
+def main(*,trace=None) -> int:
     from .hosted_provider import CONFIG_KEYS
-    if not any(k in os.environ for k in CONFIG_KEYS):return _run_main()
+    if not any(k in os.environ for k in CONFIG_KEYS):
+        if trace is None:return _run_main()
+        trace('local_configuration')
+        return _run_main(trace=trace)
     try:
+        if trace is not None:trace('hosted_configuration',missing=[k for k in CONFIG_KEYS if k not in os.environ])
         config=RuntimeConfig.from_env()
+        if trace is not None:trace('deadline_guard')
         from .deadline import Deadline
         deadline=Deadline(config.max_seconds,started=ENTRY_STARTED)
-        with deadline.guard():return _run_main(config,deadline)
+        with deadline.guard():
+            if trace is None:return _run_main(config,deadline)
+            return _run_main(config,deadline,trace=trace)
     except Exception as exc:
+        if trace is not None:
+            trace.failure(exc)
+            trace('failure_receipt')
         from .common import write_json,strict_json
         output=no_links(Path(os.environ.get('BB_WORKSPACE','/workspace'))/'output')
         if output.is_dir():

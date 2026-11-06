@@ -1,3 +1,6 @@
+from contextlib import redirect_stdout
+from io import StringIO
+import errno
 import json
 import os
 import tempfile
@@ -118,7 +121,7 @@ class HostedIntegrationTests(unittest.TestCase):
         from src.hosted_provider import HostedProvider
 
         manifest=(Path(__file__).parents[2]/'agent.yaml').read_text(encoding='utf-8')
-        self.assertIn('version: "0.6.1"',manifest)
+        self.assertIn('version: "0.6.1+diag.1"',manifest)
         self.assertIn('- "src.release_061"',manifest)
         self.workspace()
         env={**self.env,'BB_WORKSPACE':str(self.root),'BB_AGENT_JOINT_DELIVERY_PROJECTION':'0',
@@ -131,9 +134,41 @@ class HostedIntegrationTests(unittest.TestCase):
             self.assertEqual(os.environ['BB_AGENT_DECISION_EVIDENCE_SELECTION'],'0')
         runtime=self.root/'output/runtime-state'
         report=json.loads((runtime/'run-report.json').read_text())
-        self.assertEqual(report['agent_version'],'0.6.1')
+        self.assertEqual(report['agent_version'],'0.6.1+diag.1')
         self.assertTrue(report['joint_delivery_projection']['enabled'])
         self.assertNotIn('decision_evidence_selection',report)
+
+    def test_release_diagnoses_incomplete_hosted_injection_without_values(self):
+        from src.release_061 import main
+
+        self.workspace()
+        captured = StringIO()
+        marker = 'private-fixture-value'
+        env = {'BB_WORKSPACE':str(self.root), 'BB_MODEL_BASE_URL':'https://'+marker+'.invalid'}
+        with patch.dict(os.environ,env,clear=True), redirect_stdout(captured):
+            self.assertEqual(main(),1)
+        output = captured.getvalue()
+        events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
+        self.assertNotIn(marker,output)
+        self.assertTrue(any(row.get('phase')=='hosted_configuration' and row.get('code')=='hosted_configuration_incomplete' for row in events))
+        self.assertTrue(any(row.get('phase')=='exit' and row.get('exit_code')==1 for row in events))
+
+    def test_release_diagnoses_original_and_reporting_exceptions_without_raw_text(self):
+        from src.release_061 import main
+
+        self.workspace()
+        captured = StringIO()
+        marker = 'private-fixture-value'
+        env = {**self.env, 'BB_WORKSPACE':str(self.root)}
+        with patch.dict(os.environ,env,clear=True), redirect_stdout(captured), \
+                patch('src.runtime_config.RuntimeConfig.from_env',side_effect=OSError(errno.EACCES,marker)), \
+                patch('src.common.write_json',side_effect=PermissionError(errno.EPERM,marker)):
+            self.assertEqual(main(),1)
+        output = captured.getvalue()
+        events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
+        self.assertNotIn(marker,output)
+        self.assertTrue(any(row.get('phase')=='hosted_configuration' and row.get('errno')==errno.EACCES for row in events))
+        self.assertTrue(any(row.get('phase')=='failure_receipt' and row.get('errno')==errno.EPERM for row in events))
 
     def test_invalid_message_is_a_failed_batch_without_parser_exception(self):
         reply=self.reply();reply['choices'][0]['message']=None
