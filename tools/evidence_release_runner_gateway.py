@@ -5,7 +5,7 @@ by the Runner when admitting a Case, serving a stage, or observing its receipts.
 """
 from contextlib import contextmanager, nullcontext
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import hashlib
 import json
@@ -26,6 +26,7 @@ RATES = {'cache_hit':'0.02', 'cache_miss':'1', 'output':'4'}
 SNAPSHOT = 'buildbench-joint-incremental-budget-snapshot-v1'
 STAGE = 'evidence-release-runner-stage-v1'
 RESPONSE = 'evidence-release-runner-response-v1'
+TARIFF_RENEWAL_USE = 'evidence-release-runner-tariff-renewal-use-v1'
 USAGE = ('prompt_tokens','completion_tokens','total_tokens','prompt_cache_hit_tokens','prompt_cache_miss_tokens')
 HEX = re.compile(r'[a-f0-9]{64}\Z')
 
@@ -121,10 +122,19 @@ class _Transaction:
         _mkdir(self.directory)
         _private_write(self.directory/'agent-request.json', self.agent_wire)
         _private_write(self.directory/'upstream-request.json', self.upstream_wire)
+        if g._renewal_pricing_reference is not None:
+            g._record_tariff_renewal(self.directory, g._stage['task_id'], intent['stage_sha256'],
+                intent_id=intent['id'], observed_at=self._account['observed_at'],
+                pricing_valid_until=self._account['pricing_valid_until'])
 
     def mark_sending(self, identity):
         need(self.intent is not None and self.intent['id'] == identity, 'runner_send_marker_identity_changed')
-        self.gateway._budget.mark_runner_sending(identity)
+        g = self.gateway
+        if g._renewal_pricing_reference is not None:
+            expiry = g._pricing_valid_until()
+            need(expiry.isoformat() == self._account['pricing_valid_until'] and g._clock_gate() < expiry,
+                'runner_renewed_tariff_expired_or_changed_before_send')
+        g._budget.mark_runner_sending(identity)
 
     def send(self):
         g = self.gateway
@@ -172,7 +182,7 @@ class RunnerGateway:
 
     def __init__(self, config, request_gate, binding, budget, legacy, credential_loader, pricing_valid_until,
                  *, freeze_sha256, clock=None, loopback=None, case_start=None, validate_request=None,
-                 verify_model=None):
+                 verify_model=None, renewal_pricing_reference=None):
         self.config = deepcopy(config)
         self.request_gate = request_gate
         self.binding = deepcopy(binding)
@@ -180,6 +190,7 @@ class RunnerGateway:
         self._credential_loader = credential_loader
         self._verify_model = verify_model
         self._pricing_valid_until = pricing_valid_until
+        self._renewal_pricing_reference = deepcopy(renewal_pricing_reference)
         self._freeze_sha256 = freeze_sha256
         self._clock = clock or (lambda:datetime.now(timezone.utc))
         if loopback is None:
@@ -259,10 +270,7 @@ class RunnerGateway:
                  'observed_at':observed.isoformat(),'pricing_valid_until':expires.isoformat(),'rates_cny_per_m':RATES,
                  'cash_cny':str(cash),'unreflected_commitments_cny':str(pending)},key)
 
-    def _ready(self, *, account=False):
-        now = self._clock_gate()
-        if self._case_start:
-            self._case_start(now)
+    def _require_quiescent(self):
         snapshot = self._snapshot()
         self.request_gate.totals(snapshot)
         need(not snapshot['halted'], 'runner_gateway_unresolved_native_intent')
@@ -270,9 +278,40 @@ class RunnerGateway:
             for directory in self._stages.iterdir():
                 opened = _read(directory/'stage.json')
                 need(_read(directory/'closed.json') == opened, 'runner_gateway_previous_stage_not_closed')
+        return snapshot
+
+    @contextmanager
+    def tariff_activation_guard(self):
+        """Hold the original native lease while the operator records an idle activation."""
+        with self._lease(observe=True):
+            self._require_quiescent()
+            yield
+
+    def _require_renewal_window(self, now):
+        margin = self.config['model_time_gate']['case_margin_seconds']
+        need(now + timedelta(seconds=1200 + margin) <= self._pricing_valid_until(),
+             'runner_renewed_tariff_window_too_short')
+
+    def _ready(self, *, account=False):
+        now = self._clock_gate()
+        if self._case_start:
+            self._case_start(now)
+        if self._renewal_pricing_reference is not None:
+            self._require_renewal_window(now)
+        snapshot = self._require_quiescent()
         if account:
             self._account(snapshot)
+            if self._renewal_pricing_reference is not None:
+                now = self._clock_gate()
+                if self._case_start:
+                    self._case_start(now)
+                self._require_renewal_window(now)
         return now
+
+    def _record_tariff_renewal(self, directory, task_id, request_sha256, **details):
+        proof = {'schema': TARIFF_RENEWAL_USE, 'task_id': task_id, 'request_sha256': request_sha256,
+                 'pricing_receipt': self._renewal_pricing_reference, **details}
+        _private_write(directory/'tariff-renewal.json', encoded(proof)+b'\n')
 
     def admit(self, case_id):
         try:
@@ -295,6 +334,9 @@ class RunnerGateway:
                 need(not os.path.lexists(directory), 'runner_gateway_stage_already_started')
                 _mkdir(directory)
                 _private_write(directory/'stage.json', encoded(stage)+b'\n')
+                if self._renewal_pricing_reference is not None:
+                    self._record_tariff_renewal(directory, stage['task_id'], stage['request_sha256'],
+                                               admitted_at=started.isoformat())
                 self._stage, self._stage_directory = deepcopy(request), directory
                 self._started, self._monotonic = started,time.monotonic()
                 self.token_file = directory/'loopback-token.ephemeral'
@@ -450,7 +492,7 @@ def _load_code(name, path, raw, *, package=False):
     return module
 
 
-def open_for_runner(config, authorization, *, request_gate):
+def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     """Load the exact pinned adapter inputs without a lease or credential read."""
     from tools.evident_eval import case_catalog, hosted_budget_period, model_time_gate
     from tools.evident_eval.validation_rounds import authorize
@@ -458,6 +500,17 @@ def open_for_runner(config, authorization, *, request_gate):
 
     need(isinstance(request_gate,hosted_budget_period.IncrementalRequestGate), 'runner_incremental_gate_required')
     authorize(config,authorization,stage='observe')
+    renewal_pricing_reference = None
+    if 'tariff_renewal' in authorization:
+        from tools.evident_eval.hosted_tariff_renewal import TariffRenewal
+
+        need(isinstance(tariff_policy, TariffRenewal), 'runner_gateway_tariff_policy_required')
+        renewal_pricing_reference = tariff_policy.reference
+        need(isinstance(renewal_pricing_reference, dict)
+             and tariff_policy.authorization_reference == renewal_pricing_reference == authorization['tariff_renewal'],
+             'runner_gateway_tariff_authorization_changed')
+    else:
+        need(tariff_policy is None, 'runner_gateway_tariff_policy_not_authorized')
     roots = config['allowed_roots']
     section = config['hosted_rounds']['incremental_gateway']
     period = request_gate.period
@@ -487,6 +540,8 @@ def open_for_runner(config, authorization, *, request_gate):
     binding = json.loads(funding)['joint_authority']
 
     def pricing_valid_until():
+        if tariff_policy is not None:
+            return tariff_policy.valid_until()
         _, raw = _checked_ref(section['pricing'],roots)
         receipt = json.loads(raw)
         need(receipt.get('source_url')==bridge.PRICING_URL and receipt.get('model')==config['model']
@@ -499,4 +554,5 @@ def open_for_runner(config, authorization, *, request_gate):
     return RunnerGateway(config,request_gate,binding,budget,bridge,guest._credential_loader,pricing_valid_until,
         freeze_sha256=case_catalog.sha(frozen),loopback=proxy.TrialProxy._loopback,
         case_start=lambda now:model_time_gate.require_case_start(request_gate.time_config,now=now),
-        validate_request=validate_agent_request, verify_model=proxy.official_model_metadata)
+        validate_request=validate_agent_request, verify_model=proxy.official_model_metadata,
+        renewal_pricing_reference=renewal_pricing_reference)

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 import hashlib
 import importlib
 import importlib.util
@@ -22,16 +22,19 @@ class Budget:
         self.root = root
         self.rows = {}
         self.held = False
+        self.observe_only = False
         self.handoff = 'b' * 64
 
     @contextmanager
     def lease(self, owner, *, successor_authorization_sha256, observe_only=False, reconcile_only=False):
         assert not self.held and owner == 'runner200' and successor_authorization_sha256 == self.handoff
         self.held = True
+        self.observe_only = observe_only
         try:
             yield self
         finally:
             self.held = False
+            self.observe_only = False
 
     def snapshot(self):
         assert self.held
@@ -60,6 +63,10 @@ class Budget:
     def mark_runner_unknown(self, identity):
         assert self.held and self.rows[identity]['status'] == 'sending'
         self.rows[identity]['status'] = 'unknown'
+
+    def cancel_runner(self, identity):
+        assert self.held and self.rows[identity]['status'] == 'reserved'
+        self.rows[identity]['status'] = 'canceled'
 
     def settle_runner(self, identity, *, usage, response_sha256):
         assert self.held and self.rows[identity]['status'] == 'sending'
@@ -123,7 +130,8 @@ class GatewayTests(unittest.TestCase):
         self.balance = '64'
         self.error = None
         self.config = {'experiment_id': 'runner', 'cases': [{'case_id': 'c', 'original_sha256': '1'*64}],
-                       'model': {'model': 'deepseek-flash'}, 'hosted_rounds': {'agent_env': {}}}
+                       'model': {'model': 'deepseek-flash'}, 'hosted_rounds': {'agent_env': {}},
+                       'model_time_gate': {'case_margin_seconds': 120}}
         self.request = {'experiment_id':'runner','case_id':'c','round':1,'original_sha256':'1'*64,
                         'agent_total_seconds':1200, 'freeze_sha256':'2'*64}
         self.request['task_id'] = gateway.digest(self.request)[:32]
@@ -155,6 +163,131 @@ class GatewayTests(unittest.TestCase):
         return gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
                                     self.credentials, lambda: self.clock()+timedelta(hours=1),
                                     freeze_sha256='2'*64, clock=self.clock)
+
+    def test_renewal_requires_proof_for_the_entire_stage_before_admission(self):
+        proof = {'path': '/fixture/price.json', 'bytes': 400, 'sha256': 'c' * 64}
+        expiry = self.clock() + timedelta(seconds=1319)
+        obj = gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
+                                    self.credentials, lambda: expiry, freeze_sha256='2'*64,
+                                    clock=self.clock, renewal_pricing_reference=proof)
+        self.assertEqual(obj.admit('c'), {'allowed': False, 'reason': 'runner_renewed_tariff_window_too_short'})
+        with self.assertRaisesRegex(ValueError, 'runner_renewed_tariff_window_too_short'), obj.session(self.request):
+            self.fail('the renewed proof expires before the full stage horizon')
+        self.assertEqual(self.credential_reads, 0)
+        self.assertFalse((self.root/'runner-stages').exists())
+
+    def test_renewal_audits_stage_and_post_without_changing_their_identity(self):
+        proof = {'path': '/fixture/price.json', 'bytes': 400, 'sha256': 'c' * 64}
+        expiry = self.clock() + timedelta(seconds=1320)
+        checks = []
+
+        def verify_pricing():
+            checks.append(expiry)
+            return expiry
+
+        obj = gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
+                                    self.credentials, verify_pricing, freeze_sha256='2'*64,
+                                    clock=self.clock, renewal_pricing_reference=proof)
+        stage_directory = self.root/'runner-stages'/self.request['task_id']
+        with obj.session(self.request):
+            stage = json.loads((stage_directory/'stage.json').read_bytes())
+            stage_audit = json.loads((stage_directory/'tariff-renewal.json').read_bytes())
+            self.assertEqual(stage['request_sha256'], gateway.digest(self.request))
+            self.assertNotIn('pricing_receipt', stage)
+            self.assertEqual(stage_audit['request_sha256'], stage['request_sha256'])
+            self.assertEqual(stage_audit['pricing_receipt'], proof)
+            self.assertEqual(obj.handle_request(self.payload).status, 200)
+        self.assertEqual(stage, json.loads((stage_directory/'closed.json').read_bytes()))
+        [intent_id] = self.budget.rows
+        request_audit = json.loads((stage_directory/intent_id/'tariff-renewal.json').read_bytes())
+        self.assertEqual(request_audit['pricing_receipt'], proof)
+        self.assertEqual(request_audit['intent_id'], intent_id)
+        self.assertEqual(request_audit['pricing_valid_until'], expiry.isoformat())
+        self.assertEqual(intent_id, gateway.digest({'period_id': 'period',
+            'stage_sha256': gateway.digest(self.request), 'request_key': 1}))
+        self.assertGreaterEqual(len(checks), 4)
+        self.assertTrue(self.make().request_states(self.request)['closed'])
+
+    def test_renewal_rechecks_proof_after_read_only_admission_elapsed(self):
+        proof = {'path': '/fixture/price.json', 'bytes': 400, 'sha256': 'c' * 64}
+        now = [self.clock()]
+        expiry = now[0] + timedelta(seconds=1320)
+        self.gate._clock_gate = lambda: now[0]
+
+        def delayed_balance(owner, key):
+            now[0] += timedelta(seconds=1)
+            return self.balance
+
+        self.bridge.ChatProxy._official_get_balance = delayed_balance
+        obj = gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
+                                    self.credentials, lambda: expiry, freeze_sha256='2'*64,
+                                    clock=self.clock, renewal_pricing_reference=proof)
+        self.assertEqual(obj.admit('c'), {'allowed': False, 'reason': 'runner_renewed_tariff_window_too_short'})
+
+    def test_renewal_failure_before_send_cancels_reserved_request_without_post(self):
+        proof = {'path': '/fixture/price.json', 'bytes': 400, 'sha256': 'c' * 64}
+        expiry = self.clock() + timedelta(hours=1)
+
+        def verify_pricing():
+            if self.budget.rows:
+                raise ValueError('fixture renewal hash changed')
+            return expiry
+
+        obj = gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
+                                    self.credentials, verify_pricing, freeze_sha256='2'*64,
+                                    clock=self.clock, renewal_pricing_reference=proof)
+        with obj.session(self.request):
+            with self.assertRaisesRegex(ValueError, 'renewal hash changed'):
+                obj.handle_request(self.payload)
+        self.assertEqual(self.sends, 0)
+        self.assertEqual([row['status'] for row in self.budget.rows.values()], ['canceled'])
+
+    def test_tariff_activation_is_observe_only_and_requires_closed_stages(self):
+        def no_clock():
+            self.fail('activation unexpectedly called the paid clock gate')
+
+        self.gate._clock_gate = no_clock
+        obj = self.make()
+        stage_directory = self.root/'runner-stages'/self.request['task_id']
+        stage_directory.mkdir(parents=True)
+        (stage_directory/'stage.json').write_text('{"fixture": "opened"}')
+        (stage_directory/'closed.json').write_text('{"fixture": "mismatched"}')
+        with self.assertRaisesRegex(ValueError, 'runner_gateway_previous_stage_not_closed'), obj.tariff_activation_guard():
+            self.fail('mismatched gateway stage must block activation')
+        (stage_directory/'closed.json').write_text('{"fixture": "opened"}')
+        with obj.tariff_activation_guard():
+            self.assertTrue(self.budget.held)
+            self.assertTrue(self.budget.observe_only)
+        self.assertFalse(self.budget.held)
+        self.assertEqual(self.credential_reads, 0)
+        self.budget.rows['fixture'] = {'status': 'unknown', 'intent': {'id': 'fixture'}}
+        with self.assertRaisesRegex(ValueError, 'runner_gateway_unresolved_native_intent'), obj.tariff_activation_guard():
+            self.fail('unresolved native intent must block activation')
+
+    def test_factory_rejects_missing_or_unbound_renewal_before_opening_materials(self):
+        package = ModuleType('tools.evident_eval')
+        package.case_catalog = SimpleNamespace()
+        package.hosted_budget_period = SimpleNamespace(IncrementalRequestGate=Gate)
+        package.model_time_gate = SimpleNamespace()
+        modules = {
+            'tools.evident_eval': package,
+            'tools.evident_eval.validation_rounds': SimpleNamespace(authorize=lambda *args, **kwargs: None),
+            'tools.evident_eval.validation_rounds_vm': SimpleNamespace(validate_agent_request=None),
+        }
+
+        class FixtureRenewal:
+            authorization_reference = {'path': '/fixture/renewal.json', 'bytes': 900, 'sha256': 'd' * 64}
+            reference = authorization_reference
+
+        modules['tools.evident_eval.hosted_tariff_renewal'] = SimpleNamespace(TariffRenewal=FixtureRenewal)
+        with patch.dict(sys.modules, modules):
+            with self.assertRaisesRegex(ValueError, 'runner_gateway_tariff_policy_not_authorized'):
+                gateway.open_for_runner({}, {}, request_gate=self.gate, tariff_policy=FixtureRenewal())
+            with self.assertRaisesRegex(ValueError, 'runner_gateway_tariff_policy_required'):
+                gateway.open_for_runner({}, {'tariff_renewal': {}}, request_gate=self.gate)
+            with self.assertRaisesRegex(ValueError, 'runner_gateway_tariff_authorization_changed'):
+                gateway.open_for_runner({}, {'tariff_renewal': {}}, request_gate=self.gate,
+                                        tariff_policy=FixtureRenewal())
 
     def test_session_reserves_under_native_lease_and_recovery_never_posts(self):
         obj = self.make()
@@ -220,9 +353,10 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(self.sends,1)
 
     def test_pinned_runner_gate_accepts_native_transaction_contract(self):
-        repo = Path(__file__).resolve().parents[5]/'tmp/runner200-three-round-20261106'
-        source = repo/'tools/evident_eval/hosted_budget_period.py'
-        if not source.is_file():
+        relative_source = Path('tmp/runner200-three-round-20261106/tools/evident_eval/hosted_budget_period.py')
+        source = next((parent/relative_source for parent in Path(__file__).resolve().parents
+                       if (parent/relative_source).is_file()), None)
+        if source is None:
             self.skipTest('Runner200 checkout is not available')
         # Load the external checkout separately from the suite's existing tools package.
         name = '_release_test_runner_evident_eval'
