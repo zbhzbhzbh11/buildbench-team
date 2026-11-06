@@ -25,6 +25,7 @@ class ReleaseBudgetTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.authority = self.root / 'authority'
         self.release = self.root / 'release'
+        self.recovery = self.root / 'recovery'
         self.release.mkdir(mode=0o700)
         self.project = self.root / 'project.json'
         self.baseline = [
@@ -46,6 +47,7 @@ class ReleaseBudgetTests(unittest.TestCase):
         }))
         overrides = patch.multiple(
             budget, AUTHORITY_ROOT=self.authority, RELEASE_OUTPUT_ROOT=self.release,
+            RECOVERY_OUTPUT_ROOT=self.recovery,
             PROJECT_LEDGER=self.project, PROJECT_BASELINE_COUNT=2,
             PROJECT_BASELINE_SHA256=hashlib.sha256(encoded(self.baseline)).hexdigest(),
         )
@@ -53,8 +55,35 @@ class ReleaseBudgetTests(unittest.TestCase):
         self.addCleanup(overrides.stop)
         self.clock = lambda: datetime(2026, 11, 6, 12, tzinfo=timezone.utc)
 
-    def gate(self):
-        return budget.ReleaseBudget(self.authority, self.release, self.auth, clock=self.clock)
+    def gate(self, authorization=None):
+        return budget.ReleaseBudget(self.authority, self.release, authorization or self.auth, clock=self.clock)
+
+    def new_period_authorization(self, **updates):
+        previous = self.auth.read_bytes()
+        project = self.project.read_bytes()
+        auth = json.loads(previous)
+        auth.update(
+            schema='evidence-release-budget-authorization-v2',
+            previous_authorization_sha256=hashlib.sha256(previous).hexdigest(),
+            legacy_project_policy='frozen_opening_no_active_cap',
+            legacy_opening={
+                'ledger_sha256': hashlib.sha256(project).hexdigest(),
+                'records_sha256': hashlib.sha256(encoded(json.loads(project)['records'])).hexdigest(),
+                'record_count': 2, 'settled_count': 1, 'settled_cny': '134.99209340',
+                'unknown_count': 1, 'unknown_reserved_cny': '38.901192',
+            },
+        )
+        auth.update(updates)
+        path = self.root / 'authorized-v2.json'
+        path.write_bytes(encoded(auth))
+        return path
+
+    def migrate(self, gate, new_auth):
+        return gate.migrate_authorization(
+            new_auth,
+            expected_state_sha256=hashlib.sha256(gate.state_path.read_bytes()).hexdigest(),
+            expected_authorization_sha256=hashlib.sha256(new_auth.read_bytes()).hexdigest(),
+        )
 
     def release_ledger(self, *, unknown=False):
         ledger = self.release / 'model-proxy' / 'trial-ledger.json'
@@ -173,6 +202,153 @@ class ReleaseBudgetTests(unittest.TestCase):
             self.assertEqual(gate.snapshot()['runner_reserved_cny'], '2.225152')
             with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'unresolved'):
                 gate.reserve_runner('d' * 64, account_balance_cny='64.42', max_seconds=600)
+
+    def test_migration_keeps_original_native_lock_and_preserves_old_project_as_history(self):
+        new_auth = self.new_period_authorization()
+        old = self.gate()
+        with old.lease():
+            lock_before = old.lock_path.stat()
+            old_project = self.project.read_bytes()
+            previous_state = old.state_path.read_bytes()
+            result = self.migrate(old, new_auth)
+            self.assertEqual(result['previous_state_sha256'], hashlib.sha256(previous_state).hexdigest())
+            self.assertEqual(self.project.read_bytes(), old_project)
+        lock_after = old.lock_path.stat()
+        self.assertEqual((lock_before.st_dev, lock_before.st_ino), (lock_after.st_dev, lock_after.st_ino))
+        with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'identity'):
+            with old.lease():
+                self.fail('v1 authorization reopened migrated authority')
+        self.project.unlink()
+        migrated = self.gate(new_auth)
+        with migrated.lease():
+            snapshot = migrated.snapshot()
+            self.assertEqual(snapshot['combined_remaining_cny'], '120')
+            self.assertIsNone(snapshot['project_remaining_cny'])
+            self.assertFalse(snapshot['legacy_project_gate_active'])
+            self.assertEqual(snapshot['legacy_opening']['settled_cny'], '134.99209340')
+            self.assertEqual(snapshot['legacy_opening']['unknown_reserved_cny'], '38.901192')
+            self.assertEqual(migrated.project_remaining(), Decimal('5'))
+
+    def test_v2_cannot_initialize_or_replace_a_live_authority_without_migration(self):
+        new_auth = self.new_period_authorization()
+        with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'migration'):
+            with self.gate(new_auth).lease():
+                self.fail('v2 initialized an independent authority')
+        self.assertFalse(self.authority.exists())
+        old = self.gate()
+        with old.lease():
+            original = old.state_path.read_bytes()
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'migration'):
+                old.migrate_authorization(new_auth, expected_state_sha256='0' * 64,
+                                          expected_authorization_sha256=hashlib.sha256(new_auth.read_bytes()).hexdigest())
+            self.assertEqual(old.state_path.read_bytes(), original)
+
+    def test_migration_preserves_release_and_runner_charges_reserves_and_owner(self):
+        new_auth = self.new_period_authorization()
+        old = self.gate()
+        with old.lease():
+            with patch.object(budget, 'TrialProxy'):
+                old.trial_proxy(object(), lambda: self.fail('read credential'))
+            ledger = self.release_ledger()
+            release_raw = ledger.read_bytes()
+            terminal, digest = self.terminal(ledger)
+            old.handoff(terminal, expected_sha256=digest, successor_authorization_sha256='b' * 64)
+        usage = {'prompt_tokens': 100000, 'completion_tokens': 0, 'total_tokens': 100000,
+                 'prompt_cache_hit_tokens': 0, 'prompt_cache_miss_tokens': 100000}
+        with old.lease('runner200', successor_authorization_sha256='b' * 64):
+            old.reserve_runner('c' * 64, account_balance_cny='64.42', max_seconds=600)
+            old.settle_runner('c' * 64, usage=usage, response_sha256='d' * 64)
+            old.reserve_runner('e' * 64, account_balance_cny='64.42', max_seconds=600)
+            old.mark_runner_unknown('e' * 64)
+            before = json.loads(old.state_path.read_bytes())
+            self.migrate(old, new_auth)
+            after = json.loads(old.state_path.read_bytes())
+            for key in ('lock', 'owner', 'release_claimed', 'handoff', 'runner_intents'):
+                self.assertEqual(after[key], before[key])
+            self.assertEqual(ledger.read_bytes(), release_raw)
+        migrated = self.gate(new_auth)
+        with migrated.lease('runner200', successor_authorization_sha256='b' * 64):
+            snapshot = migrated.snapshot()
+            self.assertEqual(snapshot['combined_remaining_cny'], '117.574848')
+            self.assertEqual(snapshot['runner_reserved_cny'], '2.225152')
+            self.assertEqual(snapshot['runner_spent_cny'], '0.1')
+            self.assertEqual(snapshot['release_spent_cny'], '0.1')
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'unresolved'):
+                migrated.reserve_runner('f' * 64, account_balance_cny='64.42', max_seconds=600)
+
+    def test_migrated_runner_has_no_old_cap_gate_but_keeps_account_and_valley_checks(self):
+        new_auth = self.new_period_authorization()
+        old = self.gate()
+        with old.lease():
+            with patch.object(budget, 'TrialProxy'):
+                old.trial_proxy(object(), lambda: self.fail('read credential'))
+            terminal, digest = self.terminal(self.release_ledger())
+            old.handoff(terminal, expected_sha256=digest, successor_authorization_sha256='b' * 64)
+        with old.lease('runner200', successor_authorization_sha256='b' * 64):
+            self.migrate(old, new_auth)
+        self.project.unlink()
+        current = [datetime(2026, 11, 9, 2, 0, tzinfo=timezone.utc)]
+        self.clock = lambda: current[0]
+        migrated = self.gate(new_auth)
+        with migrated.lease('runner200', successor_authorization_sha256='b' * 64):
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'offpeak'):
+                migrated.reserve_runner('a' * 64, account_balance_cny='64.42', max_seconds=600)
+            current[0] = datetime(2026, 11, 9, 12, 0, tzinfo=timezone.utc)
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'insufficient'):
+                migrated.reserve_runner('a' * 64, account_balance_cny='41.126343', max_seconds=600)
+            migrated.reserve_runner('a' * 64, account_balance_cny='41.126344', max_seconds=600)
+            self.assertEqual(migrated.snapshot()['runner_reserved_cny'], '2.225152')
+
+    def test_migration_rebinds_only_to_fresh_recovery_runtime_and_preserves_original_stop(self):
+        stop = self.release / 'STOP'
+        stop.write_bytes(b'{"status":"blocked_before_dispatch"}\n')
+        original_stop = stop.read_bytes()
+        new_auth = self.new_period_authorization(
+            release_runtime=str(self.recovery),
+            release_runtime_rebind={'previous_release_runtime': str(self.release),
+                                    'previous_stop_sha256': hashlib.sha256(original_stop).hexdigest(),
+                                    'previous_stop_bytes': len(original_stop)},
+        )
+        old = self.gate()
+        with old.lease():
+            self.migrate(old, new_auth)
+        self.assertEqual(stop.read_bytes(), original_stop)
+        self.assertFalse(self.recovery.exists())
+        gate = budget.ReleaseBudget(self.authority, self.recovery, new_auth, clock=self.clock)
+        with gate.lease():
+            self.assertEqual(gate.snapshot()['combined_remaining_cny'], '120')
+            self.assertEqual(gate.snapshot()['owner'], 'release061')
+            self.assertEqual(gate.project_remaining(), Decimal('5'))
+            self.assertEqual(gate.release_ledger, self.recovery / 'model-proxy/trial-ledger.json')
+            stop.write_bytes(b'changed')
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'STOP'):
+                gate.project_remaining()
+
+    def test_rebind_refuses_changed_stop_or_prior_release_claim(self):
+        stop = self.release / 'STOP'
+        original_stop = b'{"status":"blocked_before_dispatch"}\n'
+        stop.write_bytes(original_stop)
+        new_auth = self.new_period_authorization(
+            release_runtime=str(self.recovery),
+            release_runtime_rebind={'previous_release_runtime': str(self.release),
+                                    'previous_stop_sha256': hashlib.sha256(original_stop).hexdigest(),
+                                    'previous_stop_bytes': len(original_stop)},
+        )
+        old = self.gate()
+        with old.lease():
+            before = old.state_path.read_bytes()
+            stop.write_bytes(b'changed')
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'STOP'):
+                self.migrate(old, new_auth)
+            self.assertEqual(old.state_path.read_bytes(), before)
+            stop.write_bytes(original_stop)
+            with patch.object(budget, 'TrialProxy'):
+                old.trial_proxy(object(), lambda: self.fail('read credential'))
+            before = old.state_path.read_bytes()
+            with self.assertRaisesRegex(budget.ReleaseBudgetBlocked, 'unclaimed'):
+                self.migrate(old, new_auth)
+            self.assertEqual(old.state_path.read_bytes(), before)
+        self.assertFalse(self.recovery.exists())
 
 
 if __name__ == '__main__':

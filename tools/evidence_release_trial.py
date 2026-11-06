@@ -5,25 +5,34 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import stat
 import subprocess
 import sys
 import time
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 from . import evidence_trial as prior
 from . import evidence_trial_validate as validator
-from .evidence_trial_proxy import RESERVE_CNY, TrialProxyBlocked
+from .evidence_trial_proxy import RESERVE_CNY, TrialProxyBlocked, official_model_metadata
 from .formal_case_validation import clean_replay
 
 
 SCOPE = "evidence-decision-release061-five-case"
 ENTRYPOINT = ("python", "-m", "src.release_061")
-PROFILE = "my-agent 0.6.1 joint_delivery_projection=1 decision_evidence_selection=0"
+CONFIG_V2 = "evidence-release-trial-config-v2"
+EXECUTION_AUTH_V2 = "evidence-release-trial-execution-authorization-v2"
+CONFIG_V2_FIELDS = {"schema", "scope", "execution_enabled", "official_package", "official_own_smoke",
+                    "original_cohort", "archive_roots", "output", "authority_root", "budget_authorization",
+                    "runner", "validator", "policy_replay", "budget_module", "runner_dependencies",
+                    "provider_admission", "local_vm_admission"}
+HISTORICAL_CONFIG_SHA = "74c72039707b033f308ebef4d31a5760617b0c07fddb33992cbecd1eeebdb2ff"
+HISTORICAL_CODE_REFS = {"runner", "budget_module", "evidence_trial_proxy.py"}
 JOINT = {"enabled": True, "version": "joint-delivery-projection.1"}
 OFFICIAL_COMMIT = "a39665a4f5a68c011e3dc8565209abd6d5ec4b3e"
 OFFICIAL_ZIP_SHA = "5e0f08532283bf9b28f34007830e250874a3d1c96b3a5d16621ba74f478ab868"
@@ -60,21 +69,44 @@ def stop_reason(case_id, outcome):
     return None
 
 
-def manifest_entrypoint(raw):
+def manifest_entrypoint(raw, version="0.6.1", entrypoint=ENTRYPOINT):
     lines = raw.decode("utf-8").splitlines()
     positions = [i for i, line in enumerate(lines) if line == "entrypoint:"]
     prior.require(len(positions) == 1, "release_manifest_entrypoint_changed")
     start = positions[0] + 1
-    expected = ['  - "' + argument + '"' for argument in ENTRYPOINT]
+    expected = ['  - "' + argument + '"' for argument in entrypoint]
     prior.require(lines[start:start + len(expected)] == expected
                   and (len(lines) == start + len(expected)
                        or not lines[start + len(expected)].startswith((" ", "\t"))),
                   "release_manifest_entrypoint_changed")
-    prior.require(lines.count('  version: "0.6.1"') == 1, "release_manifest_version_changed")
-    return ENTRYPOINT
+    agent = re.search(r"(?m)^agent:\n((?:[ \t]+[^\n]*\n?)*)", "\n".join(lines))
+    prior.require(lines.count("agent:") == 1 and agent is not None
+                  and re.findall(r"(?m)^  version: (.*)$", agent[1]) == ['"' + version + '"'],
+                  "release_manifest_version_changed")
+    return tuple(entrypoint)
 
 
-def verify_package(ref):
+def package_entrypoint(package):
+    return tuple(package.get("entrypoint", ENTRYPOINT))
+
+
+def verify_package(ref, *, live=False):
+    version = ref.get("version", "0.6.1")
+    entrypoint = package_entrypoint(ref)
+    if live:
+        prior.require(isinstance(version, str) and len(version) <= 64, "release_package_identity_changed")
+        parts = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\+diag\.([1-9][0-9]*))?",
+                             version)
+        core = tuple(map(int, parts.groups()[:3])) if parts else ()
+        prior.require(parts is not None
+                      and (core > (0, 6, 1) or (core == (0, 6, 1) and parts[4] is not None))
+                      and "version" in ref and type(ref.get("entrypoint")) is list
+                      and len(entrypoint) == 3 and entrypoint[:2] == ENTRYPOINT[:2]
+                      and re.fullmatch(r"src\.release_[a-z0-9_]+", entrypoint[2]) is not None
+                      and re.fullmatch(r"[0-9a-f]{40}", ref["commit"]) is not None
+                      and ref["commit"] != OFFICIAL_COMMIT and ref["sha256"] != OFFICIAL_ZIP_SHA
+                      and type(ref.get("bytes")) is int and ref["bytes"] > 0,
+                      "release_package_identity_changed")
     path = prior.verify_ref(ref)
     with ZipFile(path) as archive:
         names = set()
@@ -87,9 +119,62 @@ def verify_package(ref):
                           and name not in names and mode in {0, stat.S_IFDIR, stat.S_IFREG},
                           "unsafe_release_zip_member")
             names.add(name)
-        prior.require({"agent.yaml", "src/main.py", "src/release_061.py"} <= names, "release_zip_missing_entrypoint")
-        manifest_entrypoint(archive.read("agent.yaml"))
+        module = entrypoint[2].replace(".", "/") + ".py"
+        prior.require({"agent.yaml", "src/main.py", module} <= names, "release_zip_missing_entrypoint")
+        manifest_entrypoint(archive.read("agent.yaml"), version, entrypoint)
     return path
+
+
+def require_fields(record, expected, reason):
+    prior.require(isinstance(record, dict) and all(type(record.get(key)) is type(value) and record[key] == value
+                                                  for key, value in expected.items()), reason)
+
+
+def verify_official_own_smoke(package, receipt_ref, now):
+    receipt = prior.read(prior.verify_ref(receipt_ref))
+    submission = receipt["submission_id"]
+    prior.require(isinstance(submission, str) and re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", submission),
+                  "official_own_smoke_submission_id_invalid")
+    identity = {"submission_id": submission, "version": package["version"],
+                "zip_sha256": package["sha256"], "zip_bytes": package["bytes"]}
+    require_fields(receipt, {**identity, "schema": "evidence-release-own-smoke-v1", "scope": SCOPE,
+                            "commit": package["commit"], "entrypoint": package["entrypoint"],
+                            "case_id": "hello", "passed": 1, "total": 1, "model_integration": "passed",
+                            "agent_execution": "passed", "independent_validation": "passed"},
+                   "official_own_smoke_receipt_identity_or_result_changed")
+    completed = datetime.fromisoformat(receipt["completed_at_utc"])
+    prior.require(completed.utcoffset() == timezone.utc.utcoffset(None) and completed <= now,
+                  "official_own_smoke_timestamp_invalid")
+    upload = prior.read(prior.verify_ref(receipt["upload_receipt"]))
+    prefix = package["sha256"][:12]
+    require_fields(upload, {**identity, "source_commit": package["commit"], "observed_prefix": prefix,
+                            "official_static": "valid"}, "official_own_smoke_upload_identity_changed")
+    prior.require(upload.get("schema") in {"buildbench-diagnostic-official-upload-receipt-v1",
+                                         "evidence-release-official-upload-receipt-v1"},
+                  "official_own_smoke_upload_schema_unknown")
+    page = prior.verify_ref(receipt["terminal_page"]).read_text(encoding="utf-8-sig")
+    row = re.search(r'(?m)^([ ]*)- row "已通过 ' + re.escape(submission + ' my-agent v' + package["version"])
+                    + r' [^\n"]* SHA ' + prefix + r'… 新版冒烟通过 1/1(?: [^\n"]*)?":\s*$', page)
+    prior.require(row is not None, "official_own_smoke_terminal_row_not_passed")
+    indent = len(row[1])
+    children = []
+    for line in page[row.end():].splitlines():
+        if line.strip() and len(line) - len(line.lstrip(" ")) <= indent:
+            break
+        children.append(line)
+    stages = re.findall(r"(?m)^ +-[ ]term: ([^\n]+)\n +-[ ]definition:\n +-[ ]generic: ([^\n]+)$",
+                        "\n".join(children))
+    prior.require(stages in [
+        [("模型接入", "已通过"), ("Agent 执行", "已通过"), ("最终构建验证", "已通过")],
+        [("模型接入", "已通过"), ("Agent 执行", "已通过"), ("独立修复验证", "已通过")],
+    ], "official_own_smoke_terminal_stages_not_passed")
+    log = prior.verify_ref(receipt["terminal_log"]).read_text(encoding="utf-8-sig")
+    log_submissions = set(re.findall(r"/hosted-([0-9]{8}T[0-9]{6}Z-[0-9a-f]{8})-[0-9a-f]+/"
+                                     r"cases/hello/build-result\.json", log))
+    prior.require(log_submissions == {submission}
+                  and re.search(r"Final validation succeeded[\s\S]*\[1/1\] hello succeeded[\s\S]*Passed: 1/1\b", log),
+                  "official_own_smoke_terminal_log_not_passed_for_submission")
+    return submission
 
 
 def source_identity(export, parent):
@@ -179,7 +264,7 @@ def reuse_build(folder, origin):
             "evidence": [prior.ref(proof)]}
 
 
-def verify_provider_admission(admission, now):
+def verify_provider_admission(admission, now, *, historical=False):
     expected = {
         "schema": "evidence-release-provider-admission-v1", "scope": SCOPE, "provider": "deepseek",
         "models_http_status": 200, "balance_http_status": 200, "model_requests": 0,
@@ -189,13 +274,40 @@ def verify_provider_admission(admission, now):
     prior.require(all(type(admission.get(key)) is type(value) and admission[key] == value
                       for key, value in expected.items()), "release_provider_admission_identity_changed")
     stamp = datetime.fromisoformat(admission["observed_at_utc"])
-    prior.require(stamp.tzinfo is not None and 0 <= (now - stamp).total_seconds() <= 7200,
+    prior.require(stamp.tzinfo is not None and (historical or 0 <= (now - stamp).total_seconds() <= 7200),
                   "release_provider_admission_stale")
     try:
         balance = Decimal(admission["balance_cny"])
     except (InvalidOperation, TypeError):
         raise prior.StageUncertain("release_provider_balance_invalid") from None
     prior.require(balance.is_finite() and balance >= RESERVE_CNY, "release_provider_balance_insufficient")
+    if historical:
+        return None
+    origin = prior.read(prior.verify_ref(admission["origin"]))
+    account = admission.get("account_identity_sha256")
+    prior.require(isinstance(account, str) and re.fullmatch(r"[0-9a-f]{64}", account) is not None,
+                  "release_provider_account_identity_missing")
+    require_fields(origin, {"schema": "evidence-release-provider-readback-v2", "methods": ["GET"],
+                            "model_requests": 0, "currency": "CNY", "balance_cny": admission["balance_cny"],
+                            "account_identity_sha256": account, "observed_at_utc": admission["observed_at_utc"],
+                            "published_model_version": prior.BACKEND, "models_http_status": 200,
+                            "balance_http_status": 200, "valley_rates_per_million_cny": ["0.02", "1", "4"]},
+                   "release_provider_readback_changed")
+    prior.require(admission.get("valley_rates_per_million_cny") == ["0.02", "1", "4"]
+                  and origin.get("pricing_url") == admission.get("pricing_url")
+                  == "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/", "release_provider_tariff_changed")
+    expiry = datetime.fromisoformat(origin["pricing_valid_until"])
+    prior.require(expiry.utcoffset() is not None and now < expiry, "release_provider_tariff_expired")
+    return expiry
+
+
+def verify_budget_authorization(ref, *, live):
+    from .evidence_release_budget import AUTHORIZATION_V1, AUTHORIZATION_V2
+
+    path = prior.verify_ref(ref)
+    prior.require(prior.read(path)["schema"] == (AUTHORIZATION_V2 if live else AUTHORIZATION_V1),
+                  "release_budget_authorization_v2_required" if live else "historical_budget_authorization_changed")
+    return path
 
 
 def load_config(path):
@@ -203,10 +315,17 @@ def load_config(path):
     release = prior.read(path)
     prior.require(release["scope"] == SCOPE and type(release["execution_enabled"]) is bool,
                   "release_scope_changed")
+    live_schema = release.get("schema") == CONFIG_V2
+    historical = config_sha == HISTORICAL_CONFIG_SHA and release["execution_enabled"] is False
+    prior.require(live_schema or historical, "release_config_schema_or_historical_identity_changed")
+    prior.require(not live_schema or set(release) == CONFIG_V2_FIELDS, "release_config_fields_changed")
     package = release["official_package"]
-    prior.require((package["commit"], package["sha256"], package["bytes"]) ==
-                  (OFFICIAL_COMMIT, OFFICIAL_ZIP_SHA, OFFICIAL_ZIP_BYTES), "release_package_identity_changed")
-    verify_package(package)
+    if historical:
+        prior.require((package["commit"], package["sha256"], package["bytes"]) ==
+                      (OFFICIAL_COMMIT, OFFICIAL_ZIP_SHA, OFFICIAL_ZIP_BYTES), "release_package_identity_changed")
+    verify_package(package, live=live_schema)
+    now = datetime.now(timezone.utc)
+    submission = verify_official_own_smoke(package, release["official_own_smoke"], now) if live_schema else None
     old_ref = release["original_cohort"]
     prior.require(old_ref["sha256"] == BASE_CONFIG, "unrecognized_original_cohort")
     old = prior.read(prior.verify_ref(old_ref))
@@ -223,16 +342,24 @@ def load_config(path):
                       and row["validation"] and 60 <= row["build_timeout"] <= 21600,
                       "release_case_validation_not_admitted")
     here = Path(__file__).resolve().parent
+    # The exact disabled archive pins its former source bytes. Reused current paths
+    # can point to newer tooling, so these refs are never live admission evidence.
+    def code_path(field, item):
+        if historical and field in HISTORICAL_CODE_REFS:
+            return prior.plain(item["path"])
+        return prior.verify_ref(item)
+
     for field, name in (("runner", "evidence_release_trial.py"), ("validator", "evidence_trial_validate.py"),
                         ("policy_replay", "formal_case_validation.py"), ("budget_module", "evidence_release_budget.py")):
-        prior.require(prior.verify_ref(release[field]) == here / name, "reviewed_release_entrypoint_changed:" + field)
+        prior.require(code_path(field, release[field]) == here / name, "reviewed_release_entrypoint_changed:" + field)
     dependencies = release["runner_dependencies"]
     prior.require(set(dependencies) == {"evidence_trial.py", "evidence_trial_proxy.py", "evidence_trial_transport.py"},
                   "reviewed_release_dependencies_changed")
     for name, dependency in dependencies.items():
-        prior.require(prior.verify_ref(dependency) == here / name, "reviewed_release_dependency_changed:" + name)
+        prior.require(code_path(name, dependency) == here / name, "reviewed_release_dependency_changed:" + name)
     admission = prior.read(prior.verify_ref(release["provider_admission"]))
-    verify_provider_admission(admission, datetime.now(timezone.utc))
+    verify_provider_admission(admission, now, historical=historical)
+    prior.verify_ref(release["local_vm_admission"])
     output = prior.plain(release["output"])
     authority = prior.plain(release["authority_root"])
     roots = {k: prior.plain(v) for k, v in release["archive_roots"].items()}
@@ -244,39 +371,48 @@ def load_config(path):
                           for root in roots.values()), "release_output_or_archive_identity_changed")
     for key, expected in (("initial", BASE_CONFIG), ("continuation", CONTINUATION_CONFIG)):
         prior.require(prior.read(roots[key] / "freeze.json")["config_sha256"] == expected, "archived_freeze_changed")
-    budget_auth = prior.verify_ref(release["budget_authorization"])
+    budget_auth = verify_budget_authorization(release["budget_authorization"], live=live_schema)
     config = {**old, **release, "archive_roots": roots, "output": output, "authority_root": authority,
-              "budget_authorization": budget_auth}
+              "budget_authorization_ref": release["budget_authorization"], "budget_authorization": budget_auth,
+              "historical_only": historical, "official_submission_id": submission}
     return config, config_sha, load_origins(config, rows)
 
 
 def authorize(config, config_sha, auth_path, now):
     auth = prior.read(auth_path)
-    prior.require(config["execution_enabled"] is True and auth["scope"] == SCOPE
-                  and auth["config_sha256"] == config_sha and auth["explicit_human_start"] is True
-                  and auth["website_write"] is False and auth["peak_allowed"] is False
-                  and auth["max_new_cny"] == 5 and auth["max_combined_cny"] == 120
-                  and auth["max_cases"] == 5 and auth["max_new_builds"] == 5,
-                  "release_execution_authorization_not_bound")
-    prior.require(datetime.fromisoformat(auth["issued_at"]) <= now < datetime.fromisoformat(auth["expires_at"]),
+    reason = "release_execution_authorization_not_bound"
+    prior.require(config.get("schema") == CONFIG_V2 and config["execution_enabled"] is True
+                  and bool(config["official_submission_id"]), reason)
+    require_fields(auth, {"schema": EXECUTION_AUTH_V2, "scope": SCOPE, "config_sha256": config_sha,
+                          "explicit_human_start": True, "website_write": False, "peak_allowed": False,
+                          "max_new_cny": 5, "max_combined_cny": 120, "max_cases": 5, "max_new_builds": 5,
+                          "official_package_sha256": config["official_package"]["sha256"],
+                          "official_own_smoke_sha256": config["official_own_smoke"]["sha256"],
+                          "official_submission_id": config["official_submission_id"],
+                          "budget_authorization_sha256": config["budget_authorization_ref"]["sha256"]}, reason)
+    verify_budget_authorization(config["budget_authorization_ref"], live=True)
+    issued = datetime.fromisoformat(auth["issued_at"])
+    expires = datetime.fromisoformat(auth["expires_at"])
+    prior.require(issued.utcoffset() is not None and expires.utcoffset() is not None and issued <= now < expires,
                   "release_execution_authorization_expired")
     return auth
 
 
 def extract_package(config, guest):
     package_ref = config["official_package"]
-    package = verify_package(package_ref)
+    package = verify_package(package_ref, live=True)
     target = config["output"] / "release-agent"
     prior.plain(target)
     if not target.exists():
         with ZipFile(package) as archive:
             archive.extractall(target)
     guest._verify_agent({"agent": {"zip": package_ref}}, target)
-    manifest_entrypoint((target / "agent.yaml").read_bytes())
+    manifest_entrypoint((target / "agent.yaml").read_bytes(), package_ref["version"], package_entrypoint(package_ref))
     return target
 
 
 def run_agent(config, row, folder, agent, native, proxy):
+    package = config["official_package"]
     workspace = folder / "workspace"
     record = prior.case_record(row)
     prepared = native.prepare_input(record, workspace, runner_root=Path(__file__).parent, agent_root=agent)
@@ -291,8 +427,9 @@ def run_agent(config, row, folder, agent, native, proxy):
         env.update(prior.LIMITS, PATH="/usr/local/bin:/usr/bin:/bin", PYTHONDONTWRITEBYTECODE="1",
                    PYTHONNOUSERSITE="1", BB_WORKSPACE=str(workspace), BB_MODEL_NAME=prior.MODEL,
                    BB_MODEL_BASE_URL=bridge.base_url, BB_MODEL_TOKEN_FILE=str(bridge.token_file),
-                   BB_AGENT_CODE_COMMIT=config["official_package"]["commit"])
-        argv = [sys.executable, *manifest_entrypoint((agent / "agent.yaml").read_bytes())[1:]]
+                   BB_AGENT_CODE_COMMIT=package["commit"])
+        argv = [sys.executable, *manifest_entrypoint((agent / "agent.yaml").read_bytes(),
+                                                   package["version"], package_entrypoint(package))[1:]]
         with console.open("xb") as log:
             try:
                 code = subprocess.run(argv, cwd=agent, env=env, stdin=subprocess.DEVNULL, stdout=log,
@@ -315,8 +452,9 @@ def run_agent(config, row, folder, agent, native, proxy):
     case_budget = prior.read(budget_path)
     with console.open("r", encoding="utf-8", errors="replace") as stream:
         profile = stream.readline().strip()
-    prior.require(profile == PROFILE and report["agent_version"] == manifest["agent_version"] == "0.6.1"
-                  and report["code_commit"] == manifest["code_commit"] == config["official_package"]["commit"]
+    expected_profile = f"my-agent {package['version']} joint_delivery_projection=1 decision_evidence_selection=0"
+    prior.require(profile == expected_profile and report["agent_version"] == manifest["agent_version"] == package["version"]
+                  and report["code_commit"] == manifest["code_commit"] == package["commit"]
                   and report.get("joint_delivery_projection") == manifest.get("joint_delivery_projection") == JOINT
                   and not report.get("decision_evidence_selection", {}).get("enabled", False)
                   and not (output / "runtime-state/decision-selection.json").exists()
@@ -411,6 +549,8 @@ def run(config, config_sha, auth, origins):
 
     output = config["output"]
     native, guest, legacy, money = prior.frozen_legacy(config)
+    admission = prior.read(prior.verify_ref(config["provider_admission"]))
+    pricing_expiry = verify_provider_admission(admission, datetime.now(timezone.utc))
     guest._verify_interpreter({"generic_hosted": {"guest": {"python": config["python"]["path"], "version": "3.11.9",
                               "platform": "Linux", "executable_sha256": config["python"]["sha256"]}}})
     prior.require(legacy._off_peak(datetime.now(timezone.utc)), "release_requires_offpeak_window")
@@ -419,8 +559,15 @@ def run(config, config_sha, auth, origins):
 
     def check_dispatch():
         prior.require(not stop.exists(), "release_stop_active")
-        prior.require(datetime.now(timezone.utc) < datetime.fromisoformat(auth["expires_at"]),
+        prior.require(datetime.now(timezone.utc) < min(datetime.fromisoformat(auth["expires_at"]), pricing_expiry),
                       "release_execution_authorization_expired")
+
+    def credential():
+        key = guest._credential_loader()
+        identity = sha256(b"evidence-release061-deepseek-credential-v1\0" + key.encode("utf-8")).hexdigest()
+        prior.require(identity == admission["account_identity_sha256"], "release_provider_account_changed")
+        official_model_metadata(legacy, key)
+        return key
 
     with money.locked_file(output / "trial.lock"):
         freeze = output / "freeze.json"
@@ -428,11 +575,20 @@ def run(config, config_sha, auth, origins):
         prior.require(not freeze.exists(), "release_trial_already_started_observe_only")
         try:
             budget = ReleaseBudget(config["authority_root"], output, config["budget_authorization"])
+            prior.require(not budget.legacy_project_gate
+                          and budget.identity["authorization_sha256"] == auth["budget_authorization_sha256"],
+                          "release_budget_authorization_changed_before_start")
             with budget.lease():
                 prior.check_local_routes(config, output)
+                check_dispatch()
+                submission = verify_official_own_smoke(config["official_package"], config["official_own_smoke"],
+                                                       datetime.now(timezone.utc))
+                prior.require(submission == auth["official_submission_id"], "official_own_smoke_changed_before_start")
                 agent = extract_package(config, guest)
-                prior.write(freeze, {"scope": SCOPE, "config_sha256": config_sha, "authorization": auth}, exclusive=True)
-                proxy = budget.trial_proxy(legacy, guest._credential_loader, check_dispatch=check_dispatch)
+                prior.write(freeze, {"scope": SCOPE, "config_sha256": config_sha, "authorization": auth,
+                                     "official_package": config["official_package"],
+                                     "official_own_smoke": config["official_own_smoke"]}, exclusive=True)
+                proxy = budget.trial_proxy(legacy, credential, check_dispatch=check_dispatch)
                 code = run_cases(config, config_sha, origins, agent, native, proxy, check_dispatch,
                                  check_case_start=budget.require_release_window)
                 ledger = output / "model-proxy/trial-ledger.json"
@@ -459,16 +615,23 @@ def main(argv=None):
     try:
         config, config_sha, origins = load_config(prior.plain(args.config))
         if args.check_only:
-            from .evidence_release_budget import ReleaseBudget
+            if not config["historical_only"]:
+                from .evidence_release_budget import ReleaseBudget
 
-            ReleaseBudget(config["authority_root"], config["output"], config["budget_authorization"])
+                ReleaseBudget(config["authority_root"], config["output"], config["budget_authorization"])
             print(json.dumps({"status": "static_check_passed", "scope": SCOPE, "config_sha256": config_sha,
                               "case_count": len(CASES), "archived_origins": len(origins),
-                              "entrypoint": ENTRYPOINT, "model_requests": 0, "new_builds": 0}))
+                              "entrypoint": package_entrypoint(config["official_package"]),
+                              "official_submission_id": config["official_submission_id"],
+                              "historical_only": config["historical_only"],
+                              "historical_current_code_refs_not_verified":
+                                  sorted(HISTORICAL_CODE_REFS) if config["historical_only"] else [],
+                              "model_requests": 0, "new_builds": 0}))
             return 0
         auth = authorize(config, config_sha, prior.plain(args.authorization), datetime.now(timezone.utc))
         return run(config, config_sha, auth, origins)
-    except (prior.StageUncertain, TrialProxyBlocked, OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+    except (prior.StageUncertain, TrialProxyBlocked, OSError, ValueError, KeyError, TypeError, BadZipFile,
+            subprocess.SubprocessError) as exc:
         print(json.dumps({"status": "blocked", "reason": str(exc)}), file=sys.stderr)
         return 2
 

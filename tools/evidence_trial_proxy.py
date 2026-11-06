@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
 import hmac
+from http.client import HTTPSConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib
 import json
@@ -61,9 +62,30 @@ def _charge(usage, tier):
             output * usage['completion_tokens']) / Decimal(1000000)
 
 
+def official_model_metadata(legacy, key):
+    connection = HTTPSConnection('api.deepseek.com', timeout=30)
+    try:
+        connection.request('GET', '/models', headers={'Authorization': 'Bearer ' + key,
+                                                       'Accept': 'application/json'})
+        response = connection.getresponse()
+        body = response.read(1048577)
+        if response.status != 200 or len(body) > 1048576:
+            raise ValueError()
+        rows = [row for row in legacy._parse_json(body)['data'] if row.get('id') == MODEL]
+        if len(rows) != 1 or (rows[0].get('owned_by'), rows[0].get('name'), rows[0].get('context_window')) != (
+                'deepseek', 'DeepSeek-V4.1-Flash', 1048576):
+            raise ValueError()
+        return {field: rows[0][field] for field in ('id', 'owned_by', 'name', 'context_window', 'max_output_tokens')}
+    except Exception:
+        raise TrialProxyBlocked('official DeepSeek model metadata unavailable or changed') from None
+    finally:
+        connection.close()
+
+
 class TrialProxy:
     def __init__(self, root, legacy, credential_loader, project_remaining, *, peak_allowed,
-                 model_version=MODEL_VERSION, clock=None, upstream=None, balance=None, check_dispatch=None):
+                 model_version=MODEL_VERSION, clock=None, upstream=None, balance=None, check_dispatch=None,
+                 account_available=None, durable_send_intent=False):
         if type(peak_allowed) is not bool or model_version != MODEL_VERSION:
             raise TrialProxyBlocked('trial tariff or model identity is invalid')
         if (upstream is None) != (balance is None):
@@ -78,6 +100,8 @@ class TrialProxy:
         self._money_gate = importlib.import_module(legacy.__package__ + '.money_gate')
         self._credential_loader = credential_loader
         self._project_remaining = project_remaining
+        self._account_available = account_available
+        self._durable_send_intent = durable_send_intent
         self._check_dispatch = check_dispatch
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._upstream = upstream
@@ -115,8 +139,11 @@ class TrialProxy:
                 if row['status'] not in ('active', 'ended') or type(row['later_arms']) is not int:
                     raise ValueError()
                 self._legacy._aware(row['started_at'])
+            pending_states = ('reserved', 'settled', 'unknown')
+            if self._durable_send_intent:
+                pending_states += ('sending', 'canceled')
             for row in intents.values():
-                if row['arm'] not in arms or row['status'] not in ('reserved', 'settled', 'unknown'):
+                if row['arm'] not in arms or row['status'] not in pending_states:
                     raise ValueError()
                 if _amount(row['reserve_cny']) != RESERVE_CNY:
                     raise ValueError()
@@ -136,7 +163,8 @@ class TrialProxy:
     def _totals(state):
         intents = state['intents'].values()
         settled = sum((_amount(row['actual_cny']) for row in intents if row['status'] == 'settled'), Decimal(0))
-        reserved = sum((_amount(row['reserve_cny']) for row in intents if row['status'] != 'settled'), Decimal(0))
+        reserved = sum((_amount(row['reserve_cny']) for row in intents
+                        if row['status'] in ('reserved', 'sending', 'unknown')), Decimal(0))
         return settled, reserved
 
     def summary(self):
@@ -177,6 +205,8 @@ class TrialProxy:
                 if not isinstance(key, str) or not key or any(char.isspace() for char in key):
                     raise ValueError()
                 account = _amount(self._legacy.ChatProxy._official_get_balance(self, key))
+            if self._account_available is not None:
+                account = _amount(self._account_available(account))
             return project, account, key
         except Exception:
             raise TrialProxyBlocked('verified project headroom or official CNY balance unavailable') from None
@@ -271,6 +301,25 @@ class TrialProxy:
             state['intents'][intent_id]['status'] = 'unknown'
             state['halt_reason'] = reason
             self._write(state)
+
+    def _mark_sending(self, intent_id, moment):
+        with self._money_gate.locked_file(self._lock_path):
+            state = self._read()
+            row = state['intents'][intent_id]
+            if row['status'] != 'reserved':
+                raise TrialProxyBlocked('request reservation is not open')
+            row.update(status='sending', send_intent_at=moment.isoformat())
+            self._write(state)
+
+    def _cancel_before_sending(self, intent_id):
+        with self._money_gate.locked_file(self._lock_path):
+            state = self._read()
+            row = state['intents'][intent_id]
+            if row['status'] != 'reserved' or 'send_intent_at' in row:
+                return False
+            row.update(status='canceled', cancel_reason='no_durable_send_intent')
+            self._write(state)
+            return True
 
     def _settlement_tier(self, moment, started_monotonic):
         try:
@@ -368,6 +417,8 @@ class TrialProxy:
             timeout = self._remaining(moment)
             receipt.update(dispatch_at=moment.isoformat(), timeout_seconds=timeout,
                            dispatch_tier='off_peak' if self._legacy._off_peak(moment) else 'peak')
+            if self._durable_send_intent:
+                self._mark_sending(intent_id, moment)
             started_monotonic = time.monotonic()
             if self._upstream is None:
                 response = self._legacy.ChatProxy._real_send(self, mapped, key, timeout)
@@ -378,6 +429,8 @@ class TrialProxy:
             receipt.update(status=response.status, response=self._save_audit(directory, 'upstream-response.raw', response.body, key))
             self._money_gate.atomic_write(directory / 'receipt.json', self._legacy._json_bytes(receipt))
         except Exception:
+            if self._durable_send_intent and self._cancel_before_sending(intent_id):
+                raise TrialProxyBlocked('request canceled before any send intent') from None
             self._unknown(intent_id, 'transport_or_audit_outcome_unknown')
             raise TrialProxyBlocked('upstream outcome unknown; reservation retained') from None
         self._settle(intent_id, response, receipt, mapped['max_tokens'], moment, started_monotonic)

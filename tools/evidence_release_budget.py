@@ -22,6 +22,7 @@ RELEASE_SCOPE = 'evidence-decision-release061-five-case'
 NATIVE_HOME = Path('/home/han')
 AUTHORITY_ROOT = NATIVE_HOME / 'buildbench-evidence-061-budget-20261106'
 RELEASE_OUTPUT_ROOT = NATIVE_HOME / 'buildbench-evidence-061-release-20261106'
+RECOVERY_OUTPUT_ROOT = NATIVE_HOME / 'buildbench-evidence-061-recovery-20261106'
 PROJECT_RUN_ID = 'evident-buildbench-20261014T075107Z'
 PROJECT_LEDGER = Path('/mnt/d/竞赛/build-bench/测试结果') / PROJECT_RUN_ID / 'model-ledger.json'
 PROJECT_BASELINE_COUNT = 10597
@@ -35,6 +36,13 @@ RUNNER_OWNER = 'runner200'
 BEIJING = timezone(timedelta(hours=8))
 SHA256 = re.compile(r'[0-9a-f]{64}\Z')
 RELEASE_WINDOW_SECONDS = 1205
+AUTHORIZATION_V1 = 'evidence-release-budget-authorization-v1'
+AUTHORIZATION_V2 = 'evidence-release-budget-authorization-v2'
+STATE_V1 = 'evidence-release-budget-state-v1'
+STATE_V2 = 'evidence-release-budget-state-v2'
+FROZEN_OPENING_POLICY = 'frozen_opening_no_active_cap'
+OPENING_AMOUNT_FIELDS = ('settled_cny', 'unknown_reserved_cny')
+OPENING_IDENTITY_FIELDS = ('ledger_sha256', 'records_sha256', 'record_count', 'settled_count', 'unknown_count')
 
 
 class ReleaseBudgetBlocked(TrialProxyBlocked):
@@ -144,6 +152,10 @@ def exclusive_update(method):
     @wraps(method)
     def update(self, *args, **kwargs):
         with self._state_guard:
+            require(not self._observe_only, 'budget observation lease cannot write')
+            require(not self._reconcile_only or method.__name__ in
+                    ('cancel_runner', 'recover_runner', 'mark_runner_unknown'),
+                    'budget reconciliation lease cannot dispatch')
             return method(self, *args, **kwargs)
     return update
 
@@ -162,32 +174,69 @@ class ReleaseBudget:
         self.output = plain(output_root)
         self.authorization_path = plain(authorization_path)
         self.clock = clock or (lambda: datetime.now(timezone.utc))
-        require(os.name == 'posix' and self.root == AUTHORITY_ROOT and self.output == RELEASE_OUTPUT_ROOT,
+        require(os.name == 'posix' and self.root == AUTHORITY_ROOT
+                and self.output in (RELEASE_OUTPUT_ROOT, RECOVERY_OUTPUT_ROOT),
                 'budget authority and release output require canonical native roots')
         self.state_path = self.root / 'authority.json'
         self.lock_path = self.root / 'authority.lock'
         self.release_ledger = self.output / 'model-proxy/trial-ledger.json'
         self._fd = self._owner = None
+        self._observe_only = self._reconcile_only = False
         self._lease_guard = Lock()
         self._state_guard = RLock()
         raw, authorization = read_json(self.authorization_path)
+        require(isinstance(authorization, dict) and authorization.get('schema') in
+                (AUTHORIZATION_V1, AUTHORIZATION_V2), 'budget authorization version invalid')
+        self.legacy_project_gate = authorization['schema'] == AUTHORIZATION_V1
+        self.issued_at = aware(authorization.get('issued_at'))
+        rebind = authorization.get('release_runtime_rebind')
+        if self.output == RECOVERY_OUTPUT_ROOT:
+            require(not self.legacy_project_gate and isinstance(rebind, dict)
+                    and set(rebind) == {'previous_release_runtime', 'previous_stop_sha256', 'previous_stop_bytes'}
+                    and rebind['previous_release_runtime'] == str(RELEASE_OUTPUT_ROOT)
+                    and isinstance(rebind['previous_stop_sha256'], str)
+                    and SHA256.fullmatch(rebind['previous_stop_sha256'])
+                    and type(rebind['previous_stop_bytes']) is int and rebind['previous_stop_bytes'] > 0,
+                    'budget recovery runtime requires explicit prior STOP identity')
+        else:
+            require(rebind is None, 'budget runtime rebind must name the canonical recovery runtime')
         expected = {
-            'schema': 'evidence-release-budget-authorization-v1', 'authority_id': AUTHORITY_ID,
+            'authority_id': AUTHORITY_ID,
             'release_scope': RELEASE_SCOPE, 'combined_cap_cny': '120', 'release_cap_cny': '5',
             'legacy_cap_cny': '200', 'offpeak_only': True, 'authority_root': str(self.root),
             'release_runtime': str(self.output), 'project_ledger': str(PROJECT_LEDGER),
             'external_project_committed_cny': money(EXTERNAL_COMMITTED),
         }
-        require(isinstance(authorization, dict) and all(authorization.get(key) == value
-                for key, value in expected.items()) and authorization.get('offpeak_only') is True
+        require(all(authorization.get(key) == value for key, value in expected.items())
+                and authorization.get('offpeak_only') is True
                 and isinstance(authorization.get('source_thread'), str) and authorization['source_thread'].strip()
-                and aware(authorization.get('issued_at')) <= aware(self.clock()),
+                and self.issued_at <= aware(self.clock()),
                 'budget authorization identity invalid')
         self.identity = {
-            'schema': 'evidence-release-budget-state-v1', 'authority_id': AUTHORITY_ID,
+            'schema': STATE_V1 if self.legacy_project_gate else STATE_V2, 'authority_id': AUTHORITY_ID,
             'authorization_sha256': sha(raw), 'release_ledger': str(self.release_ledger),
             'combined_cap_cny': '120', 'release_cap_cny': '5', 'project_cap_cny': '200',
         }
+        if not self.legacy_project_gate:
+            previous = authorization.get('previous_authorization_sha256')
+            opening = authorization.get('legacy_opening')
+            require(isinstance(previous, str) and SHA256.fullmatch(previous)
+                    and authorization.get('legacy_project_policy') == FROZEN_OPENING_POLICY
+                    and isinstance(opening, dict) and set(opening) == set(OPENING_AMOUNT_FIELDS + OPENING_IDENTITY_FIELDS)
+                    and all(isinstance(opening[k], str) and SHA256.fullmatch(opening[k])
+                            for k in ('ledger_sha256', 'records_sha256'))
+                    and all(type(opening[k]) is int and opening[k] >= 0
+                            for k in ('record_count', 'settled_count', 'unknown_count'))
+                    and opening['record_count'] == opening['settled_count'] + opening['unknown_count'],
+                    'budget legacy opening identity invalid')
+            for key in OPENING_AMOUNT_FIELDS:
+                amount(opening[key])
+            del self.identity['project_cap_cny']
+            self.identity.update(legacy_project_policy=FROZEN_OPENING_POLICY, historical_project_cap_cny='200',
+                                 historical_external_project_committed_cny=money(EXTERNAL_COMMITTED),
+                                 legacy_opening=opening, previous_authorization_sha256=previous)
+            if rebind is not None:
+                self.identity['release_runtime_rebind'] = rebind
 
     @staticmethod
     def _safe_owner(info, file_type):
@@ -203,13 +252,18 @@ class ReleaseBudget:
         return {'device': info.st_dev, 'inode': info.st_ino}
 
     @contextmanager
-    def lease(self, owner=RELEASE_OWNER, *, successor_authorization_sha256=None):
+    def lease(self, owner=RELEASE_OWNER, *, successor_authorization_sha256=None,
+              observe_only=False, reconcile_only=False):
         import fcntl
 
         require(owner in (RELEASE_OWNER, RUNNER_OWNER), 'budget owner is invalid')
+        require(not (observe_only and reconcile_only) and (not reconcile_only or owner == RUNNER_OWNER),
+                'budget lease mode is invalid')
         require(self._lease_guard.acquire(blocking=False), 'budget owner already holds a lease')
         fd = None
         try:
+            if not self.legacy_project_gate:
+                require(os.path.lexists(self.state_path), 'v2 authority requires migration of the original native state')
             try:
                 self.root.mkdir(mode=0o700, exist_ok=True)
                 require(self._safe_owner(self.root.lstat(), stat.S_ISDIR), 'budget authority directory is not private')
@@ -226,27 +280,32 @@ class ReleaseBudget:
                 raise ReleaseBudgetBlocked('budget lease held by another writer') from None
             binding = self._binding(fd)
             if not os.path.lexists(self.state_path):
+                require(not observe_only and not reconcile_only, 'budget authority has no state to inspect')
                 require(not os.path.lexists(self.release_ledger), 'release ledger exists before authority claim')
                 write_state(self.state_path, {**self.identity, 'lock': binding, 'owner': RELEASE_OWNER,
                             'release_claimed': False, 'handoff': None, 'runner_intents': {}})
             self._fd, self._owner = fd, owner
+            self._observe_only, self._reconcile_only = observe_only, reconcile_only
             state = self._state()
             if owner == RUNNER_OWNER:
                 require(state['handoff']['successor_authorization_sha256'] == successor_authorization_sha256,
                         'successor authorization identity mismatch')
-            self._project_remaining()
+            if self.legacy_project_gate:
+                self._project_remaining()
             yield self
         finally:
             with self._state_guard:
                 self._fd = self._owner = None
+                self._observe_only = self._reconcile_only = False
                 if fd is not None:
                     os.close(fd)
             self._lease_guard.release()
 
-    def _state(self, expected_owner=None):
+    def _state(self, expected_owner=None, *, allow_stop=False):
         require(self._fd is not None and (expected_owner is None or self._owner == expected_owner),
                 'budget owner has no matching lease')
-        require(not os.path.lexists(self.root / 'STOP'), 'shared budget STOP is present')
+        require(allow_stop or self._observe_only or self._reconcile_only
+                or not os.path.lexists(self.root / 'STOP'), 'shared budget STOP is present')
         require(os.path.lexists(self.state_path) and self._safe_owner(self.state_path.lstat(), stat.S_ISREG),
                 'budget authority state permissions invalid')
         _, state = read_json(self.state_path)
@@ -259,10 +318,30 @@ class ReleaseBudget:
                 and ((self._owner == RUNNER_OWNER and isinstance(state.get('handoff'), dict))
                      or (self._owner == RELEASE_OWNER and state.get('handoff') is None and not state['runner_intents'])),
                 'budget authority state invalid')
+        if not self.legacy_project_gate:
+            migration = state.get('migration')
+            require(isinstance(migration, dict) and isinstance(migration.get('previous_state_sha256'), str)
+                    and SHA256.fullmatch(migration['previous_state_sha256'])
+                    and migration.get('previous_authorization_sha256') == self.identity['previous_authorization_sha256'],
+                    'budget migration evidence invalid')
+            self._check_prior_stop()
         return state
 
-    def _project_remaining(self):
-        _, data = read_json(PROJECT_LEDGER)
+    def _check_prior_stop(self):
+        rebind = self.identity.get('release_runtime_rebind')
+        if rebind is None:
+            return
+        try:
+            path = plain(RELEASE_OUTPUT_ROOT / 'STOP')
+            require(path.is_file(), 'original release STOP is missing')
+            raw = path.read_bytes()
+        except OSError:
+            raise ReleaseBudgetBlocked('original release STOP cannot be verified') from None
+        require(len(raw) == rebind['previous_stop_bytes'] and sha(raw) == rebind['previous_stop_sha256'],
+                'original release STOP identity changed')
+
+    def _project_accounting(self):
+        raw, data = read_json(PROJECT_LEDGER)
         require(isinstance(data, dict) and data.get('schema') == 'evident.budget.v1'
                 and data.get('run_id') == PROJECT_RUN_ID and data.get('limit_cny') == 200
                 and isinstance(data.get('records'), list), 'old project budget identity changed')
@@ -270,21 +349,90 @@ class ReleaseBudget:
         require(len(records) >= PROJECT_BASELINE_COUNT
                 and sha(encoded(records[:PROJECT_BASELINE_COUNT])) == PROJECT_BASELINE_SHA256,
                 'historical project charges or unknown reserves changed')
-        consumed = EXTERNAL_COMMITTED
+        settled = held = Decimal(0)
+        settled_count = 0
         identities = set()
         for row in records:
             require(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'] not in identities
                     and row.get('status') in ('settled', 'unsettled', 'reserved', 'unknown'),
                     'old project reservation record invalid')
             identities.add(row['id'])
-            key = 'cost_cny' if row['status'] == 'settled' else 'reservation_cny'
-            consumed += amount(row.get(key))
-        return max(Decimal(0), PROJECT_CAP - consumed)
+            if row['status'] == 'settled':
+                settled += amount(row.get('cost_cny'))
+                settled_count += 1
+            else:
+                held += amount(row.get('reservation_cny'))
+        return raw, records, settled_count, settled, held
+
+    def _project_remaining(self):
+        _, _, _, settled, held = self._project_accounting()
+        return max(Decimal(0), PROJECT_CAP - EXTERNAL_COMMITTED - settled - held)
 
     def project_remaining(self):
         """Return gross release headroom. TrialProxy subtracts its own ledger once."""
         self._state(RELEASE_OWNER)
-        return min(RELEASE_CAP, COMBINED_CAP, self._project_remaining())
+        return min(RELEASE_CAP, COMBINED_CAP, self._project_remaining()) if self.legacy_project_gate else RELEASE_CAP
+
+    def legacy_account_commitments(self):
+        state = self._state()
+        if self.legacy_project_gate:
+            return Decimal(0)
+        # The frozen ledger lacks per-row account and debit confirmation. Keep
+        # its unresolved amount against cash until authoritative attribution.
+        return amount(state['legacy_opening']['unknown_reserved_cny'])
+
+    def account_available(self, cash_cny):
+        return max(Decimal(0), amount(cash_cny) - self.legacy_account_commitments())
+
+    @exclusive_update
+    def migrate_authorization(self, new_authorization_path, *, expected_state_sha256, expected_authorization_sha256):
+        """Replace v1 policy under its original lease without replacing the authority or lock."""
+        require(self.legacy_project_gate, 'budget authorization migration requires v1 authority')
+        state = self._state()
+        previous_raw, same_state = read_json(self.state_path)
+        require(state == same_state and sha(previous_raw) == expected_state_sha256,
+                'budget migration previous state identity mismatch')
+        new_raw, new_auth = read_json(new_authorization_path)
+        require(sha(new_raw) == expected_authorization_sha256 and isinstance(new_auth, dict)
+                and isinstance(new_auth.get('release_runtime'), str),
+                'budget migration authorization identity mismatch')
+        upgraded = ReleaseBudget(self.root, new_auth['release_runtime'], new_authorization_path, clock=self.clock)
+        require(not upgraded.legacy_project_gate
+                and upgraded.identity['authorization_sha256'] == expected_authorization_sha256
+                and upgraded.identity['previous_authorization_sha256'] == self.identity['authorization_sha256']
+                and upgraded.issued_at >= self.issued_at,
+                'budget migration authorization lineage mismatch')
+        if upgraded.output != self.output:
+            require(state['owner'] == RELEASE_OWNER and not state['release_claimed']
+                    and not state['runner_intents'] and state['handoff'] is None
+                    and self.output.is_dir() and {entry.name for entry in self.output.iterdir()} == {'STOP'}
+                    and not os.path.lexists(upgraded.output),
+                    'budget runtime rebind requires unclaimed original release and a fresh recovery path')
+            upgraded._check_prior_stop()
+        raw, records, settled_count, settled, held = self._project_accounting()
+        opening = upgraded.identity['legacy_opening']
+        observed = {'ledger_sha256': sha(raw), 'records_sha256': sha(encoded(records)),
+                    'record_count': len(records), 'settled_count': settled_count,
+                    'unknown_count': len(records) - settled_count}
+        require(all(opening[k] == observed[k] for k in OPENING_IDENTITY_FIELDS)
+                and amount(opening['settled_cny']) == settled and amount(opening['unknown_reserved_cny']) == held,
+                'budget migration legacy opening does not match frozen ledger')
+        release_spent, release_held, release_digest, _ = self._release_totals(state)
+        runner_spent, runner_held = self._runner_totals(state)
+        total = release_spent + release_held + runner_spent + runner_held
+        require(total <= COMBINED_CAP, 'budget migration cannot reset the combined cap')
+        receipt = {'previous_state_sha256': expected_state_sha256,
+                   'previous_authorization_sha256': self.identity['authorization_sha256'],
+                   'authorization_sha256': expected_authorization_sha256,
+                   'release_ledger_sha256': release_digest, 'owner': state['owner'], 'lock': state['lock'],
+                   'period_committed_cny': money(total), 'combined_remaining_cny': money(COMBINED_CAP - total),
+                   'migrated_at': aware(self.clock()).isoformat()}
+        if upgraded.output != self.output:
+            receipt['release_runtime_rebind'] = upgraded.identity['release_runtime_rebind']
+        del state['project_cap_cny']
+        state.update(upgraded.identity, migration=receipt)
+        write_state(self.state_path, state)
+        return {**receipt, 'state_sha256': sha(encoded(state) + b'\n'), 'legacy_opening': opening}
 
     def require_release_window(self):
         require(offpeak_interval(aware(self.clock()), RELEASE_WINDOW_SECONDS),
@@ -308,7 +456,8 @@ class ReleaseBudget:
                 check_dispatch()
 
         return TrialProxy(self.release_ledger.parent, legacy, credential_loader, self.project_remaining,
-                          peak_allowed=False, check_dispatch=dispatch_guard, clock=self.clock)
+                          peak_allowed=False, check_dispatch=dispatch_guard, clock=self.clock,
+                          account_available=self.account_available, durable_send_intent=not self.legacy_project_gate)
 
     def _release_totals(self, state):
         if not os.path.lexists(self.release_ledger):
@@ -330,7 +479,7 @@ class ReleaseBudget:
             stopped |= row['status'] == 'active'
         for key, row in data['intents'].items():
             require(SHA256.fullmatch(key) and row.get('arm') in data['arms']
-                    and row.get('status') in ('reserved', 'unknown', 'settled')
+                    and row.get('status') in ('reserved', 'sending', 'unknown', 'settled', 'canceled')
                     and amount(row.get('reserve_cny')) == RESERVE_CNY, 'release intent invalid')
             if row['status'] == 'settled':
                 tier = row.get('settlement_tier')
@@ -340,6 +489,9 @@ class ReleaseBudget:
                         'release settlement invalid')
                 spent += charge
                 stopped |= tier != 'off_peak'
+            elif row['status'] == 'canceled':
+                require(row.get('cancel_reason') == 'no_durable_send_intent' and 'send_intent_at' not in row,
+                        'release cancellation evidence invalid')
             else:
                 held += RESERVE_CNY
         require(spent + held <= RELEASE_CAP, 'release subcap exceeded')
@@ -349,18 +501,55 @@ class ReleaseBudget:
     def _runner_totals(state):
         spent = held = Decimal(0)
         for key, row in state['runner_intents'].items():
-            require(SHA256.fullmatch(key) and row.get('status') in ('reserved', 'unknown', 'settled')
+            require(SHA256.fullmatch(key) and row.get('status') in ('reserved', 'sending', 'unknown', 'settled', 'canceled')
                     and amount(row.get('reserve_cny')) == RESERVE_CNY, 'runner intent invalid')
+            intent = row.get('intent')
+            if intent is not None:
+                ReleaseBudget._check_runner_intent(key, intent)
+            if row['status'] in ('sending', 'canceled'):
+                require(intent is not None, 'runner transaction intent is missing')
             if row['status'] == 'settled':
                 charge = amount(row.get('actual_cny'))
                 require(charge <= RESERVE_CNY and isinstance(row.get('response_sha256'), str)
                         and SHA256.fullmatch(row['response_sha256'])
-                        and charge == _charge(valid_usage(row.get('usage'), 16000), 'off_peak'),
+                        and charge == _charge(valid_usage(row.get('usage'),
+                                                         intent['output_token_limit'] if intent else 16000), 'off_peak'),
                         'runner settlement invalid')
                 spent += charge
-            else:
+            elif row['status'] != 'canceled':
                 held += RESERVE_CNY
         return spent, held
+
+    @staticmethod
+    def _check_runner_intent(key, intent):
+        fields = {'id', 'period_id', 'scope', 'status', 'stage_sha256', 'request_key',
+                  'payload_sha256', 'input_token_upper_bound', 'output_token_limit', 'reservation_cny', 'cost_cny'}
+        require(isinstance(intent, dict) and set(intent) == fields and intent['id'] == key
+                and isinstance(intent['period_id'], str) and intent['period_id']
+                and intent['scope'] == RUNNER_OWNER and intent['status'] == 'reserved'
+                and all(isinstance(intent[field], str) and SHA256.fullmatch(intent[field])
+                        for field in ('stage_sha256', 'payload_sha256'))
+                and type(intent['request_key']) is int and intent['request_key'] > 0
+                and type(intent['input_token_upper_bound']) is int
+                and 0 < intent['input_token_upper_bound'] <= 1048576
+                and type(intent['output_token_limit']) is int and 0 < intent['output_token_limit'] <= 16000
+                and amount(intent['reservation_cny']) == RESERVE_CNY and intent['cost_cny'] is None
+                and sha(encoded({field: intent[field] for field in ('period_id', 'stage_sha256', 'request_key')})) == key,
+                'runner transaction identity invalid')
+
+    def runner_records(self):
+        state = self._state(RUNNER_OWNER)
+        self._runner_totals(state)
+        return state['runner_intents']
+
+    def release_records(self):
+        state = self._state()
+        _, _, digest, _ = self._release_totals(state)
+        if digest is None:
+            return {}
+        raw, data = read_json(self.release_ledger)
+        require(sha(raw) == digest, 'release ledger changed during observation')
+        return data['intents']
 
     def snapshot(self):
         state = self._state()
@@ -368,14 +557,20 @@ class ReleaseBudget:
         runner_spent, runner_held = self._runner_totals(state)
         total = release_spent + release_held + runner_spent + runner_held
         require(total <= COMBINED_CAP, 'combined budget exceeded')
-        return {
+        result = {
             'authority_id': AUTHORITY_ID, 'owner': state['owner'], 'release_ledger_sha256': digest,
             'release_spent_cny': money(release_spent), 'release_reserved_cny': money(release_held),
             'runner_spent_cny': money(runner_spent), 'runner_reserved_cny': money(runner_held),
             'combined_remaining_cny': money(COMBINED_CAP - total),
-            'project_remaining_cny': money(max(Decimal(0), self._project_remaining() - total)),
+            'project_remaining_cny': (money(max(Decimal(0), self._project_remaining() - total))
+                                      if self.legacy_project_gate else None),
             'halted': bool(stopped or release_held or runner_held),
         }
+        if not self.legacy_project_gate:
+            result.update(legacy_project_gate_active=False, legacy_opening=state['legacy_opening'],
+                          historical_external_project_committed_cny=state['historical_external_project_committed_cny'],
+                          budget_policy_version=2)
+        return result
 
     @exclusive_update
     def handoff(self, terminal_receipt, *, expected_sha256, successor_authorization_sha256):
@@ -397,7 +592,8 @@ class ReleaseBudget:
         write_state(self.state_path, state)
 
     @exclusive_update
-    def reserve_runner(self, intent_id, *, account_balance_cny, max_seconds):
+    def reserve_runner(self, intent_id, *, account_balance_cny, max_seconds,
+                       unreflected_commitments_cny=None, intent=None):
         state = self._state(RUNNER_OWNER)
         require(isinstance(intent_id, str) and SHA256.fullmatch(intent_id)
                 and intent_id not in state['runner_intents'], 'runner request identity invalid or already reserved')
@@ -406,25 +602,63 @@ class ReleaseBudget:
                 and offpeak_interval(now, math.ceil(max_seconds)), 'runner request requires full offpeak window')
         remaining = self.snapshot()
         require(not remaining['halted'], 'a prior intent remains unresolved')
-        require(min(amount(remaining['combined_remaining_cny']), amount(remaining['project_remaining_cny']),
-                    amount(account_balance_cny)) >= RESERVE_CNY, 'insufficient shared CNY reservation')
-        state['runner_intents'][intent_id] = {'status': 'reserved', 'reserve_cny': money(RESERVE_CNY),
-                                             'reserved_at': now.isoformat(),
-                                             'max_seconds': math.ceil(max_seconds)}
+        minimum_commitments = self.legacy_account_commitments()
+        commitments = minimum_commitments if unreflected_commitments_cny is None else amount(unreflected_commitments_cny)
+        require(commitments >= minimum_commitments, 'cash snapshot omitted unresolved legacy commitments')
+        limits = [amount(remaining['combined_remaining_cny']), amount(account_balance_cny) - commitments]
+        if self.legacy_project_gate:
+            limits.append(amount(remaining['project_remaining_cny']))
+        require(min(limits) >= RESERVE_CNY, 'insufficient shared CNY reservation')
+        row = {'status': 'reserved', 'reserve_cny': money(RESERVE_CNY), 'reserved_at': now.isoformat(),
+               'max_seconds': math.ceil(max_seconds)}
+        if intent is not None:
+            require(not self.legacy_project_gate, 'runner transaction requires an incremental period')
+            self._check_runner_intent(intent_id, intent)
+            require(not any(existing.get('intent', {}).get('stage_sha256') == intent['stage_sha256']
+                            and existing['intent']['payload_sha256'] == intent['payload_sha256']
+                            for existing in state['runner_intents'].values()), 'runner payload has a prior intent')
+            row['intent'] = intent
+        state['runner_intents'][intent_id] = row
+        write_state(self.state_path, state)
+
+    @exclusive_update
+    def mark_runner_sending(self, intent_id):
+        state = self._state(RUNNER_OWNER)
+        row = state['runner_intents'].get(intent_id, {})
+        now = aware(self.clock())
+        require(row.get('status') == 'reserved' and row.get('intent')
+                and 0 <= (now - aware(row['reserved_at'])).total_seconds() < row['max_seconds']
+                and offpeak_interval(now, row['max_seconds']), 'runner sending requires an open valley reservation')
+        row.update(status='sending', sent_at=now.isoformat())
+        write_state(self.state_path, state)
+
+    @exclusive_update
+    def cancel_runner(self, intent_id):
+        state = self._state(RUNNER_OWNER, allow_stop=True)
+        row = state['runner_intents'].get(intent_id, {})
+        require(row.get('status') == 'reserved' and row.get('intent') and 'sent_at' not in row,
+                'only a runner reservation without a send intent can be canceled')
+        row.update(status='canceled', canceled_at=aware(self.clock()).isoformat())
         write_state(self.state_path, state)
 
     @exclusive_update
     def settle_runner(self, intent_id, *, usage, response_sha256):
-        state = self._state(RUNNER_OWNER)
+        state = self._state(RUNNER_OWNER, allow_stop=True)
         row = state['runner_intents'].get(intent_id, {})
-        require(row.get('status') == 'reserved' and isinstance(response_sha256, str)
+        intent = row.get('intent')
+        require(row.get('status') == ('sending' if intent else 'reserved') and isinstance(response_sha256, str)
                 and SHA256.fullmatch(response_sha256), 'runner intent or response identity invalid')
-        start = aware(row['reserved_at'])
-        now = aware(self.clock())
+        self._settle_runner_row(state, row, usage, response_sha256,
+                                aware(row.get('sent_at', row['reserved_at'])), aware(self.clock()))
+
+    def _settle_runner_row(self, state, row, usage, response_sha256, start, now):
         elapsed = (now - start).total_seconds()
         require(0 <= elapsed <= row['max_seconds'] and offpeak_interval(start, math.ceil(elapsed)),
                 'runner settlement tariff unconfirmed; preserve reservation')
-        usage = valid_usage(usage, 16000)
+        intent = row.get('intent')
+        usage = valid_usage(usage, intent['output_token_limit'] if intent else 16000)
+        require(not intent or usage['prompt_tokens'] <= intent['input_token_upper_bound'],
+                'runner response exceeds reserved input token envelope')
         charge = _charge(usage, 'off_peak')
         require(charge <= RESERVE_CNY, 'runner charge exceeds reserved ceiling')
         row.update(status='settled', actual_cny=money(charge), usage=usage, response_sha256=response_sha256)
@@ -432,8 +666,27 @@ class ReleaseBudget:
 
     @exclusive_update
     def mark_runner_unknown(self, intent_id):
-        state = self._state(RUNNER_OWNER)
+        state = self._state(RUNNER_OWNER, allow_stop=True)
         row = state['runner_intents'].get(intent_id, {})
-        require(row.get('status') == 'reserved', 'runner reservation is not open')
+        require(row.get('status') in ('reserved', 'sending'), 'runner reservation is not open')
         row['status'] = 'unknown'
         write_state(self.state_path, state)
+
+    @exclusive_update
+    def recover_runner(self, intent_id, *, response_receipt, expected_sha256):
+        state = self._state(RUNNER_OWNER, allow_stop=True)
+        row = state['runner_intents'].get(intent_id, {})
+        path = plain(response_receipt)
+        require(path.is_relative_to(self.root) and self._safe_owner(path.lstat(), stat.S_ISREG),
+                'runner recovery receipt is not a private authority file')
+        raw, receipt = read_json(path)
+        require(row.get('status') in ('sending', 'unknown') and row.get('intent') and row.get('sent_at')
+                and sha(raw) == expected_sha256 and isinstance(receipt, dict)
+                and receipt.get('schema') == 'evidence-release-runner-response-v1'
+                and receipt.get('intent_id') == intent_id and receipt.get('sent_at') == row['sent_at']
+                and receipt.get('payload_sha256') == row['intent']['payload_sha256']
+                and isinstance(receipt.get('response_sha256'), str) and SHA256.fullmatch(receipt['response_sha256']),
+                'runner recovery receipt does not match the native send intent')
+        end = aware(receipt.get('completed_at'))
+        require(end <= aware(self.clock()), 'runner recovery receipt time is in the future')
+        self._settle_runner_row(state, row, receipt.get('usage'), receipt['response_sha256'], aware(row['sent_at']), end)
