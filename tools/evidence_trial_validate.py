@@ -382,6 +382,24 @@ def validate(request_path, *, transport_factory=None, guard=None):
         # and attachments. An environment inventory alone cannot authorize
         # using this profile to build a fresh candidate.
         raise ValueError('profile_bound_to_historical_candidate')
+    revalidation = request.get('revalidation')
+    if revalidation is not None:
+        if __package__:
+            from .evidence_trial_resume import CANDIDATE, OLD_ATTEMPT, OLD_RECEIPT
+        else:
+            from evidence_trial_resume import CANDIDATE, OLD_ATTEMPT, OLD_RECEIPT
+        if (identity['case_id'] != EEG or identity['candidate_sha256'] != CANDIDATE
+                or revalidation != {'infrastructure_restored':True,
+                                    'previous_attempts':[{'attempt_id':OLD_ATTEMPT,'receipt_sha256':OLD_RECEIPT}]}):
+            raise ValueError('unauthorized_candidate_revalidation')
+        old_h = Path('/home/han/buildbench-evidence-real-had-20261106/cases')/EEG/'H'
+        old_vm = old_h/'vm-request.json'
+        if (local_path(request['workspace']) != old_h/'workspace'
+                or sha(old_vm) != 'f5f91625441e5859d8083d91b8d82db7cc530ba08bb789c5b1ac996ccdc61958'):
+            raise ValueError('revalidation_parent_workspace_changed')
+        old_request = read(old_vm)['vm_request']
+        if old_request['source_files'] != source_files or old_request['dsc_sha256'] != dsc_sha or old_request['route'] != route:
+            raise ValueError('revalidation_candidate_or_contract_changed')
     out = path.parent/'vm'
     intent = path.parent/'vm-request.json'
     serial = local_path(ROOT+'/environment/official-validator-vm-20261023/runner-serial')
@@ -401,6 +419,8 @@ def validate(request_path, *, transport_factory=None, guard=None):
             'candidate_hash':identity['candidate_sha256'], 'dsc_sha256':dsc_sha, 'source_files':source_files,
             'route':route, 'serial_root':vm['serial_root'], 'expected_vm_uuid':vm['expected_vm_uuid'],
             'expected_engine_id':vm['expected_engine_id'], 'vm_runner_sha256':bridge.request_digest(vm), **extra}
+        if revalidation is not None:
+            vmrequest["revalidation"] = revalidation
         existing = intent.exists()
         if existing:
             saved = read(intent)
@@ -418,7 +438,14 @@ def validate(request_path, *, transport_factory=None, guard=None):
             raise ValueError('validation_output_link_refused')
         out.mkdir(exist_ok=existing)
         task = {key:vmrequest[key] for key in ('attempt_id','case_id','round','candidate_hash')}
-        transport = (transport_factory or bridge.SshTransport)(vm)
+        if transport_factory is None:
+            if __package__:
+                from .evidence_trial_transport import ssh_transport
+            else:
+                from evidence_trial_transport import ssh_transport
+            transport = ssh_transport(bridge, vm)
+        else:
+            transport = transport_factory(vm)
         try:
             if existing:
                 raw = transport.recover(vmrequest,out)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
@@ -209,6 +210,15 @@ def authorize(config_path, auth_path, interpreter, now):
     require(verify_ref(config["runner"]) == Path(__file__).resolve() and
             verify_ref(config["proxy"]) == Path(__file__).with_name("evidence_trial_proxy.py").resolve(),
             "runner_or_proxy_not_frozen")
+    if "continuation" in config:
+        if __package__:
+            from .evidence_trial_resume import PARENT_CONFIG
+        else:
+            from evidence_trial_resume import PARENT_CONFIG
+        require(auth.get("continuation_of") == PARENT_CONFIG, "explicit_continuation_authorization_required")
+        require(verify_ref(config["transport"]) == Path(__file__).with_name("evidence_trial_transport.py").resolve()
+                and verify_ref(config["continuation"]["runner_support"]) ==
+                Path(__file__).with_name("evidence_trial_resume.py").resolve(), "continuation_runner_not_frozen")
     require(verify_ref(config["policy_replay"]) == Path(__file__).with_name("formal_case_validation.py").resolve(),
             "policy_replay_not_frozen")
     for group, archive in config["packages"].items():
@@ -364,14 +374,16 @@ def launch_agent(config, row, arm, folder, agent, native, proxy, later_arms):
     return {**result, "outcome": "candidate", "export": exported, "changed_paths": changed}
 
 
-def validate_candidate(config, row, folder, exported):
+def validate_candidate(config, row, folder, exported, *, workspace=None, revalidation=None):
     contract = digest(row["validation"])
     path = folder / "validation-request.json"
     receipt = folder / "validator-receipt.json"
     candidate = exported["source_tree_sha256"]
     request = {"case_id": row["case_id"], "candidate_sha256": candidate, "contract_sha256": contract,
-               "export": exported, "workspace": str(folder / "workspace"), "config": row["validation"],
+               "export": exported, "workspace": str(workspace or folder / "workspace"), "config": row["validation"],
                "receipt_path": str(receipt)}
+    if revalidation is not None:
+        request["revalidation"] = revalidation
     write(path, request, exclusive=True)
     timeout = row["build_timeout"]
     require(type(timeout) is int and 60 <= timeout <= 21600, "unverified_target_build_timeout")
@@ -415,14 +427,25 @@ def check_local_routes(config, output):
                     and proof.get("fresh_candidate_eligible") is True, "local_route_not_eligible_for_fresh_candidate")
 
 
-def run(config, auth, config_sha256, output):
+def run(config, auth, config_sha256, output, *, recheck_only=False):
     native, guest, legacy, money = frozen_legacy(config)
     guest._verify_interpreter({"generic_hosted": {"guest": {
         "python": config["python"]["path"], "version": "3.11.9", "platform": "Linux",
         "executable_sha256": config["python"]["sha256"]}}})
     from evidence_trial_proxy import TrialProxy
-    output.mkdir(parents=True, exist_ok=True)
-    with money.locked_file(output / "trial.lock"):
+    with ExitStack() as locks:
+        parent = None
+        if "continuation" in config:
+            if __package__:
+                from . import evidence_trial_resume as resume
+            else:
+                import evidence_trial_resume as resume
+            old = resume.parent_root(config, output)
+            locks.enter_context(money.locked_file(old / "trial.lock"))
+            parent = resume.load_parent(config, old, native)
+        require(not recheck_only or parent is not None, "recheck_requires_bound_parent")
+        output.mkdir(parents=True, exist_ok=True)
+        locks.enter_context(money.locked_file(output / "trial.lock"))
         freeze = output / "freeze.json"
         identity = {"scope": SCOPE, "config_sha256": config_sha256, "authorization": auth}
         if freeze.exists():
@@ -439,13 +462,37 @@ def run(config, auth, config_sha256, output):
             return project_remaining(config)
 
         check_dispatch()
+        eeg_result = None
+        if parent is not None:
+            eeg_row, node_row = config["cases"][3:]
+            remaining = tuple(eeg_row["case_id"] + ":" + arm for arm in ordered_arms(3)[1:]) + tuple(
+                node_row["case_id"] + ":" + arm for arm in ordered_arms(4))
+            resume.seed_ledger(output / "model-proxy/trial-ledger.json", parent["ledger"], remaining)
+            eeg_folder = output / "cases" / eeg_row["case_id"]
+            eeg_result = resume.recheck_eeg(config, eeg_row, eeg_folder / "H", parent, validate_candidate)
+            if not (eeg_folder / "status.json").exists():
+                write(eeg_folder / "status.json", {"outcomes": {"H": eeg_result["outcome"]}, "verdict": "pending"})
+            if eeg_result["outcome"] not in {"success", "failed"}:
+                write(stop, {"reason": eeg_result["outcome"], "case_id": eeg_row["case_id"], "arm": "H"}, exclusive=True)
+                return 2
+            if recheck_only:
+                print(json.dumps({"eeg_H_revalidation": eeg_result["outcome"], "new_agent_launches": 0}))
+                return 0
         proxy = TrialProxy(output / "model-proxy", legacy, guest._credential_loader, live_project_headroom,
                            peak_allowed=auth["peak_allowed"], model_version=BACKEND, check_dispatch=check_dispatch)
         for index, row in enumerate(config["cases"]):
+            if parent is not None and index < 3:
+                continue
             results = {}
             candidate_receipts = {}
             case_folder = output / "cases" / row["case_id"]
+            if parent is not None and index == 3:
+                results["H"] = eeg_result["outcome"]
+                candidate_receipts[(parent["export"]["source_tree_sha256"], digest(row["validation"]))] = {
+                    "arm": "H", "receipt": case_folder / "H/build-receipt.json", "result": eeg_result}
             for position, arm in enumerate(ordered_arms(index)):
+                if parent is not None and index == 3 and arm == "H":
+                    continue
                 check_dispatch()
                 folder = case_folder / arm
                 group = "H" if arm == "H" else "AD"
@@ -491,7 +538,7 @@ def run(config, auth, config_sha256, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["check", "run"])
+    parser.add_argument("mode", choices=["check", "recheck", "run"])
     parser.add_argument("--config", required=True)
     parser.add_argument("--authorization", required=True)
     parser.add_argument("--output", required=True)
@@ -504,10 +551,15 @@ def main():
         require(output == plain(config["output"]), "experiment_output_changed")
         check_local_routes(config, output)
         if args.mode == "check":
-            frozen_legacy(config)
+            native, _, _, money = frozen_legacy(config)
+            if "continuation" in config:
+                import evidence_trial_resume as resume
+                old = resume.parent_root(config, output)
+                with money.locked_file(old / "trial.lock"):
+                    resume.load_parent(config, old, native)
             print(json.dumps({"status": "static_identity_only", "project_headroom_cny": str(project_remaining(config))}))
             return 0
-        return run(config, auth, config_sha256, output)
+        return run(config, auth, config_sha256, output, recheck_only=args.mode == "recheck")
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(json.dumps({"status": "stopped", "reason": str(error)}), file=sys.stderr)
         return 2
