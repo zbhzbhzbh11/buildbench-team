@@ -125,5 +125,14 @@ class RecoveryTests(unittest.TestCase):
         self.rewrite_case(lambda row:row.update(gateway_failures=[row['gateway_failure'],bad]))
         with self.assertRaisesRegex(ValueError,'transport history'):self.bindings()
 
+    def test_maintenance_source_inherits_prior_recovery_directories(self):
+        predecessor=self.record(self.root/'maintenance-predecessor.json',self.policy)
+        self.policy={**self.policy,'group_id':self.policy['group_id']+'-maintenance',
+            'continuation_of':predecessor,'maintenance_continuation':True}
+        self.policy.pop('zero_dispatch_recoveries')
+        directories,seconds,_=self.bindings()
+        self.assertEqual(set(directories),{'case-0','case-1','case-2','case-3'})
+        self.assertEqual(set(seconds.values()),{1100})
+
 
 if __name__=='__main__':unittest.main()

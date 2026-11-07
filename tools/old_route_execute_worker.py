@@ -10,6 +10,7 @@ from datetime import datetime, timezone, timedelta
 import fcntl
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import time
@@ -99,6 +100,13 @@ def _error(q,directory,exc,identity,phase):
     value=dict(schema='buildbench-old-route-worker-error-v1',**identity,phase=phase,recorded_at=_now(),
         error_type=type(exc).__name__,message='exception text omitted; see safe execution frames',
         frames=chain[0]['frames'] if chain else [],chain=chain)
+    code=getattr(exc,'code',None)
+    if isinstance(code,str) and re.fullmatch('[a-zA-Z0-9_]{1,160}',code):
+        value['code']=code
+        if callable(getattr(exc,'as_dict',None)):
+            metadata=exc.as_dict()
+            value['metadata']={k:v for k,v in metadata.items() if k in ('code','retryable','wait_scope')
+                and (v is None or type(v) in (str,bool,int,float))}
     path=directory/('worker-error-'+q.digest(value)+'.json')
     q.once(path,value);return q.ref(path)
 
@@ -323,6 +331,17 @@ def execute(context,case_id):
                     result['kind']='unknown'
                     try:result['terminal_error']=_error(q,directory,finish_error,identity,'finish_not_started')
                     except BaseException:result['error_record_failed']=True
+        failure=result.get('gateway_failure') or {};error=failure.get('exception') or {}
+        code=(error.get('metadata') or {}).get('code') or error.get('code')
+        evidence=failure.get('diagnostic_ref')
+        if code is None and result.get('error'):
+            saved=q.read(result['error']['path']);code=saved.get('code');evidence=result['error']
+        if code=='old_route_native_lease_wait_exhausted':
+            result['runner_diagnostic']=dict(schema='buildbench-runner-diagnostic-v1',category='runner_blocked',
+                failed_phase=result.get('failed_phase',failure.get('phase')),evidence=evidence,
+                reason='original Native lease entry exceeded its existing bounded wait',
+                trustworthy_source_feedback=False,action='preserve_and_reconcile_before_any_resume',
+                uncertainties=['lock wait alone does not establish deadlock, source failure or cash shortage'])
         result['status']=result['kind'];result['finished_at']=_now()
         q.once(result_path,result)
         return result

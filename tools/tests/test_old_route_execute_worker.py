@@ -113,6 +113,21 @@ class ExecuteTests(unittest.TestCase):
         self.assertEqual(terminal['execution_state'],'not_started')
         self.assertIsNone(terminal['process_exit']);self.assertIn('finish',self.events)
 
+    def test_native_wait_before_agent_is_diagnosed_as_runner_blocked(self):
+        from tools.old_route_authority import AuthorityBlocked
+        @contextmanager
+        def blocked(**kwargs):
+            raise AuthorityBlocked('old_route_native_lease_wait_exhausted',retryable=True,wait_scope='native_authority')
+            yield
+        self.authority.lease=blocked;m=self.module()
+        with patch.object(m.subprocess,'Popen',side_effect=AssertionError('must not launch')):
+            result=m.execute(self.ctx,'case-a')
+        self.assertEqual(result.get('runner_diagnostic',{}).get('category'),'runner_blocked')
+        error=c.read(result['error']['path'])
+        self.assertEqual(error.get('code'),'old_route_native_lease_wait_exhausted')
+        self.assertEqual(error.get('metadata',{}).get('wait_scope'),'native_authority')
+        self.assertFalse((self.root/'cases/case-a/workspace/output/process-intent.json').exists())
+
     @unittest.skipUnless(sys.platform=='linux','Linux process identity')
     def test_missing_agent_result_is_unknown_not_original_substitution(self):
         m=self.module();self.archive_error=True;result=m.execute(self.ctx,'case-a')

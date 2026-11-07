@@ -57,16 +57,20 @@ class DrainWaitTests(unittest.TestCase):
 
     def test_normal_entry_still_stops_at_30s_without_body(self):
         authority,budget,clock=self.authority(busy_until=45);body=[]
-        with self.virtual(clock),self.assertRaises(NativeBlocked):
+        with self.virtual(clock),self.assertRaises(RuntimeError) as caught:
             with authority.lease():body.append('unexpected')
+        self.assertIsInstance(caught.exception,module.AuthorityBlocked)
+        self.assertEqual(caught.exception.code,'old_route_native_lease_wait_exhausted')
+        self.assertEqual(caught.exception.as_dict()['wait_scope'],'native_authority')
         self.assertEqual(body,[]);self.assertEqual(budget.successful_enters,0)
         self.assertGreaterEqual(clock.now,30);self.assertLess(clock.now,30.1)
         self.assertTrue(all(m['drain_only'] is False for m in budget.modes))
 
     def test_drain_entry_remains_bounded_at_120s(self):
         authority,budget,clock=self.authority(busy_until=150);body=[]
-        with self.virtual(clock),self.assertRaises(NativeBlocked):
+        with self.virtual(clock),self.assertRaises(RuntimeError) as caught:
             with authority.lease(drain=True):body.append('unexpected')
+        self.assertIsInstance(caught.exception,module.AuthorityBlocked)
         self.assertEqual(body,[]);self.assertEqual(budget.successful_enters,0)
         self.assertGreaterEqual(clock.now,120);self.assertLess(clock.now,120.1)
 

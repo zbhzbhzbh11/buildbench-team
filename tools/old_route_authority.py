@@ -22,9 +22,12 @@ FP=('pid','proc_start_ticks','boot_id')
 
 
 class AuthorityBlocked(RuntimeError):
-    def __init__(self,code,*,retryable=False):
-        self.code=code;self.retryable=retryable;super().__init__(code)
-    def as_dict(self):return dict(code=self.code,retryable=self.retryable)
+    def __init__(self,code,*,retryable=False,wait_scope=None):
+        self.code=code;self.retryable=retryable;self.wait_scope=wait_scope;super().__init__(code)
+    def as_dict(self):
+        value=dict(code=self.code,retryable=self.retryable)
+        if self.wait_scope is not None:value['wait_scope']=self.wait_scope
+        return value
 
 
 def need(value,code):
@@ -86,8 +89,10 @@ class Authority:
             try:
                 context.__enter__();break
             except self.n.ReleaseBudgetBlocked as error:
-                if type(error) is self.n.ReleaseBudgetBlocked and str(error)=='budget lease held by another writer' and time.monotonic()<end:
-                    time.sleep(min(.05,max(0,end-time.monotonic())));continue
+                if type(error) is self.n.ReleaseBudgetBlocked and str(error)=='budget lease held by another writer':
+                    if time.monotonic()<end:
+                        time.sleep(min(.05,max(0,end-time.monotonic())));continue
+                    raise AuthorityBlocked('old_route_native_lease_wait_exhausted',retryable=True,wait_scope='native_authority') from None
                 if type(error) is self.n.ReleaseBudgetBlocked and str(error)=='shared budget STOP is present' and not drain:
                     raise AuthorityBlocked('old_route_shared_stop') from None
                 raise
@@ -320,30 +325,76 @@ class Authority:
              'old_route_fresh_account_or_tariff_invalid')
         return n.amount(a['cash_cny'])
 
+    def request_history(self,group_ref,claim_ref,stage_request):
+        """Read this stage only. Financial admission still occurs in prepare_send."""
+        need(group_ref==self.group_ref,'old_route_group_reference_changed')
+        state,g,config=self._state();self._request(g,config,stage_request)
+        body,_=self._claim(state,g,claim_ref,stage_request,dispatch=True)
+        return {key:{k:deepcopy(v) for k,v in row.items() if k!='funding_observation'}
+                for key,row in state['runner_intents'].items()
+                if row.get('intent',{}).get('stage_sha256')==body['request_sha256']}
+
+    def _reserve_into(self,state,g,config,claim_ref,stage_request,intent,fresh_account,max_seconds):
+        body,e=self._claim(state,g,claim_ref,stage_request,dispatch=True)
+        self._request(g,config,stage_request);n=self.n;now=n.aware(self.clock())
+        need(type(max_seconds) in (int,float) and 0<max_seconds<=600 and n.offpeak_interval(now,math.ceil(max_seconds)),
+             'old_route_request_valley_window_required')
+        age=(now-n.aware(e['claimed_at'])).total_seconds()
+        need(0<=age and age+max_seconds<=1200,'old_route_case_total_deadline_elapsed')
+        n.ReleaseBudget._check_runner_intent(intent['id'],intent)
+        need(intent['period_id']==g['period_id'] and intent['stage_sha256']==body['request_sha256']
+             and intent['id'] not in state['runner_intents'],'old_route_request_identity_reused')
+        need(not any(row.get('old_route_claim')==claim_ref and row['status'] in ('reserved','sending','unknown')
+                     for row in state['runner_intents'].values()),'old_route_case_has_open_request')
+        need(not any(row.get('intent',{}).get('stage_sha256')==intent['stage_sha256'] and row['intent']['payload_sha256']==intent['payload_sha256']
+                     for row in state['runner_intents'].values()),'old_route_payload_already_requested')
+        fees,allowed,_=self._facts(state,g);need(allowed,'old_route_dispatch_blocked')
+        cash=self._account(g,fresh_account,now,max_seconds)
+        need(cash-n.amount(fees['total_cash_commitments_cny'])>=n.RESERVE_CNY,'old_route_insufficient_cash')
+        need(n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY,'old_route_shared_cap_exhausted')
+        row=dict(status='reserved',reserve_cny=n.money(n.RESERVE_CNY),reserved_at=now.isoformat(),max_seconds=math.ceil(max_seconds),
+            intent=deepcopy(intent),old_route_group=self.group_ref,old_route_claim=claim_ref,old_route_claim_id=body['claim_id'],
+            funding_observation=deepcopy(fresh_account))
+        state['runner_intents'][intent['id']]=row
+        return row,fees
+
     def reserve(self,group_ref,claim_ref,stage_request,intent,fresh_account,max_seconds):
         with self.budget._state_guard:
             need(group_ref==self.group_ref,'old_route_group_reference_changed')
-            state,g,config=self._state(write=True);body,e=self._claim(state,g,claim_ref,stage_request,dispatch=True)
-            self._request(g,config,stage_request);n=self.n;now=n.aware(self.clock())
-            need(type(max_seconds) in (int,float) and 0<max_seconds<=600 and n.offpeak_interval(now,math.ceil(max_seconds)),
-                 'old_route_request_valley_window_required')
-            age=(now-n.aware(e['claimed_at'])).total_seconds()
-            need(0<=age and age+max_seconds<=1200,'old_route_case_total_deadline_elapsed')
-            n.ReleaseBudget._check_runner_intent(intent['id'],intent)
-            need(intent['period_id']==g['period_id'] and intent['stage_sha256']==body['request_sha256']
-                 and intent['id'] not in state['runner_intents'],'old_route_request_identity_reused')
-            need(not any(row.get('old_route_claim')==claim_ref and row['status'] in ('reserved','sending','unknown')
-                         for row in state['runner_intents'].values()),'old_route_case_has_open_request')
-            need(not any(row.get('intent',{}).get('stage_sha256')==intent['stage_sha256'] and row['intent']['payload_sha256']==intent['payload_sha256']
-                         for row in state['runner_intents'].values()),'old_route_payload_already_requested')
-            fees,allowed,_=self._facts(state,g);need(allowed,'old_route_dispatch_blocked')
-            cash=self._account(g,fresh_account,now,max_seconds)
-            need(cash-n.amount(fees['total_cash_commitments_cny'])>=n.RESERVE_CNY,'old_route_insufficient_cash')
+            state,g,config=self._state(write=True)
+            row,_=self._reserve_into(state,g,config,claim_ref,stage_request,intent,fresh_account,max_seconds)
+            self.n.write_state(self.budget.state_path,state)
+            return {k:deepcopy(v) for k,v in row.items() if k!='funding_observation'}
+
+    def prepare_send(self,group_ref,claim_ref,stage_request,intent,fresh_account,max_seconds):
+        """Reserve then mark under one original lease, with one historical audit.
+
+        Both states remain durable. Nothing outside this lease can legally alter
+        the ledger between them, so the known new hold updates the audited totals
+        without repeating historical filesystem walks or copying all old rows.
+        """
+        with self.budget._state_guard:
+            need(group_ref==self.group_ref,'old_route_group_reference_changed')
+            state,g,config=self._state(write=True)
+            row,fees=self._reserve_into(state,g,config,claim_ref,stage_request,intent,fresh_account,max_seconds)
+            n=self.n;n.write_state(self.budget.state_path,state)
+            persisted=self.budget._state(n.RUNNER_OWNER)
+            need(persisted==state,'old_route_reserved_state_changed')
+            self._context(persisted)
+            _,entry=self._claim(persisted,g,claim_ref,stage_request,dispatch=True)
+            now=n.aware(self.clock())
+            need(not (self.budget.root/'STOP').exists() and not self.budget._release_totals(persisted)[3],
+                 'old_route_dispatch_blocked')
+            need(0<=(now-n.aware(entry['claimed_at'])).total_seconds()<1200
+                 and 0<=(now-n.aware(row['reserved_at'])).total_seconds()<row['max_seconds']
+                 and n.offpeak_interval(now,row['max_seconds']),'old_route_sending_not_admitted')
+            cash=self._account(g,fresh_account,now,row['max_seconds'])
+            need(cash>=n.amount(fees['total_cash_commitments_cny'])+n.RESERVE_CNY,'old_route_insufficient_cash')
             need(n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY,'old_route_shared_cap_exhausted')
-            row=dict(status='reserved',reserve_cny=n.money(n.RESERVE_CNY),reserved_at=now.isoformat(),max_seconds=math.ceil(max_seconds),
-                intent=deepcopy(intent),old_route_group=self.group_ref,old_route_claim=claim_ref,old_route_claim_id=body['claim_id'],
-                funding_observation=deepcopy(fresh_account))
-            state['runner_intents'][intent['id']]=row;n.write_state(self.budget.state_path,state)
+            row=persisted['runner_intents'][intent['id']]
+            need(row['status']=='reserved' and row['intent']==intent,'old_route_reservation_not_durable')
+            row.update(status='sending',sent_at=now.isoformat())
+            n.write_state(self.budget.state_path,persisted)
             return {k:deepcopy(v) for k,v in row.items() if k!='funding_observation'}
 
     def mark_sending(self,group_ref,claim_ref,intent_id):

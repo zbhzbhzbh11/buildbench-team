@@ -157,6 +157,30 @@ class SendTests(unittest.TestCase):
         with self.assertRaises(g.OldRouteBlocked):obj.handle_request(self.payload)
         self.assertEqual(len(self.posts),1)
 
+    def test_compact_native_admission_does_not_copy_full_ledger_snapshots(self):
+        calls=[]
+        def history(group,claim,request):
+            self.assertTrue(self.native.held)
+            calls.append('history')
+            return {k:deepcopy(v) for k,v in self.native.rows.items()
+                    if v['intent']['stage_sha256']==g.digest(request)}
+        def prepare(group,claim,request,intent,account,seconds):
+            self.assertTrue(self.native.held)
+            calls.append('prepare')
+            self.native.reserve(group,claim,request,intent,account,seconds)
+            self.native.mark_sending(group,claim,intent['id'])
+            return deepcopy(self.native.rows[intent['id']])
+        self.native.request_history=history
+        self.native.prepare_send=prepare
+        self.native.snapshot=lambda *args: (_ for _ in ()).throw(AssertionError('full ledger snapshot in request transaction'))
+        error=None
+        try:self.gateway().handle_request(self.payload)
+        except Exception as exc:error=exc
+        self.assertIsNone(error,str(error))
+        self.assertEqual(calls,['history','prepare'])
+        self.assertEqual(len(self.posts),1)
+        self.assertEqual(next(iter(self.native.rows.values()))['status'],'settled')
+
     def test_actual_frozen683_same_key_profile_admits_and_other_key_is_refused(self):
         profile=frozen683_profile(self)
         obj=self.gateway('a',account_profile=profile)

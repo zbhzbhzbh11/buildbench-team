@@ -270,12 +270,17 @@ class OldRouteGateway:
             directory=self.root/('request-'+os.urandom(16).hex());directory.mkdir(mode=0o700)
             private_write(directory/'agent-request.json',agent);private_write(directory/'upstream-request.json',wire)
             with self._lease() as authority:
-                authority.validate_claim(self.group_ref,self.claim_ref,self.request)
-                snapshot=authority.snapshot(self.group_ref,self.claim_ref)
-                need(snapshot['period_id']==self.period_id,'old_route_period_changed')
-                need(snapshot.get('group_dispatch_allowed') is True,'old_route_group_dispatch_blocked')
-                rows=[row for row in snapshot['requests'].values()
-                      if row.get('intent',{}).get('stage_sha256')==digest(self.request)]
+                compact=callable(getattr(authority,'request_history',None)) and callable(getattr(authority,'prepare_send',None))
+                if compact:
+                    history=authority.request_history(self.group_ref,self.claim_ref,self.request)
+                    rows=list(history.values())
+                else:
+                    authority.validate_claim(self.group_ref,self.claim_ref,self.request)
+                    snapshot=authority.snapshot(self.group_ref,self.claim_ref)
+                    need(snapshot['period_id']==self.period_id,'old_route_period_changed')
+                    need(snapshot.get('group_dispatch_allowed') is True,'old_route_group_dispatch_blocked')
+                    rows=[row for row in snapshot['requests'].values()
+                          if row.get('intent',{}).get('stage_sha256')==digest(self.request)]
                 need(len(rows)<self.max_requests and all(row['status']=='settled' for row in rows),
                      'old_route_Case_unresolved_or_request_limit')
                 need(sum(row['usage']['total_tokens'] for row in rows)+bound+output <= self.max_tokens,
@@ -287,12 +292,15 @@ class OldRouteGateway:
                 intent=dict(id=identity,period_id=self.period_id,scope='runner200',status='reserved',
                     stage_sha256=digest(self.request),request_key=len(rows)+1,payload_sha256=sha256(wire).hexdigest(),
                     input_token_upper_bound=bound,output_token_limit=output,reservation_cny=RESERVE,cost_cny=None)
-                authority.reserve(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
-                reserved=authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity]
-                need(reserved['status']=='reserved' and reserved['intent']==intent,'old_route_reservation_not_durable')
-                self._time(account)
-                authority.mark_sending(self.group_ref,self.claim_ref,identity)
-                row=deepcopy(authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity])
+                if compact:
+                    row=authority.prepare_send(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
+                else:
+                    authority.reserve(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
+                    reserved=authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity]
+                    need(reserved['status']=='reserved' and reserved['intent']==intent,'old_route_reservation_not_durable')
+                    self._time(account)
+                    authority.mark_sending(self.group_ref,self.claim_ref,identity)
+                    row=deepcopy(authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity])
                 need(row['status']=='sending' and row['intent']==intent and isinstance(row.get('sent_at'),str),
                      'old_route_send_marker_not_durable')
                 self._time(account,row)

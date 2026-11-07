@@ -41,7 +41,8 @@ def validate_continuation(policy):
         'authority_lock','native_authorization_sha256','successor_grant_sha256','budget_amendment',
         'effective_combined_cap_cny','account_identity_sha256','fixed_denominator','max_workers','agent_total_seconds')
     if (policy.get('explicit_human_authorization') is not True
-        or policy.get('group_id')!=previous['group_id']+('-source-v3' if policy.get('zero_dispatch_recoveries') is not None else '-source-v2')
+        or policy.get('group_id')!=previous['group_id']+('-maintenance' if policy.get('maintenance_continuation') is True else
+            '-source-v3' if policy.get('zero_dispatch_recoveries') is not None else '-source-v2')
         or any(key not in previous or policy.get(key)!=previous[key] for key in fields)):
         raise ValueError('source continuation changed original experiment inputs or authority')
     return previous
@@ -52,6 +53,10 @@ def prior_executed_cases(policy,config):
         if policy.get('prior_executed_cases') is not None:raise ValueError('prior cases need explicit continuation')
         return frozenset()
     previous=validate_continuation(policy)
+    if policy.get('maintenance_continuation') is True:
+        if policy.get('prior_executed_cases')!=previous.get('prior_executed_cases'):
+            raise ValueError('maintenance changed original executed cases')
+        return prior_executed_cases(previous,config)
     if policy.get('zero_dispatch_recoveries') is not None:
         if policy.get('prior_executed_cases')!=previous.get('prior_executed_cases'):
             raise ValueError('zero dispatch recovery changed original executed cases')
@@ -91,7 +96,128 @@ def require_unexecuted(context,case_id):
         raise ValueError('prior executed Case is observation only; no new claim or Agent')
 
 
+def stage_storage(group,case_id):
+    return Path(group['authority_lock']).parent/'old-route-stages'/group['group_id']/case_id
+
+
+def old_processes_finished(identities):
+    if os.name!='posix':return False
+    for identity in identities:
+        try:
+            path=Path('/proc')/str(identity['pid'])
+            fields=(path/'stat').read_text().rsplit(')',1)[1].split()
+            same=(int(fields[19])==identity['proc_start_ticks'] and
+                Path('/proc/sys/kernel/random/boot_id').read_text().strip()==identity['boot_id'])
+            if same and fields[0] not in ('Z','X'):return False
+        except FileNotFoundError:continue
+        except (OSError,KeyError,ValueError,IndexError):return False
+    return True
+
+
+def additional_zero_dispatch_bindings(policy,config):
+    manifest=checked(policy['additional_zero_dispatch_recoveries']);rows=manifest.get('cases')
+    if (manifest.get('schema')!='buildbench-old-route-zero-dispatch-recovery-v2'
+        or manifest.get('experiment_id')!=policy['experiment_id'] or manifest.get('freeze_sha256')!=policy['freeze']['sha256']
+        or manifest.get('predecessor_group_authorization')!=policy['continuation_of']
+        or manifest.get('authorization_evidence')!=policy['authorization_evidence']
+        or not isinstance(rows,list) or not 0<len(rows)<=200):raise ValueError('additional zero dispatch manifest changed')
+    raw_checked(manifest['authorization_evidence']);ancestors=[];ref=policy['continuation_of']
+    while ref is not None:
+        if ref in ancestors or len(ancestors)>=8:raise ValueError('recovery source chain invalid')
+        ancestors.append(ref);ref=checked(ref).get('continuation_of')
+    root=Path(config['hosted_rounds']['batch_root']);known={r['case_id'] for r in config['cases']}
+    directories={};remaining={};proofs={}
+    for item in rows:
+        proof=checked(item['record']);cid=proof['case_id'];rid=proof['recovery_id']
+        if (proof!={k:v for k,v in item.items() if k!='record'}
+            or proof.get('schema')!='buildbench-old-route-zero-dispatch-case-recovery-v2'
+            or cid not in known or cid in directories or re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}',rid) is None
+            or proof.get('original_source_unchanged') is not True or proof.get('entered_transport') is not False
+            or proof.get('explicit_reentry_authorized') is not True or type(proof.get('native_model_requests')) is not int or proof['native_model_requests']!=0
+            or proof['original_group_authorization'] not in ancestors):raise ValueError('additional zero dispatch identity changed')
+        original=proof['original_group_authorization'];group=checked(original);old=root/'cases'/cid
+        if (Path(proof['old_case_directory'])!=old or Path(proof['recovery_directory'])!=old/'zero-dispatch-recovery'/rid
+            or any(group[k]!=policy[k] for k in ('experiment_id','config','freeze','authority_lock','model'))):
+            raise ValueError('additional zero dispatch source or directory changed')
+        request=checked(proof['stage_request']);sha=digest(request);prep=checked(proof['stage_request_extracted_from'])
+        execution=checked(proof['original_execution']);claim=checked(proof['claim_ref'])
+        if (Path(proof['stage_request_extracted_from']['path'])!=old/'old-route-preparation.json' or prep.get('request')!=request
+            or Path(proof['original_execution']['path'])!=old/'old-route-execution.json'
+            or request.get('case_id')!=cid or request.get('experiment_id')!=policy['experiment_id']
+            or request.get('freeze_sha256')!=policy['freeze']['sha256'] or proof['request_sha256']!=sha
+            or execution.get('claim_ref')!=proof['claim_ref'] or execution.get('group_ref')!=original
+            or execution.get('request_sha256')!=sha or claim.get('stage_request')!=request or claim.get('group_sha256')!=original['sha256']
+            or claim.get('claim_id')!=digest({k:v for k,v in claim.items() if k!='claim_id'})
+            or not worker_closed(SimpleNamespace(group_root=root,group_ref=original,freeze_sha256=policy['freeze']['sha256']),cid)):
+            raise ValueError('additional zero dispatch original closure not proved')
+        snapshot=checked(proof['native_snapshot'])
+        if any(row.get('old_route_claim')==proof['claim_ref'] or row.get('intent',{}).get('stage_sha256')==sha
+               for row in snapshot['runner_intents'].values()):raise ValueError('additional recovery has native request history')
+        registration=snapshot['old_route_groups'][group['group_id']];entry=registration['claims'][claim['claim_id']]
+        if (registration.get('group_authorization')!=original or entry.get('claim_ref')!=proof['claim_ref']
+            or entry.get('claim')!=claim or entry.get('status')!='closed'):raise ValueError('additional recovery native claim not closed')
+        storage=stage_storage(group,cid)
+        if (Path(proof['stage']['path'])!=storage/'stage.json' or Path(proof['closed_stage']['path'])!=storage/'closed.json'
+            or raw_checked(proof['stage'])!=raw_checked(proof['closed_stage'])
+            or checked(proof['stage'])!=dict(schema='buildbench-old-route-stage-v1',group=original,claim=proof['claim_ref'],request=request,request_sha256=sha)
+            or list(storage.glob('**/transport-entry.json'))):raise ValueError('additional recovery transport evidence changed')
+        failures=proof.get('gateway_failures',[])
+        actual=sorted(str(p) for p in storage.glob('**/failure-*.json'))
+        if actual!=sorted(r['path'] for r in failures):raise ValueError('additional recovery failure inventory changed')
+        for failure_ref in failures:
+            failure=checked(failure_ref)
+            if (failure.get('entered_transport') is not False or failure.get('group')!=original
+                or failure.get('claim')!=proof['claim_ref'] or failure.get('request_sha256')!=sha):
+                raise ValueError('additional recovery transport outcome unknown')
+        identities=[claim.get('worker',{})];used=0.;output=old/'workspace/output'
+        if proof.get('actual_Agent_started') is True:
+            start=checked(proof['process_start']);exit=checked(proof['process_exit']);cleanup=checked(proof['process_cleanup'])
+            if (Path(proof['process_start']['path'])!=output/'process-start-v2.json'
+                or Path(proof['process_exit']['path'])!=output/'process-exit.json'
+                or Path(proof['process_cleanup']['path'])!=output/'process-cleanup-v1.json'
+                or execution.get('actual_Agent_executed') is not True
+                or execution.get('process_exit')!=proof['process_exit'] or exit.get('process_start')!=proof['process_start']
+                or exit.get('cleanup')!=proof['process_cleanup'] or cleanup.get('state')!='closed'
+                or any(doc.get('request_sha256')!=sha for doc in (start,exit,cleanup))):raise ValueError('additional recovery process proof changed')
+            begun=datetime.fromisoformat(start['started_at']);ended=datetime.fromisoformat(exit['finished_at'])
+            if begun.utcoffset() is None or ended.utcoffset() is None:raise ValueError('additional recovery process time unknown')
+            used=(ended-begun).total_seconds();identities.append(start)
+        elif (proof.get('actual_Agent_started') is not False or execution.get('actual_Agent_executed') is not False
+              or any((output/name).exists() for name in ('process-intent.json','process-start-v2.json','process-exit.json'))):
+            raise ValueError('additional recovery Agent entry is unknown')
+        if not old_processes_finished(identities):raise ValueError('additional recovery old process still live or unknown')
+        if (not math.isfinite(used) or not 0<=used<1198
+            or any(type(proof[k]) not in (int,float) or not math.isfinite(proof[k]) for k in ('agent_seconds_used','remaining_seconds'))
+            or abs(proof['agent_seconds_used']-used)>.000001
+            or abs(proof['remaining_seconds']-(1200-used))>.000001):raise ValueError('additional recovery cumulative Agent time changed')
+        source=proof['source_identity'];baseline=checked(source['baseline_ref']);tree=checked(source['tree_ref'])
+        preparation=baseline.get('preparation',{})
+        if (Path(source['baseline_ref']['path'])!=output/'native-baseline.json'
+            or preparation.get('case_id')!=cid or preparation.get('workspace')!=str(old/'workspace')
+            or preparation.get('request_sha256')!=sha
+            or preparation.get('input_candidate_sha256')!=request.get('input_candidate_sha256')
+            or baseline.get('schema')!='generic-hosted-native-baseline-v1' or baseline.get('source')!=tree
+            or digest(tree)!=source['source_tree_sha256']):raise ValueError('additional recovery original source changed')
+        if source.get('archive_ref') is not None:
+            archive=checked(source['archive_ref'])
+            if (execution.get('source',{}).get('record')!=source['archive_ref']
+                or archive.get('request')!=request or archive.get('source_state')!='unchanged'
+                or archive.get('process_exit')!=checked(proof['process_exit'])
+                or archive.get('source_tree_sha256')!=digest(tree) or archive.get('candidate') is not None):
+                raise ValueError('additional recovery source archive changed')
+        directories[cid]=Path(proof['recovery_directory']);remaining[cid]=1200-used;proofs[cid]=item['record']
+    return directories,remaining,proofs
+
+
 def recovery_bindings(policy,config,prior):
+    if policy.get('maintenance_continuation') is True:
+        previous=validate_continuation(policy)
+        directories,remaining,proofs=recovery_bindings(previous,config,prior)
+        if policy.get('additional_zero_dispatch_recoveries') is not None:
+            extra=additional_zero_dispatch_bindings(policy,config)
+            if set(directories)&set(extra[0]):raise ValueError('maintenance recovery overlaps an older attempt')
+            for original,added in zip((directories,remaining,proofs),extra):original.update(added)
+        return directories,remaining,proofs
     reference=policy.get('zero_dispatch_recoveries')
     if reference is None:return {},{},{}
     predecessor=validate_continuation(policy);manifest=checked(reference)
