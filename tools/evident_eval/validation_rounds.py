@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+from types import ModuleType
 import uuid
 import zipfile
 
@@ -22,6 +23,7 @@ from .validation_feedback import normalize_feedback, validate_feedback
 
 SCHEMA='buildbench-validation-rounds-config-v1'
 PUBLIC200_PROFILE='public200_three_rounds_v1'
+RESOURCE_CORRECTION_PROFILE='public200_resource_correction_v1'
 PUBLIC200_IDS_SHA='3e126c41d33af7be6a7aa4e5465b309bd7bef7beed5f2086c76af0d271900894'
 TERMINAL={'passed_local','passed_official','unchanged','duplicate','delivery_failed','timeout','agent_error','rounds_exhausted','policy_rejected','input_blocked'}
 
@@ -48,12 +50,21 @@ def validate_config(config):
             item=row.get(route,{})
             c.need(type(item.get('qualified')) is bool,'explicit_route_qualification_required')
             c.need(not item['qualified'] or bool(item.get('evidence')),'qualified_route_requires_evidence')
-    c.need(config.get('launch_profile') in (None,PUBLIC200_PROFILE),'unknown_launch_profile')
+    c.need(config.get('launch_profile') in (None,PUBLIC200_PROFILE,RESOURCE_CORRECTION_PROFILE),'unknown_launch_profile')
     if config.get('launch_profile')==PUBLIC200_PROFILE:
         roster=''.join(cid+'\n' for cid in ids).encode('utf-8')
         c.need(len(ids)==200 and hashlib.sha256(roster).hexdigest()==PUBLIC200_IDS_SHA
             and config['max_rounds']==3 and config.get('official_submission')=='operator_batch',
             'public200_fixed_roster_and_three_rounds_required')
+    if config.get('launch_profile')==RESOURCE_CORRECTION_PROFILE:
+        scope=config.get('resource_correction') or {}
+        roster=''.join(cid+'\n' for cid in ids).encode('utf-8')
+        c.need(scope.get('schema')=='buildbench-runner200-resource-correction-config-v1'
+            and scope.get('parent_roster_sha256')==PUBLIC200_IDS_SHA
+            and scope.get('ordered_case_ids_sha256')==hashlib.sha256(roster).hexdigest()
+            and isinstance(scope.get('selection_evidence'),dict) and 0<len(ids)<=200
+            and config['mode']=='official' and config['max_rounds']==3 and config.get('official_submission')=='operator_batch',
+            'public200_resource_correction_fixed_scope_required')
     c.need(config.get('allowed_roots') and config.get('registry_root'),'allowed_roots_and_registry_required')
     registry=c.plain(config['registry_root'])
     c.need(any(registry.is_relative_to(c.plain(root)) for root in config['allowed_roots']),'registry_outside_allowed_roots')
@@ -129,7 +140,8 @@ def authorize(config,authorization,*,stage,now=None):
     end=dt.datetime.fromisoformat(auth['expires_at'].replace('Z','+00:00'))
     c.need(start.tzinfo is not None and end.tzinfo is not None,'authorization_timezone_required')
     if stage!='observe':c.need(start<=now<end,'authorization_expired')
-    if config.get('launch_profile')==PUBLIC200_PROFILE:_public_launch_evidence(config,auth)
+    if config.get('launch_profile') in (PUBLIC200_PROFILE,RESOURCE_CORRECTION_PROFILE):
+        _public_launch_evidence(config,auth)
     if stage=='agent':
         c.need(_money(config['budget'].get('limit_cny'))==_money(auth.get('budget_cny'))>0,'new_budget_authorization_required')
         from .model_time_gate import case_start
@@ -150,9 +162,12 @@ def load_runtime(config,authorization):
     ref=config.get('runtime_factory');c.need(isinstance(ref,dict),'new_frozen_runtime_factory_not_bound')
     path=c.check_ref(ref,config['allowed_roots'])
     c.need(path.suffix=='.py' and ref.get('callable')=='create_runtime','explicit_runtime_factory_contract_required')
-    import importlib.util
-    spec=importlib.util.spec_from_file_location('_frozen_validation_runtime_'+ref['sha256'],path)
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    source=path.read_bytes()
+    c.need(len(source)==ref['bytes'] and hashlib.sha256(source).hexdigest()==ref['sha256'],
+           'runtime_factory_changed_after_verification')
+    module=ModuleType('_frozen_validation_runtime_'+ref['sha256'])
+    module.__file__=str(path)
+    exec(compile(source,str(path),'exec',dont_inherit=True),module.__dict__)
     runtime=module.create_runtime(copy.deepcopy(config),copy.deepcopy(authorization))
     from .validation_rounds_service import ServiceRuntime
     c.need(isinstance(runtime,ServiceRuntime) and runtime.simulation is False
@@ -421,7 +436,8 @@ class RoundBatch:
                 for key,ref in materials.items():
                     # Continuation takes the checked latest feedback above, not the
                     # potentially multi-GB R1 log. Keep the original binding in freeze.
-                    if key=='initial_log' and row['rounds'] and self.config.get('launch_profile')==PUBLIC200_PROFILE:continue
+                    if key=='initial_log' and row['rounds'] and self.config.get('launch_profile') in (
+                        PUBLIC200_PROFILE,RESOURCE_CORRECTION_PROFILE):continue
                     c.check_ref(ref,self.config['allowed_roots'])
             number=len(row['rounds'])+1;c.need(number<=self.config['max_rounds'],'fourth_Agent_round_forbidden')
             row['rounds'].append(dict(round=number,candidate=None,feedback=None,validations=[],agent_request=None,agent_receipt=None))

@@ -38,7 +38,7 @@ class IncrementalRequestGate:
     writes reservations, send markers and settlements. The Runner creates no book.
     """
 
-    def __init__(self, config, authorization, period, legacy_opening, release_closing, *, clock=None):
+    def __init__(self, config, authorization, period, legacy_opening, release_closing, *, clock=None, cohort=None):
         self.config = config
         self.model = config['model']
         self.period = period
@@ -48,10 +48,19 @@ class IncrementalRequestGate:
         self.runner_limit = _money(config['budget'].get('limit_cny'))
         self.time_config = {'model_time_gate': {
             key: value for key, value in config['model_time_gate'].items() if key != 'peak_authorization'}}
+        period_owner = config['experiment_id']
+        if cohort is not None:
+            from .hosted_cohort_successor import CohortTariff
+
+            c.need(isinstance(cohort,CohortTariff) and cohort.cohort_experiment_id==period_owner
+                   and cohort.cohort_config_sha256==c.digest(config)
+                   and cohort.cohort_reference==authorization.get('cohort_successor'),
+                   'incremental_cohort_authority_not_bound')
+            period_owner = cohort.predecessor_experiment_id
         lock = PurePosixPath(period.get('authority_lock', ''))
         c.need(period.get('schema') == PERIOD_SCHEMA and period.get('authority_id')
             and period.get('period_id') and period['period_id'] == config['budget'].get('period_id')
-            and period.get('runner_experiment_id') == config['experiment_id']
+            and period.get('runner_experiment_id') == period_owner
             and period.get('offpeak_only') is True and _money(period.get('aggregate_limit_cny')) == AGGREGATE
             and _money(period.get('release_limit_cny')) == RELEASE_CAP and 0 < self.runner_limit <= AGGREGATE
             and self.issued < self.expires and _hash(period.get('account_identity_sha256'))
@@ -210,8 +219,15 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
     period = c.read(c.check_ref(period_ref, roots))
     successor_ref = config['hosted_rounds'].get('budget_successor_grant')
     successor = c.read(c.check_ref(successor_ref, roots))
+    cohort = None
+    period_owner = config['experiment_id']
+    if 'cohort_successor' in authorization:
+        from .hosted_cohort_successor import CohortTariff
+
+        cohort = CohortTariff(config, authorization, period)
+        period_owner = cohort.predecessor_experiment_id
     expected = dict(schema=BINDING_SCHEMA, authority_id=period['authority_id'], period_id=period['period_id'],
-        authority_lock=period['authority_lock'], runner_experiment_id=config['experiment_id'],
+        authority_lock=period['authority_lock'], runner_experiment_id=period_owner,
         period_authorization_sha256=period_ref['sha256'], successor_grant_sha256=successor_ref['sha256'])
     c.need(all(binding.get(key) == value for key, value in expected.items())
         and release_budget.get('authority_id') == period['authority_id']
@@ -231,7 +247,7 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
         and successor.get('model') == config['model'], 'incremental_successor_grant_invalid')
     legacy = c.read(c.check_ref(period.get('legacy_opening_snapshot'), roots))
     closing = c.read(c.check_ref(period.get('release_closing_snapshot'), roots))
-    gate = IncrementalRequestGate(config, authorization, period, legacy, closing)
+    gate = IncrementalRequestGate(config, authorization, period, legacy, closing, cohort=cohort)
     c.need(period.get('legacy_record_count') == len(gate.legacy_ids)
         and period.get('legacy_unresolved_count') == len(gate.legacy_holds),
         'incremental_legacy_opening_counts_changed')
@@ -239,7 +255,7 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
         from .hosted_round_driver import _load
         from .hosted_tariff_renewal import TariffRenewal
 
-        tariff = TariffRenewal(config, authorization, period)
+        tariff = cohort if cohort is not None else TariffRenewal(config, authorization, period)
         successor_factory = _load(tariff.gateway_ref, roots, '_frozen_renewed_joint_budget_')
         authority = successor_factory.open_for_runner(config, authorization, request_gate=gate, tariff_policy=tariff)
     else:

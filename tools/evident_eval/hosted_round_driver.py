@@ -13,8 +13,28 @@ from urllib.parse import urlsplit
 import zipfile
 
 from tools.evident_eval import case_batch as b, case_catalog as c
+from tools.evident_eval.validation_rounds import RESOURCE_CORRECTION_PROFILE
 from tools.evident_eval.validation_rounds_vm import FrozenBackend, Runtime, validate_agent_request
 from tools.evident_eval.vm_authority import host_lock, _money
+
+
+def production_agent_environment(inherited, switches):
+    """Retain the exact Hosted resource settings, with no fixed cumulative trial ceiling."""
+    c.need(switches == {'BB_AGENT_DECISION_EVIDENCE_SELECTION':'0',
+                        'BB_AGENT_JOINT_DELIVERY_PROJECTION':'1'},
+           'hosted_production_resource_identity_changed')
+    retained = {
+        'BB_AGENT_CONTEXT_BYTES': '120000',
+        'BB_AGENT_MAX_OUTPUT': '16000',
+        'BB_AGENT_MAX_SECONDS': '1200',
+        'BB_AGENT_MODEL_TIMEOUT': '600',
+        **switches,
+    }
+    cumulative = {'BB_AGENT_MAX_ATTEMPTS', 'BB_AGENT_TOKEN_LIMIT'}
+    c.need(set(inherited) == set(retained) | cumulative
+           and all(inherited[key] == value for key, value in retained.items()),
+           'hosted_production_resource_identity_changed')
+    return {**retained, **dict.fromkeys(cumulative, str(2**63-1))}
 
 
 def _load(ref, roots, name):
@@ -39,6 +59,10 @@ class LinuxHostedExecutor:
         c.need(os.name == 'posix' and os.uname().sysname == 'Linux', 'hosted_Linux_required')
         c.need(getattr(authority, 'simulation', None) is simulation, 'hosted_authority_simulation_mismatch')
         section = config['hosted_rounds']
+        if config.get('launch_profile') == RESOURCE_CORRECTION_PROFILE:
+            env = section['agent_env']
+            c.need(env == production_agent_environment(env, config['agent']['switches']),
+                   'hosted_production_cumulative_limits_required')
         self.root = c.plain(section['agent_root'])
         self.python = c.check_ref(section['python'], config['allowed_roots'])
         if not simulation:
@@ -104,6 +128,9 @@ class LinuxHostedExecutor:
         c.need(set(switches) <= set(configured) and all(configured[key] == value for key, value in switches.items())
             and all(key.startswith('BB_AGENT_') and isinstance(value, str) for key, value in configured.items())
             and configured.get('BB_AGENT_MAX_SECONDS') == '1200', 'hosted_frozen_agent_environment_changed')
+        if self.config.get('launch_profile') == RESOURCE_CORRECTION_PROFILE:
+            c.need(configured == production_agent_environment(configured, switches),
+                   'hosted_production_cumulative_limits_required')
         return dict(PATH='/usr/local/bin:/usr/bin:/bin', LC_ALL='C.UTF-8', TZ='UTC',
             PYTHONDONTWRITEBYTECODE='1', PYTHONNOUSERSITE='1', BB_WORKSPACE=str(workspace),
             BB_MODEL_BASE_URL=session['base_url'], BB_MODEL_TOKEN_FILE=str(token),
