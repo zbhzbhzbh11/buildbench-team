@@ -77,7 +77,8 @@ class CohortTariff(TariffRenewal):
             super().__init__(predecessor,predecessor_auth,period,clock=clock)
             c.need(self.gateway_ref!=gateway,'cohort_successor_reviewed_gateway_required')
         else:
-            tariff_auth = {key:value for key,value in authorization.items() if key!='cohort_successor'}
+            tariff_auth = {key:value for key,value in authorization.items()
+                           if key not in ('cohort_successor','budget_amendment')}
             super().__init__(config,tariff_auth,period,clock=clock)
             c.need(self.gateway_ref==gateway,'cohort_successor_reviewed_gateway_required')
         self.gateway_ref = gateway

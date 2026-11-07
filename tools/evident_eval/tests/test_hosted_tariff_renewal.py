@@ -82,6 +82,13 @@ class TariffRenewalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.valid_until()
 
+    def test_budget_amendment_is_orthogonal_to_frozen_tariff_base(self):
+        auth = self.envelope()
+        auth['budget_amendment'] = self.write('amendment.json', {'review': 'independent cap authority'})
+        policy = self.policy(auth)
+        policy.activate(nullcontext())
+        self.assertGreater(policy.valid_until(), self.now)
+
     def test_expired_proof_still_loads_for_observation_but_cannot_admit(self):
         auth=self.envelope()
         self.policy(auth).activate(nullcontext())

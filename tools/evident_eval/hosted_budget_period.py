@@ -38,7 +38,8 @@ class IncrementalRequestGate:
     writes reservations, send markers and settlements. The Runner creates no book.
     """
 
-    def __init__(self, config, authorization, period, legacy_opening, release_closing, *, clock=None, cohort=None):
+    def __init__(self, config, authorization, period, legacy_opening, release_closing, *, clock=None, cohort=None,
+                 budget_amendment=None):
         self.config = config
         self.model = config['model']
         self.period = period
@@ -46,6 +47,15 @@ class IncrementalRequestGate:
         self.issued = _time(authorization.get('issued_at'))
         self.expires = _time(authorization.get('expires_at'))
         self.runner_limit = _money(config['budget'].get('limit_cny'))
+        self.aggregate_limit = AGGREGATE
+        self.budget_amendment = budget_amendment
+        if budget_amendment is not None:
+            from .hosted_budget_amendment import BudgetAmendment
+
+            c.need(isinstance(budget_amendment,BudgetAmendment)
+                   and budget_amendment.reference==authorization.get('budget_amendment')
+                   and budget_amendment.config_sha256==c.digest(config),'incremental_cap_amendment_not_bound')
+            self.aggregate_limit = budget_amendment.aggregate_limit
         self.time_config = {'model_time_gate': {
             key: value for key, value in config['model_time_gate'].items() if key != 'peak_authorization'}}
         period_owner = config['experiment_id']
@@ -66,6 +76,8 @@ class IncrementalRequestGate:
             and self.issued < self.expires and _hash(period.get('account_identity_sha256'))
             and _hash(period.get('successor_grant_sha256')) and lock.is_absolute()
             and '..' not in lock.parts and lock.name == 'authority.lock', 'incremental_period_identity_invalid')
+        if budget_amendment is not None:
+            self.runner_limit = budget_amendment.runner_limit
         c.need(self.model.get('model') == 'deepseek-flash'
             and self.model.get('version') == 'DeepSeek-V4.1-Flash-1017'
             and self.model.get('protocol') == 'chat_completions'
@@ -102,6 +114,8 @@ class IncrementalRequestGate:
             self.release_closing[identity] = row.copy()
 
     def totals(self, snapshot):
+        if self.budget_amendment is not None:
+            self.budget_amendment.check_snapshot(snapshot)
         c.need(snapshot.get('schema') == SNAPSHOT_SCHEMA
             and all(snapshot.get(key) == self.period[key] for key in (
                 'authority_id', 'period_id', 'authority_lock', 'successor_grant_sha256'))
@@ -145,10 +159,66 @@ class IncrementalRequestGate:
                     'incremental_release_close_charge_changed')
         release = spent[RELEASE_OWNER] + held[RELEASE_OWNER]
         runner = spent[RUNNER_OWNER] + held[RUNNER_OWNER]
-        c.need(release <= RELEASE_CAP and release + runner <= AGGREGATE and runner <= self.runner_limit,
+        c.need(release <= RELEASE_CAP and release + runner <= self.aggregate_limit and runner <= self.runner_limit,
             'incremental_period_exhausted')
         return dict(committed=release+runner, runner_committed=runner, open_holds=sum(held.values()),
-            legacy_settled=legacy_settled, legacy_open_holds=legacy_open, requests=rows)
+            legacy_settled=legacy_settled, legacy_open_holds=legacy_open, requests=rows,
+            effective_combined_cap_cny=self.aggregate_limit,effective_runner_cap_cny=self.runner_limit)
+
+    def quarantine(self, snapshot, rows):
+        """Read native receipts; never turn an unknown reservation into a settlement."""
+        fields = ('quarantined_unknown_cny', 'blocking_unresolved_cny',
+                  'quarantined_unknown_intent_ids', 'quarantined_case_ids', 'runner_unknown_isolations')
+        if not any(key in snapshot for key in fields):
+            return set(), set()
+        c.need(all(key in snapshot for key in fields), 'incremental_quarantine_snapshot_incomplete')
+        active, cases, receipts = (snapshot[key] for key in fields[2:])
+        c.need(isinstance(active, list) and isinstance(cases, list) and isinstance(receipts, dict)
+               and all(isinstance(value, str) and value for value in active+cases)
+               and len(active)==len(set(active)) and len(cases)==len(set(cases))
+               and set(active)<=receipts.keys(), 'incremental_quarantine_snapshot_invalid')
+        c.need(not receipts or self.budget_amendment is not None,
+               'incremental_quarantine_reviewed_native_writer_required')
+        found_active, found_cases = set(), set()
+        for identity, reference in receipts.items():
+            row = rows.get(identity, {})
+            c.need(row.get('scope')==RUNNER_OWNER and row.get('status') in ('unknown', 'settled'),
+                   'incremental_quarantine_request_invalid')
+            roots = self.config['allowed_roots']
+            path = c.check_ref(reference, roots)
+            receipt = c.read(path)
+            c.check_ref(reference, roots)
+            stage = c.read(c.check_ref(receipt['stage_request'], roots))
+            expected = dict(intent_id=identity, case_id=stage.get('case_id'), task_id=stage.get('task_id'),
+                freeze_sha256=stage.get('freeze_sha256'), request_sha256=row.get('stage_sha256'),
+                reservation_cny=row.get('reservation_cny'), stage_request=receipt['stage_request'],
+                **{key:self.period[key] for key in ('period_id', 'authority_id', 'authority_lock',
+                                                  'successor_grant_sha256')})
+            c.need(receipt.get('schema')=='buildbench-runner-unknown-isolation-receipt-v1'
+                   and all(receipt.get(key)==value for key,value in expected.items())
+                   and isinstance(expected['case_id'], str) and expected['case_id']
+                   and isinstance(expected['task_id'], str) and expected['task_id']
+                   and _hash(expected['freeze_sha256']) and c.digest(stage)==expected['request_sha256'],
+                   'incremental_quarantine_receipt_identity_changed')
+            proof = c.read(c.check_ref(receipt['authorization'], roots))
+            c.need(proof.get('schema')=='buildbench-runner-unknown-isolation-authorization-v1'
+                   and proof.get('scope')=='isolate_unknown_case_preserve_reservation'
+                   and proof.get('explicit_human_authorization') is True
+                   and all(proof.get(key)==value for key,value in expected.items())
+                   and proof.get('native_writer')==self.budget_amendment.native_writer
+                   and proof.get('effective_gateway')==self.budget_amendment.effective_gateway,
+                   'incremental_quarantine_authorization_changed')
+            found_cases.add(expected['case_id'])
+            if row['status']=='unknown':found_active.add(identity)
+        c.need(found_active==set(active) and found_cases==set(cases),
+               'incremental_quarantine_snapshot_receipts_differ')
+        isolated = sum((_money(rows[key]['reservation_cny']) for key in found_active), _money(0))
+        blocking = sum((_money(row['reservation_cny']) for key,row in rows.items()
+                        if row['scope']==RUNNER_OWNER and row['status'] in HELD and key not in found_active), _money(0))
+        c.need(_money(snapshot['quarantined_unknown_cny'])==isolated
+               and _money(snapshot['blocking_unresolved_cny'])==blocking,
+               'incremental_quarantine_reservation_totals_changed')
+        return found_active, found_cases
 
     def _clock_gate(self):
         now = _time(self.clock())
@@ -171,12 +241,14 @@ class IncrementalRequestGate:
         with authority_transaction as transaction:
             snapshot = transaction.snapshot()
             totals = self.totals(snapshot)
+            quarantined, cases = self.quarantine(snapshot, totals['requests'])
+            c.need(stage_request.get('case_id') not in cases, 'incremental_case_quarantined')
             c.need(identity not in totals['requests'], 'existing_intent_recovery_only')
-            c.need(totals['committed'] + REQUEST_RESERVE <= AGGREGATE
+            c.need(totals['committed'] + REQUEST_RESERVE <= self.aggregate_limit
                 and totals['runner_committed'] + REQUEST_RESERVE <= self.runner_limit, 'incremental_period_exhausted')
             c.need(snapshot.get('halted') is not True, 'incremental_authority_paused')
-            c.need(not any(row['scope'] == RUNNER_OWNER and row['status'] in HELD
-                for row in totals['requests'].values()), 'incremental_runner_intent_unresolved')
+            c.need(not any(row['scope'] == RUNNER_OWNER and row['status'] in HELD and key not in quarantined
+                for key,row in totals['requests'].items()), 'incremental_runner_intent_unresolved')
             c.need(not any(row.get('stage_sha256') == stage_sha and row.get('payload_sha256') == payload_sha256
                 for row in totals['requests'].values()), 'existing_intent_recovery_only')
             self._clock_gate()
@@ -247,7 +319,12 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
         and successor.get('model') == config['model'], 'incremental_successor_grant_invalid')
     legacy = c.read(c.check_ref(period.get('legacy_opening_snapshot'), roots))
     closing = c.read(c.check_ref(period.get('release_closing_snapshot'), roots))
-    gate = IncrementalRequestGate(config, authorization, period, legacy, closing, cohort=cohort)
+    amendment = None
+    if 'budget_amendment' in authorization:
+        from .hosted_budget_amendment import BudgetAmendment
+
+        amendment = BudgetAmendment(config,authorization,period)
+    gate = IncrementalRequestGate(config, authorization, period, legacy, closing, cohort=cohort,budget_amendment=amendment)
     c.need(period.get('legacy_record_count') == len(gate.legacy_ids)
         and period.get('legacy_unresolved_count') == len(gate.legacy_holds),
         'incremental_legacy_opening_counts_changed')
@@ -256,9 +333,11 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
         from .hosted_tariff_renewal import TariffRenewal
 
         tariff = cohort if cohort is not None else TariffRenewal(config, authorization, period)
-        successor_factory = _load(tariff.gateway_ref, roots, '_frozen_renewed_joint_budget_')
+        factory_ref = amendment.effective_gateway if amendment is not None else tariff.gateway_ref
+        successor_factory = _load(factory_ref, roots, '_frozen_renewed_joint_budget_')
         authority = successor_factory.open_for_runner(config, authorization, request_gate=gate, tariff_policy=tariff)
     else:
+        c.need(amendment is None,'incremental_cap_amendment_requires_tariff_policy')
         authority = load_factory().open_for_runner(config, authorization, request_gate=gate)
     c.need(getattr(authority,'request_gate',None) is gate and authority.binding == binding
         and authority.simulation is False, 'incremental_authority_gateway_not_bound')
