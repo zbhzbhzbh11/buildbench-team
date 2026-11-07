@@ -245,5 +245,3 @@ class OldRouteAuthorityTests(unittest.TestCase):
             with f.lease(f.workers[0],drain=True):
                 with self.assertRaises(RuntimeError):f.a.settle(f.group,claim,intent['id'],usage,digest,response_receipt=f.p.ref(path))
         self.assertEqual(before,f.budget.state_path.read_bytes())
-
-
