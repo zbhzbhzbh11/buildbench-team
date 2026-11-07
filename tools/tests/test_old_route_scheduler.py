@@ -5,6 +5,23 @@ import subprocess,sys,tempfile,time,unittest
 from tools import old_route_runner as m
 
 class SimpleQueueTests(unittest.TestCase):
+    def test_authorized_recovery_directory_preserves_old_attempt_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);old=root/'cases/case-a';old.mkdir(parents=True)
+            (old/'worker-process-intent.json').write_text('original-proof')
+            (old/'worker-exit.json').write_text('{}')
+            recovery=old/'zero-dispatch-recovery'/'approved'
+            calls=[]
+            def command(cid,directory):
+                calls.append((cid,directory));return [sys.executable,'-c','pass']
+            result=m.dispatch(['case-a'],root,command,case_directories={'case-a':recovery},poll_seconds=.01)
+            self.assertEqual(result['worker_starts'],1);self.assertEqual(calls,[('case-a',recovery)])
+            self.assertEqual((old/'worker-process-intent.json').read_text(),'original-proof')
+            result=m.dispatch(['case-a'],root,lambda *a:self.fail('recovery replay'),case_directories={'case-a':recovery})
+            self.assertEqual(result['worker_starts'],0)
+            with self.assertRaisesRegex(ValueError,'directory'):
+                m.dispatch(['case-a'],root,command,case_directories={'case-a':root/'cases/case-b'})
+
     def test_four_actual_workers_overlap_and_fifth_waits_for_collection(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);script=root/'inert.py'

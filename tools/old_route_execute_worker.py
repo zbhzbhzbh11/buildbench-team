@@ -163,12 +163,16 @@ def _run(context,preparation,session,remaining,identity,result,on_tick):
             try:_wait(process,remaining,on_tick)
             except subprocess.TimeoutExpired:timed_out=True
             cleanup=_cleanup(record)
-            q.once(output/'process-cleanup-v1.json',dict(**identity,**cleanup,finished_at=_now()))
+            cleanup_finished_at=_now()
+            q.once(output/'process-cleanup-v1.json',dict(**identity,**cleanup,finished_at=cleanup_finished_at))
             _need(cleanup['state']=='closed','old_route_Agent_cleanup_unconfirmed')
             raw_code=process.wait(timeout=3)
+            # Recovery reserves two seconds to close its own process group.
+            # Evidence/archive fsync latency is not Agent active execution.
+            finished_at=cleanup_finished_at if 'recovery_proof' in identity else _now()
             exited=dict(task_id=request['task_id'],request_sha256=q.digest(request),
                 exit_code=124 if timed_out else raw_code,timed_out=timed_out,
-                raw_exit_code=raw_code,finished_at=_now(),finished_at_bjt=datetime.now(BJT).isoformat(),
+                raw_exit_code=raw_code,finished_at=finished_at,finished_at_bjt=datetime.fromisoformat(finished_at).astimezone(BJT).isoformat(),
                 process_start=q.ref(output/'process-start-v2.json'),cleanup=q.ref(output/'process-cleanup-v1.json'))
             q.once(output/'process-exit.json',exited)
             return exited
@@ -212,11 +216,23 @@ def execute(context,case_id):
     """
     _need(isinstance(case_id,str) and case_id and Path(case_id).name==case_id and case_id not in ('.','..'),
         'old_route_case_id_unsafe')
-    q=context.queue;directory=Path(context.case_root)/case_id
+    q=context.queue;directory=Path(getattr(context,'recovery_directories',{}).get(case_id,Path(context.case_root)/case_id))
+    recovery_identity={}
+    if case_id in getattr(context,'recovery_directories',{}):
+        reference=context.recovery_proofs[case_id]
+        _need(q.ref(Path(reference['path']))==reference,'old_route_recovery_proof_changed')
+        proof=q.read(Path(reference['path']));available=context.recovery_remaining_seconds[case_id]
+        _need(proof['case_id']==case_id and directory==Path(context.case_root)/case_id/'zero-dispatch-recovery'/proof['recovery_id']
+            and Path(proof['recovery_directory'])==directory and abs(proof['remaining_seconds']-available)<.000001
+            and 2<available<=1200 and abs(available+proof['agent_seconds_used']-1200)<.000001,
+            'old_route_recovery_directory_or_remaining_time_changed')
+        recovery_identity=dict(recovery_proof=reference,agent_seconds_available=available,
+            prior_agent_seconds_used=proof['agent_seconds_used'],authorized_remaining_seconds=available,
+            effective_deadline_seconds=available-2)
     directory.mkdir(parents=True,exist_ok=True)
     _need(directory.resolve()==directory.absolute() and not directory.is_symlink(),'old_route_case_path_unsafe')
     identity=dict(case_id=case_id,group_ref=context.group_ref,freeze_sha256=context.freeze_sha256,
-        config_sha256=q.digest(context.config),executor_source=q.ref(Path(__file__).resolve()))
+        config_sha256=q.digest(context.config),executor_source=q.ref(Path(__file__).resolve()),**recovery_identity)
     result_path=directory/'old-route-execution.json'
     with (directory/'worker.lock').open('a+b') as lock:
         fcntl.flock(lock.fileno(),fcntl.LOCK_EX)
@@ -233,7 +249,7 @@ def execute(context,case_id):
             preparation=context.worker_module.prepare(context.config,case_id,directory,freeze_sha256=context.freeze_sha256)
             request=preparation['request'];identity.update(task_id=request['task_id'],request_sha256=q.digest(request))
             result.update(task_id=request['task_id'],request_sha256=q.digest(request),preparation=preparation['record'])
-            start_wall=time.time();start_mono=time.monotonic();total_seconds=TOTAL_SECONDS
+            start_wall=time.time();start_mono=time.monotonic();total_seconds=recovery_identity.get('effective_deadline_seconds',TOTAL_SECONDS)
             def remaining():return total_seconds-max(time.time()-start_wall,time.monotonic()-start_mono)
             phase='claim'
             with _lease(context.authority_factory) as authority:

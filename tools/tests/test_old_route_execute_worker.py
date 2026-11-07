@@ -159,5 +159,30 @@ class ExecuteTests(unittest.TestCase):
         self.assertEqual(marker['code'],'runner_account_authentication_failed')
         self.assertFalse(result['actual_Agent_executed']);self.assertNotIn('SECRET',str(marker))
 
+    @unittest.skipUnless(sys.platform=='linux','Linux process identity')
+    def test_zero_dispatch_recovery_uses_new_directory_and_only_remaining_time_once(self):
+        m=self.module();old=self.ctx.case_root/'case-a';old.mkdir(parents=True)
+        (old/'old-failure.txt').write_text('original failure must remain')
+        recovery=old/'zero-dispatch-recovery/recovery-fixture'
+        proof=dict(case_id='case-a',recovery_id='recovery-fixture',recovery_directory=str(recovery),
+            agent_seconds_used=1196,remaining_seconds=4)
+        b.once(self.root/'recovery-proof.json',proof)
+        self.ctx.recovery_directories={'case-a':recovery}
+        self.ctx.recovery_remaining_seconds={'case-a':4}
+        self.ctx.recovery_proofs={'case-a':b.ref(self.root/'recovery-proof.json')}
+        self.script='import time;time.sleep(10)';self.gateway_delay=.2
+        result=m.execute(self.ctx,'case-a')
+        self.assertEqual(result['kind'],'timeout')
+        self.assertTrue((recovery/'workspace/output/process-exit.json').exists())
+        self.assertFalse((old/'workspace').exists())
+        self.assertEqual((old/'old-failure.txt').read_text(),'original failure must remain')
+        self.assertEqual(result['agent_seconds_available'],4)
+        self.assertEqual(result['authorized_remaining_seconds'],4)
+        self.assertEqual(result['effective_deadline_seconds'],2)
+        self.assertEqual(result['recovery_proof'],self.ctx.recovery_proofs['case-a'])
+        self.assertLessEqual(self.gateway_kwargs['remaining_seconds'](),0)
+        with patch.object(m.subprocess,'Popen',side_effect=AssertionError('no second Agent')):
+            self.assertEqual(m.execute(self.ctx,'case-a'),result)
+
 
 if __name__=='__main__':unittest.main()

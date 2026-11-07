@@ -80,7 +80,7 @@ class Authority:
     def lease(self,drain=False):
         need(type(drain) is bool,'old_route_lease_mode_invalid')
         group=self._json(self.group_ref)
-        end=time.monotonic()+30
+        end=time.monotonic()+(120 if drain else 30)
         while True:
             context=self.budget.lease(self.n.RUNNER_OWNER,successor_authorization_sha256=group['successor_grant_sha256'],drain_only=drain)
             try:

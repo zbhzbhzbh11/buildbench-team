@@ -3,7 +3,7 @@
 The default preflight loads only hash-bound code and input metadata. The run
 action alone acquires the original dispatcher/authority and launches workers.
 """
-import argparse,hashlib,json,os,signal,sys,time
+import argparse,hashlib,json,math,os,re,signal,sys,time
 from contextlib import ExitStack
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
@@ -16,6 +16,7 @@ def raw_checked(reference):
     if len(raw)!=reference['bytes'] or hashlib.sha256(raw).hexdigest()!=reference['sha256']:raise ValueError('source reference changed')
     return raw
 def checked(reference):return json.loads(raw_checked(reference))
+def digest(value):return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 def module(reference,name):
     value=ModuleType(name);value.__file__=reference['path'];sys.modules[name]=value
     exec(compile(raw_checked(reference),reference['path'],'exec',dont_inherit=True),value.__dict__)
@@ -40,7 +41,7 @@ def validate_continuation(policy):
         'authority_lock','native_authorization_sha256','successor_grant_sha256','budget_amendment',
         'effective_combined_cap_cny','account_identity_sha256','fixed_denominator','max_workers','agent_total_seconds')
     if (policy.get('explicit_human_authorization') is not True
-        or policy.get('group_id')!=previous['group_id']+'-source-v2'
+        or policy.get('group_id')!=previous['group_id']+('-source-v3' if policy.get('zero_dispatch_recoveries') is not None else '-source-v2')
         or any(key not in previous or policy.get(key)!=previous[key] for key in fields)):
         raise ValueError('source continuation changed original experiment inputs or authority')
     return previous
@@ -50,7 +51,11 @@ def prior_executed_cases(policy,config):
     if policy.get('continuation_of') is None:
         if policy.get('prior_executed_cases') is not None:raise ValueError('prior cases need explicit continuation')
         return frozenset()
-    validate_continuation(policy)
+    previous=validate_continuation(policy)
+    if policy.get('zero_dispatch_recoveries') is not None:
+        if policy.get('prior_executed_cases')!=previous.get('prior_executed_cases'):
+            raise ValueError('zero dispatch recovery changed original executed cases')
+        return prior_executed_cases(previous,config)
     manifest=checked(policy['prior_executed_cases']);rows=manifest.get('cases')
     if (manifest.get('schema')!='buildbench-old-route-prior-executed-cases-v1'
         or manifest.get('experiment_id')!=policy['experiment_id']
@@ -82,8 +87,106 @@ def group_stopped(context):
 
 
 def require_unexecuted(context,case_id):
-    if case_id in getattr(context,'prior_executed_cases',frozenset()):
+    if case_id in getattr(context,'prior_executed_cases',frozenset()) and case_id not in getattr(context,'recovery_directories',{}):
         raise ValueError('prior executed Case is observation only; no new claim or Agent')
+
+
+def recovery_bindings(policy,config,prior):
+    reference=policy.get('zero_dispatch_recoveries')
+    if reference is None:return {},{},{}
+    predecessor=validate_continuation(policy);manifest=checked(reference)
+    original=predecessor['continuation_of'];rows=manifest.get('cases')
+    if (manifest.get('schema')!='buildbench-old-route-zero-dispatch-recovery-v1'
+        or manifest.get('experiment_id')!=policy['experiment_id'] or manifest.get('freeze_sha256')!=policy['freeze']['sha256']
+        or manifest.get('original_group_authorization')!=original
+        or manifest.get('predecessor_group_authorization')!=policy['continuation_of']
+        or manifest.get('authorization_evidence')!=policy['authorization_evidence']
+        or not isinstance(rows,list) or len(rows)!=4 or {row.get('case_id') for row in rows}!=set(prior)):
+        raise ValueError('zero dispatch recovery manifest changed')
+    raw_checked(manifest['authorization_evidence']);root=Path(config['hosted_rounds']['batch_root'])
+    original_policy=checked(original);directories={};remaining={};proofs={};snapshots={}
+    for row in rows:
+        proof=checked(row['record'])
+        if (proof.get('schema')!='buildbench-old-route-zero-dispatch-case-recovery-v1'
+            or proof!={k:v for k,v in row.items() if k!='record'}):raise ValueError('zero dispatch Case proof changed')
+        cid=proof['case_id'];old=root/'cases'/cid;rid=proof['recovery_id'];request=checked(proof['stage_request'])
+        for key,value in dict(original_group_authorization=original,predecessor_group_authorization=policy['continuation_of'],
+            authorization_evidence=manifest['authorization_evidence']).items():
+            if key in proof and proof[key]!=value:raise ValueError('zero dispatch Case source authorization changed')
+        if (not isinstance(rid,str) or re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}',rid) is None
+            or Path(proof['old_case_directory'])!=old or Path(proof['recovery_directory'])!=old/'zero-dispatch-recovery'/rid
+            or proof.get('original_source_unchanged') is not True or proof.get('entered_transport') is not False
+            or proof.get('explicit_reentry_authorized') is not True or type(proof.get('native_model_requests')) is not int
+            or proof['native_model_requests']!=0 or proof['request_sha256']!=digest(request)
+            or request.get('case_id')!=cid or request.get('experiment_id')!=policy['experiment_id']
+            or request.get('freeze_sha256')!=policy['freeze']['sha256']):raise ValueError('zero dispatch Case identity changed')
+        for key,path in dict(original_execution=old/'old-route-execution.json',process_start=old/'workspace/output/process-start-v2.json',
+            process_exit=old/'workspace/output/process-exit.json',process_cleanup=old/'workspace/output/process-cleanup-v1.json').items():
+            if Path(proof[key]['path'])!=path:raise ValueError('zero dispatch original evidence path changed')
+        extracted=proof['stage_request_extracted_from']
+        if Path(extracted['path'])!=old/'old-route-preparation.json' or checked(extracted).get('request')!=request:
+            raise ValueError('zero dispatch full stage request extraction changed')
+        execution=checked(proof['original_execution']);start=checked(proof['process_start']);exit=checked(proof['process_exit'])
+        cleanup=checked(proof['process_cleanup']);claim=checked(proof['claim_ref']);failure=checked(proof['gateway_failure'])
+        binding=dict(case_id=cid,task_id=request['task_id'],request_sha256=digest(request))
+        if (execution.get('group_ref')!=original or execution.get('actual_Agent_executed') is not True
+            or execution.get('freeze_sha256')!=policy['freeze']['sha256'] or execution.get('process_exit')!=proof['process_exit']
+            or execution.get('claim_ref')!=proof['claim_ref'] or exit.get('process_start')!=proof['process_start']
+            or exit.get('cleanup')!=proof['process_cleanup'] or cleanup.get('state')!='closed'
+            or any(doc.get(k)!=v for doc in (execution,start,exit,cleanup,claim) for k,v in binding.items() if k in ('task_id','request_sha256'))
+            or claim.get('case_id')!=cid or claim.get('stage_request')!=request or claim.get('group_sha256')!=original['sha256']
+            or execution.get('gateway_failure',{}).get('diagnostic_ref')!=proof['gateway_failure']
+            or {k:v for k,v in execution.get('gateway_failure',{}).items() if k!='diagnostic_ref'}!=failure
+            or failure.get('entered_transport') is not False or failure.get('intent_id') is not None
+            or failure.get('billing')!='no_native_intent_confirmed' or failure.get('phase')!='account_GET'
+            or failure.get('group')!=original or failure.get('claim')!=proof['claim_ref']
+            or failure.get('task_id')!=request['task_id'] or failure.get('request_sha256')!=digest(request)
+            or failure.get('exception',{}).get('code')!='old_route_credential_identity_changed'):
+            raise ValueError('zero dispatch original failure or process identity not proved')
+        failures=proof.get('gateway_failures',[proof['gateway_failure']])
+        if not isinstance(failures,list) or proof['gateway_failure'] not in failures:
+            raise ValueError('zero dispatch transport history missing')
+        for failure_ref in failures:
+            fact=checked(failure_ref)
+            if (fact.get('entered_transport') is not False or fact.get('intent_id') is not None
+                or fact.get('group')!=original or fact.get('claim')!=proof['claim_ref']
+                or fact.get('task_id')!=request['task_id'] or fact.get('request_sha256')!=digest(request)):
+                raise ValueError('zero dispatch transport history not proved')
+        expected_stage=dict(schema='buildbench-old-route-stage-v1',group=original,claim=proof['claim_ref'],request=request,request_sha256=digest(request))
+        if (checked(proof['stage'])!=expected_stage or raw_checked(proof['closed_stage'])!=raw_checked(proof['stage'])
+            or execution.get('stage')!=proof['stage'] or execution.get('closed_stage')!=proof['closed_stage']
+            or not worker_closed(SimpleNamespace(group_root=root,group_ref=original,freeze_sha256=policy['freeze']['sha256']),cid)):
+            raise ValueError('zero dispatch original Case is not durably closed')
+        snapshot_ref=proof['native_snapshot'];key=json.dumps(snapshot_ref,sort_keys=True)
+        if key not in snapshots:snapshots[key]=checked(snapshot_ref)
+        state=snapshots[key];intents=state['runner_intents']
+        if not isinstance(intents,dict) or any(row.get('old_route_claim')==proof['claim_ref']
+            or row.get('intent',{}).get('stage_sha256')==proof['request_sha256'] for row in intents.values()):
+            raise ValueError('zero dispatch recovery has native request history')
+        registration=state['old_route_groups'][original_policy['group_id']]
+        entry=registration['claims'][claim['claim_id']]
+        if (registration.get('group_authorization')!=original or entry.get('claim_ref')!=proof['claim_ref']
+            or entry.get('claim')!=claim or claim.get('claim_id')!=digest({k:v for k,v in claim.items() if k!='claim_id'})
+            or entry.get('status')!='closed'):
+            raise ValueError('zero dispatch original claim is not closed in native snapshot')
+        source=proof['source_identity'];archive=checked(source['archive_ref']);baseline=checked(source['baseline_ref']);tree=checked(source['tree_ref'])
+        if (archive.get('schema')!='buildbench-old-route-source-result-v1' or archive.get('source_state')!='unchanged'
+            or archive.get('delivery_status')!='agent_error' or archive.get('candidate') is not None
+            or archive.get('request')!=request or archive.get('process_exit')!=exit
+            or execution.get('source',{}).get('record')!=source['archive_ref']
+            or baseline.get('schema')!='generic-hosted-native-baseline-v1' or baseline.get('source')!=tree
+            or digest(tree)!=source['source_tree_sha256'] or archive.get('source_tree_sha256')!=digest(tree)):
+            raise ValueError('zero dispatch original source unchanged proof invalid')
+        begun=datetime.fromisoformat(start['started_at']);ended=datetime.fromisoformat(exit['finished_at'])
+        if begun.utcoffset() is None or ended.utcoffset() is None:raise ValueError('zero dispatch process time must be aware')
+        used=(ended-begun).total_seconds();available=1200-used
+        if (not math.isfinite(used) or not 0<=used<1200 or not 2<available<=1200
+            or type(proof['agent_seconds_used']) not in (int,float) or type(proof['remaining_seconds']) not in (int,float)
+            or not math.isfinite(proof['agent_seconds_used']) or not math.isfinite(proof['remaining_seconds'])
+            or abs(proof['agent_seconds_used']-used)>.000001 or abs(proof['remaining_seconds']-available)>.000001):
+            raise ValueError('zero dispatch cumulative Agent time changed')
+        directories[cid]=Path(proof['recovery_directory']);remaining[cid]=min(available,float(proof['remaining_seconds']));proofs[cid]=row['record']
+    return directories,remaining,proofs
 
 def load_context(launch_ref):
     launch=checked(launch_ref)
@@ -147,11 +250,13 @@ def load_context(launch_ref):
     if not isinstance(group_id,str) or not group_id or Path(group_id).name!=group_id or group_id in ('.','..'):
         raise ValueError('source group control namespace invalid')
     prior=prior_executed_cases(policy,config)
+    recoveries,recovery_seconds,recovery_proofs=recovery_bindings(policy,config,prior)
     return SimpleNamespace(launch=launch,launch_ref=launch_ref,policy=policy,config=config,freeze_sha256=policy['freeze']['sha256'],
         group_ref=launch['group_authorization'],authority_factory=authority_factory,legacy_proxy=legacy,
         credential_provider=credential_provider,account_getter=account_getter,tariff=tariff,trial=trial,
         period_id=policy['period_id'],model=policy['model'],account_identity_sha256=policy['account_identity_sha256'],
         group_root=root,control_root=root/'control'/group_id,prior_executed_cases=prior,
+        recovery_directories=recoveries,recovery_remaining_seconds=recovery_seconds,recovery_proofs=recovery_proofs,
         case_root=root/'cases',storage_root=Path(policy['authority_lock']).parent/'old-route-stages'/policy['group_id'],
         worker_module=modules['worker'],gateway_module=modules['gateway'],execute_worker_module=modules['execute_worker'],
         queue=queue,native=native,modules=modules,shared_stop_codes={
@@ -169,7 +274,8 @@ def require_case_window(context):
 def worker_closed(context,case_id):
     """Read local terminal evidence before refill; never infer closure from exit."""
     try:
-        path=context.group_root/'cases'/case_id/'old-route-execution.json'
+        directory=Path(getattr(context,'recovery_directories',{}).get(case_id,context.group_root/'cases'/case_id))
+        path=directory/'old-route-execution.json'
         if path.is_symlink():return False
         result=json.loads(path.read_bytes())
         if (result.get('schema')!='buildbench-old-route-execution-v1' or result.get('case_id')!=case_id
@@ -247,6 +353,7 @@ def run_group(context):
                     queue.save(control/'unresolved-worker.json',dict(case_id=cid,worker_exit=exited,
                         reason='worker_execution_or_native_terminal_unresolved_no_automatic_replay'))
             return queue.dispatch([r['case_id'] for r in context.config['cases']],root,command,max_workers=4,
+                case_directories=context.recovery_directories,
                 poll_seconds=1,stop_requested=lambda:stop[0] or group_stopped(context),
                 on_exit=collected,
                 worker_env=dict(PATH='/usr/local/bin:/usr/bin:/bin',HOME='/home/han',LC_ALL='C.UTF-8',TZ='UTC',PYTHONDONTWRITEBYTECODE='1'))

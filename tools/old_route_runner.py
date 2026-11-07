@@ -41,7 +41,7 @@ def process_identity(pid=None):
     return dict(pid=pid,proc_start_ticks=int(fields[19]),boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
 
 
-def dispatch(case_ids,root,command_for,*,max_workers=4,poll_seconds=.5,stop_requested=lambda:False,on_exit=None,on_update=None,worker_env=None):
+def dispatch(case_ids,root,command_for,*,max_workers=4,poll_seconds=.5,stop_requested=lambda:False,on_exit=None,on_update=None,worker_env=None,case_directories=None):
     """Skip every claimed attempt, collect exits, then refill up to four workers.
 
     The caller owns the sole global dispatcher lock. No timed-out parent or
@@ -54,9 +54,16 @@ def dispatch(case_ids,root,command_for,*,max_workers=4,poll_seconds=.5,stop_requ
     root=Path(root)
     if root.is_symlink() or any(p.is_symlink() for p in root.parents):raise ValueError('plain output directory required')
     root.mkdir(parents=True,exist_ok=True)
+    mapping=dict(case_directories or {})
+    if not set(mapping)<=set(case_ids):raise ValueError('Case directory mapping outside roster')
+    def case_directory(cid):
+        base=root/'cases'/cid;folder=Path(mapping.get(cid,base))
+        if folder!=base and (not folder.is_relative_to(base) or folder==base):raise ValueError('recovery directory outside original Case')
+        if folder.is_symlink() or any(p.is_symlink() for p in folder.parents):raise ValueError('plain Case directory required')
+        return folder
     queue=[];preserved=[];active={};started=[];ended=[];maximum=0
     for cid in case_ids:
-        folder=root/'cases'/cid
+        folder=case_directory(cid)
         if folder.is_symlink() or folder.parent.is_symlink():raise ValueError('plain Case directory required')
         if (folder/'worker-process-intent.json').exists():
             if not (folder/'worker-exit.json').exists():preserved.append(cid)
@@ -74,7 +81,7 @@ def dispatch(case_ids,root,command_for,*,max_workers=4,poll_seconds=.5,stop_requ
             stream.close()
             record=dict(schema='buildbench-old-route-worker-exit-v1',case_id=cid,
                 exit_code=process.returncode,observed_at=datetime.now(timezone.utc).isoformat())
-            once(root/'cases'/cid/'worker-exit.json',record)
+            once(case_directory(cid)/'worker-exit.json',record)
             if on_exit is not None:on_exit(cid,record)
             ended.append(cid);del active[cid]
         stopping=stopping or bool(stop_requested())
@@ -83,7 +90,7 @@ def dispatch(case_ids,root,command_for,*,max_workers=4,poll_seconds=.5,stop_requ
             # the previous spawn. Observe it before writing another intent.
             stopping=stopping or bool(stop_requested())
             if stopping:break
-            cid=queue.pop(0);folder=root/'cases'/cid;folder.mkdir(parents=True,exist_ok=True)
+            cid=queue.pop(0);folder=case_directory(cid);folder.mkdir(parents=True,exist_ok=True)
             try:command=command_for(cid,folder)
             except (ValueError,OSError,RuntimeError) as error:
                 queue.insert(0,cid);stopping=True
