@@ -43,6 +43,24 @@ STATE_V2 = 'evidence-release-budget-state-v2'
 FROZEN_OPENING_POLICY = 'frozen_opening_no_active_cap'
 OPENING_AMOUNT_FIELDS = ('settled_cny', 'unknown_reserved_cny')
 OPENING_IDENTITY_FIELDS = ('ledger_sha256', 'records_sha256', 'record_count', 'settled_count', 'unknown_count')
+CAP_AMENDMENT_SCHEMA = 'buildbench-incremental-budget-cap-amendment-v1'
+CAP_RECEIPT_SCHEMA = 'buildbench-incremental-budget-cap-amendment-receipt-v1'
+AMENDED_COMBINED_CAP = Decimal(200)
+INCREMENTAL_PERIOD = 'evidence-release061-runner200-20261106-incremental-v2'
+CAP_FREEZE_EXPERIMENTS = {
+    'runner200-evidence061-incremental-20261106',
+    'runner200-evidence061-resource-correction-20261107',
+    'runner200-evidence061-resource-extension119-20261107',
+}
+ISOLATION_AUTH_SCHEMA = 'buildbench-runner-unknown-isolation-authorization-v1'
+ISOLATION_RECEIPT_SCHEMA = 'buildbench-runner-unknown-isolation-receipt-v1'
+ISOLATION_TARGET = {
+    'intent_id': '78d62054353172e665dc2b73aaf20c2c64c1b28262a0bcf1b8fcf4a44184f5aa',
+    'task_id': '4b62be7a3c13eb0f4b841ad51e14a635',
+    'case_id': 'launchpad-mantic-arm64-amd64-spirv-llvm-translator-15-3b9504cc9bc6',
+    'freeze_sha256': '70df06aaf41fddc75c43560c18ad093c3d941c8d5e2a880065e29dd0aa221ee6',
+    'request_sha256': '7d043d535e9c07b3c36c584c2bbe9f628bbae94ad2c575c7eafb696a56557330',
+}
 
 
 class ReleaseBudgetBlocked(TrialProxyBlocked):
@@ -96,6 +114,20 @@ def read_json(path):
         return raw, json.loads(raw, object_pairs_hook=unique)
     except (ValueError, OSError):
         raise ReleaseBudgetBlocked('budget evidence cannot be read') from None
+
+
+def file_reference(path):
+    path = plain(path)
+    raw = path.read_bytes()
+    return {'path': str(path), 'bytes': len(raw), 'sha256': sha(raw)}
+
+
+def checked_reference(reference):
+    require(isinstance(reference, dict) and set(reference) == {'path', 'bytes', 'sha256'},
+            'budget amendment evidence reference invalid')
+    path = plain(reference['path'])
+    require(path.is_file() and file_reference(path) == reference, 'budget amendment evidence identity changed')
+    return path
 
 
 def write_state(path, state):
@@ -154,7 +186,8 @@ def exclusive_update(method):
         with self._state_guard:
             require(not self._observe_only, 'budget observation lease cannot write')
             require(not self._reconcile_only or method.__name__ in
-                    ('cancel_runner', 'recover_runner', 'mark_runner_unknown'),
+                    ('cancel_runner', 'recover_runner', 'mark_runner_unknown', 'amend_combined_cap',
+                     'isolate_runner_unknown'),
                     'budget reconciliation lease cannot dispatch')
             return method(self, *args, **kwargs)
     return update
@@ -555,22 +588,309 @@ class ReleaseBudget:
         state = self._state()
         release_spent, release_held, digest, stopped = self._release_totals(state)
         runner_spent, runner_held = self._runner_totals(state)
+        isolations = self._validated_runner_isolations(state)
+        quarantined = [key for key in isolations if state['runner_intents'][key]['status'] == 'unknown']
+        quarantined_amount = sum((amount(state['runner_intents'][key]['reserve_cny']) for key in quarantined), Decimal(0))
+        blocking = runner_held - quarantined_amount + release_held
         total = release_spent + release_held + runner_spent + runner_held
-        require(total <= COMBINED_CAP, 'combined budget exceeded')
+        cap = self._effective_combined_cap(state)
+        require(total <= cap, 'combined budget exceeded')
         result = {
             'authority_id': AUTHORITY_ID, 'owner': state['owner'], 'release_ledger_sha256': digest,
             'release_spent_cny': money(release_spent), 'release_reserved_cny': money(release_held),
             'runner_spent_cny': money(runner_spent), 'runner_reserved_cny': money(runner_held),
-            'combined_remaining_cny': money(COMBINED_CAP - total),
+            'combined_remaining_cny': money(cap - total),
+            'effective_combined_cap_cny': money(cap),
+            'effective_runner_cap_cny': money(cap - release_spent - release_held),
+            'budget_cap_amendment': state.get('budget_cap_amendment', {}).get('authorization'),
             'project_remaining_cny': (money(max(Decimal(0), self._project_remaining() - total))
                                       if self.legacy_project_gate else None),
-            'halted': bool(stopped or release_held or runner_held),
+            'halted': bool(stopped or blocking),
+            'quarantined_unknown_cny': money(quarantined_amount),
+            'blocking_unresolved_cny': money(blocking),
+            'quarantined_unknown_intent_ids': sorted(quarantined),
+            'quarantined_case_ids': sorted({record['case_id'] for record in isolations.values()}),
+            'runner_unknown_isolations': {key: record['receipt'] for key, record in isolations.items()},
         }
         if not self.legacy_project_gate:
             result.update(legacy_project_gate_active=False, legacy_opening=state['legacy_opening'],
                           historical_external_project_committed_cny=state['historical_external_project_committed_cny'],
                           budget_policy_version=2)
         return result
+
+    def _isolation_authorization(self, reference, state):
+        _, authorization = read_json(checked_reference(reference))
+        expected = {'schema': ISOLATION_AUTH_SCHEMA, 'scope': 'isolate_unknown_case_preserve_reservation',
+                    'authority_id': AUTHORITY_ID, 'period_id': INCREMENTAL_PERIOD,
+                    'authority_lock': str(self.lock_path), 'reservation_cny': money(RESERVE_CNY),
+                    'successor_grant_sha256': state['handoff']['successor_authorization_sha256'], **ISOLATION_TARGET}
+        require(authorization.get('explicit_human_authorization') is True
+                and all(authorization.get(key) == value for key, value in expected.items())
+                and isinstance(authorization.get('prior_state_sha256'), str)
+                and SHA256.fullmatch(authorization['prior_state_sha256'])
+                and self.issued_at <= aware(authorization.get('issued_at')) <= aware(self.clock()),
+                'runner unknown isolation authorization invalid')
+        require(checked_reference(authorization['native_writer']) == Path(__file__).resolve(),
+                'runner unknown isolation writer changed')
+        for key in ('authorization_evidence', 'effective_gateway', 'runner_review'):
+            checked_reference(authorization[key])
+        return authorization
+
+    def _validated_runner_isolations(self, state):
+        isolations = state.get('runner_unknown_isolations', {})
+        require(isinstance(isolations, dict), 'runner unknown isolation registry invalid')
+        for key, record in isolations.items():
+            require(key == ISOLATION_TARGET['intent_id'] and isinstance(record, dict),
+                    'runner unknown isolation is outside authorized intent')
+            authorization = self._isolation_authorization(record['authorization'], state)
+            _, receipt = read_json(checked_reference(record['receipt']))
+            require(receipt == {name: value for name, value in record.items() if name != 'receipt'}
+                    and receipt.get('schema') == ISOLATION_RECEIPT_SCHEMA
+                    and all(receipt.get(name) == value for name, value in ISOLATION_TARGET.items())
+                    and receipt.get('prior_state_sha256') == authorization['prior_state_sha256']
+                    and receipt['before_state']['sha256'] == authorization['prior_state_sha256'],
+                    'runner unknown isolation receipt changed')
+            _, before = read_json(checked_reference(receipt['before_state']))
+            original = before['runner_intents'][key]
+            current = state['runner_intents'][key]
+            require(sha(encoded(original)) == receipt['request_record_sha256']
+                    and original['status'] == 'unknown' and current['status'] in ('unknown', 'settled')
+                    and (current == original if current['status'] == 'unknown' else
+                         {name: value for name, value in current.items() if name not in
+                          ('status', 'actual_cny', 'usage', 'response_sha256')} ==
+                         {name: value for name, value in original.items() if name != 'status'}),
+                    'runner unknown isolation original request changed')
+            for name in ('stage_request', 'process_intent', 'process_exit', 'stage', 'closed_stage'):
+                require(record[name] == authorization[name], 'runner unknown isolation proof reference changed')
+                checked_reference(record[name])
+        return isolations
+
+    @exclusive_update
+    def isolate_runner_unknown(self, authorization_path, *, expected_authorization_sha256, expected_state_sha256):
+        """Isolate only the approved exited case while retaining its full unknown reservation."""
+        state = self._state(RUNNER_OWNER, allow_stop=True)
+        reference = file_reference(authorization_path)
+        require(reference['sha256'] == expected_authorization_sha256, 'runner unknown isolation authorization hash changed')
+        authorization = self._isolation_authorization(reference, state)
+        target = authorization['intent_id']
+        current = self._validated_runner_isolations(state)
+        if target in current:
+            require(current[target]['authorization'] == reference, 'runner unknown isolation already authorized differently')
+            return {'isolation': current[target], 'state_sha256': file_reference(self.state_path)['sha256'],
+                    'snapshot': self.snapshot()}
+        raw, before = read_json(self.state_path)
+        require(before == state and sha(raw) == expected_state_sha256 == authorization['prior_state_sha256'],
+                'runner unknown isolation previous state changed')
+        require(self._effective_combined_cap(state) == AMENDED_COMBINED_CAP, 'runner unknown isolation requires effective cap200')
+        require(not any(row['status'] in ('reserved', 'sending') for row in state['runner_intents'].values()),
+                'runner unknown isolation has active writes')
+        row = state['runner_intents'].get(target, {})
+        require(row.get('status') == 'unknown' and amount(row.get('reserve_cny')) == RESERVE_CNY and row.get('sent_at')
+                and row.get('intent', {}).get('stage_sha256') == authorization['request_sha256']
+                and row['intent']['period_id'] == INCREMENTAL_PERIOD, 'runner unknown isolation target changed')
+        _, request = read_json(checked_reference(authorization['stage_request']))
+        require(sha(encoded(request)) == authorization['request_sha256']
+                and request.get('task_id') == authorization['task_id']
+                and request.get('case_id') == authorization['case_id']
+                and request.get('freeze_sha256') == authorization['freeze_sha256']
+                and request['task_id'] == sha(encoded({key: value for key, value in request.items() if key != 'task_id'}))[:32],
+                'runner unknown isolation request identity changed')
+        _, cap_authorization = read_json(checked_reference(state['budget_cap_amendment']['authorization']))
+        matching_batch = None
+        for freeze_ref in cap_authorization['freeze_set']:
+            freeze_path = checked_reference(freeze_ref)
+            _, freeze = read_json(freeze_path)
+            batch = plain(freeze['config']['hosted_rounds']['batch_root'])
+            if freeze['config']['experiment_id'] == request['experiment_id']:
+                require(freeze_ref['sha256'] == request['freeze_sha256'], 'runner unknown isolation frozen experiment changed')
+                matching_batch = batch
+            for pattern in ('*/tasks/*/workspace/output/process-intent.json',
+                            '*/tasks/*/preparation-attempts/*/workspace/output/process-intent.json'):
+                for entered_path in (batch / 'cases').glob(pattern):
+                    _, entered = read_json(entered_path)
+                    _, exited = read_json(entered_path.with_name('process-exit.json'))
+                    require(entered and all(exited.get(key) == value for key, value in entered.items()),
+                            'runner unknown isolation Agent has no terminal process proof')
+        require(matching_batch is not None, 'runner unknown isolation request outside frozen set')
+        task = matching_batch / 'cases' / sha(encoded(request['case_id']))[:16] / 'tasks' / request['task_id']
+        require(checked_reference(authorization['stage_request']) == task / 'intent.json'
+                and checked_reference(authorization['process_intent']) == task / 'workspace/output/process-intent.json'
+                and checked_reference(authorization['process_exit']) == task / 'workspace/output/process-exit.json',
+                'runner unknown isolation process path changed')
+        _, entered = read_json(authorization['process_intent']['path'])
+        _, exited = read_json(authorization['process_exit']['path'])
+        expected_process = {'task_id': request['task_id'], 'request_sha256': authorization['request_sha256']}
+        require(entered == expected_process and all(exited.get(key) == value for key, value in entered.items())
+                and type(exited.get('exit_code')) is int and type(exited.get('timed_out')) is bool,
+                'runner unknown isolation process outcome unconfirmed')
+        stage = self.root / 'runner-stages' / request['task_id']
+        require(checked_reference(authorization['stage']) == stage / 'stage.json'
+                and checked_reference(authorization['closed_stage']) == stage / 'closed.json',
+                'runner unknown isolation gateway stage path changed')
+        for directory in (self.root / 'runner-stages').iterdir():
+            _, opened = read_json(directory / 'stage.json')
+            _, closed = read_json(directory / 'closed.json')
+            require(opened == closed, 'runner unknown isolation gateway still active')
+        _, opened = read_json(stage / 'stage.json')
+        require(opened.get('task_id') == request['task_id'] and opened.get('case_id') == request['case_id']
+                and opened.get('request_sha256') == authorization['request_sha256']
+                and opened.get('successor_grant_sha256') == authorization['successor_grant_sha256'],
+                'runner unknown isolation gateway identity changed')
+        folder = self.root / 'unknown-isolations' / target / reference['sha256']
+        folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+        require(self._safe_owner(folder.lstat(), stat.S_ISDIR), 'runner unknown isolation archive is not private')
+        before_path = folder / 'before-state.json'
+        if not before_path.exists():
+            with before_path.open('xb') as stream:
+                stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+            before_path.chmod(0o600)
+        require(before_path.read_bytes() == raw, 'runner unknown isolation original archive changed')
+        identity = ('authority_id', 'period_id', 'authority_lock', 'successor_grant_sha256', 'reservation_cny',
+                    'intent_id', 'case_id', 'task_id', 'freeze_sha256', 'request_sha256', 'prior_state_sha256',
+                    'stage_request', 'process_intent', 'process_exit', 'stage', 'closed_stage')
+        receipt = {'schema': ISOLATION_RECEIPT_SCHEMA, 'authorization': reference,
+                   **{key: authorization[key] for key in identity}, 'before_state': file_reference(before_path),
+                   'request_record_sha256': sha(encoded(row)), 'isolated_at': aware(self.clock()).isoformat()}
+        receipt_path = folder / 'receipt.json'
+        if receipt_path.exists():
+            _, previous = read_json(receipt_path)
+            require({key: value for key, value in previous.items() if key != 'isolated_at'} ==
+                    {key: value for key, value in receipt.items() if key != 'isolated_at'},
+                    'runner unknown isolation archived receipt changed')
+            receipt = previous
+        else:
+            write_state(receipt_path, receipt)
+        state.setdefault('runner_unknown_isolations', {})[target] = {**receipt, 'receipt': file_reference(receipt_path)}
+        require({key: value for key, value in state.items() if key != 'runner_unknown_isolations'} ==
+                {key: value for key, value in before.items() if key != 'runner_unknown_isolations'},
+                'runner unknown isolation changed accounting')
+        write_state(self.state_path, state)
+        return {'isolation': state['runner_unknown_isolations'][target],
+                'state_sha256': file_reference(self.state_path)['sha256'], 'snapshot': self.snapshot()}
+
+    def _cap_authorization(self, reference, state):
+        path = checked_reference(reference)
+        _, authorization = read_json(path)
+        expected = {'schema': CAP_AMENDMENT_SCHEMA, 'scope': 'shared_incremental_release_runner_period',
+                    'authority_id': AUTHORITY_ID, 'period_id': INCREMENTAL_PERIOD,
+                    'authority_lock': str(self.lock_path),
+                    'successor_grant_sha256': state['handoff']['successor_authorization_sha256'],
+                    'native_authorization_sha256': self.identity['authorization_sha256'],
+                    'previous_combined_cap_cny': '120', 'effective_combined_cap_cny': '200',
+                    'additional_cap_cny': '80'}
+        require(not self.legacy_project_gate and authorization.get('explicit_human_authorization') is True
+                and all(authorization.get(key) == value for key, value in expected.items())
+                and isinstance(authorization.get('prior_state_sha256'), str)
+                and SHA256.fullmatch(authorization['prior_state_sha256'])
+                and self.issued_at <= aware(authorization.get('issued_at')) <= aware(self.clock()),
+                'budget cap amendment authorization invalid')
+        require(checked_reference(authorization['native_writer']) == Path(__file__).resolve(),
+                'budget cap amendment native writer changed')
+        for key in ('authorization_evidence', 'effective_gateway', 'runner_review'):
+            checked_reference(authorization[key])
+        return authorization
+
+    def _effective_combined_cap(self, state):
+        amendment = state.get('budget_cap_amendment')
+        if amendment is None:
+            return COMBINED_CAP
+        require(isinstance(amendment, dict), 'budget cap amendment receipt invalid')
+        authorization = self._cap_authorization(amendment['authorization'], state)
+        _, receipt = read_json(checked_reference(amendment['receipt']))
+        require(receipt == {key: value for key, value in amendment.items() if key != 'receipt'}
+                and receipt.get('schema') == CAP_RECEIPT_SCHEMA
+                and receipt.get('effective_combined_cap_cny') == '200'
+                and receipt.get('previous_combined_cap_cny') == '120'
+                and receipt.get('additional_cap_cny') == '80'
+                and receipt.get('previous_state_sha256') == authorization['prior_state_sha256']
+                and receipt['before_state']['sha256'] == authorization['prior_state_sha256']
+                and receipt.get('original_native_authorization_sha256') == self.identity['authorization_sha256']
+                and receipt.get('lock') == state['lock'], 'budget cap amendment receipt identity changed')
+        checked_reference(receipt['before_state'])
+        return AMENDED_COMBINED_CAP
+
+    @exclusive_update
+    def amend_combined_cap(self, authorization_path, *, expected_authorization_sha256, expected_state_sha256):
+        """Caller holds all frozen batch writers before this original native lease."""
+        state = self._state(RUNNER_OWNER, allow_stop=True)
+        reference = file_reference(authorization_path)
+        require(reference['sha256'] == expected_authorization_sha256, 'budget cap amendment authorization hash changed')
+        authorization = self._cap_authorization(reference, state)
+        if state.get('budget_cap_amendment') is not None:
+            require(state['budget_cap_amendment']['authorization'] == reference,
+                    'budget cap amendment already has another authorization')
+            self._effective_combined_cap(state)
+            return {'amendment': state['budget_cap_amendment'], 'state_sha256': file_reference(self.state_path)['sha256'],
+                    'snapshot': self.snapshot()}
+        before_raw, before = read_json(self.state_path)
+        require(before == state and sha(before_raw) == expected_state_sha256 == authorization['prior_state_sha256'],
+                'budget cap amendment previous state changed')
+        require(not any(row['status'] in ('reserved', 'sending') for row in state['runner_intents'].values()),
+                'budget cap amendment has a live runner send')
+        seen = set()
+        freezes = authorization.get('freeze_set')
+        require(isinstance(freezes, list) and len(freezes) == 3, 'budget cap amendment freeze set invalid')
+        for freeze_ref in freezes:
+            freeze_path = checked_reference(freeze_ref)
+            _, frozen = read_json(freeze_path)
+            cfg = frozen['config']
+            batch = plain(cfg['hosted_rounds']['batch_root'])
+            _, period = read_json(checked_reference(cfg['budget']['period_authorization']))
+            require(frozen.get('simulation') is False and cfg['experiment_id'] in CAP_FREEZE_EXPERIMENTS
+                    and cfg['experiment_id'] not in seen and batch / 'freeze.json' == freeze_path
+                    and period.get('period_id') == INCREMENTAL_PERIOD and period.get('authority_id') == AUTHORITY_ID
+                    and period.get('authority_lock') == str(self.lock_path)
+                    and period.get('successor_grant_sha256') == authorization['successor_grant_sha256']
+                    and period.get('aggregate_limit_cny') == '120' and period.get('release_limit_cny') == '5',
+                    'budget cap amendment frozen period changed')
+            seen.add(cfg['experiment_id'])
+            for pattern in ('*/tasks/*/workspace/output/process-intent.json',
+                            '*/tasks/*/preparation-attempts/*/workspace/output/process-intent.json'):
+                for intent in (batch / 'cases').glob(pattern):
+                    _, entered = read_json(intent)
+                    _, exited = read_json(intent.with_name('process-exit.json'))
+                    require(entered and all(exited.get(key) == value for key, value in entered.items()),
+                            'budget cap amendment runner process not closed')
+        require(seen == CAP_FREEZE_EXPERIMENTS, 'budget cap amendment freeze set incomplete')
+        for stage in (self.root / 'runner-stages').glob('*/stage.json'):
+            require(read_json(stage)[1] == read_json(stage.with_name('closed.json'))[1],
+                    'budget cap amendment gateway stage not closed')
+        release_before = self.release_ledger.read_bytes()
+        self._release_totals(state)
+        self._runner_totals(state)
+        folder = self.root / 'cap-amendments' / reference['sha256']
+        folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+        require(self._safe_owner(folder.lstat(), stat.S_ISDIR), 'budget cap amendment archive is not private')
+        before_path = folder / 'before-state.json'
+        if not before_path.exists():
+            with before_path.open('xb') as stream:
+                stream.write(before_raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            before_path.chmod(0o600)
+        require(before_path.read_bytes() == before_raw, 'budget cap amendment previous archive changed')
+        preserved = {key: sha(encoded(state[key])) for key in ('runner_intents', 'legacy_opening', 'handoff', 'lock')}
+        receipt = {'schema': CAP_RECEIPT_SCHEMA, 'authorization': reference,
+                   'previous_state_sha256': sha(before_raw), 'before_state': file_reference(before_path),
+                   'original_native_authorization_sha256': self.identity['authorization_sha256'],
+                   'previous_combined_cap_cny': '120', 'effective_combined_cap_cny': '200', 'additional_cap_cny': '80',
+                   'preserved': preserved, 'release_ledger_sha256': sha(release_before), 'lock': state['lock'],
+                   'amended_at': aware(self.clock()).isoformat()}
+        receipt_path = folder / 'receipt.json'
+        if receipt_path.exists():
+            existing = read_json(receipt_path)[1]
+            require({key: value for key, value in existing.items() if key != 'amended_at'} ==
+                    {key: value for key, value in receipt.items() if key != 'amended_at'},
+                    'budget cap amendment immutable receipt changed')
+            receipt = existing
+        else:
+            write_state(receipt_path, receipt)
+        state['budget_cap_amendment'] = {**receipt, 'receipt': file_reference(receipt_path)}
+        require({key: value for key, value in state.items() if key != 'budget_cap_amendment'} == before
+                and self.release_ledger.read_bytes() == release_before, 'budget cap amendment changed accounting')
+        write_state(self.state_path, state)
+        return {'amendment': state['budget_cap_amendment'], 'state_sha256': file_reference(self.state_path)['sha256'],
+                'snapshot': self.snapshot()}
 
     @exclusive_update
     def handoff(self, terminal_receipt, *, expected_sha256, successor_authorization_sha256):
@@ -593,7 +913,7 @@ class ReleaseBudget:
 
     @exclusive_update
     def reserve_runner(self, intent_id, *, account_balance_cny, max_seconds,
-                       unreflected_commitments_cny=None, intent=None):
+                       unreflected_commitments_cny=None, intent=None, stage_request=None):
         state = self._state(RUNNER_OWNER)
         require(isinstance(intent_id, str) and SHA256.fullmatch(intent_id)
                 and intent_id not in state['runner_intents'], 'runner request identity invalid or already reserved')
@@ -602,7 +922,16 @@ class ReleaseBudget:
                 and offpeak_interval(now, math.ceil(max_seconds)), 'runner request requires full offpeak window')
         remaining = self.snapshot()
         require(not remaining['halted'], 'a prior intent remains unresolved')
-        minimum_commitments = self.legacy_account_commitments()
+        if remaining['runner_unknown_isolations']:
+            require(isinstance(stage_request, dict) and isinstance(intent, dict)
+                    and sha(encoded(stage_request)) == intent.get('stage_sha256')
+                    and stage_request.get('task_id') == sha(encoded({key: value for key, value in stage_request.items()
+                                                                    if key != 'task_id'}))[:32]
+                    and isinstance(stage_request.get('case_id'), str),
+                    'runner isolated accounting requires exact stage identity')
+            require(stage_request['case_id'] not in remaining['quarantined_case_ids'],
+                    'runner isolated case cannot be dispatched again')
+        minimum_commitments = self.legacy_account_commitments() + amount(remaining['quarantined_unknown_cny'])
         commitments = minimum_commitments if unreflected_commitments_cny is None else amount(unreflected_commitments_cny)
         require(commitments >= minimum_commitments, 'cash snapshot omitted unresolved legacy commitments')
         limits = [amount(remaining['combined_remaining_cny']), amount(account_balance_cny) - commitments]

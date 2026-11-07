@@ -117,7 +117,8 @@ class _Transaction:
         self.intent = intent
         g._budget.reserve_runner(intent['id'], account_balance_cny=self._account['cash_cny'],
                                  unreflected_commitments_cny=self._account['unreflected_commitments_cny'],
-                                 max_seconds=min(600, self.deadline-time.monotonic()), intent=intent)
+                                 max_seconds=min(600, self.deadline-time.monotonic()), intent=intent,
+                                 stage_request=deepcopy(self.request))
         self.directory = g._stage_directory / intent['id']
         _mkdir(self.directory)
         _private_write(self.directory/'agent-request.json', self.agent_wire)
@@ -245,7 +246,15 @@ class RunnerGateway:
                 rows.append({**original,'status':row['status'],'cost_cny':row.get('actual_cny')})
         return {**{key:period[key] for key in ('authority_id','period_id','authority_lock','successor_grant_sha256')},
                 'schema':SNAPSHOT,'owner':OWNER,'handoff_complete':True,'dispatch_enabled':True,'release_closed':True,
-                'halted':snapshot['halted'],'legacy_settlements':{},'requests':rows}
+                'halted':snapshot['halted'],'legacy_settlements':{},'requests':rows,
+                'effective_combined_cap_cny':snapshot.get('effective_combined_cap_cny','120'),
+                'effective_runner_cap_cny':snapshot.get('effective_runner_cap_cny'),
+                'budget_cap_amendment':snapshot.get('budget_cap_amendment'),
+                'quarantined_unknown_cny':snapshot.get('quarantined_unknown_cny','0'),
+                'blocking_unresolved_cny':snapshot.get('blocking_unresolved_cny','0'),
+                'quarantined_unknown_intent_ids':snapshot.get('quarantined_unknown_intent_ids',[]),
+                'quarantined_case_ids':snapshot.get('quarantined_case_ids',[]),
+                'runner_unknown_isolations':snapshot.get('runner_unknown_isolations',{})}
 
     def _account(self, snapshot):
         totals = self.request_gate.totals(snapshot)
@@ -318,6 +327,8 @@ class RunnerGateway:
         try:
             need(any(row['case_id']==case_id for row in self.config['cases']), 'runner_gateway_case_not_admitted')
             with self._lease():
+                need(case_id not in self._budget.snapshot().get('quarantined_case_ids',[]),
+                     'runner_gateway_isolated_case_cannot_restart')
                 self._ready(account=True)
         except (ValueError, RuntimeError, OSError, KeyError, ArithmeticError) as error:
             return {'allowed':False,'reason':str(error)}
@@ -329,6 +340,8 @@ class RunnerGateway:
         need(self._session.acquire(blocking=False), 'runner_gateway_already_serving_stage')
         try:
             with self._lease():
+                need(request['case_id'] not in self._budget.snapshot().get('quarantined_case_ids',[]),
+                     'runner_gateway_isolated_case_cannot_restart')
                 started = self._ready(account=True)
                 _mkdir(self._stages, exist_ok=True)
                 directory = self._stages/stage['task_id']
@@ -517,13 +530,23 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     else:
         need(tariff_policy is None, 'runner_gateway_tariff_policy_not_authorized')
     roots = config['allowed_roots']
+    amendment = None
+    if 'budget_amendment' in authorization:
+        from tools.evident_eval.hosted_budget_amendment import BudgetAmendment
+
+        amendment = request_gate.budget_amendment
+        need(isinstance(amendment,BudgetAmendment) and amendment.reference==authorization['budget_amendment']
+             and amendment.config_sha256==digest(config)
+             and case_catalog.check_ref(amendment.effective_gateway,roots)==Path(__file__).resolve(),
+             'runner_gateway_cap_amendment_not_bound')
     if 'cohort_successor' in authorization:
         from tools.evident_eval.hosted_cohort_successor import CohortTariff
 
         need(isinstance(tariff_policy, CohortTariff)
              and tariff_policy.cohort_reference==authorization['cohort_successor']
              and tariff_policy.cohort_experiment_id==config['experiment_id']
-             and case_catalog.check_ref(tariff_policy.gateway_ref,roots)==Path(__file__).resolve(),
+             and case_catalog.check_ref(amendment.effective_gateway if amendment is not None else tariff_policy.gateway_ref,
+                                        roots)==Path(__file__).resolve(),
              'runner_gateway_cohort_scope_not_bound')
         cohort_request_limits = tariff_policy.request_limits
     section = config['hosted_rounds']['incremental_gateway']
@@ -531,6 +554,8 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     path,raw = _checked_ref(section['trial_proxy'],roots)
     proxy = _load_code('tools.evidence_trial_proxy',path,raw)
     path,raw = _checked_ref(section['release_budget'],roots)
+    if amendment is not None:
+        path,raw = _checked_ref(amendment.native_writer,roots)
     authority = _load_code('tools.evidence_release_budget',path,raw)
     path,raw = _checked_ref(section['authority_authorization'],roots)
     auth_path, policy = path,json.loads(raw)

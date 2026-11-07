@@ -51,9 +51,11 @@ class Budget:
     def legacy_account_commitments(self):
         return Decimal('38.901192')
 
-    def reserve_runner(self, identity, *, account_balance_cny, max_seconds, unreflected_commitments_cny, intent):
+    def reserve_runner(self, identity, *, account_balance_cny, max_seconds, unreflected_commitments_cny, intent,
+                       stage_request=None):
         assert self.held and identity not in self.rows and max_seconds <= 600
         assert Decimal(str(account_balance_cny)) >= Decimal(str(unreflected_commitments_cny)) + Decimal('2.225152')
+        assert stage_request is not None and gateway.digest(stage_request)==intent['stage_sha256']
         self.rows[identity] = {'status': 'reserved', 'reserve_cny': '2.225152', 'intent': dict(intent)}
 
     def mark_runner_sending(self, identity):
@@ -353,6 +355,17 @@ class GatewayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'case_request_or_token_limit'):
                 obj.handle_request({**self.payload,'messages':[{'role':'user','content':'second'}]})
         self.assertEqual(self.sends,1)
+
+    def test_isolated_case_is_rejected_before_credentials_or_stage_reentry(self):
+        snapshot = self.budget.snapshot
+        self.budget.snapshot = lambda: {**snapshot(),'quarantined_case_ids':['c']}
+        obj = self.make()
+        self.assertEqual(obj.admit('c'),{'allowed':False,'reason':'runner_gateway_isolated_case_cannot_restart'})
+        with self.assertRaisesRegex(ValueError,'isolated_case_cannot_restart'), obj.session(self.request):
+            self.fail('isolated case reentered gateway stage')
+        self.assertEqual(self.credential_reads,0)
+        self.assertEqual(self.sends,0)
+        self.assertFalse((self.root/'runner-stages').exists())
 
     def test_exact_saved_response_reconciliation_never_resends(self):
         settle = self.budget.settle_runner
