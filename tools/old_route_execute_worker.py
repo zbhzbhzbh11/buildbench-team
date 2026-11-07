@@ -336,10 +336,13 @@ def execute(context,case_id):
         evidence=failure.get('diagnostic_ref')
         if code is None and result.get('error'):
             saved=q.read(result['error']['path']);code=saved.get('code');evidence=result['error']
-        if code=='old_route_native_lease_wait_exhausted':
+        reasons=dict(old_route_native_lease_wait_exhausted='original Native lease entry exceeded its existing bounded wait',
+            old_route_cash_wait_exhausted='unfunded callback exhausted its bounded cash-reservation wait',
+            old_route_insufficient_cash='original conservative cash admission gate refused this request')
+        if code in reasons:
             result['runner_diagnostic']=dict(schema='buildbench-runner-diagnostic-v1',category='runner_blocked',
                 failed_phase=result.get('failed_phase',failure.get('phase')),evidence=evidence,
-                reason='original Native lease entry exceeded its existing bounded wait',
+                reason=reasons[code],
                 trustworthy_source_feedback=False,action='preserve_and_reconcile_before_any_resume',
                 uncertainties=['lock wait alone does not establish deadlock, source failure or cash shortage'])
         result['status']=result['kind'];result['finished_at']=_now()

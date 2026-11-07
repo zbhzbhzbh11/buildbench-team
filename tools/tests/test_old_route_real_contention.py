@@ -160,7 +160,7 @@ class RealContentionTests(unittest.TestCase):
         cash=f.n.amount(snapshot['cash_commitments_cny'])+f.n.RESERVE_CNY*2
         results,state=self.run_four(f,cash=str(cash))
         self.assertEqual(sum(row['admitted'] for row in results),2)
-        self.assertEqual([row.get('blocked_code') for row in results if not row['admitted']],['old_route_insufficient_cash']*2)
+        self.assertEqual([row.get('blocked_code') for row in results if not row['admitted']],['old_route_cash_reservations_wait']*2)
 
     def test_four_process_same200_cap_only_one_reservation_fits(self):
         f=self.fixture(cap_slots=1)

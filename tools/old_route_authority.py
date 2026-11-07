@@ -22,11 +22,12 @@ FP=('pid','proc_start_ticks','boot_id')
 
 
 class AuthorityBlocked(RuntimeError):
-    def __init__(self,code,*,retryable=False,wait_scope=None):
-        self.code=code;self.retryable=retryable;self.wait_scope=wait_scope;super().__init__(code)
+    def __init__(self,code,*,retryable=False,wait_scope=None,details=None):
+        self.code=code;self.retryable=retryable;self.wait_scope=wait_scope;self.details=details or {};super().__init__(code)
     def as_dict(self):
         value=dict(code=self.code,retryable=self.retryable)
         if self.wait_scope is not None:value['wait_scope']=self.wait_scope
+        value.update(self.details)
         return value
 
 
@@ -350,7 +351,20 @@ class Authority:
                      for row in state['runner_intents'].values()),'old_route_payload_already_requested')
         fees,allowed,_=self._facts(state,g);need(allowed,'old_route_dispatch_blocked')
         cash=self._account(g,fresh_account,now,max_seconds)
-        need(cash-n.amount(fees['total_cash_commitments_cny'])>=n.RESERVE_CNY,'old_route_insufficient_cash')
+        if cash-n.amount(fees['total_cash_commitments_cny'])<n.RESERVE_CNY:
+            registration=self._registration(state,g)
+            releasable=Decimal(0)
+            for other in state['runner_intents'].values():
+                if other.get('old_route_group')!=self.group_ref or other.get('old_route_claim')==claim_ref or other['status'] not in ('reserved','sending'):continue
+                owner=registration['claims'].get(other.get('old_route_claim_id'),{})
+                if owner.get('status')=='active' and self._alive(owner['claim']['worker']):releasable+=n.amount(other['reserve_cny'])
+            waitable=(releasable>0 and cash+releasable-n.amount(fees['total_cash_commitments_cny'])>=n.RESERVE_CNY
+                and n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY)
+            raise AuthorityBlocked('old_route_cash_reservations_wait' if waitable else 'old_route_insufficient_cash',
+                retryable=waitable,wait_scope='cash_commitments' if waitable else None,
+                details=dict(cash_cny=n.money(cash),cash_commitments_cny=fees['total_cash_commitments_cny'],
+                    releasable_live_reservations_cny=n.money(releasable),minimum_reserve_cny=n.money(n.RESERVE_CNY),
+                    cap_remaining_cny=fees['combined_remaining_cny'],account_observed_at=fresh_account['observed_at']))
         need(n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY,'old_route_shared_cap_exhausted')
         row=dict(status='reserved',reserve_cny=n.money(n.RESERVE_CNY),reserved_at=now.isoformat(),max_seconds=math.ceil(max_seconds),
             intent=deepcopy(intent),old_route_group=self.group_ref,old_route_claim=claim_ref,old_route_claim_id=body['claim_id'],

@@ -220,7 +220,8 @@ class OldRouteGateway:
                 try:
                     metadata=exc.as_dict()
                     value['metadata']={k:(redact(v) if isinstance(v,str) else v) for k,v in metadata.items()
-                        if k in ('code','operation','retryable','retry_after_seconds','wait_scope','http_status','attempts')
+                        if k in ('code','operation','retryable','retry_after_seconds','wait_scope','http_status','attempts','cash_cny','cash_commitments_cny',
+                                 'releasable_live_reservations_cny','minimum_reserve_cny','cap_remaining_cny','account_observed_at')
                         and (v is None or type(v) in (str,bool,int,float))}
                 except Exception:pass
             return value
@@ -269,46 +270,77 @@ class OldRouteGateway:
             # Persist exact input first. No partially written wire can gain a send marker.
             directory=self.root/('request-'+os.urandom(16).hex());directory.mkdir(mode=0o700)
             private_write(directory/'agent-request.json',agent);private_write(directory/'upstream-request.json',wire)
-            with self._lease() as authority:
-                compact=callable(getattr(authority,'request_history',None)) and callable(getattr(authority,'prepare_send',None))
-                if compact:
-                    history=authority.request_history(self.group_ref,self.claim_ref,self.request)
-                    rows=list(history.values())
-                else:
-                    authority.validate_claim(self.group_ref,self.claim_ref,self.request)
-                    snapshot=authority.snapshot(self.group_ref,self.claim_ref)
-                    need(snapshot['period_id']==self.period_id,'old_route_period_changed')
-                    need(snapshot.get('group_dispatch_allowed') is True,'old_route_group_dispatch_blocked')
-                    rows=[row for row in snapshot['requests'].values()
-                          if row.get('intent',{}).get('stage_sha256')==digest(self.request)]
-                need(len(rows)<self.max_requests and all(row['status']=='settled' for row in rows),
-                     'old_route_Case_unresolved_or_request_limit')
-                need(sum(row['usage']['total_tokens'] for row in rows)+bound+output <= self.max_tokens,
-                     'old_route_Case_token_limit')
-                need(not any(row['intent']['payload_sha256']==sha256(wire).hexdigest() for row in rows),
-                     'old_route_request_replay')
-                now, maximum, _ = self._time(account)
-                identity=request_identity(self.period_id,digest(self.request),len(rows)+1)
-                intent=dict(id=identity,period_id=self.period_id,scope='runner200',status='reserved',
-                    stage_sha256=digest(self.request),request_key=len(rows)+1,payload_sha256=sha256(wire).hexdigest(),
-                    input_token_upper_bound=bound,output_token_limit=output,reservation_cny=RESERVE,cost_cny=None)
-                if compact:
-                    row=authority.prepare_send(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
-                else:
-                    authority.reserve(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
-                    reserved=authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity]
-                    need(reserved['status']=='reserved' and reserved['intent']==intent,'old_route_reservation_not_durable')
-                    self._time(account)
-                    authority.mark_sending(self.group_ref,self.claim_ref,identity)
-                    row=deepcopy(authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity])
-                need(row['status']=='sending' and row['intent']==intent and isinstance(row.get('sent_at'),str),
-                     'old_route_send_marker_not_durable')
-                self._time(account,row)
-                # Draft only: a failed lease exit cannot create a send capability.
-                draft=dict(schema='buildbench-old-route-send-ticket-v1',group=deepcopy(self.group_ref),
-                    claim=deepcopy(self.claim_ref),request=deepcopy(self.request),native_row=row,
-                    account=deepcopy(account),source=deepcopy(self._source),issuer_pid=self._issuer_pid,
-                    agent_sha256=sha256(agent).hexdigest(),upstream_sha256=sha256(wire).hexdigest())
+            cash_wait_start=None;cash_wait_attempts=0
+            while True:
+                need(cash_wait_start is None or self._monotonic()-cash_wait_start<120,'old_route_cash_wait_exhausted')
+                try:
+                    with self._lease() as authority:
+                        compact=callable(getattr(authority,'request_history',None)) and callable(getattr(authority,'prepare_send',None))
+                        if compact:
+                            history=authority.request_history(self.group_ref,self.claim_ref,self.request)
+                            rows=list(history.values())
+                        else:
+                            authority.validate_claim(self.group_ref,self.claim_ref,self.request)
+                            snapshot=authority.snapshot(self.group_ref,self.claim_ref)
+                            need(snapshot['period_id']==self.period_id,'old_route_period_changed')
+                            need(snapshot.get('group_dispatch_allowed') is True,'old_route_group_dispatch_blocked')
+                            rows=[row for row in snapshot['requests'].values()
+                                  if row.get('intent',{}).get('stage_sha256')==digest(self.request)]
+                        need(len(rows)<self.max_requests and all(row['status']=='settled' for row in rows),
+                             'old_route_Case_unresolved_or_request_limit')
+                        need(sum(row['usage']['total_tokens'] for row in rows)+bound+output <= self.max_tokens,
+                             'old_route_Case_token_limit')
+                        need(not any(row['intent']['payload_sha256']==sha256(wire).hexdigest() for row in rows),
+                             'old_route_request_replay')
+                        now, maximum, _ = self._time(account)
+                        identity=request_identity(self.period_id,digest(self.request),len(rows)+1)
+                        intent=dict(id=identity,period_id=self.period_id,scope='runner200',status='reserved',
+                            stage_sha256=digest(self.request),request_key=len(rows)+1,payload_sha256=sha256(wire).hexdigest(),
+                            input_token_upper_bound=bound,output_token_limit=output,reservation_cny=RESERVE,cost_cny=None)
+                        need(cash_wait_start is None or self._monotonic()-cash_wait_start<120,'old_route_cash_wait_exhausted')
+                        if compact:
+                            row=authority.prepare_send(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
+                        else:
+                            authority.reserve(self.group_ref,self.claim_ref,self.request,intent,account,maximum)
+                            reserved=authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity]
+                            need(reserved['status']=='reserved' and reserved['intent']==intent,'old_route_reservation_not_durable')
+                            self._time(account)
+                            authority.mark_sending(self.group_ref,self.claim_ref,identity)
+                            row=deepcopy(authority.snapshot(self.group_ref,self.claim_ref)['requests'][identity])
+                        need(row['status']=='sending' and row['intent']==intent and isinstance(row.get('sent_at'),str),
+                             'old_route_send_marker_not_durable')
+                        self._time(account,row)
+                        # Draft only: a failed lease exit cannot create a send capability.
+                        draft=dict(schema='buildbench-old-route-send-ticket-v1',group=deepcopy(self.group_ref),
+                            claim=deepcopy(self.claim_ref),request=deepcopy(self.request),native_row=row,
+                            account=deepcopy(account),source=deepcopy(self._source),issuer_pid=self._issuer_pid,
+                            agent_sha256=sha256(agent).hexdigest(),upstream_sha256=sha256(wire).hexdigest())
+                    funded=True  # A successful lease exit, before any further cutoff can fail.
+                    need(cash_wait_start is None or self._monotonic()-cash_wait_start<120,'old_route_cash_wait_exhausted')
+                    break
+                except Exception as waiting:
+                    metadata=waiting.as_dict() if callable(getattr(waiting,'as_dict',None)) else {}
+                    if not (getattr(waiting,'code',None)=='old_route_cash_reservations_wait'
+                            and metadata.get('retryable') is True and metadata.get('wait_scope')=='cash_commitments'
+                            and not funded and not entered):raise
+                    if cash_wait_start is None:cash_wait_start=self._monotonic()
+                    need(identity is not None and not any((directory/name).exists() for name in
+                        ('send-ticket.json','transport-entry.json','response-receipt.json')),'old_route_cash_wait_has_dispatch_evidence')
+                    with self._lease(drain=True) as observer:
+                        history=observer.request_history(self.group_ref,self.claim_ref,self.request)
+                        need(identity not in history,'old_route_cash_wait_identity_already_written')
+                    now_mono=self._monotonic()
+                    remaining=self._remaining()
+                    delay=min(2.,120-(now_mono-cash_wait_start),remaining)
+                    need(delay>0,'old_route_cash_wait_exhausted')
+                    cash_wait_attempts+=1
+                    self._write(directory/('cash-wait-%04d.json'%cash_wait_attempts),dict(
+                        schema='buildbench-old-route-cash-wait-v1',intent_id=identity,request_sha256=digest(self.request),
+                        elapsed_seconds=now_mono-cash_wait_start,delay_seconds=delay,diagnostic=metadata,
+                        model_transport_entered=False,Native_identity_absent=True))
+                    time.sleep(delay)  # No Native lease or funded request is held here.
+                    need(self._monotonic()-cash_wait_start<120,'old_route_cash_wait_exhausted')
+                    self._time();phase='account_GET';account=self._account(key);phase='reservation'
             funded=True  # Original lease exited successfully; no second observe lease.
             phase='ticket_evidence'
             ticket=deepcopy(draft); ticket_sha=digest(ticket)
@@ -324,6 +356,7 @@ class OldRouteGateway:
                  account_identity(fixed_key)==self.account_identity_sha256 and self.model==fixed_account['model'],
                  'old_route_send_ticket_changed')
             _,timeout,_=self._time(fixed_account,row)  # After ALL evidence/source I/O.
+            need(cash_wait_start is None or self._monotonic()-cash_wait_start<120,'old_route_cash_wait_exhausted')
             phase='transport';entered=True
             response=self._legacy.ChatProxy._real_send(self,fixed_mapped,fixed_key,timeout)
             response=self._legacy.ChatProxy._normalize_response(response)
