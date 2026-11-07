@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:buildbench:website-coverage:1",
+  "oneOf": [
+    {"$ref": "#/$defs/entry"},
+    {"$ref": "#/$defs/sidecar"},
+    {"$ref": "#/$defs/contract"}
+  ],
+  "$defs": {
+    "kind": {"enum": ["modified_candidate", "no_change_source_validation", "abnormal_original_control"]},
+    "ref": {
+      "type": "object",
+      "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["schema", "kind", "archive_identity", "case_id", "experiment_id", "task_id", "round", "request_sha256", "original_sha256", "provenance", "evidence_status", "net_modified", "repair_success", "agent_delivery", "website_status", "execution_fact"],
+      "properties": {
+        "schema": {"const": "buildbench-website-coverage-entry-v1"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "archive_identity": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "case_id": {"type": "string", "minLength": 1},
+        "experiment_id": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
+        "round": {"const": 1},
+        "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "original_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "provenance": {"type": "object"},
+        "evidence_status": {"enum": ["complete", "pending_evidence"]},
+        "net_modified": {"type": "boolean"},
+        "agent_delivery": {"type": "boolean"},
+        "repair_success": {"const": false},
+        "website_status": {"const": "not_submitted"},
+        "execution_fact": {"type": "object"},
+        "delivery": {"type": "object"}
+      },
+      "allOf": [{
+        "if": {"properties": {"kind": {"const": "modified_candidate"}}},
+        "then": {"properties": {"net_modified": {"const": true}, "agent_delivery": {"const": true}}},
+        "else": {"properties": {"net_modified": {"const": false}, "agent_delivery": {"const": false}}}
+      }]
+    },
+    "sidecar": {
+      "type": "object",
+      "required": ["schema", "identity", "bundle", "entries", "archive_refs", "contract", "decisions", "production", "repair_success", "website_status"],
+      "properties": {
+        "schema": {"const": "buildbench-website-coverage-sidecar-v1"},
+        "bundle": {"$ref": "#/$defs/ref"},
+        "entries": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}},
+        "archive_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}},
+        "contract": {"$ref": "#/$defs/ref"},
+        "production": {"type": "boolean"},
+        "repair_success": {"const": false},
+        "website_status": {"const": "not_submitted"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "required": ["schema", "version", "authority", "suite_id", "entry_kinds"],
+      "properties": {
+        "schema": {"const": "buildbench-website-coverage-contract-v1"},
+        "version": {"type": "string", "minLength": 1},
+        "authority": {"enum": ["official_platform_contract", "offline_test_fixture"]},
+        "suite_id": {"type": "string", "minLength": 1},
+        "entry_kinds": {
+          "type": "object",
+          "properties": {
+            "modified_candidate": {"enum": ["allowed", "pending_platform_clarification", "unsupported"]},
+            "no_change_source_validation": {"enum": ["allowed", "pending_platform_clarification", "unsupported"]},
+            "abnormal_original_control": {"enum": ["allowed", "pending_platform_clarification", "unsupported"]}
+          }
+        }
+      }
+    }
+  }
+}
