@@ -16,6 +16,16 @@ from . import platform_rounds as platform
 MODE = 'validation_rounds'
 
 
+class AgentAdmissionRefused(ValueError):
+    """Preserve a structured prelaunch denial for the outer shared scheduler."""
+    def __init__(self, grant):
+        self.grant = copy.deepcopy(grant)
+        super().__init__(grant.get('reason', 'driver_budget_or_runtime_admission_refused'))
+
+    def as_dict(self):
+        return copy.deepcopy(self.grant)
+
+
 def need(ok, reason):
     if not ok:
         raise ValueError('validation_rounds_'+reason)
@@ -287,7 +297,9 @@ wrap this Runtime as its admitted Agent/local backend.
         self._production_admission(operation,request)
         if operation=='agent':
             grant=self.backend.admit_agent(self.config,request['case_id'])
-            need(isinstance(grant,dict) and grant.get('allowed') is True,'driver_budget_or_runtime_admission_refused')
+            need(isinstance(grant,dict) and type(grant.get('allowed')) is bool,'driver_admission_result')
+            if not grant['allowed']:
+                raise AgentAdmissionRefused(grant)
 
     def perform_agent(self,request,directory):
         validate_agent_request(request);self._start_gate('agent',request)

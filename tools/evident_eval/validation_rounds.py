@@ -20,6 +20,7 @@ from . import case_catalog as c, case_batch as b
 from .source import save
 from .vm_authority import host_lock, _money
 from .validation_feedback import normalize_feedback, validate_feedback
+from .shared_admission import SharedAdmissionPause
 
 SCHEMA='buildbench-validation-rounds-config-v1'
 PUBLIC200_PROFILE='public200_three_rounds_v1'
@@ -285,6 +286,7 @@ class RoundBatch:
         if intent.exists():
             c.need(c.read(intent)==request,'stage_intent_changed')
             try:observed=getattr(runtime,'observe_'+operation)(request,directory)
+            except SharedAdmissionPause:raise
             except ValueError:raise
             except Exception as error:observed=dict(state='unknown',reason=str(error))
             if observed.get('state')!='completed':return None
@@ -292,6 +294,7 @@ class RoundBatch:
         else:
             b.once(intent,request)
             try:result=getattr(runtime,'perform_'+operation)(request,directory)
+            except SharedAdmissionPause:raise
             except ValueError:raise
             except Exception:return None  # The saved intent must only be observed.
         if result.get('state')!='completed':return None

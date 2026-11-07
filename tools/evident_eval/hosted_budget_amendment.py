@@ -68,6 +68,32 @@ class BudgetAmendment:
             c.check_ref(modules[str(actual)],roots)
         for source in (self.native_writer,self.effective_gateway):
             c.need(c.check_ref(source,roots).suffix=='.py','incremental_cap_amendment_reviewed_python_required')
+        self.gateway_recovery_refs = []
+        if 'gateway_recovery' in authorization:
+            recovery_ref = deepcopy(authorization['gateway_recovery'])
+            recovery_path = c.check_ref(recovery_ref,roots)
+            recovery = c.read(recovery_path)
+            c.need(ref(recovery_path)==recovery_ref,'gateway_connectivity_repair_changed_while_reading')
+            runner_module = ref(Path(__file__).resolve())
+            frozen_ref = ref(frozen)
+            expected_recovery = dict(schema='buildbench-gateway-connectivity-repair-v1',
+                scope='balance_read_only_retry_same_authority', original_gateway=self.effective_gateway,
+                native_writer=self.native_writer, budget_amendment=self.reference,
+                freeze_sha256=frozen_ref['sha256'], config_sha256=c.digest(config),
+                model=config['model'], agent_zip_sha256=config['agent']['zip']['sha256'],
+                runner_module=runner_module)
+            c.need(isinstance(recovery,dict) and recovery.get('explicit_human_authorization') is True
+                   and all(recovery.get(key)==value for key,value in expected_recovery.items()),
+                   'gateway_connectivity_repair_scope_changed')
+            replacement = deepcopy(recovery.get('replacement_gateway'))
+            c.need(c.check_ref(replacement,roots).suffix=='.py',
+                   'gateway_connectivity_repair_reviewed_python_required')
+            self.gateway_recovery_refs = [recovery_ref,frozen_ref,runner_module,
+                deepcopy(recovery.get('authorization_evidence')),deepcopy(recovery.get('code_review')),
+                deepcopy(self.effective_gateway),deepcopy(self.native_writer),replacement]
+            for source in self.gateway_recovery_refs:
+                c.check_ref(source,roots)
+            self.effective_gateway = replacement
         self.config_sha256 = c.digest(config)
         self.aggregate_limit = _money('200')
         self.runner_limit = _money(config['budget']['limit_cny'])+_money('80')
@@ -75,6 +101,8 @@ class BudgetAmendment:
     def check_snapshot(self, snapshot):
         c.check_ref(self.reference,self.roots)
         c.check_ref(self.review_ref,self.roots)
+        for source in self.gateway_recovery_refs:
+            c.check_ref(source,self.roots)
         c.need(snapshot.get('effective_combined_cap_cny')=='200'
                and snapshot.get('budget_cap_amendment')==self.reference,
                'incremental_native_cap_amendment_not_active')
