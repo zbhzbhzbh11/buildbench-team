@@ -57,6 +57,7 @@ class Native(old.Budget):
         if entry['status']!='active' or entry['stage_request']!=stage_request or entry['claim']['worker']['pid']!=self.worker:
             raise ValueError('parallel_claim_not_owned')
         return deepcopy(entry['claim'])
+    def process_identity(self):return dict(pid=self.worker,proc_start_ticks=1,boot_id='boot')
     def snapshot(self):
         assert self.held
         active=[];unowned=[];unknown=[]
@@ -150,7 +151,7 @@ class Gate(old.Gate):
             intent=dict(id=identity,period_id='period',scope='runner200',status='reserved',stage_sha256=g.digest(request),
                 request_key=key,payload_sha256=payload_sha,input_token_upper_bound=input_token_upper_bound,
                 output_token_limit=output_token_limit,reservation_cny=str(g.RESERVE),cost_cny=None)
-            tx.reserve(intent);tx.mark_sending(identity)
+            tx.reserve(intent);tx.mark_sending(identity);tx.snapshot()
         # The tested contract is explicit: POST happens after the native lease exits.
         return send_once()
 
@@ -448,6 +449,228 @@ class ParallelGatewayTests(unittest.TestCase):
                 with obj._lease(observe=True):self.fail('refused lease entered')
             self.assertEqual(calls,[1]);self.assertEqual(sleeps,[])
         self.assertEqual(self.s.post_calls,[])
+
+    def test_durable_send_does_not_reacquire_observe_lease_before_one_post(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch;native=obj._budget.lease;blocked=[]
+        @contextmanager
+        def no_post_marker_observe(*args,**kwargs):
+            if kwargs.get('observe_only'):
+                blocked.append(1);raise ValueError('budget lease held by another writer')
+            with native(*args,**kwargs):yield
+        clock=[0.0];obj._native_lease_clock=lambda:clock[0];obj._native_lease_sleep=lambda sec:clock.__setitem__(0,clock[0]+sec)
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():
+                obj._budget.lease=no_post_marker_observe
+                try:return send_once()
+                finally:obj._budget.lease=native
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        self.assertEqual(obj.handle_request(self.payload).status,200)
+        self.assertEqual(blocked,[]);self.assertEqual(len(self.s.post_calls),1)
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        self.assertTrue((directory/'send-ticket-v1.json').is_file())
+        self.assertTrue((directory/'transport-entry-v1.json').is_file())
+
+    def test_send_ticket_tamper_is_diagnosed_before_transport_and_keeps_full_hold(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():tx._send_ticket['payload_sha256']='0'*64;return send_once()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        with self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIsNotNone(caught.exception.__cause__)
+        self.assertEqual(self.s.post_calls,[]);self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        records=[json.loads(p.read_bytes()) for p in directory.glob('send-failure-v1-*.json')]
+        self.assertTrue(records);self.assertEqual(records[0]['phase'],'ticket_validation')
+        self.assertIn('send_ticket',records[0]['exception']['message'])
+        self.assertFalse((directory/'transport-entry-v1.json').exists())
+
+    def test_transport_error_keeps_original_cause_and_redacted_stage_diagnostic(self):
+        self.start();obj=self.objects[0]
+        self.s.post_hook=lambda owner:(_ for _ in ()).throw(TimeoutError('fixture-key upstream timeout'))
+        with self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIsInstance(caught.exception.original_error,TimeoutError)
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        records=[json.loads(p.read_bytes()) for p in directory.glob('send-failure-v1-*.json')]
+        self.assertTrue(records);self.assertEqual(records[0]['phase'],'transport')
+        self.assertEqual(records[0]['exception']['type'],'TimeoutError')
+        self.assertTrue(records[0]['exception']['traceback']);self.assertNotIn('fixture-key',json.dumps(records))
+        self.assertEqual(len(self.s.post_calls),1);self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
+
+    def test_final_gate_rejection_never_issues_a_consumable_ticket(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch;captured=[]
+        def reject(request,key,payload_sha,tx,send_once,**kwargs):
+            captured.append(tx);snapshot=tx.snapshot
+            def final():
+                value=snapshot()
+                if tx._send_ticket_draft is not None:raise ValueError('incremental_send_intent_not_durable')
+                return value
+            tx.snapshot=final
+            return original(request,key,payload_sha,tx,send_once,**kwargs)
+        obj.request_gate.dispatch=reject
+        with self.assertRaisesRegex(ValueError,'incremental_send_intent_not_durable'):obj.handle_request(self.payload)
+        self.assertIsNone(captured[0]._send_ticket)
+        with self.assertRaises(g.DispatchUncertain):captured[0].send()
+        self.assertEqual(self.s.post_calls,[])
+
+    def test_successful_native_exit_is_required_before_ticket_issuance(self):
+        self.start();obj=self.objects[0];lease=obj._budget.lease;original=obj.request_gate.dispatch;captured=[]
+        @contextmanager
+        def fail_exit(*args,**kwargs):
+            with lease(*args,**kwargs):yield
+            if not kwargs.get('drain_only') and not kwargs.get('observe_only') and any(r['status']=='sending' for r in self.s.rows.values()):
+                raise ValueError('runner_native_exit_failed')
+        obj._budget.lease=fail_exit
+        def capture(*args,**kwargs):captured.append(args[3]);return original(*args,**kwargs)
+        obj.request_gate.dispatch=capture
+        with self.assertRaisesRegex(ValueError,'runner_native_exit_failed'):obj.handle_request(self.payload)
+        self.assertIsNone(captured[0]._send_ticket);self.assertEqual(self.s.post_calls,[])
+        self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
+
+    def test_forged_source_reference_rejected_even_with_recomputed_ticket_hash(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():
+                tx._send_ticket['gateway_source']['sha256']='0'*64
+                tx._send_ticket_sha256=g.digest(tx._send_ticket)
+                return send_once()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        with self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIn('source_changed',str(caught.exception.original_error));self.assertEqual(self.s.post_calls,[])
+
+    def test_original_account_age_is_not_reset_and_failed_ticket_cannot_retry(self):
+        obj=self.objects[0];now=[obj.request_gate._clock_gate()];obj._clock=lambda:now[0];obj.request_gate._clock_gate=lambda:now[0]
+        self.start();original=obj.request_gate.dispatch;captured=[]
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            now[0]+=timedelta(seconds=57);captured.append(tx)
+            def boundary():now[0]+=timedelta(seconds=4);return send_once()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        with self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIn('observation_expired',str(caught.exception.original_error))
+        now[0]-=timedelta(seconds=61)
+        with self.assertRaisesRegex(ValueError,'already_consumed'):captured[0].send()
+        self.assertEqual(self.s.post_calls,[]);self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
+
+    def test_mapped_payload_changes_are_rejected(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():tx.mapped={**tx.mapped,'max_tokens':1};return send_once()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        with self.assertRaises(g.DispatchUncertain):obj.handle_request(self.payload)
+        self.assertEqual(self.s.post_calls,[])
+
+    def test_concurrent_ticket_send_is_one_shot_and_default_trace_has_no_secret(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch;captured=[];errors=[]
+        def wrapped(*args,**kwargs):captured.append(args[3]);return original(*args,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        def concurrent(owner):
+            def second():
+                try:captured[0].send()
+                except Exception as error:errors.append(error)
+            thread=threading.Thread(target=second);thread.start();thread.join(2)
+        self.s.post_hook=concurrent
+        self.assertEqual(obj.handle_request(self.payload).status,200)
+        self.assertEqual(len(self.s.post_calls),1);self.assertEqual(len(errors),1)
+        self.assertIn('already_consumed',str(errors[0]))
+
+    def test_ticket_persistence_error_is_redacted_and_never_enters_transport(self):
+        import traceback as tb
+        self.start();obj=self.objects[0];write=g._private_write
+        def broken(path,raw):
+            if path.name=='send-ticket-v1.json':raise OSError('Authorization: secret-fixture-private fixture-key')
+            return write(path,raw)
+        with patch.object(g,'_private_write',side_effect=broken):
+            try:obj.handle_request(self.payload)
+            except g.DispatchUncertain as error:
+                self.assertIsInstance(error.original_error,OSError)
+                formatted=tb.format_exc();self.assertNotIn('secret-fixture-private',formatted);self.assertNotIn('fixture-key',formatted)
+            else:self.fail('ticket write failure accepted')
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        self.assertEqual(self.s.post_calls,[]);self.assertFalse((directory/'transport-entry-v1.json').exists())
+        diagnostics=[p.read_text() for p in directory.glob('send-failure-v1-*.json')]
+        self.assertTrue(diagnostics);self.assertNotIn('secret-fixture-private',''.join(diagnostics))
+
+    def test_send_ticket_cannot_be_used_by_a_forked_or_different_issuer(self):
+        self.start();obj=self.objects[0];original=obj.request_gate.dispatch;pid=g.os.getpid()
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():
+                with patch.object(g.os,'getpid',return_value=pid+1):return send_once()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        obj.request_gate.dispatch=wrapped
+        with self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIn('issuer_changed',str(caught.exception.original_error));self.assertEqual(self.s.post_calls,[])
+
+    def test_slow_transport_boundary_write_rechecks_original_account_ttl_before_post(self):
+        obj=self.objects[0];now=[obj.request_gate._clock_gate()];obj._clock=lambda:now[0];obj.request_gate._clock_gate=lambda:now[0]
+        self.start();dispatch=obj.request_gate.dispatch;write=g._private_write
+        def aged(*args,**kwargs):now[0]+=timedelta(seconds=57);return dispatch(*args,**kwargs)
+        obj.request_gate.dispatch=aged
+        def slow(path,raw):
+            write(path,raw)
+            if path.name=='transport-entry-v1.json':now[0]+=timedelta(seconds=4)
+        with patch.object(g,'_private_write',side_effect=slow),self.assertRaises(g.DispatchUncertain):obj.handle_request(self.payload)
+        self.assertEqual(self.s.post_calls,[]);self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
+
+    def test_safe_looking_credential_is_redacted_even_from_safe_error_code(self):
+        key='runner_secret_fixture';obj=self.objects[0];obj._credential_loader=lambda:key
+        obj.request_gate.period['account_identity_sha256']=g.account_identity(key)
+        self.start()
+        class CredentialError(ValueError):code=key
+        self.s.post_hook=lambda owner:(_ for _ in ()).throw(CredentialError(key))
+        with self.assertRaises(g.DispatchUncertain):obj.handle_request(self.payload)
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        self.assertNotIn(key,''.join(p.read_text() for p in directory.glob('send-failure-v1-*.json')))
+        self.assertNotIn(key,json.dumps(obj.last_send_failure))
+
+    def test_boundary_mutation_of_mapped_or_key_never_changes_bound_transport(self):
+        self.start();obj=self.objects[0];dispatch=obj.request_gate.dispatch;write=g._private_write;captured=[]
+        def capture(*args,**kwargs):captured.append(args[3]);return dispatch(*args,**kwargs)
+        obj.request_gate.dispatch=capture
+        def mutate(path,raw):
+            write(path,raw)
+            if path.name=='transport-entry-v1.json':
+                captured[0].mapped={**captured[0].mapped,'max_tokens':1};captured[0]._key='another-account-key'
+        with patch.object(g,'_private_write',side_effect=mutate),self.assertRaises(g.DispatchUncertain):obj.handle_request(self.payload)
+        self.assertEqual(self.s.post_calls,[])
+
+    def test_original_bound_key_is_redacted_after_transport_mutates_key(self):
+        self.start();obj=self.objects[0];dispatch=obj.request_gate.dispatch;captured=[]
+        def capture(*args,**kwargs):captured.append(args[3]);return dispatch(*args,**kwargs)
+        obj.request_gate.dispatch=capture
+        def reflect(owner,payload,key,timeout):
+            captured[0]._key='changed-after-entry'
+            return SimpleNamespace(status=500,body=('fixture-key runner_body').encode(),headers={})
+        obj._legacy.ChatProxy._real_send=reflect
+        with self.assertRaises(g.DispatchUncertain):obj.handle_request(self.payload)
+        directory=obj._stage_directory/next(iter(self.s.rows))
+        self.assertNotIn('fixture-key',(directory/'upstream-response.raw').read_text())
+        self.assertNotIn('fixture-key',json.dumps(obj.last_send_failure))
+
+    def test_shared_unknown_before_transaction_has_safe_handler_phase_diagnostic(self):
+        self.start();a,b=self.objects
+        self.s.post_hook=lambda owner:(_ for _ in ()).throw(TimeoutError('unconfirmed response'))
+        with self.assertRaises(g.DispatchUncertain):a.handle_request(self.payload)
+        with self.assertRaisesRegex(ValueError,'parallel_unknown_or_unowned_blocks'):b.handle_request(self.payload)
+        record=b.last_send_failure
+        self.assertEqual(record['status'],'failed');self.assertEqual(record['phase'],'handler_admission')
+        self.assertEqual(record['exception']['code'],'parallel_unknown_or_unowned_blocks')
+        self.assertFalse(record['entered_transport']);self.assertIsNone(record['intent_id'])
+        self.assertTrue(Path(record['diagnostic_ref']['path']).is_file());self.assertEqual(len(self.s.post_calls),1)
+
+    def test_diagnostic_write_failure_never_masks_original_transport_failure(self):
+        self.start();obj=self.objects[0];write=g._private_write
+        self.s.post_hook=lambda owner:(_ for _ in ()).throw(TimeoutError('unconfirmed response'))
+        def broken(path,raw):
+            if path.name.startswith('send-failure-v1-'):raise OSError('inert diagnostic failure')
+            return write(path,raw)
+        with patch.object(g,'_private_write',side_effect=broken),self.assertRaises(g.DispatchUncertain) as caught:obj.handle_request(self.payload)
+        self.assertIsInstance(caught.exception.original_error,TimeoutError)
+        self.assertTrue(obj.last_send_failure['diagnostic_write_failed']);self.assertEqual(len(self.s.post_calls),1)
+        self.assertEqual([r['status'] for r in self.s.rows.values()],['unknown'])
 
     def probe_gateway(self,*,worker=None,policy=True):
         budget=Native(self.s,self.s.scheduler['pid'] if worker is None else worker)

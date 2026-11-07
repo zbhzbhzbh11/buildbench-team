@@ -50,6 +50,48 @@ def _bootstrap(job):
     return c,b,rounds
 
 
+def _execution_diagnosis(request,task,result,authority,c,b):
+    """Independent facts and diagnosis; leave the producer's raw result intact."""
+    account=copy.deepcopy(getattr(authority,'last_account_admission',None))
+    send=copy.deepcopy(getattr(authority,'last_send_failure',None))
+    if not (isinstance(send,dict) and send.get('schema')=='buildbench-runner-send-failure-v1'
+            and send.get('status')=='failed'):send=None
+    actual=False if result.get('actual_Agent_executed') is False else None
+    evidence=[];uncertainties=[];identity_error=False
+    folder=Path(task)/'workspace/output'
+    intent=folder/'process-intent.json';start=folder/'process-start-v2.json';exited=folder/'process-exit.json'
+    identity=dict(task_id=request['task_id'],request_sha256=c.digest(request))
+    try:
+        if intent.exists():
+            entered=c.read(c.plain(intent));evidence.append(b.ref(intent))
+            if entered!=identity:
+                identity_error=True;uncertainties.append('process_evidence_identity_mismatch');actual=None
+            elif start.is_file() and exited.is_file():
+                started=c.read(c.plain(start));ended=c.read(c.plain(exited))
+                evidence.extend((b.ref(start),b.ref(exited)))
+                valid=(started.get('schema')=='buildbench-hosted-process-start-v2'
+                    and all(started.get(key)==value and ended.get(key)==value for key,value in identity.items())
+                    and type(started.get('pid')) is int and started['pid']>0
+                    and type(started.get('proc_start_ticks')) is int and started['proc_start_ticks']>0
+                    and bool(started.get('boot_id')) and type(ended.get('exit_code')) is int
+                    and type(ended.get('timed_out')) is bool)
+                if not valid:
+                    identity_error=True;uncertainties.append('process_evidence_identity_mismatch');actual=None
+                elif result.get('actual_Agent_executed') is False:
+                    identity_error=True;uncertainties.append('raw_execution_flag_conflicts_with_process_evidence');actual=None
+                else:actual=True
+        if actual is None:uncertainties.append('Agent_execution_not_independently_verified')
+    except (OSError,ValueError,KeyError,TypeError):
+        actual=None;uncertainties.append('process_evidence_unreadable')
+    category=('runner_blocked' if identity_error or account is not None or send is not None else
+              'undetermined' if result.get('state')=='unknown' else 'execution_recorded')
+    return dict(actual_Agent_executed=actual,category=category,process_evidence=evidence,
+        uncertainties=uncertainties,gateway_account_admission=account,gateway_send_failure=send,
+        trusted_source_feedback=False,repair_success=None,build_result='not_run',
+        suggested_action='preserve_pending_request_and_reconcile_no_replay' if category in ('runner_blocked','undetermined')
+            else 'preserve_original_execution_result')
+
+
 def run_worker(job):
     _need(os.name=='posix' and os.uname().sysname=='Linux' and job.get('simulation') is False,
           'production_worker_requires_explicit_Linux_production_job')
@@ -73,14 +115,12 @@ def run_worker(job):
     from tools.evident_eval.parallel_hosted_executor import ParallelHostedExecutor
     driver.executor=ParallelHostedExecutor(batch.config,driver.executor.authority,simulation=False)
     result=runtime.perform_agent(request,task)
-    failure=driver.executor.authority.last_account_admission
+    facts=_execution_diagnosis(request,task,result,driver.executor.authority,c,b)
     diagnosis=dict(schema='buildbench-runner-execution-diagnosis-v1',case_id=request['case_id'],
         task_id=request['task_id'],request_sha256=c.digest(request),freeze_sha256=batch.sha,
         runtime_review=job['options']['runtime_review'],claim=job['claim_ref'],
         raw_delivery_status=result.get('delivery_status'),raw_execution_state=result.get('state'),
-        actual_Agent_executed=result.get('actual_Agent_executed'),
-        category='runner_blocked' if failure is not None else 'execution_recorded',
-        gateway_account_admission=failure,repair_success=None,build_result='not_run',
+        **facts,
         semantics='execution_and_diagnosis_only_no_score_or_automatic_Agent_replay')
     b.once(task/'runner-execution-diagnosis-v1.json',diagnosis)
     return result

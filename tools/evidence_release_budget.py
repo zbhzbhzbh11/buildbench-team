@@ -266,6 +266,20 @@ def _owns_global_flock(path):
     return False
 
 
+def _parallel_process_groups_finished(identities):
+    """Read process groups only; no signal or PID/TTL inference grants retirement."""
+    groups={identity['pid'] for identity in identities}
+    for path in Path('/proc').iterdir():
+        if not path.name.isdigit():continue
+        try:
+            if path.stat().st_uid!=os.geteuid():continue
+            fields=(path/'stat').read_text().rsplit(')',1)[1].split()
+            if fields[0] not in ('Z','X') and (int(fields[2]) in groups or int(fields[3]) in groups):return False
+        except FileNotFoundError:continue
+        except (OSError,ValueError,IndexError):return False
+    return True
+
+
 def write_state(path, state):
     temporary = None
     try:
@@ -326,7 +340,8 @@ def exclusive_update(method):
                     'budget drain lease cannot authorize new work')
             require(not self._reconcile_only or method.__name__ in
                     ('cancel_runner', 'recover_runner', 'mark_runner_unknown', 'amend_combined_cap',
-                     'isolate_runner_unknown', 'reconcile_parallel_owner', 'recover_parallel_sources'),
+                     'isolate_runner_unknown', 'reconcile_parallel_owner', 'recover_parallel_sources',
+                     'quarantine_parallel_unknown_case'),
                     'budget reconciliation lease cannot dispatch')
             return method(self, *args, **kwargs)
     return update
@@ -781,6 +796,9 @@ class ReleaseBudget:
         require(historical or checked_reference(policy['native_writer']) == Path(__file__).resolve(),
                 'parallel native writer changed')
         checked_reference(policy['native_writer'])
+        require((policy.get('execution_mode') is None and policy.get('max_active_cases') is None)
+                or (policy.get('execution_mode')=='serial' and type(policy.get('max_active_cases')) is int and policy['max_active_cases']==1),
+                'parallel serial execution profile invalid')
         for key in ('scheduler_module', 'gateway', 'code_review', 'authorization_evidence'):
             checked_reference(policy[key])
         predecessor = policy.get('predecessor_native_writer')
@@ -836,13 +854,16 @@ class ReleaseBudget:
         result={}
         common=('authority_id','period_id','authority_lock','successor_grant_sha256','native_authorization_sha256',
                 'effective_combined_cap_cny','budget_amendment','model','agent_zip_sha256','account_identity_sha256',
-                'collection','freeze_set','max_slots','agent_total_seconds','explicit_unknown_isolation_targets')
+                'collection','freeze_set','max_slots','agent_total_seconds')
         for reference in references:
             key=sha(encoded(reference))
             require(key not in result and reference!=self._parallel_authorization,'parallel historical source proof duplicated')
             old,_=self._parallel_policy(reference,state,historical=True)
             require(policy.get('agent_total_seconds')==old.get('agent_total_seconds')==1200
-                    and all(old.get(k)==policy.get(k) for k in common),
+                    and all(old.get(k)==policy.get(k) for k in common)
+                    and (1 if policy.get('execution_mode')=='serial' else 2)<=(1 if old.get('execution_mode')=='serial' else 2)
+                    and all(target in policy.get('explicit_unknown_isolation_targets',[])
+                            for target in old.get('explicit_unknown_isolation_targets',[])),
                     'parallel historical financial execution contract changed')
             result[key]=(reference,old)
         return result
@@ -865,26 +886,48 @@ class ReleaseBudget:
             _,receipt=read_json(checked_reference(reference))
             _,proof=read_json(checked_reference(receipt['recovery']))
             _,before=read_json(checked_reference(receipt['before_state']))
-            require(receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v1'
-                    and proof.get('schema')=='buildbench-parallel-source-recovery-v1'
+            unknown=receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v2'
+            excluded=('parallel_admission','runner_unknown_isolations') if unknown else ('parallel_admission',)
+            require((receipt.get('schema'),proof.get('schema')) in (
+                        ('buildbench-parallel-source-recovery-receipt-v1','buildbench-parallel-source-recovery-v1'),
+                        ('buildbench-parallel-source-recovery-receipt-v2','buildbench-parallel-unknown-case-recovery-v1'))
                     and receipt['before_state']['sha256']==proof.get('prior_state_sha256')
                     and receipt.get('old_authorization')==proof.get('old_authorization')
                     and receipt.get('new_authorization')==proof.get('new_authorization')
                     and receipt.get('old_registration')==before.get('parallel_admission')
                     and receipt['old_registration']['authorization']==receipt['old_authorization']
                     and receipt['old_registration'].get('source_history',[])==history[:ordinal]
-                    and sha(encoded({k:v for k,v in before.items() if k!='parallel_admission'}))==receipt.get('financial_state_sha256'),
+                    and sha(encoded({k:v for k,v in before.items() if k not in excluded}))==receipt.get('financial_state_sha256'),
                     'parallel source recovery history changed')
             self._registered_parallel_policy(receipt['old_authorization'],state)
             self._registered_parallel_policy(receipt['new_authorization'],state)
             oldclaims=receipt['old_registration']['claims']
             active={k:r for k,r in oldclaims.items() if r['status']=='active'}
-            require(set(receipt.get('retired_unstarted',{}))==set(active)
-                    and set(proof.get('retired_claims',{}))==set(active),'parallel retired claim set changed')
-            for key,row in active.items():
-                entry=receipt['retired_unstarted'][key]
-                require(entry.get('status')=='retired_unstarted' and entry.get('original')==row
-                        and entry.get('evidence')==proof['retired_claims'][key], 'parallel retired claim archive changed')
+            if unknown:
+                target=proof['target'];key=target['claim_id']
+                require(receipt.get('disposition')=='quarantined_unknown' and receipt.get('target')==target
+                        and set(active)==set(receipt.get('quarantined_unknown',{}))=={key},
+                        'parallel quarantined claim set changed')
+                entry=receipt['quarantined_unknown'][key];standard_ref=receipt['standard_isolation_receipt']
+                _,standard=read_json(checked_reference(standard_ref))
+                require(entry.get('status')=='quarantined_unknown' and entry.get('original')==active[key]
+                        and entry.get('recovery_authorization')==receipt['recovery']
+                        and entry.get('standard_isolation_receipt')==standard_ref
+                        and standard.get('schema')==ISOLATION_RECEIPT_SCHEMA
+                        and standard.get('authorization')==proof['isolation_authorization']
+                        and standard.get('before_state')==receipt['before_state']
+                        and standard.get('request_record_sha256')==sha(encoded(before['runner_intents'][target['intent_id']]))
+                        and state.get('runner_unknown_isolations',{}).get(target['intent_id'],{}).get('receipt')==standard_ref
+                        and receipt.get('previous_isolations_sha256')==sha(encoded(before.get('runner_unknown_isolations',{})))
+                        and all(state['runner_unknown_isolations'].get(k)==v for k,v in before.get('runner_unknown_isolations',{}).items()),
+                        'parallel quarantine isolation archive changed')
+            else:
+                require(set(receipt.get('retired_unstarted',{}))==set(active)
+                        and set(proof.get('retired_claims',{}))==set(active),'parallel retired claim set changed')
+                for key,row in active.items():
+                    entry=receipt['retired_unstarted'][key]
+                    require(entry.get('status')=='retired_unstarted' and entry.get('original')==row
+                            and entry.get('evidence')==proof['retired_claims'][key], 'parallel retired claim archive changed')
             for row in oldclaims.values():
                 _,claim=read_json(checked_reference(row['claim_ref']))
                 require(claim==row['claim'] and claim['request_sha256']==sha(encoded(row['stage_request'])),
@@ -924,7 +967,7 @@ class ReleaseBudget:
     def _parallel_registration(self, state, *, live=True):
         registration = state.get('parallel_admission')
         require(isinstance(registration,dict), 'parallel scheduler is not registered')
-        self._registered_parallel_policy(registration['authorization'], state)
+        registered_policy,_=self._registered_parallel_policy(registration['authorization'], state)
         scheduler = registration['scheduler']
         identity = {k:scheduler[k] for k in ('pid','proc_start_ticks','boot_id')}
         require(scheduler.get('scheduler_id') == sha(encoded(dict(
@@ -967,6 +1010,8 @@ class ReleaseBudget:
                     and claim['request_sha256'] not in requests, 'parallel duplicate stage registry')
             cases.add(claim['case_id']); tasks.add(claim['task_id']); requests.add(claim['request_sha256'])
             if row['status'] == 'active':
+                require(registered_policy.get('execution_mode')!='serial' or (claim['slot']==0 and not slots),
+                        'serial registration exceeds one active slot0')
                 require(claim['scheduler_id']==scheduler['scheduler_id'], 'parallel active claim belongs to prior owner')
                 worker = encoded(claim['worker'])
                 require(claim['slot'] not in slots and worker not in workers,
@@ -1046,7 +1091,9 @@ class ReleaseBudget:
         self._live_process({k:scheduler[k] for k in ('pid','proc_start_ticks','boot_id')}, current=True)
         require(scheduler_id == scheduler['scheduler_id'] and type(slot) is int and slot in (0,1),
                 'parallel scheduler or slot invalid')
-        _, sources = self._parallel_policy(registration['authorization'], state)
+        policy, sources = self._parallel_policy(registration['authorization'], state)
+        require(policy.get('execution_mode')!='serial' or (slot==0 and not any(r['status']=='active' for r in registration['claims'].values())),
+                'serial admission permits only one active case in slot0')
         self._parallel_stage(stage_request, sources)
         require(not any(old['claim']['case_id']==stage_request['case_id'] or old['claim']['task_id']==stage_request['task_id']
                         or old['claim']['request_sha256']==sha(encoded(stage_request))
@@ -1310,10 +1357,31 @@ class ReleaseBudget:
         if not row.get('parallel_claim'):
             return
         registration = self._parallel_registration(state,live=False)
-        claim = self._checked_parallel_claim(state,row['parallel_claim'],live=False)
         if self._reconcile_only:
             self._live_process({k:registration['scheduler'][k] for k in ('pid','proc_start_ticks','boot_id')},current=True)
+            active=any(r['status']=='active' and r['claim_ref']==row['parallel_claim'] for r in registration['claims'].values())
+            if not active:
+                for reference in registration.get('source_history',[]):
+                    _,receipt=read_json(checked_reference(reference))
+                    if receipt.get('schema')!='buildbench-parallel-source-recovery-receipt-v2':continue
+                    for entry in receipt['quarantined_unknown'].values():
+                        if entry['original']['claim_ref']!=row['parallel_claim']:continue
+                        identity=row.get('intent',{}).get('id');target=receipt['target']
+                        _,before=read_json(checked_reference(receipt['before_state']))
+                        original=before['runner_intents'].get(identity,{})
+                        mutable=('status','actual_cny','usage','response_sha256')
+                        require(identity==target['intent_id'] and original.get('status')=='unknown'
+                                and row.get('status') in ('unknown','settled')
+                                and (row==original if row['status']=='unknown' else
+                                     {k:v for k,v in row.items() if k not in mutable}=={k:v for k,v in original.items() if k not in mutable})
+                                and state.get('runner_unknown_isolations',{}).get(identity,{}).get('receipt')==receipt['standard_isolation_receipt'],
+                                'archived parallel reconciliation request changed')
+                        self._validated_runner_isolations(state)
+                        return  # Only ownership is admitted; recover_runner still verifies the real receipt and usage.
+                raise ReleaseBudgetBlocked('archived parallel request lacks formal unknown quarantine')
+            self._checked_parallel_claim(state,row['parallel_claim'],live=False)
         else:
+            claim = self._checked_parallel_claim(state,row['parallel_claim'],live=False)
             self._live_process(claim['worker'],current=True)
 
     @exclusive_update
@@ -1532,6 +1600,184 @@ class ReleaseBudget:
             write_state(self.state_path,state)
             return dict(state='recovered',recovery_authorization=deepcopy(recovery_ref),
                 new_authorization=deepcopy(proof['new_authorization']),receipt=receipt_ref,snapshot=self.snapshot())
+        except Exception:
+            self._parallel_authorization=previous
+            raise
+
+    def _parallel_unknown_evidence(self, proof, state, registration, sources, old_policy, new_policy):
+        target=proof['target'];keys=set(ISOLATION_TARGET)|{'claim_id','reservation_cny'}
+        require(isinstance(target,dict) and set(target)==keys and target['reservation_cny']==money(RESERVE_CNY),
+                'parallel unknown exact target invalid')
+        active={k:r for k,r in registration['claims'].items() if r['status']=='active'}
+        require(set(active)=={target['claim_id']},'parallel unknown requires exactly its active claim')
+        row=active[target['claim_id']];claim=row['claim'];request=row['stage_request']
+        self._parallel_stage(request,sources)
+        require(all(target[k]==claim[k] for k in ('case_id','task_id','freeze_sha256','request_sha256','claim_id'))
+                and proof['claim_ref']==row['claim_ref'],'parallel unknown claim identity changed')
+        _,saved=read_json(checked_reference(proof['claim_ref']));require(saved==claim,'parallel unknown original claim changed')
+        stage_rows={k:r for k,r in state['runner_intents'].items() if r.get('intent',{}).get('stage_sha256')==target['request_sha256']}
+        require(proof.get('model_intent_ids')==sorted(stage_rows)==[target['intent_id']],
+                'parallel unknown full request set changed')
+        native=stage_rows[target['intent_id']]
+        require(native.get('status')=='unknown' and native.get('reserve_cny')==money(RESERVE_CNY)
+                and native.get('parallel_claim')==row['claim_ref'] and isinstance(native.get('sent_at'),str),
+                'parallel unknown original full reservation changed')
+        config=sources[target['case_id']][1]
+        task=plain(config['hosted_rounds']['batch_root'])/'cases'/sha(encoded(target['case_id']))[:16]/'tasks'/target['task_id']
+        stage=self.root/'runner-stages'/target['task_id']
+        paths=dict(stage_request=task/'intent.json',process_intent=task/'workspace/output/process-intent.json',
+            process_start=task/'workspace/output/process-start-v2.json',process_exit=task/'workspace/output/process-exit.json',
+            process_cleanup=task/'workspace/output/process-cleanup-v1.json',agent_result=task/'workspace/output/agent-result.json',
+            stage=stage/'stage.json',closed_stage=stage/'closed.json',upstream_request=stage/target['intent_id']/'upstream-request.json')
+        bodies={}
+        for key,path in paths.items():
+            require(checked_reference(proof[key])==path,'parallel unknown original evidence path changed')
+            if key!='upstream_request':bodies[key]=read_json(path)[1]
+        require(bodies['stage_request']==request and proof['upstream_request']['sha256']==native['intent']['payload_sha256']
+                and not os.path.lexists(stage/target['intent_id']/'response-receipt.json'),
+                'parallel unknown request wire or settlement evidence changed')
+        _,job=read_json(checked_reference(proof['central_job']))
+        terminal=plain(job['terminal_result_path'])
+        require(job.get('request')==request and job.get('claim_ref')==row['claim_ref']
+                and job.get('case_id')==target['case_id'] and job.get('task_id')==target['task_id']
+                and job.get('worker')==claim['worker'] and job.get('scheduler')==registration['scheduler']
+                and job.get('authorization')==registration['authorization']
+                and terminal.name==target['task_id']+'.json'
+                and proof.get('expected_absent_paths')==[str(task/'hosted-result.json'),str(task/'receipt.json'),str(terminal)]
+                and all(not os.path.lexists(p) for p in proof['expected_absent_paths']),
+                'parallel unknown canonical absence or original job changed')
+        binding=dict(task_id=target['task_id'],request_sha256=target['request_sha256'])
+        entered=bodies['process_intent'];started=bodies['process_start'];exited=bodies['process_exit'];cleanup=bodies['process_cleanup']
+        require(entered==binding and all(all(body.get(k)==v for k,v in binding.items()) for body in (started,exited,cleanup))
+                and started.get('schema')=='buildbench-hosted-process-start-v2'
+                and started.get('agent_total_seconds')==1200 and started.get('agent_zip_sha256')==old_policy['agent_zip_sha256']
+                and type(started.get('pid')) is int and started['pid']>0 and started.get('pgid')==started['pid'] and started.get('sid')==started['pid']
+                and type(started.get('proc_start_ticks')) is int and started['proc_start_ticks']>0
+                and started.get('boot_id')==registration['scheduler']['boot_id']
+                and type(exited.get('exit_code')) is int and type(exited.get('timed_out')) is bool
+                and cleanup.get('state')=='closed' and isinstance(cleanup.get('signals'),list)
+                and bodies['agent_result'].get('status')=='failed' and bodies['agent_result'].get('modified_paths')==[],
+                'parallel unknown Agent terminal cleanup is not proved')
+        expected=dict(schema='evidence-release-runner-stage-v1',round=1,
+            successor_grant_sha256=state['handoff']['successor_authorization_sha256'],**binding,case_id=target['case_id'])
+        require(bodies['stage']==bodies['closed_stage']==expected,'parallel unknown gateway stage not closed')
+        identities=[registration['scheduler'],*[r['claim']['worker'] for r in registration['claims'].values()],started]
+        require(all(_process_finished(identity) for identity in identities) and _parallel_process_groups_finished(identities),
+                'parallel unknown related processes are not confirmed finished')
+        for directory in (self.root/'runner-stages').iterdir():
+            require(read_json(directory/'stage.json')[1]==read_json(directory/'closed.json')[1],
+                    'parallel unknown another gateway stage is open')
+        authorization=self._isolation_authorization(proof['isolation_authorization'],state)
+        require(all(authorization.get(k)==target[k] for k in ISOLATION_TARGET)
+                and authorization.get('prior_state_sha256')==proof['prior_state_sha256']
+                and authorization.get('effective_gateway')==new_policy['gateway']
+                and authorization.get('runner_review')==new_policy['code_review']
+                and authorization.get('authorization_evidence')==new_policy['authorization_evidence']
+                and all(authorization.get(k)==proof[k] for k in ('stage_request','process_intent','process_exit','stage','closed_stage')),
+                'parallel unknown standard isolation authorization changed')
+        return row,native,authorization
+
+    @exclusive_update
+    def quarantine_parallel_unknown_case(self, recovery_ref):
+        """Archive one finished unknown, retaining all money and never asserting completed delivery."""
+        require(self._reconcile_only,'parallel unknown quarantine requires reconciliation lease')
+        previous=self._parallel_authorization
+        try:
+            _,proof=read_json(checked_reference(recovery_ref))
+            require(proof.get('schema')=='buildbench-parallel-unknown-case-recovery-v1'
+                    and proof.get('scope')=='quarantine_finished_unknown_case_preserve_full_reservation'
+                    and proof.get('explicit_human_authorization') is True,'parallel unknown quarantine authorization invalid')
+            self._parallel_authorization=deepcopy(proof['new_authorization'])
+            raw,state=read_json(self.state_path);require(state==self._state(RUNNER_OWNER,allow_stop=True),'parallel unknown state changed')
+            new,_=self._parallel_policy(proof['new_authorization'],state)
+            old,sources=self._registered_parallel_policy(proof['old_authorization'],state)
+            target=proof['target'];new_scheduler=deepcopy(proof['new_scheduler'])
+            require(new_scheduler.get('scheduler_id')==sha(encoded(dict(authorization_sha256=proof['new_authorization']['sha256'],
+                    **{k:new_scheduler[k] for k in ('pid','proc_start_ticks','boot_id')})))
+                    and all(proof.get(k)==new[k] for k in ('native_writer','scheduler_module','gateway','code_review','authorization_evidence'))
+                    and aware(new['issued_at'])<=aware(proof.get('issued_at'))<=aware(self.clock()),
+                    'parallel unknown reviewed source identity changed')
+            grant={k:target[k] for k in ISOLATION_TARGET}
+            require({sha(encoded(t)) for t in new.get('explicit_unknown_isolation_targets',[])}==
+                    {sha(encoded(t)) for t in [*old.get('explicit_unknown_isolation_targets',[]),grant]},
+                    'parallel unknown grant is not the precise monotone addition')
+            _,collection=read_json(checked_reference(new['collection']))
+            _,cap=read_json(checked_reference(state['budget_cap_amendment']['authorization']))
+            writer_locks=[str(plain(read_json(checked_reference(r))[1]['config']['hosted_rounds']['batch_root'])/'writer.lock') for r in cap['freeze_set']]
+            require(len(writer_locks)==len(set(writer_locks))==3 and proof.get('writer_locks')==writer_locks
+                    and proof.get('global_lock')==collection.get('single_dispatcher_lock')
+                    and all(_owns_global_flock(p) for p in [proof['global_lock'],*writer_locks]),
+                    'parallel unknown quarantine requires all writer locks')
+            registration=self._parallel_registration(state,live=False)
+            for reference in registration.get('source_history',[]):
+                _,prior=read_json(checked_reference(reference))
+                if prior.get('recovery')==recovery_ref:
+                    require(prior.get('schema')=='buildbench-parallel-source-recovery-receipt-v2'
+                            and prior.get('target')==target,'parallel unknown formal receipt changed')
+                    return dict(state='already_recovered',recovery_authorization=deepcopy(recovery_ref),
+                        new_authorization=deepcopy(proof['new_authorization']),receipt=reference,snapshot=self.snapshot())
+            self._live_process({k:new_scheduler[k] for k in ('pid','proc_start_ticks','boot_id')},current=True)
+            require(registration['authorization']==proof['old_authorization'] and registration['scheduler']==proof.get('old_scheduler')
+                    and sha(raw)==proof.get('prior_state_sha256')
+                    and not any(r['status'] in ('reserved','sending') for r in state['runner_intents'].values()),
+                    'parallel unknown prior state or sending set changed')
+            original,native,authorization=self._parallel_unknown_evidence(proof,state,registration,sources,old,new)
+            require(target['intent_id'] not in state.get('runner_unknown_isolations',{}),'parallel unknown was already isolated differently')
+            self.snapshot()
+            folder=self.root/'parallel-unknown-recoveries'/recovery_ref['sha256'];folder.mkdir(parents=True,mode=0o700,exist_ok=True)
+            require(self._safe_owner(folder.lstat(),stat.S_ISDIR),'parallel unknown archive is not private')
+            iso_folder=self.root/'unknown-isolations'/target['intent_id']/proof['isolation_authorization']['sha256']
+            iso_folder.mkdir(parents=True,mode=0o700,exist_ok=True)
+            require(self._safe_owner(iso_folder.lstat(),stat.S_ISDIR),'parallel unknown isolation archive not private')
+            # The standard authorization is independent of the retrying owner's
+            # recovery approval. A pre-commit crash must not move its evidence.
+            before_path=iso_folder/'before-state.json'
+            if not before_path.exists():
+                with before_path.open('xb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+                before_path.chmod(0o600)
+            require(before_path.read_bytes()==raw,'parallel unknown before archive changed')
+            identity=('authority_id','period_id','authority_lock','successor_grant_sha256','reservation_cny',
+                'intent_id','case_id','task_id','freeze_sha256','request_sha256','prior_state_sha256',
+                'stage_request','process_intent','process_exit','stage','closed_stage')
+            standard=dict(schema=ISOLATION_RECEIPT_SCHEMA,authorization=proof['isolation_authorization'],
+                **{k:authorization[k] for k in identity},before_state=file_reference(before_path),
+                request_record_sha256=sha(encoded(native)),isolated_at=aware(self.clock()).isoformat())
+            iso_path=iso_folder/'receipt.json'
+            if iso_path.exists():
+                existing=read_json(iso_path)[1]
+                require({k:v for k,v in existing.items() if k!='isolated_at'}=={k:v for k,v in standard.items() if k!='isolated_at'},
+                        'parallel unknown standard receipt changed')
+                standard=existing
+            else:write_state(iso_path,standard)
+            iso_ref=file_reference(iso_path)
+            receipt=dict(schema='buildbench-parallel-source-recovery-receipt-v2',disposition='quarantined_unknown',
+                recovery=deepcopy(recovery_ref),old_authorization=proof['old_authorization'],new_authorization=proof['new_authorization'],
+                before_state=file_reference(before_path),old_registration=deepcopy(registration),target=deepcopy(target),
+                standard_isolation_receipt=iso_ref,quarantined_unknown={target['claim_id']:dict(status='quarantined_unknown',
+                    original=deepcopy(original),recovery_authorization=deepcopy(recovery_ref),standard_isolation_receipt=iso_ref)},
+                financial_state_sha256=sha(encoded({k:v for k,v in state.items() if k not in ('parallel_admission','runner_unknown_isolations')})),
+                previous_isolations_sha256=sha(encoded(state.get('runner_unknown_isolations',{}))))
+            receipt_path=folder/'receipt.json'
+            if receipt_path.exists():require(read_json(receipt_path)[1]==receipt,'parallel unknown formal receipt archive changed')
+            else:write_state(receipt_path,receipt)
+            receipt_ref=file_reference(receipt_path)
+            state.setdefault('runner_unknown_isolations',{})[target['intent_id']]={**standard,'receipt':iso_ref}
+            state['parallel_admission']=dict(authorization=proof['new_authorization'],scheduler=new_scheduler,claims={},
+                source_history=[*registration.get('source_history',[]),receipt_ref],source_recovery=receipt_ref)
+            if 'account_wait' in registration:
+                wait=deepcopy(registration['account_wait']);wait.setdefault('retired_probes',{}).update(wait.get('probes',{}))
+                wait['probes']={};wait['probe_owner']=None
+                if wait.get('status')=='probing':wait['status']='waiting'
+                state['parallel_admission']['account_wait']=wait
+            before=read_json(before_path)[1]
+            require({k:v for k,v in state.items() if k not in ('parallel_admission','runner_unknown_isolations')}==
+                    {k:v for k,v in before.items() if k not in ('parallel_admission','runner_unknown_isolations')}
+                    and all(state['runner_unknown_isolations'].get(k)==v for k,v in before.get('runner_unknown_isolations',{}).items())
+                    and set(state['runner_unknown_isolations'])==set(before.get('runner_unknown_isolations',{}))|{target['intent_id']},
+                    'parallel unknown quarantine changed funding or prior isolation metadata')
+            write_state(self.state_path,state)
+            return dict(state='recovered',recovery_authorization=deepcopy(recovery_ref),new_authorization=deepcopy(proof['new_authorization']),
+                receipt=receipt_ref,snapshot=self.snapshot())
         except Exception:
             self._parallel_authorization=previous
             raise

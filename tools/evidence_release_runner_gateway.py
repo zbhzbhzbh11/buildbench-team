@@ -18,6 +18,7 @@ import re
 import ssl
 from threading import Lock
 import time
+import traceback
 from types import ModuleType
 import sys
 
@@ -322,13 +323,38 @@ def _parallel_claim_body(reference,roots):
     return value
 
 
+def _safe_exception_evidence(error,redact,seen=None):
+    seen=set() if seen is None else seen
+    if id(error) in seen:return {'type':type(error).__name__,'cycle':True}
+    seen.add(id(error))
+    text=str(error);code=getattr(error,'code',None)
+    safe=lambda value:isinstance(value,str) and re.fullmatch(r'(?:runner|parallel|incremental|hosted|native)_[a-z0-9_]+',value) is not None
+    value=dict(type=type(error).__name__,module=type(error).__module__,
+        message=redact(text) if safe(text) else '[redacted arbitrary exception message]',
+        code=code if type(code) is int and 100<=code<=599 else redact(code) if safe(code) else redact(text) if safe(text) else None,
+        traceback=[dict(file=redact(frame.filename),line=frame.lineno,function=frame.name)
+                   for frame in traceback.extract_tb(error.__traceback__)],
+        suppress_context=bool(error.__suppress_context__))
+    if len(seen)<8:
+        if error.__cause__ is not None:value['cause']=_safe_exception_evidence(error.__cause__,redact,seen)
+        if error.__context__ is not None:value['context']=_safe_exception_evidence(error.__context__,redact,seen)
+    return value
+
+
 class _ParallelTransaction(_Transaction):
     """One short reservation transaction, one unlocked POST, one short settlement."""
     def __init__(self,gateway,request,agent_wire,upstream_wire,mapped,account,key):
         super().__init__(gateway,request,agent_wire,upstream_wire,mapped)
         self._account,self._key=deepcopy(account),key
+        self._redaction_key=key
         self.parallel_claim=deepcopy(gateway._parallel_claim)
         self._lease_context=None
+        self._send_ticket=None;self._send_ticket_sha256=None;self._send_called=False
+        self._send_ticket_draft=None;self._final_sending_snapshot=False;self._send_lock=Lock()
+        self._issuer_host_pid=os.getpid()
+        source=Path(__file__).resolve();raw=source.read_bytes()
+        self._ticket_source=dict(path=str(source),bytes=len(raw),sha256=sha(raw))
+        self._ticket_claim=_parallel_claim_body(self.parallel_claim,gateway.config['allowed_roots'])
 
     def __enter__(self):
         self._lease_context=self.gateway._lease()
@@ -344,11 +370,40 @@ class _ParallelTransaction(_Transaction):
             raise
 
     def __exit__(self,kind,error,traceback):
+        cleanup_error=None
         try:
-            if error is not None:self._cleanup_locked()
+            if error is not None:
+                try:self._cleanup_locked()
+                except Exception as secondary:cleanup_error=secondary
         finally:
             context=self._lease_context;self._lease_context=None
-            context.__exit__(kind,error,traceback)
+            try:context.__exit__(kind,error,traceback)
+            except BaseException as exit_error:
+                self._send_ticket=None;self._send_ticket_draft=None
+                self._record_send_failure(error or exit_error,'authority_exit',cleanup_error)
+                raise
+        if error is not None:
+            self._send_ticket_draft=None
+            self._record_send_failure(error,'authorization_transaction',cleanup_error)
+            return
+        try:
+            need(self._final_sending_snapshot and self._send_ticket_draft is not None,
+                 'parallel_send_ticket_final_snapshot_missing')
+        except Exception as issuance_error:
+            self._record_send_failure(issuance_error,'ticket_issuance');raise
+        # Issuance is after the original gate completed every final check and
+        # the native lease exited. Evidence is persisted later without its lock.
+        self._send_ticket=deepcopy(self._send_ticket_draft)
+        self._send_ticket_sha256=digest(self._send_ticket)
+        self._send_ticket_draft=None
+
+    def snapshot(self):
+        rows={};value=self.gateway._snapshot(capture_runner_rows=rows)
+        if self._send_ticket_draft is not None:
+            need(rows.get(self.intent['id'])==self._send_ticket_draft['native_row'],
+                 'parallel_send_ticket_final_native_row_changed')
+            self._final_sending_snapshot=True
+        return value
 
     def account(self):
         # The authenticated cash/timestamp are never fabricated or refreshed here.
@@ -382,6 +437,82 @@ class _ParallelTransaction(_Transaction):
             need(expiry.isoformat()==self._account['pricing_valid_until'] and g._clock_gate()<expiry,
                  'runner_renewed_tariff_expired_or_changed_before_send')
         g._budget.mark_runner_sending(identity,parallel_claim=self.parallel_claim)
+        # Read the complete durable native row inside the original transaction.
+        # The gate independently checks its final sending snapshot before exit.
+        row=deepcopy(g._budget.runner_records()[identity])
+        need(row.get('parallel_claim')==self.parallel_claim and row.get('intent')==self.intent
+             and row.get('status')=='sending' and isinstance(row.get('sent_at'),str)
+             and row.get('reserve_cny')==str(RESERVE)
+             and type(row.get('max_seconds')) in (int,float) and 0<row['max_seconds']<=600,
+             'parallel_send_ticket_native_marker_changed')
+        observation={key:deepcopy(self._account[key]) for key in ('source','currency','model',
+            'account_identity_sha256','observed_at','pricing_valid_until','rates_cny_per_m')}
+        self._send_ticket_draft=dict(schema='buildbench-runner-send-ticket-v1',intent_id=identity,
+            request_sha256=digest(self.request),payload_sha256=sha(self.upstream_wire),
+            parallel_claim=deepcopy(self.parallel_claim),claim_body=deepcopy(self._ticket_claim),
+            parallel_authorization=deepcopy(g._parallel_policy.reference),config_sha256=digest(g.config),
+            gateway_source=deepcopy(self._ticket_source),native_row=row,
+            account_sha256=digest(self._account),account_observation=observation,
+            agent_wire_sha256=sha(self.agent_wire),input_token_upper_bound=self.intent['input_token_upper_bound'],
+            output_token_limit=self.intent['output_token_limit'],issuer_host_pid=self._issuer_host_pid,
+            issuer_worker=deepcopy(self._ticket_claim['worker']))
+
+    def _validated_send_ticket(self):
+        g=self.gateway;ticket=self._send_ticket
+        need(isinstance(ticket,dict) and digest(ticket)==self._send_ticket_sha256,'parallel_send_ticket_changed')
+        source=Path(__file__).resolve();raw=source.read_bytes()
+        need(ticket['gateway_source']==self._ticket_source==dict(path=str(source),bytes=len(raw),sha256=sha(raw)),
+             'parallel_send_ticket_source_changed')
+        claim=_parallel_claim_body(self.parallel_claim,g.config['allowed_roots'])
+        native_module=sys.modules.get(type(g._budget).__module__)
+        identify=getattr(g._budget,'process_identity',None) or getattr(native_module,'process_identity',None)
+        need(callable(identify) and ticket['issuer_host_pid']==self._issuer_host_pid==os.getpid()
+             and ticket['issuer_worker']==claim['worker']==identify(), 'parallel_send_ticket_issuer_changed')
+        need(ticket['schema']=='buildbench-runner-send-ticket-v1' and ticket['intent_id']==self.intent['id']
+             and ticket['request_sha256']==digest(self.request)==self.intent['stage_sha256']
+             and ticket['payload_sha256']==sha(self.upstream_wire)==self.intent['payload_sha256']
+             and g._legacy._json_bytes(self.mapped)==self.upstream_wire
+             and ticket['agent_wire_sha256']==sha(self.agent_wire)
+             and ticket['input_token_upper_bound']==self.intent['input_token_upper_bound']==max(len(self.agent_wire),len(self.upstream_wire))+512
+             and ticket['output_token_limit']==self.intent['output_token_limit']==self.mapped['max_tokens']
+             and ticket['parallel_claim']==self.parallel_claim and ticket['claim_body']==claim
+             and claim['request_sha256']==digest(self.request) and claim['task_id']==self.request['task_id']
+             and ticket['parallel_authorization']==g._parallel_policy.reference
+             and ticket['config_sha256']==digest(g.config) and ticket['account_sha256']==digest(self._account)
+             and account_identity(self._key)==ticket['account_observation']['account_identity_sha256'],
+             'parallel_send_ticket_binding_changed')
+        row=ticket['native_row']
+        need(row.get('parallel_claim')==self.parallel_claim and row.get('intent')==self.intent
+             and row.get('status')=='sending' and isinstance(row.get('sent_at'),str),
+             'parallel_send_ticket_marker_changed')
+        return deepcopy(row)
+
+    def _exception_evidence(self,error):
+        redact=lambda value:self.gateway._redact(str(value).encode('utf-8',errors='replace'),self._redaction_key).decode('utf-8')
+        return _safe_exception_evidence(error,redact)
+
+    def _record_send_failure(self,error,phase,cleanup_error=None,response_status=None):
+        try:
+            if self.directory is None:return
+            g=self.gateway
+            record=dict(schema='buildbench-runner-send-failure-v1',status='failed',observed_at=g._clock().isoformat(),
+                intent_id=self.intent['id'],request_sha256=digest(self.request),payload_sha256=self.intent['payload_sha256'],
+                parallel_claim=deepcopy(self.parallel_claim),phase=phase,exception=self._exception_evidence(error),
+                response_http_status=response_status,send_ticket_sha256=self._send_ticket_sha256,
+                entered_transport=bool(getattr(self,'_entered_transport',False)),
+                delivery_and_billing='undetermined',automatic_model_retry=False)
+            if cleanup_error is not None:record['cleanup_error']=self._exception_evidence(cleanup_error)
+            g._last_send_failure=deepcopy(record)
+            try:
+                path=self.directory/('send-failure-v1-'+os.urandom(16).hex()+'.json');raw=encoded(record)+b'\n'
+                _private_write(path,raw)
+                g._last_send_failure['diagnostic_ref']=dict(path=str(path),bytes=len(raw),sha256=sha(raw))
+            except (OSError,ValueError):g._last_send_failure['diagnostic_write_failed']=True
+
+        except Exception:
+            self.gateway._last_send_failure=dict(schema='buildbench-runner-send-failure-v1',status='failed',phase=phase,
+                entered_transport=bool(getattr(self,'_entered_transport',False)),diagnostic_write_failed=True,
+                delivery_and_billing='undetermined',automatic_model_retry=False)
 
     def _cleanup_locked(self):
         if self.intent is None:return
@@ -389,31 +520,54 @@ class _ParallelTransaction(_Transaction):
         if row.get('status')=='reserved':g._budget.cancel_runner(key)
         elif row.get('status')=='sending':g._budget.mark_runner_unknown(key)
 
+    def _send_timeout(self,row,account):
+        g=self.gateway
+        # Pricing validation may read evidence. Take the final time afterwards.
+        expiry=g._pricing_valid_until();now=g._clock_gate()
+        observed=datetime.fromisoformat(account['observed_at'])
+        sent=datetime.fromisoformat(row['sent_at'])
+        need(timedelta(0)<=now-sent<timedelta(seconds=row['max_seconds']), 'runner_send_marker_expired')
+        need(timedelta(0)<=now-observed<=timedelta(seconds=60) and now<expiry,
+             'parallel_account_observation_expired_before_send')
+        timeout=min(g._remaining(),self.deadline-time.monotonic())
+        need(timeout>0,'runner_request_deadline_elapsed')
+        return timeout
+
     def send(self):
         g=self.gateway;identity=self.intent['id']
         need(self._lease_context is None,'parallel_post_requires_released_native_lease')
+        need(self._send_lock.acquire(blocking=False),'parallel_send_ticket_already_consumed')
         try:
-            with g._lease(observe=True):
-                # The durable native marker already authorized this one POST.
-                # Later admission pauses/STOP do not revoke an in-flight request.
-                row=g._budget.runner_records()[identity]
-                claim=_parallel_claim_body(self.parallel_claim,g.config['allowed_roots'])
-                need(row.get('parallel_claim')==self.parallel_claim and row.get('intent')==self.intent
-                     and claim['request_sha256']==digest(self.request) and claim['task_id']==self.request['task_id']
-                     and self.intent['stage_sha256']==digest(self.request)
-                     and row['status']=='sending' and isinstance(row.get('sent_at'),str),'runner_send_marker_missing')
-            now=g._clock_gate();expiry=g._pricing_valid_until()
-            observed=datetime.fromisoformat(self._account['observed_at'])
-            sent=datetime.fromisoformat(row['sent_at'])
-            need(timedelta(0)<=now-sent<timedelta(seconds=row['max_seconds']), 'runner_send_marker_expired')
-            need(timedelta(0)<=now-observed<=timedelta(seconds=60) and now<expiry,
-                 'parallel_account_observation_expired_before_send')
-            timeout=min(g._remaining(),self.deadline-time.monotonic())
-            need(timeout>0,'runner_request_deadline_elapsed')
+            need(not self._send_called,'parallel_send_ticket_already_consumed')
+            self._send_called=True
+        finally:self._send_lock.release()
+        phase='ticket_validation';response_status=None
+        try:
+            row=self._validated_send_ticket()
+            transport_wire=bytes(self.upstream_wire);transport_key=self._key
+            transport_mapped=json.loads(transport_wire);transport_account=deepcopy(self._account)
+            phase='ticket_persistence'
+            _private_write(self.directory/'send-ticket-v1.json',encoded(dict(
+                schema='buildbench-runner-send-ticket-evidence-v1',ticket=self._send_ticket,
+                ticket_sha256=self._send_ticket_sha256))+b'\n')
+            phase='time_and_account_gate'
+            timeout=self._send_timeout(row,transport_account)
             # Both credentialed GET and model POST execute without the authority lease.
-            response=g._legacy.ChatProxy._real_send(g,self.mapped,self._key,timeout)
+            phase='transport_entry'
+            _private_write(self.directory/'transport-entry-v1.json',encoded(dict(
+                schema='buildbench-runner-transport-entry-v1',intent_id=identity,request_sha256=digest(self.request),
+                payload_sha256=self.intent['payload_sha256'],send_ticket_sha256=self._send_ticket_sha256,
+                observed_at=g._clock().isoformat(),entered_transport=True,
+                semantics='stage_boundary_only_not_proof_of_call_execution_delivery_or_billing'))+b'\n')
+            phase='final_send_gate'
+            need(g._legacy._json_bytes(self.mapped)==transport_wire and self._key==transport_key
+                 and os.getpid()==self._issuer_host_pid,'parallel_send_ticket_transport_arguments_changed')
+            timeout=self._send_timeout(row,transport_account)
+            self._entered_transport=True;phase='transport'
+            response=g._legacy.ChatProxy._real_send(g,transport_mapped,transport_key,timeout)
+            phase='response_validation';response_status=response.status
             response=g._legacy.ChatProxy._normalize_response(response)
-            completed_at=g._clock();saved=g._redact(response.body,self._key)
+            completed_at=g._clock();saved=g._redact(response.body,transport_key)
             _private_write(self.directory/'upstream-response.raw',saved)
             need(saved==response.body,'runner_upstream_reflected_credential')
             decoded=g._legacy._parse_json(response.body)
@@ -430,11 +584,20 @@ class _ParallelTransaction(_Transaction):
             receipt=dict(schema=RESPONSE,intent_id=identity,payload_sha256=self.intent['payload_sha256'],response_sha256=response_hash,
                 usage=usage,sent_at=row['sent_at'],completed_at=completed_at.isoformat())
             _private_write(self.directory/'response-receipt.json',encoded(receipt)+b'\n')
+            phase='settlement'
             with g._lease(drain=True):g._budget.settle_runner(identity,usage=usage,response_sha256=response_hash)
+            g._last_send_failure=None
             return response
-        except Exception:
-            with g._lease(drain=True):self._cleanup_locked()
-            raise DispatchUncertain('runner upstream outcome unknown; full reservation retained') from None
+        except Exception as error:
+            cleanup_error=None
+            try:
+                with g._lease(drain=True):self._cleanup_locked()
+            except Exception as secondary:cleanup_error=secondary
+            self._record_send_failure(error,phase,cleanup_error,response_status)
+            failure=DispatchUncertain('runner upstream outcome unknown; full reservation retained')
+            failure.original_error=error
+            safe=RuntimeError(type(error).__name__+': see redacted stage diagnostic')
+            raise failure from safe
 
 
 class RunnerGateway:
@@ -477,6 +640,8 @@ class RunnerGateway:
         self._native_lease_sleep=native_lease_sleep or time.sleep
         self._native_lease_timeout_seconds=float(native_lease_timeout_seconds)
         self._last_native_lease_wait=None
+        self._last_send_failure=None
+        self._diagnostic_key=None
         self._parallel_policy=getattr(request_gate,'parallel_admission',None)
         self._parallel_claim=deepcopy(parallel_claim)
         self._parallel_scheduler=deepcopy(parallel_scheduler)
@@ -507,6 +672,33 @@ class RunnerGateway:
                 self._parallel_request=deepcopy(entry['stage_request'])
                 need(self._budget.validate_runner_claim(parallel_claim,self._parallel_request)==claim,'parallel_claim_body_changed')
                 self._identity(self._parallel_request)
+
+    def _record_handler_failure(self,error,phase):
+        # This is invoked only after the failed context has released its lease.
+        try:
+            request=self._stage or self._parallel_request
+            redact=lambda value:self._redact(str(value).encode('utf-8',errors='replace'),self._diagnostic_key).decode('utf-8')
+            evidence=_safe_exception_evidence(error,redact)
+            rejected=evidence.get('code') in ('runner_gateway_request_replay','parallel_send_ticket_already_consumed')
+            record=dict(schema='buildbench-runner-send-failure-v1',status='rejected' if rejected else 'failed',
+                phase=phase,observed_at=self._clock().isoformat(),intent_id=None,
+                request_sha256=digest(request) if request else None,task_id=request.get('task_id') if request else None,
+                parallel_claim=deepcopy(self._parallel_claim),exception=evidence,entered_transport=False,
+                delivery_and_billing='undetermined',automatic_model_retry=False)
+            self._last_send_failure=deepcopy(record)
+            directory=self._stage_directory
+            if directory is None:
+                directory=self._budget.root/'runner-admission-events';_mkdir(directory,exist_ok=True)
+            path=directory/('handler-failure-v1-'+os.urandom(16).hex()+'.json');raw=encoded(record)+b'\n'
+            _private_write(path,raw)
+            self._last_send_failure['diagnostic_ref']=dict(path=str(path),bytes=len(raw),sha256=sha(raw))
+        except Exception:
+            self._last_send_failure=dict(schema='buildbench-runner-send-failure-v1',status='failed',phase=phase,
+                entered_transport=False,diagnostic_write_failed=True,delivery_and_billing='undetermined',automatic_model_retry=False)
+
+    @property
+    def last_send_failure(self):
+        return deepcopy(self._last_send_failure)
 
     @property
     def last_native_lease_wait(self):
@@ -591,14 +783,16 @@ class RunnerGateway:
         return {'schema':STAGE,'task_id':identity,'case_id':request['case_id'],'round':request['round'],
                 'request_sha256':digest(request),'successor_grant_sha256':self.request_gate.period['successor_grant_sha256']}
 
-    def _snapshot(self):
+    def _snapshot(self, capture_runner_rows=None):
         period = self.request_gate.period
         snapshot = self._budget.snapshot()
         need(snapshot['owner'] == OWNER, 'runner_gateway_authority_not_owned')
         rows = [{'id':key,'period_id':period['period_id'],'scope':'release061','status':row['status'],
                  'reservation_cny':row['reserve_cny'],'cost_cny':row.get('actual_cny')}
                 for key,row in sorted(self._budget.release_records().items()) if row['status'] != 'canceled']
-        for key,row in sorted(self._budget.runner_records().items()):
+        runner_rows=self._budget.runner_records()
+        if capture_runner_rows is not None:capture_runner_rows.update(deepcopy(runner_rows))
+        for key,row in sorted(runner_rows.items()):
             original = row.get('intent')
             need(isinstance(original,dict) and original.get('id')==key, 'runner_gateway_unbound_intent')
             if row['status'] != 'canceled':
@@ -694,6 +888,7 @@ class RunnerGateway:
             self._remember_account_admission(error)
             raise
         self._last_account_admission=None
+        if self._parallel_policy is not None:self._diagnostic_key=value[1]
         return value
 
     def _read_account_with_pending(self,pending):
@@ -850,12 +1045,16 @@ class RunnerGateway:
             with self._lease(observe=True):
                 snapshot=self._parallel_check(self._parallel_request)
                 need(_money(account['cash_cny'])>=self._account_pending(snapshot)+RESERVE,'parallel_latest_cash_headroom_insufficient')
-        except BalanceAdmissionError as error:return {'allowed':False,**error.as_dict()}
+        except BalanceAdmissionError as error:
+            self._record_handler_failure(error,'case_admission')
+            return {'allowed':False,**error.as_dict()}
         except (ValueError,RuntimeError,OSError,KeyError,ArithmeticError) as error:
+            self._record_handler_failure(error,'case_admission')
             if callable(getattr(error,'as_dict',None)):
                 self._remember_account_admission(error)
                 return dict(allowed=False,**error.as_dict())
             return dict(allowed=False,reason=str(error))
+        if (self._last_send_failure or {}).get('phase')=='case_admission':self._last_send_failure=None
         return dict(allowed=True,reason='native_parallel_claim_and_same_account_admitted')
 
     @contextmanager
@@ -909,8 +1108,11 @@ class RunnerGateway:
                 input_token_upper_bound=input_bound,output_token_limit=output)
         except Exception as error:
             if callable(getattr(error,'as_dict',None)):self._remember_account_admission(error)
+            if transaction is None or transaction.intent is None:self._record_handler_failure(error,'handler_admission')
             if transaction is not None and transaction.intent is not None:
-                with self._lease(drain=True):transaction._cleanup_locked()
+                try:
+                    with self._lease(drain=True):transaction._cleanup_locked()
+                except Exception as secondary:transaction._record_send_failure(error,'outer_cleanup',secondary)
             raise
         finally:self._inflight.release()
 

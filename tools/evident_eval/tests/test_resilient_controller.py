@@ -1,5 +1,6 @@
 """Enter-only controller waits: temporary files, inert IPC/native, no Agent or network."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack, nullcontext
+from datetime import datetime, timedelta, timezone
 import ast
 import os
 from pathlib import Path
@@ -17,6 +18,11 @@ from tools.evident_eval.vm_authority import host_lock
 class NativeBusy(RuntimeError):pass
 class OtherBusySubclass(NativeBusy):pass
 BUSY='budget lease held by another writer'
+ReleaseBudgetBlocked=NativeBusy
+
+
+class FixtureBudget:
+    def __init__(self,root):self.root=root
 
 
 class Pipe:
@@ -150,5 +156,135 @@ class ResilientControllerTests(unittest.TestCase):
         self.assertEqual(events,['body','released'])
         with host_lock(path):pass
         self.assertEqual(c.read(self.directory/'active.json')['state'],'metadata_window_finished')
+
+    def controller_fixture(self,serial):
+        """Exercise actual outer operate; only the native/worker boundaries are inert."""
+        from tools.evident_eval import model_time_gate
+        root=self.root/('serial' if serial else 'parallel');root.mkdir()
+        old=SimpleNamespace(root=root/'old');old.root.mkdir()
+        counters=dict(snapshot=0,collect=0,probe=0,projection=0)
+        clock=[0.0];started=[];finished=[];ticks={};quiet=[];holder={}
+        parts={}
+        for name in ('adopted81','extension119'):
+            folder=root/name;folder.mkdir()
+            expires=datetime.now(timezone.utc)+timedelta(hours=5)
+            tariff=SimpleNamespace(expires=expires,valid_until=lambda:expires,
+                activate_tariff=lambda guard:guard.__enter__() or guard.__exit__(None,None,None))
+            batch=SimpleNamespace(root=folder,config=dict(model_time_gate={}),specs={})
+            parts[name]=dict(batch=batch,tariff=tariff,auth={},auth_ref={})
+        batch=parts['adopted81']['batch'];pending=['case-A','case-B']
+        proof=dict(worker_module=b.ref(Path(m.run_worker.__code__.co_filename)),cleanup_callable='cleanup_case')
+        if serial:proof.update(execution_mode='serial',max_active_cases=1)
+        run=dict(output_directory=str(root/'output'),collection={},parallel_authorization={},runtime_review={},
+            control_roots=[str(root)],max_parallel_cases=1 if serial else 2)
+        if serial:run['execution_mode']='serial'
+        class Coordinator:
+            def __init__(inner,*args,**kwargs):
+                inner.children={};inner.mode='dispatch';inner.scheduler={'fixture':'owner'};inner.records=[]
+                inner.worker_timeout_seconds=2400;inner.monotonic=lambda:clock[0]
+                holder['coordinator']=inner
+            @contextmanager
+            def owner(inner):yield inner
+            def _records(inner):return inner.records
+            def refresh_account_projection(inner):counters['projection']+=1
+            def start(inner,selected,cid,**kwargs):
+                slot=next(i for i in (0,1) if i not in {v['record']['slot'] for v in inner.children.values()})
+                record=dict(case_id=cid,slot=slot,worker={'fixture':cid},status='running')
+                inner.records.append(record)
+                inner.children[cid]=dict(record=record,process=SimpleNamespace(is_alive=lambda:True),
+                    connection=Pipe(),started=clock[0])
+                started.append((cid,slot,counters['snapshot']));pending.remove(cid)
+                return dict(state='started',case_id=cid,task_id=cid)
+            def collect(inner,*args,**kwargs):
+                counters['collect']+=1;outcomes=[]
+                for cid,item in list(inner.children.items()):
+                    if item['connection'].poll():
+                        item['connection'].recv();item['record']['status']='completed';del inner.children[cid]
+                        finished.append(cid);outcomes.append(dict(state='completed',case_id=cid,task_id=cid))
+                return outcomes
+        def snapshot():
+            counters['snapshot']+=1
+            return dict(parallel_account_wait=dict(status='ready'),blocking_unknown_intent_ids=[],
+                unowned_open_intent_ids=[],quarantined_case_ids=[],parallel_claims={})
+        budget=FixtureBudget(root/'native');budget.root.mkdir()
+        budget.snapshot=snapshot
+        @contextmanager
+        def transaction(**kwargs):yield budget
+        gateway=SimpleNamespace(tariff_activation_guard=lambda:nullcontext())
+        runtime=SimpleNamespace(backend=SimpleNamespace(backend=SimpleNamespace(
+            validate_binding=lambda operation:SimpleNamespace(executor=SimpleNamespace(authority=gateway)))))
+        def sleep(seconds):
+            coordinator=holder['coordinator'];clock[0]+=seconds
+            self.assertLessEqual(len(coordinator.children),1 if serial else 2)
+            key=tuple(coordinator.children)
+            ticks[key]=ticks.get(key,0)+1
+            if serial:
+                self.assertEqual([v['record']['slot'] for v in coordinator.children.values()],[0])
+                current=tuple(counters.values())
+                if ticks[key]==1:quiet.append(current)
+                else:self.assertEqual(current,quiet[-1],'healthy Case polled native/account/collect')
+            if ticks[key]>=3 if serial else ticks[key]>=1:
+                for item in coordinator.children.values():item['connection'].message=dict(kind='result')
+            self.assertLess(clock[0],30,'controller did not complete inert two-Case queue')
+        def probe(*args):counters['probe']+=1;return dict(state='ready'),None
+        with ExitStack() as patches:
+            changes=dict(_fixed=lambda value:({},old,parts),_read=lambda *args:proof,
+                _native=lambda value:(budget,transaction),_quarantine_unknown=lambda *args:None,
+                _recover_sources=lambda *args:None,_isolate=lambda *args:None,
+                CentralCoordinator=Coordinator,_probe_account=probe,
+                _pending=lambda *args:iter([(cid,parts['adopted81']) for cid in pending]),_Agent_overlap=lambda obj:[])
+            for name,value in changes.items():patches.enter_context(patch.object(m,name,value))
+            patches.enter_context(patch.object(m.rounds,'load_runtime',return_value=runtime))
+            patches.enter_context(patch.object(m.rounds,'authorize',return_value=None))
+            patches.enter_context(patch.object(model_time_gate,'require_case_start',return_value=None))
+            patches.enter_context(patch.object(m.os,'geteuid',return_value=1000,create=True))
+            patches.enter_context(patch.object(m.time,'sleep',side_effect=sleep))
+            result=m.operate(run,action='run')
+        self.assertEqual(result['status'],'dispatch_roster_exhausted')
+        self.assertEqual(finished,['case-A','case-B'])
+        return started,counters,root
+
+    @unittest.skipUnless(os.name=='posix','production outer requires Linux')
+    def test_serial_two_cases_fill_slot_zero_only_after_terminal_collection(self):
+        started,counters,root=self.controller_fixture(serial=True)
+        self.assertEqual([(cid,slot) for cid,slot,_ in started],[('case-A',0),('case-B',0)])
+        self.assertGreater(started[1][2],started[0][2])
+        live=c.read(root/'output/live.json')
+        self.assertEqual(live['execution_mode'],'serial');self.assertEqual(live['max_parallel_cases'],1)
+
+    @unittest.skipUnless(os.name=='posix','production outer requires Linux')
+    def test_serial_healthy_case_does_not_poll_native_collect_projection_or_balance(self):
+        _,counters,_=self.controller_fixture(serial=True)
+        self.assertEqual(counters,dict(snapshot=3,collect=3,probe=1,projection=3))
+
+    @unittest.skipUnless(os.name=='posix','production outer requires Linux')
+    def test_legacy_two_slot_mode_still_dispatches_two_cases(self):
+        started,_,root=self.controller_fixture(serial=False)
+        self.assertEqual([(cid,slot) for cid,slot,_ in started],[('case-A',0),('case-B',1)])
+        self.assertEqual(c.read(root/'output/live.json')['max_parallel_cases'],2)
+
+    def test_local_serial_supervision_yields_to_receipt_exit_and_outer_watchdog(self):
+        clock=[0.0];alive=[True];pipe=Pipe()
+        item=dict(record=dict(slot=0),connection=pipe,process=SimpleNamespace(is_alive=lambda:alive[0]),started=0)
+        coordinator=SimpleNamespace(children={'task':item},monotonic=lambda:clock[0],worker_timeout_seconds=2400)
+        self.assertTrue(m.healthy_serial_case(coordinator))
+        pipe.message=dict(kind='result');self.assertFalse(m.healthy_serial_case(coordinator));pipe.message=None
+        item['message']=dict(kind='result');self.assertFalse(m.healthy_serial_case(coordinator));item.pop('message')
+        alive[0]=False;self.assertFalse(m.healthy_serial_case(coordinator));alive[0]=True
+        clock[0]=2400;self.assertFalse(m.healthy_serial_case(coordinator));clock[0]=0
+        item['record']['slot']=1
+        with self.assertRaisesRegex(ValueError,'serial_slot_zero_required'):m.healthy_serial_case(coordinator)
+        item['record']['slot']=0;coordinator.children['other']=item
+        with self.assertRaisesRegex(ValueError,'serial_multiple_active_cases'):m.healthy_serial_case(coordinator)
+
+    def test_serial_never_borrows_slot_one_from_uncollected_local_or_native_claim(self):
+        rows=[dict(status='unknown',slot=0)]
+        coordinator=SimpleNamespace(children={},_records=lambda:rows)
+        with self.assertRaisesRegex(ValueError,'serial_uncollected_case_exists'):
+            m.require_serial_idle(coordinator,dict(parallel_claims={}))
+        rows[0]['status']='completed'
+        with self.assertRaisesRegex(ValueError,'serial_native_active_case_exists'):
+            m.require_serial_idle(coordinator,dict(parallel_claims={'old':dict(status='active')}))
+        m.require_serial_idle(coordinator,dict(parallel_claims={'old':dict(status='closed')}))
 
 if __name__=='__main__':unittest.main()

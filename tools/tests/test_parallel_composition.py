@@ -188,6 +188,77 @@ class FullCompositionTests(unittest.TestCase):
             self.assertEqual(self.n.state_path.read_bytes(),before)
             self.assertEqual(self.posts,[]);self.assertEqual(sleeps,[])
 
+    def test_send_ticket_posts_while_other_slot_metadata_lock_is_held(self):
+        request=self.request();peer=dict(request,case_id=self.ids[1]);peer.pop('task_id');peer['task_id']=c.digest(peer)[:32]
+        other=dict(pid=202,proc_start_ticks=30,boot_id='synthetic-boot');self.live[202]=other
+        with self.lease():
+            claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+            self.n.claim_runner_stage(1,peer,other,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim);original=self.gate.dispatch;sender=self.bridge.ChatProxy._real_send
+        payload=dict(model='deepseek-flash',messages=[dict(role='user',content='fresh funded ticket')],max_tokens=16)
+        held_process=[]
+        code="import fcntl,sys,time\nwith open(sys.argv[1],'r+') as f:\n fcntl.flock(f,fcntl.LOCK_EX)\n print('held',flush=True)\n time.sleep(1.5)\n"
+        def wrapped(request,key,payload_sha,tx,send_once,**kwargs):
+            def boundary():
+                process=REAL_POPEN([sys.executable,'-c',code,str(self.n.lock_path)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+                held_process.append(process);self.assertEqual(process.stdout.readline().strip(),'held')
+                def network(owner,*args):
+                    self.assertIsNone(process.poll(),'POST waited for a second native lease')
+                    self.assertIsNone(self.n._fd,'network entered with native lock')
+                    return sender(owner,*args)
+                self.bridge.ChatProxy._real_send=network
+                try:return send_once()
+                finally:
+                    self.bridge.ChatProxy._real_send=sender
+                    if process.poll() is None:process.wait(timeout=5)
+                    process.stdout.close();process.stderr.close()
+            return original(request,key,payload_sha,tx,boundary,**kwargs)
+        self.gate.dispatch=wrapped
+        with obj.session(request):
+            self.assertEqual(obj.handle_request(payload).status,200)
+            with self.assertRaisesRegex(ValueError,'replay'):obj.handle_request(payload)
+        self.assertEqual(self.posts,[1]);self.assertEqual(len(held_process),1)
+        with self.lease(observe_only=True):self.assertEqual([r['status'] for r in self.n.runner_records().values()],['settled'])
+
+    def test_real_native_network_error_keeps_ticket_boundary_and_full_unknown(self):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim)
+        def failed(owner,*args):self.posts.append(1);raise TimeoutError('fixture-key unknown upstream response')
+        self.bridge.ChatProxy._real_send=failed
+        with obj.session(request):
+            with self.assertRaises(gateway.DispatchUncertain) as caught:
+                obj.handle_request(dict(model='deepseek-flash',messages=[dict(role='user',content='inert failure')],max_tokens=16))
+            self.assertIsInstance(caught.exception.original_error,TimeoutError)
+        with self.lease(observe_only=True):
+            rows=self.n.runner_records();self.assertEqual(len(rows),1);identity,row=next(iter(rows.items()))
+            self.assertEqual(row['status'],'unknown');self.assertEqual(row['reserve_cny'],str(gateway.RESERVE))
+        directory=self.n.root/'runner-stages'/request['task_id']/identity
+        self.assertTrue((directory/'send-ticket-v1.json').is_file());self.assertTrue((directory/'transport-entry-v1.json').is_file())
+        self.assertFalse((directory/'response-receipt.json').exists());self.assertEqual(self.posts,[1])
+        errors=[c.read(path) for path in directory.glob('send-failure-v1-*.json')]
+        self.assertEqual(errors[0]['phase'],'transport');self.assertNotIn('fixture-key',json.dumps(errors))
+
+    def test_real_gate_final_freshness_failure_cannot_issue_ticket(self):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim);mark=self.n.mark_runner_sending;write=gateway._private_write
+        def aged(*args,**kwargs):mark(*args,**kwargs);self.now[0]+=timedelta(seconds=61)
+        self.n.mark_runner_sending=aged
+        def evidence(path,raw):
+            if path.name.startswith('send-failure-v1-'):self.assertIsNone(self.n._fd,'error diagnostics held native lease')
+            return write(path,raw)
+        with obj.session(request),patch.object(gateway,'_private_write',side_effect=evidence):
+            with self.assertRaisesRegex(ValueError,'incremental_account_observation_expired_before_send'):
+                obj.handle_request(dict(model='deepseek-flash',messages=[dict(role='user',content='inert final gate')],max_tokens=16))
+        self.assertEqual(self.posts,[])
+        with self.lease(observe_only=True):
+            identity,row=next(iter(self.n.runner_records().items()));self.assertEqual(row['status'],'unknown')
+        directory=self.n.root/'runner-stages'/request['task_id']/identity
+        self.assertFalse((directory/'send-ticket-v1.json').exists());self.assertFalse((directory/'transport-entry-v1.json').exists())
+        errors=[c.read(path) for path in directory.glob('send-failure-v1-*.json')]
+        self.assertEqual(errors[0]['phase'],'authorization_transaction')
+
     def stop_post_fixture(self,*,fail=False):
         request=self.request()
         with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])

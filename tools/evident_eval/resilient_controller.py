@@ -29,6 +29,7 @@ _isolate=core._isolate
 _pending=core._pending
 _Agent_overlap=core._Agent_overlap
 _probe_account=core._probe_account
+_quarantine_unknown=core._quarantine_unknown
 
 
 def keep_controller_alive(transaction,directory,blocked_type,*,binding=None,sleep=time.sleep,monotonic=time.monotonic):
@@ -78,23 +79,46 @@ def keep_controller_alive(transaction,directory,blocked_type,*,binding=None,slee
     return enter
 
 
+def healthy_serial_case(coordinator):
+    """Local supervision only; terminal collection retains every native check."""
+    if not coordinator.children:return False
+    c.need(len(coordinator.children)==1,'serial_multiple_active_cases')
+    item=next(iter(coordinator.children.values()))
+    c.need(item['record']['slot']==0,'serial_slot_zero_required')
+    return (item.get('message') is None and not item['connection'].poll()
+            and item['process'].is_alive()
+            and coordinator.monotonic()-item['started']<coordinator.worker_timeout_seconds)
+
+
+def require_serial_idle(coordinator,snapshot):
+    """Never borrow slot one from an uncollected or unobserved original claim."""
+    c.need(not coordinator.children,'serial_active_case_exists')
+    c.need(not any(row.get('status')!='completed' for row in coordinator._records()),
+           'serial_uncollected_case_exists')
+    c.need(not any(row.get('status')=='active' for row in snapshot.get('parallel_claims',{}).values()),
+           'serial_native_active_case_exists')
+
+
 def operate(run,*,action):
     c.need(os.name=='posix' and os.uname().sysname=='Linux' and os.geteuid()==1000,
            'production_canonical_han_Linux_required')
     collection,old,parts=_fixed(run)
     proof=_read(run['parallel_authorization'],run['control_roots'])
+    limit=core._execution_limit(run,proof)
+    mode='serial' if limit==1 else 'parallel'
     c.need(proof.get('worker_module')==b.ref(Path(run_worker.__code__.co_filename))
            and proof.get('cleanup_callable')=='cleanup_case','production_worker_source_changed')
     if action=='preflight':
         return dict(schema='buildbench-central-preflight-v1',fixed=200,partitions={k:len(v['batch'].specs) for k,v in parts.items()},
             frozen_configs_unchanged=True,actual_Agent_executed=False,model_requests=0,
-            native_authority_writes=0,status='prepared_not_started')
+            native_authority_writes=0,status='prepared_not_started',execution_mode=mode,max_parallel_cases=limit)
     c.need(action=='run','production_explicit_run_action_required')
     budget,transaction=_native(parts)
     transaction=keep_controller_alive(transaction,Path(run['output_directory'])/'controller-wait',
         sys.modules[budget.__class__.__module__].ReleaseBudgetBlocked,
         binding=dict(parallel_authorization=run['parallel_authorization'],runtime_review=run['runtime_review'],
                      controller_source=run.get('controller_source')))
+    quarantine_recovery=_quarantine_unknown(run,old,parts,budget,transaction,proof)
     source_recovery=_recover_sources(run,old,parts,budget,transaction,proof)
     isolation=_isolate(run,old,parts,budget,transaction,proof)
     output=c.plain(run['output_directory']);journal=SharedAdmission(output/'shared-admission')
@@ -104,14 +128,15 @@ def operate(run,*,action):
     runtimes={root:SimpleNamespace(config=batch.config,simulation=False) for root,batch in batches.items()}
     completed=[];started=[];pause=None;account_probe=None;overlap_saved=False
 
-    def record(native):
+    def record(native,*,snapshot_status='fresh'):
         value=dict(schema='buildbench-central-live-v1',observed_at=datetime.now(timezone.utc).isoformat(),
             scheduler=coordinator.scheduler,parallel_authorization=run['parallel_authorization'],
-            runtime_review=run['runtime_review'],collection=run['collection'],max_parallel_cases=2,
+            runtime_review=run['runtime_review'],collection=run['collection'],max_parallel_cases=limit,execution_mode=mode,
             active_jobs=[dict(case_id=x['record']['case_id'],task_id=key,slot=x['record']['slot'],
                 worker=x['record']['worker']) for key,x in coordinator.children.items()],
             started=started,completed=completed,pause=pause,unknown_isolation=isolation,source_recovery=source_recovery,
-            account_admission=account_probe,native_snapshot=native)
+            quarantine_recovery=quarantine_recovery,
+            account_admission=account_probe,native_snapshot=native,native_snapshot_status=snapshot_status)
         save(output/'live.json',value)
         return value
 
@@ -140,8 +165,19 @@ def operate(run,*,action):
                 activated_at=datetime.now(timezone.utc).isoformat(),scheduler=coordinator.scheduler,
                 runtime_review=run['runtime_review'],parallel_authorization=run['parallel_authorization'],
                 collection=run['collection'],unknown_isolation=isolation,source_recovery=source_recovery,
-                Agent_code_prompt_ZIP_unchanged=True,shared_combined_cap_cny='200',max_parallel_cases=2))
+                quarantine_recovery=quarantine_recovery,
+                Agent_code_prompt_ZIP_unchanged=True,shared_combined_cap_cny='200',
+                max_parallel_cases=limit,execution_mode=mode))
+        snapshot=None
         while True:
+            if limit==1 and healthy_serial_case(coordinator):
+                # Requests retain their original Gate/STOP/1200 checks in the
+                # worker. Do not contend with its native lease merely to poll.
+                if (budget.root/'STOP').exists() or any((item['batch'].root/'STOP').exists() for item in parts.values()):
+                    pause=dict(reason='STOP_preserved_drain_existing_only')
+                record(snapshot,snapshot_status='stale_local_supervision_only')
+                time.sleep(2)
+                continue
             completed.extend(coordinator.collect(batches,runtimes=runtimes))
             with transaction() as native:snapshot=native.snapshot()
             if (budget.root/'STOP').exists() or any((item['batch'].root/'STOP').exists() for item in parts.values()):
@@ -162,8 +198,9 @@ def operate(run,*,action):
                 else:
                     coordinator.refresh_account_projection()
                     for cid,item in _pending(collection,parts,set(snapshot.get('quarantined_case_ids',[]))):
-                        if len(coordinator.children)>=2:break
+                        if len(coordinator.children)>=limit:break
                         try:
+                            if limit==1:require_serial_idle(coordinator,snapshot)
                             rounds.authorize(item['batch'].config,item['auth'],stage='agent')
                             item['tariff'].valid_until()
                             from tools.evident_eval.model_time_gate import require_case_start

@@ -7,6 +7,7 @@ import time
 import unittest
 
 from tools.evident_eval.central_production import _probe_account, _Agent_overlap
+from tools.evident_eval import central_production as core
 
 
 class AccountFailure(RuntimeError):
@@ -17,6 +18,18 @@ class AccountFailure(RuntimeError):
 
 
 class ProductionProbeTests(unittest.TestCase):
+    def test_serial_limit_requires_matching_run_and_native_authorization(self):
+        run=dict(execution_mode='serial',max_parallel_cases=1)
+        proof=dict(execution_mode='serial',max_active_cases=1)
+        self.assertEqual(core._execution_limit(run,proof),1)
+        for changed in ({},dict(execution_mode='serial',max_active_cases=2)):
+            with self.assertRaisesRegex(ValueError,'production_execution_limit'):
+                core._execution_limit(run,changed)
+        for changed in (dict(max_parallel_cases=1),dict(execution_mode='serial',max_parallel_cases=2)):
+            with self.assertRaisesRegex(ValueError,'production_execution_limit'):
+                core._execution_limit(changed,proof)
+        self.assertEqual(core._execution_limit(dict(max_parallel_cases=2),{}),2)
+
     def test_retryable_native_wait_is_projected_without_stopping_scheduler(self):
         events=[]
         def failure():raise AccountFailure(True)

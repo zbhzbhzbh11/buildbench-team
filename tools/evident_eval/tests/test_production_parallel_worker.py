@@ -68,5 +68,42 @@ class WorkerTests(unittest.TestCase):
         with patch('tools.evident_eval.parallel_hosted_executor.cleanup_group',side_effect=AssertionError('already closed')):
             self.assertEqual(m.cleanup_case(self.job,self.worker)['state'],'closed')
 
+    def test_unknown_dispatch_keeps_raw_result_and_uses_bound_process_facts(self):
+        folder=self.task/'workspace/output';folder.mkdir(parents=True)
+        identity=dict(task_id=self.request['task_id'],request_sha256=c.digest(self.request))
+        b.once(folder/'process-intent.json',identity)
+        b.once(folder/'process-start-v2.json',dict(identity,schema='buildbench-hosted-process-start-v2',
+            pid=321,proc_start_ticks=42,boot_id='recorded-boot'))
+        b.once(folder/'process-exit.json',dict(identity,exit_code=1,timed_out=False))
+        raw=dict(state='unknown',actual_Agent_executed=None)
+        authority=SimpleNamespace(last_account_admission=None,last_send_failure=dict(
+            schema='buildbench-runner-send-failure-v1',status='failed',phase='ticket_preflight',
+            entered_transport=False,delivery_and_billing='undetermined'))
+        result=m._execution_diagnosis(self.request,self.task,raw,authority,c,b)
+        self.assertIs(result['actual_Agent_executed'],True)
+        self.assertEqual(result['category'],'runner_blocked')
+        self.assertEqual(result['gateway_send_failure'],authority.last_send_failure)
+        self.assertEqual(raw,dict(state='unknown',actual_Agent_executed=None))
+
+    def test_nochange_duplicate_and_unknown_without_positive_diagnosis_are_distinct(self):
+        authority=SimpleNamespace(last_account_admission=None,last_send_failure=None)
+        for status in ('unchanged','duplicate','no_legal_delivery'):
+            result=m._execution_diagnosis(self.request,self.task,
+                dict(state='completed',delivery_status=status,actual_Agent_executed=False),authority,c,b)
+            self.assertEqual(result['category'],'execution_recorded')
+            self.assertIs(result['actual_Agent_executed'],False)
+        result=m._execution_diagnosis(self.request,self.task,dict(state='unknown'),authority,c,b)
+        self.assertEqual(result['category'],'undetermined')
+        self.assertIsNone(result['actual_Agent_executed'])
+
+    def test_changed_process_identity_is_not_an_executed_Agent_fact(self):
+        folder=self.task/'workspace/output';folder.mkdir(parents=True)
+        b.once(folder/'process-intent.json',dict(task_id='wrong',request_sha256=c.digest(self.request)))
+        result=m._execution_diagnosis(self.request,self.task,dict(state='unknown'),
+            SimpleNamespace(last_account_admission=None,last_send_failure=None),c,b)
+        self.assertIsNone(result['actual_Agent_executed'])
+        self.assertEqual(result['category'],'runner_blocked')
+        self.assertIn('process_evidence_identity_mismatch',result['uncertainties'])
+
 
 if __name__=='__main__':unittest.main()

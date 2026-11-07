@@ -28,10 +28,22 @@ def _read(reference, roots):
     return value
 
 
+def _execution_limit(run,proof=None):
+    serial=run.get('execution_mode')=='serial' and type(run.get('max_parallel_cases')) is int and run['max_parallel_cases']==1
+    legacy=run.get('execution_mode') is None and type(run.get('max_parallel_cases')) is int and run['max_parallel_cases']==2
+    c.need(serial or legacy,'production_execution_limit_invalid')
+    if proof is not None:
+        c.need((serial and proof.get('execution_mode')=='serial' and proof.get('max_active_cases')==1)
+               or (legacy and proof.get('execution_mode') is None and proof.get('max_active_cases') is None),
+               'production_execution_limit_authorization_mismatch')
+    return 1 if serial else 2
+
+
 def _fixed(run):
     roots=run['control_roots'];collection=_read(run['collection'],roots)
+    _execution_limit(run,_read(run['parallel_authorization'],roots))
     c.need(run.get('schema')=='buildbench-fixed200-central-run-v1'
-           and run.get('max_parallel_cases')==2 and run.get('agent_total_seconds')==1200
+           and run.get('agent_total_seconds')==1200
            and run.get('only_first_round') is True,
            'production_run_contract_changed')
     predecessor=rounds.RoundBatch(c.plain(run['predecessor_batch']))
@@ -261,6 +273,125 @@ def _pending(collection,parts,quarantined):
         yield cid,item
 
 
+def _quarantine_unknown(run,old,parts,budget,transaction,policy):
+    """Finalize one explicitly approved finished unknown; never create Agent output."""
+    requested=run.get('quarantine_recovery')
+    if requested is None:return None
+    roots=run['control_roots'];result_path=c.plain(requested['result_path'])
+    pointer_path=c.plain(requested['approval_pointer'])
+    saved=_read(b.ref(result_path),roots) if result_path.exists() else None
+    if saved is not None:
+        c.need(saved.get('schema')=='buildbench-unknown-case-recovery-result-v1'
+               and saved.get('new_authorization')==run['parallel_authorization'],
+               'unknown_recovery_existing_mirror_changed')
+    audit=_read(requested['audit'],roots)
+    c.need(audit.get('assessment',{}).get('Agent_executed') is True
+           and audit['assessment'].get('trusted_settlement_recoverable') is False
+           and audit.get('case_id')==requested['target']['case_id']
+           and audit.get('task_id')==requested['target']['task_id']
+           and audit.get('intent_id')==requested['target']['intent_id'],
+           'unknown_recovery_requires_exact_terminal_unknown_audit')
+    collection=_read(run['collection'],roots)
+    with ExitStack() as locks:
+        locks.enter_context(host_lock(Path(collection['single_dispatcher_lock'])))
+        ordered=(old,parts['adopted81']['batch'],parts['extension119']['batch'])
+        for batch in ordered:locks.enter_context(host_lock(batch.root/'writer.lock'))
+        with transaction(reconcile=True) as native:
+            raw=c.read(c.plain(native.state_path));registration=raw['parallel_admission']
+            if saved is not None:approval_ref=saved['recovery_authorization']
+            elif registration['authorization']==run['parallel_authorization']:
+                pointer=c.read(c.plain(pointer_path))
+                c.need(pointer.get('schema')=='buildbench-unknown-case-approval-pointer-v1',
+                       'unknown_recovery_approval_pointer_changed')
+                approval_ref=pointer['approval']
+            else:
+                c.need(registration['authorization']==requested['old_authorization'],
+                       'unknown_recovery_previous_source_changed')
+                target=deepcopy(requested['target'])
+                entry=registration['claims'][target['claim_id']]
+                c.need(entry['claim']['case_id']==target['case_id'] and entry['claim']['task_id']==target['task_id']
+                       and entry['claim']['request_sha256']==target['request_sha256'],
+                       'unknown_recovery_original_claim_changed')
+                batch=next(item['batch'] for item in parts.values() if target['case_id'] in item['batch'].specs)
+                task=batch.task_directory(entry['stage_request']);output=task/'workspace/output'
+                stage=native.root/'runner-stages'/target['task_id'];request_dir=stage/target['intent_id']
+                common=dict(authority_id=policy['authority_id'],period_id=policy['period_id'],
+                    authority_lock=policy['authority_lock'],successor_grant_sha256=policy['successor_grant_sha256'],
+                    native_writer=policy['native_writer'],effective_gateway=policy['gateway'],
+                    runner_review=policy['code_review'],authorization_evidence=policy['authorization_evidence'],
+                    prior_state_sha256=b.ref(native.state_path)['sha256'],issued_at=datetime.now(timezone.utc).isoformat(),
+                    explicit_human_authorization=True)
+                evidence=dict(stage_request=b.ref(task/'intent.json'),process_intent=b.ref(output/'process-intent.json'),
+                    process_start=b.ref(output/'process-start-v2.json'),process_exit=b.ref(output/'process-exit.json'),
+                    process_cleanup=b.ref(output/'process-cleanup-v1.json'),agent_result=b.ref(output/'agent-result.json'),
+                    stage=b.ref(stage/'stage.json'),closed_stage=b.ref(stage/'closed.json'))
+                isolation=dict(common,schema='buildbench-runner-unknown-isolation-authorization-v1',
+                    scope='isolate_unknown_case_preserve_reservation',
+                    **{k:target[k] for k in ('case_id','task_id','intent_id','request_sha256','freeze_sha256','reservation_cny')},
+                    **{k:evidence[k] for k in ('stage_request','process_intent','process_exit','stage','closed_stage')})
+                folder=c.plain(requested['approval_directory'])
+                iso_path=folder/('isolation-'+c.digest(isolation)+'.json');b.once(iso_path,isolation)
+                identity=process_identity();scheduler=dict(scheduler_id=c.digest(dict(
+                    authorization_sha256=run['parallel_authorization']['sha256'],**identity)),**identity)
+                job=c.read(c.check_ref(requested['original_job'],roots))
+                approval=dict(schema='buildbench-parallel-unknown-case-recovery-v1',
+                    scope='quarantine_finished_unknown_case_preserve_full_reservation',
+                    explicit_human_authorization=True,old_authorization=requested['old_authorization'],
+                    new_authorization=run['parallel_authorization'],prior_state_sha256=common['prior_state_sha256'],
+                    issued_at=common['issued_at'],old_scheduler=registration['scheduler'],new_scheduler=scheduler,
+                    global_lock=collection['single_dispatcher_lock'],writer_locks=[str(x.root/'writer.lock') for x in ordered],
+                    target=target,claim_ref=entry['claim_ref'],isolation_authorization=b.ref(iso_path),
+                    central_job=requested['original_job'],
+                    model_intent_ids=sorted(key for key,value in raw['runner_intents'].items()
+                        if value.get('intent',{}).get('stage_sha256')==target['request_sha256']),
+                    upstream_request=b.ref(request_dir/'upstream-request.json'),
+                    expected_absent_paths=[str(task/'hosted-result.json'),str(task/'receipt.json'),job['terminal_result_path']],
+                    **evidence,**{k:policy[k] for k in
+                        ('native_writer','scheduler_module','gateway','code_review','authorization_evidence')})
+                approval_path=folder/('recovery-'+c.digest(approval)+'.json');b.once(approval_path,approval)
+                approval_ref=b.ref(approval_path)
+                save(pointer_path,dict(schema='buildbench-unknown-case-approval-pointer-v1',approval=approval_ref))
+            approved=_read(approval_ref,roots)
+            c.need(approved.get('old_authorization')==requested['old_authorization']
+                   and approved.get('new_authorization')==run['parallel_authorization']
+                   and approved.get('target')==requested['target'], 'unknown_recovery_saved_approval_changed')
+            if saved is not None:
+                mirrored=saved.get('native_result',{})
+                c.need(mirrored.get('state') in ('recovered','already_recovered')
+                       and mirrored.get('recovery_authorization')==approval_ref
+                       and mirrored.get('new_authorization')==run['parallel_authorization']
+                       and mirrored.get('receipt') in mirrored.get('snapshot',{}).get('parallel_source_history',[]),
+                       'unknown_recovery_mirror_binding_changed')
+            result=native.quarantine_parallel_unknown_case(approval_ref)
+            receipt=_read(result['receipt'],roots)
+            c.need(result.get('state') in ('recovered','already_recovered')
+                   and result.get('recovery_authorization')==approval_ref
+                   and result.get('new_authorization')==run['parallel_authorization']
+                   and result['receipt'] in result['snapshot'].get('parallel_source_history',[])
+                   and receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v2'
+                   and receipt.get('disposition')=='quarantined_unknown'
+                   and receipt.get('target')==requested['target']
+                   and receipt.get('recovery')==approval_ref
+                   and receipt.get('old_authorization')==requested['old_authorization']
+                   and receipt.get('new_authorization')==run['parallel_authorization'],
+                   'unknown_recovery_formal_native_receipt_changed')
+            standard=_read(receipt['standard_isolation_receipt'],roots)
+            quarantined=receipt.get('quarantined_unknown',{}).get(requested['target']['claim_id'],{})
+            c.need(standard.get('schema')=='buildbench-runner-unknown-isolation-receipt-v1'
+                   and standard.get('authorization')==approved['isolation_authorization']
+                   and all(standard.get(key)==value for key,value in requested['target'].items() if key!='claim_id')
+                   and quarantined.get('status')=='quarantined_unknown'
+                   and quarantined.get('original',{}).get('claim_ref')==approved['claim_ref']
+                   and quarantined.get('original',{}).get('status')=='active'
+                   and quarantined.get('recovery_authorization')==approval_ref
+                   and quarantined.get('standard_isolation_receipt')==receipt['standard_isolation_receipt'],
+                   'unknown_recovery_standard_isolation_binding_changed')
+            if saved is not None:c.need(saved['native_result']['receipt']==result['receipt'],'unknown_recovery_receipt_changed')
+            else:b.once(result_path,dict(schema='buildbench-unknown-case-recovery-result-v1',
+                recovery_authorization=approval_ref,new_authorization=run['parallel_authorization'],native_result=result))
+    return b.ref(result_path)
+
+
 def _Agent_overlap(coordinator):
     """Actual simultaneously live Agent process groups, not preparatory workers."""
     from .central_coordinator import process_identity
@@ -299,6 +430,7 @@ def operate(run,*,action):
            'production_canonical_han_Linux_required')
     collection,old,parts=_fixed(run)
     proof=_read(run['parallel_authorization'],run['control_roots'])
+    limit=_execution_limit(run,proof)
     c.need(proof.get('worker_module')==b.ref(Path(run_worker.__code__.co_filename))
            and proof.get('cleanup_callable')=='cleanup_case','production_worker_source_changed')
     if action=='preflight':
@@ -307,6 +439,7 @@ def operate(run,*,action):
             native_authority_writes=0,status='prepared_not_started')
     c.need(action=='run','production_explicit_run_action_required')
     budget,transaction=_native(parts)
+    quarantine_recovery=_quarantine_unknown(run,old,parts,budget,transaction,proof)
     source_recovery=_recover_sources(run,old,parts,budget,transaction,proof)
     isolation=_isolate(run,old,parts,budget,transaction,proof)
     output=c.plain(run['output_directory']);journal=SharedAdmission(output/'shared-admission')
@@ -319,10 +452,12 @@ def operate(run,*,action):
     def record(native):
         value=dict(schema='buildbench-central-live-v1',observed_at=datetime.now(timezone.utc).isoformat(),
             scheduler=coordinator.scheduler,parallel_authorization=run['parallel_authorization'],
-            runtime_review=run['runtime_review'],collection=run['collection'],max_parallel_cases=2,
+            runtime_review=run['runtime_review'],collection=run['collection'],max_parallel_cases=limit,
+            execution_mode=run.get('execution_mode','parallel'),
             active_jobs=[dict(case_id=x['record']['case_id'],task_id=key,slot=x['record']['slot'],
                 worker=x['record']['worker']) for key,x in coordinator.children.items()],
             started=started,completed=completed,pause=pause,unknown_isolation=isolation,source_recovery=source_recovery,
+            quarantine_recovery=quarantine_recovery,
             account_admission=account_probe,native_snapshot=native)
         save(output/'live.json',value)
         return value
@@ -351,7 +486,9 @@ def operate(run,*,action):
                 activated_at=datetime.now(timezone.utc).isoformat(),scheduler=coordinator.scheduler,
                 runtime_review=run['runtime_review'],parallel_authorization=run['parallel_authorization'],
                 collection=run['collection'],unknown_isolation=isolation,source_recovery=source_recovery,
-                Agent_code_prompt_ZIP_unchanged=True,shared_combined_cap_cny='200',max_parallel_cases=2))
+                quarantine_recovery=quarantine_recovery,
+                Agent_code_prompt_ZIP_unchanged=True,shared_combined_cap_cny='200',max_parallel_cases=limit,
+                execution_mode=run.get('execution_mode','parallel')))
         while True:
             completed.extend(coordinator.collect(batches,runtimes=runtimes))
             with transaction() as native:snapshot=native.snapshot()
@@ -373,7 +510,7 @@ def operate(run,*,action):
                 else:
                     coordinator.refresh_account_projection()
                     for cid,item in _pending(collection,parts,set(snapshot.get('quarantined_case_ids',[]))):
-                        if len(coordinator.children)>=2:break
+                        if len(coordinator.children)>=limit:break
                         try:
                             rounds.authorize(item['batch'].config,item['auth'],stage='agent')
                             item['tariff'].valid_until()
