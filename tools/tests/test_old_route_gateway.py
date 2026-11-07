@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import json
 import importlib.util
+import hashlib
 import http.client
 from pathlib import Path
 import sys
@@ -14,6 +15,18 @@ import unittest
 from unittest.mock import patch
 
 from tools import old_route_gateway as g
+
+
+def frozen683_profile(testcase):
+    """Read the actual frozen helper; no real credential, account or network."""
+    source=Path(__file__).resolve().parents[4]/'tmp/gateway-two-slot-20261107/tools/evidence_release_runner_gateway.py'
+    if not source.exists():testcase.skipTest('actual frozen683 helper not present')
+    testcase.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),
+        '683a4cd3bf51ec87a2f67503766e648c05d2722c1733de0d0d014577115bf662')
+    spec=importlib.util.spec_from_file_location('old_route_frozen683_identity_fixture',source)
+    module=importlib.util.module_from_spec(spec)
+    with patch.object(sys,'dont_write_bytecode',True):spec.loader.exec_module(module)
+    return module.account_identity
 
 
 class FakeAuthority:
@@ -92,8 +105,9 @@ class SendTests(unittest.TestCase):
         self.native = FakeAuthority(); self.posts=[]; self.now=datetime.fromisoformat('2026-11-07T17:00:00+08:00')
         self.payload=dict(model='deepseek-flash',messages=[{'role':'user','content':'fixture'}],max_tokens=10)
 
-    def gateway(self, suffix='a', group_overrides=None, claim_overrides=None):
+    def gateway(self, suffix='a', group_overrides=None, claim_overrides=None, account_profile=None):
         root=Path(self.tmp.name)/suffix
+        profile=account_profile or g.account_identity
         request=dict(experiment_id='new200',case_id=suffix,round=1)
         request['task_id']=g.digest(request)[:32]
         model={'model':'deepseek-flash','version':'DeepSeek-V4.1-Flash-1017'}
@@ -103,7 +117,7 @@ class SendTests(unittest.TestCase):
         group=dict(schema='buildbench-old-route-group-authorization-v1',scope='new_fixed200_R1_same_authority',
             group_id='new200',experiment_id='new200',explicit_human_authorization=True,allow_new_group_repeat_R1=True,
             fixed_denominator=200,max_workers=4,agent_total_seconds=1200,period_id='period',model=model,
-            account_identity_sha256=g.account_identity('fixture-key'),gateway_module=g.file_reference(source))
+            account_identity_sha256=profile('fixture-key'),gateway_module=g.file_reference(source))
         group.update(group_overrides or {})
         group_ref=file('group.json',group)
         claim=dict(schema='buildbench-old-route-claim-v1',group_id='new200',group_sha256=group_ref['sha256'],
@@ -120,7 +134,7 @@ class SendTests(unittest.TestCase):
             tariff=lambda:dict(valid_until=(self.now+timedelta(hours=1)).isoformat(),rates_cny_per_m=g.RATES),
             remaining_seconds=lambda:1200, storage_root=root, period_id='period',
             model=model,
-            account_identity_sha256=g.account_identity('fixture-key'),clock=lambda:self.now)
+            account_identity_sha256=profile('fixture-key'),clock=lambda:self.now)
         obj.test_sender=self.sender
         return obj
 
@@ -142,6 +156,25 @@ class SendTests(unittest.TestCase):
         self.assertEqual(next(iter(self.native.rows.values()))['status'],'settled')
         with self.assertRaises(g.OldRouteBlocked):obj.handle_request(self.payload)
         self.assertEqual(len(self.posts),1)
+
+    def test_actual_frozen683_same_key_profile_admits_and_other_key_is_refused(self):
+        profile=frozen683_profile(self)
+        obj=self.gateway('a',account_profile=profile)
+        obj.handle_request(self.payload)
+        other=self.gateway('b',account_profile=profile)
+        other._credential=lambda:'other-nonsecret-dummy'
+        with self.assertRaisesRegex(g.OldRouteBlocked,'old_route_credential_identity_changed'):
+            other.handle_request(self.payload)
+        self.assertEqual(len(self.posts),1)
+
+    def test_wrong_rawsha_profile_is_refused_against_actual_frozen683(self):
+        profile=frozen683_profile(self)
+        raw=lambda key:hashlib.sha256(key.encode('utf-8')).hexdigest()
+        self.assertNotEqual(raw('fixture-key'),profile('fixture-key'))
+        obj=self.gateway(account_profile=raw)
+        with self.assertRaisesRegex(g.OldRouteBlocked,'old_route_credential_identity_changed'):
+            obj.handle_request(self.payload)
+        self.assertFalse(self.posts);self.assertFalse(self.native.rows)
 
     def test_old_route_does_not_restore_formal_proxy_request_or_token_limits(self):
         obj=self.gateway()
@@ -315,6 +348,12 @@ class SendTests(unittest.TestCase):
 
 
 class GatewayContractTests(unittest.TestCase):
+    def test_identity_matches_actual_frozen683_without_account_stub(self):
+        profile=frozen683_profile(self)
+        dummy='nonsecret-release061-profile-dummy'
+        self.assertEqual(g.account_identity(dummy),profile(dummy))
+        self.assertNotEqual(g.account_identity(dummy+'-other'),profile(dummy))
+
     def test_request_identity_is_group_and_task_scoped(self):
         one = g.request_identity('period', 'a' * 64, 1)
         self.assertEqual(one, g.request_identity('period', 'a' * 64, 1))

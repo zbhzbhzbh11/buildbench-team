@@ -36,7 +36,7 @@ def need(value, code):
 
 
 def account_identity(key):
-    return sha256(key.encode()).hexdigest()
+    return sha256(b'evidence-release061-deepseek-credential-v1\0' + key.encode('utf-8')).hexdigest()
 
 
 def aware(value):

@@ -31,10 +31,65 @@ def get_only(call,error_type):
             if not error.retryable or attempt==2 or delay>5:raise
             time.sleep(max(1,delay))
 
+
+def validate_continuation(policy):
+    reference=policy.get('continuation_of')
+    if reference is None:return None
+    previous=checked(reference)
+    fields=('experiment_id','config','freeze','collection','agent_zip','model','authority_id','period_id',
+        'authority_lock','native_authorization_sha256','successor_grant_sha256','budget_amendment',
+        'effective_combined_cap_cny','account_identity_sha256','fixed_denominator','max_workers','agent_total_seconds')
+    if (policy.get('explicit_human_authorization') is not True
+        or policy.get('group_id')!=previous['group_id']+'-source-v2'
+        or any(key not in previous or policy.get(key)!=previous[key] for key in fields)):
+        raise ValueError('source continuation changed original experiment inputs or authority')
+    return previous
+
+
+def prior_executed_cases(policy,config):
+    if policy.get('continuation_of') is None:
+        if policy.get('prior_executed_cases') is not None:raise ValueError('prior cases need explicit continuation')
+        return frozenset()
+    validate_continuation(policy)
+    manifest=checked(policy['prior_executed_cases']);rows=manifest.get('cases')
+    if (manifest.get('schema')!='buildbench-old-route-prior-executed-cases-v1'
+        or manifest.get('experiment_id')!=policy['experiment_id']
+        or manifest.get('group_authorization')!=policy['continuation_of']
+        or not isinstance(rows,list) or len(rows)!=4):raise ValueError('prior executed cases manifest changed')
+    known={row['case_id'] for row in config['cases']};seen=set();root=Path(config['hosted_rounds']['batch_root'])
+    old_context=SimpleNamespace(group_root=root,group_ref=policy['continuation_of'],freeze_sha256=policy['freeze']['sha256'])
+    for row in rows:
+        cid=row['case_id']
+        if cid not in known or cid in seen:raise ValueError('prior executed cases roster changed')
+        seen.add(cid);directory=root/'cases'/cid
+        expected=dict(execution=directory/'old-route-execution.json',worker_intent=directory/'worker-process-intent.json',
+            process_start=directory/'workspace/output/process-start-v2.json',process_exit=directory/'workspace/output/process-exit.json')
+        for key,path in expected.items():
+            if Path(row[key]['path'])!=path:raise ValueError('prior executed evidence path changed')
+            raw_checked(row[key])
+        execution=checked(row['execution']);intent=checked(row['worker_intent']);start=checked(row['process_start']);exit=checked(row['process_exit'])
+        if (intent.get('case_id')!=cid or execution.get('actual_Agent_executed') is not True
+            or execution.get('group_ref')!=policy['continuation_of'] or execution.get('freeze_sha256')!=policy['freeze']['sha256']
+            or execution.get('process_exit')!=row['process_exit'] or exit.get('process_start')!=row['process_start']
+            or any(doc.get(k)!=execution.get(k) for doc in (start,exit) for k in ('task_id','request_sha256'))
+            or not worker_closed(old_context,cid)):raise ValueError('prior executed Case closure not proved')
+    return frozenset(seen)
+
+
+def group_stopped(context):
+    control=Path(getattr(context,'control_root',context.group_root))
+    return (control/'STOP_NEW_CLAIMS').exists() or Path(context.policy['authority_lock']).with_name('STOP').exists()
+
+
+def require_unexecuted(context,case_id):
+    if case_id in getattr(context,'prior_executed_cases',frozenset()):
+        raise ValueError('prior executed Case is observation only; no new claim or Agent')
+
 def load_context(launch_ref):
     launch=checked(launch_ref)
     if launch.get('schema')!='buildbench-old-route-launch-v1':raise ValueError('new group launch contract required')
     policy=checked(launch['group_authorization']);config=checked(policy['config']);freeze=checked(policy['freeze'])
+    validate_continuation(policy)
     if (Path(launch['operator']['path'])!=Path(__file__).resolve() or raw_checked(launch['operator'])!=Path(__file__).read_bytes()
         or policy['runner_module']!=launch['operator']):raise ValueError('actual Runner entrypoint changed')
     expected_sources={name:policy[key] for name,key in dict(queue='queue_module',authority='authority_module',
@@ -88,11 +143,16 @@ def load_context(launch_ref):
             raise ValueError('frozen tariff changed')
         return {k:value[k] for k in ('valid_until','rates_cny_per_m')}
     root=Path(config['hosted_rounds']['batch_root'])
+    group_id=policy['group_id']
+    if not isinstance(group_id,str) or not group_id or Path(group_id).name!=group_id or group_id in ('.','..'):
+        raise ValueError('source group control namespace invalid')
+    prior=prior_executed_cases(policy,config)
     return SimpleNamespace(launch=launch,launch_ref=launch_ref,policy=policy,config=config,freeze_sha256=policy['freeze']['sha256'],
         group_ref=launch['group_authorization'],authority_factory=authority_factory,legacy_proxy=legacy,
         credential_provider=credential_provider,account_getter=account_getter,tariff=tariff,trial=trial,
         period_id=policy['period_id'],model=policy['model'],account_identity_sha256=policy['account_identity_sha256'],
-        group_root=root,case_root=root/'cases',storage_root=Path(policy['authority_lock']).parent/'old-route-stages'/policy['group_id'],
+        group_root=root,control_root=root/'control'/group_id,prior_executed_cases=prior,
+        case_root=root/'cases',storage_root=Path(policy['authority_lock']).parent/'old-route-stages'/policy['group_id'],
         worker_module=modules['worker'],gateway_module=modules['gateway'],execute_worker_module=modules['execute_worker'],
         queue=queue,native=native,modules=modules,shared_stop_codes={
             'runner_account_authentication_failed','runner_account_identity_changed','runner_account_model_identity_changed',
@@ -140,8 +200,9 @@ def worker_closed(context,case_id):
 
 def run_group(context):
     from tools.evident_eval.vm_authority import host_lock
-    policy=context.policy;queue=context.queue;root=context.group_root;stop=[False]
+    policy=context.policy;queue=context.queue;root=context.group_root;control=context.control_root;stop=[False]
     root.mkdir(parents=True,exist_ok=True)
+    control.mkdir(parents=True,exist_ok=True)
     scheduler=queue.process_identity(os.getpid());context.scheduler_identity=scheduler
     require_case_window(context)
     account=context.account_getter(context.credential_provider())
@@ -156,25 +217,26 @@ def run_group(context):
                 authority=context.authority_factory()
                 with authority.lease():
                     before=queue.ref(authority.budget.state_path)['sha256']
-                    archive_path=root/'original-authority-before-group.json'
+                    archive_path=control/'original-authority-before-group.json'
                     raw_before=Path(authority.budget.state_path).read_bytes()
                     with archive_path.open('xb') as archive:
                         archive.write(raw_before);archive.flush();os.fsync(archive.fileno())
                     archive_path.chmod(0o600)
                     registration=authority.register(scheduler,expected_state_sha256=before)
                     snapshot=authority.snapshot()
-            receipt=queue.once(root/'scheduler-admission.json',dict(schema='buildbench-old-route-scheduler-admission-v1',
+            receipt=queue.once(control/'scheduler-admission.json',dict(schema='buildbench-old-route-scheduler-admission-v1',
                 scheduler=scheduler,group_authorization=context.group_ref,registration=registration))
             require_case_window(context)
-            queue.once(root/'startup-account.json',account)
+            queue.once(control/'startup-account.json',account)
             from decimal import Decimal
             initial_headroom=min(Decimal(snapshot['combined_remaining_cny']),
                 Decimal(account['cash_cny'])-Decimal(snapshot['cash_commitments_cny']))
-            queue.once(root/'startup-financial-snapshot.json',dict(snapshot=snapshot,account=account,
+            queue.once(control/'startup-financial-snapshot.json',dict(snapshot=snapshot,account=account,
                 usable_cash_and_cap_headroom_cny=str(initial_headroom),new_cap_granted=False))
             if initial_headroom<Decimal('2.225152'):
-                return dict(status='budget_or_cash_admission_blocked',snapshot=queue.ref(root/'startup-financial-snapshot.json'),actual_Agent_starts=0)
+                return dict(status='budget_or_cash_admission_blocked',snapshot=queue.ref(control/'startup-financial-snapshot.json'),actual_Agent_starts=0)
             def command(cid,folder):
+                require_unexecuted(context,cid)
                 require_case_window(context)
                 return [str(context.config['hosted_rounds']['python']['path']),'-X','utf8','-B',str(Path(__file__).resolve()),
                     'worker','--launch',context.launch_ref['path'],'--expected-launch-sha256',context.launch_ref['sha256'],
@@ -182,11 +244,10 @@ def run_group(context):
             def collected(cid,exited):
                 if not worker_closed(context,cid):
                     stop[0]=True
-                    queue.save(root/'unresolved-worker.json',dict(case_id=cid,worker_exit=exited,
+                    queue.save(control/'unresolved-worker.json',dict(case_id=cid,worker_exit=exited,
                         reason='worker_execution_or_native_terminal_unresolved_no_automatic_replay'))
             return queue.dispatch([r['case_id'] for r in context.config['cases']],root,command,max_workers=4,
-                poll_seconds=1,stop_requested=lambda:stop[0] or (root/'STOP_NEW_CLAIMS').exists()
-                    or Path(policy['authority_lock']).with_name('STOP').exists(),
+                poll_seconds=1,stop_requested=lambda:stop[0] or group_stopped(context),
                 on_exit=collected,
                 worker_env=dict(PATH='/usr/local/bin:/usr/bin:/bin',HOME='/home/han',LC_ALL='C.UTF-8',TZ='UTC',PYTHONDONTWRITEBYTECODE='1'))
     finally:
@@ -214,6 +275,7 @@ def main():
         admission=json.loads(raw)
         if admission['group_authorization']!=context.group_ref:raise ValueError('worker group changed')
         context.scheduler_identity=admission['scheduler']
+        require_unexecuted(context,args.case)
         report=context.execute_worker_module.execute(context,args.case)
     else:report=run_group(context)
     print(json.dumps(report,ensure_ascii=False,indent=2),flush=True)

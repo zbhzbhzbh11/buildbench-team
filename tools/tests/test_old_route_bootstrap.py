@@ -72,6 +72,7 @@ socket.create_connection=lambda *a,**k:(_ for _ in ()).throw(AssertionError('no 
 socket.socket.connect=lambda *a,**k:(_ for _ in ()).throw(AssertionError('no network'))
 context=module.load_context(launch)
 assert context.case_root==context.group_root/'cases'
+assert context.control_root==context.group_root/'control'/context.policy['group_id']
 assert context.trial.TrialProxy._loopback
 assert context.execute_worker_module.execute and context.worker_module.prepare
 assert context.queue.process_identity()['pid']==__import__('os').getpid()

@@ -116,7 +116,7 @@ def _project_failure(context,failure,identity):
         (retryable and metadata.get('wait_scope')=='shared_account'))
     if not (code in getattr(context,'shared_stop_codes',set()) or status in (401,403)
             or account_status in (401,403) or waiting):return None
-    q=context.queue;path=Path(context.group_root)/'STOP_NEW_CLAIMS'
+    q=context.queue;path=Path(getattr(context,'control_root',context.group_root))/'STOP_NEW_CLAIMS'
     saved=dict(schema='buildbench-old-route-stop-new-claims-v1',**identity,code=code,
         reason='shared_account_wait' if waiting else 'shared_gate_blocked',retryable=retryable,
         failure=failure,created_at=_now())
