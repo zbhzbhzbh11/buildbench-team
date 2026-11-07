@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 from tools.evident_eval import case_batch as b, case_catalog as c
-from tools.evident_eval.hosted_prepared_recovery import RecoverPreparedUnstarted, _load
+from tools.evident_eval.hosted_prepared_recovery import RecoverPreparedUnstarted, _load, BLOCK_REASONS
 from tools.evident_eval.validation_rounds_vm import validate_agent_request
 from tools.evident_eval.vm_authority import host_lock
 
@@ -62,15 +62,19 @@ class RecoverUnpreparedUnstarted(RecoverPreparedUnstarted):
         task = c.plain(batch.task_directory(request))
         c.need(c.plain(proof['stage_intent']['path']) == task/'intent.json', 'unprepared_recovery_stage_path_changed')
         original = _load(proof['original_state'],self.roots)
-        c.need(proof.get('shared_admission_wait') is not None, 'unprepared_recovery_shared_wait_ref_required')
-        wait = _load(proof['shared_admission_wait'],self.roots)
-        c.need(original.get('case_id') == request['case_id'] and original.get('state') == 'waiting'
+        eligible = (original.get('state') == 'blocked' and original.get('reason') in BLOCK_REASONS
+            and 'shared_admission_wait' not in proof and 'shared_admission_wait' not in original)
+        if not eligible:
+            c.need(proof.get('shared_admission_wait') is not None, 'unprepared_recovery_shared_wait_ref_required')
+            wait = _load(proof['shared_admission_wait'],self.roots)
+            eligible = (original.get('state') == 'waiting'
                and original.get('reason') == 'shared_admission_wait'
                and original.get('shared_admission_wait') == proof['shared_admission_wait']
                and wait.get('schema') == 'buildbench-shared-admission-state-v1'
                and wait.get('status') in ('waiting_for_account','account_blocked')
                and wait.get('gate',{}).get('wait_scope') == 'shared_account'
-               and wait.get('context') == dict(case_id=request['case_id'],task_id=request['task_id'],request_sha256=c.digest(request))
+               and wait.get('context') == dict(case_id=request['case_id'],task_id=request['task_id'],request_sha256=c.digest(request)))
+        c.need(original.get('case_id') == request['case_id'] and eligible
                and len(original.get('rounds',[])) == 1 and original['rounds'][0].get('agent_request') == request
                and original['rounds'][0].get('candidate') is None and original['rounds'][0].get('agent_receipt') is None
                and not original['rounds'][0].get('validations') and original['rounds'][0].get('actual_Agent_executed') is not True,

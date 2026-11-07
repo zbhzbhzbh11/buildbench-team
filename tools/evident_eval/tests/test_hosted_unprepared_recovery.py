@@ -46,6 +46,19 @@ class UnpreparedRecoveryTest(unittest.TestCase):
         self.assertEqual(len(f.batch.case('case-00')['rounds']),1)
         self.assertEqual(c.read(f.task/'unprepared-unstarted-recovery/original-state.json'),c.read(self.proof['original_state']['path']))
 
+    def test_legacy_exact_balance_denial_before_preparation_preserves_original_attempt(self):
+        f=self.f;row=f.batch.case('case-00')
+        row.update(state='blocked',reason='Agent_admission:runner_same_account_balance_unavailable')
+        row.pop('shared_admission_wait');f.batch.persist(row)
+        proof=copy.deepcopy(self.proof);proof.pop('shared_admission_wait')
+        proof['original_state']=f.write('legacy-original.json',row)
+        self.approval=f.write('legacy-unprepared-approval.json',proof)
+        result=self.recover()
+        self.assertEqual(result['state'],'completed')
+        f.runtime.perform_agent.assert_called_once_with(f.request,f.task)
+        self.assertEqual(len(f.batch.case('case-00')['rounds']),1)
+        self.assertEqual(c.read(f.task/'unprepared-unstarted-recovery/original-state.json'),row)
+
     def test_marker_before_runtime_interruption_can_resume_while_still_zero_dispatch(self):
         f=self.f;f.runtime.backend._start_gate.side_effect=KeyboardInterrupt('before normal runtime')
         with self.assertRaises(KeyboardInterrupt):self.recover()
