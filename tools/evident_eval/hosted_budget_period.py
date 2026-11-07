@@ -39,7 +39,7 @@ class IncrementalRequestGate:
     """
 
     def __init__(self, config, authorization, period, legacy_opening, release_closing, *, clock=None, cohort=None,
-                 budget_amendment=None):
+                 budget_amendment=None, parallel_admission=None):
         self.config = config
         self.model = config['model']
         self.period = period
@@ -49,6 +49,13 @@ class IncrementalRequestGate:
         self.runner_limit = _money(config['budget'].get('limit_cny'))
         self.aggregate_limit = AGGREGATE
         self.budget_amendment = budget_amendment
+        self.parallel_admission = parallel_admission
+        if parallel_admission is not None:
+            from .central_coordinator import ParallelAdmission
+
+            c.need(isinstance(parallel_admission,ParallelAdmission) and budget_amendment is not None
+                   and parallel_admission.reference==authorization.get('parallel_admission')
+                   and parallel_admission.config_sha256==c.digest(config), 'incremental_parallel_admission_not_bound')
         if budget_amendment is not None:
             from .hosted_budget_amendment import BudgetAmendment
 
@@ -248,9 +255,15 @@ class IncrementalRequestGate:
             c.need(identity not in totals['requests'], 'existing_intent_recovery_only')
             c.need(totals['committed'] + REQUEST_RESERVE <= self.aggregate_limit
                 and totals['runner_committed'] + REQUEST_RESERVE <= self.runner_limit, 'incremental_period_exhausted')
-            c.need(snapshot.get('halted') is not True, 'incremental_authority_paused')
-            c.need(not any(row['scope'] == RUNNER_OWNER and row['status'] in HELD and key not in quarantined
+            active = set()
+            if self.parallel_admission is not None:
+                active = self.parallel_admission.check_snapshot(snapshot,stage_request,getattr(transaction,'parallel_claim',None))
+            else:
+                c.need(snapshot.get('halted') is not True, 'incremental_authority_paused')
+            c.need(not any(row['scope'] == RUNNER_OWNER and row['status'] in HELD and key not in quarantined|active
                 for key,row in totals['requests'].items()), 'incremental_runner_intent_unresolved')
+            c.need(not any(row.get('stage_sha256') == stage_sha and row['status'] in HELD
+                           for row in totals['requests'].values()), 'incremental_same_stage_intent_unresolved')
             c.need(not any(row.get('stage_sha256') == stage_sha and row.get('payload_sha256') == payload_sha256
                 for row in totals['requests'].values()), 'existing_intent_recovery_only')
             self._clock_gate()
@@ -283,7 +296,11 @@ class IncrementalRequestGate:
             now = self._clock_gate()
             c.need(timedelta(0) <= now-observed <= timedelta(seconds=60) and now < pricing_end,
                 'incremental_account_observation_expired_before_send')
-            return send_once()
+            if self.parallel_admission is None:
+                return send_once()
+        # Parallel transactions release the original authority lock before HTTP.
+        # The native reservation/send marker is already durable and fully funded.
+        return send_once()
 
 
 def bind_incremental_gateway(config, authorization, release_budget, binding, load_factory):
@@ -326,7 +343,13 @@ def bind_incremental_gateway(config, authorization, release_budget, binding, loa
         from .hosted_budget_amendment import BudgetAmendment
 
         amendment = BudgetAmendment(config,authorization,period)
-    gate = IncrementalRequestGate(config, authorization, period, legacy, closing, cohort=cohort,budget_amendment=amendment)
+    parallel = None
+    if 'parallel_admission' in authorization:
+        from .central_coordinator import ParallelAdmission
+
+        parallel = ParallelAdmission(config,authorization,period)
+    gate = IncrementalRequestGate(config, authorization, period, legacy, closing, cohort=cohort,
+                                 budget_amendment=amendment,parallel_admission=parallel)
     c.need(period.get('legacy_record_count') == len(gate.legacy_ids)
         and period.get('legacy_unresolved_count') == len(gate.legacy_holds),
         'incremental_legacy_opening_counts_changed')

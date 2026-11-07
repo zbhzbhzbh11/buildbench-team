@@ -1,0 +1,255 @@
+"""Full synthetic native/proof/Runner-gate/gateway composition; no network or Agent."""
+from contextlib import contextmanager
+from copy import deepcopy
+from datetime import timedelta
+import json
+import os
+import subprocess
+import sys
+from types import ModuleType
+REAL_POPEN=subprocess.Popen
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+from tools import evidence_release_budget as native, evidence_release_runner_gateway as gateway
+from tools.tests import test_budget_cap_amendment as cap_fixtures
+from tools.evident_eval import case_batch as b, case_catalog as c
+from tools.evident_eval import central_coordinator as central, hosted_budget_period as period_module
+from tools.evident_eval import hosted_budget_amendment as amendment_module
+from tools.evident_eval.tests.test_hosted_budget_period import MODEL
+from tools.evident_eval import production_parallel_worker as production_worker
+from tools.evident_eval import parallel_hosted_executor as process_module
+from tools.evident_eval.shared_admission import SharedAdmission
+
+
+@unittest.skipUnless(os.name=='posix' and os.uname().sysname=='Linux','synthetic Linux native authority')
+class FullCompositionTests(unittest.TestCase):
+    def write(self,path,value):
+        path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(native.encoded(value));return b.ref(path)
+    def setUp(self):
+        self.f=cap_fixtures.CapAmendmentTests();self.f.setUp();self.addCleanup(self.f.doCleanups);self.f.prepare_cap()
+        self.n=self.f.current;self.root=self.f.root;self.now=[self.f.clock()];self.n.clock=lambda:self.now[0]
+        self.package=Path(central.__file__).resolve().parent;self.repo=self.package.parent.parent
+        self.roots=[str(self.root),str(self.repo)];self.ids=['case-%03d'%i for i in range(200)]
+        self.model=deepcopy(MODEL);self.account=gateway.account_identity('fixture-key')
+        self.agent=self.write(self.root/'synthetic-agent.json',dict(inert=True))
+        oldgateway=self.root/'old_gateway.py';oldgateway.write_text('# previous synthetic gateway\n')
+        self.period=dict(schema=period_module.PERIOD_SCHEMA,authority_id=native.AUTHORITY_ID,period_id=native.INCREMENTAL_PERIOD,
+            authority_lock=str(self.n.lock_path),successor_grant_sha256='b'*64,aggregate_limit_cny='120',release_limit_cny='5',
+            runner_experiment_id='runner200-evidence061-resource-correction-20261107',account_identity_sha256=self.account,
+            offpeak_only=True,legacy_external_committed_cny='0')
+        period_ref=self.write(self.root/'period.json',self.period)
+        cap=json.loads(self.f.amendment.read_bytes());freezes=[];configs=[]
+        for index,old in enumerate(cap['freeze_set']):
+            path=Path(old['path']);cases=self.ids if index==0 else self.ids[:81] if index==1 else self.ids[81:]
+            config=dict(experiment_id=path.parent.parent.name,model=self.model,allowed_roots=self.roots,
+                cases=[dict(case_id=x,original_sha256='1'*64) for x in cases],agent=dict(zip=self.agent),
+                budget=dict(period_id=native.INCREMENTAL_PERIOD,limit_cny='120',period_authorization=period_ref),
+                model_time_gate=dict(timezone='Asia/Shanghai',case_margin_seconds=120,calendar=dict(source_url='synthetic',ordinary_weekday_ranges=[['2026-11-06','2026-11-06']])),
+                hosted_rounds=dict(batch_root=str(path.parent),agent_env={},incremental_gateway=dict(authority_authorization=b.ref(self.n.authorization_path))))
+            freezes.append(self.write(path,dict(config=config,simulation=False)));configs.append(config)
+        self.config=configs[1];self.freeze=freezes[1]
+        # These are fresh synthetic fixture records, never production recovery.
+        state=json.loads(self.f.before);state['runner_intents']={};native.write_state(self.n.state_path,state)
+        self.f.before=self.n.state_path.read_bytes()
+        review=self.write(self.root/'runner-review.json',dict(schema='buildbench-budget-cap-runtime-review-v1',
+            native_writer=b.ref(Path(native.__file__).resolve()),effective_gateway=b.ref(oldgateway),
+            runner_modules=[b.ref(self.package/name) for name in ('hosted_budget_amendment.py','hosted_budget_period.py','hosted_cohort_successor.py')]))
+        cap.update(freeze_set=freezes,native_writer=b.ref(Path(native.__file__).resolve()),effective_gateway=b.ref(oldgateway),runner_review=review,prior_state_sha256=native.sha(self.f.before))
+        self.write(self.f.amendment,cap);self.f.amend()
+        collection=self.write(self.root/'collection.json',dict(fixed_denominator=200,fixed_case_ids=self.ids,single_dispatcher_lock=str(self.root/'dispatcher.lock'),partitions=[
+            dict(root=str(Path(freezes[i]['path']).parent),case_ids=self.ids[:81] if i==1 else self.ids[81:],freeze=freezes[i]) for i in (1,2)]))
+        proof=dict(schema=central.PARALLEL_SCHEMA,scope=central.PARALLEL_SCOPE,explicit_human_authorization=True,max_slots=2,
+            effective_combined_cap_cny='200',agent_total_seconds=1200,owner_recovery_allowed=True,
+            budget_amendment=b.ref(self.f.amendment),model=self.model,agent_zip_sha256=self.agent['sha256'],
+            account_identity_sha256=self.account,native_authorization_sha256=self.n.identity['authorization_sha256'],
+            native_writer=b.ref(Path(native.__file__).resolve()),gateway=b.ref(Path(gateway.__file__).resolve()),
+            predecessor_native_writer=cap['native_writer'],predecessor_gateway=cap['effective_gateway'],
+            scheduler_module=b.ref(Path(central.__file__).resolve()),worker_module=b.ref(self.package/'production_parallel_worker.py'),
+            worker_callable='run_worker',cleanup_callable='cleanup_case',
+            runner_module=b.ref(Path(amendment_module.__file__).resolve()),collection=collection,freeze_set=freezes[1:],
+            code_review=cap['authorization_evidence'],authorization_evidence=cap['authorization_evidence'],issued_at=self.now[0].isoformat(),
+            **{key:self.period[key] for key in ('authority_id','period_id','authority_lock','successor_grant_sha256')})
+        self.proof=self.write(self.root/'parallel.json',proof)
+        self.authorization=dict(issued_at=(self.now[0]-timedelta(hours=1)).isoformat(),expires_at=(self.now[0]+timedelta(hours=2)).isoformat(),budget_amendment=b.ref(self.f.amendment),parallel_admission=self.proof)
+        self.scheduler=dict(pid=101,proc_start_ticks=10,boot_id='synthetic-boot')
+        self.scheduler['scheduler_id']=c.digest(dict(authorization_sha256=self.proof['sha256'],**self.scheduler))
+        self.worker=dict(pid=201,proc_start_ticks=20,boot_id='synthetic-boot');self.actor=self.scheduler
+        self.live={x['pid']:{key:x[key] for key in ('pid','proc_start_ticks','boot_id')} for x in (self.scheduler,self.worker)}
+        def resolve(pid=None):return deepcopy(self.live[self.actor['pid'] if pid is None else pid])
+        self.resolve=resolve
+        guard=patch.object(native,'process_identity',resolve);guard.start();self.addCleanup(guard.stop)
+        for name in ('socket.create_connection','subprocess.Popen'):
+            guard=patch(name,side_effect=AssertionError('real external operation forbidden'));guard.start();self.addCleanup(guard.stop)
+        if self._testMethodName!='test_actual_central_first_owner_registers_without_existing_registry':
+            with self.lease():self.n.bind_parallel_claims(self.proof,self.scheduler)
+        amendment=amendment_module.BudgetAmendment(self.config,self.authorization,self.period)
+        self.assertEqual(amendment.registered_gateway,cap['effective_gateway'])
+        self.assertEqual(amendment.effective_gateway,proof['gateway'])
+        self.policy=central.ParallelAdmission(self.config,self.authorization,self.period,process_resolver=resolve)
+        with self.lease(observe_only=True):
+            closing=[dict(id=k,period_id=native.INCREMENTAL_PERIOD,scope='release061',status=v['status'],reservation_cny=v['reserve_cny'],cost_cny=v.get('actual_cny')) for k,v in self.n.release_records().items() if v['status']!='canceled']
+        self.gate=period_module.IncrementalRequestGate(self.config,self.authorization,self.period,json.loads(self.f.project.read_bytes()),
+            dict(schema='buildbench-joint-incremental-release-close-v1',period_id=native.INCREMENTAL_PERIOD,authority_id=native.AUTHORITY_ID,requests=closing),
+            clock=lambda:self.now[0],budget_amendment=amendment,parallel_admission=self.policy)
+        self.posts=[];self.gets=[]
+        self.bridge=SimpleNamespace(_json_bytes=gateway.encoded,_parse_json=json.loads,ChatProxy=SimpleNamespace(_map_request=lambda owner,payload:dict(payload),_normalize_response=lambda response:response,_real_send=self.send))
+    @contextmanager
+    def lease(self,**kwargs):
+        with self.n.lease('runner200',successor_authorization_sha256='b'*64,**kwargs):yield self.n
+    def balance(self,owner,key):
+        self.assertIsNone(self.n._fd);self.gets.append(1);return '100'
+    def send(self,owner,payload,key,timeout):
+        self.assertIsNone(self.n._fd);self.posts.append(1)
+        usage=dict(prompt_tokens=20,completion_tokens=1,total_tokens=21,prompt_cache_hit_tokens=0,prompt_cache_miss_tokens=20)
+        return SimpleNamespace(status=200,body=gateway.encoded(dict(id='synthetic-response',model='deepseek-flash',usage=usage)),headers={})
+    @contextmanager
+    def loopback(self,owner):
+        owner._accepting=True;owner._token='ephemeral';owner.base_url='http://127.0.0.1:1'
+        try:yield
+        finally:owner._accepting=False
+    def make(self,claim=None,probe=False):
+        return gateway.RunnerGateway(self.config,self.gate,{},self.n,self.bridge,lambda:'fixture-key',lambda:self.now[0]+timedelta(hours=1),
+            freeze_sha256=self.freeze['sha256'],clock=lambda:self.now[0],loopback=self.loopback,balance_getter=self.balance,account_sleep=lambda seconds:None,
+            parallel_claim=claim,parallel_scheduler=self.scheduler,probe_only=probe)
+    def request(self):
+        req=dict(schema='buildbench-validation-stage-request-v1',experiment_id=self.config['experiment_id'],freeze_sha256=self.freeze['sha256'],
+            case_id=self.ids[0],round=1,stage='agent',original_sha256='1'*64,input_candidate_sha256='1'*64,previous_candidate=None,
+            feedback=None,history=[],agent_total_seconds=1200)
+        return dict(req,task_id=c.digest(req)[:32])
+    def test_actual_gate_native_gateway_dispatch_and_no_replay(self):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim)
+        payload=dict(model='deepseek-flash',messages=[dict(role='user',content='synthetic')],max_tokens=16)
+        with obj.session(request):
+            self.assertEqual(obj.handle_request(payload).status,200)
+            with self.assertRaisesRegex(ValueError,'replay'):obj.handle_request(payload)
+        self.assertEqual(self.posts,[1])
+        with self.lease(observe_only=True):
+            self.assertEqual([x['status'] for x in self.n.runner_records().values()],['settled'])
+        self.assertTrue(obj.request_states(request)['closed'])
+    def stop_post_fixture(self,*,fail=False):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim);send=self.send
+        def stop_then_response(owner,payload,key,timeout):
+            response=send(owner,payload,key,timeout)
+            (self.n.root/'STOP').write_text('temporary fixture only')
+            if fail:raise TimeoutError('synthetic unconfirmed response')
+            return response
+        self.bridge.ChatProxy._real_send=stop_then_response
+        payload=dict(model='deepseek-flash',messages=[dict(role='user',content='synthetic STOP')],max_tokens=16)
+        with obj.session(request):
+            if fail:
+                with self.assertRaises(gateway.DispatchUncertain):obj.handle_request(payload)
+            else:self.assertEqual(obj.handle_request(payload).status,200)
+            with obj._lease(drain=True):
+                rows=self.n.runner_records();self.assertEqual(len(rows),1)
+                row=next(iter(rows.values()))
+                self.assertEqual(row['status'],'unknown' if fail else 'settled')
+                if fail:self.assertEqual(row['reserve_cny'],str(gateway.RESERVE))
+            if not fail:
+                directory=self.n.root/'runner-stages'/request['task_id']/row['intent']['id']
+                raw=(directory/'upstream-response.raw').read_bytes();receipt=c.read(directory/'response-receipt.json')
+                self.assertEqual(receipt['response_sha256'],gateway.sha(raw))
+                self.assertEqual(receipt['intent_id'],row['intent']['id'])
+                self.assertEqual(row['response_sha256'],gateway.sha(raw))
+            with self.assertRaises((ValueError,RuntimeError)):
+                obj.handle_request(dict(payload,messages=[dict(role='user',content='must not send')]))
+            self.assertEqual(self.posts,[1])
+        self.assertTrue(obj.request_states(request)['closed'])
+
+    def test_stop_during_post_true_response_drains_settlement_once(self):self.stop_post_fixture()
+    def test_stop_during_post_error_drains_unknown_full_hold(self):self.stop_post_fixture(fail=True)
+
+    def test_actual_zero_slot_central_epoch_recovery(self):
+        obj=self.make(probe=True)
+        obj._balance_getter=lambda owner,key:(_ for _ in ()).throw(TimeoutError('synthetic outage'))
+        with self.assertRaises(gateway.BalanceAdmissionError):obj.probe_account_ready()
+        obj=self.make(probe=True);before=len(self.gets)
+        with self.assertRaises(native.ParallelAccountWait):obj.probe_account_ready()
+        self.assertEqual(len(self.gets),before)
+        self.now[0]+=timedelta(seconds=31);result=obj.probe_account_ready()
+        self.assertTrue(result['ready']);self.assertEqual(result['account_wait']['epoch'],1)
+        self.assertNotIn('fixture-key',json.dumps(result));self.assertEqual(self.posts,[])
+        with self.lease(observe_only=True):self.assertEqual(self.n.runner_records(),{})
+
+    def test_actual_central_first_owner_registers_without_existing_registry(self):
+        proof=json.loads(Path(self.proof['path']).read_bytes())
+        coordinator=central.CentralCoordinator(self.root/'coordinator',proof['collection'],self.proof,self.roots,
+            self.lease,production_worker.run_worker,journal=SharedAdmission(self.root/'shared'),process_resolver=self.resolve,
+            clock=lambda:self.now[0],cleanup=production_worker.cleanup_case)
+        with coordinator.owner():
+            self.assertEqual(coordinator.mode,'dispatch')
+            with self.lease(observe_only=True):
+                self.assertEqual(self.n.snapshot()['parallel_scheduler'],coordinator.scheduler)
+
+    def test_changed_predecessor_native_pair_rejected_before_ledger_mutation(self):
+        before=self.n.state_path.read_bytes()
+        changed=json.loads(Path(self.proof['path']).read_bytes());changed['predecessor_native_writer']=self.agent
+        self.authorization['parallel_admission']=self.write(Path(self.proof['path']),changed)
+        with self.assertRaisesRegex(ValueError,'parallel_source_authorization_changed'):
+            amendment_module.BudgetAmendment(self.config,self.authorization,self.period)
+        self.assertEqual(self.n.state_path.read_bytes(),before);self.assertEqual(self.posts,[])
+
+    def test_hash_bootstrap_production_wrapper_with_real_gateway_and_bound_cleanup(self):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker
+        task=Path(self.config['hosted_rounds']['batch_root'])/'cases'/c.digest(request['case_id'])[:16]/'tasks'/request['task_id']
+        task.mkdir(parents=True)
+        base=self.write(self.root/'worker-auth.json',self.authorization)
+        batch=SimpleNamespace(config=self.config,freeze=dict(simulation=False),sha=self.freeze['sha256'],
+            case=lambda cid:dict(rounds=[dict(agent_request=request)]),task_directory=lambda req:task)
+        seen={}
+        driver=SimpleNamespace(executor=None)
+        def load_runtime(config,authorization):
+            self.assertEqual(config,self.config)
+            self.assertEqual(authorization['parallel_claim'],claim)
+            self.assertEqual(authorization['parallel_scheduler'],self.scheduler)
+            amendment=amendment_module.BudgetAmendment(config,authorization,self.period)
+            self.assertEqual(amendment.effective_gateway,b.ref(Path(gateway.__file__).resolve()))
+            authority=self.make(authorization['parallel_claim']);seen['authority']=authority
+            driver.executor=SimpleNamespace(authority=authority)
+            def perform(req,directory):
+                self.assertEqual(req,request);self.assertEqual(directory,task)
+                self.assertEqual(driver.executor.process_timeout,1200)
+                with authority.session(req):
+                    authority.handle_request(dict(model='deepseek-flash',messages=[dict(role='user',content='inert runtime adapter')],max_tokens=16))
+                return dict(state='completed',task_id=req['task_id'],binding=c.digest(req),delivery_status='agent_error',
+                    actual_Agent_executed=False,model_request_states=[],candidate=None)
+            return SimpleNamespace(backend=SimpleNamespace(backend=SimpleNamespace(validate_binding=lambda operation:driver)),perform_agent=perform)
+        fixture=ModuleType('_composition_runtime_fixture');fixture.c=c;fixture.b=b
+        fixture.rounds=SimpleNamespace(RoundBatch=lambda root:batch,load_runtime=load_runtime)
+        with patch.dict(sys.modules,{'_composition_runtime_fixture':fixture}):
+            operator=self.root/'sealed-operator.py'
+            operator.write_text("import sys\ndef load_bound_runner(path,sha):\n f=sys.modules['_composition_runtime_fixture']\n return None,f.c,f.b,f.rounds,None,None\n")
+            review=self.write(self.root/'sealed-review.json',dict(schema='buildbench-runner200-isolation-runtime-source-v2',operator=b.ref(operator)))
+            job=dict(simulation=False,allowed_roots=self.roots,batch_root=self.config['hosted_rounds']['batch_root'],task_directory=str(task),
+                request=request,claim_ref=claim,scheduler=self.scheduler,options=dict(runtime_review=review,authorization=base))
+            config_before=c.digest(self.config);freeze_before=Path(self.freeze['path']).read_bytes();auth_before=Path(base['path']).read_bytes()
+            def inert_executor(config,authority,*,simulation):
+                self.assertIs(simulation,False)
+                return SimpleNamespace(authority=authority,process_timeout=1200)
+            with patch.object(process_module,'ParallelHostedExecutor',side_effect=inert_executor):
+                result=production_worker.run_worker(job)
+            self.assertEqual(result['delivery_status'],'agent_error');self.assertFalse(result['actual_Agent_executed'])
+            self.assertEqual(config_before,c.digest(self.config));self.assertEqual(Path(self.freeze['path']).read_bytes(),freeze_before)
+            self.assertEqual(Path(base['path']).read_bytes(),auth_before)
+            self.assertEqual(self.posts,[1]);self.assertTrue((task/'runner-execution-diagnosis-v1.json').is_file())
+            # The cleanup callback touches a real inert local group, never Agent code.
+            process=REAL_POPEN(['/bin/sleep','30'],start_new_session=True,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            try:
+                identity=process_module.process_identity(process.pid);self.assertIsNotNone(identity)
+                folder=task/'workspace/output';folder.mkdir(parents=True)
+                b.once(folder/'process-start-v2.json',dict(schema='buildbench-hosted-process-start-v2',task_id=request['task_id'],request_sha256=c.digest(request),agent_total_seconds=1200,agent_zip_sha256=self.agent['sha256'],**identity))
+                cleaned=production_worker.cleanup_case(job,self.worker)
+                self.assertEqual(cleaned['state'],'closed');process.wait(timeout=3)
+            finally:
+                if process.poll() is None:process.kill();process.wait(timeout=3)
+            operator.write_text('# tampered source must not execute\n')
+            with self.assertRaisesRegex(ValueError,'worker_reference_hash_changed'):production_worker._bootstrap(job)
+
+if __name__=='__main__':unittest.main(verbosity=2)

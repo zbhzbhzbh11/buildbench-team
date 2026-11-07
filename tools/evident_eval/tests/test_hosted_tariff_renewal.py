@@ -87,6 +87,10 @@ class TariffRenewalTests(unittest.TestCase):
         auth['budget_amendment'] = self.write('amendment.json', {'review': 'independent cap authority'})
         auth['budget_runtime_review'] = self.write('runtime-review-v2.json', {'review': 'source repair'})
         auth['gateway_recovery'] = self.write('gateway-recovery.json', {'review': 'separately checked connectivity repair'})
+        auth['parallel_admission'] = self.write('parallel.json', {'review': 'separately checked two-slot authority'})
+        auth['parallel_claim'] = self.write('claim.json', {'review': 'native claim'})
+        auth['parallel_scheduler'] = {'review': 'same native scheduler identity'}
+        auth['parallel_probe_only'] = True
         policy = self.policy(auth)
         policy.activate(nullcontext())
         self.assertGreater(policy.valid_until(), self.now)

@@ -100,6 +100,31 @@ class BudgetAmendment:
             self.effective_gateway = replacement
             self.receipt_source_bindings.append(dict(native_writer=deepcopy(self.native_writer),
                                                       effective_gateway=deepcopy(self.effective_gateway)))
+        self.parallel_source_refs = []
+        if 'parallel_admission' in authorization:
+            parallel_ref = deepcopy(authorization['parallel_admission'])
+            parallel = c.read(c.check_ref(parallel_ref, roots))
+            expected_parallel = dict(schema='buildbench-runner-parallel-admission-v1',
+                scope='two_case_same_native_authority',explicit_human_authorization=True,max_slots=2,
+                effective_combined_cap_cny='200',agent_total_seconds=1200,owner_recovery_allowed=True,
+                predecessor_native_writer=self.native_writer,predecessor_gateway=self.effective_gateway,
+                budget_amendment=self.reference,model=config['model'],agent_zip_sha256=config['agent']['zip']['sha256'],
+                runner_module=ref(Path(__file__).resolve()),
+                native_authorization_sha256=config['hosted_rounds']['incremental_gateway']['authority_authorization']['sha256'],
+                **{key:period[key] for key in ('authority_id','period_id','authority_lock','successor_grant_sha256','account_identity_sha256')})
+            c.need(all(parallel.get(key)==value for key,value in expected_parallel.items()),
+                   'parallel_source_authorization_changed')
+            c.need(any(item==ref(frozen) for item in parallel.get('freeze_set',[])), 'parallel_own_freeze_not_authorized')
+            self.parallel_source_refs = [parallel_ref] + [deepcopy(parallel[key]) for key in
+                ('native_writer','gateway','predecessor_native_writer','predecessor_gateway','scheduler_module',
+                 'worker_module','runner_module','collection','code_review','authorization_evidence')]
+            for source in self.parallel_source_refs:c.check_ref(source,roots)
+            for key in ('native_writer','gateway','scheduler_module','worker_module'):
+                c.need(c.check_ref(parallel[key],roots).suffix=='.py','parallel_reviewed_python_required')
+            self.native_writer=deepcopy(parallel['native_writer'])
+            self.effective_gateway=deepcopy(parallel['gateway'])
+            self.receipt_source_bindings.append(dict(native_writer=deepcopy(self.native_writer),
+                                                      effective_gateway=deepcopy(self.effective_gateway)))
         self.config_sha256 = c.digest(config)
         self.aggregate_limit = _money('200')
         self.runner_limit = _money(config['budget']['limit_cny'])+_money('80')
@@ -109,6 +134,7 @@ class BudgetAmendment:
         c.check_ref(self.review_ref,self.roots)
         for source in self.gateway_recovery_refs:
             c.check_ref(source,self.roots)
+        for source in self.parallel_source_refs:c.check_ref(source,self.roots)
         c.need(snapshot.get('effective_combined_cap_cny')=='200'
                and snapshot.get('budget_cap_amendment')==self.reference,
                'incremental_native_cap_amendment_not_active')

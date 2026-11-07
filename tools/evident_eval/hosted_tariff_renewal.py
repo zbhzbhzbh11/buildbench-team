@@ -31,7 +31,8 @@ class TariffRenewal:
         config_sha = c.digest(config)
         freeze_sha = c.sha(self.batch/'freeze.json')
         c.need(base == {key: value for key, value in authorization.items()
-                       if key not in ('tariff_renewal', 'budget_amendment', 'budget_runtime_review', 'gateway_recovery')}
+                       if key not in ('tariff_renewal', 'budget_amendment', 'budget_runtime_review', 'gateway_recovery',
+                                      'parallel_admission','parallel_claim','parallel_scheduler','parallel_probe_only')}
             and base.get('explicit_human_start') is True and base.get('scope')=='validation_rounds'
             and base.get('config_sha256')==config_sha and base.get('freeze_sha256')==freeze_sha,
             'tariff_renewal_base_authorization_changed')
