@@ -168,7 +168,111 @@ class Authority:
                 need(doc.get('task_id')==target['task_id'] and doc.get('request_sha256')==target['request_sha256'],
                      'old_route_old_terminal_changed')
             seen.add(key)
+        if 'cash_opening' in g:self._cash_opening_static(g)
         return g,config
+
+    def _cash_opening_static(self,g):
+        """Only hash-bound immutable evidence is cached, for this Native lease."""
+        reference=g['cash_opening'];n=self.n
+        cache_var=getattr(n,'_LEASE_EVIDENCE',None);cache=cache_var.get() if cache_var is not None else None
+        policies=cache.setdefault('old_route_cash_openings',{}) if cache is not None else {}
+        key=self._digest(dict(group=self.group_ref,opening=reference))
+        if key in policies:
+            item=policies[key]
+            for ref in item['references']:n.checked_reference(ref)
+            need(item['issued_at']<=n.aware(self.clock()),'old_route_cash_opening_time_invalid')
+            return item
+        opening=self._json(reference)
+        fields=('group_id','experiment_id','config','freeze','authority_id','period_id','authority_lock',
+            'native_authorization_sha256','successor_grant_sha256','account_identity_sha256','model',
+            'native_writer','authority_module','authorization_evidence')
+        need(opening.get('schema')=='buildbench-old-route-cash-opening-v1'
+             and opening.get('scope')=='net_balance_opening_with_full_unresolved_holds'
+             and opening.get('explicit_human_authorization') is True
+             and all(opening.get(k)==g[k] for k in fields),'old_route_cash_opening_binding_invalid')
+        references=[reference]+[opening[k] for k in ('native_snapshot','runner_settled_index','release_ledger','opening_balance')]
+        snapshot=self._json(opening['native_snapshot']);index=self._json(opening['runner_settled_index'])
+        balance=self._json(opening['opening_balance']);release=self._json(opening['release_ledger'])
+        need(all(snapshot.get(k)==v for k,v in self.budget.identity.items())
+             and snapshot.get('lock')==self.budget._binding(self.budget._fd)
+             and snapshot.get('owner')==n.RUNNER_OWNER
+             and snapshot.get('handoff',{}).get('successor_authorization_sha256')==g['successor_grant_sha256'],
+             'old_route_cash_opening_snapshot_identity_changed')
+        need(Path(n.checked_reference(opening['release_ledger']))==self.budget.release_ledger
+             and opening['release_ledger']['sha256']==snapshot['handoff']['release_ledger_sha256'],
+             'old_route_cash_opening_release_changed')
+        snapshot_at=n.aware(opening['snapshot_observed_at']);observed=n.aware(balance['observed_at']);issued=n.aware(opening['issued_at'])
+        need(self.budget.issued_at<=snapshot_at<=observed<=issued<=n.aware(g['issued_at'])<=n.aware(self.clock()),
+             'old_route_cash_opening_time_invalid')
+        need(balance.get('source')=='authenticated_read_only_provider_api' and balance.get('currency')=='CNY'
+             and balance.get('account_identity_sha256')==g['account_identity_sha256'] and balance.get('model')==g['model']
+             and n.amount(balance.get('cash_cny'))==n.amount(opening['opening_net_cash_cny']),
+             'old_route_cash_opening_balance_invalid')
+        source_rows=snapshot.get('runner_intents');need(isinstance(source_rows,dict),'old_route_cash_opening_snapshot_invalid')
+        need(not any(r.get('status') in ('reserved','sending') for r in source_rows.values()),'old_route_cash_opening_not_idle')
+        need({k for k,r in source_rows.items() if r.get('status')=='unknown'}=={r['intent_id'] for r in g['old_unknowns']},
+             'old_route_cash_opening_unknown_set_changed')
+        need(all(e.get('status')=='closed' for reg in snapshot.get('old_route_groups',{}).values()
+                 for e in reg.get('claims',{}).values()),'old_route_cash_opening_claim_not_closed')
+        settled={k:r for k,r in source_rows.items() if r.get('status')=='settled'}
+        need(index.get('schema')=='buildbench-old-route-cash-opening-settled-index-v1'
+             and index.get('snapshot_sha256')==opening['native_snapshot']['sha256']
+             and isinstance(index.get('rows'),dict) and set(index['rows'])==set(settled),
+             'old_route_cash_opening_settled_index_changed')
+        for rid,row in settled.items():
+            need(index['rows'][rid]==dict(row_sha256=self._digest(row),actual_cny=row['actual_cny']),
+                 'old_route_cash_opening_settled_index_changed')
+        runner_spent,runner_held=self.budget._runner_totals(snapshot)
+        release_spent,release_held,_,_=self.budget._release_totals(snapshot)
+        need(release_held==0 and runner_spent==n.amount(index['runner_spent_cny'])==n.amount(opening['opening_runner_spent_cny'])
+             and release_spent==n.amount(opening['opening_release_spent_cny']), 'old_route_cash_opening_amount_changed')
+        item=dict(opening=opening,snapshot=snapshot,index=index,references=references,issued_at=issued,
+            runner_spent=runner_spent,release_spent=release_spent,net_cash=n.amount(opening['opening_net_cash_cny']))
+        policies[key]=item
+        return item
+
+    def _validate_cash_opening(self,state,g,fees):
+        item=self._cash_opening_static(g);snapshot=item['snapshot'];n=self.n
+        need(snapshot['legacy_opening']==state['legacy_opening'] and snapshot['handoff']==state['handoff']
+             and snapshot.get('budget_cap_amendment')==state.get('budget_cap_amendment'),
+             'old_route_cash_opening_original_authority_changed')
+        for reg in snapshot.get('old_route_groups',{}).values():
+            need(self._dead(reg['scheduler']) and all(self._dead(e['claim']['worker']) for e in reg.get('claims',{}).values()),
+                 'old_route_cash_opening_old_process_live_or_unknown')
+        old_parallel=snapshot.get('parallel_admission')
+        if old_parallel:
+            need(self._dead(old_parallel['scheduler']) and all(self._dead(e['claim']['worker']) for e in old_parallel.get('claims',{}).values()),
+                 'old_route_cash_opening_old_process_live_or_unknown')
+        for rid,record in item['index']['rows'].items():
+            need(rid in state['runner_intents'] and self._digest(state['runner_intents'][rid])==record['row_sha256'],
+                 'old_route_cash_opening_original_settled_row_changed')
+        current_runner=n.amount(fees['runner_spent_cny']);current_release=n.amount(fees['release_spent_cny'])
+        need(current_runner>=item['runner_spent'] and current_release==item['release_spent'],
+             'old_route_cash_opening_spending_went_backwards')
+        return item
+
+    def _cash_basis(self,state,g,fees,cash=None):
+        """Project fees just audited by _facts in this exclusive lease.
+
+        prepare_send's readback proves its old rows remain unchanged, so its
+        second cash check need not hash the opening history for a second time.
+        """
+        n=self.n
+        if 'cash_opening' not in g:
+            return dict(schema='buildbench-old-route-cash-basis-v1',mode='legacy_conservative',cash_opening=None,
+                cash_admission_known=cash is not None,cash_effective_cny=None if cash is None else n.money(cash),
+                cash_commitments_cny=fees['total_cash_commitments_cny'])
+        item=self._cash_opening_static(g)
+        delta=n.amount(fees['runner_spent_cny'])+n.amount(fees['release_spent_cny'])-item['runner_spent']-item['release_spent']
+        need(delta>=0,'old_route_cash_opening_spending_went_backwards')
+        upper=item['net_cash']-max(Decimal(0),delta)
+        commitments=sum((n.amount(fees[k]) for k in ('legacy_account_commitments_cny','runner_reserved_cny','release_reserved_cny')),Decimal(0))
+        return dict(schema='buildbench-old-route-cash-basis-v1',mode='opening_net_cash',cash_opening=deepcopy(g['cash_opening']),
+            cash_admission_known=cash is not None,opening_net_cash_cny=n.money(item['net_cash']),
+            opening_runner_spent_cny=n.money(item['runner_spent']),opening_release_spent_cny=n.money(item['release_spent']),
+            local_spent_since_opening_cny=n.money(delta),opening_minus_since_spent_cny=n.money(upper),
+            fresh_net_cash_cny=None if cash is None else n.money(cash),
+            cash_effective_cny=None if cash is None else n.money(min(cash,upper)),cash_commitments_cny=n.money(commitments))
 
     def _state(self,*,write=False,drain=False):
         need(not write or not (self.budget._observe_only or self.budget._reconcile_only),'old_route_observation_write_forbidden')
@@ -209,6 +313,7 @@ class Authority:
                     if row['status'] in ('reserved','sending') and (entry['status']!='active' or not self._alive(entry['claim']['worker'])):
                         foreign.append(key)
         allowed=not (stopped or release_held or foreign or (self.budget.root/'STOP').exists())
+        if 'cash_opening' in g:self._validate_cash_opening(state,g,fees)
         return fees,allowed,foreign
 
     def register(self,scheduler_identity,*,expected_state_sha256):
@@ -295,7 +400,7 @@ class Authority:
         state,g,config=self._state();self._request(g,config,stage_request)
         return deepcopy(self._claim(state,g,claim_ref,stage_request,dispatch=True)[0])
 
-    def snapshot(self,group_ref=None,claim_ref=None):
+    def snapshot(self,group_ref=None,claim_ref=None,*,fresh_account=None):
         need(group_ref is None or group_ref==self.group_ref,'old_route_group_reference_changed')
         state,g,_=self._state(drain=self.drain);self._registration(state,g)
         fees,allowed,foreign=self._facts(state,g)
@@ -304,8 +409,17 @@ class Authority:
             allowed=allowed and e['status']=='active' and self._alive(body['scheduler']) and not any(
                 row.get('old_route_claim')==claim_ref and row['status']=='unknown' for row in state['runner_intents'].values())
         requests={k:{x:deepcopy(v) for x,v in row.items() if x!='funding_observation'} for k,row in state['runner_intents'].items()}
+        cash=None
+        if fresh_account is not None:
+            a=fresh_account;now=self.n.aware(self.clock())
+            need(a.get('source')=='authenticated_read_only_provider_api' and a.get('currency')=='CNY'
+                 and a.get('model')==g['model'] and a.get('account_identity_sha256')==g['account_identity_sha256']
+                 and 0<=(now-self.n.aware(a['observed_at'])).total_seconds()<=60,'old_route_fresh_cash_snapshot_invalid')
+            cash=self.n.amount(a['cash_cny'])
+        basis=self._cash_basis(state,g,fees,cash)
         return dict(period_id=g['period_id'],requests=requests,fees=fees,group_dispatch_allowed=bool(allowed),
-            combined_remaining_cny=fees['combined_remaining_cny'],cash_commitments_cny=fees['total_cash_commitments_cny'],
+            combined_remaining_cny=fees['combined_remaining_cny'],cash_commitments_cny=basis['cash_commitments_cny'],
+            cash_effective_cny=basis['cash_effective_cny'],cash_admission_known=basis['cash_admission_known'],cash_basis=basis,
             unowned_open_intent_ids=foreign,group_registration=deepcopy(self._registration(state,g)))
 
     def _owned(self,state,g,claim_ref,intent_id):
@@ -351,18 +465,19 @@ class Authority:
                      for row in state['runner_intents'].values()),'old_route_payload_already_requested')
         fees,allowed,_=self._facts(state,g);need(allowed,'old_route_dispatch_blocked')
         cash=self._account(g,fresh_account,now,max_seconds)
-        if cash-n.amount(fees['total_cash_commitments_cny'])<n.RESERVE_CNY:
+        basis=self._cash_basis(state,g,fees,cash);cash=Decimal(basis['cash_effective_cny']);commitments=n.amount(basis['cash_commitments_cny'])
+        if cash-commitments<n.RESERVE_CNY:
             registration=self._registration(state,g)
             releasable=Decimal(0)
             for other in state['runner_intents'].values():
                 if other.get('old_route_group')!=self.group_ref or other.get('old_route_claim')==claim_ref or other['status'] not in ('reserved','sending'):continue
                 owner=registration['claims'].get(other.get('old_route_claim_id'),{})
                 if owner.get('status')=='active' and self._alive(owner['claim']['worker']):releasable+=n.amount(other['reserve_cny'])
-            waitable=(releasable>0 and cash+releasable-n.amount(fees['total_cash_commitments_cny'])>=n.RESERVE_CNY
+            waitable=(releasable>0 and cash+releasable-commitments>=n.RESERVE_CNY
                 and n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY)
             raise AuthorityBlocked('old_route_cash_reservations_wait' if waitable else 'old_route_insufficient_cash',
                 retryable=waitable,wait_scope='cash_commitments' if waitable else None,
-                details=dict(cash_cny=n.money(cash),cash_commitments_cny=fees['total_cash_commitments_cny'],
+                details=dict(cash_cny=n.money(cash),cash_commitments_cny=n.money(commitments),cash_basis=basis,
                     releasable_live_reservations_cny=n.money(releasable),minimum_reserve_cny=n.money(n.RESERVE_CNY),
                     cap_remaining_cny=fees['combined_remaining_cny'],account_observed_at=fresh_account['observed_at']))
         need(n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY,'old_route_shared_cap_exhausted')
@@ -403,7 +518,10 @@ class Authority:
                  and 0<=(now-n.aware(row['reserved_at'])).total_seconds()<row['max_seconds']
                  and n.offpeak_interval(now,row['max_seconds']),'old_route_sending_not_admitted')
             cash=self._account(g,fresh_account,now,row['max_seconds'])
-            need(cash>=n.amount(fees['total_cash_commitments_cny'])+n.RESERVE_CNY,'old_route_insufficient_cash')
+            # The original audit excludes our new hold. Add precisely that one
+            # reserve; spending and the upper-bound cash have not changed here.
+            basis=self._cash_basis(persisted,g,fees,cash)
+            need(Decimal(basis['cash_effective_cny'])>=n.amount(basis['cash_commitments_cny'])+n.RESERVE_CNY,'old_route_insufficient_cash')
             need(n.amount(fees['combined_remaining_cny'])>=n.RESERVE_CNY,'old_route_shared_cap_exhausted')
             row=persisted['runner_intents'][intent['id']]
             need(row['status']=='reserved' and row['intent']==intent,'old_route_reservation_not_durable')
@@ -420,7 +538,8 @@ class Authority:
             need(allowed and row['status']=='reserved' and 0<=(now-self.n.aware(row['reserved_at'])).total_seconds()<row['max_seconds']
                  and self.n.offpeak_interval(now,row['max_seconds']),'old_route_sending_not_admitted')
             cash=self._account(g,row['funding_observation'],now,row['max_seconds'])
-            need(cash>=self.n.amount(fees['total_cash_commitments_cny']),'old_route_insufficient_cash')
+            basis=self._cash_basis(state,g,fees,cash)
+            need(Decimal(basis['cash_effective_cny'])>=self.n.amount(basis['cash_commitments_cny']),'old_route_insufficient_cash')
             row.update(status='sending',sent_at=now.isoformat());self.n.write_state(self.budget.state_path,state)
             return {k:deepcopy(v) for k,v in row.items() if k!='funding_observation'}
 

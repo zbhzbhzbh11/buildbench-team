@@ -397,6 +397,17 @@ def require_case_window(context):
         raise ValueError('new Case tariff admission cutoff reached')
 
 
+def startup_cash_headroom(context,account,snapshot):
+    """Use the same explicitly anchored basis as request admission, or legacy semantics."""
+    from decimal import Decimal
+    if context.policy.get('cash_opening') is not None:
+        if snapshot.get('cash_admission_known') is not True or snapshot.get('cash_effective_cny') is None:
+            raise ValueError('startup cash admission unknown')
+        cash=Decimal(snapshot['cash_effective_cny'])
+    else:cash=Decimal(account['cash_cny'])
+    return min(Decimal(snapshot['combined_remaining_cny']),cash-Decimal(snapshot['cash_commitments_cny']))
+
+
 def worker_closed(context,case_id):
     """Read local terminal evidence before refill; never infer closure from exit."""
     try:
@@ -455,14 +466,17 @@ def run_group(context):
                         archive.write(raw_before);archive.flush();os.fsync(archive.fileno())
                     archive_path.chmod(0o600)
                     registration=authority.register(scheduler,expected_state_sha256=before)
-                    snapshot=authority.snapshot()
+                    if policy.get('cash_opening') is not None:
+                        fresh=dict(account,**context.tariff())
+                        fresh['pricing_valid_until']=fresh.pop('valid_until')
+                        snapshot=authority.snapshot(fresh_account=fresh)
+                    else:snapshot=authority.snapshot()
             receipt=queue.once(control/'scheduler-admission.json',dict(schema='buildbench-old-route-scheduler-admission-v1',
                 scheduler=scheduler,group_authorization=context.group_ref,registration=registration))
             require_case_window(context)
             queue.once(control/'startup-account.json',account)
             from decimal import Decimal
-            initial_headroom=min(Decimal(snapshot['combined_remaining_cny']),
-                Decimal(account['cash_cny'])-Decimal(snapshot['cash_commitments_cny']))
+            initial_headroom=startup_cash_headroom(context,account,snapshot)
             queue.once(control/'startup-financial-snapshot.json',dict(snapshot=snapshot,account=account,
                 usable_cash_and_cap_headroom_cny=str(initial_headroom),new_cap_granted=False))
             if initial_headroom<Decimal('2.225152'):
