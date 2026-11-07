@@ -38,6 +38,10 @@ class BudgetAmendment:
         c.need(matched,'incremental_cap_amendment_experiment_not_authorized')
         self.native_writer = deepcopy(proof['native_writer'])
         self.effective_gateway = deepcopy(proof['effective_gateway'])
+        self.registered_native_writer = deepcopy(self.native_writer)
+        self.registered_gateway = deepcopy(self.effective_gateway)
+        self.receipt_source_bindings = [dict(native_writer=deepcopy(self.native_writer),
+                                             effective_gateway=deepcopy(self.effective_gateway))]
         self.review_ref = deepcopy(proof['runner_review'])
         c.check_ref(proof['authorization_evidence'],roots)
         review = c.read(c.check_ref(self.review_ref,roots))
@@ -94,6 +98,8 @@ class BudgetAmendment:
             for source in self.gateway_recovery_refs:
                 c.check_ref(source,roots)
             self.effective_gateway = replacement
+            self.receipt_source_bindings.append(dict(native_writer=deepcopy(self.native_writer),
+                                                      effective_gateway=deepcopy(self.effective_gateway)))
         self.config_sha256 = c.digest(config)
         self.aggregate_limit = _money('200')
         self.runner_limit = _money(config['budget']['limit_cny'])+_money('80')

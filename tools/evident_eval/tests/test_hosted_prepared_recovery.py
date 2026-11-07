@@ -114,6 +114,16 @@ class PreparedRecoveryTest(unittest.TestCase):
         self.assertEqual((self.batch.folder('case-00')/'state.json').read_bytes(),state_bytes)
         saved=c.read(self.task/'prepared-unstarted-recovery/original-state.json');self.assertEqual(saved,old_state)
 
+    def test_exact_historical_admission_prefix_is_recognized_without_rewriting_snapshot(self):
+        row=self.batch.case('case-00')
+        row['reason']='Agent_admission:runner_same_account_balance_unavailable'
+        self.batch.persist(row)
+        self.proof['original_state']=self.write('prefixed-original-state.json',row)
+        self.proof_ref=self.write('prefixed-approval.json',self.proof)
+        self.assertEqual(self.recover()['state'],'completed')
+        saved=c.read(self.task/'prepared-unstarted-recovery/original-state.json')
+        self.assertEqual(saved['reason'],row['reason'])
+
     def test_shared_scheduler_wait_reuses_same_prepared_attempt_after_service_returns(self):
         row=self.batch.case('case-00')
         wait=self.write('shared-wait.json',dict(schema='buildbench-shared-admission-state-v1',

@@ -18,7 +18,9 @@ from tools.evident_eval.vm_authority import host_lock
 
 APPROVAL_SCHEMA = 'buildbench-prepared-unstarted-recovery-approval-v1'
 MARKER_SCHEMA = 'buildbench-prepared-unstarted-recovery-intent-v1'
-BLOCK_REASONS = {'runner_same_account_balance_unavailable', 'runner_unreflected_account_commitments_exceed_cash'}
+BLOCK_REASONS = {'runner_same_account_balance_unavailable', 'runner_unreflected_account_commitments_exceed_cash',
+    'Agent_admission:runner_same_account_balance_unavailable',
+    'Agent_admission:runner_unreflected_account_commitments_exceed_cash'}
 LAUNCH_FILES = ('workspace/output/process-intent.json', 'workspace/output/process-exit.json',
                 'workspace/output/console.log', 'workspace/output/agent-result.json',
                 'workspace/output/runtime-state/run-report.json', 'hosted-result.json',

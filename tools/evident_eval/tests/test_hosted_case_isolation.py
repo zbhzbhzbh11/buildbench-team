@@ -63,6 +63,25 @@ class CaseIsolationTests(unittest.TestCase):
         self.assertEqual(self.unknown, before)
         self.assertEqual(str(self.fixture.gate.totals(self.fixture.live)['open_holds']), '4.450304')
 
+    def test_reviewed_source_upgrade_preserves_historical_isolation_without_rebinding_it(self):
+        amendment=self.fixture.gate.budget_amendment
+        old_pair=dict(native_writer=deepcopy(amendment.native_writer),effective_gateway=deepcopy(amendment.effective_gateway))
+        amendment.effective_gateway={'sha256':'e'*64}
+        amendment.receipt_source_bindings=[old_pair,dict(native_writer=amendment.native_writer,
+            effective_gateway=amendment.effective_gateway)]
+        before=deepcopy(self.authorization)
+        self.assertEqual(self.fixture.send(),'response')
+        self.assertEqual(self.authorization,before)
+        self.assertEqual(self.unknown['status'],'unknown')
+        self.assertEqual(self.unknown['reservation_cny'],'2.225152')
+
+    def test_unreviewed_mixed_gateway_writer_pair_does_not_inherit_isolation(self):
+        amendment=self.fixture.gate.budget_amendment
+        amendment.receipt_source_bindings=[dict(native_writer={'sha256':'c'*64},effective_gateway=amendment.effective_gateway),
+            dict(native_writer=amendment.native_writer,effective_gateway={'sha256':'d'*64})]
+        with self.assertRaisesRegex(ValueError,'incremental_quarantine_authorization_changed'):self.fixture.send()
+        self.assertEqual(self.fixture.tx.dispatches,[])
+
     def test_isolated_case_cannot_start_another_intent(self):
         self.fixture.stage['case_id'] = 'isolated-case'
         with self.assertRaisesRegex(ValueError, 'incremental_case_quarantined'):

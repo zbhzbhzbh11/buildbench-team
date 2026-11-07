@@ -201,12 +201,14 @@ class IncrementalRequestGate:
                    and _hash(expected['freeze_sha256']) and c.digest(stage)==expected['request_sha256'],
                    'incremental_quarantine_receipt_identity_changed')
             proof = c.read(c.check_ref(receipt['authorization'], roots))
+            source_pair = dict(native_writer=proof.get('native_writer'), effective_gateway=proof.get('effective_gateway'))
+            source_bindings = getattr(self.budget_amendment, 'receipt_source_bindings', [dict(
+                native_writer=self.budget_amendment.native_writer, effective_gateway=self.budget_amendment.effective_gateway)])
             c.need(proof.get('schema')=='buildbench-runner-unknown-isolation-authorization-v1'
                    and proof.get('scope')=='isolate_unknown_case_preserve_reservation'
                    and proof.get('explicit_human_authorization') is True
                    and all(proof.get(key)==value for key,value in expected.items())
-                   and proof.get('native_writer')==self.budget_amendment.native_writer
-                   and proof.get('effective_gateway')==self.budget_amendment.effective_gateway,
+                   and source_pair in source_bindings,
                    'incremental_quarantine_authorization_changed')
             found_cases.add(expected['case_id'])
             if row['status']=='unknown':found_active.add(identity)
