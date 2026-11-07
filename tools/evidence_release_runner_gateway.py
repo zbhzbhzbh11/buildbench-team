@@ -7,11 +7,15 @@ from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from email.utils import parsedate_to_datetime
 import hashlib
+import http.client
 import json
+import math
 import os
 from pathlib import Path
 import re
+import ssl
 from threading import Lock
 import time
 from types import ModuleType
@@ -29,6 +33,132 @@ RESPONSE = 'evidence-release-runner-response-v1'
 TARIFF_RENEWAL_USE = 'evidence-release-runner-tariff-renewal-use-v1'
 USAGE = ('prompt_tokens','completion_tokens','total_tokens','prompt_cache_hit_tokens','prompt_cache_miss_tokens')
 HEX = re.compile(r'[a-f0-9]{64}\Z')
+ACCOUNT_GET_ATTEMPTS = 3
+ACCOUNT_GET_TIMEOUT = 5
+ACCOUNT_BACKOFF = (1, 2)
+ACCOUNT_SHARED_RETRY_SECONDS = 30
+
+
+class BalanceAdmissionError(ValueError):
+    """Account-wide admission fact; never includes cash, credentials or raw responses."""
+
+    def __init__(self, code, *, retryable=False, operation='balance', http_status=None,
+                 retry_after_seconds=None, cause_type=None):
+        super().__init__(code)
+        self.code, self.retryable, self.operation = code, retryable, operation
+        self.http_status, self.cause_type = http_status, cause_type
+        self.provider_retry_after_seconds = retry_after_seconds if http_status in (429, 503) else None
+        self.retry_after_seconds = retry_after_seconds if retry_after_seconds is not None else (
+            ACCOUNT_SHARED_RETRY_SECONDS if retryable else 0)
+        self.attempts, self.diagnostic_ref = 1, None
+
+    def as_dict(self):
+        return dict(reason=self.code, code=self.code, retryable=self.retryable,
+                    retry_after_seconds=self.retry_after_seconds, wait_scope='shared_account',
+                    operation=self.operation, attempts=self.attempts, diagnostic_ref=self.diagnostic_ref)
+
+
+def _retry_after(value):
+    # Do not shorten a valid provider throttle to the caller's normal backoff cap.
+    # Unreasonably large hints require operator attention instead of an early GET.
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError('undetermined')
+    text = value.strip()
+    if text.isascii() and text.isdigit():
+        if len(text) > 8:
+            raise ValueError('out_of_bounds')
+        seconds = int(text)
+    else:
+        try:
+            until = parsedate_to_datetime(text)
+            if until.tzinfo is None:
+                raise ValueError()
+            seconds = max(0, math.ceil((until-datetime.now(timezone.utc)).total_seconds()))
+        except (ValueError, TypeError, OverflowError):
+            raise ValueError('undetermined') from None
+    if seconds > 365*24*60*60:
+        raise ValueError('out_of_bounds')
+    return seconds
+
+
+def _account_json(path, key):
+    """One bounded read-only GET. Retry policy belongs to the gateway, never a POST."""
+    operation = 'balance' if path == '/user/balance' else 'model_metadata'
+    connection = http.client.HTTPSConnection('api.deepseek.com', timeout=ACCOUNT_GET_TIMEOUT)
+    try:
+        connection.request('GET', path, headers={'Authorization': 'Bearer ' + key, 'Accept': 'application/json'})
+        response = connection.getresponse()
+        status = response.status
+        if status != 200:
+            hint = None
+            if status in (429, 503):
+                try:
+                    hint = _retry_after(response.getheader('Retry-After'))
+                except ValueError as error:
+                    bounded = str(error) == 'out_of_bounds'
+                    raise BalanceAdmissionError(
+                        'runner_account_throttle_hint_out_of_bounds' if bounded
+                        else 'runner_account_throttle_hint_undetermined',
+                        retryable=not bounded, operation=operation, http_status=status,
+                        retry_after_seconds=0 if bounded else 300) from None
+            if status in (401, 403):
+                code, retryable = 'runner_account_authentication_failed', False
+            elif status == 429:
+                code, retryable = 'runner_account_http_429', True
+            elif 500 <= status <= 599:
+                code, retryable = 'runner_account_http_5xx', True
+            elif status == 408:
+                code, retryable = 'runner_account_http_timeout', True
+            else:
+                code, retryable = 'runner_account_http_rejected', False
+            raise BalanceAdmissionError(code, retryable=retryable, operation=operation,
+                                        http_status=status, retry_after_seconds=hint if retryable else 0)
+        body = response.read(1048577)
+        if len(body) > 1048576:
+            raise BalanceAdmissionError('runner_account_response_too_large', operation=operation)
+        try:
+            value = json.loads(body)
+        except (ValueError, UnicodeError):
+            raise BalanceAdmissionError('runner_account_response_invalid_json', operation=operation) from None
+        if not isinstance(value, dict):
+            raise BalanceAdmissionError('runner_account_response_invalid_schema', operation=operation)
+        return value
+    finally:
+        # Cleanup must not replace an HTTP/auth/parse fact, or invalidate a
+        # completely read 200 response and spuriously repeat this GET.
+        try:
+            connection.close()
+        except Exception:
+            pass
+
+
+def official_balance(owner, key):
+    value = _account_json('/user/balance', key)
+    if value.get('is_available') is False:
+        raise BalanceAdmissionError('runner_account_provider_unavailable', retryable=True)
+    if value.get('is_available') is not True or not isinstance(value.get('balance_infos'), list):
+        raise BalanceAdmissionError('runner_account_response_invalid_schema')
+    try:
+        rows = [row for row in value['balance_infos'] if row.get('currency') == 'CNY']
+        if len(rows) != 1:
+            raise ValueError()
+        return _money(rows[0]['total_balance'])
+    except (ValueError, TypeError, KeyError, ArithmeticError, AttributeError):
+        raise BalanceAdmissionError('runner_account_response_invalid_amount') from None
+
+
+def official_model_metadata(legacy, key):
+    value = _account_json('/models', key)
+    try:
+        rows = [row for row in value['data'] if row.get('id') == MODEL]
+        if len(rows) != 1 or (rows[0].get('owned_by'), rows[0].get('name'), rows[0].get('context_window')) != (
+                'deepseek', 'DeepSeek-V4.1-Flash', 1048576):
+            raise ValueError()
+        return {field: rows[0][field] for field in ('id', 'owned_by', 'name', 'context_window', 'max_output_tokens')}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise BalanceAdmissionError('runner_account_model_identity_changed', operation='model_metadata') from None
 
 
 class DispatchUncertain(RuntimeError):
@@ -183,13 +313,16 @@ class RunnerGateway:
 
     def __init__(self, config, request_gate, binding, budget, legacy, credential_loader, pricing_valid_until,
                  *, freeze_sha256, clock=None, loopback=None, case_start=None, validate_request=None,
-                 verify_model=None, renewal_pricing_reference=None, cohort_request_limits=None):
+                 verify_model=None, renewal_pricing_reference=None, cohort_request_limits=None,
+                 balance_getter=None, account_sleep=None):
         self.config = deepcopy(config)
         self.request_gate = request_gate
         self.binding = deepcopy(binding)
         self._budget, self._legacy = budget, legacy
         self._credential_loader = credential_loader
         self._verify_model = verify_model
+        self._balance_getter = balance_getter
+        self._account_sleep = account_sleep or time.sleep
         self._pricing_valid_until = pricing_valid_until
         self._renewal_pricing_reference = deepcopy(renewal_pricing_reference)
         self._cohort_request_limits = cohort_request_limits
@@ -256,6 +389,55 @@ class RunnerGateway:
                 'quarantined_case_ids':snapshot.get('quarantined_case_ids',[]),
                 'runner_unknown_isolations':snapshot.get('runner_unknown_isolations',{})}
 
+    def _account_diagnostic(self, error, attempt):
+        error.attempts = attempt
+        directory = self._budget.root/'account-admission-events'
+        try:
+            _mkdir(directory, exist_ok=True)
+            record = dict(schema='buildbench-account-admission-diagnostic-v1',
+                          observed_at=self._clock().isoformat(),
+                          account_identity_sha256=self.request_gate.period['account_identity_sha256'],
+                          period_id=self.request_gate.period['period_id'], code=error.code,
+                          operation=error.operation, retryable=error.retryable, attempts=attempt,
+                          max_attempts=ACCOUNT_GET_ATTEMPTS, retry_after_seconds=error.retry_after_seconds,
+                          http_status=error.http_status, cause_type=error.cause_type,
+                          model_post_sent_by_admission=False)
+            path = directory/(os.urandom(16).hex()+'.json')
+            raw = encoded(record)+b'\n'
+            _private_write(path, raw)
+            error.diagnostic_ref = dict(path=str(path), bytes=len(raw), sha256=sha(raw))
+        except (OSError, ValueError):
+            raise BalanceAdmissionError('runner_account_diagnostic_write_failed', operation=error.operation) from None
+        return error
+
+    def _account_read(self, operation, call):
+        for attempt in range(1, ACCOUNT_GET_ATTEMPTS+1):
+            self._clock_gate()
+            try:
+                return call()
+            except BalanceAdmissionError as error:
+                failure = error
+            except ssl.SSLCertVerificationError:
+                failure = BalanceAdmissionError('runner_account_tls_verification_failed', operation=operation)
+            except TimeoutError:
+                failure = BalanceAdmissionError('runner_account_network_timeout', retryable=True,
+                                                operation=operation, cause_type='TimeoutError')
+            except (OSError, http.client.HTTPException):
+                failure = BalanceAdmissionError('runner_account_network_unavailable', retryable=True,
+                                                operation=operation, cause_type='TransportError')
+            except Exception:
+                # Legacy/injected callbacks may have already erased the cause. Do not guess.
+                failure = BalanceAdmissionError('runner_account_'+operation+'_unavailable', operation=operation)
+            failure = self._account_diagnostic(failure, attempt)
+            if not failure.retryable or attempt == ACCOUNT_GET_ATTEMPTS:
+                raise failure from None
+            hint = failure.provider_retry_after_seconds
+            if hint is not None and hint > 5:
+                # A long provider throttle belongs to the shared wait, not a tight GET loop.
+                raise failure from None
+            delay = max(ACCOUNT_BACKOFF[attempt-1], hint or 0)
+            self._account_sleep(delay)
+
     def _account(self, snapshot):
         totals = self.request_gate.totals(snapshot)
         pending = max(totals['legacy_open_holds'], self._budget.legacy_account_commitments()) + totals['committed']
@@ -264,17 +446,27 @@ class RunnerGateway:
         self._clock_gate()
         try:
             key = self._credential_loader()
-            need(isinstance(key,str) and key and not any(ch.isspace() for ch in key)
-                 and account_identity(key) == self.request_gate.period['account_identity_sha256'],
-                 'runner_account_identity_changed')
-            if self._verify_model is not None:
-                self._verify_model(self._legacy, key)
-            cash = _money(self._legacy.ChatProxy._official_get_balance(self,key))
         except Exception:
-            raise ValueError('runner_same_account_balance_unavailable') from None
+            raise self._account_diagnostic(BalanceAdmissionError(
+                'runner_account_credential_unavailable', operation='credential'), 1) from None
+        if not (isinstance(key,str) and key and not any(ch.isspace() for ch in key)
+                and account_identity(key) == self.request_gate.period['account_identity_sha256']):
+            raise self._account_diagnostic(BalanceAdmissionError(
+                'runner_account_identity_changed', operation='credential'), 1)
+        if self._verify_model is not None:
+            self._account_read('model_metadata', lambda:self._verify_model(self._legacy, key))
+        def read_balance():
+            value = (self._balance_getter or self._legacy.ChatProxy._official_get_balance)(self, key)
+            try:
+                return _money(value)
+            except (ValueError, TypeError, ArithmeticError):
+                raise BalanceAdmissionError('runner_account_response_invalid_amount') from None
+        cash = self._account_read('balance', read_balance)
         observed = self._clock_gate()
         expires = self._pricing_valid_until()
-        need(observed < expires and cash >= pending+RESERVE, 'runner_unreflected_account_commitments_exceed_cash')
+        need(observed < expires, 'runner_account_pricing_expired')
+        if cash < pending+RESERVE:
+            raise self._account_diagnostic(BalanceAdmissionError('runner_account_insufficient_balance'), 1)
         return ({'source':'authenticated_read_only_provider_api','currency':'CNY','model':self.config['model'],
                  'account_identity_sha256':self.request_gate.period['account_identity_sha256'],
                  'observed_at':observed.isoformat(),'pricing_valid_until':expires.isoformat(),'rates_cny_per_m':RATES,
@@ -330,6 +522,8 @@ class RunnerGateway:
                 need(case_id not in self._budget.snapshot().get('quarantined_case_ids',[]),
                      'runner_gateway_isolated_case_cannot_restart')
                 self._ready(account=True)
+        except BalanceAdmissionError as error:
+            return {'allowed':False, **error.as_dict()}
         except (ValueError, RuntimeError, OSError, KeyError, ArithmeticError) as error:
             return {'allowed':False,'reason':str(error)}
         return {'allowed':True,'reason':'native_budget_and_same_account_admitted'}
@@ -593,5 +787,6 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     return RunnerGateway(config,request_gate,binding,budget,bridge,guest._credential_loader,pricing_valid_until,
         freeze_sha256=case_catalog.sha(frozen),loopback=proxy.TrialProxy._loopback,
         case_start=lambda now:model_time_gate.require_case_start(request_gate.time_config,now=now),
-        validate_request=validate_agent_request, verify_model=proxy.official_model_metadata,
+        validate_request=validate_agent_request, verify_model=official_model_metadata,
+        balance_getter=official_balance,
         renewal_pricing_reference=renewal_pricing_reference,cohort_request_limits=cohort_request_limits)
