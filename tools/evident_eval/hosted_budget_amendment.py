@@ -29,8 +29,10 @@ class BudgetAmendment:
         frozen = c.plain(config['hosted_rounds']['batch_root'])/'freeze.json'
         matched = False
         for freeze_ref in proof['freeze_set']:
-            checked = c.check_ref(freeze_ref,roots)
-            if checked==frozen:
+            # A shared cap names other partitions; this config authorizes reads
+            # only of its own freeze. Never widen its frozen allowed roots.
+            if Path(freeze_ref['path'])==frozen:
+                checked = c.check_ref(freeze_ref,roots)
                 c.need(c.read(checked)['config']==config,'incremental_cap_amendment_freeze_changed')
                 matched = True
         c.need(matched,'incremental_cap_amendment_experiment_not_authorized')
@@ -43,9 +45,24 @@ class BudgetAmendment:
                and review.get('effective_gateway')==self.effective_gateway
                and review.get('native_writer')==self.native_writer,
                'incremental_cap_amendment_runtime_review_changed')
+        required_modules = ('hosted_budget_amendment.py','hosted_budget_period.py','hosted_cohort_successor.py')
+        if 'budget_runtime_review' in authorization:
+            original_review_ref = self.review_ref
+            self.review_ref = deepcopy(authorization['budget_runtime_review'])
+            review = c.read(c.check_ref(self.review_ref,roots))
+            c.need(review.get('schema')=='buildbench-budget-cap-runtime-review-v2'
+                   and review.get('scope')=='runner_source_repair_same_native_authority'
+                   and review.get('explicit_human_authorization') is True
+                   and review.get('supersedes')==original_review_ref
+                   and review.get('budget_amendment')==self.reference
+                   and review.get('effective_gateway')==self.effective_gateway
+                   and review.get('native_writer')==self.native_writer,
+                   'incremental_cap_runtime_repair_scope_changed')
+            c.check_ref(review['authorization_evidence'],roots)
+            required_modules += ('hosted_tariff_renewal.py',)
         package = Path(__file__).resolve().parent
         modules = {item['path']:item for item in review['runner_modules']}
-        for name in ('hosted_budget_amendment.py','hosted_budget_period.py','hosted_cohort_successor.py'):
+        for name in required_modules:
             actual = package/name
             c.need(modules.get(str(actual))==ref(actual),'incremental_cap_amendment_runner_source_changed')
             c.check_ref(modules[str(actual)],roots)
@@ -57,6 +74,7 @@ class BudgetAmendment:
 
     def check_snapshot(self, snapshot):
         c.check_ref(self.reference,self.roots)
+        c.check_ref(self.review_ref,self.roots)
         c.need(snapshot.get('effective_combined_cap_cny')=='200'
                and snapshot.get('budget_cap_amendment')==self.reference,
                'incremental_native_cap_amendment_not_active')

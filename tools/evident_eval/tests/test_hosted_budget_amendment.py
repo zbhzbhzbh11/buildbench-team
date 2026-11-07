@@ -36,6 +36,67 @@ class AmendedPeriodTests(IncrementalBudgetTests):
         self.authorization['budget_amendment'] = ref(proof)
         return BudgetAmendment(self.config,self.authorization,self.period)
 
+    def test_foreign_partition_freeze_is_not_read_through_this_partition_roots(self):
+        from tools.evident_eval.hosted_budget_amendment import BudgetAmendment
+        self.amendment()
+        amendment_path = Path(self.authorization['budget_amendment']['path'])
+        proof = c.read(amendment_path)
+        foreign = tempfile.TemporaryDirectory()
+        self.addCleanup(foreign.cleanup)
+        foreign_freeze = Path(foreign.name).resolve()/'batch/freeze.json'
+        save(foreign_freeze, {'config': {'foreign': True}})
+        proof['freeze_set'].append(ref(foreign_freeze))
+        save(amendment_path, proof)
+        self.authorization['budget_amendment'] = ref(amendment_path)
+        result = BudgetAmendment(self.config,self.authorization,self.period)
+        self.assertEqual(result.reference, self.authorization['budget_amendment'])
+
+    def runtime_repair(self):
+        from tools.evident_eval.hosted_budget_amendment import BudgetAmendment
+        self.amendment()
+        cap_path = Path(self.authorization['budget_amendment']['path'])
+        cap = c.read(cap_path)
+        original_review_path = Path(cap['runner_review']['path'])
+        original_review = c.read(original_review_path)
+        original_review['runner_modules'][0]['sha256'] = '0'*64
+        save(original_review_path, original_review)
+        cap['runner_review'] = ref(original_review_path)
+        save(cap_path, cap)
+        self.authorization['budget_amendment'] = ref(cap_path)
+        root = cap_path.parent
+        package = Path(budget.__file__).parent.resolve()
+        review = dict(schema='buildbench-budget-cap-runtime-review-v2',
+            scope='runner_source_repair_same_native_authority', explicit_human_authorization=True,
+            supersedes=cap['runner_review'], budget_amendment=ref(cap_path),
+            effective_gateway=cap['effective_gateway'], native_writer=cap['native_writer'],
+            authorization_evidence=cap['authorization_evidence'],
+            runner_modules=[ref(package/name) for name in ('hosted_budget_amendment.py',
+                'hosted_budget_period.py', 'hosted_cohort_successor.py', 'hosted_tariff_renewal.py')])
+        path = root/'repair-review-v2.json'
+        save(path, review)
+        self.authorization['budget_runtime_review'] = ref(path)
+        return BudgetAmendment, path, review
+
+    def test_explicit_runtime_review_repairs_source_binding_without_changing_registered_cap(self):
+        constructor, _, _ = self.runtime_repair()
+        registered_cap = dict(self.authorization['budget_amendment'])
+        result = constructor(self.config,self.authorization,self.period)
+        result.check_snapshot(dict(effective_combined_cap_cny='200',budget_cap_amendment=registered_cap))
+        self.assertEqual(result.reference, registered_cap)
+        self.authorization.pop('budget_runtime_review')
+        with self.assertRaisesRegex(ValueError, 'incremental_cap_amendment_runner_source_changed'):
+            constructor(self.config,self.authorization,self.period)
+
+    def test_runtime_review_cannot_change_native_authority_or_original_review(self):
+        constructor, path, review = self.runtime_repair()
+        for field, value in [('supersedes', {}), ('budget_amendment', {}), ('native_writer', {}),
+                             ('effective_gateway', {}), ('explicit_human_authorization', False)]:
+            with self.subTest(field=field):
+                save(path, dict(review, **{field:value}))
+                self.authorization['budget_runtime_review'] = ref(path)
+                with self.assertRaisesRegex(ValueError, 'incremental_cap_runtime_repair'):
+                    constructor(self.config,self.authorization,self.period)
+
     def test_effective_200_keeps_all_prior_requests_and_locks(self):
         amendment = self.amendment()
         gate = budget.IncrementalRequestGate(self.config,self.authorization,self.period,self.old,self.closing,
