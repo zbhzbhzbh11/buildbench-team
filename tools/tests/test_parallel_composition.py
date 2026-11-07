@@ -11,8 +11,14 @@ REAL_POPEN=subprocess.Popen
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
+import time
+from importlib.util import spec_from_file_location,module_from_spec
 from unittest.mock import patch
 from tools import evidence_release_budget as native, evidence_release_runner_gateway as gateway
+# Optional explicit source under review; only this standalone fixture honors it.
+if os.environ.get('BB_COMPOSITION_GATEWAY_SOURCE'):
+    spec=spec_from_file_location('_composition_gateway_under_review',os.environ['BB_COMPOSITION_GATEWAY_SOURCE'])
+    gateway=module_from_spec(spec);spec.loader.exec_module(gateway)
 from tools.tests import test_budget_cap_amendment as cap_fixtures
 from tools.evident_eval import case_batch as b, case_catalog as c
 from tools.evident_eval import central_coordinator as central, hosted_budget_period as period_module
@@ -31,7 +37,7 @@ class FullCompositionTests(unittest.TestCase):
         self.f=cap_fixtures.CapAmendmentTests();self.f.setUp();self.addCleanup(self.f.doCleanups);self.f.prepare_cap()
         self.n=self.f.current;self.root=self.f.root;self.now=[self.f.clock()];self.n.clock=lambda:self.now[0]
         self.package=Path(central.__file__).resolve().parent;self.repo=self.package.parent.parent
-        self.roots=[str(self.root),str(self.repo)];self.ids=['case-%03d'%i for i in range(200)]
+        self.roots=[str(self.root),str(self.repo),str(Path(gateway.__file__).resolve().parent.parent)];self.ids=['case-%03d'%i for i in range(200)]
         self.model=deepcopy(MODEL);self.account=gateway.account_identity('fixture-key')
         self.agent=self.write(self.root/'synthetic-agent.json',dict(inert=True))
         oldgateway=self.root/'old_gateway.py';oldgateway.write_text('# previous synthetic gateway\n')
@@ -130,6 +136,58 @@ class FullCompositionTests(unittest.TestCase):
         with self.lease(observe_only=True):
             self.assertEqual([x['status'] for x in self.n.runner_records().values()],['settled'])
         self.assertTrue(obj.request_states(request)['closed'])
+    def lock_rotation_fixture(self,seconds,*,near_deadline=False):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim)
+        payload=dict(model='deepseek-flash',messages=[dict(role='user',content='one inert payload')],max_tokens=16)
+        with obj.session(request):
+            if near_deadline:obj._monotonic=time.monotonic()-1199.0
+            code=("import fcntl,hashlib,sys,time\nfrom pathlib import Path\n"
+                  "with open(sys.argv[1],'r+') as lock:\n fcntl.flock(lock,fcntl.LOCK_EX)\n print('held',flush=True)\n end=time.monotonic()+float(sys.argv[2])\n"
+                  " while time.monotonic()<end:\n  hashlib.sha256(Path(sys.argv[3]).read_bytes()).digest()\n  time.sleep(.005)\n")
+            process=REAL_POPEN([sys.executable,'-c',code,str(self.n.lock_path),str(seconds),self.proof['path']],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+            try:
+                self.assertEqual(process.stdout.readline().strip(),'held')
+                if near_deadline:
+                    with self.assertRaisesRegex(ValueError,'deadline_elapsed'):obj.handle_request(payload)
+                    self.assertEqual(self.posts,[])
+                    with obj._lease(observe=True):self.assertEqual(self.n.runner_records(),{})
+                else:
+                    self.assertEqual(obj.handle_request(payload).status,200)
+                    with self.assertRaisesRegex(ValueError,'replay'):obj.handle_request(payload)
+                    self.assertEqual(self.posts,[1])
+                process.wait(timeout=3);self.assertEqual(process.returncode,0)
+                event=obj.last_native_lease_wait
+                self.assertGreaterEqual(event['wait_seconds'],seconds-.2)
+                self.assertEqual(event['outcome'],'acquired');self.assertLess(event['wait_seconds'],30)
+                self.assertTrue(Path(event['diagnostic_ref']['path']).is_file())
+            finally:
+                if process.poll() is None:process.kill();process.wait(timeout=3)
+                process.stdout.close();process.stderr.close()
+
+    def test_two_process_metadata_lock_rotates_after_point8_seconds(self):self.lock_rotation_fixture(.8)
+    def test_two_process_metadata_lock_rotates_after_1point5_seconds(self):self.lock_rotation_fixture(1.5)
+    def test_native_lock_wait_consumes_original_agent1200_remaining(self):self.lock_rotation_fixture(1.5,near_deadline=True)
+
+    def test_dead_parent_or_stop_never_creates_a_new_request(self):
+        request=self.request()
+        with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])
+        self.actor=self.worker;obj=self.make(claim);sleeps=[];obj._native_lease_sleep=sleeps.append
+        payload=dict(model='deepseek-flash',messages=[dict(role='user',content='must never send')],max_tokens=16)
+        with obj.session(request):
+            before=self.n.state_path.read_bytes();resolve=self.resolve
+            def parent_gone(pid=None):
+                if pid==self.scheduler['pid']:raise native.ReleaseBudgetBlocked('parallel process identity unavailable')
+                return resolve(pid)
+            with patch.object(native,'process_identity',parent_gone):
+                with self.assertRaises((ValueError,native.ReleaseBudgetBlocked)):obj.handle_request(payload)
+            self.assertEqual(self.n.state_path.read_bytes(),before)
+            (self.n.root/'STOP').write_text('temporary local fixture only')
+            with self.assertRaises((ValueError,native.ReleaseBudgetBlocked)):obj.handle_request(payload)
+            self.assertEqual(self.n.state_path.read_bytes(),before)
+            self.assertEqual(self.posts,[]);self.assertEqual(sleeps,[])
+
     def stop_post_fixture(self,*,fail=False):
         request=self.request()
         with self.lease():claim=self.n.claim_runner_stage(0,request,self.worker,scheduler_id=self.scheduler['scheduler_id'])

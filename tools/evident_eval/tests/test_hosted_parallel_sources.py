@@ -57,5 +57,24 @@ class ParallelSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             result.check_snapshot(dict(effective_combined_cap_cny='200',budget_cap_amendment=proof['budget_amendment']))
 
+    def test_historical_isolation_sources_require_a_whole_identical_policy_pair(self):
+        path,proof=self.proof();history=deepcopy(proof)
+        root=path.parent
+        for key in ('native_writer','gateway'):
+            old=root/('historical_'+key+'.py');old.write_text('# exact older source '+key)
+            history[key]=ref(old)
+        historical=root/'historical-parallel.json';save(historical,history)
+        proof['historical_parallel_authorizations']=[ref(historical)];save(path,proof)
+        self.authorization['parallel_admission']=ref(path)
+        policy=module.BudgetAmendment(self.config,self.authorization,self.period)
+        pair=dict(native_writer=history['native_writer'],effective_gateway=history['gateway'])
+        self.assertIn(pair,policy.receipt_source_bindings)
+        self.assertNotIn(dict(native_writer=history['native_writer'],effective_gateway=proof['gateway']),policy.receipt_source_bindings)
+        changed=deepcopy(history);changed['max_slots']=3;save(historical,changed)
+        proof['historical_parallel_authorizations']=[ref(historical)];save(path,proof)
+        self.authorization['parallel_admission']=ref(path)
+        with self.assertRaisesRegex(ValueError,'historical_policy_changed'):
+            module.BudgetAmendment(self.config,self.authorization,self.period)
+
 
 if __name__=='__main__':unittest.main()

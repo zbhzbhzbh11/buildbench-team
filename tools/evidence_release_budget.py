@@ -1,6 +1,7 @@
 """One native budget authority for the 0.6.1 release and a later Runner200 handoff."""
 
 from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -36,6 +37,7 @@ RELEASE_OWNER = 'release061'
 RUNNER_OWNER = 'runner200'
 BEIJING = timezone(timedelta(hours=8))
 SHA256 = re.compile(r'[0-9a-f]{64}\Z')
+_LEASE_EVIDENCE = ContextVar('native_lease_immutable_evidence', default=None)
 RELEASE_WINDOW_SECONDS = 1205
 AUTHORIZATION_V1 = 'evidence-release-budget-authorization-v1'
 AUTHORIZATION_V2 = 'evidence-release-budget-authorization-v2'
@@ -122,8 +124,15 @@ def plain(path):
 
 
 def read_json(path):
-    path = plain(path)
-    require(path.is_file(), 'budget evidence file is missing')
+    cache = _LEASE_EVIDENCE.get()
+    entry = cache['references'].get(str(path)) if cache is not None else None
+    if entry is not None:
+        path = checked_reference(entry['reference'])
+        raw = entry['raw']
+    else:
+        raw = None
+        path = plain(path)
+        require(path.is_file(), 'budget evidence file is missing')
 
     def unique(pairs):
         mapping = dict(pairs)
@@ -131,7 +140,7 @@ def read_json(path):
         return mapping
 
     try:
-        raw = path.read_bytes()
+        raw = path.read_bytes() if raw is None else raw
         return raw, json.loads(raw, object_pairs_hook=unique)
     except (ValueError, OSError):
         raise ReleaseBudgetBlocked('budget evidence cannot be read') from None
@@ -146,9 +155,73 @@ def file_reference(path):
 def checked_reference(reference):
     require(isinstance(reference, dict) and set(reference) == {'path', 'bytes', 'sha256'},
             'budget amendment evidence reference invalid')
-    path = plain(reference['path'])
+    cache = _LEASE_EVIDENCE.get()
+    key = reference['path']
+    if cache is not None and key not in cache['mutable_paths']:
+        entry = cache['references'].get(key)
+        path = Path(key)
+        if entry is not None and entry['reference'] == reference:
+            require(_evidence_stamp(path) == entry['stamp'], 'budget amendment evidence identity changed')
+        else:
+            path = plain(key)
+            before = _evidence_stamp(path)
+            require(path.is_file() and file_reference(path) == reference, 'budget amendment evidence identity changed')
+            raw = path.read_bytes()
+            require(len(raw) == reference['bytes'] and sha(raw) == reference['sha256']
+                    and _evidence_stamp(path) == before, 'budget amendment evidence changed while reading')
+            entry = dict(reference=deepcopy(reference), raw=raw, stamp=before)
+            cache['references'][key] = entry
+        for dependencies in cache['collectors']:
+            dependencies[key] = deepcopy(reference)
+        return path
+    path = plain(key)
     require(path.is_file() and file_reference(path) == reference, 'budget amendment evidence identity changed')
     return path
+
+
+def _evidence_stamp(path):
+    """ctime/inode and each ancestor reject same-size/mtime swaps and symlinks."""
+    try:
+        info = path.lstat()
+        require(stat.S_ISREG(info.st_mode), 'budget evidence is not a regular file')
+        parents = []
+        for parent in path.parents:
+            item = parent.lstat()
+            require(stat.S_ISDIR(item.st_mode), 'budget evidence ancestor changed')
+            parents.append((item.st_dev, item.st_ino, item.st_mode, item.st_uid))
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
+                info.st_mode, info.st_uid, info.st_nlink, tuple(parents))
+    except OSError:
+        raise ReleaseBudgetBlocked('budget evidence cannot be verified') from None
+
+
+def lease_immutable_policy(method):
+    """Memoize immutable derivations only; mutable state remains freshly checked."""
+    @wraps(method)
+    def checked(self, reference, state, *args, **kwargs):
+        cache = _LEASE_EVIDENCE.get()
+        if cache is None:
+            return method(self, reference, state, *args, **kwargs)
+        key = sha(encoded(dict(reference=reference, state=state, args=args, kwargs=kwargs,
+            identity=self.identity, lock_path=str(self.lock_path), legacy=self.legacy_project_gate,
+            parallel_authorization=self._parallel_authorization)))
+        entry = cache['policies'].get(key)
+        if entry is not None:
+            for dependency in entry['dependencies'].values():
+                checked_reference(dependency)
+            policy = entry['value'][0]
+            require(self.issued_at <= aware(policy.get('issued_at')) <= aware(self.clock()),
+                    'parallel authorization identity invalid')
+            return deepcopy(entry['value'])
+        dependencies = {}
+        cache['collectors'].append(dependencies)
+        try:
+            value = method(self, reference, state, *args, **kwargs)
+        finally:
+            cache['collectors'].pop()
+        cache['policies'][key] = dict(value=deepcopy(value), dependencies=dependencies)
+        return value
+    return checked
 
 
 def process_identity(pid=None):
@@ -253,7 +326,7 @@ def exclusive_update(method):
                     'budget drain lease cannot authorize new work')
             require(not self._reconcile_only or method.__name__ in
                     ('cancel_runner', 'recover_runner', 'mark_runner_unknown', 'amend_combined_cap',
-                     'isolate_runner_unknown', 'reconcile_parallel_owner'),
+                     'isolate_runner_unknown', 'reconcile_parallel_owner', 'recover_parallel_sources'),
                     'budget reconciliation lease cannot dispatch')
             return method(self, *args, **kwargs)
     return update
@@ -362,6 +435,7 @@ class ReleaseBudget:
                 'budget lease mode is invalid')
         require(self._lease_guard.acquire(blocking=False), 'budget owner already holds a lease')
         fd = None
+        evidence_token = None
         try:
             if not self.legacy_project_gate:
                 require(os.path.lexists(self.state_path), 'v2 authority requires migration of the original native state')
@@ -388,6 +462,8 @@ class ReleaseBudget:
             self._fd, self._owner = fd, owner
             self._observe_only, self._reconcile_only = observe_only, reconcile_only
             self._drain_only = drain_only
+            evidence_token = _LEASE_EVIDENCE.set(dict(references={}, policies={}, collectors=[],
+                mutable_paths={str(self.state_path), str(self.release_ledger), str(PROJECT_LEDGER)}))
             state = self._state()
             if owner == RUNNER_OWNER:
                 require(state['handoff']['successor_authorization_sha256'] == successor_authorization_sha256,
@@ -396,6 +472,8 @@ class ReleaseBudget:
                 self._project_remaining()
             yield self
         finally:
+            if evidence_token is not None:
+                _LEASE_EVIDENCE.reset(evidence_token)
             with self._state_guard:
                 self._fd = self._owner = None
                 self._observe_only = self._reconcile_only = self._drain_only = False
@@ -688,7 +766,8 @@ class ReleaseBudget:
         result.update(self._parallel_snapshot(state, stopped, quarantined))
         return result
 
-    def _parallel_policy(self, reference, state):
+    @lease_immutable_policy
+    def _parallel_policy(self, reference, state, *, historical=False):
         _, policy = read_json(checked_reference(reference))
         expected = dict(schema=PARALLEL_AUTH_SCHEMA, scope='two_case_same_native_authority',
             explicit_human_authorization=True, max_slots=2, authority_id=AUTHORITY_ID,
@@ -699,8 +778,9 @@ class ReleaseBudget:
                 and policy.get('explicit_human_authorization') is True and type(policy.get('max_slots')) is int
                 and self.issued_at <= aware(policy.get('issued_at')) <= aware(self.clock()),
                 'parallel authorization identity invalid')
-        require(checked_reference(policy['native_writer']) == Path(__file__).resolve(),
+        require(historical or checked_reference(policy['native_writer']) == Path(__file__).resolve(),
                 'parallel native writer changed')
+        checked_reference(policy['native_writer'])
         for key in ('scheduler_module', 'gateway', 'code_review', 'authorization_evidence'):
             checked_reference(policy[key])
         predecessor = policy.get('predecessor_native_writer')
@@ -750,19 +830,85 @@ class ReleaseBudget:
                 values.add(target[key])
         return policy, sources
 
+    def _parallel_history_policies(self, policy, state):
+        references=policy.get('historical_parallel_authorizations',[])
+        require(isinstance(references,list) and len(references)<=16,'parallel historical source proofs invalid')
+        result={}
+        common=('authority_id','period_id','authority_lock','successor_grant_sha256','native_authorization_sha256',
+                'effective_combined_cap_cny','budget_amendment','model','agent_zip_sha256','account_identity_sha256',
+                'collection','freeze_set','max_slots','agent_total_seconds','explicit_unknown_isolation_targets')
+        for reference in references:
+            key=sha(encoded(reference))
+            require(key not in result and reference!=self._parallel_authorization,'parallel historical source proof duplicated')
+            old,_=self._parallel_policy(reference,state,historical=True)
+            require(policy.get('agent_total_seconds')==old.get('agent_total_seconds')==1200
+                    and all(old.get(k)==policy.get(k) for k in common),
+                    'parallel historical financial execution contract changed')
+            result[key]=(reference,old)
+        return result
+
+    def _registered_parallel_policy(self, reference, state):
+        if self._parallel_authorization is None or reference==self._parallel_authorization:
+            return self._parallel_policy(reference,state)
+        current,_=self._parallel_policy(self._parallel_authorization,state)
+        old=self._parallel_history_policies(current,state).get(sha(encoded(reference)))
+        require(old is not None and old[0]==reference,'parallel registration source is not explicitly historical')
+        return self._parallel_policy(reference,state,historical=True)
+
+    def _parallel_source_history(self, registration, state):
+        history=registration.get('source_history',[])
+        require(isinstance(history,list) and len(history)<=16,'parallel source history invalid')
+        require(not registration.get('source_recovery') or (history and history[-1]==registration['source_recovery']),
+                'parallel source history recovery anchor changed')
+        retired=[]
+        for ordinal,reference in enumerate(history):
+            _,receipt=read_json(checked_reference(reference))
+            _,proof=read_json(checked_reference(receipt['recovery']))
+            _,before=read_json(checked_reference(receipt['before_state']))
+            require(receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v1'
+                    and proof.get('schema')=='buildbench-parallel-source-recovery-v1'
+                    and receipt['before_state']['sha256']==proof.get('prior_state_sha256')
+                    and receipt.get('old_authorization')==proof.get('old_authorization')
+                    and receipt.get('new_authorization')==proof.get('new_authorization')
+                    and receipt.get('old_registration')==before.get('parallel_admission')
+                    and receipt['old_registration']['authorization']==receipt['old_authorization']
+                    and receipt['old_registration'].get('source_history',[])==history[:ordinal]
+                    and sha(encoded({k:v for k,v in before.items() if k!='parallel_admission'}))==receipt.get('financial_state_sha256'),
+                    'parallel source recovery history changed')
+            self._registered_parallel_policy(receipt['old_authorization'],state)
+            self._registered_parallel_policy(receipt['new_authorization'],state)
+            oldclaims=receipt['old_registration']['claims']
+            active={k:r for k,r in oldclaims.items() if r['status']=='active'}
+            require(set(receipt.get('retired_unstarted',{}))==set(active)
+                    and set(proof.get('retired_claims',{}))==set(active),'parallel retired claim set changed')
+            for key,row in active.items():
+                entry=receipt['retired_unstarted'][key]
+                require(entry.get('status')=='retired_unstarted' and entry.get('original')==row
+                        and entry.get('evidence')==proof['retired_claims'][key], 'parallel retired claim archive changed')
+            for row in oldclaims.values():
+                _,claim=read_json(checked_reference(row['claim_ref']))
+                require(claim==row['claim'] and claim['request_sha256']==sha(encoded(row['stage_request'])),
+                        'parallel historical claim identity changed')
+                retired.append(row)
+        require(not history or receipt['new_authorization']==registration['authorization'],
+                'parallel source history current authorization changed')
+        return retired
+
     def _parallel_lineage(self, reference):
         """Only an explicit new source authorization may read an old immutable writer's receipts."""
         require(self._parallel_authorization is not None, 'budget prior writer requires parallel source lineage')
         state = self._state(RUNNER_OWNER)
         policy, _ = self._parallel_policy(self._parallel_authorization, state)
-        require(policy.get('predecessor_native_writer') == reference,
-                'budget predecessor native writer changed')
+        histories=self._parallel_history_policies(policy,state)
+        predecessor=policy.get('predecessor_native_writer')
+        allowed=[predecessor,policy['native_writer']]+[p['native_writer'] for _,p in histories.values()]
+        require(reference in allowed,'budget predecessor native writer changed')
         checked_reference(reference)
         _, cap = read_json(checked_reference(state['budget_cap_amendment']['authorization']))
-        require(cap['native_writer'] == reference, 'parallel predecessor differs from original cap writer')
+        require(cap['native_writer'] == predecessor, 'parallel predecessor differs from original cap writer')
         for record in state.get('runner_unknown_isolations',{}).values():
             _, isolation = read_json(checked_reference(record['authorization']))
-            require(isolation['native_writer'] in (reference,policy['native_writer']),
+            require(isolation['native_writer'] in allowed,
                     'parallel isolation writer is outside exact source lineage')
             checked_reference(isolation['native_writer'])
 
@@ -778,7 +924,7 @@ class ReleaseBudget:
     def _parallel_registration(self, state, *, live=True):
         registration = state.get('parallel_admission')
         require(isinstance(registration,dict), 'parallel scheduler is not registered')
-        self._parallel_policy(registration['authorization'], state)
+        self._registered_parallel_policy(registration['authorization'], state)
         scheduler = registration['scheduler']
         identity = {k:scheduler[k] for k in ('pid','proc_start_ticks','boot_id')}
         require(scheduler.get('scheduler_id') == sha(encoded(dict(
@@ -800,7 +946,10 @@ class ReleaseBudget:
                     'parallel scheduler history changed')
             scheduler_ids.add(old['scheduler_id'])
         require(isinstance(registration.get('claims'),dict), 'parallel claims registry invalid')
-        slots = set(); workers = set(); cases = set(); tasks = set(); requests = set()
+        retired=self._parallel_source_history(registration,state)
+        slots = set(); workers = set()
+        cases={r['claim']['case_id'] for r in retired};tasks={r['claim']['task_id'] for r in retired}
+        requests={r['claim']['request_sha256'] for r in retired}
         for key,row in registration['claims'].items():
             claim = row.get('claim',{})
             require(row.get('status') in ('active','closed') and key == claim.get('claim_id')
@@ -898,7 +1047,12 @@ class ReleaseBudget:
         require(scheduler_id == scheduler['scheduler_id'] and type(slot) is int and slot in (0,1),
                 'parallel scheduler or slot invalid')
         _, sources = self._parallel_policy(registration['authorization'], state)
-        self._parallel_stage(stage_request, sources); self._live_process(worker_identity)
+        self._parallel_stage(stage_request, sources)
+        require(not any(old['claim']['case_id']==stage_request['case_id'] or old['claim']['task_id']==stage_request['task_id']
+                        or old['claim']['request_sha256']==sha(encoded(stage_request))
+                        for old in self._parallel_source_history(registration,state)),
+                'parallel retired historical stage cannot be claimed again')
+        self._live_process(worker_identity)
         require(worker_identity['pid'] != scheduler['pid'], 'parallel worker must be an independent process')
         for row in registration['claims'].values():
             old = row['claim']
@@ -1149,6 +1303,7 @@ class ReleaseBudget:
             parallel_registration_sha256=sha(encoded(registration)) if registration else None,
             parallel_owner_epoch=registration.get('owner_epoch',0) if registration else None,
             parallel_scheduler_history=deepcopy(registration.get('scheduler_history',[])) if registration else [],
+            parallel_source_history=deepcopy(registration.get('source_history',[])) if registration else [],
             parallel_dispatch_allowed=not reasons, parallel_blocking_reasons=reasons)
 
     def _parallel_row_owner(self, state, row):
@@ -1260,6 +1415,126 @@ class ReleaseBudget:
             registration['account_wait']=value
         write_state(self.state_path,state)
         return dict(state='recovered',snapshot=self.snapshot())
+
+    def _zero_parallel_claim(self, row, evidence, old_policy, sources, state):
+        claim=row['claim'];request=row['stage_request']
+        self._parallel_stage(request,sources)
+        require(evidence.get('claim_ref')==row['claim_ref'],'source recovery original claim changed')
+        _,saved=read_json(checked_reference(row['claim_ref']))
+        require(saved==claim,'source recovery original claim bytes changed')
+        config=sources[claim['case_id']][1]
+        task=plain(config['hosted_rounds']['batch_root'])/'cases'/sha(encoded(claim['case_id']))[:16]/'tasks'/claim['task_id']
+        require(task.is_dir() and {p.name for p in task.iterdir()}=={'intent.json'}
+                and checked_reference(evidence['stage_intent'])==task/'intent.json'
+                and checked_reference(evidence['case_state'])==task.parent.parent/'state.json',
+                'source recovery task has preparation or launch evidence')
+        _,intent=read_json(task/'intent.json');_,case=read_json(evidence['case_state']['path'])
+        rounds=case.get('rounds',[])
+        require(intent==request and case.get('case_id')==claim['case_id'] and len(rounds)==1
+                and rounds[0].get('agent_request')==request and rounds[0].get('actual_Agent_executed') is not True
+                and rounds[0].get('candidate') is None and rounds[0].get('agent_receipt') is None
+                and not rounds[0].get('validations'),'source recovery original Case R1 changed')
+        require(not os.path.lexists(self.root/'runner-stages'/claim['task_id'])
+                and not any(r.get('intent',{}).get('stage_sha256')==claim['request_sha256']
+                            or r.get('parallel_claim')==row['claim_ref'] for r in state['runner_intents'].values()),
+                'source recovery stage or model dispatch evidence exists')
+        errors=evidence.get('worker_errors')
+        require(isinstance(errors,list) and 0<len(errors)<=4,'source recovery worker error proof required')
+        for reference in errors:
+            _,error=read_json(checked_reference(reference))
+            require(error.get('schema')=='buildbench-central-worker-error-v1'
+                    and error.get('observed_pid')==claim['worker']['pid'] and error.get('claim_ref')==row['claim_ref']
+                    and all(error.get(k)==claim[k] for k in ('case_id','task_id','freeze_sha256','experiment_id','request_sha256'))
+                    and error.get('worker_module')==old_policy['worker_module']
+                    and error.get('worker_callable')==old_policy['worker_callable']
+                    and error.get('scheduler_module')==old_policy['scheduler_module']
+                    and error.get('error_type')=='ValueError'
+                    and str(error.get('traceback','')).rstrip().endswith((
+                        'ValueError: Agent_admission:budget lease held by another writer',
+                        'ValueError: Agent_admission:parallel_native_dispatch_blocked'))
+                    and aware(old_policy['issued_at'])<=aware(error.get('observed_at'))<=aware(self.clock()),
+                    'source recovery worker error identity changed')
+
+    @exclusive_update
+    def recover_parallel_sources(self, recovery_ref):
+        """Retire explicitly proved never-dispatched claims; do not replay their original Case R1."""
+        require(self._reconcile_only,'parallel source recovery requires reconciliation lease')
+        previous=self._parallel_authorization
+        try:
+            _,proof=read_json(checked_reference(recovery_ref))
+            require(proof.get('schema')=='buildbench-parallel-source-recovery-v1'
+                    and proof.get('scope')=='retire_unstarted_claims_replace_reviewed_sources'
+                    and proof.get('explicit_human_authorization') is True,'parallel source recovery authorization invalid')
+            self._parallel_authorization=deepcopy(proof['new_authorization'])
+            raw,state=read_json(self.state_path);require(state==self._state(RUNNER_OWNER,allow_stop=True),'source recovery state changed')
+            new,sources=self._parallel_policy(proof['new_authorization'],state)
+            old,old_sources=self._registered_parallel_policy(proof['old_authorization'],state)
+            new_scheduler=deepcopy(proof['new_scheduler'])
+            require(new_scheduler.get('scheduler_id')==sha(encoded(dict(authorization_sha256=proof['new_authorization']['sha256'],
+                    **{k:new_scheduler[k] for k in ('pid','proc_start_ticks','boot_id')})))
+                    and new.get('agent_total_seconds')==old.get('agent_total_seconds')==1200
+                    and all(proof.get(k)==new[k] for k in ('native_writer','scheduler_module','gateway','code_review','authorization_evidence'))
+                    and aware(new['issued_at'])<=aware(proof.get('issued_at'))<=aware(self.clock()),
+                    'parallel source recovery reviewed sources changed')
+            _,collection=read_json(checked_reference(new['collection']))
+            _,cap=read_json(checked_reference(state['budget_cap_amendment']['authorization']))
+            writer_locks=[str(plain(read_json(checked_reference(r))[1]['config']['hosted_rounds']['batch_root'])/'writer.lock')
+                          for r in cap['freeze_set']]
+            require(len(writer_locks)==len(set(writer_locks))==3 and proof.get('writer_locks')==writer_locks
+                    and proof.get('global_lock')==collection.get('single_dispatcher_lock')
+                    and all(_owns_global_flock(path) for path in [proof['global_lock'],*writer_locks]),
+                    'parallel source recovery requires all writer locks')
+            registration=self._parallel_registration(state,live=False)
+            for reference in registration.get('source_history',[]):
+                _,prior=read_json(checked_reference(reference))
+                if prior.get('recovery')==recovery_ref:
+                    return dict(state='already_recovered',recovery_authorization=deepcopy(recovery_ref),
+                        new_authorization=deepcopy(proof['new_authorization']),receipt=reference,snapshot=self.snapshot())
+            self._live_process({k:new_scheduler[k] for k in ('pid','proc_start_ticks','boot_id')},current=True)
+            require(registration['authorization']==proof['old_authorization']
+                    and registration['scheduler']==proof.get('old_scheduler')
+                    and sha(raw)==proof.get('prior_state_sha256'),'parallel source recovery prior state changed')
+            require(_process_finished(registration['scheduler'])
+                    and all(_process_finished(r['claim']['worker']) for r in registration['claims'].values()),
+                    'parallel source recovery prior process is not confirmed dead')
+            active={k:r for k,r in registration['claims'].items() if r['status']=='active'}
+            require(active and set(proof.get('retired_claims',{}))==set(active)
+                    and not any(r['status'] in ('reserved','sending') for r in state['runner_intents'].values()),
+                    'parallel source recovery active claim set or sending state changed')
+            for key,row in active.items():self._zero_parallel_claim(row,proof['retired_claims'][key],old,old_sources,state)
+            self.snapshot()  # Validate every old fee, cap and immutable isolation receipt before writing anything.
+            folder=self.root/'parallel-source-recoveries'/recovery_ref['sha256'];folder.mkdir(parents=True,mode=0o700,exist_ok=True)
+            require(self._safe_owner(folder.lstat(),stat.S_ISDIR),'parallel source recovery archive is not private')
+            before_path=folder/'before-state.json'
+            if not before_path.exists():
+                with before_path.open('xb') as stream:stream.write(raw);stream.flush();os.fsync(stream.fileno())
+                before_path.chmod(0o600)
+            require(before_path.read_bytes()==raw,'parallel source recovery prior archive changed')
+            receipt=dict(schema='buildbench-parallel-source-recovery-receipt-v1',recovery=deepcopy(recovery_ref),
+                old_authorization=proof['old_authorization'],new_authorization=proof['new_authorization'],
+                before_state=file_reference(before_path),old_registration=deepcopy(registration),
+                retired_unstarted={k:dict(status='retired_unstarted',original=deepcopy(row),evidence=proof['retired_claims'][k]) for k,row in active.items()},
+                financial_state_sha256=sha(encoded({k:v for k,v in state.items() if k!='parallel_admission'})))
+            receipt_path=folder/'receipt.json'
+            if receipt_path.exists():require(read_json(receipt_path)[1]==receipt,'parallel source recovery receipt changed')
+            else:write_state(receipt_path,receipt)
+            receipt_ref=file_reference(receipt_path)
+            state['parallel_admission']=dict(authorization=proof['new_authorization'],scheduler=new_scheduler,claims={},
+                source_history=[*registration.get('source_history',[]),receipt_ref],source_recovery=receipt_ref)
+            if 'account_wait' in registration:
+                wait=deepcopy(registration['account_wait']);wait.setdefault('retired_probes',{}).update(wait.get('probes',{}))
+                wait['probes']={};wait['probe_owner']=None
+                if wait.get('status')=='probing':wait['status']='waiting'
+                state['parallel_admission']['account_wait']=wait
+            require({k:v for k,v in state.items() if k!='parallel_admission'}==
+                    {k:v for k,v in read_json(before_path)[1].items() if k!='parallel_admission'},
+                    'parallel source recovery changed financial history')
+            write_state(self.state_path,state)
+            return dict(state='recovered',recovery_authorization=deepcopy(recovery_ref),
+                new_authorization=deepcopy(proof['new_authorization']),receipt=receipt_ref,snapshot=self.snapshot())
+        except Exception:
+            self._parallel_authorization=previous
+            raise
 
     def _isolation_target(self, authorization, state):
         target = {key:authorization.get(key) for key in ISOLATION_TARGET}

@@ -13,7 +13,7 @@ import time
 from types import SimpleNamespace
 
 from . import case_catalog as c, case_batch as b, validation_rounds as rounds
-from .central_coordinator import CentralCoordinator, ParallelAdmission
+from .central_coordinator import CentralCoordinator, ParallelAdmission, process_identity
 from .hosted_budget_amendment import BudgetAmendment
 from .hosted_cohort_successor import CohortTariff
 from .production_parallel_worker import run_worker, cleanup_case
@@ -90,16 +90,20 @@ def _native(parts):
         # Only a known short file-lock conflict is retried. No network or Case
         # waits are inside this authority lease.
         context=None
-        for attempt in range(100):
+        deadline=time.monotonic()+30
+        for attempt in range(3001):
             draining=not reconcile and (budget.root/'STOP').exists()
             candidate=budget.lease('runner200',successor_authorization_sha256=grant,
                 reconcile_only=reconcile,drain_only=draining)
             try:
                 candidate.__enter__();context=candidate;break
             except writer.ReleaseBudgetBlocked as error:
-                if str(error) not in ('budget lease held by another writer','budget owner already holds a lease') or attempt==99:
+                if str(error) not in ('budget lease held by another writer','budget owner already holds a lease'):
                     raise
-                time.sleep(.01)
+                remaining=deadline-time.monotonic()
+                if remaining<=0:raise
+                time.sleep(min(.01,remaining))
+                if time.monotonic()>=deadline:raise
         try:yield budget
         except BaseException as error:
             if not context.__exit__(type(error),error,error.__traceback__):raise
@@ -146,6 +150,105 @@ def _isolate(run,predecessor,parts,budget,transaction,proof):
             # Immutable result remains the first receipt; idempotent re-entry
             # may naturally observe a later authority SHA.
             if not result_path.exists():b.once(result_path,result)
+    return b.ref(result_path)
+
+
+def _recover_sources(run,old,parts,budget,transaction,policy):
+    requested=run.get('source_recovery')
+    if requested is None:return None
+    roots=run['control_roots'];target=c.plain(requested['authorization_path'])
+    result_path=c.plain(requested['result_path'])
+    saved=_read(b.ref(result_path),roots) if result_path.exists() else None
+    if saved is not None:
+        c.need(saved.get('schema')=='buildbench-source-recovery-result-v1'
+               and saved.get('new_authorization')==run['parallel_authorization'],
+               'source_recovery_existing_receipt_changed')
+    audit=_read(requested['audit'],roots)
+    c.need(audit.get('assessment',{}).get('zero_Agent_model_dispatch') is True
+           and audit['assessment'].get('workers_and_registered_parent_finished') is True,
+           'source_recovery_requires_zero_dispatch_audit')
+    collection=_read(run['collection'],roots)
+    with ExitStack() as locks:
+        locks.enter_context(host_lock(Path(collection['single_dispatcher_lock'])))
+        ordered=(old,parts['adopted81']['batch'],parts['extension119']['batch'])
+        for batch in ordered:locks.enter_context(host_lock(batch.root/'writer.lock'))
+        with transaction(reconcile=True) as native:
+            raw=c.read(c.plain(native.state_path));registration=raw['parallel_admission']
+            pointer_path=target.with_suffix('.pointer.json')
+            if saved is not None:
+                approval_ref=saved['recovery_authorization']
+            elif registration['authorization']==run['parallel_authorization']:
+                # The native commit survived but the local mirror did not.
+                # The original approval is retrieved, never rebound to a PID.
+                pointer=c.read(c.plain(pointer_path))
+                c.need(pointer.get('schema')=='buildbench-source-recovery-approval-pointer-v1',
+                       'source_recovery_approval_pointer_missing')
+                approval_ref=pointer['approval']
+            else:
+                c.need(registration['authorization']==requested['old_authorization'],
+                       'source_recovery_prior_registration_changed')
+                retired={}
+                all_cases={cid:item['batch'] for item in parts.values() for cid in item['batch'].specs}
+                for item in audit['cases']:
+                    claim=registration['claims'][item['claim_id']]
+                    batch=all_cases[item['case_id']];task=batch.task_directory(claim['stage_request'])
+                    c.need(claim['stage_request']['task_id']==item['task_id']
+                           and item['matching_model_intents']==0 and item['task_files']==['intent.json'],
+                           'source_recovery_observed_task_changed')
+                    retired[item['claim_id']]=dict(claim_ref=claim['claim_ref'],stage_intent=b.ref(task/'intent.json'),
+                        case_state=b.ref(batch.folder(item['case_id'])/'state.json'),
+                        worker_errors=[value['reference'] for value in item['worker_errors']])
+                identity=process_identity()
+                scheduler=dict(scheduler_id=c.digest(dict(authorization_sha256=run['parallel_authorization']['sha256'],
+                                                          **identity)),**identity)
+                approval=dict(schema='buildbench-parallel-source-recovery-v1',
+                    scope='retire_unstarted_claims_replace_reviewed_sources',explicit_human_authorization=True,
+                    old_authorization=requested['old_authorization'],new_authorization=run['parallel_authorization'],
+                    prior_state_sha256=b.ref(native.state_path)['sha256'],old_scheduler=registration['scheduler'],
+                    new_scheduler=scheduler,global_lock=collection['single_dispatcher_lock'],
+                    writer_locks=[str(item.root/'writer.lock') for item in ordered],retired_claims=retired,
+                    issued_at=datetime.now(timezone.utc).isoformat(),
+                    **{key:policy[key] for key in ('native_writer','scheduler_module','gateway','code_review','authorization_evidence')})
+                approval_path=target.parent/'source-recovery-approvals'/(c.digest(approval)+'.json')
+                b.once(approval_path,approval);approval_ref=b.ref(approval_path)
+                # Preserve the first named approval and every later version.
+                if not target.exists():b.once(target,approval)
+                save(pointer_path,dict(schema='buildbench-source-recovery-approval-pointer-v1',approval=approval_ref))
+            approved=_read(approval_ref,roots)
+            c.need(approved.get('old_authorization')==requested['old_authorization']
+                   and approved.get('new_authorization')==run['parallel_authorization'],
+                   'source_recovery_saved_approval_binding_changed')
+            if saved is not None:
+                mirrored=saved.get('native_result')
+                c.need(isinstance(mirrored,dict) and mirrored.get('state') in ('recovered','already_recovered')
+                       and mirrored.get('recovery_authorization')==approval_ref
+                       and mirrored.get('new_authorization')==run['parallel_authorization']
+                       and isinstance(mirrored.get('receipt'),dict)
+                       and mirrored['receipt'] in mirrored.get('snapshot',{}).get('parallel_source_history',[]),
+                       'source_recovery_mirror_native_contract_changed')
+                mirrored_receipt=_read(mirrored['receipt'],roots)
+                c.need(mirrored_receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v1'
+                       and mirrored_receipt.get('recovery')==approval_ref
+                       and mirrored_receipt.get('old_authorization')==requested['old_authorization']
+                       and mirrored_receipt.get('new_authorization')==run['parallel_authorization'],
+                       'source_recovery_mirror_formal_receipt_changed')
+            result=native.recover_parallel_sources(approval_ref)
+            receipt=_read(result['receipt'],roots)
+            c.need(result.get('state') in ('recovered','already_recovered')
+                   and result.get('recovery_authorization')==approval_ref
+                   and result.get('new_authorization')==run['parallel_authorization']
+                   and receipt.get('schema')=='buildbench-parallel-source-recovery-receipt-v1'
+                   and receipt.get('recovery')==approval_ref
+                   and receipt.get('old_authorization')==requested['old_authorization']
+                   and receipt.get('new_authorization')==run['parallel_authorization']
+                   and result['receipt'] in result['snapshot'].get('parallel_source_history',[]),
+                   'source_recovery_native_receipt_unverified')
+            if saved is None:
+                b.once(result_path,dict(schema='buildbench-source-recovery-result-v1',
+                    new_authorization=run['parallel_authorization'],recovery_authorization=approval_ref,native_result=result))
+            else:
+                c.need(saved['native_result'].get('receipt')==result['receipt'],
+                       'source_recovery_mirror_receipt_changed')
     return b.ref(result_path)
 
 
@@ -204,6 +307,7 @@ def operate(run,*,action):
             native_authority_writes=0,status='prepared_not_started')
     c.need(action=='run','production_explicit_run_action_required')
     budget,transaction=_native(parts)
+    source_recovery=_recover_sources(run,old,parts,budget,transaction,proof)
     isolation=_isolate(run,old,parts,budget,transaction,proof)
     output=c.plain(run['output_directory']);journal=SharedAdmission(output/'shared-admission')
     coordinator=CentralCoordinator(output/'coordinator',run['collection'],run['parallel_authorization'],
@@ -218,7 +322,7 @@ def operate(run,*,action):
             runtime_review=run['runtime_review'],collection=run['collection'],max_parallel_cases=2,
             active_jobs=[dict(case_id=x['record']['case_id'],task_id=key,slot=x['record']['slot'],
                 worker=x['record']['worker']) for key,x in coordinator.children.items()],
-            started=started,completed=completed,pause=pause,unknown_isolation=isolation,
+            started=started,completed=completed,pause=pause,unknown_isolation=isolation,source_recovery=source_recovery,
             account_admission=account_probe,native_snapshot=native)
         save(output/'live.json',value)
         return value
@@ -246,7 +350,7 @@ def operate(run,*,action):
             b.once(activation_path,dict(schema='buildbench-central-activation-v1',
                 activated_at=datetime.now(timezone.utc).isoformat(),scheduler=coordinator.scheduler,
                 runtime_review=run['runtime_review'],parallel_authorization=run['parallel_authorization'],
-                collection=run['collection'],unknown_isolation=isolation,
+                collection=run['collection'],unknown_isolation=isolation,source_recovery=source_recovery,
                 Agent_code_prompt_ZIP_unchanged=True,shared_combined_cap_cny='200',max_parallel_cases=2))
         while True:
             completed.extend(coordinator.collect(batches,runtimes=runtimes))

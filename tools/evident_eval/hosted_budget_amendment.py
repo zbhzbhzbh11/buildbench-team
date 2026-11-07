@@ -123,6 +123,28 @@ class BudgetAmendment:
                 c.need(c.check_ref(parallel[key],roots).suffix=='.py','parallel_reviewed_python_required')
             self.native_writer=deepcopy(parallel['native_writer'])
             self.effective_gateway=deepcopy(parallel['gateway'])
+            # Only complete, separately reviewed historical source pairs may
+            # read old isolation receipts. Never form a writer/gateway cross
+            # product, and never replace the original cap's registered source.
+            same_policy=('schema','scope','max_slots','effective_combined_cap_cny','agent_total_seconds',
+                'owner_recovery_allowed','authority_id','period_id','authority_lock','successor_grant_sha256',
+                'account_identity_sha256','native_authorization_sha256','budget_amendment','model',
+                'agent_zip_sha256','collection','freeze_set','predecessor_native_writer','predecessor_gateway')
+            seen_history=set()
+            for history_ref in parallel.get('historical_parallel_authorizations',[]):
+                history_path=c.check_ref(history_ref,roots)
+                c.need(history_ref['sha256'] not in seen_history,'parallel_historical_source_duplicated')
+                seen_history.add(history_ref['sha256'])
+                history=c.read(history_path)
+                c.need(ref(history_path)==history_ref and history.get('explicit_human_authorization') is True
+                       and all(history.get(key)==parallel.get(key) for key in same_policy),
+                       'parallel_historical_policy_changed')
+                refs=[history_ref]+[deepcopy(history[key]) for key in
+                    ('native_writer','gateway','scheduler_module','worker_module','runner_module','code_review','authorization_evidence')]
+                for source in refs:c.check_ref(source,roots)
+                self.parallel_source_refs.extend(refs)
+                self.receipt_source_bindings.append(dict(native_writer=deepcopy(history['native_writer']),
+                                                          effective_gateway=deepcopy(history['gateway'])))
             self.receipt_source_bindings.append(dict(native_writer=deepcopy(self.native_writer),
                                                       effective_gateway=deepcopy(self.effective_gateway)))
         self.config_sha256 = c.digest(config)

@@ -37,6 +37,8 @@ ACCOUNT_GET_ATTEMPTS = 3
 ACCOUNT_GET_TIMEOUT = 5
 ACCOUNT_BACKOFF = (1, 2)
 ACCOUNT_SHARED_RETRY_SECONDS = 30
+NATIVE_LEASE_WAIT_SECONDS = 30.0
+NATIVE_LEASE_BACKOFF_SECONDS = 0.01
 
 
 class BalanceAdmissionError(ValueError):
@@ -441,7 +443,8 @@ class RunnerGateway:
     def __init__(self, config, request_gate, binding, budget, legacy, credential_loader, pricing_valid_until,
                  *, freeze_sha256, clock=None, loopback=None, case_start=None, validate_request=None,
                  verify_model=None, renewal_pricing_reference=None, cohort_request_limits=None,
-                 balance_getter=None, account_sleep=None, parallel_claim=None, parallel_scheduler=None, probe_only=False):
+                 balance_getter=None, account_sleep=None, parallel_claim=None, parallel_scheduler=None, probe_only=False,
+                 native_lease_clock=None, native_lease_sleep=None, native_lease_timeout_seconds=NATIVE_LEASE_WAIT_SECONDS):
         self.config = deepcopy(config)
         self.request_gate = request_gate
         self.binding = deepcopy(binding)
@@ -468,6 +471,12 @@ class RunnerGateway:
         self._token = self.token_file = self.base_url = None
         self._accepting = False
         self._last_account_admission=None
+        need(type(native_lease_timeout_seconds) in (int,float) and math.isfinite(native_lease_timeout_seconds)
+             and 0<native_lease_timeout_seconds<=NATIVE_LEASE_WAIT_SECONDS,'native_lease_wait_bound_invalid')
+        self._native_lease_clock=native_lease_clock or time.monotonic
+        self._native_lease_sleep=native_lease_sleep or time.sleep
+        self._native_lease_timeout_seconds=float(native_lease_timeout_seconds)
+        self._last_native_lease_wait=None
         self._parallel_policy=getattr(request_gate,'parallel_admission',None)
         self._parallel_claim=deepcopy(parallel_claim)
         self._parallel_scheduler=deepcopy(parallel_scheduler)
@@ -499,22 +508,60 @@ class RunnerGateway:
                 need(self._budget.validate_runner_claim(parallel_claim,self._parallel_request)==claim,'parallel_claim_body_changed')
                 self._identity(self._parallel_request)
 
+    @property
+    def last_native_lease_wait(self):
+        return deepcopy(self._last_native_lease_wait)
+
+    def _record_native_lease_wait(self,args,attempts,started,acquired,outcome):
+        finished=self._native_lease_clock();request=self._stage or self._parallel_request
+        record=dict(schema='buildbench-native-authority-contention-v1',observed_at=self._clock().isoformat(),
+            experiment_id=self.config['experiment_id'],freeze_sha256=self._freeze_sha256,
+            task_id=request.get('task_id') if request else None,request_sha256=digest(request) if request else None,
+            parallel_claim=deepcopy(self._parallel_claim),attempts=attempts,outcome=outcome,
+            limit_seconds=self._native_lease_timeout_seconds,
+            wait_seconds=max(0,(acquired if acquired is not None else finished)-started),
+            body_and_exit_seconds=max(0,finished-acquired) if acquired is not None else 0,
+            wait_measurement='lease_entry_including_native_validation',
+            total_seconds=max(0,finished-started),
+            lease_mode='drain' if args.get('drain_only') else 'observe' if args.get('observe_only') else
+                'reconcile' if args.get('reconcile_only') else 'writer')
+        # Diagnostics are never written while holding the authority lock.
+        self._last_native_lease_wait=deepcopy(record)
+        try:
+            directory=self._budget.root/'native-lease-events';_mkdir(directory,exist_ok=True)
+            path=directory/(os.urandom(16).hex()+'.json');raw=encoded(record)+b'\n'
+            _private_write(path,raw)
+            self._last_native_lease_wait['diagnostic_ref']=dict(path=str(path),bytes=len(raw),sha256=sha(raw))
+        except (OSError,ValueError):self._last_native_lease_wait['diagnostic_write_failed']=True
+
     @contextmanager
     def _parallel_lease(self,args):
-        # Native leases are nonblocking. Only short lock contention is retried;
-        # no account/network retry or model POST can occur in this loop.
-        context=None
-        for attempt in range(100):
-            candidate=self._budget.lease(OWNER,**args)
-            try:candidate.__enter__()
-            except (ValueError,RuntimeError) as error:
-                if str(error) not in ('budget lease held by another writer','budget owner already holds a lease') or attempt==99:raise
-                time.sleep(0.01)
-            else:context=candidate;break
-        try:yield
-        except BaseException:
-            context.__exit__(*sys.exc_info());raise
-        else:context.__exit__(None,None,None)
+        # Only known file-lock contention can wait. A single monotonic deadline
+        # bounds all attempts; this never retries a GET, POST or admission error.
+        started=self._native_lease_clock();deadline=started+self._native_lease_timeout_seconds
+        context=None;attempts=0;acquired=None;outcome='aborted';last_busy=None
+        try:
+            while True:
+                if last_busy is not None and self._native_lease_clock()>=deadline:
+                    outcome='exhausted';raise last_busy
+                attempts+=1;candidate=self._budget.lease(OWNER,**args)
+                try:candidate.__enter__()
+                except (ValueError,RuntimeError) as error:
+                    if str(error) not in ('budget lease held by another writer','budget owner already holds a lease'):raise
+                    last_busy=error
+                    remaining=deadline-self._native_lease_clock()
+                    if remaining<=0:
+                        outcome='exhausted';raise
+                    self._native_lease_sleep(min(NATIVE_LEASE_BACKOFF_SECONDS,remaining))
+                else:
+                    context=candidate;acquired=self._native_lease_clock();outcome='acquired';break
+            try:yield
+            except BaseException:
+                context.__exit__(*sys.exc_info());raise
+            else:context.__exit__(None,None,None)
+        finally:
+            if attempts>1 or outcome=='exhausted':
+                self._record_native_lease_wait(args,attempts,started,acquired,outcome)
 
     def _lease(self, observe=False, reconcile=False, drain=False):
         args = {'successor_authorization_sha256':self.request_gate.period['successor_grant_sha256'],

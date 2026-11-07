@@ -64,3 +64,15 @@ python -B -m unittest tools.tests.test_parallel_composition tools.evident_eval.t
 ```
 
 Linux 指纹和进程组测试须在 Linux 原 Python 运行；Windows 上相应项目明确跳过。生产实验状态、运行时源码绑定、隔离及实际重叠证据由版本化外部 handoff 发布，不改旧冻结目录代码。Qt 已执行后的 preflight400 和三个部分准备记录不适用本模块的新派发入口，保留待查。
+
+## 已领取但零派发的恢复
+
+首次两槽接线曾因 1 秒 native 锁等待耗尽而退出。两 worker 仅有原始 intent 和准入错误，没有准备、Agent 进程、native stage 或模型请求。旧终态恢复接口需要真实 stage closed，不能为零派发任务伪造该证据。
+
+`recover_parallel_sources(ref)` 只在显式 reconcile lease、原全局锁和三个 writer 锁内执行。审批绑定 old/new source proof、before-state SHA、旧新 scheduler 指纹、两份原 claim、Case state、intent 和 worker 错误。它重新核实旧进程及组已结束、任务只有 intent、没有任何准备或模型意图；目前仅支持已验证的锁忙和 `parallel_native_dispatch_blocked` 两种准入错误。
+
+成功后完整保留旧登记、claim、错误及 before-state，写正式 source-recovery receipt。旧任务归入 `retired_unstarted`，原 Case、R1 和 intent 不改，不重新派发，也不变更费用或释放 unknown。其他 Case 可继续。receipt 历史前缀、当前 source 授权和末尾 anchor 必须一致，退休 Case 仍参与去重。这两例后续接续需要独立协议，不能把退休记录当已执行或已修复。
+
+审批按内容 hash 保存，入口指针原子更新。审批已落盘但尚未 native commit 时，新父生成自己的新审批，旧审批不覆盖。native commit 后本地镜像中断时，新父取回原正式 receipt，只读幂等，不把旧审批的 scheduler 改成自己。镜像、正式 receipt 和 native source history 均核验。
+
+已验证 immutable source refs / 派生 policy 仅在单次原生 lease 内缓存。文件及祖先身份变化会失效；退出 lease 清空。账本、账户、claim、进程活性和 STOP 每次重新读取。网关及中央对明确锁忙使用最多 30 秒的单调时钟等待，仍计入原 Agent 时限；其他错误不重试，不重发模型 POST。竞争诊断在释放锁后保存。

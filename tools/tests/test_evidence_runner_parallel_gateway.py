@@ -393,6 +393,62 @@ class ParallelGatewayTests(unittest.TestCase):
         self.assertEqual(next(iter(self.s.rows.values()))['reserve_cny'],str(g.RESERVE))
         self.assertEqual(len(self.s.post_calls),1)
 
+    def test_native_contention_uses_monotonic_deadline_and_records_wait_after_release(self):
+        obj=self.objects[0];original=obj._budget.lease;clock=[100.0];calls=[]
+        obj._native_lease_clock=lambda:clock[0]
+        obj._native_lease_sleep=lambda seconds:clock.__setitem__(0,clock[0]+seconds)
+        @contextmanager
+        def busy_then_rotate(*args,**kwargs):
+            calls.append(1)
+            if len(calls)<152:raise ValueError('budget lease held by another writer')
+            with original(*args,**kwargs):yield
+        obj._budget.lease=busy_then_rotate
+        with obj._lease(observe=True):
+            self.assertEqual(list((self.root/'native-lease-events').glob('*.json')),[])
+        saved=obj.last_native_lease_wait
+        self.assertGreaterEqual(saved['wait_seconds'],1.5);self.assertEqual(saved['attempts'],152)
+        self.assertEqual(saved['outcome'],'acquired')
+        self.assertTrue(Path(saved['diagnostic_ref']['path']).is_file())
+        saved['attempts']=0;self.assertEqual(obj.last_native_lease_wait['attempts'],152)
+
+    def test_native_lock_busy_stops_at_30_seconds_without_any_send_or_replay(self):
+        obj=self.objects[0];clock=[0.0];calls=[]
+        obj._native_lease_clock=lambda:clock[0]
+        obj._native_lease_sleep=lambda seconds:clock.__setitem__(0,clock[0]+seconds)
+        @contextmanager
+        def busy(*args,**kwargs):
+            calls.append(1);raise ValueError('budget lease held by another writer')
+            yield
+        obj._budget.lease=busy
+        with self.assertRaisesRegex(ValueError,'budget lease held by another writer'):
+            with obj._lease(observe=True):self.fail('busy lease entered')
+        self.assertGreaterEqual(clock[0],30);self.assertLessEqual(clock[0],30.000001)
+        self.assertEqual(obj.last_native_lease_wait['outcome'],'exhausted')
+        self.assertEqual(obj.last_native_lease_wait['limit_seconds'],30)
+        self.assertEqual(self.s.post_calls,[]);self.assertEqual(self.s.rows,{})
+
+    def test_native_lease_timeout_cannot_exceed_production_30_second_bound(self):
+        obj=self.objects[0]
+        for value in (0,-1,30.001,float('inf'),True):
+            with self.subTest(value=value),self.assertRaisesRegex(ValueError,'native_lease_wait_bound_invalid'):
+                g.RunnerGateway(obj.config,obj.request_gate,{},obj._budget,obj._legacy,lambda:'fixture-key',obj._pricing_valid_until,
+                    freeze_sha256='f'*64,loopback=self.loopback,parallel_claim=obj._parallel_claim,parallel_scheduler=self.s.scheduler,
+                    native_lease_timeout_seconds=value)
+
+    def test_native_stop_identity_or_unknown_errors_are_never_contention_retried(self):
+        obj=self.objects[0];sleeps=[];obj._native_lease_sleep=sleeps.append
+        for reason in ('shared budget STOP is present','parallel process ownership changed','parallel accounting remains unresolved'):
+            calls=[]
+            @contextmanager
+            def refused(*args,**kwargs):
+                calls.append(1);raise ValueError(reason)
+                yield
+            obj._budget.lease=refused
+            with self.assertRaisesRegex(ValueError,reason):
+                with obj._lease(observe=True):self.fail('refused lease entered')
+            self.assertEqual(calls,[1]);self.assertEqual(sleeps,[])
+        self.assertEqual(self.s.post_calls,[])
+
     def probe_gateway(self,*,worker=None,policy=True):
         budget=Native(self.s,self.s.scheduler['pid'] if worker is None else worker)
         gate=Gate(self.s)
