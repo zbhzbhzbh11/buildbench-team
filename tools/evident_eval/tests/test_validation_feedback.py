@@ -60,6 +60,63 @@ class FeedbackTests(unittest.TestCase):
 
     def test_missing_success_evidence_rejected(self):
         with self.assertRaises(ValueError): self.validate({**self.raw,'raw_status':'succeeded'})
+
+    def worktree_failure(self, phase, kind, excerpt, location):
+        self.log.write_text(excerpt+'\n', encoding='utf-8')
+        log = self.log.read_bytes()
+        return dict(raw_status='invalid_worktree', phase=phase,
+            log=dict(path=str(self.log), bytes=len(log), sha256=hashlib.sha256(log).hexdigest(),
+                     completeness='public_excerpt'),
+            evidence_context=dict(excerpt=excerpt, reason='Explicit worktree validation diagnostic'),
+            structured_evidence=dict(phase=phase, kind=kind, source='official', location=location))
+
+    def test_invalid_worktree_distinguishes_bound_delivery_and_upload_evidence(self):
+        fixtures = (
+            ('candidate_delivery', 'candidate_delivery_failure', 'input/demo.dsc: missing candidate source member',
+             'input/demo.dsc', 'review_candidate_delivery'),
+            ('upload_adapter', 'upload_adapter_failure', 'manifest.json: upload adapter used the wrong worktree path',
+             'manifest.json', 'repair_upload_adapter_and_revalidate_same_candidate'),
+        )
+        for phase, kind, excerpt, location, action in fixtures:
+            with self.subTest(phase=phase):
+                raw = self.worktree_failure(phase, kind, excerpt, location)
+                value = self.validate(raw)
+                self.assertEqual(value['raw_status'], 'invalid_worktree')
+                self.assertEqual(value['status'], 'blocked')
+                self.assertEqual(value['category'], 'runner_blocked')
+                self.assertEqual(value['failure_origin'], phase)
+                self.assertEqual(value['suggested_action'], action)
+                self.assertEqual(value['structured_evidence'], raw['structured_evidence'])
+                self.assertFalse(value['actionable'])
+
+    def test_invalid_worktree_unbound_evidence_remains_undetermined(self):
+        raw = self.worktree_failure('candidate_delivery', 'candidate_delivery_failure',
+                                    'input/demo.dsc: missing source member', 'input/demo.dsc')
+        variants = (
+            {'log': None},
+            {'log': {**raw['log'], 'completeness': 'unknown'}},
+            {'phase': 'upload_adapter'},
+            {'evidence_context': {}},
+            {'structured_evidence': {**raw['structured_evidence'], 'location': 'another.dsc'}},
+            {'structured_evidence': {**raw['structured_evidence'], 'source': 'local'}},
+        )
+        for change in variants:
+            with self.subTest(change=change):
+                value = self.validate({**raw, **change, 'failure_origin': 'candidate_delivery', 'actionable': True})
+                self.assertEqual(value['failure_origin'], 'undetermined')
+                self.assertEqual(value['suggested_action'], 'inspect_worktree_evidence')
+                self.assertEqual(value['category'], 'runner_blocked')
+                self.assertFalse(value['actionable'])
+
+    def test_legacy_invalid_worktree_without_attribution_fields_is_still_blocked(self):
+        value = feedback.normalize_feedback(self.request, {'raw_status': 'invalid_worktree'})
+        value.pop('failure_origin', None)
+        value.pop('suggested_action', None)
+        checked = feedback.validate_feedback(self.request, value, [self.root])
+        self.assertEqual(checked['failure_origin'], 'undetermined')
+        self.assertEqual(checked['category'], 'runner_blocked')
+        self.assertFalse(checked['actionable'])
+
     def test_structured_location_must_be_in_excerpt_and_phase_known(self):
         for change in ({'location':'different.c:99'}, {'phase':'unknown'}):
             raw=copy.deepcopy(self.raw);raw['structured_evidence'].update(change)

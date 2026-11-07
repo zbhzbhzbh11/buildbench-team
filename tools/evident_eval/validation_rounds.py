@@ -6,6 +6,7 @@ All production work requires a new authorization and an explicitly admitted adap
 import argparse
 import copy
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -71,14 +72,26 @@ def authorize(config,authorization,*,stage,now=None):
     end=dt.datetime.fromisoformat(auth['expires_at'].replace('Z','+00:00'))
     c.need(start.tzinfo is not None and end.tzinfo is not None,'authorization_timezone_required')
     if stage!='observe':c.need(start<=now<end,'authorization_expired')
+    if stage in ('agent', 'prepare', 'resume_validation'):
+        budget = config.get('budget')
+        c.need(isinstance(budget, dict) and _money(budget.get('limit_cny')) == _money(auth.get('budget_cny')) > 0,
+               'new_budget_authorization_required')
     if stage=='agent':
-        c.need(_money(config['budget'].get('limit_cny'))==_money(auth.get('budget_cny'))>0,'new_budget_authorization_required')
         from .model_time_gate import case_start
         # R1-specific peak permissions cannot authorize this new experiment.
         gate_config=copy.deepcopy(config);gate_config.setdefault('model_time_gate',{}).pop('peak_authorization',None)
         c.need(case_start(gate_config,now=now)['allowed'],'new_Agent_wait_for_verified_offpeak_window')
     elif stage=='official':c.need(config.get('website_write_enabled') is True and auth.get('website_write') is True,'website_write_not_authorized')
     return auth
+
+
+def _runtime_factory_path(config):
+    ref = config.get('runtime_factory')
+    c.need(isinstance(ref, dict), 'new_frozen_runtime_factory_not_bound')
+    path = c.check_ref(ref, config['allowed_roots'])
+    c.need(path.suffix == '.py' and ref.get('callable') == 'create_runtime',
+           'explicit_runtime_factory_contract_required')
+    return path
 
 
 def load_runtime(config,authorization):
@@ -88,12 +101,15 @@ def load_runtime(config,authorization):
     Preparation, status and simulation never import it.
     """
     authorize(config,authorization,stage='observe')
-    ref=config.get('runtime_factory');c.need(isinstance(ref,dict),'new_frozen_runtime_factory_not_bound')
-    path=c.check_ref(ref,config['allowed_roots'])
-    c.need(path.suffix=='.py' and ref.get('callable')=='create_runtime','explicit_runtime_factory_contract_required')
+    path = _runtime_factory_path(config)
+    ref = config['runtime_factory']
+    source = path.read_bytes()
+    c.need(len(source) == ref['bytes'] and hashlib.sha256(source).hexdigest() == ref['sha256'],
+           'runtime_factory_changed_after_verification')
     import importlib.util
-    spec=importlib.util.spec_from_file_location('_frozen_validation_runtime_'+ref['sha256'],path)
-    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    spec = importlib.util.spec_from_file_location('_frozen_validation_runtime_'+ref['sha256'], path)
+    module = importlib.util.module_from_spec(spec)
+    exec(compile(source, str(path), 'exec', dont_inherit=True), module.__dict__)
     runtime=module.create_runtime(copy.deepcopy(config),copy.deepcopy(authorization))
     from .validation_rounds_service import ServiceRuntime
     c.need(isinstance(runtime,ServiceRuntime) and runtime.simulation is False
@@ -161,6 +177,7 @@ class RoundBatch:
     def checked_feedback(self,request,feedback,official_binding=None):
         bound=copy.deepcopy(request)
         if request['route']=='official' and official_binding:
+            from .validation_rounds_service import bind_official_attempt
             c.need(official_binding['stage_task_id']==request['task_id']
                 and feedback.get('stage_task_id')==request['task_id'],'official_stage_identity_changed')
             receipt=c.read(c.check_ref(official_binding['receipt'],self.config['allowed_roots']))
@@ -172,7 +189,8 @@ class RoundBatch:
                 and all(key not in raw or raw[key]==receipt[key] for key in ('intent_id','intent_sha256','bundle_sha256','experiment_id')),
                 'official_task_binding_changed')
             identity=('case_id','round','candidate_sha256','original_sha256')
-            if self.config.get('official_submission')=='operator_batch':identity+=('attempt',)
+            if bind_official_attempt(request,operator_batch=self.config.get('official_submission')=='operator_batch'):
+                identity+=('attempt',)
             c.need(any(all(row.get(key)==request[key] for key in identity)
                 for row in receipt['candidates']),'official_candidate_binding_changed')
             matching=[row for row in raw.get('cases',[]) if row.get('case_id')==request['case_id']]
@@ -430,12 +448,15 @@ class RoundBatch:
             row['route_history'].append(dict(round=current['round'],route=other,reason='infrastructure_same_candidate_fallback',
                 evidence=copy.deepcopy(spec[other]['evidence']),rule_version='qualified-local-first-v1'))
             row.update(state='validation',next_route=other);return
+        if feedback['raw_status']=='invalid_worktree':
+            row.update(state='blocked',reason='invalid_worktree_'+feedback.get('failure_origin','undetermined'));return
         row.update(state='blocked',reason=feedback['category'])
 
     def resume_validation(self,cid,repair):
         with host_lock(self.root/'writer.lock'):
             row=self.case(cid);last=row['rounds'][-1];feedback=last['feedback']
             c.need(row['state']=='blocked' and feedback['category'] in ('environment_blocked','runner_blocked')
+                and (feedback.get('raw_status')!='invalid_worktree' or feedback.get('failure_origin')=='upload_adapter')
                 and repair.get('schema')=='buildbench-validation-infrastructure-repair-v1'
                 and repair.get('experiment_id')==self.config['experiment_id'] and repair.get('case_id')==cid
                 and repair.get('candidate_sha256')==last['candidate']['tree_sha256']
@@ -483,8 +504,10 @@ class RoundBatch:
                     diagnostic=dict(schema='buildbench-build-diagnosis-v1',phase=feedback['phase'],category=feedback['category'],
                         evidence=[feedback.get('log') or {},feedback.get('artifact_evidence') or {}],
                         reasons=[feedback.get('evidence_context',{}).get('reason','verified_validation_status')],uncertainties=[],
-                        trusted_feedback=feedback['actionable'],suggested_action='continue_if_actionable_else_preserve',
+                        trusted_feedback=feedback['actionable'],suggested_action=feedback.get('suggested_action','continue_if_actionable_else_preserve'),
                         raw_status=feedback['raw_status'],returncode=None)
+                    if feedback['raw_status']=='invalid_worktree' and feedback.get('failure_origin','undetermined')=='undetermined':
+                        diagnostic['uncertainties'].append('invalid_worktree_origin_unconfirmed')
                     builds.append(dict(attempt=index,request=request,original_request=raw,diagnosis=diagnostic,
                         feedback=feedback,receipt=item['receipt'],route=raw['route']))
                 rounds.append(dict(round=row['round'],agent=dict(request=row['agent_request'],receipt=row['agent_receipt']),
@@ -553,6 +576,15 @@ class SimulatedRuntime:
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='action',required=True)
     item=sub.add_parser('prepare');item.add_argument('config');item.add_argument('directory')
+    item = sub.add_parser('prepare-authorized', help='Freeze a newly authorized experiment without launching it')
+    item.add_argument('config')
+    item.add_argument('directory')
+    item.add_argument('--authorization', required=True)
+    item = sub.add_parser('resume-validation', help='Requeue the same candidate after a verified infrastructure repair')
+    item.add_argument('directory')
+    item.add_argument('case_id')
+    item.add_argument('repair')
+    item.add_argument('--authorization', required=True)
     for action in ('status','simulate','run','pack-official','plan-official','submit-official'):
         item=sub.add_parser(action);item.add_argument('directory')
         if action in ('run','submit-official'):item.add_argument('--authorization',required=True)
@@ -564,6 +596,15 @@ def main():
     if args.action=='prepare':
         cfg=c.read(args.config);c.need(cfg.get('execution_enabled') is False and cfg.get('website_write_enabled') is False,'only_disabled_preparation_here')
         batch=RoundBatch.create(Path(args.directory),cfg);(batch.root/'STOP').write_text('Prepared only; fresh authorization required.\n')
+    elif args.action == 'prepare-authorized':
+        cfg = c.read(args.config)
+        authorize(cfg, c.read(args.authorization), stage='prepare')
+        directory = c.plain(Path(args.directory).absolute())
+        c.need(any(directory.resolve().is_relative_to(c.plain(root).resolve()) for root in cfg['allowed_roots']),
+               'experiment_directory_outside_allowed_roots')
+        c.need(not (directory/'STOP').exists(), 'experiment_STOP_blocks_preparation')
+        _runtime_factory_path(cfg)
+        batch = RoundBatch.create(directory, cfg)
     else:batch=RoundBatch(args.directory)
     if args.action=='run':
         auth=c.read(args.authorization);authorize(batch.config,auth,stage='observe')
@@ -573,6 +614,15 @@ def main():
         auth=c.read(args.authorization);authorize(batch.config,auth,stage='official')
         value=batch.submit_official_group(load_runtime(batch.config,auth),args.bundle,c.read(args.official_authorization))
         print(json.dumps(value,ensure_ascii=False));return
+    elif args.action == 'resume-validation':
+        auth = c.read(args.authorization)
+        repair = c.read(c.plain(Path(args.repair).absolute()))
+        with host_lock(batch.root/'writer.lock'):
+            c.need(not (batch.root/'STOP').exists(), 'experiment_STOP_blocks_validation_resume')
+            c.need(c.sha(batch.root/'freeze.json') == batch.sha, 'experiment_freeze_changed')
+            authorize(batch.config, auth, stage='resume_validation')
+            c.need(auth.get('freeze_sha256') == batch.sha, 'validation_resume_authorization_freeze_changed')
+            batch.resume_validation(args.case_id, repair)
     elif args.action in ('pack-official','plan-official'):
         value=batch.make_official_bundle(args.case_ids,args.bundle,suite_id=args.suite) if args.action=='pack-official' else batch.plan_official_group(args.bundle)
         print(json.dumps(value,ensure_ascii=False));return

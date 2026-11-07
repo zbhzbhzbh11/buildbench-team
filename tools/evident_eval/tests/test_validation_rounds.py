@@ -1,5 +1,11 @@
 import copy
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timedelta, timezone
+from io import StringIO
+import json
+import os
 from pathlib import Path
+import py_compile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -22,6 +28,115 @@ def config(root,n=1,mode='auto',goal='official_confirmed'):
 
 
 class Rounds(unittest.TestCase):
+    def command(self, *args):
+        with patch('sys.argv', ['validation_rounds', *map(str, args)]), redirect_stdout(StringIO()) as output:
+            with redirect_stderr(StringIO()):
+                try:
+                    module().main()
+                except SystemExit as error:
+                    self.fail(f'Runner command was rejected by the parser: {error}')
+        return json.loads(output.getvalue())
+
+    def authorization(self, cfg):
+        now = datetime.now(timezone.utc)
+        return dict(explicit_human_start=True, scope='validation_rounds', experiment_id=cfg['experiment_id'],
+                    config_sha256=c.digest(cfg), budget_cny='1.25',
+                    issued_at=(now-timedelta(hours=1)).isoformat(), expires_at=(now+timedelta(hours=1)).isoformat())
+
+    def test_prepare_authorized_freezes_without_loading_runtime(self):
+        m = module()
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            root = parent/'allowed'
+            root.mkdir()
+            cfg = config(root)
+            factory = root/'factory.py'
+            factory.write_text('raise AssertionError("preparation imported the runtime factory")\n')
+            cfg.update(execution_enabled=True, budget={'limit_cny': '1.25'},
+                       runtime_factory={**m.b.ref(factory), 'callable': 'create_runtime'})
+            config_path = root/'config.json'
+            auth_path = root/'authorization.json'
+            target = root/'new-batch'
+            m.save(config_path, cfg)
+            auth = self.authorization(cfg)
+            for change in ({'budget_cny': '0'}, {'budget_cny': '1.24'}, {'scope': 'website_r1'},
+                           {'config_sha256': '0'*64}, {'expires_at': auth['issued_at']}):
+                with self.subTest(change=change):
+                    m.save(auth_path, {**auth, **change})
+                    with self.assertRaises(ValueError):
+                        self.command('prepare-authorized', config_path, target, '--authorization', auth_path)
+                    self.assertFalse(target.exists())
+                    self.assertFalse((root/'registry').exists())
+            m.save(auth_path, auth)
+            outside = parent/'outside'
+            with self.assertRaises(ValueError):
+                self.command('prepare-authorized', config_path, outside, '--authorization', auth_path)
+            self.assertFalse(outside.exists())
+            original = factory.read_bytes()
+            factory.write_bytes(original+b'# changed\n')
+            with self.assertRaises(ValueError):
+                self.command('prepare-authorized', config_path, target, '--authorization', auth_path)
+            self.assertFalse(target.exists())
+            factory.write_bytes(original)
+            exported = self.command('prepare-authorized', config_path, target, '--authorization', auth_path)
+            self.assertEqual(m.RoundBatch(target).config, cfg)
+            self.assertFalse(exported['actual_Agent_executed'])
+            self.assertEqual(exported['cases'][0]['rounds'], [])
+            self.assertFalse((target/'STOP').exists())
+            frozen = (target/'freeze.json').read_bytes()
+            with self.assertRaises(ValueError):
+                self.command('prepare-authorized', config_path, root/'different-batch', '--authorization', auth_path)
+            self.assertEqual((target/'freeze.json').read_bytes(), frozen)
+            self.assertFalse((root/'different-batch').exists())
+
+    def test_resume_validation_command_requeues_same_candidate_without_execution(self):
+        m = module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            batch = self.setup_batch(root, mode='local', goal='local_estimate', execution_enabled=True,
+                                     budget={'limit_cny': '1.25'})
+            runtime = m.SimulatedRuntime(root/'service', outcomes={'local': ['environment_blocked', 'passed']})
+            batch.run(runtime)
+            row = batch.case('case-00')
+            current = row['rounds'][0]
+            repair = dict(schema='buildbench-validation-infrastructure-repair-v1', experiment_id=batch.config['experiment_id'],
+                          case_id='case-00', candidate_sha256=current['candidate']['tree_sha256'],
+                          feedback_sha256=c.digest(current['feedback']), route='local',
+                          reason='fixture dependency restored', evidence=['fixture-repair-receipt-v1'])
+            repair_path = root/'repair.json'
+            auth_path = root/'authorization.json'
+            m.save(repair_path, repair)
+            auth = {**self.authorization(batch.config), 'freeze_sha256': batch.sha}
+            command = ('resume-validation', batch.root, 'case-00', repair_path, '--authorization', auth_path)
+            for change in ({'budget_cny': '0'}, {'freeze_sha256': '0'*64}, {'expires_at': auth['issued_at']}):
+                with self.subTest(change=change):
+                    m.save(auth_path, {**auth, **change})
+                    with self.assertRaises(ValueError):
+                        self.command(*command)
+                    self.assertEqual(batch.case('case-00'), row)
+            m.save(auth_path, auth)
+            stop = batch.root/'STOP'
+            stop.write_text('fixture STOP')
+            with self.assertRaises(ValueError):
+                self.command(*command)
+            self.assertEqual(batch.case('case-00'), row)
+            stop.unlink()
+            before = runtime.counts
+            changed = self.command(*command)['cases'][0]
+            self.assertEqual(changed['state'], 'validation')
+            self.assertEqual(changed['rounds'], row['rounds'])
+            self.assertEqual(runtime.counts, before)
+            repairs = list((batch.folder('case-00')/'repairs').glob('*.json'))
+            with self.assertRaises(ValueError):
+                self.command(*command)
+            self.assertEqual(list((batch.folder('case-00')/'repairs').glob('*.json')), repairs)
+            self.assertEqual(batch.case('case-00'), changed)
+            self.assertEqual(runtime.counts, before)
+            batch.run(runtime)
+            self.assertEqual(batch.case('case-00')['state'], 'passed_local')
+            self.assertEqual(runtime.counts['agent'], 1)
+            self.assertEqual(runtime.counts['local'], 2)
+
     def test_input_blocked_and_policy_rejected_keep_valid_legacy_export_states(self):
         import jsonschema
         m=module();schema=c.read(Path(m.__file__).resolve().parents[2]/'docs/evident-buildbench/runner-data.schema.json')
@@ -65,6 +180,25 @@ class Rounds(unittest.TestCase):
             factory.write_text(factory.read_text()+'# changed\n')
             with self.assertRaises(ValueError):m.load_runtime(cfg,auth)
             self.assertFalse(marker.exists())
+
+    def test_runtime_factory_executes_the_pinned_source_even_with_timestamp_bytecode(self):
+        m = module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = config(root)
+            factory = root/'factory.py'
+            cached = b'raise RuntimeError("cached factory bytes")\n'
+            pinned = b'raise RuntimeError("pinned factory bytes")\n'
+            self.assertEqual(len(cached), len(pinned))
+            factory.write_bytes(cached)
+            metadata = factory.stat()
+            py_compile.compile(str(factory), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+            factory.write_bytes(pinned)
+            os.utime(factory, ns=(metadata.st_atime_ns, metadata.st_mtime_ns))
+            cfg.update(execution_enabled=True, budget={'limit_cny': '1.25'},
+                       runtime_factory={**m.b.ref(factory), 'callable': 'create_runtime'})
+            with self.assertRaisesRegex(RuntimeError, 'pinned factory bytes'):
+                m.load_runtime(cfg, self.authorization(cfg))
 
     def test_initialization_interruption_can_finish_same_registered_directory(self):
         m=module()

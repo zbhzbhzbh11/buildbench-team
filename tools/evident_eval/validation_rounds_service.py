@@ -11,10 +11,15 @@ from . import case_catalog as c
 from .source import save
 
 
+def bind_official_attempt(request, *, operator_batch=False):
+    # First per-case submissions keep their existing identity for recovery.
+    return operator_batch or request.get('attempt',1)>1
+
+
 def official_candidate(request, *, include_attempt=False):
     row={key:request[key] for key in ('case_id','round','candidate_sha256','original_sha256')}
     row['bundle']=copy.deepcopy(request['candidate']['bundle'])
-    if include_attempt:row['attempt']=request['attempt']
+    if bind_official_attempt(request,operator_batch=include_attempt):row['attempt']=request['attempt']
     return row
 
 
@@ -88,6 +93,7 @@ class ServiceRuntime:
         return result
 
     def _official(self, request, directory, observe=False):
+        from .official_validation import _intent_identity,group_payload
         adapter=self.official_adapter;c.need(adapter is not None,'official_browser_channel_not_bound')
         c.need(request.get('experiment_id')==self.config['experiment_id'],'official_stage_experiment_binding')
         candidate=request['candidate'];bundle=candidate['bundle']
@@ -99,6 +105,9 @@ class ServiceRuntime:
         if stored:c.need(stored['stage_request_sha256']==c.digest(request),'official_stage_request_changed')
         group=stored.get('group_candidates',[row]) if stored else [row]
         c.need(row in group,'official_group_candidate_changed')
+        if stored:
+            payload=group_payload(self.config['experiment_id'],adapter.contract['suite'],self.simulation,group)
+            c.need(_intent_identity(payload)==stored['intent_id'],'official_group_intent_changed')
         auth=stored.get('group_authorization') if stored and 'group_authorization' in stored else (self.authorization or {}).get('official_authorizations',{}).get(request['task_id'])
         def submit_once():
             if not self.simulation:
@@ -107,9 +116,6 @@ class ServiceRuntime:
             # Admission must precede even the service's local stage marker.
             payload=adapter._payload(group)
             adapter._authorize(payload,auth)
-            if stored:
-                from .official_validation import _intent_identity
-                c.need(_intent_identity(payload)==stored['intent_id'],'official_group_intent_changed')
             try:
                 return adapter.submit(group,authorization=auth)
             except ValueError as error:
@@ -117,8 +123,7 @@ class ServiceRuntime:
                     return dict(status='slot_wait', feedback=[])
                 raise
         if observe or operator_batch:
-            if not path.is_file():return dict(state='unknown',reason='official_intent_not_known_no_resubmit')
-            stored=c.read(path);c.need(stored['stage_request_sha256']==c.digest(request),'official_stage_request_changed')
+            if stored is None:return dict(state='unknown',reason='official_intent_not_known_no_resubmit')
             if adapter.intent_path(stored['intent_id']).is_file():
                 result=adapter.recover(stored['intent_id'])
             elif not operator_batch:
@@ -135,11 +140,7 @@ class ServiceRuntime:
             # Save the deterministic identity before submit, closing a service crash window.
             payload=adapter._payload(group)
             adapter._authorize(payload,auth)
-            if stored:
-                from .official_validation import _intent_identity
-                c.need(_intent_identity(payload)==stored['intent_id'],'official_group_intent_changed')
-            from .official_validation import _intent_identity
-            intent_id=_intent_identity(adapter._payload([row]))
+            intent_id=_intent_identity(payload)
             save(path,dict(stage_request_sha256=c.digest(request),intent_id=intent_id))
             result=submit_once()
         status=result.get('status','unknown')

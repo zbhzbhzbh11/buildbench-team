@@ -55,7 +55,11 @@ flowchart TD
 
 `OfficialAdapter`通过显式transport核对suite、Case、包体、批量和活动任务限制。先保存原始回执与任务ID，再逐例处理日志。迟到日志单独等待，错误哈希单独阻塞。每例反馈保留产生该状态的原始回执引用，后续空回执或登录失效不会替换它。仅将原始逐例 `succeeded` 和绑定的产物证据视为官网成功。提交不明时只查原意向。Windows归档路径使用短组件并保留完整身份校验。
 
+单例 `per_case` 首次送验沿用已有意向身份。对同一候选的第二次及之后验收，意向和回执必须同时绑定验收尝试编号。旧重验记录若只能证明第一次任务，停止自动处理，保留原意向和证据。`invalid_worktree` 保留原始状态；诊断只有在绑定日志含有明确阶段、位置及可核对摘录时，才区分候选交付问题与上传适配问题。两种情况及待查都不自动续轮；已证实的上传适配问题修复后可显式登记同候选重验，证据不足或候选交付问题不直接重传。
+
 `BrowserAssistedFileTransport`只消费授权操作者通过合法浏览器取得的回执及日志，不登录、不上传、不联网；真实创建任务仍需外部授权浏览器协助。它不是已验证的Runner原生无人值守官网客户端。内部请求路径没有被当成稳定公开API。模拟transport必须显式simulation_only，不存在真实服务fallback。
+
+浏览器回执目录按 `<intent_id>.json` 保存观察结果。用已持久化的 Runner 意向填 `intent_id`、`intent_sha256` 和 `bundle_sha256`；远端 `task_id`、任务及逐例 `status` 必须来自合法页面或下载证据。先将网页提供的原日志落盘，再为对应 Case 填 `log: {path, bytes, sha256, completeness}`。没有日志时可记录缺失，状态不明时继续观察。逐例通过还需绑定产物证据；结构化源码诊断需给出真实摘录、理由、阶段和位置。回执先写同目录临时文件再原子发布；本地文件不能替代远端证据。不得因本地文件缺失而创建第二个官网任务。
 
 `official_submission=operator_batch` 让 Runner 等待操作者收集同轮候选。先运行 `pack-official` 离线组包，再运行 `plan-official` 读取授权所需的 `intent_sha256`。提交时检查 STOP、冻结配置及授权，然后在同一写锁内一次性为包内各例保留当前构建尝试。中断后只沿用同一 ZIP 和意向。若槽位忙，待槽位空闲后显式接续同一批；已持久化的远端意向只查询。逐例可信失败可进入后续轮次。原有省略此字段的配置继续使用 `per_case`。
 
@@ -86,10 +90,18 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds prepare DISABLED_CONFI
 python -X utf8 -B -m tools.evident_eval.validation_rounds status NEW_DIRECTORY
 ```
 
-未来正式启动入口（本轮不执行）：
+将来先取得对新配置的有效授权，再用新实验 ID 和目录建立冻结。准备授权必须绑定 `validation_rounds` 范围、实验 ID、配置的规范 JSON 摘要 `config_sha256` 和相同的正数预算。准备命令只校验配置和运行工厂的文件身份，再保存冻结。实际启动仍须单独获得授权，并补齐 `status` 输出的 `freeze_sha256` 及所选运行后端要求的身份。
 
 ```powershell
-python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_FROZEN_DIRECTORY --authorization NEW_AUTHORIZATION.json
+python -X utf8 -B -m tools.evident_eval.validation_rounds prepare-authorized NEW_CONFIG.json NEW_FROZEN_DIRECTORY --authorization NEW_PREPARATION_AUTHORIZATION.json
+python -X utf8 -B -m tools.evident_eval.validation_rounds status NEW_FROZEN_DIRECTORY
+python -X utf8 -B -m tools.evident_eval.validation_rounds run NEW_FROZEN_DIRECTORY --authorization NEW_EXECUTION_AUTHORIZATION.json
+```
+
+基础设施修复后，用绑定原候选、上一条反馈 SHA 和修复证据的记录恢复验收等待状态。此命令受实验授权及 STOP 约束，后续再从 `run` 续接验收。
+
+```powershell
+python -X utf8 -B -m tools.evident_eval.validation_rounds resume-validation NEW_FROZEN_DIRECTORY CASE_ID REPAIR.json --authorization NEW_EXECUTION_AUTHORIZATION.json
 ```
 
 未来官网同轮组包和接续入口也只适用于新冻结实验。本轮只在模拟适配器中验收。
@@ -106,4 +118,4 @@ python -X utf8 -B -m tools.evident_eval.validation_rounds submit-official NEW_FR
 
 新授权scope为validation_rounds，绑定experiment_id、整个配置SHA、有效期、预算；VM backend还绑定新freeze SHA、模型与ZIP。官网批量写入需要其单独意向授权。旧实验/旧STOP不参与新35例。
 
-此次逐例就绪表与禁用草案位于`D:/竞赛/build-bench/测试结果/runner35-three-round-20261103/`。全部35例源码材料可准备，但本轮现行本地及官网认证资格均未核实，因此不能将它们称为可立即付费执行。
+初次固定集合交接位于 `D:/竞赛/build-bench/测试结果/runner35-three-round-20261103/`。逐例材料与日志复核见 `D:/竞赛/build-bench/测试结果/runner35-offline-refresh-20261106/readiness35-v2.json`。新版离线交接和三个禁用草案位于 `D:/竞赛/build-bench/测试结果/runner35-offline-recheck-20261107/`。35 例源码材料可用于准备；实际运行仍须核实本地路线资格或官网实时准入。

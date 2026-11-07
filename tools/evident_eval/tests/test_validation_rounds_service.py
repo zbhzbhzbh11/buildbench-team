@@ -135,6 +135,43 @@ class ServiceTests(unittest.TestCase):
         transport.receipt={'task_id':'website-task','status':'succeeded','cases':[{'case_id':'case-00','status':'succeeded','artifact_evidence':{'verified':True,'task_id':'website-task','candidate_sha256':candidate['candidate_sha256']}}]}
         batch=RoundBatch(self.root/'batch');batch.run(runtime)
         self.assertEqual(batch.case('case-00')['state'],'passed_official');self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(transport.calls),1)
+
+    def test_per_case_official_repair_has_a_new_attempt_without_a_new_agent(self):
+        class Website(SimulatedTransport):
+            def submit(inner,intent):
+                inner.calls.append(intent)
+                row=intent['candidates'][0]
+                if len(inner.calls)==1:return {'task_id':'website-original','status':'system_error'}
+                return {'task_id':'website-retry','status':'succeeded','cases':[
+                    {'case_id':row['case_id'],'status':'succeeded','artifact_evidence':{
+                        'verified':True,'task_id':'website-retry','candidate_sha256':row['candidate_sha256']}}]}
+
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=Website()
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=self.adapter(cfg,transport),simulation=True)
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
+        failed=batch.case('case-00');self.assertEqual(failed['state'],'blocked')
+        prior=failed['rounds'][0];candidate=prior['candidate']['tree_sha256']
+        batch.resume_validation('case-00',dict(schema='buildbench-validation-infrastructure-repair-v1',
+            experiment_id=cfg['experiment_id'],case_id='case-00',candidate_sha256=candidate,
+            feedback_sha256=c.digest(prior['feedback']),route='official',reason='fixture server recovered',
+            evidence=['fixture-incident-resolved']))
+        batch=RoundBatch(self.root/'batch');batch.run(runtime);batch.run(runtime)
+        row=batch.case('case-00');self.assertEqual(row['state'],'passed_official')
+        self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(row['rounds']),1)
+        self.assertEqual(len(transport.calls),2)
+        first,second=transport.calls
+        self.assertNotEqual(first['intent_id'],second['intent_id'])
+        self.assertNotIn('attempt',first['candidates'][0]);self.assertEqual(second['candidates'][0]['attempt'],2)
+        attempts=row['rounds'][0]['validations']
+        self.assertEqual([(v['request']['attempt'],v['feedback']['official_task_id']) for v in attempts],
+            [(1,'website-original'),(2,'website-retry')])
+        self.assertEqual([v['request']['candidate_sha256'] for v in attempts],[candidate,candidate])
+        retry=attempts[1];binding=retry['official_binding']
+        proof=c.read(binding['receipt']['path']);proof['candidates'][0].pop('attempt')
+        unbound=self.root/'receipt-without-attempt.json';service.save(unbound,proof)
+        binding={**binding,'receipt':{'path':str(unbound),'bytes':unbound.stat().st_size,'sha256':c.sha(unbound)}}
+        with self.assertRaisesRegex(ValueError,'official_candidate_binding_changed'):
+            batch.checked_feedback(retry['request'],retry['feedback'],binding)
     def test_direct_backend_agent_observation_uses_core_wrapper(self):
         cfg=config(self.root);backend=Backend(self.root/'backend');runtime=service.ServiceRuntime(cfg,backend=backend,simulation=True)
         request={'task_id':'stage'}
@@ -151,6 +188,24 @@ class ServiceTests(unittest.TestCase):
             result=runtime.perform_validation(request,self.root/'stage')
             self.assertEqual(result['state'],'completed');self.assertEqual(result['feedback']['raw_status'],status)
             self.assertFalse(result['feedback']['actionable'])
+
+    def test_confirmed_worktree_delivery_defect_blocks_without_retry_or_next_round(self):
+        cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport()
+        runtime=service.ServiceRuntime(cfg,backend=backend,official_adapter=self.adapter(cfg,transport),simulation=True)
+        transport.receipt={'task_id':'website-task','status':'invalid_worktree','cases':[
+            dict(case_id='case-00',status='invalid_worktree',phase='candidate_delivery',log_completeness='public_excerpt',
+                evidence_context=dict(excerpt='main.c:4: error: x',reason='simulated explicit candidate delivery diagnostic'),
+                structured_evidence=dict(kind='candidate_delivery_failure',source='official',phase='candidate_delivery',location='main.c:4'))]}
+        batch=RoundBatch.create(self.root/'batch',cfg,simulation=True);batch.run(runtime)
+        row=batch.case('case-00');first=row['rounds'][0];feedback=first['feedback']
+        self.assertEqual(row['reason'],'invalid_worktree_candidate_delivery')
+        self.assertEqual(feedback['failure_origin'],'candidate_delivery');self.assertFalse(feedback['actionable'])
+        with self.assertRaisesRegex(ValueError,'same_candidate_infrastructure_repair_evidence_required'):
+            batch.resume_validation('case-00',dict(schema='buildbench-validation-infrastructure-repair-v1',
+                experiment_id=cfg['experiment_id'],case_id='case-00',candidate_sha256=first['candidate']['tree_sha256'],
+                feedback_sha256=c.digest(feedback),route='official',reason='unrelated infrastructure fix',evidence=['fixture']))
+        batch.run(runtime)
+        self.assertEqual(backend.counts['agent'],1);self.assertEqual(len(transport.calls),1)
 
     def test_roundbatch_busy_slot_wait_then_success_without_new_agent(self):
         cfg=config(self.root,mode='official');backend=Backend(self.root/'backend');transport=SimulatedTransport();adapter=self.adapter(cfg,transport);adapter.contract['active_tasks']=1

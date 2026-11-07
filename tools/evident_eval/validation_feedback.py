@@ -10,6 +10,12 @@ BINDINGS = ('experiment_id', 'case_id', 'round', 'candidate_sha256', 'original_s
 COMPLETENESS = {'full_public', 'public_excerpt', 'truncated', 'unknown', 'missing'}
 MAX_LOG_BYTES = 16 * 1024 * 1024
 SOURCE_KINDS = {'compiler_diagnostic', 'linker_diagnostic', 'test_failure', 'build_configuration_failure', 'candidate_delivery_failure'}
+WORKTREE_KINDS = {'candidate_delivery': 'candidate_delivery_failure', 'upload_adapter': 'upload_adapter_failure'}
+WORKTREE_ACTIONS = {
+    'undetermined': 'inspect_worktree_evidence',
+    'candidate_delivery': 'review_candidate_delivery',
+    'upload_adapter': 'repair_upload_adapter_and_revalidate_same_candidate',
+}
 
 
 def _status(raw):
@@ -40,6 +46,8 @@ def normalize_feedback(request, raw):
         value['category'] = 'environment_blocked' if status in ('system_error', 'login_required', 'session_expired') else 'runner_blocked'
     elif value.get('category') not in ('source_failure', 'environment_blocked', 'runner_blocked', 'undetermined'):
         value['category'] = 'undetermined'
+    if status == 'invalid_worktree':
+        value.update(failure_origin='undetermined', suggested_action=WORKTREE_ACTIONS['undetermined'])
     value['actionable'] = False
     return value
 
@@ -101,13 +109,22 @@ def validate_feedback(request, value, allowed_roots):
         if value['category'] != 'passed':
             raise ValueError('feedback_success_category_changed')
     structured = value.get('structured_evidence') or {}
-    source = (value['status'] == 'failed' and value['category'] == 'source_failure'
-              and text is not None and ref['completeness'] in ('full_public', 'public_excerpt', 'truncated')
-              and bool(excerpt.strip()) and bool(context.get('reason', '').strip())
-              and structured.get('kind') in SOURCE_KINDS
-              and structured.get('source') == request['route']
-              and structured.get('phase') == value.get('phase')
-              and value.get('phase') not in (None, '', 'unknown')
-              and bool(structured.get('location')) and structured['location'] in excerpt)
-    value['actionable'] = bool(source)
+    phase = value.get('phase')
+    reason, location = context.get('reason'), structured.get('location')
+    bound_context = (text is not None and ref['completeness'] in ('full_public', 'public_excerpt', 'truncated')
+                     and isinstance(excerpt, str) and bool(excerpt.strip())
+                     and isinstance(reason, str) and bool(reason.strip())
+                     and structured.get('source') == request['route']
+                     and structured.get('phase') == phase and phase not in (None, '', 'unknown')
+                     and isinstance(location, str) and bool(location.strip()) and location in excerpt)
+    if value['raw_status'] == 'invalid_worktree':
+        origin = 'undetermined'
+        if (request['route'] == 'official' and bound_context and phase in WORKTREE_KINDS
+                and structured.get('kind') == WORKTREE_KINDS[phase]):
+            origin = phase
+        value.update(category='runner_blocked', actionable=False, failure_origin=origin,
+                     suggested_action=WORKTREE_ACTIONS[origin])
+        return value
+    value['actionable'] = bool(value['status'] == 'failed' and value['category'] == 'source_failure'
+                               and bound_context and structured.get('kind') in SOURCE_KINDS)
     return value
