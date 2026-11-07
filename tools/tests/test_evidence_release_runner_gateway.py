@@ -327,6 +327,33 @@ class GatewayTests(unittest.TestCase):
         self.assertFalse(self.make().admit('c')['allowed'])
         self.assertEqual(self.sends, 0)
 
+    def test_reviewed_cohort_can_exceed_both_old_resource_caps_without_replaying(self):
+        raised = 2**63-1
+        self.config['hosted_rounds']['agent_env'] = {
+            'BB_AGENT_MAX_ATTEMPTS': str(raised), 'BB_AGENT_TOKEN_LIMIT': str(raised)}
+        obj = gateway.RunnerGateway(self.config, self.gate, {}, self.budget, self.bridge,
+                                    self.credentials, lambda: self.clock()+timedelta(hours=1),
+                                    freeze_sha256='2'*64, clock=self.clock, cohort_request_limits=(raised,raised))
+        with obj.session(self.request):
+            for i in range(31):
+                self.assertEqual(obj.handle_request({**self.payload,'messages':[{'role':'user','content':str(i)}]}).status,200)
+                if i==0:
+                    next(iter(self.budget.rows.values()))['usage']['total_tokens'] = 480000
+        self.assertEqual(self.sends,31)
+        self.assertEqual(len(self.budget.rows),31)
+
+    def test_large_env_limits_alone_do_not_change_the_original_gateway(self):
+        raised = 2**63-1
+        self.config['hosted_rounds']['agent_env'] = {
+            'BB_AGENT_MAX_ATTEMPTS': str(raised), 'BB_AGENT_TOKEN_LIMIT': str(raised)}
+        obj = self.make()
+        with obj.session(self.request):
+            self.assertEqual(obj.handle_request(self.payload).status,200)
+            next(iter(self.budget.rows.values()))['usage']['total_tokens'] = 480000
+            with self.assertRaisesRegex(ValueError,'case_request_or_token_limit'):
+                obj.handle_request({**self.payload,'messages':[{'role':'user','content':'second'}]})
+        self.assertEqual(self.sends,1)
+
     def test_exact_saved_response_reconciliation_never_resends(self):
         settle = self.budget.settle_runner
 

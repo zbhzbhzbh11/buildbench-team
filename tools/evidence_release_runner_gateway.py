@@ -182,7 +182,7 @@ class RunnerGateway:
 
     def __init__(self, config, request_gate, binding, budget, legacy, credential_loader, pricing_valid_until,
                  *, freeze_sha256, clock=None, loopback=None, case_start=None, validate_request=None,
-                 verify_model=None, renewal_pricing_reference=None):
+                 verify_model=None, renewal_pricing_reference=None, cohort_request_limits=None):
         self.config = deepcopy(config)
         self.request_gate = request_gate
         self.binding = deepcopy(binding)
@@ -191,6 +191,7 @@ class RunnerGateway:
         self._verify_model = verify_model
         self._pricing_valid_until = pricing_valid_until
         self._renewal_pricing_reference = deepcopy(renewal_pricing_reference)
+        self._cohort_request_limits = cohort_request_limits
         self._freeze_sha256 = freeze_sha256
         self._clock = clock or (lambda:datetime.now(timezone.utc))
         if loopback is None:
@@ -379,8 +380,11 @@ class RunnerGateway:
             rows = [row for row in self._budget.runner_records().values()
                     if row.get('intent',{}).get('stage_sha256') == stage_sha]
             limits = self.config['hosted_rounds']['agent_env']
-            calls = min(30,int(limits.get('BB_AGENT_MAX_ATTEMPTS',30)))
-            tokens = min(480000,int(limits.get('BB_AGENT_TOKEN_LIMIT',480000)))
+            if self._cohort_request_limits is None:
+                calls = min(30,int(limits.get('BB_AGENT_MAX_ATTEMPTS',30)))
+                tokens = min(480000,int(limits.get('BB_AGENT_TOKEN_LIMIT',480000)))
+            else:
+                calls, tokens = self._cohort_request_limits
             need(len(rows) < calls and all(r['status']=='settled' for r in rows)
                  and sum(r['usage']['total_tokens'] for r in rows)+input_bound+output <= tokens,
                  'runner_gateway_case_request_or_token_limit')
@@ -501,6 +505,7 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     need(isinstance(request_gate,hosted_budget_period.IncrementalRequestGate), 'runner_incremental_gate_required')
     authorize(config,authorization,stage='observe')
     renewal_pricing_reference = None
+    cohort_request_limits = None
     if 'tariff_renewal' in authorization:
         from tools.evident_eval.hosted_tariff_renewal import TariffRenewal
 
@@ -512,6 +517,15 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
     else:
         need(tariff_policy is None, 'runner_gateway_tariff_policy_not_authorized')
     roots = config['allowed_roots']
+    if 'cohort_successor' in authorization:
+        from tools.evident_eval.hosted_cohort_successor import CohortTariff
+
+        need(isinstance(tariff_policy, CohortTariff)
+             and tariff_policy.cohort_reference==authorization['cohort_successor']
+             and tariff_policy.cohort_experiment_id==config['experiment_id']
+             and case_catalog.check_ref(tariff_policy.gateway_ref,roots)==Path(__file__).resolve(),
+             'runner_gateway_cohort_scope_not_bound')
+        cohort_request_limits = tariff_policy.request_limits
     section = config['hosted_rounds']['incremental_gateway']
     period = request_gate.period
     path,raw = _checked_ref(section['trial_proxy'],roots)
@@ -555,4 +569,4 @@ def open_for_runner(config, authorization, *, request_gate, tariff_policy=None):
         freeze_sha256=case_catalog.sha(frozen),loopback=proxy.TrialProxy._loopback,
         case_start=lambda now:model_time_gate.require_case_start(request_gate.time_config,now=now),
         validate_request=validate_agent_request, verify_model=proxy.official_model_metadata,
-        renewal_pricing_reference=renewal_pricing_reference)
+        renewal_pricing_reference=renewal_pricing_reference,cohort_request_limits=cohort_request_limits)
