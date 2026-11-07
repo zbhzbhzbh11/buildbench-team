@@ -484,10 +484,19 @@ class RoundBatch:
 
     def export(self):
         cases=[self.case(cid) for cid in self.specs];actual=[item.get('actual_Agent_executed') for row in cases for item in row['rounds']]
+        routes = sorted({item['request']['route'] for case in cases for row in case['rounds']
+                         for item in row['validations']})
+        experiment_route = {
+            (): 'not_yet_validated',
+            ('local',): 'pure_local_three_rounds',
+            ('official',): 'pure_official_three_rounds',
+            ('local', 'official'): 'mixed_feedback_three_rounds',
+        }[tuple(routes)]
         return dict(schema='buildbench-validation-rounds-export-v1',run_id=self.freeze['run_id'],experiment_id=self.config['experiment_id'],
             freeze_sha256=self.sha,fixed_case_ids=list(self.specs),fixed_denominator=len(cases),simulation=self.freeze['simulation'],
             actual_Agent_executed=False if self.freeze['simulation'] else True if True in actual else None if actual else False,
-            experiment_route={'local':'pure_local_three_rounds','official':'pure_official_three_rounds','auto':'mixed_feedback_three_rounds'}[self.config['mode']],
+            mode=self.config['mode'], experiment_route=experiment_route, observed_validation_routes=routes,
+            experiment_route_basis='archived_validation_attempts_v1',
             cases=cases,semantics='execution_facts_only_no_new_score_formula')
 
     def compat_export(self):
@@ -519,6 +528,8 @@ class RoundBatch:
         return dict(schema='buildbench-runner-export-v1',run_id=value['run_id'],freeze_sha256=self.sha,
             fixed_case_ids=value['fixed_case_ids'],experiment_kind='simulation' if self.freeze['simulation'] else 'validation_rounds',
             agent_executed=value['actual_Agent_executed'],purpose='three_round_development_facts',cases=cases,
+            mode=value['mode'], experiment_route=value['experiment_route'],
+            observed_validation_routes=value['observed_validation_routes'], experiment_route_basis=value['experiment_route_basis'],
             semantics='execution_facts_and_diagnostics_only',source_protocol=value['schema'])
 
 

@@ -77,6 +77,8 @@ flowchart TD
 
 事实导出为`buildbench-validation-rounds-export-v1`，另有既有`buildbench-runner-export-v1`兼容视图。分别保留local_estimate_success、official_confirmed_success、各自确切候选、原始状态、覆盖与未决项；Runner不计算新的分数。兼容attempt是当前轮全部路线的展平索引，原始route/attempt/request完整保留，不回写原记录。
 
+两种导出均保存配置的 `mode`，并从已归档验收尝试生成 `observed_validation_routes` 和 `experiment_route`。仅有本地记录时为 `pure_local_three_rounds`，仅有官网记录时为 `pure_official_three_rounds`，两侧均有记录时为 `mixed_feedback_three_rounds`。尚无已归档验收时为 `not_yet_validated`，可能仍有在途或未知阶段，须同时读取逐例状态。`experiment_route_basis=archived_validation_attempts_v1` 标明此映射规则。配置为 auto 的实验按实际记录分类。旧导出保持原文件，缺少映射依据版本的旧标签不能作为实际路线覆盖证据。
+
 免费检查（任何目录可运行）：
 
 ```powershell

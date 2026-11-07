@@ -25,6 +25,10 @@
         "freeze_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
         "fixed_case_ids":{"type":"array","uniqueItems":true,"items":{"type":"string"}},
         "simulation":{"type":"boolean"},"actual_Agent_executed":{"type":["boolean","null"]},
+        "mode":{"enum":["local","official","auto"]},
+        "experiment_route":{"enum":["not_yet_validated","pure_local_three_rounds","pure_official_three_rounds","mixed_feedback_three_rounds"]},
+        "observed_validation_routes":{"type":"array","uniqueItems":true,"items":{"enum":["local","official"]}},
+        "experiment_route_basis":{"const":"archived_validation_attempts_v1"},
         "cases":{"type":"array","items":{"type":"object","required":["case_id","state","rounds","local_estimate_success","official_confirmed_success"],"properties":{"rounds":{"type":"array","maxItems":3},"local_estimate_success":{"type":"boolean"},"official_confirmed_success":{"type":"boolean"}}}},
         "semantics":{"const":"execution_facts_only_no_new_score_formula"}
       }

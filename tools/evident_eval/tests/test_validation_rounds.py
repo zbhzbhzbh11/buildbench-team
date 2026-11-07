@@ -28,6 +28,45 @@ def config(root,n=1,mode='auto',goal='official_confirmed'):
 
 
 class Rounds(unittest.TestCase):
+    def test_export_classifies_actual_routes_instead_of_auto_configuration(self):
+        scenarios = [
+            ('local', 'local_estimate', 'pure_local_three_rounds'),
+            ('official', 'official_confirmed', 'pure_official_three_rounds'),
+            ('both', 'official_confirmed', 'mixed_feedback_three_rounds'),
+        ]
+        for qualified, goal, expected in scenarios:
+            with self.subTest(qualified=qualified), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                cfg = config(root, goal=goal)
+                cfg['cases'][0]['local']['qualified'] = qualified in ('local', 'both')
+                cfg['cases'][0]['official']['qualified'] = qualified in ('official', 'both')
+                m = module()
+                batch = m.RoundBatch.create(root/'batch', cfg, simulation=True)
+                batch.run(m.SimulatedRuntime(root/'service'))
+                observed = sorted({item['request']['route'] for row in batch.case('case-00')['rounds']
+                                   for item in row['validations']})
+                result = batch.export()
+                self.assertEqual(result['experiment_route'], expected)
+                self.assertEqual(result['mode'], 'auto')
+                self.assertEqual(result['observed_validation_routes'], observed)
+                self.assertEqual(result['experiment_route_basis'], 'archived_validation_attempts_v1')
+                compatible = batch.compat_export()
+                self.assertEqual(compatible['experiment_route'], expected)
+                self.assertEqual(compatible['mode'], 'auto')
+                self.assertEqual(compatible['observed_validation_routes'], observed)
+
+    def test_unvalidated_export_does_not_claim_a_completed_experiment_route(self):
+        for mode, goal in [('local', 'local_estimate'), ('official', 'official_confirmed'), ('auto', 'official_confirmed')]:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                batch = self.setup_batch(root, mode=mode, goal=goal)
+                result = batch.export()
+                self.assertEqual(result['experiment_route'], 'not_yet_validated')
+                self.assertEqual(result['mode'], mode)
+                self.assertEqual(result['observed_validation_routes'], [])
+                batch.run(module().SimulatedRuntime(root/'service', agent_outcomes=['delivery_failed']))
+                self.assertEqual(batch.export()['experiment_route'], 'not_yet_validated')
+
     def command(self, *args):
         with patch('sys.argv', ['validation_rounds', *map(str, args)]), redirect_stdout(StringIO()) as output:
             with redirect_stderr(StringIO()):
