@@ -343,6 +343,16 @@ def load_context(launch_ref):
         helpers._load_code('generic_hosted' if name=='__init__' else 'generic_hosted.'+name,path,raw,package=name=='__init__')
     legacy=sys.modules['generic_hosted.proxy'];guest=sys.modules['generic_hosted.guest']
     modules={name:module(reference,'_old_route_'+name) for name,reference in launch['source_modules'].items()}
+    preparation_policy=policy;overlay_chain=[]
+    while preparation_policy:
+        if preparation_policy.get('preparation_overlay') is not None:
+            raw_checked(preparation_policy['preparation_overlay'])
+            modules['worker'].configure_preparation_overlay(preparation_policy['preparation_overlay'])
+            break
+        reference=preparation_policy.get('continuation_of')
+        if reference is None:break
+        if reference in overlay_chain or len(overlay_chain)>=64:raise ValueError('preparation overlay source chain cycle')
+        overlay_chain.append(reference);preparation_policy=checked(reference)
     queue=modules['queue'];period=checked(config['budget']['period_authorization'])
     if (policy['native_authorization_sha256']!=section['authority_authorization']['sha256']
         or policy['period_id']!=period['period_id'] or policy['successor_grant_sha256']!=period['successor_grant_sha256']):
@@ -377,12 +387,27 @@ def load_context(launch_ref):
         raise ValueError('source group control namespace invalid')
     prior=prior_executed_cases(policy,config)
     recoveries,recovery_seconds,recovery_proofs=recovery_bindings(policy,config,prior)
+    input_recovery=None;cursor=policy;seen_input=[]
+    while cursor:
+        if cursor.get('input_recovery_module') is not None:
+            input_recovery=module(cursor['input_recovery_module'],'_old_route_input_recovery')
+            extra,times,refs=input_recovery.bindings(policy,config,current_group_ref=launch['group_authorization'])
+            if set(extra)&set(recoveries):raise ValueError('input recovery overlaps prior authorized recovery')
+            recoveries.update(extra);recovery_seconds.update(times);recovery_proofs.update(refs)
+            break
+        reference=cursor.get('continuation_of')
+        if reference is None:break
+        if reference in seen_input or len(seen_input)>=64:raise ValueError('input recovery source chain cycle')
+        seen_input.append(reference);cursor=checked(reference)
+    if policy.get('prepared_input_recoveries') is not None and input_recovery is None:
+        raise ValueError('input recovery helper binding required')
     return SimpleNamespace(launch=launch,launch_ref=launch_ref,policy=policy,config=config,freeze_sha256=policy['freeze']['sha256'],
         group_ref=launch['group_authorization'],authority_factory=authority_factory,legacy_proxy=legacy,
         credential_provider=credential_provider,account_getter=account_getter,tariff=tariff,trial=trial,
         period_id=policy['period_id'],model=policy['model'],account_identity_sha256=policy['account_identity_sha256'],
         group_root=root,control_root=root/'control'/group_id,prior_executed_cases=prior,
         recovery_directories=recoveries,recovery_remaining_seconds=recovery_seconds,recovery_proofs=recovery_proofs,
+        input_recovery_module=input_recovery,
         case_root=root/'cases',storage_root=Path(policy['authority_lock']).parent/'old-route-stages'/policy['group_id'],
         worker_module=modules['worker'],gateway_module=modules['gateway'],execute_worker_module=modules['execute_worker'],
         queue=queue,native=native,modules=modules,shared_stop_codes={

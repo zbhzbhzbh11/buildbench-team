@@ -237,6 +237,10 @@ def execute(context,case_id):
         recovery_identity=dict(recovery_proof=reference,agent_seconds_available=available,
             prior_agent_seconds_used=proof['agent_seconds_used'],authorized_remaining_seconds=available,
             effective_deadline_seconds=available-2)
+        if proof.get('schema')=='buildbench-old-route-prepared-input-case-recovery-v1':
+            helper=getattr(context,'input_recovery_module',None)
+            _need(helper is not None,'old_route_input_recovery_helper_required')
+            helper.destination_state(directory,dict(proof,_reference=reference),context.group_ref,for_execute=True)
     directory.mkdir(parents=True,exist_ok=True)
     _need(directory.resolve()==directory.absolute() and not directory.is_symlink(),'old_route_case_path_unsafe')
     identity=dict(case_id=case_id,group_ref=context.group_ref,freeze_sha256=context.freeze_sha256,

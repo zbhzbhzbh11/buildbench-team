@@ -16,6 +16,13 @@ from tools.evident_eval.hosted_round_driver import LinuxHostedExecutor
 AGENT_SHA256='68ebc97972e40b67c882c2e24822793502c338448c0eede347176461735923a7'
 NATIVE_SHA256='d94b208f74709e286d86d6fd0a6613fa1e0d760a51c200bbeb06bcaefd452bba'
 ENTRYPOINT=['python','-m','src.release_061']
+_PREPARATION_OVERLAY=None
+
+
+def configure_preparation_overlay(reference):
+    """Configure only this fresh hash-bound worker module, never the config."""
+    global _PREPARATION_OVERLAY
+    _PREPARATION_OVERLAY=deepcopy(reference)
 
 
 def _native(config):
@@ -23,7 +30,18 @@ def _native(config):
            'old_route_current_release_061_required')
     reference=config['hosted_rounds']['native_module']
     c.need(reference['sha256']==NATIVE_SHA256,'old_route_current_source_preparation_required')
-    return native_round.load_archived_native(reference,config['allowed_roots'])
+    native=native_round.load_archived_native(reference,config['allowed_roots'])
+    if _PREPARATION_OVERLAY is not None:
+        from types import ModuleType
+        overlay_ref=deepcopy(_PREPARATION_OVERLAY)
+        path=c.check_ref(overlay_ref,config['allowed_roots']);raw=path.read_bytes()
+        c.need(b.ref(path)==overlay_ref,'old_route_preparation_overlay_changed')
+        overlay=ModuleType('_old_route_bound_preparation_overlay');overlay.__file__=str(path)
+        exec(compile(raw,str(path),'exec',dont_inherit=True),overlay.__dict__)
+        c.need(callable(getattr(overlay,'install',None)),'old_route_preparation_overlay_interface')
+        c.need(overlay.install(native) is native,'old_route_preparation_overlay_instance_changed')
+        native._old_route_preparation_overlay=overlay_ref
+    return native
 
 
 def _request(config,case_id,freeze_sha256):
@@ -56,6 +74,7 @@ def _load_preparation(config,preparation):
            'old_route_preparation_changed')
     request=saved['request']
     c.need(saved.get('schema')=='buildbench-old-route-preparation-v1'
+           and saved.get('preparation_overlay')==_PREPARATION_OVERLAY
            and saved.get('config_sha256')==c.digest(config)
            and request==_request(config,request['case_id'],request['freeze_sha256'])
            and path==_inside(config,saved['case_directory'])/'old-route-preparation.json'
@@ -84,6 +103,7 @@ def prepare(config,case_id,case_directory,*,freeze_sha256):
     saved=dict(schema='buildbench-old-route-preparation-v1',config_sha256=c.digest(config),request=request,
         case_directory=str(directory),workspace=str(directory/'workspace'),preparation=prepared,
         native_module=deepcopy(config['hosted_rounds']['native_module']),agent_zip_sha256=AGENT_SHA256)
+    if _PREPARATION_OVERLAY is not None:saved['preparation_overlay']=deepcopy(_PREPARATION_OVERLAY)
     b.once(path,saved)
     return {**saved,'record':b.ref(path)}
 
@@ -129,6 +149,9 @@ def archive(config,preparation,*,process_exit):
            and type(process_exit.get('exit_code')) is int and type(process_exit.get('timed_out')) is bool,
            'old_route_process_exit_binding_changed')
     workspace=Path(saved['workspace']);directory=Path(saved['case_directory'])
+    # Archive checks immutable inputs only: the source is expected to differ
+    # after the Agent. Passing native_module would apply the prelaunch equality
+    # gate. export_workspace below uses the same installed native overlay.
     native_round.verify_workspace(config,request,workspace)
     source_state=native.tree_state(workspace/'work/repo/input');tree_sha256=c.digest(source_state)
     path=directory/'old-route-archive.json'
