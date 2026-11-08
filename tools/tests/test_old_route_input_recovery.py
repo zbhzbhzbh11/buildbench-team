@@ -16,7 +16,7 @@ class PreparedInputRecoveryTests(unittest.TestCase):
         self.cid='fixture-case';self.old=self.root/'batch/cases'/self.cid;self.old.mkdir(parents=True)
         self.config=dict(experiment_id='new-independent',agent_total_seconds=1200,allowed_roots=[str(self.root)],hosted_rounds=dict(batch_root=str(self.root/'batch')),cases=[dict(case_id=cid,original_sha256='a'*64,input_materials={}) for cid in (self.cid,'second-case')])
         self.cfgref=self.save(self.root/'config.json',self.config);self.freeze=self.save(self.root/'freeze.json',{'config':self.config})
-        self.original=dict(experiment_id='new-independent',config=self.cfgref,freeze=self.freeze,authority_id='same-authority',authority_lock=str(self.authority/'authority.lock'),group_id='old')
+        self.original=dict(experiment_id='new-independent',config=self.cfgref,freeze=self.freeze,authority_id='same-authority',authority_lock=str(self.authority/'authority.lock'),group_id='old',native_authorization_sha256='3'*64,successor_grant_sha256='4'*64)
         self.groupref=self.save(self.root/'old-group.json',self.original)
         self.auth=self.save(self.root/'approval.json',{'scope':'free_fixture'})
         self.policy=dict(self.original,group_id='new',continuation_of=self.groupref,preparation_overlay=None,authorization_evidence=self.auth,explicit_human_authorization=True)
@@ -26,7 +26,8 @@ class PreparedInputRecoveryTests(unittest.TestCase):
         self.intent=self.save(self.old/'worker-process-intent.json',dict(schema='buildbench-old-route-worker-process-intent-v1',case_id=self.cid,automatic_replay=False))
         self.process=self.save(self.old/'worker-process.json',dict(schema='buildbench-old-route-worker-process-v1',case_id=self.cid,pid=99999999,proc_start_ticks=1,boot_id='old'))
         self.exit=self.save(self.old/'worker-exit.json',dict(schema='buildbench-old-route-worker-exit-v1',case_id=self.cid,exit_code=0))
-        self.state=dict(schema='evidence-release-budget-state-v1',authority_id='same-authority',runner_intents={},old_route_groups={})
+        self.state=dict(schema='evidence-release-budget-state-v2',authority_id='same-authority',authorization_sha256='3'*64,
+            owner='runner200',legacy_project_policy='frozen_opening_no_active_cap',handoff=dict(successor_authorization_sha256='4'*64),runner_intents={},old_route_groups={})
         self.snapshot=self.save(self.root/'snapshot.json',self.state);self.save(self.authority/'authority.json',self.state)
         self.proof=dict(schema='buildbench-old-route-prepared-input-case-recovery-v1',case_id=self.cid,experiment_id=self.config['experiment_id'],config_sha256=c.digest(self.config),freeze_sha256=self.freeze['sha256'],original_group_authorization=self.groupref,old_case_directory=str(self.old),recovery_id='input-v1',recovery_directory=str(self.old/'zero-dispatch-recovery/input-v1'),stage_request=self.requestref,task_id=self.request['task_id'],request_sha256=c.digest(self.request),original_execution=self.execution,original_error=self.error,worker_intent=self.intent,worker_process=self.process,worker_exit=self.exit,original_preparation=None,baseline=None,native_snapshot=self.snapshot,actual_Agent_started=False,agent_seconds_used=0,remaining_seconds=1200,model_requests=0)
         self.proofpath=self.root/'proof.json';self.manifestpath=self.root/'manifest.json';self.additional_items=[]
@@ -93,6 +94,29 @@ class PreparedInputRecoveryTests(unittest.TestCase):
     def test_unknown_native_schema_is_not_guessed(self):
         live=deepcopy(self.state);live['schema']='unknown-v9';self.save(self.authority/'authority.json',live)
         with self.assertRaisesRegex(ValueError,'snapshot_identity'):self.validate()
+    def test_real_native75_v2_snapshot_matches_its_bound_authority_and_refuses_v1(self):
+        import hashlib
+        base=Path('/mnt/d/竞赛/build-bench/测试结果/runner200-old-route061-20261107')
+        snapshot=base/'tariff-maintenance-v1/sealed-plan-v1/native-input-proof-snapshot.json'
+        if not snapshot.is_file():self.skipTest('published real Native75 snapshot unavailable')
+        raw=snapshot.read_bytes();state=json.loads(raw);policy=json.loads((base/'production-v9/group-authorization.json').read_bytes())
+        writer=Path(policy['native_writer']['path'])
+        self.assertEqual(hashlib.sha256(writer.read_bytes()).hexdigest(),'75ed807500c795db0163abdd0e71c11569dd6d3bf5756a0f92313a25ba183375')
+        config=json.loads(Path(policy['config']['path']).read_bytes())
+        request=worker._request(config,'launchpad-kinetic-arm64-amd64-mathcomp-finmap-06543f59cc91',policy['freeze']['sha256'])
+        self.assertEqual(state['schema'],'evidence-release-budget-state-v2')
+        try:recovery._native_zero(state,policy,request)
+        except ValueError as e:self.fail('real frozen Native75 v2 rejected: '+str(e))
+        state['schema']='evidence-release-budget-state-v1'
+        with self.assertRaisesRegex(ValueError,'snapshot_identity'):recovery._native_zero(state,policy,request)
+        self.assertEqual(snapshot.read_bytes(),raw)
+    def test_v2_authorization_owner_and_successor_mismatch_refuse(self):
+        variants=[dict(authorization_sha256='0'*64),dict(owner='release061'),
+            dict(legacy_project_policy='active_project_cap'),dict(handoff=dict(successor_authorization_sha256='0'*64))]
+        for fields in variants:
+            with self.subTest(fields=fields):
+                live=dict(self.state,**fields);self.save(self.authority/'authority.json',live)
+                with self.assertRaisesRegex(ValueError,'snapshot_identity'):self.validate()
     def test_manifest_builder_only_publishes_new_output_and_repeated_plan_is_readonly(self):
         self.assertTrue(callable(getattr(recovery,'prepare_manifest',None)))
         before={p:p.read_bytes() for p in self.old.rglob('*') if p.is_file()}

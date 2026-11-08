@@ -139,8 +139,20 @@ def destination_state(directory,proof,group_ref=None,*,for_execute=False,native_
     return 'worker_envelope'
 
 def _native_zero(state,policy,request,*,allowed_group_refs=(),destination=None):
-    c.need(state.get('schema')=='evidence-release-budget-state-v1'
-        and state.get('authority_id')==policy['authority_id'] and isinstance(state.get('runner_intents'),dict)
+    # Native75 ReleaseBudget.__init__ selects STATE_V2 for the incremental
+    # authority; STATE_V1 is the separate legacy-project-gate mode. Old-route
+    # recovery must not infer compatibility with that legacy mode or an unknown
+    # future schema. Retain exact authorization/owner/handoff identities.
+    c.need(state.get('schema')=='evidence-release-budget-state-v2'
+        and state.get('authority_id')==policy['authority_id']
+        and isinstance(policy.get('native_authorization_sha256'),str)
+        and re.fullmatch('[0-9a-f]{64}',policy['native_authorization_sha256']) is not None
+        and state.get('authorization_sha256')==policy['native_authorization_sha256']
+        and state.get('owner')=='runner200' and state.get('legacy_project_policy')=='frozen_opening_no_active_cap'
+        and isinstance(state.get('handoff'),dict) and isinstance(policy.get('successor_grant_sha256'),str)
+        and re.fullmatch('[0-9a-f]{64}',policy['successor_grant_sha256']) is not None
+        and state['handoff'].get('successor_authorization_sha256')==policy['successor_grant_sha256']
+        and isinstance(state.get('runner_intents'),dict)
         and isinstance(state.get('old_route_groups'),dict),'input_recovery_native_snapshot_identity')
     claimmap={}
     for reg in state['old_route_groups'].values():
