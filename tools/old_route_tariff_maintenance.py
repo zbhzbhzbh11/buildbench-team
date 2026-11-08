@@ -249,6 +249,8 @@ class MaintenanceController:
         try:
             observation = hooks.observe(_iso(now), deepcopy(state['child']))
             self._observation(observation)
+            # Observation can finish after its reported current-valley boundary.
+            now = self._clock(now, hooks)
         except Exception as error:
             return self._result(state, 'observation_unknown', now, error=type(error).__name__ + ': ' + str(error))
         state['observation'] = deepcopy(observation)

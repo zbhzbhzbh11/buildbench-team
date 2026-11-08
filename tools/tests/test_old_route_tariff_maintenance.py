@@ -362,7 +362,7 @@ class MaintenanceTests(unittest.TestCase):
 
     def test_failed_preparation_backoff_starts_at_real_completion_clock(self):
         self.hooks.idle(); self.hooks.fail_prepare = True
-        clocks = iter(['2026-11-08T00:31:01+00:00', '2026-11-08T00:32:00+00:00'])
+        clocks = iter(['2026-11-08T00:31:00+00:00', '2026-11-08T00:31:01+00:00', '2026-11-08T00:32:00+00:00'])
         self.hooks.clock = lambda: next(clocks)
         result = self.controller.tick('2026-11-08T00:31:00+00:00', self.hooks)
         self.assertEqual(result['next_prepare_at'], '2026-11-08T00:32:30+00:00')
@@ -401,6 +401,54 @@ class MaintenanceTests(unittest.TestCase):
         state = self.controller.tick('2026-11-08T03:51:00+00:00', self.hooks)
         self.assertEqual(len(state.get('retired_preparations', [])), 1)
         self.assertEqual(len(self.hooks.calls('spawn')), 1)
+
+    def delayed_observation_controller(self):
+        tariff = dict(self.tariff, valid_until='2026-11-08T04:00:00+00:00',
+            offpeak_until='2026-11-08T05:00:00+00:00')
+        return self.module.MaintenanceController(self.root / 'delayed-state', identity={'fixed': 200},
+            initial_child={'old': True}, initial_tariff=tariff)
+
+    def test_completed_observation_current_valley_time_does_not_become_permanent_future(self):
+        controller = self.delayed_observation_controller(); self.hooks.idle()
+        self.hooks.observation['next_offpeak_at'] = '2026-11-08T01:56:23+00:00'
+        self.hooks.clock = lambda: '2026-11-08T01:56:24+00:00'
+        result = controller.tick('2026-11-08T01:56:11+00:00', self.hooks)
+        self.assertEqual(result['status'], 'started')
+        self.assertEqual(result['last_tick_at'], '2026-11-08T01:56:24+00:00')
+        self.assertEqual(self.hooks.calls('refresh'), [])
+        self.assertEqual(len(self.hooks.calls('spawn')), 1)
+        self.hooks.clock = lambda: '2026-11-08T01:57:01+00:00'
+        controller.tick('2026-11-08T01:57:00+00:00', self.hooks)
+        self.assertEqual(len(self.hooks.calls('spawn')), 1)
+
+    def test_observation_completion_still_waits_for_real_future_peak_boundary(self):
+        controller = self.delayed_observation_controller(); self.hooks.idle()
+        self.hooks.observation.update(next_offpeak_at='2026-11-08T02:00:00+00:00', admission_ready=False)
+        self.hooks.clock = lambda: '2026-11-08T01:56:24+00:00'
+        result = controller.tick('2026-11-08T01:56:11+00:00', self.hooks)
+        self.assertEqual(result['status'], 'waiting_offpeak')
+        self.assertEqual(result['next_check_at'], '2026-11-08T02:00:00+00:00')
+        self.assertEqual(self.hooks.calls('prepare'), [])
+        self.assertEqual(self.hooks.calls('spawn'), [])
+
+    def test_observation_crossing_price_expiry_refreshes_before_preparing(self):
+        controller = self.delayed_observation_controller(); self.hooks.idle()
+        self.hooks.proof_end = self.hooks.offpeak_end = '2026-11-08T06:00:00+00:00'
+        self.hooks.clock = lambda: '2026-11-08T04:00:01+00:00'
+        result = controller.tick('2026-11-08T03:00:00+00:00', self.hooks)
+        self.assertEqual(result['status'], 'started')
+        self.assertEqual(len(self.hooks.calls('refresh')), 1)
+        self.assertEqual(self.hooks.calls('prepare')[0]['tariff'], result['active_tariff']['reference'])
+
+    def test_observation_crossing_full_case_window_does_not_shorten_required_horizon(self):
+        controller = self.delayed_observation_controller(); self.hooks.idle()
+        self.hooks.clock = lambda: '2026-11-08T04:39:00+00:00'
+        self.hooks.proof_end = '2026-11-08T06:00:00+00:00'
+        self.hooks.offpeak_end = '2026-11-08T05:00:00+00:00'
+        result = controller.tick('2026-11-08T03:00:00+00:00', self.hooks)
+        self.assertEqual(result['status'], 'waiting_tariff_horizon')
+        self.assertEqual(self.hooks.calls('prepare'), [])
+        self.assertEqual(self.hooks.calls('spawn'), [])
 
 
 if __name__ == '__main__': unittest.main()
