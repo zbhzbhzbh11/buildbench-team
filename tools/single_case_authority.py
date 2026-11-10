@@ -104,6 +104,8 @@ def make_authority_class(base_module):
                      and g[key]['path'] != predecessor[key]['path'],
                      'single_case_materials_not_independent')
             cases = config.get('cases', [])
+            agent = config.get('agent')
+            archive = agent.get('zip') if isinstance(agent, dict) else None
             need(freeze.get('simulation') is False and freeze.get('config') == config
                  and isinstance(cases, list) and len(cases) == 1
                  and cases[0].get('case_id') == CASE_ID
@@ -111,7 +113,9 @@ def make_authority_class(base_module):
                  and re.fullmatch(r'[0-9a-f]{64}', cases[0]['original_sha256']) is not None
                  and config.get('experiment_id') == g['experiment_id']
                  and config.get('model') == g['model']
-                 and config.get('agent', {}).get('zip') == g['agent_zip']
+                 and agent == prior_config.get('agent')
+                 and isinstance(archive, dict)
+                 and {key: archive.get(key) for key in ('path', 'bytes', 'sha256')} == g['agent_zip']
                  and config.get('budget', {}).get('period_authorization')
                      == prior_config['budget']['period_authorization']
                  and config.get('budget', {}).get('experiment_id') == g['experiment_id'],

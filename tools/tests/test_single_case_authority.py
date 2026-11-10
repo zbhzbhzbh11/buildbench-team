@@ -218,6 +218,56 @@ class SingleCaseAuthorityTests(unittest.TestCase):
         authority = self.Authority(self.budget, group_ref, process_resolver=lambda pid=None: {})
         return authority._context(self.state)
 
+    def install_full_agent_metadata(self, zip_changes=None):
+        # This is the actual model-freeze-v1 shape: zip holds source metadata
+        # in addition to its three-field file reference, and Agent also binds
+        # its entrypoint, switches, version, source commit and smoke evidence.
+        entrypoint = ['python', '-m', 'src.release_061']
+        commit = 'c2b49f0f3b8a4a8695eed9dbc27dc64a862f978f'
+        archive = dict(self.old['agent_zip'], commit=commit, entrypoint=entrypoint,
+                       version='0.6.1+diag.1')
+        archive.update(zip_changes or {})
+        agent = dict(zip=archive, entrypoint=entrypoint, source_commit=commit,
+            switches={'BB_AGENT_DECISION_EVIDENCE_SELECTION': '0',
+                      'BB_AGENT_JOINT_DELIVERY_PROJECTION': '1'},
+            version='0.6.1+diag.1', smoke=self.write('agent-smoke.json', {'passed': True}))
+        prior_config = read_json(self.old['config']['path'])[1]
+        prior_config['agent'] = deepcopy(agent)
+        self.old['config'] = self.write('metadata-prior-config.json', prior_config)
+        self.old['freeze'] = self.write('metadata-prior-freeze.json', dict(simulation=False, config=prior_config))
+        self.predecessor = self.write('metadata-predecessor.json', self.old)
+        self.group['predecessor_group'] = self.predecessor
+        self.config['agent'] = deepcopy(agent)
+        self.group['config'] = self.write('metadata-config.json', self.config)
+        self.group['freeze'] = self.write('metadata-freeze.json', dict(simulation=False, config=self.config))
+        self.evidence['predecessor_group'] = self.predecessor
+        self.group['authorization_evidence'] = self.write('metadata-evidence.json', self.evidence)
+        self.make_cash_opening()
+
+    def test_full_original_agent_metadata_accepts_three_field_group_zip_ref(self):
+        self.install_full_agent_metadata()
+        before = deepcopy(self.state)
+        group, config = self.context()
+        self.assertEqual(set(group['agent_zip']), {'path', 'bytes', 'sha256'})
+        self.assertEqual(config['agent']['zip']['version'], '0.6.1+diag.1')
+        self.assertEqual(self.state, before)
+
+    def test_agent_switch_change_is_rejected_even_with_identical_zip(self):
+        config = deepcopy(self.config)
+        config['agent']['switches'] = {'BB_AGENT_DECISION_EVIDENCE_SELECTION': '1'}
+        self.group['config'] = self.write('changed-agent-config.json', config)
+        self.group['freeze'] = self.write('changed-agent-freeze.json', dict(simulation=False, config=config))
+        self.make_cash_opening()
+        with self.assertRaisesRegex(RuntimeError, 'frozen_inputs_changed'):
+            self.context()
+
+    def test_agent_zip_path_and_bytes_must_match_original_group_projection(self):
+        for changes in ({'path': str(self.root / 'different.zip')}, {'bytes': 1}):
+            with self.subTest(changes=changes):
+                self.install_full_agent_metadata(changes)
+                with self.assertRaisesRegex(RuntimeError, 'frozen_inputs_changed'):
+                    self.context()
+
     def test_valid_single_case_validates_predecessor_without_changing_state(self):
         before = deepcopy(self.state)
         group, config = self.context()

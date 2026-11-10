@@ -102,6 +102,7 @@ def load(launch_path):
     context.gateway_module = SimpleNamespace(OldRouteGateway=gateway_class)
     context.tariff = tariff
     context.group_root = Path(config['hosted_rounds']['batch_root'])
+    context.artifact_root = Path(launch_path).parent.parent / 'model-artifacts-v1'
     context.control_root = context.group_root / 'control'
     context.case_root = context.group_root / 'cases'
     context.storage_root = Path(policy['authority_lock']).parent / 'old-route-stages' / policy['group_id']
@@ -137,6 +138,7 @@ def export_handoff(context, before, returncode):
     q = context.queue
     after = capture_native(context)
     q.once(context.group_root / 'native-after.json', after)
+    context.artifact_root.mkdir(parents=True, exist_ok=False)
     if any(after['runner_intents'].get(key) != row for key, row in before['runner_intents'].items()):
         raise ValueError('single_case_prior_financial_rows_changed')
     for key in ('legacy_opening', 'handoff', 'parallel_admission', 'runner_unknown_isolations',
@@ -152,7 +154,7 @@ def export_handoff(context, before, returncode):
     source = folder / 'workspace/work/repo/input'
     files = {}
     if source.is_dir():
-        archive = context.group_root / 'candidate-worktree.tar'
+        archive = context.artifact_root / 'candidate-worktree.tar'
         with tarfile.open(archive, 'x', format=tarfile.PAX_FORMAT, dereference=False) as stream:
             stream.add(source, arcname='repo', recursive=True)
         files['observed_full_worktree'] = ref(archive)
@@ -163,7 +165,7 @@ def export_handoff(context, before, returncode):
             files[name] = ref(path)
     output = folder / 'workspace/output'
     if output.is_dir():
-        archive = context.group_root / 'agent-output.tar'
+        archive = context.artifact_root / 'agent-output.tar'
         with tarfile.open(archive, 'x', format=tarfile.PAX_FORMAT, dereference=False) as stream:
             stream.add(output, arcname='output', recursive=True)
         files['original_Agent_outputs'] = ref(archive)
@@ -199,7 +201,7 @@ def export_handoff(context, before, returncode):
             for k, row in requests.items()}, financial=financial,
         target_build='root_to_verify_same_frozen_RISC_V_environment',
         repair_success=None, final_version_confirmed=False, website_actions=0)
-    q.once(context.group_root.parent / 'handoff.model-stage.v1.json', handoff)
+    q.once(context.artifact_root.parent / 'handoff.model-stage.v1.json', handoff)
     return handoff
 
 
