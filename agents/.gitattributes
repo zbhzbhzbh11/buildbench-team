@@ -1,0 +1,2 @@
+# Keep the competition submission byte-identical on all platforms.
+frozen-agent/** -text
